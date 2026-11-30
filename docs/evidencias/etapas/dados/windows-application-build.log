@@ -1,0 +1,394 @@
+["dub", "build", "--config=meta", "--yes"]
+    Fetching i2d-imgui 0.8.1 (getting selected version)
+    Fetching mir-core 1.7.4 (getting selected version)
+    Fetching inochi2d 0.8.7 (getting selected version)
+    Fetching inmath 1.3.2 (getting selected version)
+    Fetching dcv 0.3.0 (getting selected version)
+    Fetching bindbc-loader 1.0.3 (getting selected version)
+    Fetching imagefmt 2.1.2 (getting selected version)
+    Fetching ddbus 3.0.0-beta.2 (getting selected version)
+    Fetching kra-d 0.5.6 (getting selected version)
+    Fetching i2d-opengl 1.0.0 (getting selected version)
+    Fetching numem 0.20.1 (getting selected version)
+    Fetching vibe-d 0.9.8 (getting selected version)
+    Fetching facetrack-d 0.8.0 (getting selected version)
+    Fetching fghj 1.0.2 (getting selected version)
+    Fetching dxml 0.4.5 (getting selected version)
+    Fetching silly 1.1.1 (getting selected version)
+    Fetching psd-d 0.6.3 (getting selected version)
+    Fetching bindbc-sdl 1.1.3 (getting selected version)
+    Fetching i18n-d 1.0.2 (getting selected version)
+    Fetching vmc-d 1.1.3 (getting selected version)
+    Fetching tinyfiledialogs 0.10.1 (getting selected version)
+    Fetching dportals 0.1.0 (getting selected version)
+    Fetching mir-algorithm 3.22.5 (getting selected version)
+    Fetching mir-linux-kernel 1.0.1 (getting selected version)
+    Fetching dunit 1.0.16 (getting selected version)
+    Fetching stdx-allocator 2.77.5 (getting selected version)
+    Fetching eventcore 0.9.41 (getting selected version)
+    Fetching mir-random 2.2.19 (getting selected version)
+    Fetching taggedalgebraic 1.0.1 (getting selected version)
+    Fetching during 0.6.0 (getting selected version)
+    Fetching bcaa 0.0.8 (getting selected version)
+    Fetching openssl-static 1.0.5+3.0.8 (getting selected version)
+    Fetching vibe-container 1.7.2 (getting selected version)
+    Fetching openssl 3.4.0 (getting selected version)
+    Fetching diet-ng 1.8.4 (getting selected version)
+    Fetching vibe-core 2.15.1 (getting selected version)
+     Pre-gen Running commands for inochi-creator
+Microsoft (R) Windows (R) Resource Compiler Version 10.0.10011.16384
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+Using codepage 1252 as default
+Creating build-aux\windows\inochi-creator.res
+
+build-aux\windows\inochi-creator.rc.
+Writing ICON:1,	lang:0x409,	size 1128
+Writing ICON:2,	lang:0x409,	size 2440
+Writing ICON:3,	lang:0x409,	size 4264
+Writing ICON:4,	lang:0x409,	size 9640
+Writing ICON:5,	lang:0x409,	size 16936
+Writing ICON:6,	lang:0x409,	size 38056
+Writing ICON:7,	lang:0x409,	size 67624
+Writing ICON:8,	lang:0x409,	size 270376
+Writing ICON:9,	lang:0x409,	size 23288
+Writing GROUP_ICON:IDI_ICON1,	lang:0x409,	size 132.
+Writing VERSION:1,	lang:0x409,	size 840
+    Starting Performing "debug" build using D:\a\_temp\ivt-ldc\ldc2-1.40.0-windows-x64\bin\ldc2.exe for x86_64.
+    Building bindbc-loader 1.0.3: building configuration [noBC]
+    Building bindbc-sdl 1.1.3: building configuration [dynamic]
+    Building bcaa 0.0.8: building configuration [default]
+    Building mir-core 1.7.4: building configuration [library]
+    Building mir-algorithm 3.22.5: building configuration [default]
+    Building mir-linux-kernel 1.0.1: building configuration [library]
+    Building mir-random 2.2.19: building configuration [default]
+    Building dcv:core 0.3.0: building configuration [library]
+    Building fghj 1.0.2: building configuration [library]
+C:\Users\runneradmin\AppData\Local\dub\packages\fghj\1.0.2\fghj\source\fghj\fghj.d(168,19): Deprecation: cannot throw object of qualified type `immutable(EmptyFghjException)`
+    Building inmath 1.3.2: building configuration [lib]
+    Building vmc-d 1.1.3: building configuration [library]
+    Building facetrack-d 0.8.0: building configuration [default]
+    Building i18n-d 1.0.2: building configuration [library]
+    Building i2d-opengl 1.0.0: building configuration [dynamic]
+    Building i2d-imgui 0.8.1: building configuration [static_dynamicCRT]
+   Pre-build Running commands
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.20348.
+-- The C compiler identification is MSVC 19.44.35230.0
+-- The CXX compiler identification is MSVC 19.44.35230.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+fatal: not a git repository (or any of the parent directories): .git
+--
+-- submodule: deps/SDL
+-- 	path: deps/SDL
+-- 	url: https://github.com/libsdl-org/SDL.git
+-- 	branch: SDL2
+-- 	commitHash:
+-- 	TagToPull: SDL2
+CMake Warning (dev) at C:/Program Files/CMake/share/cmake-3.31/Modules/FetchContent.cmake:1953 (message):
+  Calling FetchContent_Populate(deps_SDL) is deprecated, call
+  FetchContent_MakeAvailable(deps_SDL) instead.  Policy CMP0169 can be set to
+  OLD to allow FetchContent_Populate(deps_SDL) to be called directly for now,
+  but the ability to call it with declared details will be removed completely
+  in a future version.
+Call Stack (most recent call first):
+  cmake/PullSubmodules.cmake:113 (FetchContent_Populate)
+  CMakeLists.txt:7 (PullSubmodules)
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+--
+-- submodule: deps/glbinding
+-- 	path: deps/glbinding
+-- 	url: https://github.com/cginternals/glbinding.git
+-- 	branch:
+-- 	commitHash:
+-- 	TagToPull:
+CMake Warning (dev) at C:/Program Files/CMake/share/cmake-3.31/Modules/FetchContent.cmake:1953 (message):
+  Calling FetchContent_Populate(deps_glbinding) is deprecated, call
+  FetchContent_MakeAvailable(deps_glbinding) instead.  Policy CMP0169 can be
+  set to OLD to allow FetchContent_Populate(deps_glbinding) to be called
+  directly for now, but the ability to call it with declared details will be
+  removed completely in a future version.
+Call Stack (most recent call first):
+  cmake/PullSubmodules.cmake:113 (FetchContent_Populate)
+  CMakeLists.txt:7 (PullSubmodules)
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+--
+-- submodule: deps/glfw
+-- 	path: deps/glfw
+-- 	url: https://github.com/glfw/glfw.git
+-- 	branch:
+-- 	commitHash:
+-- 	TagToPull:
+CMake Warning (dev) at C:/Program Files/CMake/share/cmake-3.31/Modules/FetchContent.cmake:1953 (message):
+  Calling FetchContent_Populate(deps_glfw) is deprecated, call
+  FetchContent_MakeAvailable(deps_glfw) instead.  Policy CMP0169 can be set
+  to OLD to allow FetchContent_Populate(deps_glfw) to be called directly for
+  now, but the ability to call it with declared details will be removed
+  completely in a future version.
+Call Stack (most recent call first):
+  cmake/PullSubmodules.cmake:113 (FetchContent_Populate)
+  CMakeLists.txt:7 (PullSubmodules)
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+--
+-- submodule: deps/cimgui
+-- 	path: deps/cimgui
+-- 	url: https://github.com/Inochi2D/cimgui.git
+-- 	branch:
+-- 	commitHash:
+-- 	TagToPull:
+CMake Warning (dev) at C:/Program Files/CMake/share/cmake-3.31/Modules/FetchContent.cmake:1953 (message):
+  Calling FetchContent_Populate(deps_cimgui) is deprecated, call
+  FetchContent_MakeAvailable(deps_cimgui) instead.  Policy CMP0169 can be set
+  to OLD to allow FetchContent_Populate(deps_cimgui) to be called directly
+  for now, but the ability to call it with declared details will be removed
+  completely in a future version.
+Call Stack (most recent call first):
+  cmake/PullSubmodules.cmake:113 (FetchContent_Populate)
+  CMakeLists.txt:7 (PullSubmodules)
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+--
+-- submodule: deps/freetype
+-- 	path: deps/freetype
+-- 	url: https://github.com/freetype/freetype.git
+-- 	branch:
+-- 	commitHash:
+-- 	TagToPull:
+CMake Warning (dev) at C:/Program Files/CMake/share/cmake-3.31/Modules/FetchContent.cmake:1953 (message):
+  Calling FetchContent_Populate(deps_freetype) is deprecated, call
+  FetchContent_MakeAvailable(deps_freetype) instead.  Policy CMP0169 can be
+  set to OLD to allow FetchContent_Populate(deps_freetype) to be called
+  directly for now, but the ability to call it with declared details will be
+  removed completely in a future version.
+Call Stack (most recent call first):
+  cmake/PullSubmodules.cmake:113 (FetchContent_Populate)
+  CMakeLists.txt:7 (PullSubmodules)
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+-- submodulePrefixPath:
+-- Could NOT find PkgConfig (missing: PKG_CONFIG_EXECUTABLE)
+-- Enabled dynamic loading of HarfBuzz library at runtime.
+-- Could NOT find ZLIB (missing: ZLIB_LIBRARY ZLIB_INCLUDE_DIR)
+-- Could NOT find PNG (missing: PNG_LIBRARY PNG_PNG_INCLUDE_DIR)
+-- Could NOT find ZLIB (missing: ZLIB_LIBRARY ZLIB_INCLUDE_DIR)
+-- Could NOT find BZip2 (missing: BZIP2_LIBRARIES BZIP2_INCLUDE_DIR)
+-- Could NOT find BrotliDec (missing: BROTLIDEC_INCLUDE_DIRS BROTLIDEC_LIBRARIES)
+-- Could NOT find PkgConfig (missing: PKG_CONFIG_EXECUTABLE)
+-- Performing Test CHECK_CPU_ARCHITECTURE_X86
+-- Performing Test CHECK_CPU_ARCHITECTURE_X86 - Failed
+-- Performing Test CHECK_CPU_ARCHITECTURE_X64
+-- Performing Test CHECK_CPU_ARCHITECTURE_X64 - Success
+-- Performing Test CHECK_CPU_ARCHITECTURE_ARM32
+-- Performing Test CHECK_CPU_ARCHITECTURE_ARM32 - Failed
+-- Performing Test CHECK_CPU_ARCHITECTURE_ARM64
+-- Performing Test CHECK_CPU_ARCHITECTURE_ARM64 - Failed
+-- Performing Test CHECK_CPU_ARCHITECTURE_ARM64EC
+-- Performing Test CHECK_CPU_ARCHITECTURE_ARM64EC - Failed
+-- Performing Test CHECK_CPU_ARCHITECTURE_LOONGARCH64
+-- Performing Test CHECK_CPU_ARCHITECTURE_LOONGARCH64 - Failed
+-- Looking for immintrin.h
+-- Looking for immintrin.h - found
+-- Looking for stdint.h
+-- Looking for stdint.h - found
+-- Performing Test HAVE_WIN32_CC
+-- Performing Test HAVE_WIN32_CC - Success
+-- Looking for d3d9.h
+-- Looking for d3d9.h - found
+-- Looking for d3d11_1.h
+-- Looking for d3d11_1.h - found
+-- Performing Test HAVE_D3D12_H
+-- Performing Test HAVE_D3D12_H - Success
+-- Looking for ddraw.h
+-- Looking for ddraw.h - found
+-- Looking for dsound.h
+-- Looking for dsound.h - found
+-- Looking for dinput.h
+-- Looking for dinput.h - found
+-- Looking for dxgi.h
+-- Looking for dxgi.h - found
+-- Performing Test HAVE_XINPUT_H
+-- Performing Test HAVE_XINPUT_H - Success
+-- Performing Test HAVE_WINDOWS_GAMING_INPUT_H
+-- Performing Test HAVE_WINDOWS_GAMING_INPUT_H - Success
+-- Looking for tpcshrd.h
+-- Looking for tpcshrd.h - found
+-- Looking for roapi.h
+-- Looking for roapi.h - found
+-- Looking for mmdeviceapi.h
+-- Looking for mmdeviceapi.h - found
+-- Looking for audioclient.h
+-- Looking for audioclient.h - found
+-- Looking for sensorsapi.h
+-- Looking for sensorsapi.h - found
+-- Looking for shellscalingapi.h
+-- Looking for shellscalingapi.h - found
+-- Found Git: C:/Program Files/Git/bin/git.exe (found version "2.56.1.windows.1")
+--
+-- SDL2 was configured with the following options:
+--
+-- Platform: Windows-10.0.20348
+-- 64-bit:   TRUE
+-- Compiler: C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe
+-- Revision: SDL-release-2.32.0-273-g0000a4b07
+--
+-- Subsystems:
+--   Atomic:	ON
+--   Audio:	ON
+--   Video:	ON
+--   Render:	ON
+--   Events:	ON
+--   Joystick:	ON
+--   Haptic:	ON
+--   Hidapi:	ON
+--   Power:	ON
+--   Threads:	ON
+--   Timers:	ON
+--   File:	ON
+--   Loadso:	ON
+--   CPUinfo:	ON
+--   Filesystem:	ON
+--   Sensor:	ON
+--   Locale:	ON
+--   Misc:	ON
+--
+-- Options:
+--   SDL2_DISABLE_INSTALL        (Wanted: ON): OFF
+--   SDL2_DISABLE_SDL2MAIN       (Wanted: OFF): OFF
+--   SDL2_DISABLE_UNINSTALL      (Wanted: OFF): OFF
+--   SDL_3DNOW                   (Wanted: OFF): OFF
+--   SDL_ALSA                    (Wanted: OFF): OFF
+--   SDL_ALSA_SHARED             (Wanted: OFF): OFF
+--   SDL_ALTIVEC                 (Wanted: ON): OFF
+--   SDL_ARMNEON                 (Wanted: OFF): OFF
+--   SDL_ARMSIMD                 (Wanted: OFF): OFF
+--   SDL_ARTS                    (Wanted: OFF): OFF
+--   SDL_ARTS_SHARED             (Wanted: OFF): OFF
+--   SDL_ASAN                    (Wanted: OFF): OFF
+--   SDL_ASSEMBLY                (Wanted: ON): OFF
+--   SDL_ASSERTIONS              (Wanted: auto): auto
+--   SDL_BACKGROUNDING_SIGNAL    (Wanted: OFF): OFF
+--   SDL_CCACHE                  (Wanted: ON): OFF
+--   SDL_CLOCK_GETTIME           (Wanted: OFF): OFF
+--   SDL_COCOA                   (Wanted: OFF): OFF
+--   SDL_DBUS                    (Wanted: OFF): OFF
+--   SDL_DIRECTFB                (Wanted: OFF): OFF
+--   SDL_DIRECTFB_SHARED         (Wanted: OFF): OFF
+--   SDL_DIRECTX                 (Wanted: ON): ON
+--   SDL_DISKAUDIO               (Wanted: ON): ON
+--   SDL_DUMMYAUDIO              (Wanted: ON): ON
+--   SDL_DUMMYVIDEO              (Wanted: ON): ON
+--   SDL_ESD                     (Wanted: OFF): OFF
+--   SDL_ESD_SHARED              (Wanted: OFF): OFF
+--   SDL_FOREGROUNDING_SIGNAL    (Wanted: OFF): OFF
+--   SDL_FUSIONSOUND             (Wanted: OFF): OFF
+--   SDL_FUSIONSOUND_SHARED      (Wanted: OFF): OFF
+--   SDL_GCC_ATOMICS             (Wanted: OFF): OFF
+--   SDL_HIDAPI                  (Wanted: ON): ON
+--   SDL_HIDAPI_JOYSTICK         (Wanted: ON): ON
+--   SDL_HIDAPI_LIBUSB           (Wanted: OFF): OFF
+--   SDL_IBUS                    (Wanted: OFF): OFF
+--   SDL_INSTALL_TESTS           (Wanted: OFF): OFF
+--   SDL_JACK                    (Wanted: OFF): OFF
+--   SDL_JACK_SHARED             (Wanted: OFF): OFF
+--   SDL_KMSDRM                  (Wanted: OFF): OFF
+--   SDL_KMSDRM_SHARED           (Wanted: OFF): OFF
+--   SDL_LASX                    (Wanted: OFF): OFF
+--   SDL_LIBC                    (Wanted: OFF): OFF
+--   SDL_LIBICONV                (Wanted: OFF): OFF
+--   SDL_LIBSAMPLERATE           (Wanted: OFF): OFF
+--   SDL_LIBSAMPLERATE_SHARED    (Wanted: OFF): OFF
+--   SDL_LIBUDEV                 (Wanted: ON): OFF
+--   SDL_LSX                     (Wanted: OFF): OFF
+--   SDL_METAL                   (Wanted: OFF): OFF
+--   SDL_MMX                     (Wanted: ON): OFF
+--   SDL_NAS                     (Wanted: OFF): OFF
+--   SDL_NAS_SHARED              (Wanted: OFF): OFF
+--   SDL_OFFSCREEN               (Wanted: ON): ON
+--   SDL_OPENGL                  (Wanted: ON): ON
+--   SDL_OPENGLES                (Wanted: ON): ON
+--   SDL_OSS                     (Wanted: OFF): OFF
+--   SDL_PIPEWIRE                (Wanted: OFF): OFF
+--   SDL_PIPEWIRE_SHARED         (Wanted: OFF): OFF
+--   SDL_PTHREADS                (Wanted: OFF): OFF
+--   SDL_PTHREADS_SEM            (Wanted: OFF): OFF
+--   SDL_PULSEAUDIO              (Wanted: OFF): OFF
+--   SDL_PULSEAUDIO_SHARED       (Wanted: OFF): OFF
+--   SDL_RENDER_D3D              (Wanted: ON): ON
+--   SDL_RENDER_METAL            (Wanted: OFF): OFF
+--   SDL_RPATH                   (Wanted: OFF): OFF
+--   SDL_RPI                     (Wanted: OFF): OFF
+--   SDL_SNDIO                   (Wanted: OFF): OFF
+--   SDL_SNDIO_SHARED            (Wanted: OFF): OFF
+--   SDL_SSE                     (Wanted: ON): ON
+--   SDL_SSE2                    (Wanted: ON): ON
+--   SDL_SSE3                    (Wanted: ON): ON
+--   SDL_SSEMATH                 (Wanted: ON): OFF
+--   SDL_STATIC_PIC              (Wanted: OFF): OFF
+--   SDL_SYSTEM_ICONV            (Wanted: OFF): OFF
+--   SDL_TESTS                   (Wanted: OFF): OFF
+--   SDL_VENDOR_INFO             (Wanted: ): OFF
+--   SDL_VIRTUAL_JOYSTICK        (Wanted: ON): ON
+--   SDL_VIVANTE                 (Wanted: OFF): OFF
+--   SDL_VULKAN                  (Wanted: ON): ON
+--   SDL_WASAPI                  (Wanted: ON): ON
+--   SDL_WAYLAND                 (Wanted: OFF): OFF
+--   SDL_WAYLAND_LIBDECOR        (Wanted: OFF): OFF
+--   SDL_WAYLAND_LIBDECOR_SHARED (Wanted: OFF): OFF
+--   SDL_WAYLAND_QT_TOUCH        (Wanted: OFF): OFF
+--   SDL_WAYLAND_SHARED          (Wanted: OFF): OFF
+--   SDL_X11                     (Wanted: OFF): OFF
+--   SDL_X11_SHARED              (Wanted: OFF): OFF
+--   SDL_X11_XCURSOR             (Wanted: OFF): OFF
+--   SDL_X11_XDBE                (Wanted: OFF): OFF
+--   SDL_X11_XFIXES              (Wanted: OFF): OFF
+--   SDL_X11_XINPUT              (Wanted: OFF): OFF
+--   SDL_X11_XRANDR              (Wanted: OFF): OFF
+--   SDL_X11_XSCRNSAVER          (Wanted: OFF): OFF
+--   SDL_X11_XSHAPE              (Wanted: OFF): OFF
+--   SDL_XINPUT                  (Wanted: ON): ON
+--
+--  CFLAGS:        /DWIN32 /D_WINDOWS
+--  EXTRA_CFLAGS:
+--  EXTRA_LDFLAGS:  -CETCOMPAT
+--  EXTRA_LIBS:    kernel32;user32;gdi32;winmm;imm32;ole32;oleaut32;version;uuid;advapi32;setupapi;shell32;dinput8
+--
+--  Build Shared Library: ON
+--  Build Static Library: OFF
+--
+-- Looking for __GLIBC__
+-- Looking for __GLIBC__ - not found
+CMake Deprecation Warning at build_windows_x64_cimguiStatic_DynamicCRT/PulledSubmodules/deps/cimgui/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Error at build_windows_x64_cimguiStatic_DynamicCRT/PulledSubmodules/deps/cimgui/CMakeLists.txt:27 (FIND_PACKAGE):
+  Could not find a package configuration file provided by "freetype" with any
+  of the following names:
+
+    freetypeConfig.cmake
+    freetype-config.cmake
+
+  Add the installation prefix of "freetype" to CMAKE_PREFIX_PATH or set
+  "freetype_DIR" to a directory containing one of the above files.  If
+  "freetype" provides a separate development package or SDK, be sure it has
+  been installed.
+
+
+-- Configuring incomplete, errors occurred!
+Error Command failed with exit code 1: cmake -G "Visual Studio 17 2022" -Ax64 -DSTATIC_CIMGUI= -S deps -B deps/build_windows_x64_cimguiStatic_DynamicCRT
