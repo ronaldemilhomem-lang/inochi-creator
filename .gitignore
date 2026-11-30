@@ -1,7 +1,7 @@
 .dub
 docs.json
 __dummy.html
-docs/
+/docs/generated/
 out/
 /inochi-creator
 inochi-creator.so
@@ -39,3 +39,8 @@ build-aux/windows/wix/packages
 build-aux/windows/wix/.vs
 build-aux/windows/wix/bin
 *.msi
+
+# Foundation verification outputs
+__pycache__/
+*.pyc
+/artifacts/

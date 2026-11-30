@@ -1,0 +1,83 @@
+"""Exercise rejection paths that could otherwise approve an invalid plan."""
+import copy
+import csv
+import json
+import tempfile
+import unittest
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from validate_plan import PlanError, validate, validate_source_map
+
+
+class PlanValidationTests(unittest.TestCase):
+    def setUp(self):
+        with (ROOT / "docs/dependencias.csv").open(encoding="utf-8", newline="") as stream:
+            self.steps = list(csv.DictReader(stream))
+        self.audit = json.loads((ROOT / "docs/plano/auditoria.json").read_text(encoding="utf-8"))["items"]
+
+    def step(self, key):
+        return next(row for row in self.steps if row["etapa"] == key)
+
+    def rejects(self, text):
+        with self.assertRaisesRegex(PlanError, text):
+            validate(self.steps, self.audit, ROOT)
+
+    def test_actual_plan_has_100_steps_89_requirements_and_no_cycles(self):
+        result = validate(self.steps, self.audit, ROOT)
+        self.assertEqual((result["etapas"], result["pendencias"]), (100, 89))
+        self.assertIn("Q01", result["liberadas"])
+
+    def test_rejects_missing_roadmap_step(self):
+        self.steps.pop()
+        self.rejects("IDs divergentes em etapas")
+
+    def test_rejects_duplicate_audit_id(self):
+        self.audit.append(copy.deepcopy(self.audit[0]))
+        self.rejects("IDs duplicados em auditoria")
+
+    def test_rejects_unknown_dependency(self):
+        self.step("A02")["depende_de"] = "A99"
+        self.rejects("Dependência desconhecida")
+
+    def test_rejects_dependency_cycle(self):
+        self.step("A01")["depende_de"] = "A02"
+        self.rejects("Ciclo")
+
+    def test_rejects_premature_start(self):
+        self.step("D06")["status"] = "em_andamento"
+        self.rejects("iniciou antes")
+
+    def test_rejects_completion_without_evidence(self):
+        self.step("A02")["status"] = "concluido"
+        self.step("A02")["evidencia"] = ""
+        self.rejects("Conclusão sem evidência")
+
+    def test_rejects_cross_namespace_evidence(self):
+        self.step("A01")["evidencia"] = "docs/evidencias/auditoria/A01.md"
+        self.rejects("fora do namespace etapas")
+
+    def test_rejects_traversal_in_evidence(self):
+        self.step("A01")["evidencia"] = "docs/evidencias/etapas/../../README.md"
+        self.rejects("Caminho inválido")
+
+    def test_policy_decided_does_not_approve_execution(self):
+        decided = next(row for row in self.audit if row["policy"] == "Decidido")
+        self.assertEqual(decided["execution_status"], "pendente")
+        decided["execution_status"] = "concluido"
+        self.rejects("Evidência ausente|fora do namespace")
+
+    def test_catches_missing_source_in_map(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "docs").mkdir()
+            (root / "docs/mapa-codigo.csv").write_text(
+                "arquivo,simbolo,linha,sha256\nmissing.d,main,1,invalid\n", encoding="utf-8")
+            with self.assertRaisesRegex(PlanError, "Arquivo inválido"):
+                validate_source_map(root)
+
+
+if __name__ == "__main__":
+    unittest.main()

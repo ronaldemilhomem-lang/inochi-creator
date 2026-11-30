@@ -1,0 +1,1169 @@
+{
+  "schema_version": 1,
+  "source": {
+    "filename": "InochiVTuber-Plano-Mestre-Revisao-3.docx",
+    "revision": 3,
+    "date": "2026-11-30"
+  },
+  "note": "Status de política do documento não significa implementação ou teste aprovado. Referências mantidas no espaço auditoria.",
+  "items": [
+    {
+      "id": "C01",
+      "refs": "A04/A05",
+      "resolution": "Base candidata: Creator v0.8.6 (série 0.8); SDK e Session v0.8.7 são candidatos, não uma combinação comprovada. Conferir tags, manifestos da revisão exata, submódulos e releases; comparar correções estáveis disponíveis. Não migrar para 0.9 sem decisão técnica.",
+      "acceptance": "BASE.lock registra SHA, tag, formato e combinação que compila e passa testes de modelos originais.",
+      "policy": "Procedimento",
+      "steps": [
+        "A04",
+        "A05"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "C02",
+      "refs": "A04/P20",
+      "resolution": "Fixar dependências DUB, submódulos e toolchain a partir dos manifestos da base real. LDC, MSVC, CMake e Ninja nas versões que compilam; bindings SDL/ImGui na versão exigida, não a mais recente por padrão. Usar hashes de downloads e lockfiles nativos.",
+      "acceptance": "Build limpo repetível em Windows x64; inventário de dependências e versões completo, sem resolução aberta no build final.",
+      "policy": "Procedimento",
+      "steps": [
+        "A04",
+        "P20"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "C03",
+      "refs": "A01/P02",
+      "resolution": "Mapear arquivos, classes e funções upstream e de cada candidato do catálogo. Registrar URL, SHA, caminho, símbolo, licença, dependências e decisão (reaproveitar, adaptar, referência, rejeitar).",
+      "acceptance": "docs/mapa-codigo.csv rastreia cada função externa integrada; rejeições justificadas por teste ou licença.",
+      "policy": "Adiado (fontes)",
+      "steps": [
+        "A01",
+        "P02"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "C04",
+      "refs": "P03/A05",
+      "resolution": "Núcleo D e bindings existentes. Permitir C/C++ aprovados via ABI C versionada; Rust/Python preferencialmente como processos locais, com outra integração apenas por decisão documentada. Não incorporar motores inteiros por conveniência.",
+      "acceptance": "Teste D/C++ de ida e volta, ownership, erros e chamadas concorrentes; nenhum pânico/exceção cruza a ABI; processo auxiliar pode falhar sem derrubar editor.",
+      "policy": "Procedimento",
+      "steps": [
+        "P03",
+        "A05"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "C05",
+      "refs": "P06/D04–D06",
+      "resolution": "Dados de ossos, pesos, pose neutra e limites em rig.ivt.json versionado. Comparar bake em deformações nativas com extensão de runtime compatível. Não assumir que todas as combinações de ossos são representáveis em INP.",
+      "acceptance": "Round-trip preserva dados; teste de poses combinadas, IK, física e limites. Escolha registrada antes de D04–D06.",
+      "policy": "Procedimento",
+      "steps": [
+        "P06",
+        "D04",
+        "D05",
+        "D06"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "C06",
+      "refs": "D06/J04",
+      "resolution": "Preservar exportação INP padrão para recursos representáveis. Se bake não for fiel, manter runtime próprio derivado do Session para recursos estendidos; avisar e listar perdas na exportação legada.",
+      "acceptance": "10 poses e combinações extremas + animação e física; comparação visual/geométrica no Session original quando compatível e no runtime estendido para todos os recursos aprovados.",
+      "policy": "Procedimento",
+      "steps": [
+        "D06",
+        "J04"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "C07",
+      "refs": "P01/P20/Q16",
+      "resolution": "SBOM SPDX por SHA e artefato, incluindo modelos IA, fontes, codecs, scripts e DLLs. MIT, BSD, Boost, zlib, Apache, ISC, OFL e MPL são candidatos conforme obrigações; LGPL/GPL exigem avaliação de distribuição. GPL de referência não entra por padrão; nonfree bloqueado.",
+      "acceptance": "Zero dependência distribuída com licença desconhecida ou não aprovada. Avisos, fontes correspondentes, patches e obrigações verificadas por componente.",
+      "policy": "Procedimento",
+      "steps": [
+        "P01",
+        "P20",
+        "Q16"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "C08",
+      "refs": "A05/A06",
+      "resolution": "Compilar upstream sem alterações, com submódulos e dependências fixados. Selecionar Aka/Midori somente se disponíveis e autorizados, ou fixtures equivalentes; guardar hashes, logs e imagens.",
+      "acceptance": "Build Windows original, abertura/salvamento/exportação e comparação de modelos de referência.",
+      "policy": "Adiado (fontes/build)",
+      "steps": [
+        "A05",
+        "A06"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "C09",
+      "refs": "B05/B06/Q06",
+      "resolution": "Proposta: .ivtproj como ZIP versionado com manifest.json, modelo.inx quando confirmado, rig.ivt.json, anim/ e fisica.json. Não gravar em projetos originais. Validar caminhos, duplicados, tamanhos descompactados, razão de compressão, hashes e schema; bloquear traversal, links e bombas ZIP; migração em cópia.",
+      "acceptance": "Round-trip sem perdas; testes de ZIP malicioso, disco cheio, versões desconhecidas e migração/reversão. Projeto original preservado.",
+      "policy": "Procedimento",
+      "steps": [
+        "B05",
+        "B06",
+        "Q06"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "C10",
+      "refs": "P03/P11/P17",
+      "resolution": "Pilotos independentes: ABI, PSD e rastreamento OpenSeeFace/MediaPipe. Piloto falho bloqueia apenas dependentes no grafo, não toda a pesquisa.",
+      "acceptance": "Cada piloto tem evidência, fallback e aprovação própria. Tracking mede p50/p95 ponta a ponta em hardware fixado.",
+      "policy": "Procedimento",
+      "steps": [
+        "P03",
+        "P11",
+        "P17"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "A01",
+      "refs": "A01–A06/P20",
+      "resolution": "Ordem: A (baseline) → P (comparações; pesquisa independente em paralelo) → B/C/D/E/F/G/H/I/J segundo dependências → Q20. Q01–Q19 acompanham todas as fases. Lab 3D obrigatório antes da 1.0. Gate G0 baseline; G1 formato e P20; G2 rig/runtime; G3 beta com todos os requisitos; G4 release.",
+      "acceptance": "Grafo acíclico com gates por requisito. Nenhum trabalho dependente inicia antes da aprovação; todos os 100 IDs preservados.",
+      "policy": "Decidido",
+      "steps": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "P20"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "A02",
+      "refs": "A01/Q01",
+      "resolution": "docs/dependencias.csv (etapa · depende de) gera o grafo automaticamente no CI.",
+      "acceptance": "Grafo sem ciclos; toda etapa fora da fase 0 tem pelo menos uma predecessora.",
+      "policy": "Procedimento",
+      "steps": [
+        "A01",
+        "Q01"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "A03",
+      "refs": "A01/B04",
+      "resolution": "Módulos ivt.core, ivt.mesh, ivt.rig, ivt.physics, ivt.anim, ivt.tracking, ivt.export, ivt.ui, ivt.lab3d e adaptadores. Runtime compatível/estendido avaliado em P06. UI depende de APIs, nunca o inverso. Flags para testes, sem excluir recursos aprovados da 1.0.",
+      "acceptance": "Verificação de imports e contratos; nenhum ciclo; runtime validado.",
+      "policy": "Decidido",
+      "steps": [
+        "A01",
+        "B04"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "A04",
+      "refs": "P03/Q03",
+      "resolution": "APIs D públicas documentadas; ABI C com tipos de largura fixa, handles opacos, tamanhos de buffers, versão, códigos de erro, funções de liberar memória do mesmo módulo. Sem STL ou exceções pela fronteira.",
+      "acceptance": "Testes de versão, buffers inválidos, cancelamento e ownership; contrato por módulo.",
+      "policy": "Procedimento",
+      "steps": [
+        "P03",
+        "Q03"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "A05",
+      "refs": "P03/Q08/Q12",
+      "resolution": "GC D fora dos caminhos críticos quando viável; buffers reutilizados; @nogc em rotinas controladas. Medir alocações/pausas upstream e adaptadores antes de impor limites.",
+      "acceptance": "Sem regressão de p95 e sem pausas perceptíveis no cenário de referência; perfil e orçamento aprovados em Q12.",
+      "policy": "Procedimento",
+      "steps": [
+        "P03",
+        "Q08",
+        "Q12"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "A06",
+      "refs": "P14/I03/Q09",
+      "resolution": "UDP/OSC somente nos adaptadores compatíveis; celular usa pareamento e validação de origem, autenticação quando suportada ou bridge local. IPC JSON versionado por stdin/stdout ou binário com limites, timeout e backpressure.",
+      "acceptance": "Entradas inválidas e excesso de mensagens não derrubam editor; reconexão, cancelamento e recuperação testados.",
+      "policy": "Procedimento",
+      "steps": [
+        "P14",
+        "I03",
+        "Q09"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "A07",
+      "refs": "P20/A03",
+      "resolution": "Uma ferramenta original só é substituída se: (1) um limite documentado bloqueia um requisito; (2) a nova passa nos mesmos testes da antiga; (3) uma flag permite voltar à antiga.",
+      "acceptance": "Um registro de decisão (docs/decisoes/) por substituição, atendendo aos 3 itens.",
+      "policy": "Decidido",
+      "steps": [
+        "P20",
+        "A03"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "A08",
+      "refs": "P01/A04",
+      "resolution": "Código aprovado em third_party/ ou submódulo pinado, LICENSE, ORIGEM.md e patches reproduzíveis; preferir dependência/adapter a copiar classes inteiras. Código de referência separado do distribuído.",
+      "acceptance": "Cada componente tem SHA, licença e caminho/símbolo mapeados, build reaplicável e SBOM.",
+      "policy": "Procedimento",
+      "steps": [
+        "P01",
+        "A04"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "A09",
+      "refs": "P10/P15/E01",
+      "resolution": "Preferir contexto gráfico e backend upstream. Comparar render offscreen, Raylib e Spout2 sem conflito de estado; contexto ou processo adicional somente com evidência de necessidade e benchmark.",
+      "acceptance": "Sem artefatos, deadlock ou vazamentos em troca de ambientes, GPUs e captura.",
+      "policy": "Procedimento",
+      "steps": [
+        "P10",
+        "P15",
+        "E01"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "A10",
+      "refs": "P09/P10/P20",
+      "resolution": "Manter motores originais enquanto atendem requisitos; P09/P10 comparam PBD, Box2D, Raylib e soluções nativas. Não duplicar motores sem justificativa.",
+      "acceptance": "ADR com escolha, benchmark, impactos de build, licença e fallback.",
+      "policy": "Procedimento",
+      "steps": [
+        "P09",
+        "P10",
+        "P20"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "U01",
+      "refs": "B01",
+      "resolution": "Identidade em ui/tema.json (cores claro/escuro, fonte, raios, ícones). Fonte Noto Sans (OFL), ícones Material Symbols (Apache-2.0). Nome, logo e paleta final precisam da aprovação do dono do projeto.",
+      "acceptance": "Tema aplicado em todas as janelas e logo aprovado por escrito.",
+      "policy": "Procedimento",
+      "steps": [
+        "B01"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "U02",
+      "refs": "B02",
+      "resolution": "Menus: Arquivo, Editar, Ver, Modelo, Rig, Física, Animação, Rastreamento, Exportar, Ajuda. Cada item em docs/ui/menus.md: nome, atalho, quando fica habilitado, ação.",
+      "acceptance": "100% dos itens documentados; nenhum item sem ação.",
+      "policy": "Decidido",
+      "steps": [
+        "B02"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "U03",
+      "refs": "B02/B05",
+      "resolution": "Ficha por botão: ícone, texto, dica (tooltip), quando fica desabilitado, ação, se entra no desfazer.",
+      "acceptance": "Todo botão tem dica em pt-BR; todo botão que altera o modelo pode ser desfeito.",
+      "policy": "Decidido",
+      "steps": [
+        "B02",
+        "B05"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "U04",
+      "refs": "B03/B04",
+      "resolution": "Layout padrão: árvore de nós à esquerda, visão do modelo no centro, propriedades e parâmetros à direita, linha do tempo embaixo (só no modo Animação). Quatro espaços de trabalho: Modelagem, Rig, Animação, Ao vivo.",
+      "acceptance": "\"Restaurar layout\" volta exatamente ao padrão em cada espaço.",
+      "policy": "Decidido",
+      "steps": [
+        "B03",
+        "B04"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "U05",
+      "refs": "B02",
+      "resolution": "Os atalhos do Creator 0.8.6 continuam iguais. Os novos ficam em docs/ui/atalhos.csv (ação · tecla · contexto) e são visíveis em Ajuda › Atalhos.",
+      "acceptance": "0 conflitos no mesmo contexto (verificação automática sobre o CSV).",
+      "policy": "Decidido",
+      "steps": [
+        "B02"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "U06",
+      "refs": "B04/Q19",
+      "resolution": "Fluxo principal: importar PSD/KRA → gerar malhas (R01) → identificar partes (R03) → rig semiautomático (R04) → ajustar pesos (R08) → física → testar com rastreamento → animar (opcional) → exportar .inp.",
+      "acceptance": "Um usuário de teste completa o fluxo com o modelo de exemplo em ≤ 60 min, sem ajuda (Q10).",
+      "policy": "Decidido",
+      "steps": [
+        "B04",
+        "Q19"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "U07",
+      "refs": "B02/B06",
+      "resolution": "Três níveis de mensagem: Informação (aviso que some em 4 s), Aviso (faixa que fica até ser fechada) e Erro (janela com \"o que aconteceu\", \"o que fazer\" e o código IVT-nnnn). Confirmação só para ações destrutivas que não dão para desfazer. Textos no catálogo i18n/pt-BR.",
+      "acceptance": "Nenhuma mensagem fora do catálogo (busca automática no código).",
+      "policy": "Decidido",
+      "steps": [
+        "B02",
+        "B06"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "U08",
+      "refs": "B03/Q05",
+      "resolution": "De 1280×720 a 3840×2160, com escala do Windows de 100% a 200%. As fontes são regeradas quando a escala muda.",
+      "acceptance": "Capturas em 1280×720 a 100%, 1920×1080 a 125% e 3840×2160 a 200% sem texto cortado nem sobreposto.",
+      "policy": "Decidido",
+      "steps": [
+        "B03",
+        "Q05"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "R01",
+      "refs": "P04/C03/C04",
+      "resolution": "Avaliar gerador original, CDT e Earcut; Clipper2 para contornos. Marching squares e Douglas–Peucker são candidatos de pré-processamento. Implementação própria somente após rejeições justificadas.",
+      "acceptance": "Ilhas, buracos, bordas finas, transparência e casos extremos; índices válidos, sem triângulos degenerados; vencedor P04 documentado.",
+      "policy": "Procedimento",
+      "steps": [
+        "P04",
+        "C03",
+        "C04"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "R02",
+      "refs": "C05/C06",
+      "resolution": "Usar espaçamento adaptativo à resolução e curvatura; 24/64 px e 1.500/20.000 vértices como hipóteses iniciais da R2, ajustadas por benchmark.",
+      "acceptance": "Qualidade e custo comparados com original; limites configuráveis, sem inversões não justificadas em poses de teste.",
+      "policy": "Procedimento",
+      "steps": [
+        "C05",
+        "C06"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "R03",
+      "refs": "P02/D01",
+      "resolution": "Avaliar identificação por nomes e geometria e abordagens do Rigby2D/Open Bone/LibreToon. Dicionário PT-BR/EN/JA, confirmação manual; sem IA online.",
+      "acceptance": "≥90% em fixtures padronizadas como meta inicial; amostra assimétrica e nomes não padronizados; tudo corrigível manualmente.",
+      "policy": "Procedimento",
+      "steps": [
+        "P02",
+        "D01"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "R04",
+      "refs": "D01/H02/H06",
+      "resolution": "Estudar Rigby2D, LibreToon e Open Bone; adaptar templates existentes se aprovados. Cabeça X/Y/Z, olhos, boca, sobrancelhas, corpo e respiração; chaves iniciais sempre revisáveis.",
+      "acceptance": "Modelo de exemplo pisca, fala e gira; medir tempo de ajuste (meta 15 min) e erros em múltiplos modelos; undo completo.",
+      "policy": "Procedimento",
+      "steps": [
+        "D01",
+        "H02",
+        "H06"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "R05",
+      "refs": "H01/H02",
+      "resolution": "Os parâmetros dos modelos de rig usam nomes fixos, ligados automaticamente às entradas de rastreamento pela tabela do T06.",
+      "acceptance": "100% dos parâmetros dos modelos de rig saem já ligados.",
+      "policy": "Decidido",
+      "steps": [
+        "H01",
+        "H02"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "R06",
+      "refs": "P05/D03/H05",
+      "resolution": "Comparar original, libigl e soluções de referência; suavização laplaciana com âncoras é candidato, não garantia de corrigir inversões. Rejeitar alterações que agravam geometria.",
+      "acceptance": "Medir inversões, área, alongamento e erro visual antes/depois; prévia, rollback e diagnóstico dos casos não corrigíveis.",
+      "policy": "Procedimento",
+      "steps": [
+        "P05",
+        "D03",
+        "H05"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "R07",
+      "refs": "D02",
+      "resolution": "Espelhamento por eixo definido pelo usuário e pares por nome (_L/_R, _e/_d). Em personagens assimétricos, as deformações são copiadas em coordenadas normalizadas da caixa de cada parte, não em pixels absolutos. Partes sem par são listadas, não espelhadas.",
+      "acceptance": "Olho esquerdo espelhado para o direito difere ≤ 2 px após a normalização.",
+      "policy": "Decidido",
+      "steps": [
+        "D02"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "R08",
+      "refs": "P05/D06",
+      "resolution": "Comparar pesos de libigl/Rigby2D/Open Bone com distância inversa, normalização e pintura manual. Máximo inicial de quatro influências, ajustável conforme benchmark.",
+      "acceptance": "Pesos não negativos, soma 1 ±0,001, vértices sem influência tratados e poses sem descontinuidades injustificadas.",
+      "policy": "Procedimento",
+      "steps": [
+        "P05",
+        "D06"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "R09",
+      "refs": "P06/D06",
+      "resolution": "Comparar bake com runtime estendido (C05/C06). Avaliar FK/IK FABRIK do Godot, limites e pesos antes de congelar formato.",
+      "acceptance": "Poses simples e combinadas, alvos inalcançáveis e movimentos ao vivo; exportação legada somente se validada.",
+      "policy": "Procedimento",
+      "steps": [
+        "P06",
+        "D06"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "R10",
+      "refs": "D06/F01",
+      "resolution": "Definir ordem após testar composição upstream: entrada de parâmetros, deformadores, ossos, física e render; verificar espaços de coordenadas e evitar dupla aplicação no bake.",
+      "acceptance": "Testes com parâmetros simultâneos, FK/IK, física e exportação; ordem real registrada.",
+      "policy": "Procedimento",
+      "steps": [
+        "D06",
+        "F01"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "R11",
+      "refs": "D04/D05",
+      "resolution": "Limites por articulação e pose neutra editáveis; ângulos padrão são presets, não limites globais. Parâmetros nativos preservam suas faixas; normalizar somente no adaptador.",
+      "acceptance": "Entradas extremas, alvos inalcançáveis e modelos com faixas diferentes respeitam restrições.",
+      "policy": "Procedimento",
+      "steps": [
+        "D04",
+        "D05"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "R12",
+      "refs": "C01/C02",
+      "resolution": "Usar diferença de proporção, contorno alfa, UV e topologia; 5%/20% apenas heurísticas iniciais. Manter IDs, oferecer prévia e remapeamento; se incompatível, não destruir rig original.",
+      "acceptance": "Trocas compatíveis preservam chaves; imagens diferentes sinalizam risco, undo restaura integralmente.",
+      "policy": "Procedimento",
+      "steps": [
+        "C01",
+        "C02"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "L01",
+      "refs": "P10/E01",
+      "resolution": "Laboratório 3D obrigatório. Comparar backend original offscreen, Raylib e fastgltf; leitor próprio somente se alternativas forem inadequadas.",
+      "acceptance": "Viewport 3D, modelos e projeção funcionando no hardware de referência sem regressão 2D; meta 60 FPS aferida.",
+      "policy": "Procedimento",
+      "steps": [
+        "P10",
+        "E01"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "L02",
+      "refs": "E02",
+      "resolution": "Manequins próprios ou ativos com licença aprovada, adulto feminino/masculino e chibi; preservar atribuição e fonte editável.",
+      "acceptance": "Três modelos abrem, giram e possuem licença e hashes registrados.",
+      "policy": "Procedimento",
+      "steps": [
+        "E02"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "L03",
+      "refs": "E02/E03",
+      "resolution": "Proporções ajustáveis (cabeça, altura, ombros, cintura, braços e pernas); morph targets ou geometria procedural conforme P10.",
+      "acceptance": "Cada controle tem faixa e teste; valores persistidos; sem distorções não intencionais.",
+      "policy": "Procedimento",
+      "steps": [
+        "E02",
+        "E03"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "L04",
+      "refs": "E04/E05",
+      "resolution": "Comparar alinhamento por pontos anatômicos e controles manuais de escala/posição/rotação; referência de mínimos quadrados como candidato.",
+      "acceptance": "Erro medido em fixtures com resolução fixa (meta inicial 3 px); prévia sobreposta e ajuste manual.",
+      "policy": "Procedimento",
+      "steps": [
+        "E04",
+        "E05"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "L05",
+      "refs": "E06",
+      "resolution": "O 3D só gera valores de parâmetro: ângulo X = yaw ÷ 30°, ângulo Y = pitch ÷ 20°, ângulo Z = roll ÷ 30°, todos limitados a −1…1 e com faixas configuráveis. A deformação 2D continua sendo a interpolação nativa do Inochi2D.",
+      "acceptance": "Girar o manequim a 30° de yaw leva o parâmetro X exatamente a 1,0.",
+      "policy": "Decidido",
+      "steps": [
+        "E06"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "L06",
+      "refs": "E01/Q11",
+      "resolution": "Render offscreen e restauração de estado ou isolamento alternativo aprovado em P10.",
+      "acceptance": "30 min alternando 2D/3D e captura; zero erros gráficos ou artefatos de regressão.",
+      "policy": "Procedimento",
+      "steps": [
+        "E01",
+        "Q11"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "F01",
+      "refs": "P09/F01",
+      "resolution": "Física original é baseline; comparar PositionBasedDynamics/Box2D para lacunas comprovadas. Presets, vento e gravidade são obrigatórios também no modo próprio ao vivo; compatibilidade legada explicitada.",
+      "acceptance": "Estabilidade por FPS, comparação com original e runtime estendido se necessário; decisão P09.",
+      "policy": "Procedimento",
+      "steps": [
+        "P09",
+        "F01"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "F02",
+      "refs": "",
+      "resolution": "Predefinições iniciais (frequência · amortecimento): cabelo curto 3 Hz · 0,5; cabelo longo 1,5 Hz · 0,3; franja 4 Hz · 0,6; saia 2 Hz · 0,4; acessório pendurado 2,5 Hz · 0,2; orelhas 5 Hz · 0,7.",
+      "acceptance": "Calibradas uma vez nos modelos Q02 e aprovadas visualmente; valores finais gravados em fisica/predefinicoes.json.",
+      "policy": "Procedimento",
+      "steps": [],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "F03",
+      "refs": "Backlog 1.x",
+      "resolution": "Colisão entre partes do personagem é uma melhoria proposta, não um requisito aprovado; o Session também não a reproduziria.",
+      "acceptance": "Entra no backlog da 1.x.",
+      "policy": "Fora da 1.0",
+      "steps": [],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "F04",
+      "refs": "F03/F05",
+      "resolution": "Faixas iniciais da R2 para gravidade, frequência, amortecimento e vento são hipóteses; validar unidades do motor e calibrar. Vento deve funcionar no editor, runtime próprio e vídeo; INP legado informa limitações.",
+      "acceptance": "Valores extremos limitados, sem instabilidade; efeito reproduzido em preview e runtime próprio.",
+      "policy": "Procedimento",
+      "steps": [
+        "F03",
+        "F05"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "F05",
+      "refs": "F06/J01",
+      "resolution": "Passo fixo candidato de 1/120 s e aquecimento de 2 s; usar o vencedor P09. Sem depender do FPS de render.",
+      "acceptance": "Repetição determinística no mesmo ambiente, tolerância numérica/visual em GPUs distintas; duração e áudio corretos.",
+      "policy": "Procedimento",
+      "steps": [
+        "F06",
+        "J01"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "AN01",
+      "refs": "P07/G01",
+      "resolution": "Estender timeline original e comparar ImGuizmo. Tempo interno em unidades racionais/ticks ou segundos de precisão definida, sem limitar edição a 60 FPS.",
+      "acceptance": "Animações originais abrem sem perda; seek, FPS variados e exportação sincronizados.",
+      "policy": "Procedimento",
+      "steps": [
+        "P07",
+        "G01"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "AN02",
+      "refs": "G04",
+      "resolution": "Movimento reutilizável = anim/<nome>.ivtmov.json: faixas referenciadas pelo nome padrão do parâmetro, valores normalizados e nenhuma referência a nós do modelo.",
+      "acceptance": "Todo arquivo passa na validação do schema.",
+      "policy": "Decidido",
+      "steps": [
+        "G04"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "AN03",
+      "refs": "G04",
+      "resolution": "Camadas com peso e modos substituir/somar como extensão de animação, condicionada à compatibilidade; transição inicial 0,25 s.",
+      "acceptance": "Transições suaves dentro de tolerância, respeitando chaves intencionalmente descontínuas.",
+      "policy": "Procedimento",
+      "steps": [
+        "G04"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "AN04",
+      "refs": "P08/G03",
+      "resolution": "Comparar editor original, ImGuizmo (sequenciador/curvas) e ImPlot para gráficos. Interpolação constante, linear e Bézier, alças, seleção e undo.",
+      "acceptance": "Testes numéricos de curvas e edição; preservação da interpolação legada.",
+      "policy": "Procedimento",
+      "steps": [
+        "P08",
+        "G03"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "AN05",
+      "refs": "G05",
+      "resolution": "WAV/OGG/MP3/FLAC candidatos; comparar miniaudio e dr_libs para playback/decoding, FFmpeg externo para conversão quando necessário. PCM 48 kHz candidato interno.",
+      "acceptance": "Formatos aprovados abrem offline, seek e relógio estáveis; mensagens de erro e cancelamento.",
+      "policy": "Procedimento",
+      "steps": [
+        "G05"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "AN06",
+      "refs": "G05/J01",
+      "resolution": "O áudio é o relógio mestre. Tolerância: ≤ 1 quadro a 60 qps (16,7 ms) ao longo de 10 min.",
+      "acceptance": "Teste com claquete (bipe + clarão) medido no início e no fim do vídeo exportado.",
+      "policy": "Decidido",
+      "steps": [
+        "G05",
+        "J01"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "AN07",
+      "refs": "P16/G06",
+      "resolution": "Comparar Rhubarb Lip Sync (modo adequado ao PT- BR) com método de energia/formantes e recursos existentes. Visemas editáveis; sem prometer reconhecimento perfeito.",
+      "acceptance": "20 frases, ≥2 vozes e 3 avaliadores; meta inicial ≥80% de coerência, medir atraso e permitir correção manual.",
+      "policy": "Procedimento",
+      "steps": [
+        "P16",
+        "G06"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "AN08",
+      "refs": "G04/H01",
+      "resolution": "Ao aplicar um movimento noutro personagem, os parâmetros que faltarem são listados e ignorados, sem erro.",
+      "acceptance": "Movimento do modelo A roda no modelo B (ambos feitos com os modelos de rig do R04).",
+      "policy": "Decidido",
+      "steps": [
+        "G04",
+        "H01"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "T01",
+      "refs": "P11/P12/I02/I04/I05",
+      "resolution": "MediaPipe candidato para face, corpo e mãos; OpenSeeFace alternativa facial leve. Comparar precisão, consumo, latência e licença dos pesos; distribuir backend aprovado offline.",
+      "acceptance": "Face/corpo/mãos testados com câmera real, perda e recuperação; backend facial selecionável quando viável.",
+      "policy": "Procedimento",
+      "steps": [
+        "P11",
+        "P12",
+        "I02",
+        "I04",
+        "I05"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "T02",
+      "refs": "P14/I03",
+      "resolution": "Reutilizar apps/protocolos de celular compatíveis (VTube Studio, MeowFace, iFacialMocap são candidatos). Verificar licenças, custo, disponibilidade e modo LAN; app próprio somente se necessário ao requisito.",
+      "acceptance": "Ao menos uma solução suportada por plataforma-alvo conecta localmente sem nuvem obrigatória; instruções e limitações registradas.",
+      "policy": "Procedimento",
+      "steps": [
+        "P14",
+        "I03"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "T03",
+      "refs": "P14/I03",
+      "resolution": "Android e iOS como alvos de validação, conforme hardware e protocolos; não prometer disponibilidade gratuita de apps terceiros.",
+      "acceptance": "Teste real em Android e iPhone compatíveis, ≥15 min cada, reconexão e comunicação LAN.",
+      "policy": "Procedimento",
+      "steps": [
+        "P14",
+        "I03"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "T04",
+      "refs": "I01/I03",
+      "resolution": "Reaproveitar facetrack-d e protocolos do Session na revisão compatível; bridge para MediaPipe quando necessário. Pareamento e segurança conforme A06.",
+      "acceptance": "Mesmo protocolo validado em PC/celular; entradas inválidas, portas e desconexões testadas.",
+      "policy": "Procedimento",
+      "steps": [
+        "I01",
+        "I03"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "T05",
+      "refs": "I02/I04/I05",
+      "resolution": "Calibração: neutro por 3 s; amplitudes de cabeça; olhos/boca; pose corporal e mãos/dedos, quando ativos. Perfil salvo por dispositivo, sem guardar vídeo por padrão.",
+      "acceptance": "Neutro e amplitudes reproduzíveis, lateralidade e confiança verificadas; reset de perfil.",
+      "policy": "Procedimento",
+      "steps": [
+        "I02",
+        "I04",
+        "I05"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "T06",
+      "refs": "P13/I01/I02",
+      "resolution": "Mapa versionado para blendshapes, landmarks de face, pose e mãos. Faixas por parâmetro, inversão, confiança, filtro One Euro comparado com original.",
+      "acceptance": "Entradas documentadas; movimentos de cabeça, corpo e dedos mapeados; oclusão e latência testadas.",
+      "policy": "Procedimento",
+      "steps": [
+        "P13",
+        "I01",
+        "I02"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "T07",
+      "refs": "I02/I04/I05",
+      "resolution": "Ao perder o rastreamento, o último valor fica 0,5 s e depois volta à pose neutra em 1 s, com indicador na tela. Ao recuperar, volta em 0,3 s.",
+      "acceptance": "Tapar a câmera ou sair do quadro não gera salto visível.",
+      "policy": "Decidido",
+      "steps": [
+        "I02",
+        "I04",
+        "I05"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "T08",
+      "refs": "P11/I02",
+      "resolution": "Webcam mínima: 640×480 a 30 qps. Recomendada: 1280×720 a 30 qps com luz frontal.",
+      "acceptance": "Rastreamento estável por 10 min com a webcam mínima.",
+      "policy": "Decidido",
+      "steps": [
+        "P11",
+        "I02"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "T09",
+      "refs": "P19/I06/Q12",
+      "resolution": "Metas iniciais da R2: CPU ≤25% e GPU ≤30% na máquina recomendada, CPU ≤50% na mínima; medir em cenário real com face/corpo/mãos e OBS. Fixar orçamento após P19 e Q01, por backend e modo de uso.",
+      "acceptance": "Medições de 10 min e 24 h; manter 30 FPS de tracking e buscar p95 de latência <100 ms no cenário definido.",
+      "policy": "Procedimento",
+      "steps": [
+        "P19",
+        "I06",
+        "Q12"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "T10",
+      "refs": "P15/I06",
+      "resolution": "Comparar Spout2/plug-in OBS e captura de jogo/janela com alfa; chroma key como fallback identificado. Não fundir OBS ao editor.",
+      "acceptance": "1 h de transmissão com transparência real em caminho suportado, fallback e diferentes GPUs; OBS externo documentado.",
+      "policy": "Procedimento",
+      "steps": [
+        "P15",
+        "I06"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "E01",
+      "refs": "P17/J03",
+      "resolution": "Comparar PhotoshopAPI (C++ via ABI C), ag-psd e PSD SDK; escritor próprio em D apenas se alternativas falharem. Arte RGBA 8 bits, ordem, nomes, offsets, opacidade e visibilidade; não promete rig em PSD.",
+      "acceptance": "PSD validado em Krita/GIMP/Photoshop quando disponível; round-trip de camadas e pixels, Unicode e limites.",
+      "policy": "Procedimento",
+      "steps": [
+        "P17",
+        "J03"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "E02",
+      "refs": "P18/J01/J02",
+      "resolution": "MP4 e GIF obrigatórios. FFmpeg local com build redistribuível aprovado; H.264 somente se codec/licença/patentes aplicáveis forem resolvidos; WebM, MOV e PNG são extras opcionais.",
+      "acceptance": "MP4/GIF abrem em leitores de referência; áudio, FPS, duração, transparência quando suportada e licença aprovados.",
+      "policy": "Procedimento",
+      "steps": [
+        "P18",
+        "J01",
+        "J02"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "E03",
+      "refs": "J01/J02/Q12",
+      "resolution": "4K e 24/30/60 FPS como metas preliminares; sem limite arbitrário de 10 min. Estimar disco, RAM e tempo; streaming de quadros, fila e cancelamento.",
+      "acceptance": "Exportações longas e 4K em hardware de referência sem exaurir memória; falhas de espaço recuperáveis.",
+      "policy": "Procedimento",
+      "steps": [
+        "J01",
+        "J02",
+        "Q12"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "E04",
+      "refs": "D06/J04",
+      "resolution": "Validar INP legado para recursos representáveis e formato/runtime estendido para ossos/física não representáveis; aviso explícito de perdas.",
+      "acceptance": "Editor e runtime próprios preservam todos os recursos; original recebe apenas exportações legadas validadas.",
+      "policy": "Procedimento",
+      "steps": [
+        "D06",
+        "J04"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "E05",
+      "refs": "A05/J06",
+      "resolution": "CI Windows x64 com imagem de runner e ações fixadas, toolchain pinada, build upstream e adaptadores C/C++/processos, testes e SHA-256.",
+      "acceptance": "Dois builds limpos do mesmo commit passam; logs, versões e artefatos rastreáveis.",
+      "policy": "Procedimento",
+      "steps": [
+        "A05",
+        "J06"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "E06",
+      "refs": "J06/Q17",
+      "resolution": "Comparar NSIS (preferência anterior) e Inno Setup. Instalador inclui FFmpeg aprovado, modelos de tracking, DLLs, redistributables e demais funções essenciais; OBS e celular são externos.",
+      "acceptance": "Windows 10/11 limpo sem internet: instalar, editar, rastrear, exportar MP4/GIF/PSD, atualizar e desinstalar sem perder projetos.",
+      "policy": "Procedimento",
+      "steps": [
+        "J06",
+        "Q17"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "E07",
+      "refs": "Q20",
+      "resolution": "Pedir assinatura gratuita para projetos de código aberto (SignPath Foundation). Enquanto ela não sai, publicar o SHA-256 de cada arquivo e explicar o aviso do SmartScreen na página de download.",
+      "acceptance": "Executável e instalador assinados, ou o hash publicado junto de cada versão.",
+      "policy": "Procedimento",
+      "steps": [
+        "Q20"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "E08",
+      "refs": "Backlog 1.x",
+      "resolution": "Atualização automática é melhoria proposta. Na 1.0, Ajuda › Verificar atualizações apenas abre a página de versões.",
+      "acceptance": "Entra no backlog da 1.x.",
+      "policy": "Fora da 1.0",
+      "steps": [],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "Q01",
+      "refs": "",
+      "resolution": "Perfis mínimo/recomendado da R2 são provisórios: 4 núcleos/8 GB e 6 núcleos/16 GB; GPU e OpenGL conforme build real. Registrar CPU, GPU, driver, RAM, câmera, disco e Windows.",
+      "acceptance": "Máquinas reais de referência, requisitos publicados com evidência; metas calibradas antes da integração.",
+      "policy": "Procedimento",
+      "steps": [],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "Q02",
+      "refs": "A06/Q01",
+      "resolution": "Aka/Midori se autorizados e três fixtures próprias (chibi ~30 camadas, anime ~150, assimétrica ~400); incluir malhas com ilhas, buracos, modelos antigos e arquivos inválidos.",
+      "acceptance": "Fixtures licenciadas, hashes e cenários reproduzíveis.",
+      "policy": "Procedimento",
+      "steps": [
+        "A06",
+        "Q01"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "Q03",
+      "refs": "P19/Q12",
+      "resolution": "Metas R2 de 1,5 GB modelo pesado, 3 GB exportação 4K e crescimento ≤50 MB/h são iniciais; medir editor, runtime e processos auxiliares separadamente e em conjunto.",
+      "acceptance": "Orçamentos fixados em Q01; memória de pico e tendência de 24 h, sem vazamento confirmado.",
+      "policy": "Procedimento",
+      "steps": [
+        "P19",
+        "Q12"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "Q04",
+      "refs": "",
+      "resolution": "Baseline visual na mesma GPU/driver/resolução.",
+      "acceptance": "Comparador e revisão humana de",
+      "policy": "Procedimento",
+      "steps": [],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "Q05",
+      "refs": "Q02",
+      "resolution": "Meta inicial 99% dos pixels com diferença ≤4/255 e SSIM ≥0,98; tolerâncias por cena, máscaras e testes geométricos para diferenças intencionais. Cobertura de linhas inicial: core, mesh e rig ≥80%; physics, anim, tracking, export e lab3d ≥70%; UI ≥30% mais testes de fumaça. Testar adaptadores e contratos nativos separadamente.",
+      "acceptance": "regressões; mudança de tolerância documentada, não para ocultar bugs. Relatórios CI e cobertura; todos os cenários críticos executados independentemente da porcentagem; bloquear regressões sem justificativa.",
+      "policy": "Procedimento",
+      "steps": [
+        "Q02"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "Q06",
+      "refs": "Q01–Q06",
+      "resolution": "Cada critério deste documento vira pelo menos um caso em tests/casos/<ID>.md (pré-condição, passos, resultado esperado), escrito antes de a etapa começar.",
+      "acceptance": "Os 89 IDs têm caso escrito.",
+      "policy": "Procedimento",
+      "steps": [
+        "Q01",
+        "Q02",
+        "Q03",
+        "Q04",
+        "Q05",
+        "Q06"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "Q07",
+      "refs": "Q19/Q20",
+      "resolution": "S1 crítico: corrupção, perda, travamento grave, segurança; S2 grave: requisito principal quebrado sem contorno; S3 moderado; S4 leve. S1/S2 bloqueiam versão estável e qualquer release anunciada como aprovada; beta experimental explícita, sem risco de perda conhecido.",
+      "acceptance": "Zero S1/S2 conhecidos na 1.0; triagem, reprodução e reteste documentados.",
+      "policy": "Decidido",
+      "steps": [
+        "Q19",
+        "Q20"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "Q08",
+      "refs": "P20/Q16",
+      "resolution": "Revisão de dependências a cada 3 meses, num branch próprio e com Q04 e Q05 passando. Correções de segurança entram em até 7 dias.",
+      "acceptance": "Registro trimestral em docs/dependencias-revisao.md.",
+      "policy": "Decidido",
+      "steps": [
+        "P20",
+        "Q16"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "Q09",
+      "refs": "Q15",
+      "resolution": "SECURITY.md com canal privado (GitHub Security Advisories). Confirmação em até 72 h, correção de falha grave em até 14 dias e aviso público depois de corrigir.",
+      "acceptance": "Arquivo publicado e o canal testado uma vez.",
+      "policy": "Decidido",
+      "steps": [
+        "Q15"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "Q10",
+      "refs": "Q19",
+      "resolution": "Beta após todos os requisitos aprovados, incluindo Lab 3D. Proposta: 8 usuários, 4 semanas, 4 iniciantes/4 experientes, SUS ≥68 e ≥6/8 completam fluxo; consentimento e registro de feedback.",
+      "acceptance": "Critérios de usabilidade atingidos e S1/S2 corrigidos antes de 1.0; reteste dos bloqueadores.",
+      "policy": "Procedimento",
+      "steps": [
+        "Q19"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "Q11",
+      "refs": "Q20",
+      "resolution": "Versões SemVer. A 1.0.x recebe correções por 12 meses; novas 1.x saem a cada ~3 meses; o formato .ivtproj continua compatível em toda a série 1.x.",
+      "acceptance": "Política publicada em MANUTENCAO.md.",
+      "policy": "Decidido",
+      "steps": [
+        "Q20"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    },
+    {
+      "id": "Q12",
+      "refs": "Q13/Q20",
+      "resolution": "Estresse contínuo de pelo menos 24 h em modo ao vivo e cenários de edição/exportação; medir FPS, p95, latência ponta a ponta, CPU/GPU, memória e recuperação.",
+      "acceptance": "Relatório com logs e hardware, zero travamento/perda e metas aprovadas antes da 1.0.",
+      "policy": "Adiado (app integrado)",
+      "steps": [
+        "Q13",
+        "Q20"
+      ],
+      "execution_status": "pendente",
+      "evidence_namespace": "auditoria"
+    }
+  ]
+}

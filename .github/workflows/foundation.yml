@@ -1,0 +1,93 @@
+name: InochiVTuber - fundacao
+
+on:
+  pull_request:
+    branches: [v0_8]
+  push:
+    branches: [codex/a01-fundacao]
+  workflow_dispatch:
+    inputs:
+      build_application:
+        description: 'Tentar build experimental Windows do editor (dependencias ainda candidatas)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan-and-parser:
+    name: Fundacao e parser D - ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.14'
+      - name: Validar plano e mapa de codigo
+        run: python tools/validate_plan.py
+      - name: Testar rejeicao de planos invalidos
+        run: python -m unittest discover -s tests/foundation -v
+      - name: Preparar compilador candidato com SHA-256 conferido
+        run: python tools/setup_ldc.py --destination "${{ runner.temp }}/ivt-ldc"
+      - name: Compilar e executar testes isolados do parser
+        run: python tools/run_parser_tests.py
+      - name: Registrar ambiente sem aprovar build do editor
+        run: python tools/baseline_probe.py --output artifacts/environment.json
+      - name: Guardar evidencias da fundacao
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
+        with:
+          name: foundation-evidence-${{ matrix.os }}
+          path: |
+            artifacts/*.json
+            artifacts/*.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  upstream-windows-diagnostic:
+    name: Diagnostico experimental do upstream Windows x64
+    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.build_application) }}
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.14'
+      - name: Ler revisao candidata identificada em A01
+        id: baseline
+        shell: pwsh
+        run: |
+          $lock = Get-Content BASE.lock -Raw | ConvertFrom-Json
+          "sha=$($lock.creator.commit)" >> $env:GITHUB_OUTPUT
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.baseline.outputs.sha }}
+          path: baseline-source
+          persist-credentials: false
+      - name: Preparar LDC candidato por hash
+        run: python tools/setup_ldc.py --destination "${{ runner.temp }}/ivt-ldc"
+      - name: Tentar build original sem alteracoes de arquitetura
+        shell: pwsh
+        run: ./tools/windows_baseline.ps1 -SourceRoot baseline-source -TimeoutSeconds 900
+      - name: Guardar resultado real do diagnostico Windows
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: upstream-windows-diagnostic
+          path: |
+            artifacts/windows-application-build.json
+            artifacts/windows-application-build.log
+            baseline-source/dub.selections.json
+          if-no-files-found: warn
+          retention-days: 14

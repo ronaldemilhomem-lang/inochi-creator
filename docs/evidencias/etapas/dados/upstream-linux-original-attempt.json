@@ -1,0 +1,15 @@
+{
+  "source_commit": "dba60811cff224f8cc9ce367b1d9291bfa5f7640",
+  "command": [
+    "dub",
+    "build",
+    "--compiler=ldc2",
+    "--config=linux-full",
+    "--yes"
+  ],
+  "timeout_seconds": 180,
+  "exit_code": 124,
+  "phase_reached": "dependency_download",
+  "editor_compiled": false,
+  "windows_validated": false
+}

@@ -1,0 +1,31 @@
+funcao,etapa,arquivo,simbolo,linha,sha256,decisao
+Entrada e laço principal,A01,source/app.d,main,49,9d55337687ffc1f94f9ac0ae518534f0ef54dce63f1f8802473b06b44c34a6ef,preservar e avaliar extensao
+Atualização de animação e física,A01,source/app.d,incUpdate,131,9d55337687ffc1f94f9ac0ae518534f0ef54dce63f1f8802473b06b44c34a6ef,preservar e avaliar extensao
+Janela SDL2 e contexto OpenGL,B04,source/creator/core/package.d,incOpenWindow,196,8857708cf7765916cd3b68ac6897e9934498b86f24e7715026d7fbaadc834a61,preservar e avaliar extensao
+Docking e layout original,B03,source/creator/core/package.d,incSetDefaultLayout,659,8857708cf7765916cd3b68ac6897e9934498b86f24e7715026d7fbaadc834a61,preservar e avaliar extensao
+Desfazer/refazer,B05,source/creator/core/actionstack.d,incActionPush,39,0046faf9726442e9e40d2e53eff34b6d9d051c52ea7325f45fecb3dacb934d6f,preservar e avaliar extensao
+Desfazer/refazer,B05,source/creator/core/actionstack.d,incActionUndo,66,0046faf9726442e9e40d2e53eff34b6d9d051c52ea7325f45fecb3dacb934d6f,preservar e avaliar extensao
+Projeto e estado editor,B06,source/creator/package.d,Project,39,04a8eab354038947485b25d3828cb950ab153a5196bcc2916b9685926724f627,preservar e avaliar extensao
+Abertura INX,B06,source/creator/package.d,incOpenProject,212,04a8eab354038947485b25d3828cb950ab153a5196bcc2916b9685926724f627,preservar e avaliar extensao
+Salvar INX por arquivo temporário,B06,source/creator/package.d,incSaveProject,291,04a8eab354038947485b25d3828cb950ab153a5196bcc2916b9685926724f627,preservar e avaliar extensao
+Confirmação ao fechar,B06,source/creator/io/save.d,CloseAskHandler,140,97eab1ea10ef8c0fc0809ddcb3def2385e7feb254008658b12ceceb87f4695d7,preservar e avaliar extensao
+Autosave original,B06,source/creator/io/autosave.d,incAutosaveProject,138,0013abfd46851dcfadc8354f12831ada75d880e89d3ee63aeb60086274f680bd,preservar e avaliar extensao
+Importação PSD,C01,source/creator/io/psd.d,incImportPSD,180,e510b6404f4481ad214f50621fb6ed0befc6cded2dbfcf4f50e540e58a4b4044,preservar e avaliar extensao
+Importação KRA,C01,source/creator/io/kra.d,incImportKRA,180,38823626abbb9ad1851547f16dfe64567b137d17e1b76b0941f7e0fb67d3f842,preservar e avaliar extensao
+Automesh por contornos,C03,source/creator/viewport/common/automesh/contours.d,ContourAutoMeshProcessor,19,0486bda6afbf38a1e3225841da1e94ad4840923bec833226dffae68c28c6c312,preservar e avaliar extensao
+Automesh por grade,C04,source/creator/viewport/common/automesh/grid.d,GridAutoMeshProcessor,19,683c564c3f1bb6522bbbc0b92ffdbb436f8bd9dfeb784429bdb34f5d495549a7,preservar e avaliar extensao
+Interface de automesh,C04,source/creator/viewport/common/automesh/automesh.d,AutoMeshProcessor,5,4995e41d7ad2afe5a7d12d1bc0976d9175b6129a73a45dc919abed40aec77bc9,preservar e avaliar extensao
+Malha e edição,C06,source/creator/viewport/common/mesh.d,IncMesh,59,2a1cfbc7599e41e25568e92045f8652f1116f7e313a32a09594848def728cee7,preservar e avaliar extensao
+Extensões do modelo,D01,source/creator/ext/package.d,ExPuppet,15,a845f4de6fbb30a7c6876547403c01455c68ebc0d49474fccbddf0dea8403bf1,preservar e avaliar extensao
+Grupos de parâmetros,H01,source/creator/ext/param.d,ExParameterGroup,10,2ae551813dd9110123616bf7c10c3e8b40732ece08bda44ca0a4ab2157cdb20c,preservar e avaliar extensao
+Timeline original,G01,source/creator/panels/timeline.d,TimelinePanel,43,4c6a18821a0844fbbf52661efd8028a44e7142abdc9c9872d56d5ddfb32e1e5c,preservar e avaliar extensao
+Lista de animações,G04,source/creator/panels/animlist.d,AnimListPanel,21,481f875a938c4949d89bb44b043f1f1b39c9536bf88f533a6094379579121808,preservar e avaliar extensao
+Controle da animação,G02,source/creator/package.d,incAnimationKeyframeAdd,781,04a8eab354038947485b25d3828cb950ab153a5196bcc2916b9685926724f627,preservar e avaliar extensao
+Recepção de tracking experimental,I01,source/creator/viewport/test/package.d,incTestRestartTracker,136,f3bc9f37f0b595ad066e3f2dcb68a5d265bbc8ee6fcc65464605500c96c1e13f,preservar e avaliar extensao
+Painel de tracking experimental,I02,source/creator/panels/tracking.d,TrackingPanel,23,ed028f6299b7379cf719f9d2fdfd85dc23d0eefbe4410736e0226bcb84c347a0,preservar e avaliar extensao
+Vínculos do tracking,I01,source/creator/viewport/test/package.d,TrackingBinding,32,f3bc9f37f0b595ad066e3f2dcb68a5d265bbc8ee6fcc65464605500c96c1e13f,preservar e avaliar extensao
+Exportação INP,J04,source/creator/io/inpexport.d,incINPExport,383,383d8f682a3a33208fe34792963f4ab25230cdb96f06855f55e34f1b34e267cd,preservar e avaliar extensao
+Exportação por FFmpeg,J01,source/creator/io/videoexport.d,VideoEncodingContext,134,fca4a40b728e5a70d0c0ac8964210cc196d1e6323d2df92ec759745f2bf820c6,preservar e avaliar extensao
+Configuração FFmpeg,J01,source/creator/io/videoexport.d,VideoExportSettings,212,fca4a40b728e5a70d0c0ac8964210cc196d1e6323d2df92ec759745f2bf820c6,preservar e avaliar extensao
+Tradução e idiomas,B02,source/creator/core/i18n.d,incLocaleInit,86,e439e4eb9a9133da03961db3254dff748ad900f4af01a3c17bf6a40efd81014a,preservar e avaliar extensao
+Parser robusto de saída FFmpeg,A02,source/creator/io/codeclist.d,parseVideoCodecs,23,e73402227e1e0cc6c72421d278f4b84829e6feb396fbc9e596c1640822c0eb16,extracao do parser original; correção de bounds testada em D

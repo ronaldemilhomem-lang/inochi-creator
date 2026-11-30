@@ -1,0 +1,7 @@
+{
+  "source": "working tree based on dba60811cff224f8cc9ce367b1d9291bfa5f7640, with A02 parser correction",
+  "timeout_seconds": 600,
+  "exit_code": 124,
+  "phase_reached": "dependency_download",
+  "editor_compiled": false
+}

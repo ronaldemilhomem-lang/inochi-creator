@@ -1,0 +1,43 @@
+# InochiVTuber — fundação
+
+Referência: **InochiVTuber-Plano-Mestre-Revisao-3.docx**, 30/11/2026, 18 páginas. A arquitetura do aplicativo continua sendo a do upstream enquanto a fundação é validada.
+
+- [Auditoria A01](evidencias/etapas/A01.md): revisão exata, arquitetura, formatos e pontos de integração.
+- [Investigação A02](evidencias/etapas/A02.md): riscos comprovados por leitura e casos ainda sem reprodução gráfica.
+- [Critérios iniciais Q01](evidencias/etapas/Q01.md): ambiente, modelos e aceitação.
+- [Próximas entregas A02–A06](proximos-passos.md).
+- [Dependências e estado das 100 etapas](dependencias.csv).
+- [89 pendências e seus critérios originais](plano/auditoria.json).
+- [Mapa de código](mapa-codigo.csv) e [dependências declaradas](dependencias-diretas.csv).
+
+## Verificação local
+
+```sh
+python tools/validate_plan.py
+python -m unittest discover -s tests/foundation -v
+python tools/baseline_probe.py
+```
+
+Os dois primeiros comandos validam o registro e o grafo. O terceiro registra o ambiente; seu sucesso **não significa** que o aplicativo compilou. Para tentar a compilação experimental, com DUB, LDC e CMake instalados:
+
+```sh
+python tools/baseline_probe.py --build --timeout 600
+```
+
+Em Windows, carregue antes o ambiente x64 do Visual Studio 2022, incluindo `cl.exe` e `rc.exe`. A compilação upstream pode baixar dependências: o instalador offline ainda depende das etapas J06/Q14/Q17. O probe nunca aprova automaticamente a base e não executa o programa gráfico.
+
+`BASE.lock` registra **candidatos identificados**, com `approved_combination: null`. Ele ainda não é um lockfile de produção. A04 deve fixar a resolução DUB e todos os submódulos/ativos transitivos antes de aprová-lo.
+
+## Identificadores e evidências
+
+`etapas/A01` é a auditoria de arquitetura do roteiro. `auditoria/A01` é a pendência sobre ordem e gates. São registros diferentes. Evidências e casos ficam em subpastas separadas. O status `Decidido` do documento indica política; `execution_status` só muda depois de execução e evidência.
+
+O mapa contém âncoras e hashes do código auditado. Ao alterar um arquivo mapeado, revise os símbolos e atualize seus hashes; o CI identifica mapas desatualizados. Acrescente evidência antes de marcar uma etapa como concluída. O validador verifica existência de evidência, não substitui sua revisão humana.
+
+O grafo explicita a dependência de H01 antes de rig, clipes e tracking. P01/P02 e Q07 ficam liberados após A01; pesquisa independente pode continuar enquanto a combinação de build é resolvida. P20 é a aprovação consolidada das dependências aplicáveis, sem dispensar os pilotos exigidos por cada função.
+
+## CI desta entrega
+
+O workflow `InochiVTuber - fundacao` atende PRs contra `v0_8` e a branch de trabalho. Ele verifica plano, mapa, ferramentas e parser D em Linux/Windows; o resultado é distinto de build e teste gráfico do editor. Actions são fixadas por SHA; checkout/upload usam Node 24. O compilador candidato é baixado da release oficial LDC 1.40.0 e conferido contra os hashes registrados. Python é fixado em 3.12.14.
+
+Um job separado tenta compilar o upstream original em Windows x64 no push da branch de trabalho e, opcionalmente, por disparo manual. Ele faz um segundo checkout da revisão registrada em BASE.lock, sem a correção de A02, para distinguir original e fork. A resolução de dependências desse diagnóstico ainda é candidata. O Windows runner não substitui a validação de instalação limpa, câmera ou GPU reais. As evidências são JSON/logs; não há instalador nesta entrega.
