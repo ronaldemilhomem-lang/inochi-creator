@@ -30,7 +30,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.12.14'
+          python-version: '3.13.17'
       - name: Validar plano e mapa de codigo
         run: python tools/validate_plan.py
       - name: Testar rejeicao de planos invalidos
@@ -38,7 +38,15 @@ jobs:
       - name: Preparar compilador candidato com SHA-256 conferido
         run: python tools/setup_ldc.py --destination "${{ runner.temp }}/ivt-ldc"
       - name: Compilar e executar testes isolados do parser
+        if: runner.os != 'Windows'
         run: python tools/run_parser_tests.py
+      - name: Compilar e executar parser com MSVC x64
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          python tools/run_parser_tests.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Registrar ambiente sem aprovar build do editor
         run: python tools/baseline_probe.py --output artifacts/environment.json
       - name: Guardar evidencias da fundacao
@@ -63,7 +71,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.12.14'
+          python-version: '3.13.17'
       - name: Ler revisao candidata identificada em A01
         id: baseline
         shell: pwsh

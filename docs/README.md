@@ -38,6 +38,6 @@ O grafo explicita a dependência de H01 antes de rig, clipes e tracking. P01/P02
 
 ## CI desta entrega
 
-O workflow `InochiVTuber - fundacao` atende PRs contra `v0_8` e a branch de trabalho. Ele verifica plano, mapa, ferramentas e parser D em Linux/Windows; o resultado é distinto de build e teste gráfico do editor. Actions são fixadas por SHA; checkout/upload usam Node 24. O compilador candidato é baixado da release oficial LDC 1.40.0 e conferido contra os hashes registrados. Python é fixado em 3.12.14.
+O workflow `InochiVTuber - fundacao` atende PRs contra `v0_8` e a branch de trabalho. Ele verifica plano, mapa, ferramentas e parser D em Linux/Windows; o resultado é distinto de build e teste gráfico do editor. Actions são fixadas por SHA; checkout/upload usam Node 24. O compilador candidato é baixado da release oficial LDC 1.40.0 e conferido contra os hashes registrados. Python é fixado em 3.13.17, com pacotes Linux/Windows conferidos no manifesto oficial de actions/python-versions. Os testes locais iniciais rodaram em Python 3.12.14.
 
 Um job separado tenta compilar o upstream original em Windows x64 no push da branch de trabalho e, opcionalmente, por disparo manual. Ele faz um segundo checkout da revisão registrada em BASE.lock, sem a correção de A02, para distinguir original e fork. A resolução de dependências desse diagnóstico ainda é candidata. O Windows runner não substitui a validação de instalação limpa, câmera ou GPU reais. As evidências são JSON/logs; não há instalador nesta entrega.

@@ -1,0 +1,8 @@
+# Source-map hashes must describe the same bytes on Windows and Linux.
+*.d text eol=lf
+*.py text eol=lf
+*.csv text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.ps1 text eol=lf
