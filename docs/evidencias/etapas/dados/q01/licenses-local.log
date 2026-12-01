@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "components": 71,
+  "status_counts": {
+    "aprovado": 41,
+    "aprovado_teste": 5,
+    "bloqueado": 2,
+    "nao_distribuido": 19,
+    "proposto": 3,
+    "requer_decisao": 1
+  },
+  "distributed": 45,
+  "distributed_not_approved": [
+    "fonte-opendyslexic=proposto",
+    "nativo:freetype=proposto",
+    "nativo:sdl-libm=proposto",
+    "runtime:msvc=requer_decisao"
+  ],
+  "blocked_assets": [
+    "imagem-banner",
+    "marca-inochi2d"
+  ],
+  "errors": [],
+  "warnings": [
+    "imgui-backend-opengl-derivado: aviso não conferido (i2d-imgui ignorado)",
+    "dub:bindbc-sdl: aviso não conferido (bindbc-sdl ignorado)",
+    "dub:dcv: aviso não conferido (dcv ignorado)",
+    "dub:dcv: aviso não conferido (dcv ignorado)",
+    "dub:dxml: aviso não conferido (dxml ignorado)",
+    "dub:facetrack-d: aviso não conferido (facetrack-d ignorado)",
+    "dub:i18n-d: aviso não conferido (i18n-d ignorado)",
+    "dub:i2d-imgui: aviso não conferido (i2d-imgui ignorado)",
+    "dub:kra-d: aviso não conferido (kra-d ignorado)",
+    "dub:mir-linux-kernel: aviso não conferido (mir-linux-kernel ignorado)",
+    "dub:psd-d: aviso não conferido (psd-d ignorado)",
+    "dub:tinyfiledialogs: aviso não conferido (tinyfiledialogs ignorado)",
+    "dub:vmc-d: aviso não conferido (vmc-d ignorado)",
+    "nativo:SDL: aviso não conferido (i2d-imgui ignorado)",
+    "nativo:freetype: aviso não conferido (i2d-imgui ignorado)",
+    "nativo:freetype: aviso não conferido (i2d-imgui ignorado)",
+    "nativo:cimgui: aviso não conferido (i2d-imgui ignorado)",
+    "nativo:imgui: aviso não conferido (i2d-imgui ignorado)",
+    "nativo:sdl-hidapi: aviso não conferido (i2d-imgui ignorado)",
+    "nativo:sdl-hidapi: aviso não conferido (i2d-imgui ignorado)",
+    "nativo:sdl-yuv2rgb: aviso não conferido (i2d-imgui ignorado)",
+    "nativo:sdl-libm: aviso não conferido (i2d-imgui ignorado)",
+    "nativo:sdl-rotate: aviso não conferido (i2d-imgui ignorado)",
+    "nativo:freetype-bdf: aviso não conferido (i2d-imgui ignorado)",
+    "nativo:freetype-pcf: aviso não conferido (i2d-imgui ignorado)",
+    "nativo:freetype-zlib: aviso não conferido (i2d-imgui ignorado)"
+  ],
+  "distribution_approved": false
+}

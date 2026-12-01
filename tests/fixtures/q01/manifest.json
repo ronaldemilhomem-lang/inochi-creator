@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "stage": "Q01",
+  "generator": "tools/q01_fixtures.py",
+  "format_reference": {
+    "repository": "Inochi2D/inochi2d",
+    "commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5"
+  },
+  "license": "BSD-2-Clause",
+  "license_file": "tests/fixtures/q01/LICENSE",
+  "scope": "synthetic procedural fixtures; not benchmarks of real character complexity or approved UI/render",
+  "files": {
+    "chibi-30.inx": {
+      "sha256": "cbfa345e07ccc4ecec0509656037f9f4232dedbcbb98bd200dad27c8e566d503",
+      "bytes": 507696,
+      "valid": true,
+      "layers": 30,
+      "vertices": 128,
+      "triangles": 68,
+      "parameters": 3,
+      "textures": 30,
+      "texture_size": [
+        64,
+        64
+      ],
+      "head_ratio_design": 0.44
+    },
+    "anime-150.inx": {
+      "sha256": "1d6b200075df7240f137f349ed6bc2d27722fa7dda49b8f35bfebbad676d4174",
+      "bytes": 2529741,
+      "valid": true,
+      "layers": 150,
+      "vertices": 608,
+      "triangles": 308,
+      "parameters": 3,
+      "textures": 150,
+      "texture_size": [
+        64,
+        64
+      ],
+      "head_ratio_design": 0.24
+    },
+    "assimetrico-400.inx": {
+      "sha256": "14da1ed1e88ef5ee31fbb68cb2b281d881add8c21c0a10fa2c506db6963c708e",
+      "bytes": 6742544,
+      "valid": true,
+      "layers": 400,
+      "vertices": 1608,
+      "triangles": 808,
+      "parameters": 3,
+      "textures": 400,
+      "texture_size": [
+        64,
+        64
+      ],
+      "head_ratio_design": 0.29
+    },
+    "invalid-empty.inx": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "valid": false,
+      "expected": "reject_without_project_loss",
+      "sdk_behavior": "not_asserted; A06/Q06 must record observed behavior"
+    },
+    "invalid-magic.inx": {
+      "sha256": "719db1f0aa427850c7d303b8ade6e90999d3146d68892bce2e14b70729f36359",
+      "bytes": 100,
+      "valid": false,
+      "expected": "reject_without_project_loss",
+      "sdk_behavior": "not_asserted; A06/Q06 must record observed behavior"
+    },
+    "invalid-json-length.inx": {
+      "sha256": "c89425d21786de82b3462cbba059199a3d5a449c6831370b832498bd4d06e214",
+      "bytes": 14,
+      "valid": false,
+      "expected": "reject_without_project_loss",
+      "sdk_behavior": "not_asserted; A06/Q06 must record observed behavior"
+    },
+    "invalid-json.inx": {
+      "sha256": "535bdfc4030e320e8ffe2e5b289648fd18c08811d81c23f6e3040ce1df3b0cec",
+      "bytes": 25,
+      "valid": false,
+      "expected": "reject_without_project_loss",
+      "sdk_behavior": "not_asserted; A06/Q06 must record observed behavior"
+    },
+    "invalid-texture-truncated.inx": {
+      "sha256": "b5c99efe2358551c8a6fb9398ad196586ca8eb9e9f311d54405667d6c4545d03",
+      "bytes": 507679,
+      "valid": false,
+      "expected": "reject_without_project_loss",
+      "sdk_behavior": "not_asserted; A06/Q06 must record observed behavior"
+    },
+    "invalid-mesh-index.inx": {
+      "sha256": "3dddcf04f98425e2ff8a42a0712ce1bc633dc3092a2cb6e0f37d19f1a02e0a93",
+      "bytes": 507700,
+      "valid": false,
+      "expected": "reject_without_project_loss",
+      "sdk_behavior": "not_asserted; A06/Q06 must record observed behavior"
+    },
+    "invalid-texture-reference.inx": {
+      "sha256": "ac46f642c2db929c6fbfc8bc21b5cc027b4854eea50a19ff99a30dcebfd15d22",
+      "bytes": 507699,
+      "valid": false,
+      "expected": "reject_without_project_loss",
+      "sdk_behavior": "not_asserted; A06/Q06 must record observed behavior"
+    }
+  }
+}

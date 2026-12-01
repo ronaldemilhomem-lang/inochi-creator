@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "stage": "Q01",
+  "definitions_valid": true,
+  "critical_cases": 20,
+  "synthetic_models": 3,
+  "invalid_inputs": 7,
+  "hardware_blockers": [
+    "hardware_minimum: no Windows 10/11 reference record",
+    "hardware_recommended: no Windows 10/11 reference record"
+  ],
+  "q01_ready": false,
+  "application_validated": false,
+  "policy_sha256": "0b5525396b8a1e87e7db134af997d3a923ce433f9ec9888490d643af72e16868"
+}

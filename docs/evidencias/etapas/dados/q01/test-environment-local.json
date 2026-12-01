@@ -1,0 +1,12 @@
+{
+  "scope": "Linux SDK test only; not Windows reference hardware",
+  "python": "3.12.14",
+  "packages": [],
+  "package_query_exit_code": 1,
+  "copyright_sha256": {
+    "libegl1": "37920f219f60efa2fde5d003c51be0608b2159cc74c5eb6d70d630907db2d9a3",
+    "libegl-mesa0": "55268f06fbc193ee1a4fe694045a9cec58ba727d74bb17b5b1d54de36873a038",
+    "libgl1": "37920f219f60efa2fde5d003c51be0608b2159cc74c5eb6d70d630907db2d9a3",
+    "libgl1-mesa-dri": "55268f06fbc193ee1a4fe694045a9cec58ba727d74bb17b5b1d54de36873a038"
+  }
+}

@@ -3,7 +3,7 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "InochiVTuber-base-windows-x64",
-  "documentNamespace": "https://github.com/ronaldemilhomem-lang/inochi-creator/spdx/windows-x64/89ad52b45539eb6876f3eb15198870a679f6747b-d1091403f55d37bd",
+  "documentNamespace": "https://github.com/ronaldemilhomem-lang/inochi-creator/spdx/windows-x64/89ad52b45539eb6876f3eb15198870a679f6747b-e8b62b6313258a8f",
   "creationInfo": {
     "created": "2026-12-01T00:00:00Z",
     "creators": [
@@ -583,7 +583,7 @@
       "licenseConcluded": "CC-BY-4.0",
       "licenseDeclared": "CC-BY-4.0",
       "copyrightText": "Design e rigging: seagetch",
-      "comment": "status=aprovado_teste; distribuido=nao; vinculo=nenhum. README de example-models (sha256 dba900d3…): CC BY 4.0. Uso como fixture autorizado com atribuição e indicação de alterações; hashes são os oids LFS (conteúdo ainda não baixado/conferido: A06)."
+      "comment": "status=aprovado_teste; distribuido=nao; vinculo=nenhum. INX baixado sem alteracao e SHA-256/bytes conferidos em Q01 (dados/q01/references-local.json). PSD continua identificado pelo ponteiro LFS e ainda nao foi baixado; validacao grafica e roundtrip no Creator/Session ficam para A06."
     },
     {
       "name": "Modelo Midori (exemplo oficial Inochi2D)",
@@ -593,7 +593,37 @@
       "licenseConcluded": "CC-BY-4.0",
       "licenseDeclared": "CC-BY-4.0",
       "copyrightText": "Design e rigging: seagetch",
-      "comment": "status=aprovado_teste; distribuido=nao; vinculo=nenhum. README de example-models (sha256 dba900d3…): CC BY 4.0. Uso como fixture autorizado com atribuição e indicação de alterações; hashes são os oids LFS (conteúdo ainda não baixado/conferido: A06)."
+      "comment": "status=aprovado_teste; distribuido=nao; vinculo=nenhum. INX baixado sem alteracao e SHA-256/bytes conferidos em Q01 (dados/q01/references-local.json). PSD continua identificado pelo ponteiro LFS e ainda nao foi baixado; validacao grafica e roundtrip no Creator/Session ficam para A06."
+    },
+    {
+      "name": "Fixture procedural Q01 anime-150",
+      "SPDXID": "SPDXRef-modelo-q01-anime-150",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-2-Clause",
+      "licenseDeclared": "BSD-2-Clause",
+      "copyrightText": "Copyright (c) 2026, InochiVTuber contributors",
+      "comment": "status=aprovado_teste; distribuido=nao; vinculo=nenhum. Arte geometrica procedural de teste; hashes e contagens versionados no manifesto Q01. Nao incluida no instalador; nao representa carga completa de rig artistico."
+    },
+    {
+      "name": "Fixture procedural Q01 assimetrico-400",
+      "SPDXID": "SPDXRef-modelo-q01-assimetrico-400",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-2-Clause",
+      "licenseDeclared": "BSD-2-Clause",
+      "copyrightText": "Copyright (c) 2026, InochiVTuber contributors",
+      "comment": "status=aprovado_teste; distribuido=nao; vinculo=nenhum. Arte geometrica procedural de teste; hashes e contagens versionados no manifesto Q01. Nao incluida no instalador; nao representa carga completa de rig artistico."
+    },
+    {
+      "name": "Fixture procedural Q01 chibi-30",
+      "SPDXID": "SPDXRef-modelo-q01-chibi-30",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-2-Clause",
+      "licenseDeclared": "BSD-2-Clause",
+      "copyrightText": "Copyright (c) 2026, InochiVTuber contributors",
+      "comment": "status=aprovado_teste; distribuido=nao; vinculo=nenhum. Arte geometrica procedural de teste; hashes e contagens versionados no manifesto Q01. Nao incluida no instalador; nao representa carga completa de rig artistico."
     },
     {
       "name": "SDL 2.28.2",
@@ -1059,6 +1089,21 @@
     },
     {
       "spdxElementId": "SPDXRef-modelo-midori",
+      "relationshipType": "TEST_OF",
+      "relatedSpdxElement": "SPDXRef-File-inochi-creator.exe"
+    },
+    {
+      "spdxElementId": "SPDXRef-modelo-q01-anime-150",
+      "relationshipType": "TEST_OF",
+      "relatedSpdxElement": "SPDXRef-File-inochi-creator.exe"
+    },
+    {
+      "spdxElementId": "SPDXRef-modelo-q01-assimetrico-400",
+      "relationshipType": "TEST_OF",
+      "relatedSpdxElement": "SPDXRef-File-inochi-creator.exe"
+    },
+    {
+      "spdxElementId": "SPDXRef-modelo-q01-chibi-30",
       "relationshipType": "TEST_OF",
       "relatedSpdxElement": "SPDXRef-File-inochi-creator.exe"
     },

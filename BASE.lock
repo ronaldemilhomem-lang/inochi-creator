@@ -1084,6 +1084,26 @@
       "Aka.inx": "dbf82ffb86d1c761bca883ad37ec1c47487a447f8104290b459ce60aaee81e0f",
       "Midori.inx": "bfa33997dad3b7b94bca3a0dc61241fd5f2464ed9e3d28381bafc8ad5fcc870a"
     },
-    "downloaded_and_verified": false
+    "downloaded_and_verified": true,
+    "download_evidence": "docs/evidencias/etapas/dados/q01/references-local.json",
+    "runtime_validated": false,
+    "synthetic_corpus": {
+      "manifest": "tests/fixtures/q01/manifest.json",
+      "generator": "tools/q01_fixtures.py",
+      "license": "BSD-2-Clause",
+      "models": [
+        30,
+        150,
+        400
+      ],
+      "native_validation": "SDK 0.8.7, Linux EGL/Mesa, normalized state and RGBA roundtrip; editor UI/Windows pending"
+    }
+  },
+  "quality_definition": {
+    "stage": "Q01",
+    "state": "defined_pending_reference_hardware",
+    "policy": "docs/qualidade/criterios.json",
+    "critical_cases": "tests/casos/qualidade/casos-criticos.csv",
+    "a06_released": false
   }
 }

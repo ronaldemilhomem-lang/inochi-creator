@@ -15,9 +15,9 @@ Q01, P01/P02 e análise de CI podem avançar sem adicionar recursos dependentes 
 P01 concluída. O grafo libera P03 e mantém P02, Q02, Q07 e Q01 (em andamento). A06 espera a Q01.
 
 1. **Decisões do dono (ADR-004):** aprovar FTL, Bitstream-Vera e SunPro como permissivas; escolher como entregar o runtime Visual C++; definir a identidade visual. Não bloqueiam P03/Q02, mas bloqueiam qualquer distribuição.
-2. **Q01:** fixar os perfis de hardware e as fixtures. Aka/Midori já estão autorizados (CC BY 4.0) e identificados por SHA-256; faltam as três fixtures próprias (30/150/400 camadas) e arquivos inválidos.
+2. **Q01:** fixar os perfis de hardware e as fixtures. Aka/Midori estão autorizados (CC BY 4.0), baixados e conferidos por SHA-256; as três fixtures procedurais (30/150/400 camadas) e sete entradas inválidas foram geradas; roundtrips SDK e downloads oficiais foram conferidos. Faltam registrar/revisar os perfis reais Windows mínimo/recomendado e suas condições de ensaio.
 3. **P03:** ABI C versionada D/C++ com teste de ida e volta, sobre o build fixado.
 4. **Q02:** testes unitários de geometria, parâmetros, física e serialização.
-5. **A06**, quando liberada: baixar Aka/Midori no CI conferindo os hashes, abrir/salvar/exportar no `.exe` reproduzível e empacotar com `THIRD-PARTY-NOTICES.txt`.
+5. **A06**, quando liberada: reobter/conferir Aka/Midori e corpus Q01, abrir/salvar/exportar no `.exe` reproduzível e empacotar com `THIRD-PARTY-NOTICES.txt`.
 
 Decisões dos PRs #471/#423/#438 ficam ligadas a B05/B02/C04–C06. O #402 requer redesenho. Ver A03 e ADR-001.
