@@ -168,6 +168,7 @@ string incShowSaveDialog(const(TFD_Filter)[] filters, string fname, string title
 //
 
 void incCreatePartsFromFiles(string[] files) {
+    import std.algorithm.searching : startsWith;
     import std.path: baseName, extension;
     import inochi2d: ShallowTexture, inTexPremultiply, Puppet, inCreateSimplePart;
     import creator.actions: incAddChildWithHistory;
@@ -190,7 +191,7 @@ void incCreatePartsFromFiles(string[] files) {
                     );
                 } catch (Exception ex) {
 
-                    if (ex.msg[0 .. 11] == "unsupported") {
+                    if (ex.msg.startsWith("unsupported")) {
                         incDialog(__("Error"), _("%s is not supported").format(fname));
                     } else incDialog(__("Error"), ex.msg);
                 }

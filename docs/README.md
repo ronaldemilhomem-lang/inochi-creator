@@ -3,7 +3,7 @@
 Referência: **InochiVTuber-Plano-Mestre-Revisao-3.docx**, 30/11/2026, 18 páginas. A arquitetura do aplicativo continua sendo a do upstream enquanto a fundação é validada.
 
 - [Auditoria A01](evidencias/etapas/A01.md): revisão exata, arquitetura, formatos e pontos de integração.
-- [Investigação A02](evidencias/etapas/A02.md): riscos comprovados por leitura e casos ainda sem reprodução gráfica.
+- [Investigação A02](evidencias/etapas/A02.md): regressões de save, imagem e configuração de tracking corrigidas; limites de integração explícitos.
 - [Critérios iniciais Q01](evidencias/etapas/Q01.md): ambiente, modelos e aceitação.
 - [Próximas entregas A02–A06](proximos-passos.md).
 - [Dependências e estado das 100 etapas](dependencias.csv).
@@ -27,6 +27,8 @@ python tools/baseline_probe.py --build --timeout 600
 Em Windows, carregue antes o ambiente x64 do Visual Studio 2022, incluindo `cl.exe` e `rc.exe`. A compilação upstream pode baixar dependências: o instalador offline ainda depende das etapas J06/Q14/Q17. O probe nunca aprova automaticamente a base e não executa o programa gráfico.
 
 `BASE.lock` registra **candidatos identificados**, com `approved_combination: null`. Ele ainda não é um lockfile de produção. A04 deve fixar a resolução DUB e todos os submódulos/ativos transitivos antes de aprová-lo.
+
+Com LDC no PATH, `python tools/run_save_tests.py` executa 14 blocos D com corpos reais de funções e filesystem real; UI/serializador/adaptador são substitutos. `python tools/run_parser_tests.py` executa os cinco blocos do parser. O CI repete os testes em Windows e Linux. Os scripts não iniciam a interface do editor.
 
 ## Identificadores e evidências
 

@@ -2,7 +2,7 @@
 
 | Etapa | Trabalho imediato | Evidência necessária para concluir |
 |---|---|---|
-| A02 | Reproduzir SAVE-01 em cópia descartável; testar mensagens curtas em importação/FFmpeg; pesquisar issues relacionadas | Casos, revisão, resultados reais e regressão; distinguir suspeitas estáticas de reprodução. |
+| A02 | Concluída: reproduções e correções de save, erro de imagem e configuração de tracking; ver relatório | Suíte de 14 blocos D e evidências; integração gráfica/dispositivos fica nas etapas próprias. |
 | A03 | Examinar os 35 commits entre tag e fork e PRs/issues correspondentes | Registro por correção: problema, SHA/PR, licença, benefício, teste e decisão de reaproveitamento. |
 | A04 | Escolher base; conferir resolução DUB completa; obter SDK/binding/DCV e submódulos por SHA | BASE.lock aprovado, resolução DUB rastreada, toolchain Windows e inventário de ativos/DLLs. |
 | A05 | Compilar original em Windows x64, sem mudanças de arquitetura; repetir em ambiente limpo | Logs completos com exit code e versões, executável e hash, dois builds verificáveis e CI funcional. |

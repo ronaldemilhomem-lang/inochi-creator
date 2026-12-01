@@ -40,12 +40,17 @@ jobs:
       - name: Compilar e executar testes isolados do parser
         if: runner.os != 'Windows'
         run: python tools/run_parser_tests.py
+      - name: Testar falhas de gravacao e tratamento de imagens
+        if: runner.os != 'Windows'
+        run: python tools/run_save_tests.py
       - name: Compilar e executar parser com MSVC x64
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           . ./tools/windows_environment.ps1
           python tools/run_parser_tests.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/run_save_tests.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Registrar ambiente sem aprovar build do editor
         run: python tools/baseline_probe.py --output artifacts/environment.json

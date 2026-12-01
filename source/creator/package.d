@@ -289,18 +289,16 @@ bool incOpenProject(string mainPath, string backupPath) {
     return true;
 }
 
-void incSaveProject(string path, string autosaveStamp = "") {
+/// Returns true only after the project has been written and committed.
+bool incSaveProject(string path, string autosaveStamp = "") {
     import std.path : setExtension, baseName;
     try {
         string finalPath;
         bool isAutosave = autosaveStamp.length > 0 ? true : false;
         if (isAutosave) {
             finalPath = path ~ "_" ~ autosaveStamp ~ ".inx";
-            incAddPrevAutosave(finalPath);
         } else {
             finalPath = path.setExtension(".inx");
-            currProjectPath = path;
-            incAddPrevProject(finalPath);
         }
 
         // Remember to populate texture slots otherwise things will break real bad!
@@ -313,14 +311,24 @@ void incSaveProject(string path, string autosaveStamp = "") {
         inWriteINPPuppet(incActivePuppet(), swapPath);
         rename(swapPath, finalPath);
 
-        if (!isAutosave) incReleaseLockfile();
+        // Failed writes must not change the active path or register a file
+        // that does not exist. In particular, closing depends on this result.
+        if (isAutosave) {
+            incAddPrevAutosave(finalPath);
+        } else {
+            currProjectPath = finalPath;
+            incAddPrevProject(finalPath);
+            incReleaseLockfile();
+        }
         incActivePuppet().resetDrivers();
 
         incSetStatus(_("%s saved successfully.").format(currProjectPath));
         incSetWindowTitle(currProjectPath.baseName);
+        return true;
     } catch(Exception ex) {
-        incSetStatus(_("Failed to save %s").format(currProjectPath));
+        incSetStatus(_("Failed to save %s").format(path));
         incDialog(__("Error"), ex.msg);
+        return false;
     }
 }
 
