@@ -21,7 +21,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 ROLES = {"linked_windows", "linked_linux_only", "resolution_only", "build_tool"}
-GIT_SAFE = ["-c", "protocol.file.allow=never", "-c", "core.autocrlf=false", "-c", "core.longpaths=true"]
+# LF checkouts on every platform: recorded license hashes and sources stay byte-identical.
+GIT_SAFE = ["-c", "protocol.file.allow=never", "-c", "core.autocrlf=false", "-c", "core.eol=lf",
+            "-c", "core.longpaths=true"]
 
 
 class LockError(ValueError):
@@ -100,6 +102,20 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def remove_tree(path: Path) -> None:
+    """rmtree that also removes read-only Git objects on Windows."""
+    def make_writable(function, target, _info):
+        os.chmod(target, 0o700)
+        function(target)
+    shutil.rmtree(path, onexc=make_writable)
+
+
+def license_candidates(directory: Path) -> list[dict]:
+    names = sorted(p for p in directory.iterdir() if p.is_file() and p.name.lower().split(".")[0]
+                   in {"license", "licence", "copying", "license_1_0", "unlicense"})
+    return [{"file": p.name, "sha256": sha256(p)} for p in names]
+
+
 def reusable(dest: Path, dep: dict) -> bool:
     if not (dest / ".git").exists() or not dep.get("commit"):
         return False
@@ -124,16 +140,20 @@ def fetch_one(dep: dict, dest: Path, allow_unpinned: bool) -> dict:
         entry["action"] = "reused"
     else:
         if dest.exists():
-            shutil.rmtree(dest)
+            remove_tree(dest)
         dest.mkdir(parents=True)
         git(dest, "init", "-q")
         git(dest, "config", "core.autocrlf", "false")
+        git(dest, "config", "core.eol", "lf")
         git(dest, "config", "core.longpaths", "true")
         git(dest, "remote", "add", "origin", dep["repository"])
         tag_ref = f"+refs/tags/{dep['tag']}:refs/tags/{dep['tag']}"
         # The tag is fetched too: DUB and gitver derive versions from `git describe`.
         git(dest, "fetch", "-q", "--depth", "1", "--no-tags", "origin", tag_ref)
-        if dep.get("commit"):
+        if dep.get("commit") and subprocess.run(
+                ["git", *GIT_SAFE, "-C", str(dest), "cat-file", "-e", f"{dep['commit']}^{{commit}}"],
+                capture_output=True).returncode != 0:
+            # Tag does not carry the pinned commit: fetch it explicitly (tag check fails below).
             git(dest, "fetch", "-q", "--depth", "1", "--no-tags", "origin", dep["commit"])
         target = dep.get("commit") or f"refs/tags/{dep['tag']}^{{commit}}"
         git(dest, "-c", "advice.detachedHead=false", "checkout", "-q", "--detach", target)
@@ -176,6 +196,12 @@ def fetch_one(dep: dict, dest: Path, allow_unpinned: bool) -> dict:
         if sha256(dest / lic["file"]) != lic["sha256"]:
             raise LockError(f"{dep['name']}: licença divergente {lic['file']}")
     entry["license_files_verified"] = len(dep.get("license_files", []))
+    if not dep.get("license_files"):
+        entry["license_files_found"] = license_candidates(dest)
+        for name in ("dub.sdl", "dub.json"):
+            if (dest / name).is_file():
+                entry["manifest_sha256"] = {name: sha256(dest / name)}
+                break
     return entry
 
 

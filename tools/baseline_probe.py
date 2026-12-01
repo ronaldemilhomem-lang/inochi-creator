@@ -119,7 +119,7 @@ def main() -> int:
         summary = {key: report.get(key) for key in ("application_build", "exit_code", "duration_seconds",
                                                     "binary_sha256", "binary_size", "pinned")}
         summary["outputs"] = [f"{item['path']}={item['sha256']}" for item in report.get("output_files", [])][:12]
-        summary["tools"] = {name: (info.get("version_output") or "").splitlines()[0][:120]
+        summary["tools"] = {name: next(iter((info.get("version_output") or "").splitlines()), "")[:120]
                             for name, info in report["tools"].items() if info.get("available")}
         print(f"::notice title=baseline_probe::{json.dumps(summary, ensure_ascii=False)}")
     print(json.dumps({"report": str(output), "application_build": report["application_build"],

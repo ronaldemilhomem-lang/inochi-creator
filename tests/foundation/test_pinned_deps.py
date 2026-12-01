@@ -4,6 +4,8 @@ import copy
 import io
 import json
 from pathlib import Path
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -86,12 +88,13 @@ class FetchTests(unittest.TestCase):
 
     def setUp(self):
         self.temp = Path(tempfile.mkdtemp())
-        self.addCleanup(subprocess.run, ["rm", "-rf", str(self.temp)])
+        self.addCleanup(pinned_deps.remove_tree, self.temp)
         self.upstream = self.temp / "upstream"
         self.upstream.mkdir()
         git(self.upstream, "init", "-q")
-        (self.upstream / "LICENSE").write_text("fixture license\n", encoding="utf-8")
-        (self.upstream / "dub.sdl").write_text('name "fixture"\n', encoding="utf-8")
+        git(self.upstream, "config", "core.autocrlf", "false")
+        (self.upstream / "LICENSE").write_bytes(b"fixture license\n")
+        (self.upstream / "dub.sdl").write_bytes(b'name "fixture"\n')
         git(self.upstream, "add", "-A")
         git(self.upstream, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "v1")
         git(self.upstream, "tag", "v1.0.0")
@@ -100,7 +103,8 @@ class FetchTests(unittest.TestCase):
         self.dep = {"name": "fixture", "version": "1.0.0", "repository": self.upstream.as_uri(),
                     "tag": "v1.0.0", "commit": self.commit, "tree": self.tree, "role": "linked_windows",
                     "license_files": [{"file": "LICENSE", "sha256": pinned_deps.sha256(self.upstream / "LICENSE")}]}
-        patcher = patch.object(pinned_deps, "GIT_SAFE", ["-c", "protocol.file.allow=always"])
+        patcher = patch.object(pinned_deps, "GIT_SAFE", ["-c", "protocol.file.allow=always",
+                                                         "-c", "core.autocrlf=false", "-c", "core.eol=lf"])
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -119,11 +123,16 @@ class FetchTests(unittest.TestCase):
                 pinned_deps.fetch_one(dep, self.temp / key, allow_unpinned=False)
 
     def test_moved_tag_is_rejected(self):
-        (self.upstream / "dub.sdl").write_text('name "fixture2"\n', encoding="utf-8")
+        (self.upstream / "dub.sdl").write_bytes(b'name "fixture2"\n')
         git(self.upstream, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "v2")
         git(self.upstream, "tag", "-f", "v1.0.0")
         with self.assertRaises(pinned_deps.LockError):
             pinned_deps.fetch_one(self.dep, self.temp / "moved", allow_unpinned=False)
+
+    def test_missing_license_record_reports_found_files(self):
+        dep = dict(self.dep, license_files=[])
+        entry = pinned_deps.fetch_one(dep, self.temp / "found", allow_unpinned=False)
+        self.assertEqual([f["file"] for f in entry["license_files_found"]], ["LICENSE"])
 
     def test_unpinned_requires_explicit_flag(self):
         dep = dict(self.dep, commit=None, tree=None, pin_status="tag_only_pending_ci")
@@ -137,7 +146,7 @@ class FetchTests(unittest.TestCase):
         child = self.temp / "child"
         child.mkdir()
         git(child, "init", "-q")
-        (child / "f").write_text("x", encoding="utf-8")
+        (child / "f").write_bytes(b"x")
         git(child, "add", "-A")
         git(child, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "c")
         git(self.upstream, "-c", "protocol.file.allow=always", "submodule", "add", "-q", child.as_uri(), "deps/child")

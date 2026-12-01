@@ -74,6 +74,7 @@ class BaselineProbeTests(unittest.TestCase):
 
             with patch.object(baseline_probe, "ROOT", root), \
                  patch.object(sys, "argv", args), \
+                 patch.dict(baseline_probe.os.environ, {"GITHUB_ACTIONS": "true"}), \
                  patch.object(baseline_probe, "run_version", return_value={"available": True}), \
                  patch.object(baseline_probe.platform, "system", return_value="Linux"), \
                  patch.object(baseline_probe.platform, "platform", return_value="Linux-test-fixture"), \

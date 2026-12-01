@@ -615,13 +615,18 @@
       "version": "1.1.1",
       "repository": "https://gitlab.com/AntonMeep/silly.git",
       "tag": "v1.1.1",
-      "commit": null,
-      "tree": null,
+      "commit": "9c7743d73b7dae6c7ec841fe719d0a04a99096b9",
+      "tree": "462a3f496b54e77dc68bb6ad0b8d644014cf87da",
       "role": "linked_windows",
       "license_declared": null,
       "license_files": [],
-      "pin_status": "tag_only_pending_ci",
-      "note": "gitlab.com bloqueado no ambiente de autoria; o espelho GitHub AntonMeep/silly termina em v0.8.2. Commit/tree/licença serão conferidos pelo CI e registrados antes da aprovação."
+      "note": "O espelho GitHub AntonMeep/silly termina em v0.8.2. Commit/tree conferidos somente pelo CI; licença declarada e arquivos a registrar pelo relatório do CI (P01).",
+      "pin_source": {
+        "resolved_by": "CI GitHub Actions (gitlab.com inacessível no ambiente de autoria)",
+        "run": "https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/46552536038",
+        "job_id": 142319308230,
+        "method": "tag v1.1.1 obtida de gitlab.com; commit/tree reportados por tools/pinned_deps.py"
+      }
     },
     {
       "name": "stdx-allocator",
@@ -843,7 +848,6 @@
   ],
   "approved_combination": null,
   "approval_requires": [
-    "A04: silly fixado por commit/tree conferido pelo CI",
     "A04: build Windows x64 da combinação fixada com exit 0 e hashes do executável/DLLs",
     "A05: dois builds Windows verificáveis e CI funcional",
     "A06: abertura/salvamento/exportação com fixtures autorizadas",
