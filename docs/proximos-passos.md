@@ -10,13 +10,14 @@
 
 Q01, P01/P02 e análise de CI podem avançar sem adicionar recursos dependentes ao aplicativo. Não tratar a versão escolhida automaticamente pelo resolvedor DUB como aprovada. A escolha de runtime para ossos/física permanece em P06 antes de D04–D06.
 
-## Próximas entregas após A05
+## Próximas entregas após P01
 
-O grafo libera Q02 e mantém P01, P02, Q07 e Q01 (em andamento). A06 espera Q01 e P01.
+P01 concluída. O grafo libera P03 e mantém P02, Q02, Q07 e Q01 (em andamento). A06 espera a Q01.
 
-1. **P01, caminho crítico:** inventário SPDX dos 38 pacotes e 7 submódulos a partir do `BASE.lock`, incluindo os oito pacotes sem arquivo de licença na raiz (A04-LIC-01) e o `silly`, cuja licença só pode ser conferida pelo CI. Também os avisos de fontes/ícones em `res/` e as obrigações do runtime Visual C++ e do FreeType (FTL/GPL-2).
-2. **Q01:** fixtures autorizadas (modelos de 30/150/400 camadas, próprios ou licenciados) e perfis de hardware; necessárias para A06.
-3. **Q02:** testes unitários de geometria, parâmetros, física e serialização sobre o build fixado; usar o CI existente.
-4. **A06**, quando liberada: abrir/salvar/exportar no `.exe` reproduzível, usando a fumaça Windows como base de automação.
+1. **Decisões do dono (ADR-004):** aprovar FTL, Bitstream-Vera e SunPro como permissivas; escolher como entregar o runtime Visual C++; definir a identidade visual. Não bloqueiam P03/Q02, mas bloqueiam qualquer distribuição.
+2. **Q01:** fixar os perfis de hardware e as fixtures. Aka/Midori já estão autorizados (CC BY 4.0) e identificados por SHA-256; faltam as três fixtures próprias (30/150/400 camadas) e arquivos inválidos.
+3. **P03:** ABI C versionada D/C++ com teste de ida e volta, sobre o build fixado.
+4. **Q02:** testes unitários de geometria, parâmetros, física e serialização.
+5. **A06**, quando liberada: baixar Aka/Midori no CI conferindo os hashes, abrir/salvar/exportar no `.exe` reproduzível e empacotar com `THIRD-PARTY-NOTICES.txt`.
 
 Decisões dos PRs #471/#423/#438 ficam ligadas a B05/B02/C04–C06. O #402 requer redesenho. Ver A03 e ADR-001.

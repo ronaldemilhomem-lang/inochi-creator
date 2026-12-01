@@ -9,6 +9,7 @@ Referência: **InochiVTuber-Plano-Mestre-Revisao-3.docx**, 30/11/2026, 18 págin
 - [Fixação A04](evidencias/etapas/A04.md) e [ADR-002](decisoes/ADR-002-fixacao-dependencias.md): 38 dependências por SHA, sem registro DUB; original e fork compilados em Windows x64 e Linux; combinação selecionada, ainda não aprovada.
 - [Critérios iniciais Q01](evidencias/etapas/Q01.md): ambiente, modelos e aceitação.
 - [A05](evidencias/etapas/A05.md) e [ADR-003](decisoes/ADR-003-build-reprodutivel.md): dois builds limpos do mesmo commit, Windows idêntico bit a bit com `/Brepro`, `.exe` executado no runner com OpenGL por software.
+- [P01](evidencias/etapas/P01.md) e [ADR-004](decisoes/ADR-004-licencas-e-ativos.md): inventário de 68 componentes, [avisos de terceiros](../THIRD-PARTY-NOTICES.txt) e [SBOM SPDX 2.3](licencas/sbom-windows-x64.spdx.json); ativos de marca do Inochi2D bloqueados para distribuição.
 - [Próximas entregas](proximos-passos.md).
 - [Dependências e estado das 100 etapas](dependencias.csv).
 - [89 pendências e seus critérios originais](plano/auditoria.json).

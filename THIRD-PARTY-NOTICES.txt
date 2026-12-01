@@ -107,62 +107,67 @@ docs/licencas/inventario.json; não edite à mão.
   Licença: BSD-2-Clause
   Textos: T13
 
+* silly
+  Licença: ISC
+  Copyright (c) 2019, Anton Fediushin
+  Textos: T17
+
 * tinyfiledialogs
   Licença: Zlib
-  Textos: T17
+  Textos: T18
 
 * vmc-d
   Licença: MIT
-  Textos: T18
+  Textos: T19
 
 * cimgui
   Licença: MIT
-  Textos: T19
+  Textos: T20
 
 * Dear ImGui
   Licença: MIT
-  Textos: T20
+  Textos: T21
 
 * FreeType 2
   Licença: FTL
   Portions of this software are copyright © The FreeType Project (www.freetype.org). All rights reserved.
-  Textos: T21, T22
+  Textos: T22, T23
 
 * SDL 2.28.2
   Licença: Zlib
   Copyright (C) 1997-2023 Sam Lantinga
-  Textos: T23
+  Textos: T24
 
 * Backend OpenGL derivado do Dear ImGui
   Licença: MIT
   Copyright © 2020-2023, ImGui & Inochi2D Project
-  Textos: T20
+  Textos: T21
 
 * poly2tri — in_circle()
   Licença: BSD-3-Clause
   Copyright (c) 2009-2018, Poly2Tri Contributors
-  Textos: T24
+  Textos: T25
 
 * Material Icons 1.017
   Licença: Apache-2.0
   Copyright 2018 Google, Inc. All Rights Reserved.
-  Textos: T25
+  Textos: T26
 
 * Noto Sans CJK 2.004
   Licença: OFL-1.1
   © 2014-2021 Adobe (http://www.adobe.com/).
-  Textos: T26
+  Textos: T27
 
 * Noto Sans Regular 2.008
   Licença: OFL-1.1
   Copyright 2015-2021 Google LLC. All Rights Reserved.
-  Textos: T26
+  Textos: T27
 
 * OpenDyslexic 0.920
   Licença: OFL-1.1 AND Bitstream-Vera
   Copyright (c) 2019-07-29, Abbie Gonzalez, with Reserved Font Name OpenDyslexic.
   Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera is a trademark of Bitstream, Inc.
-  Textos: T27, T28
+  Textos: T28, T29
 
 * Textura de grade
   Licença: BSD-2-Clause
@@ -173,48 +178,48 @@ docs/licencas/inventario.json; não edite à mão.
   Licença: BSL-1.0 AND Zlib
   Copyright Digital Mars, The D Language Foundation e autores (ver arquivos)
   Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler (zlib 1.3.1 no Phobos)
-  Textos: T29, T30
+  Textos: T30, T31
 
 * FreeType — driver BDF
   Licença: MIT
   Copyright (C) 2001-2002 by Francesco Zappa Nardelli
   Copyright 2000 Computing Research Labs, New Mexico State University
-  Textos: T31
+  Textos: T32
 
 * FreeType — driver PCF
   Licença: MIT
   Copyright (C) 2000 by Francesco Zappa Nardelli
-  Textos: T32
+  Textos: T33
 
 * FreeType — zlib 1.2.12 interno (src/gzip)
   Licença: Zlib
   Copyright (C) 1995-2022 Jean-loup Gailly and Mark Adler
-  Textos: T33
+  Textos: T34
 
 * SDL — cabeçalhos Khronos
   Licença: Apache-2.0 AND MIT
   Copyright 2008-2022 The Khronos Group Inc.
-  Textos: T15, T34
+  Textos: T15, T35
 
 * SDL — hidapi
   Licença: BSD-3-Clause
   Copyright (c) 2010, Alan Ott, Signal 11 Software
-  Textos: T35, T36
+  Textos: T36, T37
 
 * SDL — libm (fdlibm)
   Licença: SunPro
   Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
-  Textos: T37
+  Textos: T38
 
 * SDL — SDL_rotate (SDL_gfx)
   Licença: Zlib
   Copyright (C) 2001-2011 Andreas Schiffler
-  Textos: T38
+  Textos: T39
 
 * SDL — yuv2rgb
   Licença: BSD-3-Clause
   Copyright (c) 2016, Adrien Descamps
-  Textos: T39
+  Textos: T40
 
 ==============================================================================
 TEXTOS DE LICENÇA
@@ -700,7 +705,24 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-[T17] tinyfiledialogs: LICENSE
+[T17] docs/licencas/textos/silly-LICENSE.txt
+------------------------------------------------------------------------------
+Copyright (c) 2019, Anton Fediushin
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+
+[T18] tinyfiledialogs: LICENSE
 ------------------------------------------------------------------------------
 zlib License
 
@@ -724,7 +746,7 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 
-[T18] vmc-d: LICENSE
+[T19] vmc-d: LICENSE
 ------------------------------------------------------------------------------
 MIT License
 
@@ -749,7 +771,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-[T19] i2d-imgui/deps/cimgui: LICENSE
+[T20] i2d-imgui/deps/cimgui: LICENSE
 ------------------------------------------------------------------------------
 The MIT License (MIT)
 
@@ -774,7 +796,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-[T20] i2d-imgui/deps/cimgui/imgui: LICENSE.txt
+[T21] i2d-imgui/deps/cimgui/imgui: LICENSE.txt
 ------------------------------------------------------------------------------
 The MIT License (MIT)
 
@@ -799,7 +821,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-[T21] i2d-imgui/deps/freetype: LICENSE.TXT
+[T22] i2d-imgui/deps/freetype: LICENSE.TXT
 ------------------------------------------------------------------------------
 FREETYPE LICENSES
 -----------------
@@ -845,7 +867,7 @@ builds) is in the public domain.
 --- end of LICENSE.TXT ---
 
 
-[T22] i2d-imgui/deps/freetype: docs/FTL.TXT
+[T23] i2d-imgui/deps/freetype: docs/FTL.TXT
 ------------------------------------------------------------------------------
                     The FreeType Project LICENSE
                     ----------------------------
@@ -1018,7 +1040,7 @@ Legal Terms
 --- end of FTL.TXT ---
 
 
-[T23] i2d-imgui/deps/SDL: LICENSE.txt
+[T24] i2d-imgui/deps/SDL: LICENSE.txt
 ------------------------------------------------------------------------------
 Copyright (C) 1997-2023 Sam Lantinga <slouken@libsdl.org>
 
@@ -1039,7 +1061,7 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 
-[T24] docs/licencas/textos/poly2tri-LICENSE.txt
+[T25] docs/licencas/textos/poly2tri-LICENSE.txt
 ------------------------------------------------------------------------------
 Copyright (c) 2009-2018, Poly2Tri Contributors
 All rights reserved.
@@ -1069,7 +1091,7 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-[T25] res/MaterialIcons-LICENSE
+[T26] res/MaterialIcons-LICENSE
 ------------------------------------------------------------------------------
 
                                  Apache License
@@ -1275,7 +1297,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    limitations under the License.
 
 
-[T26] docs/licencas/textos/OFL-1.1.txt
+[T27] docs/licencas/textos/OFL-1.1.txt
 ------------------------------------------------------------------------------
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
@@ -1365,7 +1387,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
-[T27] docs/licencas/textos/OpenDyslexic-0.920-licenca-embutida.txt
+[T28] docs/licencas/textos/OpenDyslexic-0.920-licenca-embutida.txt
 ------------------------------------------------------------------------------
 Copyright (c) 2019-07-29, Abbie Gonzalez (https://abbiecod.es|support@abbiecod.es),
 with Reserved Font Name OpenDyslexic.
@@ -1463,7 +1485,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
-[T28] res/OpenDyslexic-LICENSE
+[T29] res/OpenDyslexic-LICENSE
 ------------------------------------------------------------------------------
 OpenDyslexic is a unique typeface in a sea of dyslexia-oriented typefaces. It was created because similar typefaces at the time were priced out of the reach of many people. There were many solutions, but no compassion. OpenDyslexic is free to everyone, including companies and corporations, putting it within reach of anyone. It was built on Jim Lyles's Bitstream Vera Sans, based on public research many other typefaces are based on.
 
@@ -1492,7 +1514,7 @@ The Font Software may be sold as part of a larger software package but no copy o
 THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL BITSTREAM OR THE GNOME FOUNDATION BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
-[T29] docs/licencas/textos/ldc-1.40.0-windows-x64-LICENSE.txt
+[T30] docs/licencas/textos/ldc-1.40.0-windows-x64-LICENSE.txt
 ------------------------------------------------------------------------------
 Overview
 ========
@@ -2283,7 +2305,7 @@ necessary.  Here a sample; alter the names:
 That's all there is to it!
 
 
-[T30] docs/licencas/textos/phobos-zlib-1.3.1-aviso.txt
+[T31] docs/licencas/textos/phobos-zlib-1.3.1-aviso.txt
 ------------------------------------------------------------------------------
 /* zlib.h -- interface of the 'zlib' general purpose compression library
   version 1.3.1, January 22nd, 2024
@@ -2310,7 +2332,7 @@ That's all there is to it!
   jloup@gzip.org          madler@alumni.caltech.edu
 
 
-[T31] i2d-imgui/deps/freetype: src/bdf/README (linhas 99-144)
+[T32] i2d-imgui/deps/freetype: src/bdf/README (linhas 99-144)
 ------------------------------------------------------------------------------
 License
 *******
@@ -2360,7 +2382,7 @@ OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR
 THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-[T32] i2d-imgui/deps/freetype: src/pcf/README (linhas 69-88)
+[T33] i2d-imgui/deps/freetype: src/pcf/README (linhas 69-88)
 ------------------------------------------------------------------------------
 Copyright (C) 2000 by Francesco Zappa Nardelli
 
@@ -2384,7 +2406,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-[T33] i2d-imgui/deps/freetype: src/gzip/zlib.h (linhas 1-23)
+[T34] i2d-imgui/deps/freetype: src/gzip/zlib.h (linhas 1-23)
 ------------------------------------------------------------------------------
 /* zlib.h -- interface of the 'zlib' general purpose compression library
   version 1.2.12, March 11th, 2022
@@ -2411,7 +2433,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   jloup@gzip.org          madler@alumni.caltech.edu
 
 
-[T34] MIT
+[T35] MIT
 ------------------------------------------------------------------------------
 MIT License
 
@@ -2431,7 +2453,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTI
 USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-[T35] i2d-imgui/deps/SDL: src/hidapi/LICENSE.txt
+[T36] i2d-imgui/deps/SDL: src/hidapi/LICENSE.txt
 ------------------------------------------------------------------------------
 HIDAPI can be used under one of three licenses.
 
@@ -2447,7 +2469,7 @@ GPL.
 under the terms of the BSD-style license or the original HIDAPI license.
 
 
-[T36] i2d-imgui/deps/SDL: src/hidapi/LICENSE-bsd.txt
+[T37] i2d-imgui/deps/SDL: src/hidapi/LICENSE-bsd.txt
 ------------------------------------------------------------------------------
 Copyright (c) 2010, Alan Ott, Signal 11 Software
 All rights reserved.
@@ -2477,7 +2499,7 @@ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
 
 
-[T37] i2d-imgui/deps/SDL: src/libm/math_private.h (linhas 1-10)
+[T38] i2d-imgui/deps/SDL: src/libm/math_private.h (linhas 1-10)
 ------------------------------------------------------------------------------
 /*
  * ====================================================
@@ -2491,7 +2513,7 @@ POSSIBILITY OF SUCH DAMAGE.
  */
 
 
-[T38] i2d-imgui/deps/SDL: src/render/software/SDL_rotate.c (linhas 1-30)
+[T39] i2d-imgui/deps/SDL: src/render/software/SDL_rotate.c (linhas 1-30)
 ------------------------------------------------------------------------------
 /*
 
@@ -2525,7 +2547,7 @@ Andreas Schiffler -- aschiffler at ferzkopp dot net
 */
 
 
-[T39] i2d-imgui/deps/SDL: src/video/yuv2rgb/LICENSE
+[T40] i2d-imgui/deps/SDL: src/video/yuv2rgb/LICENSE
 ------------------------------------------------------------------------------
 Copyright (c) 2016, Adrien Descamps
 All rights reserved.

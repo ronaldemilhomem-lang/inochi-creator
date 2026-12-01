@@ -3,7 +3,7 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "InochiVTuber-base-windows-x64",
-  "documentNamespace": "https://github.com/ronaldemilhomem-lang/inochi-creator/spdx/windows-x64/89ad52b45539eb6876f3eb15198870a679f6747b-7be68c0ecd90623c",
+  "documentNamespace": "https://github.com/ronaldemilhomem-lang/inochi-creator/spdx/windows-x64/89ad52b45539eb6876f3eb15198870a679f6747b-d1091403f55d37bd",
   "creationInfo": {
     "created": "2026-12-01T00:00:00Z",
     "creators": [
@@ -402,10 +402,10 @@
       "SPDXID": "SPDXRef-dub-silly",
       "downloadLocation": "git+https://gitlab.com/AntonMeep/silly.git@9c7743d73b7dae6c7ec841fe719d0a04a99096b9",
       "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "NOASSERTION",
-      "copyrightText": "NOASSERTION",
-      "comment": "status=pendente_ci; distribuido=sim; vinculo=estatico. Fonte só no gitlab.com, inacessível no ambiente de autoria. Código só em version(unittest). Licença a confirmar pelo job de licenças do CI.",
+      "licenseConcluded": "ISC",
+      "licenseDeclared": "ISC",
+      "copyrightText": "Copyright (c) 2019, Anton Fediushin",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Fonte só no gitlab.com; licença conferida pelo CI (job licencas). targetType sourceLibrary; código só em version(unittest).",
       "versionInfo": "1.1.1"
     },
     {
