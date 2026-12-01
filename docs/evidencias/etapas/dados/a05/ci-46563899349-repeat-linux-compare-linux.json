@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "builds": 2,
+  "all_builds_compiled": true,
+  "bit_identical": false,
+  "files": [
+    {
+      "path": "inochi-creator",
+      "state": "different",
+      "sha256": [
+        "4d6b82774a2ee80d08114b54a4a8f043cd2aac35fe56599aa7efc50de1068564",
+        "fa30440cd729ba09e22f6a45596b9e0f79899cca42b6c2ebbe854c1c9f47155d"
+      ]
+    }
+  ],
+  "baseline_approved": false,
+  "label": "linux"
+}

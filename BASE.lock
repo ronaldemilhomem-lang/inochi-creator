@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "status": "pinned_compiled_windows_x64_and_linux_not_approved",
+  "status": "pinned_reproducible_windows_x64_not_approved",
   "recorded_at": "2026-11-30",
   "creator": {
     "repository": "https://github.com/ronaldemilhomem-lang/inochi-creator",
@@ -868,7 +868,6 @@
   ],
   "approved_combination": null,
   "approval_requires": [
-    "A05: workflow reproduzível com logs completos retidos, dois builds Windows verificáveis e execução do executável",
     "A06: abertura/salvamento/exportação com fixtures autorizadas e pacote de referência",
     "P01: licenças, avisos (incluindo pacotes sem arquivo de licença na raiz) e ativos",
     "J06/Q14: instalador com runtime Visual C++ 2015-2022 x64 (VCRUNTIME140/_1) e instalação em Windows limpo sem internet"
@@ -1014,5 +1013,53 @@
       "crt": "estático (somente KERNEL32.dll)"
     },
     "consequence": "O instalador precisa entregar o runtime Visual C++ 2015-2022 x64 (VCRUNTIME140/VCRUNTIME140_1); o UCRT faz parte do Windows 10/11. Validar em Windows limpo (J06/Q14)."
+  },
+  "reproducibility": {
+    "stage": "A05",
+    "adr": "docs/decisoes/ADR-003-build-reprodutivel.md",
+    "windows": {
+      "criterion": "bit_identical",
+      "flags": {
+        "CL": "/Brepro",
+        "LINK": "/Brepro"
+      },
+      "inputs": {
+        "source_tree": "89ad52b45539eb6876f3eb15198870a679f6747b",
+        "dub_sdl_blob": "2ccf86ed70c618a1106b59927c07a7dacd1b3bc4",
+        "dub_selections_blob": "666ce1ed544db3d212d40b4cd9e53619c15d38fb",
+        "workspace_path": "D:\\a\\inochi-creator\\inochi-creator",
+        "dub_home": "<runner.temp>\\ivt-dub",
+        "runner_image": "win22 20261123.376.1"
+      },
+      "reference_outputs_sha256": {
+        "inochi-creator.exe": "7acb8501da89fb02da1c7ae941a3dde865b978d3398b181984bad4a1df53fbce",
+        "SDL2.dll": "ee57be5cdc71c8d87624bd65ba760802400e8c45aff28b1076bc76ba88f37011",
+        "freetype.dll": "3b560dc7c4aebb4336486f2683823bb20680af7717280ffab9e1728a98317689"
+      },
+      "observed_identical_builds": [
+        "run 46561867987 repeat-build build-3 e build-4 (CL/LINK=/Brepro explícitos)",
+        "run 46563899349 repeat-build build-1 e build-2 (build fixado padrão)",
+        "run 46563899349 pinned-build windows-fork"
+      ],
+      "without_brepro": "run 46561867987 build-1 x build-2: os três arquivos diferentes"
+    },
+    "linux": {
+      "criterion": "documented_equivalence",
+      "cause": "LDC 1.40.0 em invocações multimódulo: SHF_GNU_RETAIN instável e disposição de dados variável; código de máquina idêntico; uma invocação por módulo é determinística",
+      "evidence": "docs/evidencias/etapas/dados/a05/repro-linux-investigacao.json",
+      "measure_tool": "tools/ldc_determinism.py"
+    }
+  },
+  "windows_smoke": {
+    "stage": "A05",
+    "tool": "tools/windows_smoke.ps1",
+    "gl": "Mesa llvmpipe 26.3.1 (mesa3d-26.3.1-release-msvc.7z, SHA-256 64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1), somente teste, não distribuído",
+    "result": "running_after_25s; janela 'Inochi Creator - New Project'; sem crashdump; tela 1024x768 com 99,1% de amostras não pretas",
+    "runs": [
+      "46561867987 (fork, original, fork imgui 0.8.0)",
+      "46563899349 (fork, original, fork imgui 0.8.0)"
+    ],
+    "gpu_validated": false,
+    "clean_windows_validated": false
   }
 }

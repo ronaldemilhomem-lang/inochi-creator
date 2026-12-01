@@ -8,7 +8,8 @@ Referência: **InochiVTuber-Plano-Mestre-Revisao-3.docx**, 30/11/2026, 18 págin
 - [Decisão da base candidata](decisoes/ADR-001-base-candidata.md) e [registro por commit](revisao-upstream.csv): seleção para o piloto A04.
 - [Fixação A04](evidencias/etapas/A04.md) e [ADR-002](decisoes/ADR-002-fixacao-dependencias.md): 38 dependências por SHA, sem registro DUB; original e fork compilados em Windows x64 e Linux; combinação selecionada, ainda não aprovada.
 - [Critérios iniciais Q01](evidencias/etapas/Q01.md): ambiente, modelos e aceitação.
-- [Próximas entregas A05–A06](proximos-passos.md).
+- [A05](evidencias/etapas/A05.md) e [ADR-003](decisoes/ADR-003-build-reprodutivel.md): dois builds limpos do mesmo commit, Windows idêntico bit a bit com `/Brepro`, `.exe` executado no runner com OpenGL por software.
+- [Próximas entregas](proximos-passos.md).
 - [Dependências e estado das 100 etapas](dependencias.csv).
 - [89 pendências e seus critérios originais](plano/auditoria.json).
 - [Mapa de código](mapa-codigo.csv) e [dependências declaradas](dependencias-diretas.csv).
@@ -57,4 +58,4 @@ O workflow `InochiVTuber - fundacao` atende PRs contra `v0_8` e a branch de trab
 
 Um job separado permite tentar compilar o upstream original em Windows x64 pelo disparo manual com `build_application`. Ele faz um segundo checkout da revisão registrada em BASE.lock, sem a correção de A02, para distinguir original e fork. A resolução de dependências desse diagnóstico ainda é candidata. O diagnóstico integral é sob demanda para evitar repetir downloads/builds do mesmo upstream em cada alteração de documentação. O Windows runner não substitui a validação de instalação limpa, câmera ou GPU reais. As evidências são JSON/logs; não há instalador nesta entrega.
 
-O diagnóstico Windows já foi executado e identificou o bloqueio FreeType/cimgui, registrado em [A05](evidencias/etapas/A05.md). A causa foi o i2d-imgui sem checkout Git, que buscava submódulos no HEAD; A04 a eliminou. O job `pinned-build` compila original e fork no Windows x64, além do fork no Linux, com dependências verificadas (run 46553711135). No commit A02 `ceec86fafd1f1ed7a7f97c2359bb37aea908e6af`, passaram em Linux e Windows quatorze testes Python e dezenove blocos D isolados. A03 libera a fixação das dependências em A04; o build integral continua pendente.
+O job `repeat-build` (A05) compila duas vezes do zero e reprova se o Windows não sair idêntico. `tools/windows_smoke.ps1` executa o `.exe` com Mesa llvmpipe fixado por hash, apenas como teste. O diagnóstico Windows antigo identificou o bloqueio FreeType/cimgui, registrado em [A05](evidencias/etapas/A05.md). A causa foi o i2d-imgui sem checkout Git, que buscava submódulos no HEAD; A04 a eliminou. O job `pinned-build` compila original e fork no Windows x64, além do fork no Linux, com dependências verificadas (run 46553711135). No commit A02 `ceec86fafd1f1ed7a7f97c2359bb37aea908e6af`, passaram em Linux e Windows quatorze testes Python e dezenove blocos D isolados. A03 libera a fixação das dependências em A04; o build integral continua pendente.

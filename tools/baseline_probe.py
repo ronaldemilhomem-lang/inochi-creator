@@ -123,7 +123,8 @@ def main() -> int:
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if os.environ.get("GITHUB_ACTIONS") == "true" and args.build:
         summary = {key: report.get(key) for key in ("application_build", "exit_code", "duration_seconds",
-                                                    "binary_sha256", "binary_size", "pinned")}
+                                                    "binary_sha256", "binary_size", "pinned",
+                                                    "deterministic_flags")}
         summary["outputs"] = [f"{item['path']}={item['sha256']}" for item in report.get("output_files", [])][:12]
         summary["tools"] = {name: next(iter((info.get("version_output") or "").splitlines()), "")[:120]
                             for name, info in report["tools"].items() if info.get("available")}
