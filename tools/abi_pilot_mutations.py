@@ -45,7 +45,8 @@ MUTATIONS = [
      "para": "        body();\n"},
     {"id": "M07", "regra": "cancelamento atendido", "arquivo": CPP, "modo": "estatico",
      "de": "    if (handle->cancel_requested.exchange(false, std::memory_order_acq_rel)) {\n",
-     "para": "    if (false && handle->cancel_requested.load()) {\n"},
+     # Condição não constante: com /WX o MSVC recusa "if (false && ...)" (C4127).
+     "para": "    if (handle->cancel_requested.load() && handle->max_vertices == 0) {\n"},
     {"id": "M08", "regra": "UTF-8 validado", "arquivo": CPP, "modo": "estatico",
      "de": "bool valid_utf8_without_nul(const unsigned char* bytes, std::uint64_t length) noexcept {\n",
      "para": "bool valid_utf8_without_nul(const unsigned char* bytes, std::uint64_t length) noexcept {\n"

@@ -171,7 +171,8 @@ def tool_versions() -> dict:
                 "dub": first_line(["dub", "--version"]), "python": sys.version.split()[0],
                 "sistema": f"{platform.system()} {platform.release()} {platform.machine()}"}
     if WINDOWS:
-        versions["cl"] = first_line(["cl"])
+        banner = re.search(r"Compiler Version (\S+) for (\S+)", run_text(["cl"]))  # banner vai para stderr
+        versions["cl"] = f"{banner.group(1)} ({banner.group(2)})" if banner else "indisponível"
         versions["vctools"] = os.environ.get("VCToolsVersion", "")
         versions["windows_sdk"] = os.environ.get("WindowsSDKVersion", "").strip("\\")
     else:
