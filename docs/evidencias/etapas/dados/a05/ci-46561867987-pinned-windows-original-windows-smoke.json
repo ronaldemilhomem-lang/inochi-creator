@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "executable_sha256": "3b122f0bd127d586e23d44cbf075587a5e6072dda05dce42544721e60dac4352",
+  "mesa_sha256": "64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1",
+  "gl_backend": "Mesa llvmpipe (software), somente teste",
+  "seconds": 25,
+  "state": "running_after_25s",
+  "window_title": "Inochi Creator - New Project",
+  "crashdump": false,
+  "crashdump_excerpt": null,
+  "config_files": [
+    "imgui.ini"
+  ],
+  "screenshot": "windows-smoke.png",
+  "screen": {
+    "width": 1024,
+    "sampled_colors": 950,
+    "height": 768,
+    "non_black_fraction": 0.991
+  },
+  "clean_windows_validated": false,
+  "gpu_validated": false
+}

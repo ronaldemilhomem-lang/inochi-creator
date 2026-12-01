@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "builds": 2,
+  "all_builds_compiled": true,
+  "bit_identical": true,
+  "files": [
+    {
+      "path": "SDL2.dll",
+      "state": "identical",
+      "sha256": [
+        "ee57be5cdc71c8d87624bd65ba760802400e8c45aff28b1076bc76ba88f37011",
+        "ee57be5cdc71c8d87624bd65ba760802400e8c45aff28b1076bc76ba88f37011"
+      ]
+    },
+    {
+      "path": "freetype.dll",
+      "state": "identical",
+      "sha256": [
+        "3b560dc7c4aebb4336486f2683823bb20680af7717280ffab9e1728a98317689",
+        "3b560dc7c4aebb4336486f2683823bb20680af7717280ffab9e1728a98317689"
+      ]
+    },
+    {
+      "path": "inochi-creator.exe",
+      "state": "identical",
+      "sha256": [
+        "7acb8501da89fb02da1c7ae941a3dde865b978d3398b181984bad4a1df53fbce",
+        "7acb8501da89fb02da1c7ae941a3dde865b978d3398b181984bad4a1df53fbce"
+      ]
+    }
+  ],
+  "baseline_approved": false,
+  "label": "brepro"
+}

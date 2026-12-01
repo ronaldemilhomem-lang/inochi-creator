@@ -78,6 +78,12 @@ def main() -> int:
                                  "--build=release", f"--config={config}"])
                 env = dict(os.environ, DUB_HOME=str(args.pinned_dub_home.resolve()))
                 report["dub_home"] = str(args.pinned_dub_home.resolve())
+                if platform.system() == "Windows":
+                    # /Brepro: MSVC compiler and linker write content hashes instead of timestamps.
+                    # A05 showed two clean builds become bit-identical with it (and differ without).
+                    for variable in ("CL", "LINK"):
+                        env[variable] = " ".join(filter(None, ["/Brepro", os.environ.get(variable, "")]))
+                    report["deterministic_flags"] = {"CL": env["CL"], "LINK": env["LINK"]}
             else:
                 if platform.system() == "Windows":
                     commands.append(["dub", "build", "--config=meta", "--yes"])

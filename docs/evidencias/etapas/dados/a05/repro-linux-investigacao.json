@@ -1,0 +1,73 @@
+{
+  "ambiente": "contêiner de autoria Ubuntu 24.04, LDC 1.40.0, mesmas fontes em .deps (obtenção reaproveitada), DUB_HOME novo por build",
+  "pares": [
+    {
+      "par": "A x B",
+      "condicao": "padrão (ASLR ativo)",
+      "bibliotecas": 28,
+      "bibliotecas_diferentes": [
+        "bindbc-sdl/1.1.3/build/X/libBindBC_SDL.a",
+        "dcv/0.3.0/+core/build/X/libdcv_core.a",
+        "ddbus/3.0.0-beta.2/build/X/libddbus.a",
+        "dportals/0.1.0/build/X/libdportals.a",
+        "facetrack-d/0.8.0/build/X/libfacetrack-d.a",
+        "inochi2d/0.8.7/build/X/libinochi2d.a",
+        "kra-d/0.5.6/build/X/libkra-d.a",
+        "mir-algorithm/3.22.5/build/X/libmir-algorithm.a"
+      ],
+      "executaveis": [
+        "f87acb1eebfa7383a2349bb76561ea0545e8613f3e506615015746f44cd72951",
+        "e89d3376302750b00248317580389bbb3f7f9d1772dc9df76d6ba29136d25293"
+      ]
+    },
+    {
+      "par": "C x D",
+      "condicao": "setarch x86_64 -R (ASLR desligado)",
+      "bibliotecas_diferentes": [
+        "bindbc-sdl/1.1.3/build/X/libBindBC_SDL.a",
+        "dcv/0.3.0/+core/build/X/libdcv_core.a",
+        "ddbus/3.0.0-beta.2/build/X/libddbus.a",
+        "dportals/0.1.0/build/X/libdportals.a",
+        "facetrack-d/0.8.0/build/X/libfacetrack-d.a",
+        "i2d-imgui/0.8.1/build/X/libi2d-imgui.a",
+        "inochi2d/0.8.7/build/X/libinochi2d.a",
+        "mir-algorithm/3.22.5/build/X/libmir-algorithm.a",
+        "psd-d/0.6.3/build/X/libpsd-d.a"
+      ],
+      "executaveis": [
+        "ef5fac6368bea53ea9cf07d2045807fa2b6934caf3998a6331047b3a8b7f2409",
+        "b271aeb1ad7099db778d5a15b4a94c78de50df7a8e41df935727641437523207"
+      ]
+    },
+    {
+      "par": "N1 x N2",
+      "condicao": "DFLAGS com -disable-linker-strip-dead",
+      "tamanho_bytes": [
+        40474976,
+        40474976
+      ],
+      "executaveis": [
+        "3e4ae568648b3929009eedef620305fa0717d0e1e9a2b16317822fad7efbf546",
+        "5c27f47147d028797c273d2499fb9e89231e891b413e2b5649a84a0ae5792356"
+      ],
+      "observacao": "mesmo tamanho; 1.569.122 bytes diferentes; .rodata com 16 bytes a mais em N2; executável 30% maior que o padrão (40.474.976 x 30.996.672)"
+    },
+    {
+      "par": "S1",
+      "condicao": "--build-mode=singleFile --parallel",
+      "resultado": "falhou (exit 2): numem/text/unicode/utf16.d não encontra o módulo unicode fora da compilação conjunta"
+    }
+  ],
+  "objeto_inspecionado": {
+    "arquivo": "kra.layer.o (kra-d 0.5.6)",
+    "bytes_diferentes": 1,
+    "local": "tabela de cabeçalhos de seção, sh_flags de .rodata._D6object__T10RTInfoImplVAmA2i24i1ZQxyG2m",
+    "valores": [
+      "0x200202 (AGR: alloc, group, SHF_GNU_RETAIN)",
+      "0x202 (AG)"
+    ],
+    "codigo": "mesmos símbolos e disassembly idêntico"
+  },
+  "inochi2d": "3 de 39 objetos diferentes; flag R variável em seções .tbss (ex.: dbgShaderLine, sVertexBuffer, sUVBuffer) e RTInfoImpl; contagem de seções 57 x 56 num objeto",
+  "conclusao": "Invocações multimódulo do ldc2 (modo padrão do DUB por pacote) marcam de forma instável algumas seções com SHF_GNU_RETAIN e alteram a disposição de dados; uma invocação por módulo é determinística. Correção exige mudança no compilador ou no modo de compilação; nenhuma mitigação local testada produziu executáveis idênticos."
+}

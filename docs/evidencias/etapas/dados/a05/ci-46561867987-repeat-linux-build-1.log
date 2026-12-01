@@ -1,0 +1,99 @@
+["dub", "build", "--skip-registry=all", "--compiler=ldc2", "--arch=x86_64", "--build=release", "--config=linux-full"]
+    Starting Performing "release" build using ldc2 for x86_64.
+    Building bindbc-loader 1.0.3: building configuration [noBC]
+    Building bindbc-sdl 1.1.3: building configuration [dynamic]
+    Building bcaa 0.0.8: building configuration [default]
+    Building mir-core 1.7.4: building configuration [library]
+    Building mir-algorithm 3.22.5: building configuration [default]
+    Building mir-linux-kernel 1.0.1: building configuration [library]
+    Building mir-random 2.2.19: building configuration [default]
+    Building dcv:core 0.3.0: building configuration [library]
+    Building dunit 1.0.16: building configuration [library]
+    Building ddbus 3.0.0-beta.2: building configuration [library]
+    Building dportals 0.1.0: building configuration [unittest]
+    Building fghj 1.0.2: building configuration [library]
+.deps/fghj/source/fghj/fghj.d(168,19): Deprecation: cannot throw object of qualified type `immutable(EmptyFghjException)`
+    Building inmath 1.3.2: building configuration [lib]
+    Building vmc-d 1.1.3: building configuration [library]
+    Building facetrack-d 0.8.0: building configuration [default]
+    Building i18n-d 1.0.2: building configuration [library]
+    Building i2d-opengl 1.0.0: building configuration [dynamic]
+    Building i2d-imgui 0.8.1: building configuration [static_dynamicCRT]
+   Pre-build Running commands
+-- The C compiler identification is GNU 13.3.0
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- submodulePrefixPath:
+-- Found Freetype: /usr/lib/x86_64-linux-gnu/libfreetype.so (found version "2.13.2")
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found SDL2: /usr/lib/x86_64-linux-gnu/libSDL2main.a;/usr/lib/x86_64-linux-gnu/libSDL2.so
+CMake Deprecation Warning at cimgui/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Warning (dev) at cimgui/CMakeLists.txt:48 (target_sources):
+  Policy CMP0076 is not set: target_sources() command converts relative paths
+  to absolute.  Run "cmake --help-policy CMP0076" for policy details.  Use
+  the cmake_policy command to set the policy and suppress this warning.
+
+  An interface source of target "cimgui" has a relative path.
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+-- Found OpenGL: /usr/lib/x86_64-linux-gnu/libGL.so
+-- Configuring done (2.2s)
+-- Generating done (0.0s)
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    STATIC_CIMGUI
+
+
+-- Build files have been written to: /home/runner/work/inochi-creator/inochi-creator/.deps/i2d-imgui/deps/build_linux_x64_cimguiStatic
+[ 10%] Building CXX object cimgui/CMakeFiles/cimgui.dir/cimgui.cpp.o
+/home/runner/work/inochi-creator/inochi-creator/.deps/i2d-imgui/deps/cimgui/cimgui.cpp:6: warning: "IMGUI_ENABLE_FREETYPE" redefined
+    6 | #define IMGUI_ENABLE_FREETYPE
+      |
+<command-line>: note: this is the location of the previous definition
+[ 20%] Building CXX object cimgui/CMakeFiles/cimgui.dir/imgui/imgui.cpp.o
+[ 30%] Building CXX object cimgui/CMakeFiles/cimgui.dir/imgui/imgui_demo.cpp.o
+[ 40%] Building CXX object cimgui/CMakeFiles/cimgui.dir/imgui/imgui_draw.cpp.o
+[ 50%] Building CXX object cimgui/CMakeFiles/cimgui.dir/imgui/imgui_tables.cpp.o
+[ 60%] Building CXX object cimgui/CMakeFiles/cimgui.dir/imgui/imgui_widgets.cpp.o
+[ 70%] Building CXX object cimgui/CMakeFiles/cimgui.dir/imgui/misc/freetype/imgui_freetype.cpp.o
+[ 80%] Building CXX object cimgui/CMakeFiles/cimgui.dir/imgui/backends/imgui_impl_sdl.cpp.o
+[ 90%] Building CXX object cimgui/CMakeFiles/cimgui.dir/imgui/backends/imgui_impl_opengl3.cpp.o
+[100%] Linking CXX static library /home/runner/work/inochi-creator/inochi-creator/.deps/i2d-imgui/libs/x86_64/linux/Static/cimgui.a
+[100%] Built target cimgui
+    Building imagefmt 2.1.2: building configuration [library]
+    Building numem 0.20.1: building configuration [main]
+    Building inochi2d 0.8.7: building configuration [full]
+   Pre-build Running commands
+             Building package gitver in /home/runner/work/inochi-creator/inochi-creator/.deps/gitver/
+    Starting Performing "debug" build using /home/runner/work/_temp/ivt-ldc/ldc2-1.40.0-linux-x86_64/bin/ldc2 for x86_64.
+    Building semver 0.3.4: building configuration [library]
+    Building gitver 1.7.2: building configuration [application]
+     Linking gitver
+     Running ../gitver/out/gitver --prefix IN --file source/inochi2d/ver.d --mod inochi2d.ver --appname Inochi2D
+.deps/fghj/source/fghj/fghj.d(244,19): Deprecation: cannot throw object of qualified type `immutable(EmptyFghjException)`
+    Building dxml 0.4.5: building configuration [library]
+    Building kra-d 0.5.6: building configuration [library]
+    Building psd-d 0.6.3: building configuration [library]
+    Building tinyfiledialogs 0.10.1: building configuration [default]
+    Building inochi-creator ~inochivtuber/a05-ci: building configuration [linux-full]
+     Linking inochi-creator

@@ -92,3 +92,35 @@ class BaselineProbeTests(unittest.TestCase):
         self.assertTrue(report["pinned"])
         self.assertFalse(report["baseline_approved"])
 
+    def test_pinned_windows_build_is_deterministic_and_uses_rc_directly(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.workspace(directory)
+            output = root / "probe.json"
+            args = ["baseline_probe.py", "--build", "--pinned-dub-home", str(root / "h"), "--output", str(output)]
+            calls = []
+
+            def fake_run(command, **kwargs):
+                calls.append((command, kwargs.get("env") or {}))
+                (root / "out").mkdir(exist_ok=True)
+                (root / "out" / "inochi-creator.exe").write_bytes(b"fixture")
+                return SimpleNamespace(returncode=0)
+
+            with patch.object(baseline_probe, "ROOT", root), \
+                 patch.object(sys, "argv", args), \
+                 patch.dict(baseline_probe.os.environ, {"LINK": "/LTCG"}), \
+                 patch.object(baseline_probe, "run_version", return_value={"available": True}), \
+                 patch.object(baseline_probe.shutil, "which", return_value="C:/fixture/tool.exe"), \
+                 patch.object(baseline_probe.platform, "system", return_value="Windows"), \
+                 patch.object(baseline_probe.platform, "platform", return_value="Windows-test-fixture"), \
+                 patch.object(baseline_probe.platform, "machine", return_value="AMD64"), \
+                 patch.object(baseline_probe.subprocess, "run", side_effect=fake_run), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                code = baseline_probe.main()
+            report = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(code, 0)
+        self.assertEqual(calls[0][0][0], "rc.exe")
+        self.assertIn("--config=win32-full", calls[-1][0])
+        self.assertEqual(calls[-1][1]["CL"], "/Brepro")
+        self.assertEqual(calls[-1][1]["LINK"], "/Brepro /LTCG")
+        self.assertEqual(report["deterministic_flags"]["LINK"], "/Brepro /LTCG")
+

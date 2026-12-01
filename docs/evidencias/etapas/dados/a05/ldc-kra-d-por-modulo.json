@@ -1,0 +1,8 @@
+{
+  "package": "kra-d",
+  "mode": "per_module",
+  "runs": 20,
+  "modules": 4,
+  "unstable_modules": {},
+  "deterministic": true
+}

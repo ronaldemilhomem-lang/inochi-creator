@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "builds": 2,
+  "all_builds_compiled": true,
+  "bit_identical": false,
+  "files": [
+    {
+      "path": "SDL2.dll",
+      "state": "different",
+      "sha256": [
+        "8b2eba0d0d556d0fc17f3307f92f939c1ab67bc0588afffc9a566d6c49bc03ad",
+        "dea9256c1dd2fe0864656af08af10b9c038d61f16aa9fb087c2fc75261c7cc2f"
+      ]
+    },
+    {
+      "path": "freetype.dll",
+      "state": "different",
+      "sha256": [
+        "f42dfc314208d3bc177540c525817aff5a2ec78fc8b4ce5dfd6f248646fe793f",
+        "85d6f879d5fc6e1d90d457a11b22f0cf3e8568d788ddc87b56dc506270d24abf"
+      ]
+    },
+    {
+      "path": "inochi-creator.exe",
+      "state": "different",
+      "sha256": [
+        "22556a312ffbf24c04e10e507d373344b3ef0484991d6ff666331c9ae99e015f",
+        "d158ce125bc514890fb6993aaf2a9fc815b82ef87f5d4e77c7f1818122d6993d"
+      ]
+    }
+  ],
+  "baseline_approved": false,
+  "label": "padrao"
+}

@@ -228,8 +228,6 @@ jobs:
         os: [windows-2022, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
-    env:
-      DUBH: ${{ github.workspace }}/../ivt-dub-repeat
     steps:
       - name: Permitir caminhos longos no Git (Windows)
         if: runner.os == 'Windows'
@@ -240,9 +238,11 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13.17'
-      - name: Registrar imagem do runner
+      - name: Registrar imagem do runner e DUB_HOME (mesmo caminho do pinned-build)
         shell: bash
-        run: echo "::notice title=runner_image::${ImageOS:-?} ${ImageVersion:-?} ${RUNNER_OS}/${RUNNER_ARCH}"
+        run: |
+          echo "::notice title=runner_image::${ImageOS:-?} ${ImageVersion:-?} ${RUNNER_OS}/${RUNNER_ARCH}"
+          echo "DUBH=${{ runner.temp }}/ivt-dub" >> "$GITHUB_ENV"
       - name: Preparar LDC candidato por hash
         run: python tools/setup_ldc.py --destination "${{ runner.temp }}/ivt-ldc"
       - name: Pacotes de sistema Linux
@@ -256,8 +256,8 @@ jobs:
             python tools/pinned_deps.py fetch --dub-home "$DUBH" --report "artifacts/deps-$n.json"
             python tools/baseline_probe.py --build --pinned-dub-home "$DUBH" --timeout 4800 --output "artifacts/build-$n.json"
           done
-          python tools/compare_builds.py artifacts/build-1.json artifacts/build-2.json --label padrao --output artifacts/compare-padrao.json
-      - name: Builds 1 e 2 (Windows, condicoes padrao)
+          python tools/compare_builds.py artifacts/build-1.json artifacts/build-2.json --label linux --output artifacts/compare-linux.json
+      - name: Builds 1 e 2 (Windows, build fixado padrao com /Brepro)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
@@ -268,22 +268,7 @@ jobs:
             python tools/pinned_deps.py fetch --dub-home $env:DUBH --report "artifacts/deps-$n.json"; if ($LASTEXITCODE) { exit $LASTEXITCODE }
             python tools/baseline_probe.py --build --pinned-dub-home $env:DUBH --timeout 4800 --output "artifacts/build-$n.json"; if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
-          python tools/compare_builds.py artifacts/build-1.json artifacts/build-2.json --label padrao --output artifacts/compare-padrao.json
-          exit $LASTEXITCODE
-      - name: Builds 3 e 4 (Windows, MSVC com /Brepro via CL e LINK)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          . ./tools/windows_environment.ps1
-          $env:PATH = (@($env:PATH -split ';' | Where-Object { $_ -notlike '*Strawberry*' })) -join ';'
-          $env:CL = '/Brepro'
-          $env:LINK = '/Brepro'
-          foreach ($n in 3, 4) {
-            python tools/pinned_deps.py clean --dub-home $env:DUBH; if ($LASTEXITCODE) { exit $LASTEXITCODE }
-            python tools/pinned_deps.py fetch --dub-home $env:DUBH --report "artifacts/deps-$n.json"; if ($LASTEXITCODE) { exit $LASTEXITCODE }
-            python tools/baseline_probe.py --build --pinned-dub-home $env:DUBH --timeout 4800 --output "artifacts/build-$n.json"; if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          }
-          python tools/compare_builds.py artifacts/build-3.json artifacts/build-4.json --label brepro --output artifacts/compare-brepro.json
+          python tools/compare_builds.py artifacts/build-1.json artifacts/build-2.json --label windows --require-identical --output artifacts/compare-windows.json
           exit $LASTEXITCODE
       - name: Exibir logs integrais e comparacoes
         if: always()

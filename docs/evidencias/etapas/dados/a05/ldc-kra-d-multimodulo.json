@@ -1,0 +1,15 @@
+{
+  "package": "kra-d",
+  "mode": "multi_module_lib",
+  "runs": 20,
+  "modules": 4,
+  "unstable_modules": {
+    "kra.layer.o": {
+      "212c1fe3fe36adb6": 16,
+      "c40c060366fe4760": 1,
+      "44193f365ba36099": 2,
+      "580a9d0d7042e07e": 1
+    }
+  },
+  "deterministic": false
+}

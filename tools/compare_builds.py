@@ -27,6 +27,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("reports", nargs="+", type=Path)
     parser.add_argument("--label", default="")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--require-identical", action="store_true",
+                        help="Falhar se os arquivos gerados não forem idênticos bit a bit")
     args = parser.parse_args(argv)
     if len(args.reports) < 2:
         parser.error("informe ao menos dois relatórios")
@@ -42,7 +44,9 @@ def main(argv: list[str] | None = None) -> int:
               + json.dumps({"all_builds_compiled": result["all_builds_compiled"],
                             "bit_identical": result["bit_identical"], "files": short}, ensure_ascii=False))
     print(text, end="")
-    return 0 if result["all_builds_compiled"] else 1
+    if not result["all_builds_compiled"]:
+        return 1
+    return 1 if args.require_identical and not result["bit_identical"] else 0
 
 
 if __name__ == "__main__":

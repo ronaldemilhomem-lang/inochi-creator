@@ -1,0 +1,845 @@
+{
+  "run": "https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/46561867987",
+  "head_sha": "7f3090c",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 142351072260,
+      "name": "Dois builds limpos do mesmo commit A05 - windows-2022",
+      "conclusion": "success",
+      "started_at": "2026-12-01T02:32:39Z",
+      "completed_at": "2026-12-01T02:45:20Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Permitir caminhos longos no Git (Windows)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Registrar imagem do runner",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preparar LDC candidato por hash",
+          "conclusion": "success"
+        },
+        {
+          "name": "Pacotes de sistema Linux",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Builds 1 e 2 (Linux)",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Builds 1 e 2 (Windows, condicoes padrao)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Builds 3 e 4 (Windows, MSVC com /Brepro via CL e LINK)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Exibir logs integrais e comparacoes",
+          "conclusion": "success"
+        },
+        {
+          "name": "Guardar relatorios e logs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "annotations": [
+        {
+          "level": "notice",
+          "title": "compare_builds brepro",
+          "message": "{\"all_builds_compiled\": true, \"bit_identical\": true, \"files\": {\"SDL2.dll\": \"identical\", \"freetype.dll\": \"identical\", \"inochi-creator.exe\": \"identical\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "baseline_probe",
+          "message": "{\"application_build\": \"compiled\", \"exit_code\": 0, \"duration_seconds\": 156.245, \"binary_sha256\": \"7acb8501da89fb02da1c7ae941a3dde865b978d3398b181984bad4a1df53fbce\", \"binary_size\": 28612608, \"pinned\": true, \"outputs\": [\"freetype.dll=3b560dc7c4aebb4336486f2683823bb20680af7717280ffab9e1728a98317689\", \"inochi-creator.exe=7acb8501da89fb02da1c7ae941a3dde865b978d3398b181984bad4a1df53fbce\", \"SDL2.dll=ee57be5cdc71c8d87624bd65ba760802400e8c45aff28b1076bc76ba88f37011\"], \"tools\": {\"git\": \"git version 2.56.1.windows.1\", \"python\": \"Python 3.13.17\", \"ldc2\": \"LDC - the LLVM D compiler (1.40.0):\", \"dub\": \"DUB version 1.39.0-beta.1, built on Dec 15 2024\", \"cmake\": \"cmake version 3.31.6\", \"ninja\": \"1.13.2\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+        },
+        {
+          "level": "notice",
+          "title": "baseline_probe",
+          "message": "{\"application_build\": \"compiled\", \"exit_code\": 0, \"duration_seconds\": 155.838, \"binary_sha256\": \"7acb8501da89fb02da1c7ae941a3dde865b978d3398b181984bad4a1df53fbce\", \"binary_size\": 28612608, \"pinned\": true, \"outputs\": [\"freetype.dll=3b560dc7c4aebb4336486f2683823bb20680af7717280ffab9e1728a98317689\", \"inochi-creator.exe=7acb8501da89fb02da1c7ae941a3dde865b978d3398b181984bad4a1df53fbce\", \"SDL2.dll=ee57be5cdc71c8d87624bd65ba760802400e8c45aff28b1076bc76ba88f37011\"], \"tools\": {\"git\": \"git version 2.56.1.windows.1\", \"python\": \"Python 3.13.17\", \"ldc2\": \"LDC - the LLVM D compiler (1.40.0):\", \"dub\": \"DUB version 1.39.0-beta.1, built on Dec 15 2024\", \"cmake\": \"cmake version 3.31.6\", \"ninja\": \"1.13.2\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+        },
+        {
+          "level": "notice",
+          "title": "compare_builds padrao",
+          "message": "{\"all_builds_compiled\": true, \"bit_identical\": false, \"files\": {\"SDL2.dll\": \"different\", \"freetype.dll\": \"different\", \"inochi-creator.exe\": \"different\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "baseline_probe",
+          "message": "{\"application_build\": \"compiled\", \"exit_code\": 0, \"duration_seconds\": 156.312, \"binary_sha256\": \"d158ce125bc514890fb6993aaf2a9fc815b82ef87f5d4e77c7f1818122d6993d\", \"binary_size\": 28612608, \"pinned\": true, \"outputs\": [\"freetype.dll=85d6f879d5fc6e1d90d457a11b22f0cf3e8568d788ddc87b56dc506270d24abf\", \"inochi-creator.exe=d158ce125bc514890fb6993aaf2a9fc815b82ef87f5d4e77c7f1818122d6993d\", \"SDL2.dll=dea9256c1dd2fe0864656af08af10b9c038d61f16aa9fb087c2fc75261c7cc2f\"], \"tools\": {\"git\": \"git version 2.56.1.windows.1\", \"python\": \"Python 3.13.17\", \"ldc2\": \"LDC - the LLVM D compiler (1.40.0):\", \"dub\": \"DUB version 1.39.0-beta.1, built on Dec 15 2024\", \"cmake\": \"cmake version 3.31.6\", \"ninja\": \"1.13.2\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+        },
+        {
+          "level": "notice",
+          "title": "baseline_probe",
+          "message": "{\"application_build\": \"compiled\", \"exit_code\": 0, \"duration_seconds\": 176.342, \"binary_sha256\": \"22556a312ffbf24c04e10e507d373344b3ef0484991d6ff666331c9ae99e015f\", \"binary_size\": 28612608, \"pinned\": true, \"outputs\": [\"freetype.dll=f42dfc314208d3bc177540c525817aff5a2ec78fc8b4ce5dfd6f248646fe793f\", \"inochi-creator.exe=22556a312ffbf24c04e10e507d373344b3ef0484991d6ff666331c9ae99e015f\", \"SDL2.dll=8b2eba0d0d556d0fc17f3307f92f939c1ab67bc0588afffc9a566d6c49bc03ad\"], \"tools\": {\"git\": \"git version 2.56.1.windows.1\", \"python\": \"Python 3.13.17\", \"ldc2\": \"LDC - the LLVM D compiler (1.40.0):\", \"dub\": \"DUB version 1.39.0-beta.1, built on Dec 15 2024\", \"cmake\": \"cmake version 3.31.6\", \"ninja\": \"1.13.2\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+        },
+        {
+          "level": "notice",
+          "title": "runner_image",
+          "message": "win22 20261123.376.1 Windows/X64"
+        }
+      ]
+    },
+    {
+      "id": 142351072500,
+      "name": "Build fixado A04 - windows-original",
+      "conclusion": "success",
+      "started_at": "2026-12-01T02:32:40Z",
+      "completed_at": "2026-12-01T02:37:46Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Permitir caminhos longos no Git (Windows)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Ler revisao original registrada em BASE.lock",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Definir arvore-fonte e registrar imagem do runner",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preparar LDC candidato por hash",
+          "conclusion": "success"
+        },
+        {
+          "name": "Pacotes de sistema Linux (SDL2/FreeType de desenvolvimento)",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Obter dependencias por SHA, sem registro DUB",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build fixado Windows x64",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build fixado Linux",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Inventariar binarios PE (subsistema e DLLs importadas)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Fumaca Windows com OpenGL por software (Mesa llvmpipe, somente teste)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Exibir log integral do build (evidencia legivel no log do job)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Guardar relatorios, log e saida do build",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "annotations": [
+        {
+          "level": "notice",
+          "title": "windows_smoke",
+          "message": "{\"state\":\"running_after_25s\",\"window_title\":\"Inochi Creator - New Project\",\"crashdump\":false,\"screen\":{\"width\":1024,\"sampled_colors\":950,\"height\":768,\"non_black_fraction\":0.991}}"
+        },
+        {
+          "level": "notice",
+          "title": "pe_inventory",
+          "message": "freetype.dll: 3 subsystem (Windows CUI) | importa: KERNEL32.dll || inochi-creator.exe: 2 subsystem (Windows GUI) | importa: SDL2.dll, freetype.dll, KERNEL32.dll, USER32.dll, SHELL32.dll, ole32.dll, COMDLG32.dll, VCRUNTIME140.dll, VCRUNTIME140_1.dll, IMM32.dll, WS2_32.dll, api-ms-win-crt-string-l1-1-0.dll, api-ms-win-crt-math-l1-1-0.dll, api-ms-win-crt-heap-l1-1-0.dll, api-ms-win-crt-runtime-l1-1-0.dll, api-ms-win-crt-stdio-l1-1-0.dll, api-ms-win-crt-locale-l1-1-0.dll, api-ms-win-crt-environment-l1-1-0.dll, api-ms-win-crt-convert-l1-1-0.dll, api-ms-win-crt-filesystem-l1-1-0.dll, api-ms-win-crt-utility-l1-1-0.dll, api-ms-win-crt-time-l1-1-0.dll, ADVAPI32.dll || SDL2.dll: 3 subsystem (Windows CUI) | importa: KERNEL32.dll, USER32.dll, GDI32.dll, WINMM.dll, IMM32.dll, ole32.dll, OLEAUT32.dll, VERSION.dll, ADVAPI32.dll, SETUPAPI.dll, SHELL32.dll"
+        },
+        {
+          "level": "notice",
+          "title": "baseline_probe",
+          "message": "{\"application_build\": \"compiled\", \"exit_code\": 0, \"duration_seconds\": 177.178, \"binary_sha256\": \"3b122f0bd127d586e23d44cbf075587a5e6072dda05dce42544721e60dac4352\", \"binary_size\": 28611584, \"pinned\": true, \"outputs\": [\"freetype.dll=90b0e0ad178cd8c4ca8663e97cd9b46e29b50c1ff90a72416422362dddf26c07\", \"inochi-creator.exe=3b122f0bd127d586e23d44cbf075587a5e6072dda05dce42544721e60dac4352\", \"SDL2.dll=fc437fd2fde0e13fb3fc96e3dcc2caa3e840c3df463e2e5584e000d514c87a62\"], \"tools\": {\"git\": \"git version 2.56.1.windows.1\", \"python\": \"Python 3.13.17\", \"ldc2\": \"LDC - the LLVM D compiler (1.40.0):\", \"dub\": \"DUB version 1.39.0-beta.1, built on Dec 15 2024\", \"cmake\": \"cmake version 3.31.6\", \"ninja\": \"1.13.2\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "windows_toolchain",
+          "message": "VCToolsVersion=14.44.35207; WindowsSDKVersion=10.0.26100.0\\; VisualStudioVersion=17.0; cl=Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64; removido_do_PATH=C:\\Strawberry\\c\\bin,C:\\Strawberry\\perl\\site\\bin,C:\\Strawberry\\perl\\bin"
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+        },
+        {
+          "level": "notice",
+          "title": "runner_image",
+          "message": "win22 20261123.376.1 Windows/X64"
+        }
+      ]
+    },
+    {
+      "id": 142351072520,
+      "name": "Dois builds limpos do mesmo commit A05 - ubuntu-24.04",
+      "conclusion": "success",
+      "started_at": "2026-12-01T02:32:40Z",
+      "completed_at": "2026-12-01T02:36:36Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Permitir caminhos longos no Git (Windows)",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Registrar imagem do runner",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preparar LDC candidato por hash",
+          "conclusion": "success"
+        },
+        {
+          "name": "Pacotes de sistema Linux",
+          "conclusion": "success"
+        },
+        {
+          "name": "Builds 1 e 2 (Linux)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Builds 1 e 2 (Windows, condicoes padrao)",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Builds 3 e 4 (Windows, MSVC com /Brepro via CL e LINK)",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Exibir logs integrais e comparacoes",
+          "conclusion": "success"
+        },
+        {
+          "name": "Guardar relatorios e logs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "annotations": [
+        {
+          "level": "notice",
+          "title": "compare_builds padrao",
+          "message": "{\"all_builds_compiled\": true, \"bit_identical\": false, \"files\": {\"inochi-creator\": \"different\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "baseline_probe",
+          "message": "{\"application_build\": \"compiled\", \"exit_code\": 0, \"duration_seconds\": 70.74, \"binary_sha256\": \"3bb12e5bce903227d35219651c9562cec7080f7e2182572138cd999d768533fc\", \"binary_size\": 31005312, \"pinned\": true, \"outputs\": [\"inochi-creator=3bb12e5bce903227d35219651c9562cec7080f7e2182572138cd999d768533fc\"], \"tools\": {\"git\": \"git version 2.56.1\", \"python\": \"Python 3.13.17\", \"ldc2\": \"LDC - the LLVM D compiler (1.40.0):\", \"dub\": \"DUB version 1.39.0-beta.1, built on Dec 15 2024\", \"cmake\": \"cmake version 3.31.6\", \"ninja\": \"1.13.2\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+        },
+        {
+          "level": "notice",
+          "title": "baseline_probe",
+          "message": "{\"application_build\": \"compiled\", \"exit_code\": 0, \"duration_seconds\": 85.872, \"binary_sha256\": \"d1acd639bd3e2e46e579fde5f08dd83078062a74b2fa631a534446025d49c38f\", \"binary_size\": 31005088, \"pinned\": true, \"outputs\": [\"inochi-creator=d1acd639bd3e2e46e579fde5f08dd83078062a74b2fa631a534446025d49c38f\"], \"tools\": {\"git\": \"git version 2.56.1\", \"python\": \"Python 3.13.17\", \"ldc2\": \"LDC - the LLVM D compiler (1.40.0):\", \"dub\": \"DUB version 1.39.0-beta.1, built on Dec 15 2024\", \"cmake\": \"cmake version 3.31.6\", \"ninja\": \"1.13.2\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+        },
+        {
+          "level": "notice",
+          "title": "runner_image",
+          "message": "ubuntu24 20261122.23.1 Linux/X64"
+        }
+      ]
+    },
+    {
+      "id": 142351072523,
+      "name": "Fundacao e parser D - windows-2022",
+      "conclusion": "success",
+      "started_at": "2026-12-01T02:32:40Z",
+      "completed_at": "2026-12-01T02:33:16Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Validar plano e mapa de codigo",
+          "conclusion": "success"
+        },
+        {
+          "name": "Testar rejeicao de planos invalidos",
+          "conclusion": "success"
+        },
+        {
+          "name": "Conferir dub.selections.json contra BASE.lock",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preparar compilador candidato com SHA-256 conferido",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compilar e executar testes isolados do parser",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Testar falhas de gravacao e tratamento de imagens",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Compilar e executar parser com MSVC x64",
+          "conclusion": "success"
+        },
+        {
+          "name": "Registrar ambiente sem aprovar build do editor",
+          "conclusion": "success"
+        },
+        {
+          "name": "Guardar evidencias da fundacao",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "annotations": []
+    },
+    {
+      "id": 142351072558,
+      "name": "Build fixado A04 - linux-fork",
+      "conclusion": "success",
+      "started_at": "2026-12-01T02:32:39Z",
+      "completed_at": "2026-12-01T02:34:58Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Permitir caminhos longos no Git (Windows)",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Ler revisao original registrada em BASE.lock",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Definir arvore-fonte e registrar imagem do runner",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preparar LDC candidato por hash",
+          "conclusion": "success"
+        },
+        {
+          "name": "Pacotes de sistema Linux (SDL2/FreeType de desenvolvimento)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Obter dependencias por SHA, sem registro DUB",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build fixado Windows x64",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build fixado Linux",
+          "conclusion": "success"
+        },
+        {
+          "name": "Inventariar binarios PE (subsistema e DLLs importadas)",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Fumaca Windows com OpenGL por software (Mesa llvmpipe, somente teste)",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Exibir log integral do build (evidencia legivel no log do job)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Guardar relatorios, log e saida do build",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "annotations": [
+        {
+          "level": "notice",
+          "title": "baseline_probe",
+          "message": "{\"application_build\": \"compiled\", \"exit_code\": 0, \"duration_seconds\": 59.819, \"binary_sha256\": \"7b9ccf788b8dd313be48ae853a997a3dcfbffee7c2e0d6446da6c07aa430040a\", \"binary_size\": 31005392, \"pinned\": true, \"outputs\": [\"inochi-creator=7b9ccf788b8dd313be48ae853a997a3dcfbffee7c2e0d6446da6c07aa430040a\"], \"tools\": {\"git\": \"git version 2.56.1\", \"python\": \"Python 3.13.17\", \"ldc2\": \"LDC - the LLVM D compiler (1.40.0):\", \"dub\": \"DUB version 1.39.0-beta.1, built on Dec 15 2024\", \"cmake\": \"cmake version 3.31.6\", \"ninja\": \"1.13.2\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+        },
+        {
+          "level": "notice",
+          "title": "linux_system_packages",
+          "message": "libfreetype-dev=2.13.2+dfsg-1ubuntu0.2 libsdl2-dev=2.30.0+dfsg-1ubuntu3.1 "
+        },
+        {
+          "level": "notice",
+          "title": "runner_image",
+          "message": "ubuntu24 20261122.23.1 Linux/X64"
+        }
+      ]
+    },
+    {
+      "id": 142351072567,
+      "name": "Build fixado A04 - windows-fork-imgui080",
+      "conclusion": "success",
+      "started_at": "2026-12-01T02:32:40Z",
+      "completed_at": "2026-12-01T02:37:10Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Permitir caminhos longos no Git (Windows)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Ler revisao original registrada em BASE.lock",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Definir arvore-fonte e registrar imagem do runner",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preparar LDC candidato por hash",
+          "conclusion": "success"
+        },
+        {
+          "name": "Pacotes de sistema Linux (SDL2/FreeType de desenvolvimento)",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Obter dependencias por SHA, sem registro DUB",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build fixado Windows x64",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build fixado Linux",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Inventariar binarios PE (subsistema e DLLs importadas)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Fumaca Windows com OpenGL por software (Mesa llvmpipe, somente teste)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Exibir log integral do build (evidencia legivel no log do job)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Guardar relatorios, log e saida do build",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "annotations": [
+        {
+          "level": "notice",
+          "title": "windows_smoke",
+          "message": "{\"state\":\"running_after_25s\",\"window_title\":\"Inochi Creator - New Project\",\"crashdump\":false,\"screen\":{\"height\":768,\"non_black_fraction\":0.987,\"width\":1024,\"sampled_colors\":1258}}"
+        },
+        {
+          "level": "notice",
+          "title": "pe_inventory",
+          "message": "freetype.dll: 3 subsystem (Windows CUI) | importa: KERNEL32.dll || inochi-creator.exe: 2 subsystem (Windows GUI) | importa: SDL2.dll, freetype.dll, KERNEL32.dll, USER32.dll, SHELL32.dll, ole32.dll, COMDLG32.dll, VCRUNTIME140.dll, VCRUNTIME140_1.dll, IMM32.dll, WS2_32.dll, api-ms-win-crt-string-l1-1-0.dll, api-ms-win-crt-math-l1-1-0.dll, api-ms-win-crt-heap-l1-1-0.dll, api-ms-win-crt-runtime-l1-1-0.dll, api-ms-win-crt-stdio-l1-1-0.dll, api-ms-win-crt-locale-l1-1-0.dll, api-ms-win-crt-environment-l1-1-0.dll, api-ms-win-crt-convert-l1-1-0.dll, api-ms-win-crt-filesystem-l1-1-0.dll, api-ms-win-crt-utility-l1-1-0.dll, api-ms-win-crt-time-l1-1-0.dll, ADVAPI32.dll || SDL2.dll: 3 subsystem (Windows CUI) | importa: USER32.dll, GDI32.dll, WINMM.dll, IMM32.dll, ole32.dll, OLEAUT32.dll, VERSION.dll, ADVAPI32.dll, SETUPAPI.dll, SHELL32.dll, KERNEL32.dll"
+        },
+        {
+          "level": "notice",
+          "title": "baseline_probe",
+          "message": "{\"application_build\": \"compiled\", \"exit_code\": 0, \"duration_seconds\": 144.071, \"binary_sha256\": \"b75d0bf9d3657a166efc8161445a6c28107cac975af2abfa7a125d9ef97b5625\", \"binary_size\": 28612608, \"pinned\": true, \"outputs\": [\"freetype.dll=fbc5b3a9abe8914d7eea6899167ec66dfd38145f5b89d3ed3fe50f7777930dbb\", \"inochi-creator.exe=b75d0bf9d3657a166efc8161445a6c28107cac975af2abfa7a125d9ef97b5625\", \"SDL2.dll=a3df3e9da1783de2bb46f5859ed1ae3b310bcf7bf5d81f12212649194c7c61b7\"], \"tools\": {\"git\": \"git version 2.56.1.windows.1\", \"python\": \"Python 3.13.17\", \"ldc2\": \"LDC - the LLVM D compiler (1.40.0):\", \"dub\": \"DUB version 1.39.0-beta.1, built on Dec 15 2024\", \"cmake\": \"cmake version 3.31.6\", \"ninja\": \"1.13.2\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "windows_toolchain",
+          "message": "VCToolsVersion=14.44.35207; WindowsSDKVersion=10.0.26100.0\\; VisualStudioVersion=17.0; cl=Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64; removido_do_PATH=C:\\Strawberry\\c\\bin,C:\\Strawberry\\perl\\site\\bin,C:\\Strawberry\\perl\\bin"
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+        },
+        {
+          "level": "notice",
+          "title": "runner_image",
+          "message": "win22 20261123.376.1 Windows/X64"
+        }
+      ]
+    },
+    {
+      "id": 142351072711,
+      "name": "Build fixado A04 - windows-fork",
+      "conclusion": "success",
+      "started_at": "2026-12-01T02:32:39Z",
+      "completed_at": "2026-12-01T02:37:00Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Permitir caminhos longos no Git (Windows)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Ler revisao original registrada em BASE.lock",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Definir arvore-fonte e registrar imagem do runner",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preparar LDC candidato por hash",
+          "conclusion": "success"
+        },
+        {
+          "name": "Pacotes de sistema Linux (SDL2/FreeType de desenvolvimento)",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Obter dependencias por SHA, sem registro DUB",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build fixado Windows x64",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build fixado Linux",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Inventariar binarios PE (subsistema e DLLs importadas)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Fumaca Windows com OpenGL por software (Mesa llvmpipe, somente teste)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Exibir log integral do build (evidencia legivel no log do job)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Guardar relatorios, log e saida do build",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "annotations": [
+        {
+          "level": "notice",
+          "title": "windows_smoke",
+          "message": "{\"state\":\"running_after_25s\",\"window_title\":\"Inochi Creator - New Project\",\"crashdump\":false,\"screen\":{\"sampled_colors\":950,\"non_black_fraction\":0.991,\"width\":1024,\"height\":768}}"
+        },
+        {
+          "level": "notice",
+          "title": "pe_inventory",
+          "message": "freetype.dll: 3 subsystem (Windows CUI) | importa: KERNEL32.dll || inochi-creator.exe: 2 subsystem (Windows GUI) | importa: SDL2.dll, freetype.dll, KERNEL32.dll, USER32.dll, SHELL32.dll, ole32.dll, COMDLG32.dll, VCRUNTIME140.dll, VCRUNTIME140_1.dll, IMM32.dll, WS2_32.dll, api-ms-win-crt-string-l1-1-0.dll, api-ms-win-crt-math-l1-1-0.dll, api-ms-win-crt-heap-l1-1-0.dll, api-ms-win-crt-runtime-l1-1-0.dll, api-ms-win-crt-stdio-l1-1-0.dll, api-ms-win-crt-locale-l1-1-0.dll, api-ms-win-crt-environment-l1-1-0.dll, api-ms-win-crt-convert-l1-1-0.dll, api-ms-win-crt-filesystem-l1-1-0.dll, api-ms-win-crt-utility-l1-1-0.dll, api-ms-win-crt-time-l1-1-0.dll, ADVAPI32.dll || SDL2.dll: 3 subsystem (Windows CUI) | importa: KERNEL32.dll, USER32.dll, GDI32.dll, WINMM.dll, IMM32.dll, ole32.dll, OLEAUT32.dll, VERSION.dll, ADVAPI32.dll, SETUPAPI.dll, SHELL32.dll"
+        },
+        {
+          "level": "notice",
+          "title": "baseline_probe",
+          "message": "{\"application_build\": \"compiled\", \"exit_code\": 0, \"duration_seconds\": 150.998, \"binary_sha256\": \"24920f6a105a37102a0f67d18cda9961e5f4df3dcf2405b8813dfc19f9009230\", \"binary_size\": 28612608, \"pinned\": true, \"outputs\": [\"freetype.dll=d092ad0dcb74e330916b18e80ca8229ed84307e7d565b1a9c38dc9d0d0fe8b44\", \"inochi-creator.exe=24920f6a105a37102a0f67d18cda9961e5f4df3dcf2405b8813dfc19f9009230\", \"SDL2.dll=897686cef791d5785e33e9e148d70c0d87dbc60b100967da9cb3910058881d74\"], \"tools\": {\"git\": \"git version 2.56.1.windows.1\", \"python\": \"Python 3.13.17\", \"ldc2\": \"LDC - the LLVM D compiler (1.40.0):\", \"dub\": \"DUB version 1.39.0-beta.1, built on Dec 15 2024\", \"cmake\": \"cmake version 3.31.6\", \"ninja\": \"1.13.2\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "windows_toolchain",
+          "message": "VCToolsVersion=14.44.35207; WindowsSDKVersion=10.0.26100.0\\; VisualStudioVersion=17.0; cl=Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64; removido_do_PATH=C:\\Strawberry\\c\\bin,C:\\Strawberry\\perl\\site\\bin,C:\\Strawberry\\perl\\bin"
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+        },
+        {
+          "level": "notice",
+          "title": "runner_image",
+          "message": "win22 20261123.376.1 Windows/X64"
+        }
+      ]
+    },
+    {
+      "id": 142351072955,
+      "name": "Fundacao e parser D - ubuntu-24.04",
+      "conclusion": "success",
+      "started_at": "2026-12-01T02:32:40Z",
+      "completed_at": "2026-12-01T02:33:10Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Validar plano e mapa de codigo",
+          "conclusion": "success"
+        },
+        {
+          "name": "Testar rejeicao de planos invalidos",
+          "conclusion": "success"
+        },
+        {
+          "name": "Conferir dub.selections.json contra BASE.lock",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preparar compilador candidato com SHA-256 conferido",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compilar e executar testes isolados do parser",
+          "conclusion": "success"
+        },
+        {
+          "name": "Testar falhas de gravacao e tratamento de imagens",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compilar e executar parser com MSVC x64",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Registrar ambiente sem aprovar build do editor",
+          "conclusion": "success"
+        },
+        {
+          "name": "Guardar evidencias da fundacao",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "annotations": []
+    },
+    {
+      "id": 142351074776,
+      "name": "Diagnostico experimental do upstream Windows x64",
+      "conclusion": "skipped",
+      "started_at": "2026-12-01T02:32:37Z",
+      "completed_at": "2026-12-01T02:32:36Z",
+      "steps": [],
+      "annotations": []
+    }
+  ]
+}

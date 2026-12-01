@@ -32,5 +32,18 @@ class CompareBuildsTests(unittest.TestCase):
         self.assertFalse(result["bit_identical"])
 
 
+class CompareCliTests(unittest.TestCase):
+    def test_require_identical_fails_on_difference(self):
+        import contextlib, io, json, tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            first, second = Path(directory) / "1.json", Path(directory) / "2.json"
+            first.write_text(json.dumps(report(a="1")), encoding="utf-8")
+            second.write_text(json.dumps(report(a="2")), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(compare_builds.main([str(first), str(second)]), 0)
+                self.assertEqual(compare_builds.main([str(first), str(second), "--require-identical"]), 1)
+                self.assertEqual(compare_builds.main([str(first), str(first), "--require-identical"]), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

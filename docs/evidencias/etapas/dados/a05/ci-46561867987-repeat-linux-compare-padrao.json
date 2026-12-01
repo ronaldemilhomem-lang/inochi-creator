@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "builds": 2,
+  "all_builds_compiled": true,
+  "bit_identical": false,
+  "files": [
+    {
+      "path": "inochi-creator",
+      "state": "different",
+      "sha256": [
+        "d1acd639bd3e2e46e579fde5f08dd83078062a74b2fa631a534446025d49c38f",
+        "3bb12e5bce903227d35219651c9562cec7080f7e2182572138cd999d768533fc"
+      ]
+    }
+  ],
+  "baseline_approved": false,
+  "label": "padrao"
+}
