@@ -15,6 +15,16 @@
     "commit": "371e5f4e21117102dbecc82371bfd9a6e2f5df02",
     "commits_ahead": 35
   },
+  "selection_review": {
+    "stage": "A03",
+    "status": "static_selection_complete_build_approval_pending",
+    "candidate_creator_commit": "dba60811cff224f8cc9ce367b1d9291bfa5f7640",
+    "verified_local_patch_commit": "ceec86fafd1f1ed7a7f97c2359bb37aea908e6af",
+    "decision": "retain_candidate_with_A02_fixes_for_A04_pilot",
+    "evidence": "docs/evidencias/etapas/A03.md",
+    "adr": "docs/decisoes/ADR-001-base-candidata.md",
+    "external_patches_applied": false
+  },
   "candidates": [
     {
       "component": "inochi2d",

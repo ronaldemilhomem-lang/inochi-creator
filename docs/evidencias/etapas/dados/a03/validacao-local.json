@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "stage": "A03",
+  "recorded_on": "2026-11-30",
+  "timezone": "America/Sao_Paulo",
+  "executed_at_utc": "2026-12-01T00:45:21.633406+00:00",
+  "commands": [
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-c",
+        "import csv, hashlib, json, subprocess\nfrom pathlib import Path\n\nroot = Path.cwd()\ndata = root / 'docs/evidencias/etapas/dados/a03'\nhistory = json.loads((data / 'historico.json').read_text(encoding='utf-8'))\nrows = list(csv.DictReader((root / 'docs/revisao-upstream.csv').open(encoding='utf-8')))\ncommits = subprocess.check_output([\n    'git', 'rev-list', '--reverse',\n    history['base_commit'] + '..' + history['candidate_commit'],\n]).decode().splitlines()\nassert commits == [r['commit'] for r in history['commits']]\nassert commits == [r['commit'] for r in rows]\nassert len(commits) == 35\nfor entry in history['commits']:\n    subprocess.run(['git', 'merge-base', '--is-ancestor', entry['commit'],\n                    history['candidate_commit']], check=True)\n    patch = subprocess.check_output(['git', 'diff', '--binary', '--no-ext-diff',\n              '--no-textconv', entry['parent'], entry['commit'], '--'])\n    assert hashlib.sha256(patch).hexdigest() == entry['patch_sha256']\nexternal = json.loads((data / 'fontes-externas.json').read_text(encoding='utf-8'))\nfor candidate in external['candidate_forks']:\n    for source in candidate['files'].values():\n        content = source['content'].encode()\n        header = b'blob ' + str(len(content)).encode() + b'\\0'\n        assert hashlib.sha1(header + content).hexdigest() == source['git_blob_sha']\n        assert hashlib.sha256(content).hexdigest() == source['sha256']\nfor pr in external['pull_requests']:\n    assert not pr['applied']\n    for source in pr['patch_files']:\n        assert hashlib.sha256(source['patch'].encode()).hexdigest() == source['patch_sha256']\nprint('35 commits, oito blobs externos e patches registrados conferidos')"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.191,
+      "output_sha256": "614b154fed7f01e6b56e26870b9ae550733cfc0d784223364d41b9b924684bb7"
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/validate_plan.py"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.045,
+      "output_sha256": "85253b16c951acea437e3329be77877054c435a8bd2cafa081f33b15a6e79651"
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/foundation",
+        "-v"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.119,
+      "output_sha256": "d1d99184deb607113a636d602b4fd9c931fcee13b82531a8be9d047546abeab5"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.003,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "original_branch_observed": "dba60811cff224f8cc9ce367b1d9291bfa5f7640",
+  "external_patches_applied": false,
+  "checks": {
+    "commits": 35,
+    "external_blobs": 8,
+    "pr_patch_files": 8,
+    "steps": 100,
+    "audit_items": 89,
+    "source_map_anchors": 32,
+    "python_tests": 14
+  },
+  "source_sha256": {
+    "docs/revisao-upstream.csv": "3875ba8633387e08f4d9a600a0ac1880b4229dd2f8c1c0ebdbd8d4136ca7c10a",
+    "docs/evidencias/etapas/dados/a03/historico.json": "5c65e7a1fc0aba844f2a2fb8faf5a7aef22185e4823bd5a0fc473ae1c5cd3e46",
+    "docs/evidencias/etapas/dados/a03/base-manifestos.json": "6b9b1502b719f186a59008ed4dccd8a9622163a83983824001f158439c8f5aae",
+    "docs/evidencias/etapas/dados/a03/fontes-externas.json": "e1861ed00f35081fbf20f27e038b694edee1480d36cdffe9a14c4f9ddfb5bd27",
+    "docs/evidencias/etapas/A03.md": "077738719dadae92a1cfdf44854f8089672b844ace6183c40850017754e40a26",
+    "docs/decisoes/ADR-001-base-candidata.md": "ad63a3a052bc7dfa86209f7317a74e7221214c79f84fc21825694d43049c7687",
+    "tests/casos/etapas/A03.md": "12397a207f590f4598680a80bb041ec3900e8831af279834af54e2edef23e1ba",
+    "BASE.lock": "a77661783669c416370ff2e22936b6bbb08cba43f35f58595604399259f622b7"
+  },
+  "limitations": [
+    "Revisao estatica; PRs externos nao executados",
+    "Sem build integral ou teste grafico",
+    "Windows limpo e instalador pendentes"
+  ]
+}

@@ -1,0 +1,905 @@
+{
+  "schema_version": 1,
+  "recorded_on": "2026-11-30",
+  "stage": "A03",
+  "base_commit": "371e5f4e21117102dbecc82371bfd9a6e2f5df02",
+  "candidate_commit": "dba60811cff224f8cc9ce367b1d9291bfa5f7640",
+  "reviewed_work_commit": "ceec86fafd1f1ed7a7f97c2359bb37aea908e6af",
+  "comparison": {
+    "ahead": 35,
+    "behind": 0,
+    "files_changed": 53
+  },
+  "patch_hash_command": "git diff --binary --no-ext-diff --no-textconv PARENT COMMIT --",
+  "commits": [
+    {
+      "indice": 1,
+      "commit": "bb0dc8dddad27a97990cf36536d0e2863e8bcb30",
+      "parent": "371e5f4e21117102dbecc82371bfd9a6e2f5df02",
+      "title": "Use FileException to avoid false positive reports (#425)",
+      "author": "Lin, Yong Xiang",
+      "author_date": "2024-09-18T10:10:57+08:00",
+      "files": [
+        "source/creator/package.d"
+      ],
+      "patch_sha256": "900fa3e0990399204feb430f02e1d53327b89fcdfb0fc0a1ae222275479e298d",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Diferencia erro de arquivo de falha interna ao abrir INX.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "A06",
+        "Q06"
+      ],
+      "validation_criterion": "Arquivo ausente/permissao mostra erro sem relatorio falso; corrupcao continua diagnosticavel.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/bb0dc8dddad27a97990cf36536d0e2863e8bcb30"
+    },
+    {
+      "indice": 2,
+      "commit": "eaca077431893468f93440410f5b3fc81491a0c7",
+      "parent": "bb0dc8dddad27a97990cf36536d0e2863e8bcb30",
+      "title": "Specify which branch is being deployed to",
+      "author": "LunaTheFoxgirl",
+      "author_date": "2024-09-18T14:40:30+02:00",
+      "files": [
+        ".github/workflows/publish-steam.yml"
+      ],
+      "patch_sha256": "0e680b0494d3081548cd1393c204dc5d4358f316dbbf01477e458dee0c8302a8",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Identifica a branch no descricao de deploy Steam; nao executar publicacao.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "A05"
+      ],
+      "validation_criterion": "Revisar workflow em modo de leitura; sem envio Steam nesta fundacao.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/eaca077431893468f93440410f5b3fc81491a0c7"
+    },
+    {
+      "indice": 3,
+      "commit": "7ef36c3148125b4f1d1edd83c3ba87162a2c4d65",
+      "parent": "eaca077431893468f93440410f5b3fc81491a0c7",
+      "title": "Update zh-TW Translation (#426)",
+      "author": "Lin, Yong Xiang",
+      "author_date": "2024-09-19T02:23:58+08:00",
+      "files": [
+        "tl/zh-TW.po"
+      ],
+      "patch_sha256": "87411d067d2349a4fa70b48f3a8929eda36da862d15ea27131fd142c11dc35ad",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "inventario_diff_sem_revisao_linguistica",
+      "finding": "Atualiza catalogo zh-TW; sem revisao linguistica nesta etapa.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "B01",
+        "Q15"
+      ],
+      "validation_criterion": "Revisar catalogo e avisos de autoria; cobertura PT-BR e independente.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/7ef36c3148125b4f1d1edd83c3ba87162a2c4d65"
+    },
+    {
+      "indice": 4,
+      "commit": "396b9e04989e1eb41a705f0c8d74e3a38632f180",
+      "parent": "7ef36c3148125b4f1d1edd83c3ba87162a2c4d65",
+      "title": "fix Zoom Mode i18n (#427)",
+      "author": "Lin, Yong Xiang",
+      "author_date": "2024-09-20T01:48:28+08:00",
+      "files": [
+        "source/creator/windows/settings.d",
+        "translation-validator.py"
+      ],
+      "patch_sha256": "1af48895ae0a99cd87e3bf7f0b214b52868145220d5c32998266503ea00001d3",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Usa rótulos traduziveis no modo de zoom.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "B01",
+        "A06"
+      ],
+      "validation_criterion": "Trocar idioma e modo de zoom, preservando a chave de configuracao.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/396b9e04989e1eb41a705f0c8d74e3a38632f180"
+    },
+    {
+      "indice": 5,
+      "commit": "6810c306555dc1f62fceec74732b1552012e4dae",
+      "parent": "396b9e04989e1eb41a705f0c8d74e3a38632f180",
+      "title": "Avoid crashes caused by non-existent crashdump path (#428)",
+      "author": "Lin, Yong Xiang",
+      "author_date": "2024-09-20T01:48:54+08:00",
+      "files": [
+        "source/creator/package.d",
+        "source/creator/utils/crashdump.d"
+      ],
+      "patch_sha256": "fc8e08cd47bf5cbb778a63502ada7fa3f052f9c46cef83766c017d6120412052",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Cria diretorio de crashdump e contem erro ao escrever; mkdir ainda nao e recursivo.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "A06",
+        "Q10"
+      ],
+      "validation_criterion": "XDG_STATE_HOME ausente, caminho aninhado e permissao negada nao devem esconder o erro original.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/6810c306555dc1f62fceec74732b1552012e4dae"
+    },
+    {
+      "indice": 6,
+      "commit": "1fc39cb2da694b3df2ebeb6f848292a4477dfb7e",
+      "parent": "6810c306555dc1f62fceec74732b1552012e4dae",
+      "title": "Update build.yml",
+      "author": "Luna",
+      "author_date": "2024-09-19T19:56:22+02:00",
+      "files": [
+        ".github/workflows/build.yml"
+      ],
+      "patch_sha256": "751f377c76e100bca1348cf49dd34840c47889f96a1f6bc551943bc133de1468",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Atualiza indice apt antes das dependencias no build Ubuntu.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "A05"
+      ],
+      "validation_criterion": "Build Linux limpo com dependencias registradas; sem inferir resultado Windows.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/1fc39cb2da694b3df2ebeb6f848292a4477dfb7e"
+    },
+    {
+      "indice": 7,
+      "commit": "801a9ef6ed1bc972d63c7e676e616ca837b3f7b7",
+      "parent": "1fc39cb2da694b3df2ebeb6f848292a4477dfb7e",
+      "title": "Update gendmg.sh",
+      "author": "Luna",
+      "author_date": "2024-09-19T20:21:56+02:00",
+      "files": [
+        "build-aux/osx/gendmg.sh"
+      ],
+      "patch_sha256": "411f801d6a0ceafde07b2ecb9d9576f7d14494f0492988935a4d018f393139bb",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Restaura bit executavel no app macOS antes de empacotar DMG.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "A05"
+      ],
+      "validation_criterion": "Verificar permissao no pacote macOS se esse alvo for distribuido; fora do marco Windows.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/801a9ef6ed1bc972d63c7e676e616ca837b3f7b7"
+    },
+    {
+      "indice": 8,
+      "commit": "b0f5f96d2e57fda446fafd9070196756760a929e",
+      "parent": "801a9ef6ed1bc972d63c7e676e616ca837b3f7b7",
+      "title": "Update i18n.d",
+      "author": "Luna",
+      "author_date": "2024-09-19T20:26:39+02:00",
+      "files": [
+        "source/creator/core/i18n.d"
+      ],
+      "patch_sha256": "64ceeb77d4f45ea5c5e5f443999491cf25bc50d6ddd04617accb41f005a137df",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Procura i18n junto ao executavel tambem em ZIPs nao Windows.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "B01",
+        "Q14"
+      ],
+      "validation_criterion": "Executar pacote relocavel e confirmar carregamento local de traducoes.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/b0f5f96d2e57fda446fafd9070196756760a929e"
+    },
+    {
+      "indice": 9,
+      "commit": "6593676ee265f098945d88ed1ebaf7fd70339f66",
+      "parent": "b0f5f96d2e57fda446fafd9070196756760a929e",
+      "title": "Update publish-itch.yml",
+      "author": "Luna",
+      "author_date": "2024-09-19T20:42:36+02:00",
+      "files": [
+        ".github/workflows/publish-itch.yml"
+      ],
+      "patch_sha256": "91f55364b3db63784fff98d7751d7e391a40937640074f001a31254cfbf732ee",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Separa canal osx-dmg do canal osx no itch; nao executar publicacao.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "A05"
+      ],
+      "validation_criterion": "Revisar nomes de artefatos/canais sem publicar nesta fundacao.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/6593676ee265f098945d88ed1ebaf7fd70339f66"
+    },
+    {
+      "indice": 10,
+      "commit": "2d5a703ed0da3e88707b90e0d500ae14a0126568",
+      "parent": "6593676ee265f098945d88ed1ebaf7fd70339f66",
+      "title": "Update translation template",
+      "author": "LunaTheFoxgirl",
+      "author_date": "2024-09-19T20:44:49+02:00",
+      "files": [
+        "tl/template.pot"
+      ],
+      "patch_sha256": "a65925fe766d1389bfeb09260795f1e5a8b0dd1844ff817a29ff90ada4ff0065",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "inventario_diff_sem_revisao_linguistica",
+      "finding": "Atualiza template POT; presenca de msgid nao comprova traducao.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "B01",
+        "Q15"
+      ],
+      "validation_criterion": "Comparar POT e catalogo PT-BR; revisar textos na interface.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/2d5a703ed0da3e88707b90e0d500ae14a0126568"
+    },
+    {
+      "indice": 11,
+      "commit": "cce07b9ca106c001b9ab51b932a538c292c66584",
+      "parent": "2d5a703ed0da3e88707b90e0d500ae14a0126568",
+      "title": "Fix IME UI not showing up on Windows",
+      "author": "LunaTheFoxgirl",
+      "author_date": "2024-09-24T05:21:34+02:00",
+      "files": [
+        "dub.sdl",
+        "source/creator/core/package.d"
+      ],
+      "patch_sha256": "53d4210fd311fa4fef93de9cc62ef2dcd5a4efa627cd696499ee27c1aa65b58d",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Ativa SDL_HINT_IME_SHOW_UI e eleva SDL_208 a SDL_2020.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "A04",
+        "A06"
+      ],
+      "validation_criterion": "Compilar com binding compativel; testar IME no Windows e DLL SDL aprovada.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/cce07b9ca106c001b9ab51b932a538c292c66584"
+    },
+    {
+      "indice": 12,
+      "commit": "3cbf1bd3e7abd447e0b565bba7d81d5963adc698",
+      "parent": "cce07b9ca106c001b9ab51b932a538c292c66584",
+      "title": "Update simplified Chinese translations for zoom mode, parameter scroll and node filter. (#429)",
+      "author": "Richardn",
+      "author_date": "2024-09-23T23:22:43-04:00",
+      "files": [
+        "tl/zh-CN.po"
+      ],
+      "patch_sha256": "f9413d4b88b97c214786ca9a55dff6e782804ff071f1ec66678136113f38b4cd",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "inventario_diff_sem_revisao_linguistica",
+      "finding": "Atualiza catalogo zh-CN; sem revisao linguistica nesta etapa.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "B01",
+        "Q15"
+      ],
+      "validation_criterion": "Validar catalogo e metadados; nao contar como cobertura PT-BR.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/3cbf1bd3e7abd447e0b565bba7d81d5963adc698"
+    },
+    {
+      "indice": 13,
+      "commit": "342f6bbd16d32b603e542d2ae3ef361690177d17",
+      "parent": "3cbf1bd3e7abd447e0b565bba7d81d5963adc698",
+      "title": "Update zh-TW.po and and translation-validator.py checks the latest template (#430)",
+      "author": "Lin, Yong Xiang",
+      "author_date": "2024-09-24T11:26:21+08:00",
+      "files": [
+        "tl/zh-TW.po",
+        "translation-validator.py"
+      ],
+      "patch_sha256": "ffbfdb78f79b748304c66371d957fdf507830682fcbcdc8da16b37f1bfdebf76",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Validador passa a detectar msgids ausentes do POT e atualiza zh-TW.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "B01",
+        "Q15"
+      ],
+      "validation_criterion": "Verificar warning de template desatualizado e dependencias de gettext/Babel antes de CI de traducao.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/342f6bbd16d32b603e542d2ae3ef361690177d17"
+    },
+    {
+      "indice": 14,
+      "commit": "be89ec29356f19fe6eb0ee20f15b4d8363d76009",
+      "parent": "342f6bbd16d32b603e542d2ae3ef361690177d17",
+      "title": "Fix freezing issue when dragging and dropping files on the nagscreen (#433)",
+      "author": "Lin, Yong Xiang",
+      "author_date": "2024-09-24T11:26:41+08:00",
+      "files": [
+        "source/creator/core/package.d"
+      ],
+      "patch_sha256": "8652d0fe835748c977f211385dc3e2d18fde697920319673edf3ae035a1abe5c",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Evita payload drag-and-drop com modal aberto e descarta a fila nesse caso.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "A06",
+        "Q02"
+      ],
+      "validation_criterion": "Arrastar arquivo sobre modal nao congela; novo drop apos fechar o modal funciona.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/be89ec29356f19fe6eb0ee20f15b4d8363d76009"
+    },
+    {
+      "indice": 15,
+      "commit": "834a8bcded681c3ccea24b9d17e853176e12d2c5",
+      "parent": "be89ec29356f19fe6eb0ee20f15b4d8363d76009",
+      "title": "Fix parameter empty name, grabbing logic, save button behavior (#442)",
+      "author": "Lin, Yong Xiang",
+      "author_date": "2024-09-24T11:28:01+08:00",
+      "files": [
+        "source/creator/panels/parameters.d",
+        "source/creator/widgets/controller.d",
+        "source/creator/windows/paramprop.d"
+      ],
+      "patch_sha256": "08818a99bbd5291422576eebcaf361a76ddaea3f9857ea797c3c08cbbbc75639",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Rejeita nome vazio, distingue grab nulo e aplica propriedades somente em Save.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "A06",
+        "B05"
+      ],
+      "validation_criterion": "Cancelar propriedades nao altera parametro; nome vazio e captura do controle sao exercitados.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/834a8bcded681c3ccea24b9d17e853176e12d2c5"
+    },
+    {
+      "indice": 16,
+      "commit": "822d44bd5160041bfe994b3493c073f861c832ee",
+      "parent": "834a8bcded681c3ccea24b9d17e853176e12d2c5",
+      "title": "Fix MSI installer shortcut path",
+      "author": "Luna",
+      "author_date": "2024-09-28T01:10:26+02:00",
+      "files": [
+        "build-aux/windows/wix/Product.wxs"
+      ],
+      "patch_sha256": "c0f23f43095bdbf892e980552d15144f190f0af9e01670b013927666026df476",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Aponta atalho MSI ao executavel em INSTALLFOLDER.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "J06",
+        "Q17"
+      ],
+      "validation_criterion": "Instalar em caminho personalizado com espacos e abrir pelo atalho.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/822d44bd5160041bfe994b3493c073f861c832ee"
+    },
+    {
+      "indice": 17,
+      "commit": "60913742ac9ca4cef01de2b1970a86ab25bec5e6",
+      "parent": "822d44bd5160041bfe994b3493c073f861c832ee",
+      "title": "Ask Save when Closing Project (#441)",
+      "author": "Lin, Yong Xiang",
+      "author_date": "2024-09-28T07:14:21+08:00",
+      "files": [
+        "source/creator/core/actionstack.d",
+        "source/creator/core/package.d",
+        "source/creator/io/package.d",
+        "source/creator/io/save.d",
+        "source/creator/package.d",
+        "source/creator/widgets/dialog.d",
+        "source/creator/widgets/mainmenu.d",
+        "source/creator/windows/settings.d",
+        "source/creator/windows/welcome.d"
+      ],
+      "patch_sha256": "d802c38ed13afd63783d6415d38646f0a67173ab11d67fd0f6240fc7dac0fe86",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Adiciona pergunta de salvar ao fechar/sair/novo; retorno falso corrigido na A02.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "A02",
+        "A06",
+        "B06",
+        "Q10"
+      ],
+      "validation_criterion": "Manter SAVE-01; validar graficamente salvar/cancelar/falhar e alteracoes fora da pilha.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/60913742ac9ca4cef01de2b1970a86ab25bec5e6"
+    },
+    {
+      "indice": 18,
+      "commit": "2134952792c69ede6ea8c72540051549f14b1a15",
+      "parent": "60913742ac9ca4cef01de2b1970a86ab25bec5e6",
+      "title": "Refactor lasso tool to support different selection modes (#451)",
+      "author": "Lin, Yong Xiang",
+      "author_date": "2024-09-29T15:11:43+08:00",
+      "files": [
+        "source/creator/viewport/common/mesheditor/tools/lasso.d"
+      ],
+      "patch_sha256": "5c167ea0106f02df97a71aad155853976569d3bbc22bc00b55c0ebf62d809b11",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Reutiliza laco livre/poligonal e modificadores de selecao existentes.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "C06",
+        "Q02"
+      ],
+      "validation_criterion": "Selecionar/adicionar/remover, cancelar e desfazer pontos em cada modo e espelho.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/2134952792c69ede6ea8c72540051549f14b1a15"
+    },
+    {
+      "indice": 19,
+      "commit": "906a4aebc1fc5d31771586e480fa61a7ac6dacf4",
+      "parent": "2134952792c69ede6ea8c72540051549f14b1a15",
+      "title": "User Experience Updates (#440)",
+      "author": "Lin, Yong Xiang",
+      "author_date": "2024-09-29T15:12:21+08:00",
+      "files": [
+        "source/creator/package.d",
+        "source/creator/panels/nodes.d",
+        "source/creator/panels/parameters.d",
+        "source/creator/panels/viewport.d"
+      ],
+      "patch_sha256": "2520b9781352914f7200e4cf314b1e83526a88cb98df0b76fa52ad39941ae57a",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Exibe parametros inicialmente e compartilha atalhos entre viewport e nos.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "B02",
+        "B03",
+        "Q02"
+      ],
+      "validation_criterion": "Ctrl+A/Esc respeitam foco e modo; painel inicial visivel.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/906a4aebc1fc5d31771586e480fa61a7ac6dacf4"
+    },
+    {
+      "indice": 20,
+      "commit": "52e236e710307cf8b845ff571913c3fdc6fca72b",
+      "parent": "906a4aebc1fc5d31771586e480fa61a7ac6dacf4",
+      "title": "Statically link phobos on Linux+LDC",
+      "author": "Luna",
+      "author_date": "2024-10-01T06:31:45+02:00",
+      "files": [
+        "dub.sdl"
+      ],
+      "patch_sha256": "a3da6fa9192fce756dcc5693aa3f49e7352b06b8e06c9e1658df7d3ca513f288",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Fixa link-defaultlib-shared=false para Linux/LDC.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "A04",
+        "A05"
+      ],
+      "validation_criterion": "Inspecionar dependencias dinamicas e redistribuicao no binario Linux gerado.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/52e236e710307cf8b845ff571913c3fdc6fca72b"
+    },
+    {
+      "indice": 21,
+      "commit": "da3edf18e0d98c1b67e3708c82dcdaedf12144b0",
+      "parent": "52e236e710307cf8b845ff571913c3fdc6fca72b",
+      "title": "Add debug symbols to nightlies",
+      "author": "Luna",
+      "author_date": "2024-10-01T08:39:50+02:00",
+      "files": [
+        ".github/workflows/release-nightly.yml"
+      ],
+      "patch_sha256": "b49c496aba95b3b0b591e4438e0eea5a7d3bbba35242ea9ac930f2acc572ea12",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Nightly solicita release-debug para diagnostico.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "A05",
+        "Q08"
+      ],
+      "validation_criterion": "Conferir simbolos do artefato e metadados de build; nao publicar nightly automaticamente.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/da3edf18e0d98c1b67e3708c82dcdaedf12144b0"
+    },
+    {
+      "indice": 22,
+      "commit": "f4934b6996d00d314976835e99e3f58590fe5bcc",
+      "parent": "da3edf18e0d98c1b67e3708c82dcdaedf12144b0",
+      "title": "Check if SDL2 initializes properly.",
+      "author": "LunaTheFoxgirl",
+      "author_date": "2024-10-01T11:34:59+02:00",
+      "files": [
+        "source/creator/core/package.d"
+      ],
+      "patch_sha256": "2c30b42129eac5fc55433c61b011c6572291a1a05b27f07a5504d5722a7690a2",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Verifica retorno de SDL_Init e inclui SDL_GetError; audio nao inicializado aqui.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "A05",
+        "A06"
+      ],
+      "validation_criterion": "Falha SDL produz diagnostico; planejar audio G05 sem duplicar inicializacao.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/f4934b6996d00d314976835e99e3f58590fe5bcc"
+    },
+    {
+      "indice": 23,
+      "commit": "dc28f4d8a04b5a25b7cce4a9f9a3c6a63412175a",
+      "parent": "f4934b6996d00d314976835e99e3f58590fe5bcc",
+      "title": "Load SDL2 in order required by Steam RT",
+      "author": "LunaTheFoxgirl",
+      "author_date": "2024-10-01T11:53:48+02:00",
+      "files": [
+        "source/creator/core/package.d"
+      ],
+      "patch_sha256": "e364bc7df9409fe7bdf25c7da95fd9c3d4e41846d543902200fbc0899a75a852",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Carrega nomes SDL explicitamente para compatibilidade Steam RT.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "A04",
+        "A05"
+      ],
+      "validation_criterion": "Registrar SDL carregada por plataforma; verificar caminho, ABI e versao.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/dc28f4d8a04b5a25b7cce4a9f9a3c6a63412175a"
+    },
+    {
+      "indice": 24,
+      "commit": "61913af4e8e15266bde4bc978fc9d77fb878d396",
+      "parent": "dc28f4d8a04b5a25b7cce4a9f9a3c6a63412175a",
+      "title": "Load SDL most-specified to least specific.",
+      "author": "LunaTheFoxgirl",
+      "author_date": "2024-10-01T12:06:31+02:00",
+      "files": [
+        "source/creator/core/package.d"
+      ],
+      "patch_sha256": "cba1567823c9957ebc98d8733d501c17de6d91025d2f934a460da8975a8a5928",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Prioriza nomes SDL mais especificos no Linux.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "A04",
+        "A05"
+      ],
+      "validation_criterion": "Conferir ordem final com bibliotecas presentes/ausentes e sem carregar ABI incorreta.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/61913af4e8e15266bde4bc978fc9d77fb878d396"
+    },
+    {
+      "indice": 25,
+      "commit": "ed472e705efd60f57198edfc6470323f0752a780",
+      "parent": "61913af4e8e15266bde4bc978fc9d77fb878d396",
+      "title": "Fix unreachable return in io/save",
+      "author": "LunaTheFoxgirl",
+      "author_date": "2024-10-02T01:57:36+02:00",
+      "files": [
+        "source/creator/io/save.d"
+      ],
+      "patch_sha256": "7802661767e9f25e5e7b77fb93c8fc681b0def5f5b85bad9cda72ed2f4eaac8e",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Remove retorno inalcançavel em incFileOpen.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "A05"
+      ],
+      "validation_criterion": "Compilar fonte atual; nao reaplicar patch ja herdado.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/ed472e705efd60f57198edfc6470323f0752a780"
+    },
+    {
+      "indice": 26,
+      "commit": "7d947311a458efcecd0378ab474e384e10cf5066",
+      "parent": "ed472e705efd60f57198edfc6470323f0752a780",
+      "title": "Add support for 0.8.7 features",
+      "author": "LunaTheFoxgirl",
+      "author_date": "2024-10-02T06:32:09+02:00",
+      "files": [
+        "dub.sdl",
+        "source/creator/atlas/atlas.d",
+        "source/creator/core/egg.d",
+        "source/creator/ext/param.d",
+        "source/creator/panels/nodes.d",
+        "source/creator/panels/scene.d",
+        "source/creator/viewport/common/mesheditor/tools/lasso.d",
+        "source/creator/windows/flipconfig.d"
+      ],
+      "patch_sha256": "0d16f3a3bcafb196ff0ddf50ba9a66d336c1ab1b6feb0a98bfb377610e9b9a15",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Atualiza SDK para ~>0.8.7 e APIs Shader/Serde/serializador/luz em conjunto.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "A04",
+        "A05",
+        "P06"
+      ],
+      "validation_criterion": "Build Creator+SDK correspondente e round-trip INX/INP com Session; sem baixar so o SDK para 0.8.6.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/7d947311a458efcecd0378ab474e384e10cf5066"
+    },
+    {
+      "indice": 27,
+      "commit": "2fa84455e7e97cda8caa237e69d565953f346699",
+      "parent": "7d947311a458efcecd0378ab474e384e10cf5066",
+      "title": "NodesPanel: Add reverse node order display (#456)",
+      "author": "Lin, Yong Xiang",
+      "author_date": "2024-10-17T00:05:55+08:00",
+      "files": [
+        "source/creator/panels/nodes.d"
+      ],
+      "patch_sha256": "e17847408306dfbed87c6967b1b6176371d27909e06162120000f924e35a2273",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Permite inverter a ordem visual dos nos.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "B03",
+        "C06"
+      ],
+      "validation_criterion": "Conferir selecao de intervalo, arraste e exibicao sem alterar ordem persistida inadvertidamente.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/2fa84455e7e97cda8caa237e69d565953f346699"
+    },
+    {
+      "indice": 28,
+      "commit": "fda3bd488b64ac8c6c259b85dad3ff0639e1f9dc",
+      "parent": "2fa84455e7e97cda8caa237e69d565953f346699",
+      "title": "Update flatpak builds to use 24.08 Freedesktop Runtime and SDK (#455)",
+      "author": "Grillo",
+      "author_date": "2024-10-16T13:06:22-03:00",
+      "files": [
+        ".github/workflows/build-flatpak.yml",
+        ".gitmodules",
+        "build-aux/flatpak/modules/ffmpeg.yml",
+        "build-aux/flatpak/nightly/com.inochi2d.inochi-creator.yml",
+        "build-aux/flatpak/shared-modules",
+        "build-aux/linux/flatpak/com.inochi2d.inochi-creator.yml",
+        "build-aux/linux/flatpak/nightly/com.inochi2d.inochi-creator.metainfo.xml",
+        "build-aux/linux/flatpak/release/com.inochi2d.inochi-creator.metainfo.xml",
+        "build-aux/linux/flatpak/release/inochi-creator.desktop",
+        "source/creator/core/package.d"
+      ],
+      "patch_sha256": "2441bd852088eb67d01d938511d76219f4a1c50b2996ee58655ca1e77ef0d424",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Atualiza manifesto Flatpak para runtime/SDK 24.08 e metadados.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "A04",
+        "A05"
+      ],
+      "validation_criterion": "Revisar fontes e ambiente Flatpak se distribuido; nao constitui pacote offline Windows.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/fda3bd488b64ac8c6c259b85dad3ff0639e1f9dc"
+    },
+    {
+      "indice": 29,
+      "commit": "b84865457796d539d5aabe2115f9ee4062a2e7d6",
+      "parent": "fda3bd488b64ac8c6c259b85dad3ff0639e1f9dc",
+      "title": "Integrate flatpak build into build system (#458)",
+      "author": "Grillo",
+      "author_date": "2024-11-29T09:17:32-03:00",
+      "files": [
+        ".github/workflows/build-flatpak.yml",
+        ".github/workflows/publish-gh.yml",
+        ".github/workflows/release-nightly.yml",
+        ".github/workflows/release.yml",
+        "build-aux/linux/flatpak/com.inochi2d.inochi-creator.yml",
+        "build-aux/linux/flatpak/nightly/com.inochi2d.inochi-creator.yml",
+        "build-aux/linux/flatpak/release/com.inochi2d.inochi-creator.metainfo.xml",
+        "build-aux/linux/flatpak/release/com.inochi2d.inochi-creator.yml"
+      ],
+      "patch_sha256": "9e4533a6205f75096924459721a1b0b427748a44be68980007686e6891785c03",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Integra Flatpak e remove submodulo da raiz; scripts ainda clonam bindings sem SHA.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "A04",
+        "A05"
+      ],
+      "validation_criterion": "Fixar revisoes de clones e inventario antes de usar o pipeline como release reproduzivel.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/b84865457796d539d5aabe2115f9ee4062a2e7d6"
+    },
+    {
+      "indice": 30,
+      "commit": "457c5ab4549eb35cfb6f07beaa94aeccdc72e9b7",
+      "parent": "b84865457796d539d5aabe2115f9ee4062a2e7d6",
+      "title": "autoConnect remembers last setting and clean code (#431)",
+      "author": "Lin, Yong Xiang",
+      "author_date": "2024-11-29T20:18:23+08:00",
+      "files": [
+        "source/creator/actions/mesh.d",
+        "source/creator/viewport/common/mesheditor/operations/base.d",
+        "source/creator/viewport/common/mesheditor/tools/grid.d",
+        "source/creator/viewport/common/mesheditor/tools/point.d",
+        "source/creator/viewport/common/mesheditor/tools/select.d"
+      ],
+      "patch_sha256": "18957b1553dc66fb99117168ff57d0fd528477708bb17bae0b62f69b7f8a4f6e",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Preserva autoConnect por processo e separa vertices por eixo; clear merece regressao.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "C06",
+        "Q03"
+      ],
+      "validation_criterion": "Repetir limpar/adicionar/desfazer com espelhos; verificar comprimentos de axisVertices e acesso ao ultimo ponto.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/457c5ab4549eb35cfb6f07beaa94aeccdc72e9b7"
+    },
+    {
+      "indice": 31,
+      "commit": "08930a3717b62bda91c3150ba71cab06a3372a16",
+      "parent": "457c5ab4549eb35cfb6f07beaa94aeccdc72e9b7",
+      "title": "Add animation binding data to Import Session Data button (#462)",
+      "author": "Grillo",
+      "author_date": "2024-12-03T19:57:38-03:00",
+      "files": [
+        "source/creator/widgets/mainmenu.d"
+      ],
+      "patch_sha256": "2145e059710f7a5f1dc4855c8a11d87416993b71b9c0ae04c48ab2c30d0957da",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Importa extData animations e bindings do Session, sem conversor novo.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "P06",
+        "I06",
+        "J04"
+      ],
+      "validation_criterion": "Importar cada chave isolada/ambas e reproduzir animação no Session fixado.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/08930a3717b62bda91c3150ba71cab06a3372a16"
+    },
+    {
+      "indice": 32,
+      "commit": "14860370de68bfd5315a74eb0ba981d05c09e8e2",
+      "parent": "08930a3717b62bda91c3150ba71cab06a3372a16",
+      "title": "Duplication and atlas update (#466)",
+      "author": "First Contact Ruika",
+      "author_date": "2024-12-16T07:28:54+13:00",
+      "files": [
+        "source/creator/actions/node.d",
+        "source/creator/atlas/atlas.d",
+        "source/creator/io/inpexport.d",
+        "source/creator/panels/nodes.d"
+      ],
+      "patch_sha256": "9e317c2f410f642cf0f2aa0272fdcd60f238756fdd5eb567d7a2a7079735c0fc",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Adiciona duplicacao e muda atlas/exportador juntos para UUID de textura; nao inclui undo.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "B05",
+        "A06",
+        "Q04"
+      ],
+      "validation_criterion": "Dois Parts compartilham textura com UVs distintos; export/reabertura visual; duplicacao com undo/redo.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/14860370de68bfd5315a74eb0ba981d05c09e8e2"
+    },
+    {
+      "indice": 33,
+      "commit": "85c2f6beb62f023b1427875155f1951e157a5fb8",
+      "parent": "14860370de68bfd5315a74eb0ba981d05c09e8e2",
+      "title": "Duplication update (#468)",
+      "author": "First Contact Ruika",
+      "author_date": "2024-12-17T00:42:59+13:00",
+      "files": [
+        "source/creator/actions/node.d"
+      ],
+      "patch_sha256": "506770313ecc615fffa2e9ec01f4a15cf7fffd3461d52e1f2ede04858f371c22",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Completa atributos Composite e atribui x no ramo SimplePhysics.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "B05",
+        "Q04"
+      ],
+      "validation_criterion": "Duplicar Composite/fisica e comparar atributos, transformacoes, filhos e ligacoes.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/85c2f6beb62f023b1427875155f1951e157a5fb8"
+    },
+    {
+      "indice": 34,
+      "commit": "29f736c6c62bd0614bd7d03a7c1a2263a273242c",
+      "parent": "85c2f6beb62f023b1427875155f1951e157a5fb8",
+      "title": "Force viewport buttons semitransparent",
+      "author": "LunaTheFoxgirl",
+      "author_date": "2025-01-02T22:29:16+01:00",
+      "files": [
+        "source/creator/panels/viewport.d",
+        "source/creator/viewport/common/utils.d"
+      ],
+      "patch_sha256": "e31bf10b91d79917ac192f26f6e027cb666073cdf5d508b96888941f31c55060",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "diff_estatico",
+      "finding": "Aplica alpha de 0.5 aos botoes de viewport com helper setAlpha.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "B01",
+        "Q04"
+      ],
+      "validation_criterion": "Conferir legibilidade e estados normal/hover/ativo com temas claros e escuros.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/29f736c6c62bd0614bd7d03a7c1a2263a273242c"
+    },
+    {
+      "indice": 35,
+      "commit": "dba60811cff224f8cc9ce367b1d9291bfa5f7640",
+      "parent": "29f736c6c62bd0614bd7d03a7c1a2263a273242c",
+      "title": "Add russian translation (#485)",
+      "author": "Avalel",
+      "author_date": "2025-03-12T14:18:25+03:00",
+      "files": [
+        "tl/ru.po"
+      ],
+      "patch_sha256": "1b494577963a3b01a8f6a87f98cdcc00e830b1e7ef6947350e87115aa33de742",
+      "ancestor_of_candidate": true,
+      "license": "BSD-2-Clause; manter avisos originais; ativos/branding separados em P01",
+      "review_scope": "inventario_diff_sem_revisao_linguistica",
+      "finding": "Acrescenta ru.po; sem revisao linguistica nesta etapa.",
+      "decision": "preservar_na_base_candidata_sem_reaplicar",
+      "validation_steps": [
+        "B01",
+        "Q15"
+      ],
+      "validation_criterion": "Validar catalogo e autoria; PT-BR continua com verificacao propria.",
+      "runtime_validation": "pendente",
+      "source_url": "https://github.com/Inochi2D/inochi-creator/commit/dba60811cff224f8cc9ce367b1d9291bfa5f7640"
+    }
+  ]
+}

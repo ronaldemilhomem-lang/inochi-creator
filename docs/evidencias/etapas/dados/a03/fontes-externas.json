@@ -1,0 +1,396 @@
+{
+  "schema_version": 1,
+  "recorded_on": "2026-11-30",
+  "timezone": "America/Sao_Paulo",
+  "stage": "A03",
+  "scope": "Revisao estatica dirigida; nao e validacao grafica, de runtime ou de compilacao.",
+  "upstream_branch": {
+    "repository": "Inochi2D/inochi-creator",
+    "branch": "v0_8",
+    "commit": "dba60811cff224f8cc9ce367b1d9291bfa5f7640"
+  },
+  "candidate_forks": [
+    {
+      "repository": "nijigenerate/nijigenerate",
+      "revision": "4fcb5e1c87f920c13bdc8dec6fe5774c3c9fccce",
+      "decision": "nao_migrar_base; pesquisar recursos individualmente em P03/P06/P08",
+      "inspection_scope": "manifesto_licenca",
+      "license_spdx": "BSD-2-Clause",
+      "files": {
+        "manifest": {
+          "path": "dub.sdl",
+          "git_blob_sha": "a5a09bc7b4d8c2087d70d23beaff59a48b3c3969",
+          "url": "https://github.com/nijigenerate/nijigenerate/blob/4fcb5e1c87f920c13bdc8dec6fe5774c3c9fccce/dub.sdl",
+          "content": "name \"nijigenerate\"\ndescription \"2D rigging application\"\nauthors \"nijigenerate project\"\ncopyright \"Copyright © 2024, nijigenerate project\"\nlicense \"BSD 2-clause\"\nsubPackage {\n\tname \"njc\"\n\tdescription \"Command-line MCP client for controlling a running nijigenerate instance\"\n\tauthors \"nijigenerate project\"\n\tlicense \"BSD 2-clause\"\n\ttargetType \"executable\"\n\ttargetName \"njc\"\n\ttargetPath \"out\"\n\tworkingDirectory \"out\"\n\tsourcePaths \"source/njc\"\n\timportPaths \"source\"\n\tsourceFiles \"source/njc/*.d\"\n}\ndependency \"psd-d\" path=\"vendor/psd-d\"\n// Build pinned native solver sources locally; configuration never fetches dependencies.\npreBuildCommands \"cmake -S build-aux/osqp -B build/osqp -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=out/osqp\"\npreBuildCommands \"cmake --build build/osqp --config Release\"\npreBuildCommands \"cmake --install build/osqp --config Release\"\nlibs \"nijigenerate_osqp\" \"osqpstatic\"\nlflags \"/LIBPATH:out/osqp/lib\" platform=\"windows\"\nlflags \"-Lout/osqp/lib\" platform=\"posix\"\nlibs \"m\" \"rt\" \"dl\" platform=\"linux\"\ndependency \"inmath\" version=\"1.0.6\"\ndependency \"kra-d\" repository=\"git+https://github.com/inochi2d/kra-d.git\" version=\"6a0bd415c2bb948e4414e9e3b9d2113f1bf21e42\"\ndependency \"tinyfiledialogs\" version=\"~>0.10.1\"\ndependency \"bindbc-sdl\" version=\"~>1.1.2\"\ndependency \"i18n-d\" version=\"~>1.0.2\"\ndependency \"i2d-imgui\" version=\"0.8.0\"\ndependency \"nijilive\" version=\"~>0.0.1\"\ndependency \"mcp\" version=\"~>1.0.1\"\ndependency \"vibe-d:http\" version=\"~>0.10.0\"\n\ntargetPath \"out/\"\nworkingDirectory \"out/\"\nexcludedSourceFiles \"source/njc/*.d\"\ndflags \"-mscrtlib=msvcrt\" platform=\"windows-ldc\"\nlflags \"-rpath=$$ORIGIN\" platform=\"linux\"\nversions \"GL_32\" \"USE_SDL2\" \"SDL_2020\" \"UseUIScaling\"\nstringImportPaths \"res/\" \"./\"\n\n\n// Metadata generation\nconfiguration \"meta\" {\n\ttargetType \"none\"\n\tpreGenerateCommands \"dub run -y gitver -- --prefix INC --file source/nijigenerate/ver.d --mod nijigenerate.ver --appname \\\"nijigenerate\\\" --itchfile version.txt\"\n\tpreGenerateCommands \"rc.exe /v build-aux\\\\windows\\\\nijigenerate.rc\" platform=\"windows\"\n}\n\nconfiguration \"regression-tests\" {\n\ttargetType \"executable\"\n\ttargetName \"nijigenerate-regression-tests\"\n\ttargetPath \"out\"\n\tworkingDirectory \"out\"\n\tmainSourceFile \"source/nijigenerate_tests/regression.d\"\n\tsourcePaths \"source\"\n\timportPaths \"source\"\n\texcludedSourceFiles \"source/app.d\" \"source/njc/*.d\"\n\tsubConfiguration \"nijilive\" \"queue-backend\"\n\tsubConfiguration \"i2d-imgui\" \"dynamic_dynamicCRT\" platform=\"osx\"\n\tversions \"HaveMCP\" \"CommandBrowserDifferential\"\n\tlflags \"-rpath\" \"@executable_path/../Frameworks\" \"-rpath\" \"@executable_path/.\" platform=\"osx\"\n\tlflags \"-L/opt/homebrew/opt/openssl@3/lib\" platform=\"osx-arm64\"\n\tlflags \"-L/opt/homebrew/opt/openssl@3/lib\" platform=\"osx-aarch64\"\n}\n\nconfiguration \"linux-regression-tests\" {\n\tplatforms \"linux\"\n\tdependency \"dportals\" version=\"~>0.1.0\"\n\ttargetType \"executable\"\n\ttargetName \"nijigenerate-regression-tests\"\n\ttargetPath \"out\"\n\tworkingDirectory \"out\"\n\tmainSourceFile \"source/nijigenerate_tests/regression.d\"\n\tsourcePaths \"source\"\n\timportPaths \"source\"\n\texcludedSourceFiles \"source/app.d\" \"source/njc/*.d\"\n\tsubConfiguration \"nijilive\" \"queue-backend\"\n\tversions \"HaveMCP\" \"CommandBrowserDifferential\"\n}\n\n// Linux build\nconfiguration \"linux-full\" {\n\n\tplatforms \"linux\"\n\tdependency \"dportals\" version=\"~>0.1.0\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_dynamicCRT\"\n\tversions \"HaveMCP\" \"InDoesRender\"\n}\n\n// macOS build\nconfiguration \"osx-full\" {\n\tplatforms \"osx\"\n\ttargetType \"executable\"\n\ttargetPath \"out/nijigenerate.app/Contents/MacOS\"\n\tsubConfiguration \"i2d-imgui\" \"dynamic_dynamicCRT\"\n\tversions \"HaveMCP\" \"InDoesRender\"\n\tdflags \"-force-dwarf-frame-section=false\"\n\tlflags \"-rpath\" \"@executable_path/../Frameworks\" \"-rpath\" \"@executable_path/.\"\n\n  // ln -s /usr/local/Cellar/openssl@3/3.* ./openssl_3\n  lflags \"-L./openssl_3/lib\" platform=\"osx-x86_64\"\n  lflags \"-L/opt/homebrew/opt/openssl@3/lib\" platform=\"osx-arm64\"\n  lflags \"-L/opt/homebrew/opt/openssl@3/lib\" platform=\"osx-aarch64\"\n}\n\nconfiguration \"osx-regression-smoke\" {\n\tplatforms \"osx\"\n\ttargetType \"executable\"\n\ttargetPath \"out/nijigenerate.app/Contents/MacOS\"\n\tsubConfiguration \"i2d-imgui\" \"dynamic_dynamicCRT\"\n\tversions \"HaveMCP\" \"RegressionSmoke\" \"InDoesRender\"\n\tdflags \"-force-dwarf-frame-section=false\"\n\tlflags \"-rpath\" \"@executable_path/../Frameworks\" \"-rpath\" \"@executable_path/.\"\n\n  // ln -s /usr/local/Cellar/openssl@3/3.* ./openssl_3\n  lflags \"-L./openssl_3/lib\" platform=\"osx-x86_64\"\n  lflags \"-L/opt/homebrew/opt/openssl@3/lib\" platform=\"osx-arm64\"\n  lflags \"-L/opt/homebrew/opt/openssl@3/lib\" platform=\"osx-aarch64\"\n}\n\n// Windows build\nconfiguration \"win32-full\" {\n\tplatforms \"windows\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_staticCRT\"\n\tversions \"HaveMCP\" \"InDoesRender\"\n\tlflags \"/SUBSYSTEM:windows\" \"/ENTRY:mainCRTStartup\" platform=\"windows-dmd\"\n\tsourceFiles \"build-aux\\\\windows\\\\nijigenerate.res\"\n}\n\nconfiguration \"win32-regression-smoke\" {\n\tplatforms \"windows\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"dynamic_dynamicCRT\"\n\tversions \"HaveMCP\" \"RegressionSmoke\" \"InDoesRender\"\n\tlflags \"/SUBSYSTEM:windows\" \"/ENTRY:mainCRTStartup\" platform=\"windows-dmd\"\n\tsourceFiles \"build-aux\\\\windows\\\\nijigenerate.res\"\n}\n\n// Linux nightly build\nconfiguration \"linux-nightly\" {\n\tplatforms \"linux\"\n\tdependency \"dportals\" version=\"~>0.1.0\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_dynamicCRT\"\n\tversions \"InNightly\"\n\tversions \"HaveMCP\" \"InDoesRender\"\n}\n\n// macOS nightly build\nconfiguration \"osx-nightly\" {\n\tplatforms \"osx\"\n\ttargetType \"executable\"\n\ttargetPath \"out/nijigenerate.app/Contents/MacOS\"\n\tsubConfiguration \"i2d-imgui\" \"dynamic_dynamicCRT\"\n\tdflags \"-force-dwarf-frame-section=false\"\n\tlflags \"-rpath\" \"@executable_path/../Frameworks\" \"-rpath\" \"@executable_path/.\"\n\tversions \"InNightly\"\n\tversions \"HaveMCP\" \"InDoesRender\"\n\n  // ln -s /usr/local/Cellar/openssl@3/3.* ./openssl_3\n  lflags \"-L./openssl_3/lib\" platform=\"osx-x86_64\"\n  lflags \"-L/opt/homebrew/opt/openssl@3/lib\" platform=\"osx-arm64\"\n  lflags \"-L/opt/homebrew/opt/openssl@3/lib\" platform=\"osx-aarch64\"\n}\n\n// Windows nightly build\nconfiguration \"win32-nightly\" {\n\tplatforms \"windows\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_staticCRT\"\n\tlflags \"/SUBSYSTEM:windows\" \"/ENTRY:mainCRTStartup\" platform=\"windows-dmd\"\n\tsourceFiles \"build-aux\\\\windows\\\\nijigenerate.res\"\n\tversions \"InNightly\"\n\tversions \"HaveMCP\" \"InDoesRender\"\n}\n",
+          "sha256": "e4dfea4ae82e9251220f097f219b9e9381a8848a53352768926e67a342202d51",
+          "git_blob_verified": true
+        },
+        "license": {
+          "path": "LICENSE",
+          "git_blob_sha": "cd1845570d1e631c3d6b87448bfbee2e3ba7667c",
+          "url": "https://github.com/nijigenerate/nijigenerate/blob/4fcb5e1c87f920c13bdc8dec6fe5774c3c9fccce/LICENSE",
+          "content": "BSD 2-Clause License\n\nCopyright (c) 2020-2023, Inochi2D Project\nCopyright (c)      2024, nijigenerate Project\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are met:\n\n1. Redistributions of source code must retain the above copyright notice, this\n   list of conditions and the following disclaimer.\n\n2. Redistributions in binary form must reproduce the above copyright notice,\n   this list of conditions and the following disclaimer in the documentation\n   and/or other materials provided with the distribution.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"\nAND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE\nIMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\nDISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE\nFOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\nDAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR\nSERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER\nCAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,\nOR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\nOF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.",
+          "sha256": "4422ee04c2a3a124dbf46d8c8bc0441585baebf8c64f5fa676436aa999723b84",
+          "git_blob_verified": true
+        }
+      },
+      "declared_dependencies": [
+        "dependency \"psd-d\" path=\"vendor/psd-d\"",
+        "dependency \"inmath\" version=\"1.0.6\"",
+        "dependency \"kra-d\" repository=\"git+https://github.com/inochi2d/kra-d.git\" version=\"6a0bd415c2bb948e4414e9e3b9d2113f1bf21e42\"",
+        "dependency \"tinyfiledialogs\" version=\"~>0.10.1\"",
+        "dependency \"bindbc-sdl\" version=\"~>1.1.2\"",
+        "dependency \"i18n-d\" version=\"~>1.0.2\"",
+        "dependency \"i2d-imgui\" version=\"0.8.0\"",
+        "dependency \"nijilive\" version=\"~>0.0.1\"",
+        "dependency \"mcp\" version=\"~>1.0.1\"",
+        "dependency \"vibe-d:http\" version=\"~>0.10.0\""
+      ]
+    },
+    {
+      "repository": "Hakazaba/inochi-creator",
+      "revision": "dc186fc591ad967d5331cfd5939cbae49e11ae7b",
+      "decision": "adaptar somente correcao de duplicacao em B05 apos A05",
+      "inspection_scope": "manifesto_licenca_patch_PR471",
+      "license_spdx": "BSD-2-Clause",
+      "files": {
+        "manifest": {
+          "path": "dub.sdl",
+          "git_blob_sha": "2ccf86ed70c618a1106b59927c07a7dacd1b3bc4",
+          "url": "https://github.com/Hakazaba/inochi-creator/blob/dc186fc591ad967d5331cfd5939cbae49e11ae7b/dub.sdl",
+          "content": "name \"inochi-creator\"\ndescription \"Inochi2D rigging application\"\nauthors \"Inochi2D Project\"\ncopyright \"Copyright © 2020, Inochi2D Project\"\nlicense \"BSD 2-clause\"\ndependency \"psd-d\" version=\"~>0.6.1\"\ndependency \"inmath\" version=\"~>1.3.0\"\ndependency \"kra-d\" version=\"~>0.5.6\"\ndependency \"tinyfiledialogs\" version=\"~>0.10.1\"\ndependency \"facetrack-d\" version=\"~>0.8.0\"\ndependency \"bindbc-sdl\" version=\"~>1.1.2\"\ndependency \"dcv:core\" version=\"~>0.3.0\"\ndependency \"i18n-d\" version=\"~>1.0.2\"\ndependency \"i2d-imgui\" version=\"~>0.8.0\"\ndependency \"inochi2d\" version=\"~>0.8.7\"\ndependency \"mir-linux-kernel\" version=\"~>1.0.1\"\ntargetPath \"out/\"\nworkingDirectory \"out/\"\ndflags \"-mscrtlib=msvcrt\" platform=\"windows-ldc\"\ndflags \"-link-defaultlib-shared=false\" platform=\"linux-ldc\"\nlflags \"-rpath=$$ORIGIN\" platform=\"linux\"\nversions \"GL_32\" \"USE_SDL2\" \"SDL_2020\" \"UseUIScaling\"\nstringImportPaths \"res/\" \"./\"\n\n\n// Barebones build\nconfiguration \"barebones\" {\n\tplatforms \"linux\"\n\tdependency \"dportals\" version=\"~>0.1.0\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_dynamicCRT\"\n\tcopyFiles \"res/NotoSansCJK-Regular-LICENSE\" \"res/MaterialIcons-LICENSE\" \"res/OpenDyslexic-LICENSE\" \"LICENSE\"\n}\n\n// Linux build\nconfiguration \"linux-demo\" {\n\n\tplatforms \"linux\"\n\tdependency \"dportals\" version=\"~>0.1.0\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_dynamicCRT\"\n\tversions \"InBranding\" \"InDemo\"\n}\n\n// macOS build\nconfiguration \"osx-demo\" {\n\tplatforms \"osx\"\n\ttargetType \"executable\"\n\ttargetPath \"out/Inochi Creator.app/Contents/MacOS\"\n\tsubConfiguration \"i2d-imgui\" \"dynamic_dynamicCRT\"\n\tdflags \"-force-dwarf-frame-section=false\"\n\tlflags \"-rpath\" \"@executable_path/../Frameworks\" \"-rpath\" \"@executable_path/.\"\n\tversions \"InBranding\" \"InDemo\"\n}\n\n// Windows build\nconfiguration \"win32-demo\" {\n\tplatforms \"windows\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_staticCRT\"\n\tlflags \"/SUBSYSTEM:windows\" \"/ENTRY:mainCRTStartup\" platform=\"windows-dmd\"\n\tsourceFiles \"build-aux\\\\windows\\\\inochi-creator.res\"\n\tversions \"InBranding\" \"InDemo\"\n}\n\n// Linux build\nconfiguration \"linux-full\" {\n\n\tplatforms \"linux\"\n\tdependency \"dportals\" version=\"~>0.1.0\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_dynamicCRT\"\n\tversions \"InBranding\"\n}\n\n// macOS build\nconfiguration \"osx-full\" {\n\tplatforms \"osx\"\n\ttargetType \"executable\"\n\ttargetPath \"out/Inochi Creator.app/Contents/MacOS\"\n\tsubConfiguration \"i2d-imgui\" \"dynamic_dynamicCRT\"\n\tdflags \"-force-dwarf-frame-section=false\"\n\tlflags \"-rpath\" \"@executable_path/../Frameworks\" \"-rpath\" \"@executable_path/.\"\n\tversions \"InBranding\"\n}\n\n// Windows build\nconfiguration \"win32-full\" {\n\tplatforms \"windows\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_staticCRT\"\n\tlflags \"/SUBSYSTEM:windows\" \"/ENTRY:mainCRTStartup\" platform=\"windows-dmd\"\n\tsourceFiles \"build-aux\\\\windows\\\\inochi-creator.res\"\n\tversions \"InBranding\"\n}\n\n// Linux nightly build\nconfiguration \"linux-nightly\" {\n\tplatforms \"linux\"\n\tdependency \"dportals\" version=\"~>0.1.0\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_dynamicCRT\"\n\tversions \"InBranding\" \"InNightly\"\n}\n\n// macOS nightly build\nconfiguration \"osx-nightly\" {\n\tplatforms \"osx\"\n\ttargetType \"executable\"\n\ttargetPath \"out/Inochi Creator.app/Contents/MacOS\"\n\tsubConfiguration \"i2d-imgui\" \"dynamic_dynamicCRT\"\n\tdflags \"-force-dwarf-frame-section=false\"\n\tlflags \"-rpath\" \"@executable_path/../Frameworks\" \"-rpath\" \"@executable_path/.\"\n\tversions \"InBranding\" \"InNightly\"\n}\n\n// Windows nightly build\nconfiguration \"win32-nightly\" {\n\tplatforms \"windows\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_staticCRT\"\n\tlflags \"/SUBSYSTEM:windows\" \"/ENTRY:mainCRTStartup\" platform=\"windows-dmd\"\n\tsourceFiles \"build-aux\\\\windows\\\\inochi-creator.res\"\n\tversions \"InBranding\" \"InNightly\"\n}\n\n// Version info generation\nconfiguration \"update-version\" {\n\ttargetType \"none\"\n\tpreGenerateCommands \"dub run -y gitver -- --prefix INC --file source/creator/ver.d --mod creator.ver --appname \\\"Inochi Creator\\\" --itchfile version.txt\"\n}\n\n\n// Metadata generation\nconfiguration \"meta\" {\n\ttargetType \"none\"\n\tpreGenerateCommands \"rc.exe /v build-aux\\\\windows\\\\inochi-creator.rc\" platform=\"windows\"\n}\n",
+          "sha256": "f98b34022745cea93c513bd17be9114ae82f7f722dc53791502b597f1f8c5c9c",
+          "git_blob_verified": true
+        },
+        "license": {
+          "path": "LICENSE",
+          "git_blob_sha": "c269ee9dd2e8f0cf5b8ded79a30e05114b813029",
+          "url": "https://github.com/Hakazaba/inochi-creator/blob/dc186fc591ad967d5331cfd5939cbae49e11ae7b/LICENSE",
+          "content": "BSD 2-Clause License\n\nCopyright (c) 2020-2023, Inochi2D Project\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are met:\n\n1. Redistributions of source code must retain the above copyright notice, this\n   list of conditions and the following disclaimer.\n\n2. Redistributions in binary form must reproduce the above copyright notice,\n   this list of conditions and the following disclaimer in the documentation\n   and/or other materials provided with the distribution.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"\nAND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE\nIMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\nDISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE\nFOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\nDAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR\nSERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER\nCAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,\nOR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\nOF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.",
+          "sha256": "ffeefbd12382fe6a9a9087f03365351b96364f42e50187a8af87e71038e6e948",
+          "git_blob_verified": true
+        }
+      },
+      "declared_dependencies": [
+        "dependency \"psd-d\" version=\"~>0.6.1\"",
+        "dependency \"inmath\" version=\"~>1.3.0\"",
+        "dependency \"kra-d\" version=\"~>0.5.6\"",
+        "dependency \"tinyfiledialogs\" version=\"~>0.10.1\"",
+        "dependency \"facetrack-d\" version=\"~>0.8.0\"",
+        "dependency \"bindbc-sdl\" version=\"~>1.1.2\"",
+        "dependency \"dcv:core\" version=\"~>0.3.0\"",
+        "dependency \"i18n-d\" version=\"~>1.0.2\"",
+        "dependency \"i2d-imgui\" version=\"~>0.8.0\"",
+        "dependency \"inochi2d\" version=\"~>0.8.7\"",
+        "dependency \"mir-linux-kernel\" version=\"~>1.0.1\""
+      ]
+    },
+    {
+      "repository": "r888800009/inochi-creator",
+      "revision": "a5e5214e861da8ac98ac02340c4a2c0a25aed7f8",
+      "decision": "nao_aplicar_PR402; redesenhar espera e fechamento em P19/Q11",
+      "inspection_scope": "manifesto_licenca_patch_PR402",
+      "license_spdx": "BSD-2-Clause",
+      "files": {
+        "manifest": {
+          "path": "dub.sdl",
+          "git_blob_sha": "ec5400d45472d1586bf9640ca63e32ec8a3178e2",
+          "url": "https://github.com/r888800009/inochi-creator/blob/a5e5214e861da8ac98ac02340c4a2c0a25aed7f8/dub.sdl",
+          "content": "name \"inochi-creator\"\ndescription \"Inochi2D rigging application\"\nauthors \"Inochi2D Project\"\ncopyright \"Copyright © 2020, Inochi2D Project\"\nlicense \"BSD 2-clause\"\ndependency \"psd-d\" version=\"~>0.6.1\"\ndependency \"inmath\" version=\"~>1.3.0\"\ndependency \"kra-d\" version=\"~>0.5.6\"\ndependency \"tinyfiledialogs\" version=\"~>0.10.1\"\ndependency \"facetrack-d\" version=\"~>0.8.0\"\ndependency \"bindbc-sdl\" version=\"~>1.1.2\"\ndependency \"dcv:core\" version=\"~>0.3.0\"\ndependency \"i18n-d\" version=\"~>1.0.2\"\ndependency \"i2d-imgui\" version=\"~>0.8.0\"\ndependency \"inochi2d\" version=\"~>0.8.5\"\ndependency \"mir-linux-kernel\" version=\"~>1.0.1\"\ntargetPath \"out/\"\nworkingDirectory \"out/\"\ndflags \"-mscrtlib=msvcrt\" platform=\"windows-ldc\"\nlflags \"-rpath=$$ORIGIN\" platform=\"linux\"\nversions \"GL_32\" \"USE_SDL2\" \"SDL_208\" \"UseUIScaling\"\nstringImportPaths \"res/\" \"./\"\n\n\n// Barebones build\nconfiguration \"barebones\" {\n\tplatforms \"linux\"\n\tdependency \"dportals\" version=\"~>0.1.0\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_dynamicCRT\"\n\tcopyFiles \"res/NotoSansCJK-Regular-LICENSE\" \"res/MaterialIcons-LICENSE\" \"res/OpenDyslexic-LICENSE\" \"LICENSE\"\n}\n\n// Metadata generation\nconfiguration \"meta\" {\n\ttargetType \"none\"\n\tpreGenerateCommands \"dub run -y gitver -- --prefix INC --file source/creator/ver.d --mod creator.ver --appname \\\"Inochi Creator\\\" --itchfile version.txt\"\n\tpreGenerateCommands \"rc.exe /v build-aux\\\\windows\\\\inochi-creator.rc\" platform=\"windows\"\n}\n\n// Linux build\nconfiguration \"linux-demo\" {\n\n\tplatforms \"linux\"\n\tdependency \"dportals\" version=\"~>0.1.0\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_dynamicCRT\"\n\tversions \"InBranding\" \"InDemo\"\n}\n\n// macOS build\nconfiguration \"osx-demo\" {\n\tplatforms \"osx\"\n\ttargetType \"executable\"\n\ttargetPath \"out/Inochi Creator.app/Contents/MacOS\"\n\tsubConfiguration \"i2d-imgui\" \"dynamic_dynamicCRT\"\n\tdflags \"-force-dwarf-frame-section=false\"\n\tlflags \"-rpath\" \"@executable_path/../Frameworks\" \"-rpath\" \"@executable_path/.\"\n\tversions \"InBranding\" \"InDemo\"\n}\n\n// Windows build\nconfiguration \"win32-demo\" {\n\tplatforms \"windows\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_staticCRT\"\n\tlflags \"/SUBSYSTEM:windows\" \"/ENTRY:mainCRTStartup\" platform=\"windows-dmd\"\n\tsourceFiles \"build-aux\\\\windows\\\\inochi-creator.res\"\n\tversions \"InBranding\" \"InDemo\"\n}\n\n// Linux build\nconfiguration \"linux-full\" {\n\n\tplatforms \"linux\"\n\tdependency \"dportals\" version=\"~>0.1.0\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_dynamicCRT\"\n\tversions \"InBranding\"\n}\n\n// macOS build\nconfiguration \"osx-full\" {\n\tplatforms \"osx\"\n\ttargetType \"executable\"\n\ttargetPath \"out/Inochi Creator.app/Contents/MacOS\"\n\tsubConfiguration \"i2d-imgui\" \"dynamic_dynamicCRT\"\n\tdflags \"-force-dwarf-frame-section=false\"\n\tlflags \"-rpath\" \"@executable_path/../Frameworks\" \"-rpath\" \"@executable_path/.\"\n\tversions \"InBranding\"\n}\n\n// Windows build\nconfiguration \"win32-full\" {\n\tplatforms \"windows\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_staticCRT\"\n\tlflags \"/SUBSYSTEM:windows\" \"/ENTRY:mainCRTStartup\" platform=\"windows-dmd\"\n\tsourceFiles \"build-aux\\\\windows\\\\inochi-creator.res\"\n\tversions \"InBranding\"\n}\n\n// Linux nightly build\nconfiguration \"linux-nightly\" {\n\tplatforms \"linux\"\n\tdependency \"dportals\" version=\"~>0.1.0\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_dynamicCRT\"\n\tversions \"InBranding\" \"InNightly\"\n}\n\n// macOS nightly build\nconfiguration \"osx-nightly\" {\n\tplatforms \"osx\"\n\ttargetType \"executable\"\n\ttargetPath \"out/Inochi Creator.app/Contents/MacOS\"\n\tsubConfiguration \"i2d-imgui\" \"dynamic_dynamicCRT\"\n\tdflags \"-force-dwarf-frame-section=false\"\n\tlflags \"-rpath\" \"@executable_path/../Frameworks\" \"-rpath\" \"@executable_path/.\"\n\tversions \"InBranding\" \"InNightly\"\n}\n\n// Windows nightly build\nconfiguration \"win32-nightly\" {\n\tplatforms \"windows\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_staticCRT\"\n\tlflags \"/SUBSYSTEM:windows\" \"/ENTRY:mainCRTStartup\" platform=\"windows-dmd\"\n\tsourceFiles \"build-aux\\\\windows\\\\inochi-creator.res\"\n\tversions \"InBranding\" \"InNightly\"\n}",
+          "sha256": "4ae0c174800733df5fadf58cf6d79dc608a05a7f6bb00cbd3776e6377f09a9f9",
+          "git_blob_verified": true
+        },
+        "license": {
+          "path": "LICENSE",
+          "git_blob_sha": "c269ee9dd2e8f0cf5b8ded79a30e05114b813029",
+          "url": "https://github.com/r888800009/inochi-creator/blob/a5e5214e861da8ac98ac02340c4a2c0a25aed7f8/LICENSE",
+          "content": "BSD 2-Clause License\n\nCopyright (c) 2020-2023, Inochi2D Project\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are met:\n\n1. Redistributions of source code must retain the above copyright notice, this\n   list of conditions and the following disclaimer.\n\n2. Redistributions in binary form must reproduce the above copyright notice,\n   this list of conditions and the following disclaimer in the documentation\n   and/or other materials provided with the distribution.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"\nAND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE\nIMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\nDISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE\nFOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\nDAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR\nSERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER\nCAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,\nOR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\nOF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.",
+          "sha256": "ffeefbd12382fe6a9a9087f03365351b96364f42e50187a8af87e71038e6e948",
+          "git_blob_verified": true
+        }
+      },
+      "declared_dependencies": [
+        "dependency \"psd-d\" version=\"~>0.6.1\"",
+        "dependency \"inmath\" version=\"~>1.3.0\"",
+        "dependency \"kra-d\" version=\"~>0.5.6\"",
+        "dependency \"tinyfiledialogs\" version=\"~>0.10.1\"",
+        "dependency \"facetrack-d\" version=\"~>0.8.0\"",
+        "dependency \"bindbc-sdl\" version=\"~>1.1.2\"",
+        "dependency \"dcv:core\" version=\"~>0.3.0\"",
+        "dependency \"i18n-d\" version=\"~>1.0.2\"",
+        "dependency \"i2d-imgui\" version=\"~>0.8.0\"",
+        "dependency \"inochi2d\" version=\"~>0.8.5\"",
+        "dependency \"mir-linux-kernel\" version=\"~>1.0.1\""
+      ]
+    },
+    {
+      "repository": "r888800009/inochi-creator",
+      "revision": "3f4e0e16a6b9049aca71462e77773e1afa5b253c",
+      "decision": "adaptar atalho em B02 com API atual e captura de teclado",
+      "inspection_scope": "manifesto_licenca_patch_PR423",
+      "license_spdx": "BSD-2-Clause",
+      "files": {
+        "manifest": {
+          "path": "dub.sdl",
+          "git_blob_sha": "f832004e175a9bfdb6fd6877f4499d568d958f29",
+          "url": "https://github.com/r888800009/inochi-creator/blob/3f4e0e16a6b9049aca71462e77773e1afa5b253c/dub.sdl",
+          "content": "name \"inochi-creator\"\ndescription \"Inochi2D rigging application\"\nauthors \"Inochi2D Project\"\ncopyright \"Copyright © 2020, Inochi2D Project\"\nlicense \"BSD 2-clause\"\ndependency \"psd-d\" version=\"~>0.6.1\"\ndependency \"inmath\" version=\"~>1.3.0\"\ndependency \"kra-d\" version=\"~>0.5.6\"\ndependency \"tinyfiledialogs\" version=\"~>0.10.1\"\ndependency \"facetrack-d\" version=\"~>0.8.0\"\ndependency \"bindbc-sdl\" version=\"~>1.1.2\"\ndependency \"dcv:core\" version=\"~>0.3.0\"\ndependency \"i18n-d\" version=\"~>1.0.2\"\ndependency \"i2d-imgui\" version=\"~>0.8.0\"\ndependency \"inochi2d\" version=\"~>0.8.5\"\ndependency \"mir-linux-kernel\" version=\"~>1.0.1\"\ntargetPath \"out/\"\nworkingDirectory \"out/\"\ndflags \"-mscrtlib=msvcrt\" platform=\"windows-ldc\"\nlflags \"-rpath=$$ORIGIN\" platform=\"linux\"\nversions \"GL_32\" \"USE_SDL2\" \"SDL_208\" \"UseUIScaling\"\nstringImportPaths \"res/\" \"./\"\n\n\n// Barebones build\nconfiguration \"barebones\" {\n\tplatforms \"linux\"\n\tdependency \"dportals\" version=\"~>0.1.0\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_dynamicCRT\"\n\tcopyFiles \"res/NotoSansCJK-Regular-LICENSE\" \"res/MaterialIcons-LICENSE\" \"res/OpenDyslexic-LICENSE\" \"LICENSE\"\n}\n\n// Linux build\nconfiguration \"linux-demo\" {\n\n\tplatforms \"linux\"\n\tdependency \"dportals\" version=\"~>0.1.0\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_dynamicCRT\"\n\tversions \"InBranding\" \"InDemo\"\n}\n\n// macOS build\nconfiguration \"osx-demo\" {\n\tplatforms \"osx\"\n\ttargetType \"executable\"\n\ttargetPath \"out/Inochi Creator.app/Contents/MacOS\"\n\tsubConfiguration \"i2d-imgui\" \"dynamic_dynamicCRT\"\n\tdflags \"-force-dwarf-frame-section=false\"\n\tlflags \"-rpath\" \"@executable_path/../Frameworks\" \"-rpath\" \"@executable_path/.\"\n\tversions \"InBranding\" \"InDemo\"\n}\n\n// Windows build\nconfiguration \"win32-demo\" {\n\tplatforms \"windows\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_staticCRT\"\n\tlflags \"/SUBSYSTEM:windows\" \"/ENTRY:mainCRTStartup\" platform=\"windows-dmd\"\n\tsourceFiles \"build-aux\\\\windows\\\\inochi-creator.res\"\n\tversions \"InBranding\" \"InDemo\"\n}\n\n// Linux build\nconfiguration \"linux-full\" {\n\n\tplatforms \"linux\"\n\tdependency \"dportals\" version=\"~>0.1.0\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_dynamicCRT\"\n\tversions \"InBranding\"\n}\n\n// macOS build\nconfiguration \"osx-full\" {\n\tplatforms \"osx\"\n\ttargetType \"executable\"\n\ttargetPath \"out/Inochi Creator.app/Contents/MacOS\"\n\tsubConfiguration \"i2d-imgui\" \"dynamic_dynamicCRT\"\n\tdflags \"-force-dwarf-frame-section=false\"\n\tlflags \"-rpath\" \"@executable_path/../Frameworks\" \"-rpath\" \"@executable_path/.\"\n\tversions \"InBranding\"\n}\n\n// Windows build\nconfiguration \"win32-full\" {\n\tplatforms \"windows\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_staticCRT\"\n\tlflags \"/SUBSYSTEM:windows\" \"/ENTRY:mainCRTStartup\" platform=\"windows-dmd\"\n\tsourceFiles \"build-aux\\\\windows\\\\inochi-creator.res\"\n\tversions \"InBranding\"\n}\n\n// Linux nightly build\nconfiguration \"linux-nightly\" {\n\tplatforms \"linux\"\n\tdependency \"dportals\" version=\"~>0.1.0\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_dynamicCRT\"\n\tversions \"InBranding\" \"InNightly\"\n}\n\n// macOS nightly build\nconfiguration \"osx-nightly\" {\n\tplatforms \"osx\"\n\ttargetType \"executable\"\n\ttargetPath \"out/Inochi Creator.app/Contents/MacOS\"\n\tsubConfiguration \"i2d-imgui\" \"dynamic_dynamicCRT\"\n\tdflags \"-force-dwarf-frame-section=false\"\n\tlflags \"-rpath\" \"@executable_path/../Frameworks\" \"-rpath\" \"@executable_path/.\"\n\tversions \"InBranding\" \"InNightly\"\n}\n\n// Windows nightly build\nconfiguration \"win32-nightly\" {\n\tplatforms \"windows\"\n\ttargetType \"executable\"\n\tsubConfiguration \"i2d-imgui\" \"static_staticCRT\"\n\tlflags \"/SUBSYSTEM:windows\" \"/ENTRY:mainCRTStartup\" platform=\"windows-dmd\"\n\tsourceFiles \"build-aux\\\\windows\\\\inochi-creator.res\"\n\tversions \"InBranding\" \"InNightly\"\n}\n\n// Version info generation\nconfiguration \"update-version\" {\n\ttargetType \"none\"\n\tpreGenerateCommands \"dub run -y gitver -- --prefix INC --file source/creator/ver.d --mod creator.ver --appname \\\"Inochi Creator\\\" --itchfile version.txt\"\n}\n\n\n// Metadata generation\nconfiguration \"meta\" {\n\ttargetType \"none\"\n\tpreGenerateCommands \"rc.exe /v build-aux\\\\windows\\\\inochi-creator.rc\" platform=\"windows\"\n}",
+          "sha256": "e4f203828dbfa5a6d0336de5259feb13fae87835ada33c8a772bc127f9f34815",
+          "git_blob_verified": true
+        },
+        "license": {
+          "path": "LICENSE",
+          "git_blob_sha": "c269ee9dd2e8f0cf5b8ded79a30e05114b813029",
+          "url": "https://github.com/r888800009/inochi-creator/blob/3f4e0e16a6b9049aca71462e77773e1afa5b253c/LICENSE",
+          "content": "BSD 2-Clause License\n\nCopyright (c) 2020-2023, Inochi2D Project\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are met:\n\n1. Redistributions of source code must retain the above copyright notice, this\n   list of conditions and the following disclaimer.\n\n2. Redistributions in binary form must reproduce the above copyright notice,\n   this list of conditions and the following disclaimer in the documentation\n   and/or other materials provided with the distribution.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"\nAND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE\nIMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\nDISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE\nFOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\nDAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR\nSERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER\nCAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,\nOR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\nOF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.",
+          "sha256": "ffeefbd12382fe6a9a9087f03365351b96364f42e50187a8af87e71038e6e948",
+          "git_blob_verified": true
+        }
+      },
+      "declared_dependencies": [
+        "dependency \"psd-d\" version=\"~>0.6.1\"",
+        "dependency \"inmath\" version=\"~>1.3.0\"",
+        "dependency \"kra-d\" version=\"~>0.5.6\"",
+        "dependency \"tinyfiledialogs\" version=\"~>0.10.1\"",
+        "dependency \"facetrack-d\" version=\"~>0.8.0\"",
+        "dependency \"bindbc-sdl\" version=\"~>1.1.2\"",
+        "dependency \"dcv:core\" version=\"~>0.3.0\"",
+        "dependency \"i18n-d\" version=\"~>1.0.2\"",
+        "dependency \"i2d-imgui\" version=\"~>0.8.0\"",
+        "dependency \"inochi2d\" version=\"~>0.8.5\"",
+        "dependency \"mir-linux-kernel\" version=\"~>1.0.1\""
+      ]
+    }
+  ],
+  "pull_requests": [
+    {
+      "number": 471,
+      "url": "https://github.com/Inochi2D/inochi-creator/pull/471",
+      "title": "Bug Fixes and Undo",
+      "state": "open",
+      "merged": false,
+      "author": "Hakazaba",
+      "head_repository": "Hakazaba/inochi-creator",
+      "head_ref": "Duplication-Undo",
+      "head_sha": "dc186fc591ad967d5331cfd5939cbae49e11ae7b",
+      "base_sha": "85c2f6beb62f023b1427875155f1951e157a5fb8",
+      "body": "Duplication can now be undone, and a couple of minor bugs have been fixed to do with zsort and node names.",
+      "changed_files": 4,
+      "review_scope": "patches_completos",
+      "patch_files": [
+        {
+          "filename": "source/creator/actions/node.d",
+          "git_blob_sha": "f79cde388d329694b43f21938ee980ea71ff9547",
+          "status": "modified",
+          "patch": "@@ -332,6 +332,9 @@ void incAddChildWithHistory(Node n, Node to, string name=null) {\n     incActivePuppet().rescanNodes();\n }\n \n+/**\n+    Duplicates a node and all of its children\n+*/\n Node recursiveDuplicate(Node n){\n     Node x;\n     if (cast(Part) n) {\n@@ -345,6 +348,7 @@ Node recursiveDuplicate(Node n){\n         p.opacity = c.opacity;\n         p.maskAlphaThreshold = c.maskAlphaThreshold;\n         p.masks = c.masks;\n+        p.rebuffer(c.getMesh());\n         x = p;\n     } else if (cast(Composite) n) {\n         //Do Composites hold any unique data?\n@@ -359,7 +363,9 @@ Node recursiveDuplicate(Node n){\n         x = p;    \n     } else if (cast(MeshGroup) n) {\n         //Do meshgroups hold into any unique data?\n+        MeshGroup c = cast(MeshGroup) n;\n         MeshGroup p = new MeshGroup(null);\n+        p.rebuffer(c.getMesh());\n         x = p;\n     } else if (cast(SimplePhysics) n) {\n         SimplePhysics c = cast(SimplePhysics) n;\n@@ -381,11 +387,11 @@ Node recursiveDuplicate(Node n){\n         return null; \n     } else x = new Node(inCreateUUID(),null);    \n     //Applies to all node types\n-    x.name = n.name;\n+    x.name = n.name.dup;\n     x.enabled = n.enabled;\n     x.globalTransform = n.globalTransform;\n     x.localTransform = n.localTransform;\n-    x.zSort = n.zSort;\n+    x.relZSort = n.relZSort;\n     foreach (child; n.children()) {\n         x.addChild(recursiveDuplicate(child));\n     }",
+          "patch_sha256": "c55cf6cddc62780f2084be4ff4bf0c32c0cfe6a971df75484d9caa0b787f252a"
+        },
+        {
+          "filename": "source/creator/panels/nodes.d",
+          "git_blob_sha": "c28a351d09203a636e2a7558f71338c0d821c83d",
+          "status": "modified",
+          "patch": "@@ -175,14 +175,9 @@ protected:\n                     igSameLine(0, 2); \n                     if (igMenuItem(__(\"Duplicate\"), \"\", false, true)) {                   \n                         Node x = recursiveDuplicate(n);\n-                        if (x !is null){\n-                            x.parent = n.parent;\n-                            //reordering the nodes for user friendliness.\n-                            Node[] l = n.parent.children;\n-                            l.insertInPlace(l.countUntil!(c => c is n)+1,x);\n-                            l=l[0..$-1];\n-                        }\n-                        incActivePuppet().rescanNodes();\n+                        Transform t = x.localTransform;\n+                        incAddChildWithHistory(x,n.parent,n.name~(\" Copy\"));\n+                        x.localTransform = t;\n                     }\n                 }\n                 igEndMenu();",
+          "patch_sha256": "8cd36ac57ee74decf3d1ab86b5ad1603758939c05408162a51f44dbbb741e596"
+        },
+        {
+          "filename": "source/creator/panels/parameters.d",
+          "git_blob_sha": "6a56447edcf4f88a78aa84f31f31164acac059a1",
+          "status": "modified",
+          "patch": "@@ -143,7 +143,8 @@ private {\n             auto binding = incBindingGetPairFor(param, target, pair, srcBinding.getName(), true);\n             // Check if the binding was found or created\n             if(binding is null) continue;\n-\n+            if (axis == 5)\n+                axis = 2;//Retaining the functionality of older paste\n             uint xCount = param.axisPointCount(0);\n             uint yCount = param.axisPointCount(1);\n             foreach(x; 0..xCount) {\n@@ -938,11 +939,15 @@ void incParameterView(bool armedParam=false)(size_t idx, Parameter param, string\n                         if (igMenuItem(__(\"Copy\"), \"\", false, true)) {\n                             cClipboardParameter = param.dup;\n                         }\n-                        if (igMenuItem(__(\"Paste\"), \"\", false, true)) {\n+                        if (igMenuItem(__(\"Paste Without Pair\"), \"\", false, true)) {\n                             pasteParameter(param, 2);\n                             incViewportNodeDeformNotifyParamValueChanged();\n                         }\n-                        if (igMenuItem(__(\"Paste and Horizontal Flip\"), \"\", false, true)) {\n+                        if (igMenuItem(__(\"Paste With Pairing\"), \"\", false, true)) {\n+                            pasteParameter(param, 5);\n+                            incViewportNodeDeformNotifyParamValueChanged();\n+                        }\n+                        if (igMenuItem(__(\"Paste Pair with Horizontal Flip\"), \"\", false, true)) {\n                             pasteParameter(param, 0);\n                             incViewportNodeDeformNotifyParamValueChanged();\n                         }",
+          "patch_sha256": "799edc5553caf3bd100ba70925a76298f7e6fc5073043a943e7e06991e9b92eb"
+        },
+        {
+          "filename": "source/creator/viewport/package.d",
+          "git_blob_sha": "ddd3f04ac1158ac2050793fe2240d97b0d719575",
+          "status": "modified",
+          "patch": "@@ -767,7 +767,7 @@ void incViewportTransformHandle() {\n //\n \n enum incVIEWPORT_ZOOM_MIN = 0.05;\n-enum incVIEWPORT_ZOOM_MAX = 12.0;\n+enum incVIEWPORT_ZOOM_MAX = 50.0;\n \n /**\n     Target camera position in scene",
+          "patch_sha256": "b8a189b273aa8545f71b5d87daf07cb41915563ca5d6ae582a4db6f80e16e85d"
+        }
+      ],
+      "applied": false
+    },
+    {
+      "number": 402,
+      "url": "https://github.com/Inochi2D/inochi-creator/pull/402",
+      "title": "Experimental: Save CPU When Losing Focus",
+      "state": "open",
+      "merged": false,
+      "author": "r888800009",
+      "head_repository": "r888800009/inochi-creator",
+      "head_ref": "v0_8-cpu-energy-saving",
+      "head_sha": "a5e5214e861da8ac98ac02340c4a2c0a25aed7f8",
+      "base_sha": "54933c793c69d45ccea4a87aa000fe1b5d67109f",
+      "body": "**TL;DR:** Refactor event handling and add performance option\r\n\r\nThis update saves power without requiring changes to animation and physics animations.\r\n\r\n* Refactored the event handling in the `incBeginLoop` function to use a state machine for managing poll and wait modes, reducing CPU usage when the application is not focused.\r\n* Added a new performance option in the settings window called `Render Only When Window Focused`.  Enabling this option stops rendering when the window loses focus, further reducing CPU usage.\r\n* This feature is enabled by default\r\n\r\nRelated issue: https://github.com/nijigenerate/nijigenerate/issues/21",
+      "changed_files": 2,
+      "review_scope": "patches_completos",
+      "patch_files": [
+        {
+          "filename": "source/creator/core/package.d",
+          "git_blob_sha": "d94b32c4bef345c35a2e38ef172ad83a8883311d",
+          "status": "modified",
+          "patch": "@@ -668,32 +668,61 @@ void incSetDefaultLayout() {\n     igDockBuilderFinish(viewportDock);\n }\n \n+enum SDLEventState {\n+    PollMode, WaitMode\n+}\n+\n+SDLEventState incSDLState = SDLEventState.PollMode;\n+\n+void incHandleEvent(SDL_Event *event) {\n+    switch(event.type) {\n+        case SDL_QUIT:\n+            incExit();\n+            break;\n+\n+        case SDL_DROPFILE:\n+            files ~= cast(string)event.drop.file.fromStringz;\n+            SDL_RaiseWindow(window);\n+            break;\n+\n+        case SDL_WINDOWEVENT:\n+            if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST && incSettingsGet!bool(\"RenderOnFocusOnly\", true))\n+                incSDLState = SDLEventState.WaitMode;\n+            if (event.window.event == SDL_WINDOWEVENT_FOCUS_GAINED)\n+                incSDLState = SDLEventState.PollMode;\n+\n+            // we can see the source code for this in imgui_impl_sdl2.cpp:ImGui_ImplSDL2_ProcessEvent()\n+            // https://github.com/ocornut/imgui/blob/master/backends/imgui_impl_sdl2.cpp\n+            // imgui will handle SDL_WINDOWEVENT, so we need to pass it to imgui\n+            // incGLBackendProcessEvent() would invoke ImGui_ImplSDL2_ProcessEvent()\n+            incGLBackendProcessEvent(event);\n+            break;\n+\n+        default:\n+            incGLBackendProcessEvent(event);\n+            if (\n+                event.type == SDL_WINDOWEVENT &&\n+                event.window.event == SDL_WINDOWEVENT_CLOSE &&\n+                event.window.windowID == SDL_GetWindowID(window)\n+            ) incExit();\n+            break;\n+    }\n+}\n+\n /**\n     Begins the Inochi Creator rendering loop\n */\n void incBeginLoop() {\n     SDL_Event event;\n \n-    while(SDL_PollEvent(&event)) {\n-        switch(event.type) {\n-            case SDL_QUIT:\n-                incExit();\n-                break;\n-\n-            case SDL_DROPFILE:\n-                files ~= cast(string)event.drop.file.fromStringz;\n-                SDL_RaiseWindow(window);\n-                break;\n-            \n-            default: \n-                incGLBackendProcessEvent(&event);\n-                if (\n-                    event.type == SDL_WINDOWEVENT && \n-                    event.window.event == SDL_WINDOWEVENT_CLOSE && \n-                    event.window.windowID == SDL_GetWindowID(window)\n-                ) incExit();\n-                break;\n-        }\n+    // Using state machine to switch between poll and wait modes\n+    // This is to prevent the app from eating up CPU when it's not focused\n+    if (incSDLState == SDLEventState.PollMode) {\n+        while(SDL_PollEvent(&event))\n+            incHandleEvent(&event);\n+    } else {\n+        if (SDL_WaitEvent(&event))\n+            incHandleEvent(&event);\n     }\n \n     incTaskUpdate();",
+          "patch_sha256": "8273326b63605039aa30fa81aed8c2bc07c81df870b4235a85b7a772c71dfe54"
+        },
+        {
+          "filename": "source/creator/windows/settings.d",
+          "git_blob_sha": "b5498940c200e0569b7f0d6dd65444d974eecb1a",
+          "status": "modified",
+          "patch": "@@ -152,6 +152,16 @@ protected:\n                             }\n                         endSection();\n \n+                        beginSection(__(\"Performance\"));\n+                            bool renderOnFocusOnly = incSettingsGet!bool(\"RenderOnFocusOnly\", true);\n+                            if (igCheckbox(__(\"Render Only When Window Focused\"), &renderOnFocusOnly)) {\n+                                incSettingsSet(\"RenderOnFocusOnly\", renderOnFocusOnly);\n+                            }\n+                            incTooltip(_(\"Stops rendering when you switch to other windows, saving CPU usage. \" ~\n+                                         \"If you experience lag while recording or exporting videos,\" ~\n+                                         \"try turning off this feature.\"));\n+                        endSection();\n+\n                         version(linux) {\n                             beginSection(__(\"Linux Tweaks\"));\n                                 bool disableCompositor = incSettingsGet!bool(\"DisableCompositor\");",
+          "patch_sha256": "99c94126ed08c7a7c692c66874ed1e28f01da1a7fda38f30340a1beab7c9ad03"
+        }
+      ],
+      "applied": false
+    },
+    {
+      "number": 423,
+      "url": "https://github.com/Inochi2D/inochi-creator/pull/423",
+      "title": "Support space key to move canvas",
+      "state": "open",
+      "merged": false,
+      "author": "r888800009",
+      "head_repository": "r888800009/inochi-creator",
+      "head_ref": "v0_8-space-move",
+      "head_sha": "3f4e0e16a6b9049aca71462e77773e1afa5b253c",
+      "base_sha": "6e4cc90c849b964eed4f9b3892f215b25b5b9b8d",
+      "body": "* Most drawing software such as medibang, gimp, krita support the space key to move the canvas, so it should be implemented in creator\r\n\r\nrelated #480 ",
+      "changed_files": 1,
+      "review_scope": "patches_completos",
+      "patch_files": [
+        {
+          "filename": "source/creator/viewport/package.d",
+          "git_blob_sha": "491621f61cff0f389438cede1669da0bd05251a9",
+          "status": "modified",
+          "patch": "@@ -867,15 +867,19 @@ private {\n         float uiScale = incGetUIScale();\n         \n         // HANDLE MOVE VIEWPORT\n-        if (!isMovingViewport && io.MouseDown[1] && incInputIsDragRequested()) {\n+        bool mouseRightStart = io.MouseDown[1] && incInputIsDragRequested();\n+        bool mouseRightEnd = !io.MouseDown[1];\n+        bool spaceStart = io.KeysDown[ImGuiKey.Space];\n+        bool spaceEnd = !io.KeysDown[ImGuiKey.Space];\n+        if (!isMovingViewport && (mouseRightStart || spaceStart)) {\n             isMovingViewport = true;\n             sx = io.MousePos.x;\n             sy = io.MousePos.y;\n             csx = camera.position.x;\n             csy = camera.position.y;\n         }\n \n-        if (isMovingViewport && !io.MouseDown[1]) {\n+        if (isMovingViewport && (mouseRightEnd && spaceEnd)) {\n             isMovingViewport = false;\n         }\n ",
+          "patch_sha256": "1920c618210f0e19caa5a7b50a452778a61f19c32cceaa47e5d95962bf69c49a"
+        }
+      ],
+      "applied": false
+    },
+    {
+      "number": 438,
+      "url": "https://github.com/Inochi2D/inochi-creator/pull/438",
+      "title": "Allow users to click \"Triangulate vertices\" to Toggle and Refactor to function",
+      "state": "open",
+      "merged": false,
+      "author": "r888800009",
+      "head_repository": "r888800009/inochi-creator",
+      "head_ref": "v0_8_6-triangle-tool",
+      "head_sha": "278f69ebb151e2264ee871a9d71183a29e4db292",
+      "base_sha": "2d5a703ed0da3e88707b90e0d500ae14a0126568",
+      "body": null,
+      "changed_files": 1,
+      "review_scope": "patches_completos",
+      "patch_files": [
+        {
+          "filename": "source/creator/viewport/vertex/package.d",
+          "git_blob_sha": "d3482225e33e54643d0cf373b07768b98e5d07f1",
+          "status": "modified",
+          "patch": "@@ -27,6 +27,48 @@ private {\n         new GridAutoMeshProcessor()\n     ];\n     AutoMeshProcessor activeProcessor = null;\n+\n+    void bakeTriangulation() {\n+        if (editor.previewingTriangulation()) {\n+            editor.applyPreview();\n+            editor.refreshMesh();\n+        }\n+    }\n+\n+    void toggleTriangulation() {\n+        if (editor.previewingTriangulation()) {\n+            bakeTriangulation();\n+        } else {\n+            editor.setPreviewTriangulate(!editor.getPreviewTriangulate());\n+            editor.refreshMesh();\n+        }\n+    }\n+\n+    void drawTriangulationButton() {\n+        igBeginGroup();\n+            if (incButtonColored(\"\", ImVec2(0, 0),\n+                editor.previewingTriangulation() ? ImVec4(1, 1, 0, 1) : ImVec4.init)) {\n+                toggleTriangulation();\n+            }\n+            incTooltip(_(\"Triangulate vertices\"));\n+\n+            if (incBeginDropdownMenu(\"TRIANGULATE_SETTINGS\")) {\n+                incDummyLabel(\"TODO: Options Here\", ImVec2(0, 192));\n+\n+                // Button which bakes some auto generated content\n+                // In this case, a mesh is baked from the triangulation.\n+                if (incButtonColored(__(\"Bake\"), ImVec2(incAvailableSpace().x, 0),\n+                    editor.previewingTriangulation() ? ImVec4.init : ImVec4(0.6, 0.6, 0.6, 1))) {\n+                    bakeTriangulation();\n+                }\n+                incTooltip(_(\"Bakes the triangulation, applying it to the mesh.\"));\n+\n+                incEndDropdownMenu();\n+            }\n+            incTooltip(_(\"Triangulation Options\"));\n+\n+        igEndGroup();\n+    }\n }\n \n void incViewportVertexInspector(Drawable node) {\n@@ -119,33 +161,7 @@ void incViewportVertexOptions() {\n \n         igSameLine(0, 4);\n \n-        igBeginGroup();\n-            if (incButtonColored(\"\", ImVec2(0, 0),\n-                editor.getPreviewTriangulate() ? ImVec4(1, 1, 0, 1) : ImVec4.init)) {\n-                editor.setPreviewTriangulate(!editor.getPreviewTriangulate());\n-                editor.refreshMesh();\n-            }\n-            incTooltip(_(\"Triangulate vertices\"));\n-\n-            if (incBeginDropdownMenu(\"TRIANGULATE_SETTINGS\")) {\n-                incDummyLabel(\"TODO: Options Here\", ImVec2(0, 192));\n-\n-                // Button which bakes some auto generated content\n-                // In this case, a mesh is baked from the triangulation.\n-                if (incButtonColored(__(\"Bake\"), ImVec2(incAvailableSpace().x, 0),\n-                    editor.previewingTriangulation() ? ImVec4.init : ImVec4(0.6, 0.6, 0.6, 1))) {\n-                    if (editor.previewingTriangulation()) {\n-                        editor.applyPreview();\n-                        editor.refreshMesh();\n-                    }\n-                }\n-                incTooltip(_(\"Bakes the triangulation, applying it to the mesh.\"));\n-                \n-                incEndDropdownMenu();\n-            }\n-            incTooltip(_(\"Triangulation Options\"));\n-\n-        igEndGroup();\n+        drawTriangulationButton();\n \n         igSameLine(0, 4);\n ",
+          "patch_sha256": "2a13aadfe288a8ce4618754bdd02464d8fbe29a31600c7969b1706b5de94819d"
+        }
+      ],
+      "applied": false
+    },
+    {
+      "number": 450,
+      "url": "https://github.com/Inochi2D/inochi-creator/pull/450",
+      "title": "Experimental: Preview and Select Node via Mouse Hover in Viewport",
+      "state": "open",
+      "merged": false,
+      "author": "r888800009",
+      "head_repository": "r888800009/inochi-creator",
+      "head_ref": "v0_8_6-selector",
+      "head_sha": "e91e3b86180568f4fe39b4436a80d5fd1bc28689",
+      "base_sha": "60913742ac9ca4cef01de2b1970a86ab25bec5e6",
+      "body": "This experiment aims to introduce a feature that allows users to preview and select nodes by hovering their mouse over them in the viewport. This will provide a more intuitive and efficient way of interacting with nodes.\r\n\r\nTodo\r\n* [ ] To address potential performance concerns, the hover-based node selection feature will be disabled by default until a high-performance algorithm is implemented.\r\n\r\nUsers can enable it in the settings as an experimental option, allowing for testing and feedback while minimizing performance impacts.\r\n\r\nhttps://github.com/user-attachments/assets/e071e916-54a5-4e2a-9ff5-88f802fb4dd2\r\n\r\n",
+      "changed_files": 2,
+      "review_scope": "metadados_sem_patch",
+      "patch_files": [],
+      "applied": false
+    },
+    {
+      "number": 399,
+      "url": "https://github.com/Inochi2D/inochi-creator/pull/399",
+      "title": "Experimental: Support touchpad ",
+      "state": "open",
+      "merged": false,
+      "author": "r888800009",
+      "head_repository": "r888800009/inochi-creator",
+      "head_ref": "v0_8-touchpad",
+      "head_sha": "bce3a0a7b606a7f5baf139a1f8b5cab73cbe354e",
+      "base_sha": "54933c793c69d45ccea4a87aa000fe1b5d67109f",
+      "body": "Add touchpad support feature, disabled by default, can support pinch gestures and move the viewport with two fingers\r\n<img width=\"506\" alt=\"image\" src=\"https://github.com/user-attachments/assets/24ac18ce-3df1-4208-b67d-dd7edb08529e\">\r\n\r\nNote: The touchpad is an experimental feature and needs more calibrated.\r\nresolves Inochi2D/inochi-creator#201",
+      "changed_files": 5,
+      "review_scope": "metadados_sem_patch",
+      "patch_files": [],
+      "applied": false
+    }
+  ],
+  "initial_discovery": {
+    "query": "repo:Inochi2D/inochi-creator is:open is:pr",
+    "limit": 12,
+    "results": [
+      {
+        "number": 516,
+        "title": "feat: Add Korean Translation and updated contributors",
+        "url": "https://github.com/Inochi2D/inochi-creator/pull/516"
+      },
+      {
+        "number": 494,
+        "title": "update ru.po",
+        "url": "https://github.com/Inochi2D/inochi-creator/pull/494"
+      },
+      {
+        "number": 423,
+        "title": "Support space key to move canvas",
+        "url": "https://github.com/Inochi2D/inochi-creator/pull/423"
+      },
+      {
+        "number": 471,
+        "title": "Bug Fixes and Undo",
+        "url": "https://github.com/Inochi2D/inochi-creator/pull/471"
+      },
+      {
+        "number": 450,
+        "title": "Experimental: Preview and Select Node via Mouse Hover in Viewport",
+        "url": "https://github.com/Inochi2D/inochi-creator/pull/450"
+      },
+      {
+        "number": 438,
+        "title": "Allow users to click \"Triangulate vertices\" to Toggle and Refactor to function",
+        "url": "https://github.com/Inochi2D/inochi-creator/pull/438"
+      },
+      {
+        "number": 432,
+        "title": "Add Viewport Smooth Focus Transition Animation config option",
+        "url": "https://github.com/Inochi2D/inochi-creator/pull/432"
+      },
+      {
+        "number": 419,
+        "title": "Jp translation update ",
+        "url": "https://github.com/Inochi2D/inochi-creator/pull/419"
+      },
+      {
+        "number": 399,
+        "title": "Experimental: Support touchpad ",
+        "url": "https://github.com/Inochi2D/inochi-creator/pull/399"
+      },
+      {
+        "number": 390,
+        "title": "Fixed Comment On Loading From File",
+        "url": "https://github.com/Inochi2D/inochi-creator/pull/390"
+      },
+      {
+        "number": 389,
+        "title": "Fixed Comment Describing Children Deletion",
+        "url": "https://github.com/Inochi2D/inochi-creator/pull/389"
+      },
+      {
+        "number": 402,
+        "title": "Experimental: Save CPU When Losing Focus",
+        "url": "https://github.com/Inochi2D/inochi-creator/pull/402"
+      }
+    ],
+    "limitations": "Amostra dirigida, nao exaustiva. Somente quatro PRs tiveram patches examinados; dois adicionais tiveram triagem por metadados. Nijigenerate foi examinado no manifesto e licenca, sem auditoria do motor."
+  }
+}

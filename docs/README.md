@@ -4,6 +4,8 @@ Referência: **InochiVTuber-Plano-Mestre-Revisao-3.docx**, 30/11/2026, 18 págin
 
 - [Auditoria A01](evidencias/etapas/A01.md): revisão exata, arquitetura, formatos e pontos de integração.
 - [Investigação A02](evidencias/etapas/A02.md): regressões de save, imagem e configuração de tracking corrigidas; limites de integração explícitos.
+- [Revisão A03](evidencias/etapas/A03.md): 35 commits inventariados, forks/PRs comparados e correções selecionadas sem reaplicação.
+- [Decisão da base candidata](decisoes/ADR-001-base-candidata.md) e [registro por commit](revisao-upstream.csv): seleção para o piloto A04, ainda sem aprovação de build.
 - [Critérios iniciais Q01](evidencias/etapas/Q01.md): ambiente, modelos e aceitação.
 - [Próximas entregas A02–A06](proximos-passos.md).
 - [Dependências e estado das 100 etapas](dependencias.csv).
@@ -44,4 +46,4 @@ O workflow `InochiVTuber - fundacao` atende PRs contra `v0_8` e a branch de trab
 
 Um job separado permite tentar compilar o upstream original em Windows x64 pelo disparo manual com `build_application`. Ele faz um segundo checkout da revisão registrada em BASE.lock, sem a correção de A02, para distinguir original e fork. A resolução de dependências desse diagnóstico ainda é candidata. O diagnóstico integral é sob demanda para evitar repetir downloads/builds do mesmo upstream em cada alteração de documentação. O Windows runner não substitui a validação de instalação limpa, câmera ou GPU reais. As evidências são JSON/logs; não há instalador nesta entrega.
 
-O diagnóstico Windows já foi executado e identificou o bloqueio FreeType/cimgui, registrado em [A05](evidencias/etapas/A05.md). Os testes da fundação e do parser passaram em Linux e Windows no commit `fcb6d10335ffe3fb076a5ead34e2cc3e4bdf79b2`.
+O diagnóstico Windows já foi executado e identificou o bloqueio FreeType/cimgui, registrado em [A05](evidencias/etapas/A05.md). No commit A02 `ceec86fafd1f1ed7a7f97c2359bb37aea908e6af`, passaram em Linux e Windows quatorze testes Python e dezenove blocos D isolados. A03 libera a fixação das dependências em A04; o build integral continua pendente.
