@@ -1,0 +1,899 @@
+{
+ "run": "https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/46763320249",
+ "head_sha": "5872860",
+ "conclusion": "success",
+ "jobs": [
+  {
+   "id": 143057326067,
+   "name": "Licencas P01 - inventario, SBOM e avisos",
+   "conclusion": "success",
+   "started_at": "2026-12-01T22:47:00Z",
+   "completed_at": "2026-12-01T22:47:50Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Obter dependencias por SHA (inclui silly do gitlab.com)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Publicar evidencia de licenca do silly",
+     "conclusion": "success"
+    },
+    {
+     "name": "Conferir inventario de licencas",
+     "conclusion": "success"
+    },
+    {
+     "name": "Conferir avisos e SBOM versionados",
+     "conclusion": "success"
+    },
+    {
+     "name": "Resumo das pendencias de licenca",
+     "conclusion": "success"
+    },
+    {
+     "name": "Guardar SBOM, avisos e relatorios",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "id": 143057326475,
+   "name": "Fixtures Q01 - oficiais, corpus procedural e SDK fixado",
+   "conclusion": "success",
+   "started_at": "2026-12-01T22:47:01Z",
+   "completed_at": "2026-12-01T22:48:22Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Obter example-models na revisao fixada (LFS)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Conferir hashes e proteger originais",
+     "conclusion": "success"
+    },
+    {
+     "name": "Medir modelos com o inspetor INX",
+     "conclusion": "success"
+    },
+    {
+     "name": "Gerar arquivos invalidos a partir do Aka (todos devem ser recusados)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Corpus procedural do PR 2 - gerar, conferir hashes e ler com o inspetor",
+     "conclusion": "success"
+    },
+    {
+     "name": "Preparar LDC fixado",
+     "conclusion": "success"
+    },
+    {
+     "name": "Contexto EGL de teste por software (somente teste)",
+     "conclusion": "success"
+    },
+    {
+     "name": "SDK fixado - carregar, salvar em copia e reabrir (corpus + Aka/Midori)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Exibir relatorios do SDK (evidencia legivel no log do job)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Guardar relatorios",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Obter example-models na revisao fixada (LFS)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "id": 143057326514,
+   "name": "Dois builds limpos do mesmo commit A05 - ubuntu-24.04",
+   "conclusion": "success",
+   "started_at": "2026-12-01T22:47:00Z",
+   "completed_at": "2026-12-01T22:51:11Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Permitir caminhos longos no Git (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Registrar imagem do runner e DUB_HOME (mesmo caminho do pinned-build)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Preparar LDC candidato por hash",
+     "conclusion": "success"
+    },
+    {
+     "name": "Pacotes de sistema Linux",
+     "conclusion": "success"
+    },
+    {
+     "name": "Builds 1 e 2 (Linux)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Builds 1 e 2 (Windows, build fixado padrao com /Brepro)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Exibir logs integrais e comparacoes",
+     "conclusion": "success"
+    },
+    {
+     "name": "Guardar relatorios e logs",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "id": 143057326519,
+   "name": "Fundacao e parser D - ubuntu-24.04",
+   "conclusion": "success",
+   "started_at": "2026-12-01T22:47:00Z",
+   "completed_at": "2026-12-01T22:47:30Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Validar plano e mapa de codigo",
+     "conclusion": "success"
+    },
+    {
+     "name": "Conferir portao da Q01 (sem aprovar hardware ausente)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Testar rejeicao de planos invalidos",
+     "conclusion": "success"
+    },
+    {
+     "name": "Conferir dub.selections.json contra BASE.lock",
+     "conclusion": "success"
+    },
+    {
+     "name": "Preparar compilador candidato com SHA-256 conferido",
+     "conclusion": "success"
+    },
+    {
+     "name": "Compilar e executar testes isolados do parser",
+     "conclusion": "success"
+    },
+    {
+     "name": "Testar falhas de gravacao e tratamento de imagens",
+     "conclusion": "success"
+    },
+    {
+     "name": "Compilar e executar parser com MSVC x64",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Registrar ambiente sem aprovar build do editor",
+     "conclusion": "success"
+    },
+    {
+     "name": "Coletor de hardware no Windows PowerShell 5.1 (mesmo comando do dono)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Conferir o perfil contra o portao da Q01 (o runner nao pode qualificar)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Guardar evidencias da fundacao",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "id": 143057326537,
+   "name": "Dois builds limpos do mesmo commit A05 - windows-2022",
+   "conclusion": "success",
+   "started_at": "2026-12-01T22:47:01Z",
+   "completed_at": "2026-12-01T22:54:27Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Permitir caminhos longos no Git (Windows)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Registrar imagem do runner e DUB_HOME (mesmo caminho do pinned-build)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Preparar LDC candidato por hash",
+     "conclusion": "success"
+    },
+    {
+     "name": "Pacotes de sistema Linux",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Builds 1 e 2 (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Builds 1 e 2 (Windows, build fixado padrao com /Brepro)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Exibir logs integrais e comparacoes",
+     "conclusion": "success"
+    },
+    {
+     "name": "Guardar relatorios e logs",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "id": 143057326540,
+   "name": "Build fixado A04 - windows-fork-imgui080",
+   "conclusion": "success",
+   "started_at": "2026-12-01T22:47:00Z",
+   "completed_at": "2026-12-01T22:50:34Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Permitir caminhos longos no Git (Windows)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Ler revisao original registrada em BASE.lock",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Definir arvore-fonte e registrar imagem do runner",
+     "conclusion": "success"
+    },
+    {
+     "name": "Preparar LDC candidato por hash",
+     "conclusion": "success"
+    },
+    {
+     "name": "Pacotes de sistema Linux (SDL2/FreeType de desenvolvimento)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Obter dependencias por SHA, sem registro DUB",
+     "conclusion": "success"
+    },
+    {
+     "name": "Build fixado Windows x64",
+     "conclusion": "success"
+    },
+    {
+     "name": "Build fixado Linux",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Inventariar binarios PE (subsistema e DLLs importadas)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Fumaca Windows com OpenGL por software (Mesa llvmpipe, somente teste)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Exibir log integral do build (evidencia legivel no log do job)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Guardar relatorios, log e saida do build",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "id": 143057326542,
+   "name": "Build fixado A04 - windows-original",
+   "conclusion": "success",
+   "started_at": "2026-12-01T22:47:00Z",
+   "completed_at": "2026-12-01T22:52:50Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Permitir caminhos longos no Git (Windows)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Ler revisao original registrada em BASE.lock",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Definir arvore-fonte e registrar imagem do runner",
+     "conclusion": "success"
+    },
+    {
+     "name": "Preparar LDC candidato por hash",
+     "conclusion": "success"
+    },
+    {
+     "name": "Pacotes de sistema Linux (SDL2/FreeType de desenvolvimento)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Obter dependencias por SHA, sem registro DUB",
+     "conclusion": "success"
+    },
+    {
+     "name": "Build fixado Windows x64",
+     "conclusion": "success"
+    },
+    {
+     "name": "Build fixado Linux",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Inventariar binarios PE (subsistema e DLLs importadas)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Fumaca Windows com OpenGL por software (Mesa llvmpipe, somente teste)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Exibir log integral do build (evidencia legivel no log do job)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Guardar relatorios, log e saida do build",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "id": 143057326601,
+   "name": "ABI C D/C++ P03 - ubuntu-24.04",
+   "conclusion": "success",
+   "started_at": "2026-12-01T22:47:01Z",
+   "completed_at": "2026-12-01T22:49:18Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Preparar LDC candidato por hash",
+     "conclusion": "success"
+    },
+    {
+     "name": "Obter somente bindbc-loader por SHA (sem registro DUB)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Piloto ABI Windows x64 (MSVC + LDC), depois mutacoes",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Piloto ABI Linux (normal, ASan/UBSan/LSan e mutacoes)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Exibir relatorios e logs (evidencia legivel no log do job)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Guardar relatorios e logs",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "id": 143057326615,
+   "name": "Build fixado A04 - linux-fork",
+   "conclusion": "success",
+   "started_at": "2026-12-01T22:47:01Z",
+   "completed_at": "2026-12-01T22:49:49Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Permitir caminhos longos no Git (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Ler revisao original registrada em BASE.lock",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Definir arvore-fonte e registrar imagem do runner",
+     "conclusion": "success"
+    },
+    {
+     "name": "Preparar LDC candidato por hash",
+     "conclusion": "success"
+    },
+    {
+     "name": "Pacotes de sistema Linux (SDL2/FreeType de desenvolvimento)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Obter dependencias por SHA, sem registro DUB",
+     "conclusion": "success"
+    },
+    {
+     "name": "Build fixado Windows x64",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Build fixado Linux",
+     "conclusion": "success"
+    },
+    {
+     "name": "Inventariar binarios PE (subsistema e DLLs importadas)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Fumaca Windows com OpenGL por software (Mesa llvmpipe, somente teste)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Exibir log integral do build (evidencia legivel no log do job)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Guardar relatorios, log e saida do build",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "id": 143057326698,
+   "name": "ABI C D/C++ P03 - windows-2022",
+   "conclusion": "success",
+   "started_at": "2026-12-01T22:47:00Z",
+   "completed_at": "2026-12-01T22:49:31Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Preparar LDC candidato por hash",
+     "conclusion": "success"
+    },
+    {
+     "name": "Obter somente bindbc-loader por SHA (sem registro DUB)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Piloto ABI Windows x64 (MSVC + LDC), depois mutacoes",
+     "conclusion": "success"
+    },
+    {
+     "name": "Piloto ABI Linux (normal, ASan/UBSan/LSan e mutacoes)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Exibir relatorios e logs (evidencia legivel no log do job)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Guardar relatorios e logs",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "id": 143057326705,
+   "name": "Build fixado A04 - windows-fork",
+   "conclusion": "success",
+   "started_at": "2026-12-01T22:47:01Z",
+   "completed_at": "2026-12-01T22:52:38Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Permitir caminhos longos no Git (Windows)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Ler revisao original registrada em BASE.lock",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Definir arvore-fonte e registrar imagem do runner",
+     "conclusion": "success"
+    },
+    {
+     "name": "Preparar LDC candidato por hash",
+     "conclusion": "success"
+    },
+    {
+     "name": "Pacotes de sistema Linux (SDL2/FreeType de desenvolvimento)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Obter dependencias por SHA, sem registro DUB",
+     "conclusion": "success"
+    },
+    {
+     "name": "Build fixado Windows x64",
+     "conclusion": "success"
+    },
+    {
+     "name": "Build fixado Linux",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Inventariar binarios PE (subsistema e DLLs importadas)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Fumaca Windows com OpenGL por software (Mesa llvmpipe, somente teste)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Exibir log integral do build (evidencia legivel no log do job)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Guardar relatorios, log e saida do build",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "id": 143057326805,
+   "name": "Fundacao e parser D - windows-2022",
+   "conclusion": "success",
+   "started_at": "2026-12-01T22:47:00Z",
+   "completed_at": "2026-12-01T22:47:44Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Validar plano e mapa de codigo",
+     "conclusion": "success"
+    },
+    {
+     "name": "Conferir portao da Q01 (sem aprovar hardware ausente)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Testar rejeicao de planos invalidos",
+     "conclusion": "success"
+    },
+    {
+     "name": "Conferir dub.selections.json contra BASE.lock",
+     "conclusion": "success"
+    },
+    {
+     "name": "Preparar compilador candidato com SHA-256 conferido",
+     "conclusion": "success"
+    },
+    {
+     "name": "Compilar e executar testes isolados do parser",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Testar falhas de gravacao e tratamento de imagens",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Compilar e executar parser com MSVC x64",
+     "conclusion": "success"
+    },
+    {
+     "name": "Registrar ambiente sem aprovar build do editor",
+     "conclusion": "success"
+    },
+    {
+     "name": "Coletor de hardware no Windows PowerShell 5.1 (mesmo comando do dono)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Conferir o perfil contra o portao da Q01 (o runner nao pode qualificar)",
+     "conclusion": "success"
+    },
+    {
+     "name": "Guardar evidencias da fundacao",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "id": 143057328547,
+   "name": "Diagnostico experimental do upstream Windows x64",
+   "conclusion": "skipped",
+   "started_at": "2026-12-01T22:46:58Z",
+   "completed_at": "2026-12-01T22:46:57Z",
+   "steps": []
+  }
+ ]
+}

@@ -16,7 +16,9 @@ Para registrar uma máquina, execute no Windows, na raiz do repositório:
 powershell -ExecutionPolicy Bypass -File tools\hardware_profile.ps1 -Output perfil-recomendado.json -Role recomendado
 ```
 
-O script só lê informações e não acessa a rede. Registra Windows, CPU, RAM, GPU com driver e VRAM, monitores, discos, câmeras e plano de energia. Não coleta nome da máquina, usuário, números de série, MAC, IPs nem IDs de dispositivo; recusa gravar se o nome da máquina ou do usuário aparecer na saída. Os requisitos publicados saem desses perfis, depois que as metas forem medidas neles.
+O script só lê informações e não acessa a rede. Registra Windows, CPU, RAM, GPU com driver e VRAM, versão e renderizador do OpenGL, monitores, discos, câmeras, plano de energia e as condições de ensaio previstas (1280×720, sem captura). Não coleta nome da máquina, usuário, números de série, MAC, IPs nem IDs de dispositivo; recusa gravar se o nome da máquina ou do usuário aparecer na saída. Os requisitos publicados saem desses perfis, depois que as metas forem medidas neles.
+
+`tools/check_q01.py` confere os registros apontados em `metas.json` → `perfis_hardware`. Não qualificam: runner de CI, Windows Server, máquina virtual, OpenGL abaixo de 3.2 ou renderizador por software (llvmpipe, GDI Generic etc.). A Q01 não pode ser marcada concluída enquanto houver bloqueio.
 
 ## Fixtures
 
@@ -26,11 +28,14 @@ O script só lê informações e não acessa a rede. Registra Windows, CPU, RAM,
 | Midori (idem) | conferida por SHA-256 no CI | 89 camadas, 23 máscaras, 6.038 vértices, 35 parâmetros, 20 físicas |
 | PSDs-fonte de Aka e Midori | conferidos por SHA-256 no CI | para P15/J03 |
 | Mutantes inválidos do Aka | gerados por `tools/inx_mutants.py` | 11 arquivos, todos recusados pelo inspetor |
-| Própria "chibi" ~30 camadas | **a produzir** | — |
-| Própria "anime" ~150 camadas | **a produzir** | — |
-| Própria assimétrica ~400 camadas | **a produzir** | — |
+| Procedural chibi-30 (PR #2, BSD-2-Clause) | gerada e conferida por SHA-256 no CI | 30 camadas, 128 vértices, 68 triângulos |
+| Procedural anime-150 (idem) | idem | 150 camadas, 608 vértices, 308 triângulos |
+| Procedural assimetrico-400 (idem) | idem | 400 camadas, 1.608 vértices, 808 triângulos |
+| Inválidas do corpus procedural | geradas por `tools/q01_fixtures.py` | 7 arquivos, todos recusados pelo inspetor (incluindo índice de malha e textura inexistente) |
 
-Aka e Midori ficam na faixa média (76–89 camadas). As três fixtures próprias cobrem os extremos e devem incluir transparência, partes finas, ilhas e buracos. Elas exigem arte com licença do projeto, e cada uma deve registrar SHA-256, licença e a medição do inspetor. As originais ficam somente leitura (`tools/fixtures.py --protect`); os testes trabalham em cópias.
+Aka e Midori ficam na faixa média (76–89 camadas). As três procedurais cobrem os extremos, com transparência, partes finas, ilhas e buracos, mas são geométricas: não representam a carga de um rig artístico real nem servem para publicar requisitos de desempenho. As originais ficam somente leitura (`tools/fixtures.py --protect`); os testes trabalham em cópias.
+
+Os cinco modelos passam por carregar, salvar em cópia e reabrir no SDK fixado (`tools/verify_q01_models.py`, OpenGL por software), com estado e pixels iguais. Isso não substitui a abertura e o salvamento no editor (A06).
 
 ## Severidade
 
@@ -47,8 +52,14 @@ S1 e S2 bloqueiam qualquer versão anunciada como aprovada. Um teste automatizad
 
 ## Casos críticos
 
-São 21 casos (`QC01`–`QC21`) ligados aos gates G0–G4, com passos, critério e severidade para cada tipo de falha. O G0 cobre inicialização, build reproduzível, fixtures, abrir, salvar/reabrir, exportar para o Session, falha de gravação, arquivos inválidos e detecção de falha. O QC21 (G1, P03) cobre a fronteira ABI C/C++. Quatro já são automatizados (QC01–QC03 e QC21) e quatro estão parcialmente cobertos (QC07, QC09, QC10, QC20).
+São 28 casos (`QC01`–`QC28`) ligados aos gates G0–G4, com passos, critério e severidade para cada tipo de falha.
+
+- O G0 cobre inicialização, build reproduzível, fixtures, abrir, salvar/reabrir, exportar para o Session, falha de gravação, arquivos inválidos e detecção de falha.
+- O QC21 (G1, P03) cobre a fronteira ABI C/C++.
+- QC22–QC28 vieram do PR #2: topologia de malha, desfazer/refazer, física em várias taxas de quadros, OBS, PSD, GPUs de fabricantes diferentes e filas/cancelamento.
+
+Quatro já são automatizados (QC01–QC03 e QC21) e cinco estão parcialmente cobertos (QC05, QC07, QC09, QC10, QC20).
 
 ## Medição
 
-Os percentis p50 e p95 usam o método nearest-rank. Cada medição descarta um aquecimento de 30 s ou 10% das amostras, usa pelo menos 30 medições ou 10 min contínuos, e é repetida 3 vezes, com a mediana e o pior caso reportados. Antes de mudar algo, mede-se o upstream fixado no mesmo hardware. As metas em `metas.json` ficam **provisórias** até a calibração nos perfis registrados; nenhuma aprovação vale só por contagem de testes ou por cobertura.
+Os percentis p50 e p95 usam o método nearest-rank. Cada medição descarta um aquecimento de 60 s ou 10% das amostras (o maior), usa pelo menos 30 medições ou 10 min contínuos (30 aberturas a frio para tempos de abertura), relógio monótono, e é repetida 3 vezes, com a mediana e o pior caso reportados. Sem amostras suficientes, o resultado é inconclusivo. A comparação visual segue a meta M13: ≥99% dos pixels com diferença ≤4/255 e SSIM ≥0,98, nas mesmas condições. Antes de mudar algo, mede-se o upstream fixado no mesmo hardware. As metas em `metas.json` ficam **provisórias** até a calibração nos perfis registrados; nenhuma aprovação vale só por contagem de testes ou por cobertura.

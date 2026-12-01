@@ -1,0 +1,29 @@
+{
+  "hardware_profile_gate": {
+    "opengl": {
+      "opengl_version": "1.1.0",
+      "renderer": "GDI Generic",
+      "vendor": "Microsoft Corporation",
+      "status": "native_wgl_observation_not_editor_acceptance",
+      "error": null
+    },
+    "bloqueios": [
+      "ci: sistema 'Microsoft Windows Server 2022 Datacenter' não é Windows 10/11 (CI e servidor não qualificam)",
+      "ci: máquina virtual não qualifica",
+      "ci: OpenGL 1.1.0 abaixo de 3.2",
+      "ci: renderizador por software (GDI Generic) não qualifica GPU física"
+    ]
+  },
+  "hardware_profile": {
+    "windows": "Microsoft Windows Server 2022 Datacenter 20348",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "logical": 4,
+    "ram_gb": 16,
+    "gpus": [
+      "Microsoft Hyper-V Video 10.0.20348.1"
+    ],
+    "opengl": "1.1.0 | GDI Generic",
+    "opengl_error": null
+  },
+  "fonte": "anotações do job 143057326805 (Fundacao e parser D - windows-2022), run 46763320249; coletor executado com Windows PowerShell 5.1"
+}
