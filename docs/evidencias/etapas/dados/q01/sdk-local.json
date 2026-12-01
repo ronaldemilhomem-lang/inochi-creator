@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "stage": "Q01",
+  "host": "linux",
+  "sdk_commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+  "editor_ui_validated": false,
+  "windows_validated": false,
+  "steps": [
+    {
+      "command": [
+        "/workspace/scratch/4d010efdaf56/toolchains/ldc2-1.40.0-linux-x86_64/bin/ldc2",
+        "--version"
+      ],
+      "exit_code": 0,
+      "seconds": 0.018,
+      "output_sha256": "399ca8880303311a2cb6b865c5d4a27d158fe038e7df12ad9dd6c6304d374c88"
+    },
+    {
+      "command": [
+        "/workspace/scratch/4d010efdaf56/toolchains/ldc2-1.40.0-linux-x86_64/bin/ldc2",
+        "-i",
+        "-of=/workspace/scratch/4d010efdaf56/inochi-q01/artifacts/q01-inspect-model",
+        "-J/workspace/scratch/4d010efdaf56/inochi-q01/.deps/inochi2d/shaders",
+        "/workspace/scratch/4d010efdaf56/inochi-q01/tests/fixtures/q01/inspect_model.d",
+        "-d-version=InDoesRender",
+        "-d-version=GL_32",
+        "-d-version=GL_ARB_gl_spirv",
+        "-d-version=GL_KHR_blend_equation_advanced",
+        "-d-version=GL_ARB_texture_filter_anisotropic",
+        "-I/workspace/scratch/4d010efdaf56/inochi-q01/.deps/inochi2d",
+        "-I/workspace/scratch/4d010efdaf56/inochi-q01/.deps/inochi2d/source",
+        "-I/workspace/scratch/4d010efdaf56/inochi-q01/.deps/imagefmt",
+        "-I/workspace/scratch/4d010efdaf56/inochi-q01/.deps/inmath",
+        "-I/workspace/scratch/4d010efdaf56/inochi-q01/.deps/i2d-opengl",
+        "-I/workspace/scratch/4d010efdaf56/inochi-q01/.deps/i2d-opengl/source",
+        "-I/workspace/scratch/4d010efdaf56/inochi-q01/.deps/fghj",
+        "-I/workspace/scratch/4d010efdaf56/inochi-q01/.deps/fghj/source",
+        "-I/workspace/scratch/4d010efdaf56/inochi-q01/.deps/numem",
+        "-I/workspace/scratch/4d010efdaf56/inochi-q01/.deps/numem/source",
+        "-I/workspace/scratch/4d010efdaf56/inochi-q01/.deps/bcaa",
+        "-I/workspace/scratch/4d010efdaf56/inochi-q01/.deps/bcaa/source",
+        "-I/workspace/scratch/4d010efdaf56/inochi-q01/.deps/mir-core",
+        "-I/workspace/scratch/4d010efdaf56/inochi-q01/.deps/mir-core/source",
+        "-I/workspace/scratch/4d010efdaf56/inochi-q01/.deps/mir-algorithm",
+        "-I/workspace/scratch/4d010efdaf56/inochi-q01/.deps/mir-algorithm/source",
+        "-I/workspace/scratch/4d010efdaf56/inochi-q01/.deps/bindbc-loader",
+        "-I/workspace/scratch/4d010efdaf56/inochi-q01/.deps/bindbc-loader/source"
+      ],
+      "exit_code": 0,
+      "seconds": 5.291,
+      "output_sha256": "f55b06d9bca8dbd35ff2e4587871ca16106c05997f5d28c50a6497d83ea37a72"
+    },
+    {
+      "command": [
+        "/workspace/scratch/4d010efdaf56/inochi-q01/artifacts/q01-inspect-model",
+        "/workspace/scratch/4d010efdaf56/inochi-q01/artifacts/q01-fixtures/chibi-30.inx",
+        "/workspace/scratch/4d010efdaf56/inochi-q01/artifacts/chibi-30-roundtrip.inx"
+      ],
+      "exit_code": 0,
+      "seconds": 0.167,
+      "output_sha256": "b4bdc4b42e526e26866b212e0a92f469b5b97e7718075ce68a1975d5ba1b0ec0"
+    },
+    {
+      "command": [
+        "/workspace/scratch/4d010efdaf56/inochi-q01/artifacts/q01-inspect-model",
+        "/workspace/scratch/4d010efdaf56/inochi-q01/artifacts/q01-fixtures/anime-150.inx",
+        "/workspace/scratch/4d010efdaf56/inochi-q01/artifacts/anime-150-roundtrip.inx"
+      ],
+      "exit_code": 0,
+      "seconds": 0.342,
+      "output_sha256": "59d1addeee8b075d32d9efe62566fdbb9b94f5ed9ae783e8c8a4d58d0c13468a"
+    },
+    {
+      "command": [
+        "/workspace/scratch/4d010efdaf56/inochi-q01/artifacts/q01-inspect-model",
+        "/workspace/scratch/4d010efdaf56/inochi-q01/artifacts/q01-fixtures/assimetrico-400.inx",
+        "/workspace/scratch/4d010efdaf56/inochi-q01/artifacts/assimetrico-400-roundtrip.inx"
+      ],
+      "exit_code": 0,
+      "seconds": 0.795,
+      "output_sha256": "55243e640cd57bc262285c89b885c55f1b2b54255992a49b353398fa1341578f"
+    }
+  ],
+  "models": [
+    {
+      "bindings": 3,
+      "editor_ui_validated": false,
+      "gl_version": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+      "layers": 30,
+      "normalized_state_equal": true,
+      "parameters": 3,
+      "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "sdk_roundtrip": true,
+      "texture_pixels_equal": true,
+      "textures": 30,
+      "triangles": 68,
+      "vertices": 128,
+      "windows_validated": false,
+      "file": "chibi-30.inx",
+      "input_sha256": "cbfa345e07ccc4ecec0509656037f9f4232dedbcbb98bd200dad27c8e566d503",
+      "output_sha256": "c7717b9ad8a50f4fbe7cdec2aebc68f4fbcb9d70ffc7b9bb4607ef531f302a7d"
+    },
+    {
+      "bindings": 3,
+      "editor_ui_validated": false,
+      "gl_version": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+      "layers": 150,
+      "normalized_state_equal": true,
+      "parameters": 3,
+      "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "sdk_roundtrip": true,
+      "texture_pixels_equal": true,
+      "textures": 150,
+      "triangles": 308,
+      "vertices": 608,
+      "windows_validated": false,
+      "file": "anime-150.inx",
+      "input_sha256": "1d6b200075df7240f137f349ed6bc2d27722fa7dda49b8f35bfebbad676d4174",
+      "output_sha256": "f0342165e752e4b8a01ef5cef89c278a6e2f83e60fbd9f45f8ec9d7a07f9b59a"
+    },
+    {
+      "bindings": 3,
+      "editor_ui_validated": false,
+      "gl_version": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+      "layers": 400,
+      "normalized_state_equal": true,
+      "parameters": 3,
+      "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "sdk_roundtrip": true,
+      "texture_pixels_equal": true,
+      "textures": 400,
+      "triangles": 808,
+      "vertices": 1608,
+      "windows_validated": false,
+      "file": "assimetrico-400.inx",
+      "input_sha256": "14da1ed1e88ef5ee31fbb68cb2b281d881add8c21c0a10fa2c506db6963c708e",
+      "output_sha256": "6854f334e48c21b4a1770963af7041a2d57d4fccd4f75a0bb912745fecbc5281"
+    }
+  ],
+  "result": "passed_sdk_roundtrip_on_software_opengl",
+  "dependencies": [
+    {
+      "name": "inochi2d",
+      "actual_commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+      "status": "verified_pristine"
+    },
+    {
+      "name": "imagefmt",
+      "actual_commit": "6a3a974031843bb99048ab02f216435ceafec03d",
+      "status": "verified_pristine"
+    },
+    {
+      "name": "inmath",
+      "actual_commit": "c126d978e2034675dbd58eb110e735ba91b805ab",
+      "status": "verified_pristine"
+    },
+    {
+      "name": "i2d-opengl",
+      "actual_commit": "985ab89dd82aafc7f0733e855096a38b4a612762",
+      "status": "verified_pristine"
+    },
+    {
+      "name": "fghj",
+      "actual_commit": "cb73df65e289c820e801c62401c8048c03c806bf",
+      "status": "verified_pristine"
+    },
+    {
+      "name": "numem",
+      "actual_commit": "eec2a935d8cdcae32efce08f8e0023c69b2c38f7",
+      "status": "verified_pristine"
+    },
+    {
+      "name": "bcaa",
+      "actual_commit": "88c9ca896e584ce4c25abc1a3b55d198df73daea",
+      "status": "verified_pristine"
+    },
+    {
+      "name": "mir-core",
+      "actual_commit": "4397b03a804b0368100e99252016c7b32aa562d1",
+      "status": "verified_pristine"
+    },
+    {
+      "name": "mir-algorithm",
+      "actual_commit": "ba6d483de5024101d15e3609bd5f3461e4aa1d3a",
+      "status": "verified_pristine"
+    },
+    {
+      "name": "bindbc-loader",
+      "actual_commit": "7a909f39681616399197511d0f002c405c386b5e",
+      "status": "verified_pristine"
+    }
+  ],
+  "compiler": "LDC - the LLVM D compiler (1.40.0):\n  based on DMD v2.110.0 and LLVM 19.1.3\n  built with LDC - the LLVM D compiler (1.40.0)\n  Default target: x86_64-unknown-linux-gnu\n  Host CPU: znver4\n  http://dlang.org - http://wiki.dlang.org/LDC\n\n\n  Registered Targets:\n    aarch64     - AArch64 (little endian)\n    aarch64_32  - AArch64 (little endian ILP32)\n    aarch64_be  - AArch64 (big endian)\n    amdgcn      - AMD GCN GPUs\n    arm         - ARM\n    arm64       - ARM64 (little endian)\n    arm64_32    - ARM64 (little endian ILP32)\n    armeb       - ARM (big endian)\n    avr         - Atmel AVR Microcontroller\n    bpf         - BPF (host endian)\n    bpfeb       - BPF (big endian)\n    bpfel       - BPF (little endian)\n    hexagon     - Hexagon\n    lanai       - Lanai\n    loongarch32 - 32-bit LoongArch\n    loongarch64 - 64-bit LoongArch\n    mips        - MIPS (32-bit big endian)\n    mips64      - MIPS (64-bit big endian)\n    mips64el    - MIPS (64-bit little endian)\n    mipsel      - MIPS (32-bit little endian)\n    msp430      - MSP430 [experimental]\n    nvptx       - NVIDIA PTX 32-bit\n    nvptx64     - NVIDIA PTX 64-bit\n    ppc32       - PowerPC 32\n    ppc32le     - PowerPC 32 LE\n    ppc64       - PowerPC 64\n    ppc64le     - PowerPC 64 LE\n    r600        - AMD GPUs HD2XXX-HD6XXX\n    riscv32     - 32-bit RISC-V\n    riscv64     - 64-bit RISC-V\n    sparc       - Sparc\n    sparcel     - Sparc LE\n    sparcv9     - Sparc V9\n    spirv       - SPIR-V Logical\n    spirv32     - SPIR-V 32-bit\n    spirv64     - SPIR-V 64-bit\n    systemz     - SystemZ\n    thumb       - Thumb\n    thumbeb     - Thumb (big endian)\n    ve          - VE\n    wasm32      - WebAssembly 32-bit\n    wasm64      - WebAssembly 64-bit\n    x86         - 32-bit X86: Pentium-Pro and above\n    x86-64      - 64-bit X86: EM64T and AMD64\n    xcore       - XCore\n    xtensa      - Xtensa 32"
+}
