@@ -84,6 +84,37 @@ class InspectTests(unittest.TestCase):
         broken["nodes"]["children"][0]["mesh"]["indices"] = [0, 1]
         self.assertEqual(ii.inspect(build(broken))["malformed_meshes"], ["A"])
 
+    def test_index_out_of_range_and_missing_texture_are_problems(self):
+        # Casos semânticos do corpus Q01 (PR #2): o contêiner é legível, o conteúdo não.
+        textures = [(0, png(4, 4))]
+        good = json.loads(json.dumps(PUPPET))
+        good["nodes"]["children"][0]["textures"] = [0, ii.NO_TEXTURE, ii.NO_TEXTURE]
+        self.assertEqual(ii.problems(ii.inspect(build(good, textures))), [])
+        bad_index = json.loads(json.dumps(good))
+        bad_index["nodes"]["children"][0]["mesh"]["indices"] = [0, 1, 3]
+        report = ii.inspect(build(bad_index, textures))
+        self.assertEqual(report["malformed_meshes"], ["A"])
+        self.assertEqual(len(ii.problems(report)), 1)
+        bad_texture = json.loads(json.dumps(good))
+        bad_texture["nodes"]["children"][0]["textures"] = [1, ii.NO_TEXTURE, ii.NO_TEXTURE]
+        report = ii.inspect(build(bad_texture, textures))
+        self.assertEqual(report["invalid_texture_refs"], ["A"])
+        self.assertIn("textura inexistente", ii.problems(report)[0])
+
+    def test_cli_marks_problem_files_invalid(self):
+        import contextlib, io, tempfile
+        bad = json.loads(json.dumps(PUPPET))
+        bad["nodes"]["children"][0]["mesh"]["indices"] = [0, 1, 9]
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "bad.inx"
+            path.write_bytes(build(bad))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(ii.main([str(path), "--summary"]), 1)
+            result = json.loads(out.getvalue())
+            self.assertFalse(result["valid"])
+            self.assertTrue(result["problems"])
+
 
 if __name__ == "__main__":
     unittest.main()

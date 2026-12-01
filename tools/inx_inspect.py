@@ -17,6 +17,7 @@ import struct
 import sys
 
 MAGIC = b"TRNSRTS\0"
+NO_TEXTURE = 0xFFFFFFFF  # slot vazio de Part (inochi2d 0.8.7)
 TEX_SECTION = b"TEX_SECT"
 EXT_SECTION = b"EXT_SECT"
 ENCODINGS = {0: "PNG", 1: "TGA", 2: "BC7"}
@@ -58,13 +59,20 @@ def walk(node: dict, depth: int, stats: dict) -> None:
     if isinstance(mesh, dict):
         verts = mesh.get("verts") or []
         indices = mesh.get("indices") or []
-        if len(verts) % 2 or len(indices) % 3:
+        count = len(verts) // 2
+        # Índice fora da faixa também é malha malformada: o renderer leria fora do buffer.
+        if len(verts) % 2 or len(indices) % 3 or any(
+                not isinstance(i, int) or i < 0 or i >= count for i in indices):
             stats["malformed_meshes"].append(node.get("name"))
         stats["vertices"] += len(verts) // 2
         stats["triangles"] += len(indices) // 3
         stats["max_vertices_per_mesh"] = max(stats["max_vertices_per_mesh"], len(verts) // 2)
         if mesh.get("grid_axes"):
             stats["grid_meshes"] += 1
+    for slot in node.get("textures") or []:
+        if isinstance(slot, int) and slot != NO_TEXTURE and not 0 <= slot < stats["texture_count"]:
+            stats["invalid_texture_refs"].append(node.get("name"))
+            break
     if kind in DRAWABLE_TYPES:
         stats["drawables"] += 1
         if node.get("masks"):
@@ -100,7 +108,8 @@ def inspect(data: bytes) -> dict:
             extensions.append({"name": name, "bytes": len(reader.take(reader.u32(f"extensão {name}: dados"), f"extensão {name}"))})
     trailing = len(data) - reader.offset
     stats = {"node_types": {}, "max_depth": 0, "vertices": 0, "triangles": 0, "max_vertices_per_mesh": 0,
-             "drawables": 0, "masked_drawables": 0, "grid_meshes": 0, "malformed_meshes": []}
+             "drawables": 0, "masked_drawables": 0, "grid_meshes": 0, "malformed_meshes": [],
+             "invalid_texture_refs": [], "texture_count": len(textures)}
     if isinstance(puppet.get("nodes"), dict):
         walk(puppet["nodes"], 0, stats)
     params = puppet.get("param") or []
@@ -118,6 +127,7 @@ def inspect(data: bytes) -> dict:
         "max_depth": stats["max_depth"], "vertices": stats["vertices"], "triangles": stats["triangles"],
         "max_vertices_per_mesh": stats["max_vertices_per_mesh"], "grid_meshes": stats["grid_meshes"],
         "malformed_meshes": stats["malformed_meshes"],
+        "invalid_texture_refs": stats["invalid_texture_refs"],
         "parameters": len(params), "parameters_2d": sum(1 for p in params if p.get("is_vec2")),
         "bindings": sum(len(p.get("bindings") or []) for p in params),
         "automation": len(puppet.get("automation") or []),
@@ -128,6 +138,16 @@ def inspect(data: bytes) -> dict:
         "texture_encodings": sorted({t["encoding"] for t in textures}), "texture_slots": textures,
         "extensions": extensions, "trailing_bytes": trailing,
     }
+
+
+def problems(report: dict) -> list[str]:
+    """Contêiner legível, mas conteúdo que o editor não pode aceitar (malha ou textura inválida)."""
+    found = []
+    if report["malformed_meshes"]:
+        found.append(f"malhas malformadas: {', '.join(map(str, report['malformed_meshes'][:5]))}")
+    if report["invalid_texture_refs"]:
+        found.append(f"referência a textura inexistente: {', '.join(map(str, report['invalid_texture_refs'][:5]))}")
+    return found
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -141,7 +161,9 @@ def main(argv: list[str] | None = None) -> int:
             report = inspect(path.read_bytes())
             if args.summary:
                 report.pop("texture_slots")
-            results.append({"file": path.name, "valid": True, **report})
+            found = problems(report)
+            results.append({"file": path.name, "valid": not found, "problems": found, **report})
+            code = 1 if found else code
         except (InxError, OSError) as exc:
             results.append({"file": path.name, "valid": False, "error": str(exc)})
             code = 1
