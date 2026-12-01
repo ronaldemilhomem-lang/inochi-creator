@@ -1,0 +1,121 @@
+[
+  {
+    "file": "Aka.inx",
+    "valid": true,
+    "schema_version": 1,
+    "bytes": 17731911,
+    "sha256": "dbf82ffb86d1c761bca883ad37ec1c47487a447f8104290b459ce60aaee81e0f",
+    "meta": {
+      "name": null,
+      "version": "v0.7.1-39-g59837f6",
+      "rigger": "seagetch",
+      "artist": "seagetch",
+      "copyright": "seaetch",
+      "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+      "contact": "https://twitter.com/seagetch",
+      "reference": null,
+      "preservePixels": false
+    },
+    "meta_nul_padded_fields": [],
+    "json_bytes": 1593026,
+    "nodes": 100,
+    "node_types": {
+      "Composite": 3,
+      "Node": 2,
+      "Part": 76,
+      "SimplePhysics": 19
+    },
+    "drawables": 76,
+    "masked_drawables": 22,
+    "max_depth": 7,
+    "vertices": 3427,
+    "triangles": 5353,
+    "max_vertices_per_mesh": 239,
+    "grid_meshes": 0,
+    "malformed_meshes": [],
+    "parameters": 34,
+    "parameters_2d": 22,
+    "bindings": 259,
+    "automation": 0,
+    "animations": 0,
+    "physics": {
+      "pixelsPerMeter": 1000.0,
+      "gravity": 9.8
+    },
+    "textures": 76,
+    "texture_max_width": 1731,
+    "texture_max_height": 2785,
+    "texture_encodings": [
+      "TGA"
+    ],
+    "extensions": [],
+    "trailing_bytes": 0
+  },
+  {
+    "file": "Midori.inx",
+    "valid": true,
+    "schema_version": 1,
+    "bytes": 20585829,
+    "sha256": "bfa33997dad3b7b94bca3a0dc61241fd5f2464ed9e3d28381bafc8ad5fcc870a",
+    "meta": {
+      "name": "",
+      "version": "v0.7.2-120-g7989a2c",
+      "rigger": "seagetch",
+      "artist": "seagetch",
+      "copyright": "seaetch",
+      "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+      "contact": "https://twitter.com/seagetch",
+      "reference": "",
+      "preservePixels": false
+    },
+    "meta_nul_padded_fields": [
+      "artist",
+      "contact",
+      "licenseURL",
+      "rigger"
+    ],
+    "json_bytes": 3515291,
+    "nodes": 126,
+    "node_types": {
+      "Composite": 3,
+      "MeshGroup": 8,
+      "Node": 14,
+      "Part": 81,
+      "SimplePhysics": 20
+    },
+    "drawables": 89,
+    "masked_drawables": 23,
+    "max_depth": 13,
+    "vertices": 6038,
+    "triangles": 9800,
+    "max_vertices_per_mesh": 583,
+    "grid_meshes": 3,
+    "malformed_meshes": [],
+    "parameters": 35,
+    "parameters_2d": 21,
+    "bindings": 416,
+    "automation": 0,
+    "animations": 0,
+    "physics": {
+      "pixelsPerMeter": 1000.0,
+      "gravity": 9.8
+    },
+    "textures": 81,
+    "texture_max_width": 1647,
+    "texture_max_height": 2785,
+    "texture_encodings": [
+      "TGA"
+    ],
+    "extensions": [
+      {
+        "name": "com.inochi2d.creator.FlipConfig",
+        "bytes": 1688
+      },
+      {
+        "name": "com.inochi2d.inochi-session.bindings",
+        "bytes": 4285
+      }
+    ],
+    "trailing_bytes": 0
+  }
+]

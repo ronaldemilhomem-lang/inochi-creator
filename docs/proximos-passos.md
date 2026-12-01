@@ -10,14 +10,15 @@
 
 Q01, P01/P02 e análise de CI podem avançar sem adicionar recursos dependentes ao aplicativo. Não tratar a versão escolhida automaticamente pelo resolvedor DUB como aprovada. A escolha de runtime para ossos/física permanece em P06 antes de D04–D06.
 
-## Próximas entregas após P01
+## Próximas entregas após a Q01 (em andamento)
 
-P01 concluída. O grafo libera P03 e mantém P02, Q02, Q07 e Q01 (em andamento). A06 espera a Q01.
+Bloqueio da A06: Q01 precisa das máquinas reais mínima e recomendada, registradas com `tools/hardware_profile.ps1`. Isso depende do dono do projeto.
 
-1. **Decisões do dono (ADR-004):** aprovar FTL, Bitstream-Vera e SunPro como permissivas; escolher como entregar o runtime Visual C++; definir a identidade visual. Não bloqueiam P03/Q02, mas bloqueiam qualquer distribuição.
-2. **Q01:** fixar os perfis de hardware e as fixtures. Aka/Midori já estão autorizados (CC BY 4.0) e identificados por SHA-256; faltam as três fixtures próprias (30/150/400 camadas) e arquivos inválidos.
-3. **P03:** ABI C versionada D/C++ com teste de ida e volta, sobre o build fixado.
-4. **Q02:** testes unitários de geometria, parâmetros, física e serialização.
-5. **A06**, quando liberada: baixar Aka/Midori no CI conferindo os hashes, abrir/salvar/exportar no `.exe` reproduzível e empacotar com `THIRD-PARTY-NOTICES.txt`.
+Trabalho liberado que não depende disso: P02, P03, Q02 e Q07.
+
+1. **Dono:** rodar o coletor no PC de referência e decidir os itens da ADR-004 (licenças propostas, runtime Visual C++, identidade visual).
+2. **P03:** ABI C versionada D/C++ com teste de ida e volta, sobre o build fixado.
+3. **Q02:** testes unitários de geometria, parâmetros, física e serialização. O inspetor e os mutantes já servem para a serialização.
+4. **A06**, após a Q01: abrir, salvar, reabrir e exportar Aka/Midori no `.exe` reproduzível (QC04–QC06, QC09), medindo nos perfis registrados.
 
 Decisões dos PRs #471/#423/#438 ficam ligadas a B05/B02/C04–C06. O #402 requer redesenho. Ver A03 e ADR-001.

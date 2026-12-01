@@ -1099,6 +1099,31 @@
       }
     },
     "identity": "oids e tamanhos dos ponteiros Git LFS na revisão fixada",
-    "downloaded_and_verified": false
+    "downloaded_and_verified": true,
+    "verified_by": "CI job fixtures, runs 46698250811 e 46699524777 (tools/fixtures.py)",
+    "measurements": {
+      "Aka.inx": {
+        "drawables": 76,
+        "masked_drawables": 22,
+        "vertices": 3427,
+        "triangles": 5353,
+        "parameters": 34,
+        "bindings": 259,
+        "textures": 76,
+        "texture_max_width": 1731,
+        "texture_max_height": 2785
+      },
+      "Midori.inx": {
+        "drawables": 89,
+        "masked_drawables": 23,
+        "vertices": 6038,
+        "triangles": 9800,
+        "parameters": 35,
+        "bindings": 416,
+        "textures": 81,
+        "texture_max_width": 1647,
+        "texture_max_height": 2785
+      }
+    }
   }
 }

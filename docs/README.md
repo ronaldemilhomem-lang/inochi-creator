@@ -10,6 +10,7 @@ Referência: **InochiVTuber-Plano-Mestre-Revisao-3.docx**, 30/11/2026, 18 págin
 - [Critérios iniciais Q01](evidencias/etapas/Q01.md): ambiente, modelos e aceitação.
 - [A05](evidencias/etapas/A05.md) e [ADR-003](decisoes/ADR-003-build-reprodutivel.md): dois builds limpos do mesmo commit, Windows idêntico bit a bit com `/Brepro`, `.exe` executado no runner com OpenGL por software.
 - [P01](evidencias/etapas/P01.md) e [ADR-004](decisoes/ADR-004-licencas-e-ativos.md): inventário de 68 componentes, [avisos de terceiros](../THIRD-PARTY-NOTICES.txt) e [SBOM SPDX 2.3](licencas/sbom-windows-x64.spdx.json); ativos de marca do Inochi2D bloqueados para distribuição.
+- [Qualidade](qualidade/README.md) e [Q01](evidencias/etapas/Q01.md): 20 casos críticos, 12 metas com método, fixtures Aka/Midori conferidas e medidas, 11 arquivos inválidos e coletor de hardware; faltam as máquinas reais de referência.
 - [Próximas entregas](proximos-passos.md).
 - [Dependências e estado das 100 etapas](dependencias.csv).
 - [89 pendências e seus critérios originais](plano/auditoria.json).

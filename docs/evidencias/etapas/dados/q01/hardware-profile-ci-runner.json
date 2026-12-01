@@ -14,7 +14,7 @@
   },
   "cpu": [
     {
-      "name": "AMD EPYC 9V45 96-Core Processor",
+      "name": "AMD EPYC 9V74 80-Core Processor",
       "cores": 2,
       "logical": 4,
       "max_mhz": 2596
@@ -33,21 +33,25 @@
       }
     ]
   },
-  "gpus": {
-    "name": "Microsoft Hyper-V Video",
-    "driver_version": "10.0.20348.1",
-    "driver_date": "2006-06-21",
-    "vram_bytes": null,
-    "video_processor": null,
-    "current_resolution": "1024x768",
-    "refresh_hz": 1
-  },
-  "displays": {
-    "primary": true,
-    "width": 1024,
-    "height": 768,
-    "bits": 32
-  },
+  "gpus": [
+    {
+      "name": "Microsoft Hyper-V Video",
+      "driver_version": "10.0.20348.1",
+      "driver_date": "2006-06-21",
+      "vram_bytes": null,
+      "video_processor": null,
+      "current_resolution": "1024x768",
+      "refresh_hz": 1
+    }
+  ],
+  "displays": [
+    {
+      "primary": true,
+      "width": 1024,
+      "height": 768,
+      "bits": 32
+    }
+  ],
   "disks": [
     {
       "model": "Microsoft NVMe Direct Disk v2",
@@ -62,7 +66,7 @@
       "size_bytes": 274877906944
     }
   ],
-  "cameras": null,
+  "cameras": [],
   "power_plan": "High performance",
   "virtual_machine": true,
   "not_collected": [
