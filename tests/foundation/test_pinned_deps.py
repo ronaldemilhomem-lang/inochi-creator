@@ -134,6 +134,23 @@ class FetchTests(unittest.TestCase):
         entry = pinned_deps.fetch_one(dep, self.temp / "found", allow_unpinned=False)
         self.assertEqual([f["file"] for f in entry["license_files_found"]], ["LICENSE"])
 
+    def test_clean_restores_pristine_checkout_and_removes_outputs(self):
+        dest = self.temp / "deps" / "fixture"
+        pinned_deps.fetch_one(self.dep, dest, allow_unpinned=False)
+        (dest / "generated.o").write_bytes(b"x")
+        (dest / "dub.sdl").write_bytes(b"tampered\n")
+        source = self.temp / "src"
+        (source / "out").mkdir(parents=True)
+        dub_home = self.temp / "dub-home"
+        dub_home.mkdir()
+        cleaned = pinned_deps.clean_outputs([self.dep], self.temp / "deps", source, dub_home)
+        self.assertEqual(cleaned, ["fixture"])
+        self.assertFalse((dest / "generated.o").exists())
+        self.assertEqual((dest / "dub.sdl").read_bytes(), b'name "fixture"\n')
+        self.assertFalse((source / "out").exists())
+        self.assertFalse(dub_home.exists())
+        self.assertEqual(pinned_deps.fetch_one(self.dep, dest, allow_unpinned=False)["action"], "reused")
+
     def test_unpinned_requires_explicit_flag(self):
         dep = dict(self.dep, commit=None, tree=None, pin_status="tag_only_pending_ci")
         with self.assertRaises(pinned_deps.LockError):

@@ -220,10 +220,28 @@ def register_tools(deps: list[dict], deps_dir: Path, dub_home: Path) -> list[dic
     return registered
 
 
+def clean_outputs(deps: list[dict], deps_dir: Path, source_root: Path, dub_home: Path | None) -> list[str]:
+    """Return dependency checkouts to their pristine revision and remove build outputs."""
+    removed = []
+    for dep in deps:
+        dest = deps_dir / dep["name"]
+        if not (dest / ".git").exists():
+            continue
+        git(dest, "reset", "-q", "--hard", "HEAD")
+        git(dest, "clean", "-q", "-xdff")
+        if dep.get("submodules"):
+            git(dest, "submodule", "foreach", "-q", "--recursive", "git reset -q --hard HEAD && git clean -q -xdff")
+        removed.append(dep["name"])
+    for path in [source_root / "out", source_root / ".dub"] + ([dub_home] if dub_home else []):
+        if path.exists():
+            remove_tree(path)
+    return removed
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("fetch", "selections"):
+    for name in ("fetch", "selections", "clean"):
         p = sub.add_parser(name)
         p.add_argument("--lock", type=Path, default=ROOT / "BASE.lock")
         p.add_argument("--deps-dir", type=Path, default=ROOT / ".deps")
@@ -236,12 +254,18 @@ def main(argv: list[str] | None = None) -> int:
                        help="Diagnóstico: não obter este pacote (host inacessível); fica registrado")
     fetch.add_argument("--allow-unpinned", action="store_true",
                        help="Diagnóstico: resolver por tag pacotes ainda sem commit no lock")
+    sub.choices["clean"].add_argument("--dub-home", type=Path, help="DUB_HOME isolado a remover")
+    sub.choices["clean"].add_argument("--source-root", type=Path, default=ROOT)
     sub.choices["selections"].add_argument("--check", action="store_true",
                                            help="Falhar se o arquivo existente divergir do lock")
     args = parser.parse_args(argv)
     lock = load_lock(args.lock)
     deps = apply_alternatives(lock, args.alternative)
     document = selections_document(deps, args.deps_dir, args.selections)
+    if args.command == "clean":
+        cleaned = clean_outputs(deps, args.deps_dir, args.source_root, args.dub_home)
+        print(json.dumps({"cleaned_checkouts": len(cleaned), "removed_dub_home": bool(args.dub_home)}))
+        return 0
     if args.command == "selections":
         if args.check:
             current = args.selections.read_text(encoding="utf-8") if args.selections.is_file() else ""
