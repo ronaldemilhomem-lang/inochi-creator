@@ -92,7 +92,7 @@ try {
         [ordered]@{ name = $_.Name; device_class = $_.PNPClass; status = $_.Status }
     })
 } catch { $cameras = @(); $cameraWarning = 'Camera inventory unavailable; not activated' }
-$profile = [ordered]@{
+$q01Record = [ordered]@{
     schema_version = 1
     recorded_at_utc = (Get-Date).ToUniversalTime().ToString('o')
     role = $Role
@@ -115,5 +115,5 @@ $profile = [ordered]@{
 $destination = [IO.Path]::GetFullPath($Output)
 $parent = [IO.Path]::GetDirectoryName($destination)
 [IO.Directory]::CreateDirectory($parent) | Out-Null
-$profile | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $destination -Encoding UTF8
+$q01Record | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $destination -Encoding UTF8
 Write-Host "Perfil salvo em $destination. Inventario coletado; compatibilidade e desempenho ainda precisam ser medidos."

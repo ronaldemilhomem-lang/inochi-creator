@@ -67,9 +67,9 @@ jobs:
         shell: pwsh
         run: |
           ./tools/windows_reference_profile.ps1 -Role ci-only -Output artifacts/ci-only-profile.json
-          $profile = Get-Content artifacts/ci-only-profile.json -Raw | ConvertFrom-Json
-          if ($profile.role -ne 'ci-only' -or -not $profile.cpu -or $profile.ram_bytes -le 0) { throw 'Inventario Windows incompleto' }
-          if (-not $profile.graphics_api.opengl_version -or -not $profile.graphics_api.renderer) { throw "Probe WGL falhou: $($profile.graphics_api.error)" }
+          $q01Record = Get-Content artifacts/ci-only-profile.json -Raw | ConvertFrom-Json
+          if ($q01Record.role -ne 'ci-only' -or -not $q01Record.cpu -or $q01Record.ram_bytes -le 0) { throw 'Inventario Windows incompleto' }
+          if (-not $q01Record.graphics_api.opengl_version -or -not $q01Record.graphics_api.renderer) { throw "Probe WGL falhou: $($q01Record.graphics_api.error)" }
       - name: Guardar evidencias da fundacao
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
