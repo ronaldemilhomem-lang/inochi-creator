@@ -1,0 +1,32 @@
+# ADR-004 — licenças, avisos e ativos da distribuição
+
+Data: 01/12/2026. Estado: **adotada em P01**, com três itens que dependem do dono do projeto (seção "Pendências do dono").
+
+## Contexto
+
+A política da auditoria C07 aceita MIT, BSD, Boost, zlib, Apache, ISC, OFL e MPL conforme as obrigações de cada uma. LGPL e GPL exigem avaliação; código nonfree fica bloqueado. A P01 inventariou 68 componentes em `docs/licencas/inventario.json`: aplicação, código incorporado, fontes, imagens, 38 pacotes D, 7 submódulos nativos, 8 subcomponentes nativos, runtimes e os modelos de teste. Cada decisão tem evidência por arquivo e hash, e `tools/license_audit.py` confere essa evidência.
+
+## Decisões
+
+1. **Avisos de terceiros.** `THIRD-PARTY-NOTICES.txt` é gerado do inventário e deve acompanhar todo binário distribuído (instalador J06). O build Windows atual não copia nenhum aviso para `out/`, e o repositório traz só um aviso de 3 linhas para as fontes Noto, quando a OFL exige o texto integral em cada cópia. O arquivo gerado inclui o texto da OFL-1.1.
+2. **FreeType.** Entre FTL e GPL-2.0-or-later, fica a **FTL**, que é permissiva e exige crédito na documentação. O crédito já está em `THIRD-PARTY-NOTICES.txt`.
+3. **SDL / hidapi.** Entre GPL-3.0, BSD e a licença original, fica a **BSD**.
+4. **OpenDyslexic 0.920.** A própria fonte declara OFL-1.1 com nome reservado "OpenDyslexic", e o arquivo do repositório descreve a licença Bitstream Vera da origem. Os dois avisos são mantidos. A fonte não pode ser modificada e redistribuída com o mesmo nome.
+5. **Ativos de marca do Inochi2D.** O README do upstream declara que esses ativos são copyright do Inochi2D Project e exige permissão, pedida por issue, para pacotes não oficiais. Ficam **bloqueados para distribuição**: logos, ícone, ilustrações da mascote Ada, o `.ico` do Windows e os textos de produto em `version.h`. O `res/ui/banner.png`, com ilustração de personagens, é embutido **sempre**, até sem `InBranding`, e também fica bloqueado. Os builds de referência (`win32-full`) continuam válidos para teste interno, mas não para distribuição.
+6. **Modelos Aka e Midori** (`Inochi2D/example-models@cd95dd0`): CC BY 4.0, design e rigging de seagetch. Estão aprovados como fixtures de teste, com atribuição e indicação de alterações, e não entram no instalador. Identidade: SHA-256 dos ponteiros LFS.
+7. **Ferramentas de teste** (Mesa llvmpipe, Python, actions do CI) e de build (LDC, DUB, CMake, MSVC) não são distribuídas e não entram nos avisos.
+8. **`silly`.** O pacote só existe no gitlab.com e tem código apenas em `version(unittest)`. A licença fica pendente até o job `licencas` do CI publicar o arquivo encontrado.
+
+## Pendências do dono
+
+| Item | Situação | Opções |
+|---|---|---|
+| Licenças permissivas fora da lista C07: FTL (FreeType), Bitstream-Vera (OpenDyslexic) e SunPro (libm do SDL) | `proposto` | Aprovar como permissivas equivalentes (recomendado: todas só exigem aviso, e FTL também exige crédito), ou substituir o componente. |
+| Runtime Visual C++ (`VCRUNTIME140`/`_1`, A04-CRT-01) | `requer_decisao` | (a) Incluir o pacote Visual C++ Redistributable no instalador offline, que é a forma recomendada pela Microsoft; exige administrador. (b) Copiar as DLLs para a pasta do aplicativo; a Microsoft não recomenda, porque elas não recebem atualizações. (c) Ligar o CRT estaticamente também no código D (`-mscrtlib=libcmt`), como SDL2/freetype/cimgui já fazem, e eliminar a DLL; precisa ser testado em J06/P20. |
+| Identidade visual | `bloqueado` | Criar logo, ícone e banner próprios (B01/U01, com aprovação escrita do dono), ou pedir permissão ao Inochi2D Project. Em qualquer caso, `banner.png` exige ação, porque é embutido sem `InBranding`. |
+
+## Consequências
+
+- `python tools/license_audit.py check` reprova inventário incompleto, hash divergente, status incoerente com a política ou componente distribuído sem aviso. `--require-distributable` também reprova qualquer item não aprovado ou bloqueado. Esse é o gate de J06/Q16, que hoje falha de propósito.
+- O SBOM `docs/licencas/sbom-windows-x64.spdx.json` (SPDX 2.3, validado com `spdx-tools`) descreve o binário de referência **com** os ativos de marca, porque é isso que o build `win32-full` produz.
+- Atualizar uma dependência exige revisar a entrada correspondente do inventário. Para regenerar os arquivos: `python tools/license_audit.py notices` e `sbom`. O CI verifica se estão atualizados.

@@ -1,0 +1,1837 @@
+{
+ "schema_version": 1,
+ "registrado_em": "2026-12-01",
+ "escopo": "Distribuição Windows x64 do InochiVTuber a partir da base do BASE.lock; inclui o que o build win32-full embute e o que entra só no Linux ou na resolução.",
+ "politica": {
+  "fonte": "Auditoria C07",
+  "aprovadas": [
+   "MIT",
+   "BSD-2-Clause",
+   "BSD-3-Clause",
+   "BSL-1.0",
+   "Zlib",
+   "ISC",
+   "Apache-2.0",
+   "OFL-1.1",
+   "MPL-2.0"
+  ],
+  "propostas_permissivas": [
+   "FTL",
+   "Bitstream-Vera",
+   "SunPro"
+  ],
+  "exigem_avaliacao": [
+   "LGPL",
+   "GPL",
+   "AGPL"
+  ],
+  "bloqueadas": [
+   "LicenseRef-Inochi2D-Branding",
+   "nonfree sem termo de redistribuição"
+  ],
+  "teste_apenas": [
+   "CC-BY-4.0"
+  ]
+ },
+ "textos_padrao": {
+  "MIT": "docs/licencas/textos/spdx/MIT.txt",
+  "BSL-1.0": "docs/licencas/textos/spdx/BSL-1.0.txt",
+  "Apache-2.0": "docs/licencas/textos/spdx/Apache-2.0.txt",
+  "Zlib": "docs/licencas/textos/spdx/Zlib.txt"
+ },
+ "proveniencia_textos": {
+  "docs/licencas/textos/spdx/": "spdx/license-list-data v3.29.0 (31ba1a50e5397e00a304dbadc76531740e89ee48), pasta text/",
+  "docs/licencas/textos/OFL-1.1.txt": "Extraído de res/OpenDyslexic.otf, tabela name ID 13, a partir do cabeçalho 'SIL OPEN FONT LICENSE Version 1.1'",
+  "docs/licencas/textos/OpenDyslexic-0.920-licenca-embutida.txt": "res/OpenDyslexic.otf, tabela name ID 13, texto integral",
+  "docs/licencas/textos/ldc-1.40.0-windows-x64-LICENSE.txt": "ldc2-1.40.0-windows-x64.7z (sha256 57acfce1…), arquivo LICENSE",
+  "docs/licencas/textos/phobos-zlib-1.3.1-aviso.txt": "ldc2-1.40.0-windows-x64.7z, import/etc/c/zlib.d linhas 11-33",
+  "docs/licencas/textos/poly2tri-LICENSE.txt": "github.com/jhasse/poly2tri@4732e46da88086c6b7b3935a5b4f6f87360062c3, LICENSE"
+ },
+ "textos_sha256": {
+  "docs/licencas/textos/spdx/MIT.txt": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5",
+  "docs/licencas/textos/spdx/BSL-1.0.txt": "84c6ef3ea9e3254a54d0acf5d3e0c61ae011b8fef7dd6940591cf060e6380a8f",
+  "docs/licencas/textos/spdx/Apache-2.0.txt": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+  "docs/licencas/textos/spdx/Zlib.txt": "bfb1112d49db5b1daecdfef24bd7e2f3ea0bafb33aa67aa0ab51e2bf8407c03d"
+ },
+ "componentes": [
+  {
+   "id": "inochi-creator",
+   "nome": "Inochi Creator (base do InochiVTuber)",
+   "tipo": "aplicacao",
+   "origem": {
+    "type": "repositorio"
+   },
+   "arquivos": [
+    {
+     "caminho": "LICENSE",
+     "sha256": "ffeefbd12382fe6a9a9087f03365351b96364f42e50187a8af87e71038e6e948"
+    },
+    {
+     "caminho": "CONTRIBUTORS.md",
+     "sha256": "8d50fff2d35075482449b374560b082d2392823081f3a29ce2a93ca34790e75d"
+    },
+    {
+     "caminho": "res/shaders/ada.frag",
+     "sha256": "8aa9ab64c2605717ccdb28a795e115349ef0842c57aa7131705ebd33951e228a"
+    },
+    {
+     "caminho": "res/shaders/ada.vert",
+     "sha256": "2fecc57be3a65d191f61ed859ccd90755f0ee3b7d968d0c14a81540146d7fbf0"
+    },
+    {
+     "caminho": "res/shaders/atlassing.frag",
+     "sha256": "5a2e6366bc4e73cc84ade8977a5a1597d1ade951b1c35736f7115ab5ff3977ed"
+    },
+    {
+     "caminho": "res/shaders/atlassing.vert",
+     "sha256": "470114d377ce6aaf28fa2acb618948e39ac61ce762bb033d06849bf0bb19ed6a"
+    }
+   ],
+   "distribuido": "sim",
+   "vinculo": "executavel",
+   "licenca_declarada": "BSD-2-Clause",
+   "licenca_concluida": "BSD-2-Clause",
+   "copyright": [
+    "Copyright (c) 2020-2023, Inochi2D Project"
+   ],
+   "avisos": [
+    {
+     "caminho": "LICENSE",
+     "sha256": "ffeefbd12382fe6a9a9087f03365351b96364f42e50187a8af87e71038e6e948"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Código em source/ (tree 89ad52b na A05), shaders em res/shaders, traduções em tl/ (cabeçalho: mesma licença do pacote) e CONTRIBUTORS.md embutido na janela Sobre."
+  },
+  {
+   "id": "poly2tri-in-circle",
+   "nome": "poly2tri — in_circle()",
+   "tipo": "codigo-incorporado",
+   "origem": {
+    "type": "externo",
+    "url": "https://github.com/jhasse/poly2tri",
+    "revisao_licenca": "4732e46da88086c6b7b3935a5b4f6f87360062c3"
+   },
+   "arquivos": [
+    {
+     "caminho": "source/creator/viewport/common/mesh.d",
+     "sha256": "2a1cfbc7599e41e25568e92045f8652f1116f7e313a32a09594848def728cee7"
+    }
+   ],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "BSD-3-Clause",
+   "licenca_concluida": "BSD-3-Clause",
+   "copyright": [
+    "Copyright (c) 2009-2018, Poly2Tri Contributors"
+   ],
+   "avisos": [
+    {
+     "caminho": "docs/licencas/textos/poly2tri-LICENSE.txt",
+     "sha256": "578790e1377a270831ede8c64d7c92d411b6e5a55ce32fbb84a35b376af25ee0"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Cabeçalho de mesh.d declara a origem; a revisão exata do trecho copiado não é conhecida, o texto da licença foi obtido na revisão indicada."
+  },
+  {
+   "id": "imgui-backend-opengl-derivado",
+   "nome": "Backend OpenGL derivado do Dear ImGui",
+   "tipo": "codigo-incorporado",
+   "origem": {
+    "type": "repositorio"
+   },
+   "arquivos": [
+    {
+     "caminho": "source/creator/backend/gl.d",
+     "sha256": "e338f6fdcf86583464b4e347eb995519563abe041fca32025c5755593d7c867c"
+    }
+   ],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "MIT",
+   "licenca_concluida": "MIT",
+   "copyright": [
+    "Copyright © 2020-2023, ImGui & Inochi2D Project"
+   ],
+   "avisos": [
+    {
+     "submodulo": "deps/cimgui/imgui",
+     "caminho": "LICENSE.txt",
+     "sha256": "1b64b23b817e547982a86984685f5e9337695caa542753fb6f08d502d5208e38"
+    }
+   ],
+   "status": "aprovado"
+  },
+  {
+   "id": "fonte-noto-sans",
+   "nome": "Noto Sans Regular 2.008",
+   "tipo": "fonte",
+   "origem": {
+    "type": "repositorio"
+   },
+   "arquivos": [
+    {
+     "caminho": "res/NotoSans-Regular.ttf",
+     "sha256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5"
+    },
+    {
+     "caminho": "res/NotoSans-Regular-LICENSE",
+     "sha256": "5ec0ec6192e3b428d0426eb0a1f92a4f99e6334f88bb728d22314a40f720ad9e"
+    }
+   ],
+   "distribuido": "sim",
+   "vinculo": "embutido",
+   "licenca_declarada": "OFL-1.1",
+   "licenca_concluida": "OFL-1.1",
+   "copyright": [
+    "Copyright 2015-2021 Google LLC. All Rights Reserved."
+   ],
+   "avisos": [
+    {
+     "caminho": "docs/licencas/textos/OFL-1.1.txt",
+     "sha256": "f05e84c3000faf09cf8e445d35018b01fc0d6026953840e9398aeab501b86da2"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Marca: Noto is a trademark of Google LLC. O repositório traz só um aviso de 3 linhas (res/NotoSans-Regular-LICENSE); a OFL exige o texto integral em cada cópia."
+  },
+  {
+   "id": "fonte-noto-sans-cjk",
+   "nome": "Noto Sans CJK 2.004",
+   "tipo": "fonte",
+   "origem": {
+    "type": "repositorio"
+   },
+   "arquivos": [
+    {
+     "caminho": "res/NotoSansCJK-Regular.ttc",
+     "sha256": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a"
+    },
+    {
+     "caminho": "res/NotoSansCJK-Regular-LICENSE",
+     "sha256": "f3e14f2ac9aac81d11e7c10fc0851e11e54fd5984af05e6657c1ae9efa8259f3"
+    }
+   ],
+   "distribuido": "sim",
+   "vinculo": "embutido",
+   "licenca_declarada": "OFL-1.1",
+   "licenca_concluida": "OFL-1.1",
+   "copyright": [
+    "© 2014-2021 Adobe (http://www.adobe.com/)."
+   ],
+   "avisos": [
+    {
+     "caminho": "docs/licencas/textos/OFL-1.1.txt",
+     "sha256": "f05e84c3000faf09cf8e445d35018b01fc0d6026953840e9398aeab501b86da2"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Marca: Noto is a trademark of Google Inc. Mesmo caso do aviso de 3 linhas."
+  },
+  {
+   "id": "fonte-opendyslexic",
+   "nome": "OpenDyslexic 0.920",
+   "tipo": "fonte",
+   "origem": {
+    "type": "repositorio"
+   },
+   "arquivos": [
+    {
+     "caminho": "res/OpenDyslexic.otf",
+     "sha256": "c1a0cbf814a75a61abdf0f18143d347222b85e51209f47f8b685a1e0ca594b88"
+    }
+   ],
+   "distribuido": "sim",
+   "vinculo": "embutido",
+   "licenca_declarada": "OFL-1.1 AND Bitstream-Vera",
+   "licenca_concluida": "OFL-1.1 AND Bitstream-Vera",
+   "copyright": [
+    "Copyright (c) 2019-07-29, Abbie Gonzalez, with Reserved Font Name OpenDyslexic.",
+    "Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera is a trademark of Bitstream, Inc."
+   ],
+   "avisos": [
+    {
+     "caminho": "docs/licencas/textos/OpenDyslexic-0.920-licenca-embutida.txt",
+     "sha256": "caafcccfb70fc72458fcbda812ec8f0a06cb300cbabb87eabbb30b946124394b"
+    },
+    {
+     "caminho": "res/OpenDyslexic-LICENSE",
+     "sha256": "6dfd08b75d3e09866dcc3166aa5369ababbefdab677fcffd17278844822b6751"
+    }
+   ],
+   "status": "proposto",
+   "nota": "A fonte declara OFL-1.1 com nome reservado (tabela name, ID 13); o arquivo do repositório descreve a licença Bitstream Vera da origem. Não renomear nem distribuir versão modificada com o nome OpenDyslexic."
+  },
+  {
+   "id": "fonte-material-icons",
+   "nome": "Material Icons 1.017",
+   "tipo": "fonte",
+   "origem": {
+    "type": "repositorio"
+   },
+   "arquivos": [
+    {
+     "caminho": "res/MaterialIcons.ttf",
+     "sha256": "bc66ff963b638caf6fdeb18428a75e55bd329f4aac1d50249d3345e0531d58f3"
+    }
+   ],
+   "distribuido": "sim",
+   "vinculo": "embutido",
+   "licenca_declarada": "Apache-2.0",
+   "licenca_concluida": "Apache-2.0",
+   "copyright": [
+    "Copyright 2018 Google, Inc. All Rights Reserved."
+   ],
+   "avisos": [
+    {
+     "caminho": "res/MaterialIcons-LICENSE",
+     "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+    }
+   ],
+   "status": "aprovado",
+   "nota": ""
+  },
+  {
+   "id": "imagem-grid",
+   "nome": "Textura de grade",
+   "tipo": "imagem",
+   "origem": {
+    "type": "repositorio"
+   },
+   "arquivos": [
+    {
+     "caminho": "res/ui/grid.png",
+     "sha256": "1c9dcf468dd180aaec5670d89171c1662a3bf534dff6ee2132bffbffd271eef0"
+    }
+   ],
+   "distribuido": "sim",
+   "vinculo": "embutido",
+   "licenca_declarada": "BSD-2-Clause",
+   "licenca_concluida": "BSD-2-Clause",
+   "copyright": [
+    "Copyright (c) 2020-2023, Inochi2D Project"
+   ],
+   "avisos": [
+    {
+     "caminho": "LICENSE",
+     "sha256": "ffeefbd12382fe6a9a9087f03365351b96364f42e50187a8af87e71038e6e948"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Textura técnica de 2×2 pixels, sem conteúdo artístico."
+  },
+  {
+   "id": "imagem-banner",
+   "nome": "Banner da tela inicial (ilustração de personagens)",
+   "tipo": "imagem",
+   "origem": {
+    "type": "repositorio"
+   },
+   "arquivos": [
+    {
+     "caminho": "res/ui/banner.png",
+     "sha256": "03011039bf4261cb118d8a320ec68b990d85c4270173def4e75a35098a449af8"
+    }
+   ],
+   "distribuido": "bloqueado",
+   "vinculo": "embutido",
+   "licenca_declarada": "LicenseRef-Inochi2D-Branding",
+   "licenca_concluida": "LicenseRef-Inochi2D-Branding",
+   "copyright": [
+    "Inochi2D Project (ativos de marca; README do upstream, linhas 31-32)"
+   ],
+   "avisos": [],
+   "status": "bloqueado",
+   "nota": "Embutido sempre (welcome.d), inclusive sem InBranding: nem a configuração barebones do upstream o exclui. Substituir por arte própria ou obter autorização antes de distribuir."
+  },
+  {
+   "id": "marca-inochi2d",
+   "nome": "Logos, ícone e ilustrações da mascote Ada",
+   "tipo": "imagem",
+   "origem": {
+    "type": "repositorio"
+   },
+   "arquivos": [
+    {
+     "caminho": "res/logo.png",
+     "sha256": "7b31d951a823dc6a53d3f554885d5056255c5e881d94001b781d352276b70858"
+    },
+    {
+     "caminho": "res/logo_256.png",
+     "sha256": "7e5b52f4c5d2634a06b9674b52985001b8e8acf2582ca0f3b4e407f099667dd1"
+    },
+    {
+     "caminho": "res/icon.png",
+     "sha256": "2b3f57f5124f5237f5f189081780ff741d58166b90923f4629b8afc96a535134"
+    },
+    {
+     "caminho": "res/ui/ui-ada.png",
+     "sha256": "b5404a0e72bd29e5e94180f97d8084e509df6884d4b349d02f8d8527c39d68af"
+    },
+    {
+     "caminho": "res/ui/banner-logo.png",
+     "sha256": "a6de5b9f648ac6df744ac4555fdc2f7dfe8dddf7701a9f5ba60087f0436ed4f9"
+    },
+    {
+     "caminho": "res/ui/ui-info.png",
+     "sha256": "463dd88c338f5ffd7feeb48a0da0d8cfca5adb77859a7e6141e797515895fb1b"
+    },
+    {
+     "caminho": "res/ui/ui-warning.png",
+     "sha256": "984622c725e427a5ccd6dbaa7bbf96821b86285862206c69d09ad3d7f5e1be1c"
+    },
+    {
+     "caminho": "res/ui/ui-error.png",
+     "sha256": "889aa025712a1728db8c8077b2c418f94bbd6710687716052e720f1c123af06a"
+    },
+    {
+     "caminho": "build-aux/windows/inochi-creator.ico",
+     "sha256": "c3e6bd00203660a397eec26a4485304abf98eef847e14d83e5d9f333b7b36eaf"
+    }
+   ],
+   "distribuido": "bloqueado",
+   "vinculo": "embutido",
+   "licenca_declarada": "LicenseRef-Inochi2D-Branding",
+   "licenca_concluida": "LicenseRef-Inochi2D-Branding",
+   "copyright": [
+    "Inochi2D Project; logo de James Daniel; mascote: design Kinu, arte ku-ini, chibi いろは (CONTRIBUTORS.md)"
+   ],
+   "avisos": [],
+   "status": "bloqueado",
+   "nota": "Embutidos com version(InBranding) (configurações *-full/*-nightly/*-demo) e o ícone pelo .rc do Windows; version.h grava 'Inochi2D Project'/'Inochi Creator' nos metadados do .exe. O README do upstream exige permissão por issue para pacotes não oficiais."
+  },
+  {
+   "id": "dub:bcaa",
+   "nome": "bcaa",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "bcaa"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "boost",
+   "licenca_concluida": "BSL-1.0",
+   "copyright": [
+    "Copyright © 2020, Ferhat Kurtulmuş"
+   ],
+   "avisos": [
+    {
+     "texto_padrao": "BSL-1.0"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Sem arquivo de licença; dub.json declara 'boost'."
+  },
+  {
+   "id": "dub:bindbc-loader",
+   "nome": "bindbc-loader",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "bindbc-loader"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "Boost",
+   "licenca_concluida": "BSL-1.0",
+   "copyright": [
+    "Copyright 2018 - 2022 Michael D. Parker",
+    "Copyright 2023 Aya Partridge"
+   ],
+   "avisos": [
+    {
+     "pacote": "bindbc-loader",
+     "caminho": "LICENSE_1_0.txt",
+     "sha256": "8d8291caf1cee26d23acf3eb67c9f9a2d58f1c681b16a4fbe8cbfb9e3c0b5a9b"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Papel no BASE.lock: linked_windows."
+  },
+  {
+   "id": "dub:bindbc-sdl",
+   "nome": "bindbc-sdl",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "bindbc-sdl"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "Boost",
+   "licenca_concluida": "BSL-1.0",
+   "copyright": [
+    "Copyright 2018 - 2022 Michael D. Parker"
+   ],
+   "avisos": [
+    {
+     "pacote": "bindbc-sdl",
+     "caminho": "LICENSE_1_0.txt",
+     "sha256": "8d8291caf1cee26d23acf3eb67c9f9a2d58f1c681b16a4fbe8cbfb9e3c0b5a9b"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Papel no BASE.lock: linked_windows."
+  },
+  {
+   "id": "dub:dcv",
+   "nome": "dcv",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "dcv"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "BSL-1.0",
+   "licenca_concluida": "BSL-1.0 AND BSD-3-Clause",
+   "copyright": [
+    "Copyright Relja Ljubobratovic 2016",
+    "Copyright (c) 2006, 2008 Edward Rosten (FAST, University of Cambridge)"
+   ],
+   "avisos": [
+    {
+     "pacote": "dcv",
+     "caminho": "LICENSE_1_0.txt",
+     "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+    },
+    {
+     "pacote": "dcv",
+     "caminho": "source/dcv/features/corner/fast/nonmax.d",
+     "linhas": [
+      4,
+      33
+     ],
+     "sha256": "c98336ae4737845e15d54a9edca40c2c07d792fbc43fdc2a6890546096282854"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "dcv:core inclui source/dcv/features: detector FAST sob BSD-3-Clause. Fonte idêntica ao dcv-i2d (A04-DCV-01)."
+  },
+  {
+   "id": "dub:ddbus",
+   "nome": "ddbus",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "ddbus"
+   },
+   "arquivos": [],
+   "distribuido": "nao",
+   "vinculo": "estatico-linux",
+   "licenca_declarada": "MIT",
+   "licenca_concluida": "NOASSERTION",
+   "copyright": [],
+   "avisos": [],
+   "status": "nao_distribuido",
+   "nota": "Papel no BASE.lock: linked_linux_only."
+  },
+  {
+   "id": "dub:diet-ng",
+   "nome": "diet-ng",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "diet-ng"
+   },
+   "arquivos": [],
+   "distribuido": "nao",
+   "vinculo": "nenhum",
+   "licenca_declarada": "MIT",
+   "licenca_concluida": "NOASSERTION",
+   "copyright": [],
+   "avisos": [],
+   "status": "nao_distribuido",
+   "nota": "Papel no BASE.lock: resolution_only."
+  },
+  {
+   "id": "dub:dportals",
+   "nome": "dportals",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "dportals"
+   },
+   "arquivos": [],
+   "distribuido": "nao",
+   "vinculo": "estatico-linux",
+   "licenca_declarada": "BSD 2-clause",
+   "licenca_concluida": "NOASSERTION",
+   "copyright": [],
+   "avisos": [],
+   "status": "nao_distribuido",
+   "nota": "Papel no BASE.lock: linked_linux_only."
+  },
+  {
+   "id": "dub:dunit",
+   "nome": "dunit",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "dunit"
+   },
+   "arquivos": [],
+   "distribuido": "nao",
+   "vinculo": "estatico-linux",
+   "licenca_declarada": "MIT",
+   "licenca_concluida": "NOASSERTION",
+   "copyright": [],
+   "avisos": [],
+   "status": "nao_distribuido",
+   "nota": "Papel no BASE.lock: linked_linux_only."
+  },
+  {
+   "id": "dub:during",
+   "nome": "during",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "during"
+   },
+   "arquivos": [],
+   "distribuido": "nao",
+   "vinculo": "nenhum",
+   "licenca_declarada": "BSL-1.0",
+   "licenca_concluida": "NOASSERTION",
+   "copyright": [],
+   "avisos": [],
+   "status": "nao_distribuido",
+   "nota": "Papel no BASE.lock: resolution_only."
+  },
+  {
+   "id": "dub:dxml",
+   "nome": "dxml",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "dxml"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "BSL-1.0",
+   "licenca_concluida": "BSL-1.0",
+   "copyright": [
+    "Copyright (c) 2017 - 2025 by Jonathan M Davis"
+   ],
+   "avisos": [
+    {
+     "pacote": "dxml",
+     "caminho": "LICENSE.txt",
+     "sha256": "0098864e9b11e6550f39b8f7b3cb405cb12fd7ac5e56cddeab77100649554c17"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Papel no BASE.lock: linked_windows."
+  },
+  {
+   "id": "dub:eventcore",
+   "nome": "eventcore",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "eventcore"
+   },
+   "arquivos": [],
+   "distribuido": "nao",
+   "vinculo": "nenhum",
+   "licenca_declarada": "MIT",
+   "licenca_concluida": "NOASSERTION",
+   "copyright": [],
+   "avisos": [],
+   "status": "nao_distribuido",
+   "nota": "Papel no BASE.lock: resolution_only."
+  },
+  {
+   "id": "dub:facetrack-d",
+   "nome": "facetrack-d",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "facetrack-d"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "BSD 2-clause",
+   "licenca_concluida": "BSD-2-Clause",
+   "copyright": [],
+   "avisos": [
+    {
+     "pacote": "facetrack-d",
+     "caminho": "LICENSE",
+     "sha256": "9f7bb17c763ba16682d961b89b073004a37213a273ff10d9401fab8acb5ae34d"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Papel no BASE.lock: linked_windows."
+  },
+  {
+   "id": "dub:fghj",
+   "nome": "fghj",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "fghj"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "BSL-1.0",
+   "licenca_concluida": "BSL-1.0",
+   "copyright": [
+    "Copyright Tamedia Digital, 2016-2017"
+   ],
+   "avisos": [
+    {
+     "pacote": "fghj",
+     "caminho": "LICENSE.md",
+     "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Papel no BASE.lock: linked_windows."
+  },
+  {
+   "id": "dub:gitver",
+   "nome": "gitver",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "gitver"
+   },
+   "arquivos": [],
+   "distribuido": "nao",
+   "vinculo": "ferramenta",
+   "licenca_declarada": "BSD 2-clause",
+   "licenca_concluida": "NOASSERTION",
+   "copyright": [],
+   "avisos": [],
+   "status": "nao_distribuido",
+   "nota": "Papel no BASE.lock: build_tool."
+  },
+  {
+   "id": "dub:i18n-d",
+   "nome": "i18n-d",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "i18n-d"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "BSD 2-clause",
+   "licenca_concluida": "BSD-2-Clause",
+   "copyright": [],
+   "avisos": [
+    {
+     "pacote": "i18n-d",
+     "caminho": "LICENSE",
+     "sha256": "1bcd345cebc7385663b7b4a9a4e9be00e5276ec5d582ce0ae00fd99c9121d702"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Papel no BASE.lock: linked_windows."
+  },
+  {
+   "id": "dub:i2d-imgui",
+   "nome": "i2d-imgui",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "i2d-imgui"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "Boost",
+   "licenca_concluida": "BSL-1.0",
+   "copyright": [],
+   "avisos": [
+    {
+     "pacote": "i2d-imgui",
+     "caminho": "LICENSE",
+     "sha256": "4229cdf0d1e4827c40854e08c22a534d514c7ef849f0575304dcb2084fbe2e6f"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Somente o binding D; submódulos nativos inventariados à parte."
+  },
+  {
+   "id": "dub:i2d-opengl",
+   "nome": "i2d-opengl",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "i2d-opengl"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "Boost",
+   "licenca_concluida": "BSL-1.0",
+   "copyright": [
+    "Copyright 2018 - 2021 Michael D. Parker",
+    "Copyright 2023 Inochi2D Project"
+   ],
+   "avisos": [
+    {
+     "pacote": "i2d-opengl",
+     "caminho": "LICENSE_1_0.txt",
+     "sha256": "8d8291caf1cee26d23acf3eb67c9f9a2d58f1c681b16a4fbe8cbfb9e3c0b5a9b"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Papel no BASE.lock: linked_windows."
+  },
+  {
+   "id": "dub:imagefmt",
+   "nome": "imagefmt",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "imagefmt"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "BSD-2-clause",
+   "licenca_concluida": "BSD-2-Clause",
+   "copyright": [],
+   "avisos": [
+    {
+     "pacote": "imagefmt",
+     "caminho": "LICENSE",
+     "sha256": "24e953488e84593a0838029fe8965d76b7715790c2141b176409c4d019a8addd"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Papel no BASE.lock: linked_windows."
+  },
+  {
+   "id": "dub:inmath",
+   "nome": "inmath",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "inmath"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "MIT",
+   "licenca_concluida": "MIT",
+   "copyright": [],
+   "avisos": [
+    {
+     "pacote": "inmath",
+     "caminho": "LICENSE",
+     "sha256": "a41d7b984611030d67e609c78fdb11a2300fec4ca73ff74559309691d31d7a67"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Papel no BASE.lock: linked_windows."
+  },
+  {
+   "id": "dub:inochi2d",
+   "nome": "inochi2d",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "inochi2d"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "BSD 2-clause",
+   "licenca_concluida": "BSD-2-Clause",
+   "copyright": [],
+   "avisos": [
+    {
+     "pacote": "inochi2d",
+     "caminho": "LICENSE",
+     "sha256": "f79f6e26fa823e5c1881490bfee86627de43fc461ddeab4d80dc7af87cfc1743"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Papel no BASE.lock: linked_windows."
+  },
+  {
+   "id": "dub:kra-d",
+   "nome": "kra-d",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "kra-d"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "BSD 2-clause",
+   "licenca_concluida": "BSD-2-Clause",
+   "copyright": [],
+   "avisos": [
+    {
+     "pacote": "kra-d",
+     "caminho": "LICENSE",
+     "sha256": "1478f4c74df3f953b540d45d88606e4a2627047d1277953ebdb59761098418a6"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Papel no BASE.lock: linked_windows."
+  },
+  {
+   "id": "dub:mir-algorithm",
+   "nome": "mir-algorithm",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "mir-algorithm"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "Apache-2.0",
+   "licenca_concluida": "Apache-2.0 AND BSL-1.0",
+   "copyright": [
+    "Copyright 2020 Ilia Ki, Kaleidic Associates Advisory Limited, Symmetry Investments",
+    "Copyright Don Clugston 2008 - 2010 (mir/bignum/internal/phobos_kernel.d)"
+   ],
+   "avisos": [
+    {
+     "pacote": "mir-algorithm",
+     "caminho": "LICENSE",
+     "sha256": "afa9d835bfd0ec7041c70d679dcccb79a29a8ffc6df38ed758e09fbfe1e5e5a6"
+    },
+    {
+     "texto_padrao": "Apache-2.0"
+    },
+    {
+     "texto_padrao": "BSL-1.0"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "LICENSE contém só o aviso curto da Apache-2.0; texto integral fornecido. Um arquivo BSL-1.0."
+  },
+  {
+   "id": "dub:mir-core",
+   "nome": "mir-core",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "mir-core"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "Apache-2.0",
+   "licenca_concluida": "Apache-2.0 AND BSL-1.0",
+   "copyright": [
+    "Copyright 2020 Ilia Ki, Kaleidic Associates Advisory Limited, Symmetry Investments",
+    "Walter Bright e outros (mir/bitmanip.d, origem Phobos)"
+   ],
+   "avisos": [
+    {
+     "pacote": "mir-core",
+     "caminho": "LICENSE",
+     "sha256": "afa9d835bfd0ec7041c70d679dcccb79a29a8ffc6df38ed758e09fbfe1e5e5a6"
+    },
+    {
+     "texto_padrao": "Apache-2.0"
+    },
+    {
+     "texto_padrao": "BSL-1.0"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Aviso curto da Apache-2.0; texto integral fornecido. mir/bitmanip.d é BSL-1.0."
+  },
+  {
+   "id": "dub:mir-linux-kernel",
+   "nome": "mir-linux-kernel",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "mir-linux-kernel"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "BSL-1.0",
+   "licenca_concluida": "BSL-1.0",
+   "copyright": [
+    "Copyright © 2017, Nathan Sashihara"
+   ],
+   "avisos": [
+    {
+     "pacote": "mir-linux-kernel",
+     "caminho": "LICENSE",
+     "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Código só para Linux (version(linux)); compilado vazio no Windows."
+  },
+  {
+   "id": "dub:mir-random",
+   "nome": "mir-random",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "mir-random"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "BSL-1.0 (default), Apache License, Version 2.0 for PCG",
+   "licenca_concluida": "BSL-1.0 AND Apache-2.0",
+   "copyright": [
+    "Copyright © 2016-2018, Ilya Yaroshenko; ver copyright por arquivo"
+   ],
+   "avisos": [
+    {
+     "texto_padrao": "BSL-1.0"
+    },
+    {
+     "texto_padrao": "Apache-2.0"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "BSL-1.0 por padrão; engine/pcg.d é Apache-2.0. Sem arquivo de licença na raiz."
+  },
+  {
+   "id": "dub:numem",
+   "nome": "numem",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "numem"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "BSD 2-clause",
+   "licenca_concluida": "BSD-2-Clause AND BSL-1.0",
+   "copyright": [
+    "Copyright (c) 2023, Inochi2D Project",
+    "Copyright Guillaume Piolat 2015-2024; Steven Schveighoffer 2008-; Andrei Alexandrescu 2010- (collections/map.d, set.d, internal/btree.d)"
+   ],
+   "avisos": [
+    {
+     "pacote": "numem",
+     "caminho": "LICENSE",
+     "sha256": "7709eb85a6f75400bacf500e4b30f88ab0cd059cbfd7fa080698c1d86a526add"
+    },
+    {
+     "texto_padrao": "BSL-1.0"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Três arquivos de coleções sob BSL-1.0."
+  },
+  {
+   "id": "dub:openssl",
+   "nome": "openssl",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "openssl"
+   },
+   "arquivos": [],
+   "distribuido": "nao",
+   "vinculo": "nenhum",
+   "licenca_declarada": "OpenSSL or SSLeay",
+   "licenca_concluida": "NOASSERTION",
+   "copyright": [],
+   "avisos": [],
+   "status": "nao_distribuido",
+   "nota": "Papel no BASE.lock: resolution_only."
+  },
+  {
+   "id": "dub:openssl-static",
+   "nome": "openssl-static",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "openssl-static"
+   },
+   "arquivos": [],
+   "distribuido": "nao",
+   "vinculo": "nenhum",
+   "licenca_declarada": "Apache-2.0",
+   "licenca_concluida": "NOASSERTION",
+   "copyright": [],
+   "avisos": [],
+   "status": "nao_distribuido",
+   "nota": "Papel no BASE.lock: resolution_only."
+  },
+  {
+   "id": "dub:psd-d",
+   "nome": "psd-d",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "psd-d"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "BSD 2-clause",
+   "licenca_concluida": "BSD-2-Clause",
+   "copyright": [],
+   "avisos": [
+    {
+     "pacote": "psd-d",
+     "caminho": "LICENSE",
+     "sha256": "1478f4c74df3f953b540d45d88606e4a2627047d1277953ebdb59761098418a6"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Papel no BASE.lock: linked_windows."
+  },
+  {
+   "id": "dub:semver",
+   "nome": "semver",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "semver"
+   },
+   "arquivos": [],
+   "distribuido": "nao",
+   "vinculo": "ferramenta",
+   "licenca_declarada": "MIT",
+   "licenca_concluida": "NOASSERTION",
+   "copyright": [],
+   "avisos": [],
+   "status": "nao_distribuido",
+   "nota": "Papel no BASE.lock: build_tool."
+  },
+  {
+   "id": "dub:silly",
+   "nome": "silly",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "silly"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "NOASSERTION",
+   "licenca_concluida": "NOASSERTION",
+   "copyright": [],
+   "avisos": [],
+   "status": "pendente_ci",
+   "nota": "Fonte só no gitlab.com, inacessível no ambiente de autoria. Código só em version(unittest). Licença a confirmar pelo job de licenças do CI."
+  },
+  {
+   "id": "dub:stdx-allocator",
+   "nome": "stdx-allocator",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "stdx-allocator"
+   },
+   "arquivos": [],
+   "distribuido": "nao",
+   "vinculo": "nenhum",
+   "licenca_declarada": "Boost",
+   "licenca_concluida": "NOASSERTION",
+   "copyright": [],
+   "avisos": [],
+   "status": "nao_distribuido",
+   "nota": "Papel no BASE.lock: resolution_only."
+  },
+  {
+   "id": "dub:taggedalgebraic",
+   "nome": "taggedalgebraic",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "taggedalgebraic"
+   },
+   "arquivos": [],
+   "distribuido": "nao",
+   "vinculo": "nenhum",
+   "licenca_declarada": "BSL-1.0",
+   "licenca_concluida": "NOASSERTION",
+   "copyright": [],
+   "avisos": [],
+   "status": "nao_distribuido",
+   "nota": "Papel no BASE.lock: resolution_only."
+  },
+  {
+   "id": "dub:tinyfiledialogs",
+   "nome": "tinyfiledialogs",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "tinyfiledialogs"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "Zlib",
+   "licenca_concluida": "Zlib",
+   "copyright": [],
+   "avisos": [
+    {
+     "pacote": "tinyfiledialogs",
+     "caminho": "LICENSE",
+     "sha256": "82e852f0ebb68c11ca851f3a633779621bd2bad81c8aef9efaa8294bbfc4923b"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Papel no BASE.lock: linked_windows."
+  },
+  {
+   "id": "dub:vibe-container",
+   "nome": "vibe-container",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "vibe-container"
+   },
+   "arquivos": [],
+   "distribuido": "nao",
+   "vinculo": "nenhum",
+   "licenca_declarada": "MIT",
+   "licenca_concluida": "NOASSERTION",
+   "copyright": [],
+   "avisos": [],
+   "status": "nao_distribuido",
+   "nota": "Papel no BASE.lock: resolution_only."
+  },
+  {
+   "id": "dub:vibe-core",
+   "nome": "vibe-core",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "vibe-core"
+   },
+   "arquivos": [],
+   "distribuido": "nao",
+   "vinculo": "nenhum",
+   "licenca_declarada": "MIT",
+   "licenca_concluida": "NOASSERTION",
+   "copyright": [],
+   "avisos": [],
+   "status": "nao_distribuido",
+   "nota": "Papel no BASE.lock: resolution_only."
+  },
+  {
+   "id": "dub:vibe-d",
+   "nome": "vibe-d",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "vibe-d"
+   },
+   "arquivos": [],
+   "distribuido": "nao",
+   "vinculo": "nenhum",
+   "licenca_declarada": "MIT",
+   "licenca_concluida": "NOASSERTION",
+   "copyright": [],
+   "avisos": [],
+   "status": "nao_distribuido",
+   "nota": "Papel no BASE.lock: resolution_only."
+  },
+  {
+   "id": "dub:vmc-d",
+   "nome": "vmc-d",
+   "tipo": "biblioteca-d",
+   "origem": {
+    "type": "dub",
+    "pacote": "vmc-d"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "licenca_declarada": "MIT",
+   "licenca_concluida": "MIT",
+   "copyright": [],
+   "avisos": [
+    {
+     "pacote": "vmc-d",
+     "caminho": "LICENSE",
+     "sha256": "838d70ceec4b9f1624b851bf70a8074fdfc64b715abc07c1abab333e658e5e0d"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Papel no BASE.lock: linked_windows."
+  },
+  {
+   "id": "nativo:SDL",
+   "nome": "SDL 2.28.2",
+   "tipo": "biblioteca-nativa",
+   "origem": {
+    "type": "submodulo",
+    "pacote": "i2d-imgui",
+    "caminho": "deps/SDL"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "dinamico",
+   "artefato": "SDL2.dll",
+   "licenca_declarada": "Zlib",
+   "licenca_concluida": "Zlib",
+   "copyright": [
+    "Copyright (C) 1997-2023 Sam Lantinga"
+   ],
+   "avisos": [
+    {
+     "submodulo": "deps/SDL",
+     "caminho": "LICENSE.txt",
+     "sha256": "9928507f684c1965d07f2b6ef4b4723d5efc2f6b4ab731f743a413c51c319927"
+    }
+   ],
+   "status": "aprovado",
+   "nota": ""
+  },
+  {
+   "id": "nativo:freetype",
+   "nome": "FreeType 2",
+   "tipo": "biblioteca-nativa",
+   "origem": {
+    "type": "submodulo",
+    "pacote": "i2d-imgui",
+    "caminho": "deps/freetype"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "dinamico",
+   "artefato": "freetype.dll",
+   "licenca_declarada": "FTL OR GPL-2.0-or-later",
+   "licenca_concluida": "FTL",
+   "copyright": [
+    "Portions of this software are copyright © The FreeType Project (www.freetype.org). All rights reserved."
+   ],
+   "avisos": [
+    {
+     "submodulo": "deps/freetype",
+     "caminho": "LICENSE.TXT",
+     "sha256": "c85e842b7ff04d95dab7d68e812773de0f8b67940e5449d35b42c66eb0f619fe"
+    },
+    {
+     "submodulo": "deps/freetype",
+     "caminho": "docs/FTL.TXT",
+     "sha256": "08c135755dd589039470f1fdbb400daaabaaa50d0b366d19cebff4d22986baa1"
+    }
+   ],
+   "status": "proposto",
+   "nota": "Licença dupla FTL ou GPL-2.0-or-later; escolhida a FTL. Obrigação: crédito na documentação."
+  },
+  {
+   "id": "nativo:cimgui",
+   "nome": "cimgui",
+   "tipo": "biblioteca-nativa",
+   "origem": {
+    "type": "submodulo",
+    "pacote": "i2d-imgui",
+    "caminho": "deps/cimgui"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "artefato": "inochi-creator.exe",
+   "licenca_declarada": "MIT",
+   "licenca_concluida": "MIT",
+   "copyright": [],
+   "avisos": [
+    {
+     "submodulo": "deps/cimgui",
+     "caminho": "LICENSE",
+     "sha256": "cf6a4390b1ae5b4dfbc79a4ab33c58852db4f17b3f5c6d9300f278050223884d"
+    }
+   ],
+   "status": "aprovado",
+   "nota": ""
+  },
+  {
+   "id": "nativo:imgui",
+   "nome": "Dear ImGui",
+   "tipo": "biblioteca-nativa",
+   "origem": {
+    "type": "submodulo",
+    "pacote": "i2d-imgui",
+    "caminho": "deps/cimgui/imgui"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "artefato": "inochi-creator.exe",
+   "licenca_declarada": "MIT",
+   "licenca_concluida": "MIT",
+   "copyright": [],
+   "avisos": [
+    {
+     "submodulo": "deps/cimgui/imgui",
+     "caminho": "LICENSE.txt",
+     "sha256": "1b64b23b817e547982a86984685f5e9337695caa542753fb6f08d502d5208e38"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Embute a fonte ProggyClean (Tristan Grimmer, MIT, docs/FONTS.md)."
+  },
+  {
+   "id": "nativo:dlg",
+   "nome": "dlg",
+   "tipo": "biblioteca-nativa",
+   "origem": {
+    "type": "submodulo",
+    "pacote": "i2d-imgui",
+    "caminho": "deps/freetype/subprojects/dlg"
+   },
+   "arquivos": [],
+   "distribuido": "nao",
+   "vinculo": "nenhum",
+   "artefato": null,
+   "licenca_declarada": "BSL-1.0",
+   "licenca_concluida": "BSL-1.0",
+   "copyright": [],
+   "avisos": [],
+   "status": "nao_distribuido",
+   "nota": "Obtido com o FreeType; não referenciado pelo CMake (FT_DEBUG_LOGGING ausente)."
+  },
+  {
+   "id": "nativo:glbinding",
+   "nome": "glbinding",
+   "tipo": "biblioteca-nativa",
+   "origem": {
+    "type": "submodulo",
+    "pacote": "i2d-imgui",
+    "caminho": "deps/glbinding"
+   },
+   "arquivos": [],
+   "distribuido": "nao",
+   "vinculo": "nenhum",
+   "artefato": null,
+   "licenca_declarada": "MIT",
+   "licenca_concluida": "MIT",
+   "copyright": [],
+   "avisos": [],
+   "status": "nao_distribuido",
+   "nota": "Obtido; não referenciado por deps/CMakeLists.txt."
+  },
+  {
+   "id": "nativo:glfw",
+   "nome": "GLFW",
+   "tipo": "biblioteca-nativa",
+   "origem": {
+    "type": "submodulo",
+    "pacote": "i2d-imgui",
+    "caminho": "deps/glfw"
+   },
+   "arquivos": [],
+   "distribuido": "nao",
+   "vinculo": "nenhum",
+   "artefato": null,
+   "licenca_declarada": "Zlib",
+   "licenca_concluida": "Zlib",
+   "copyright": [],
+   "avisos": [],
+   "status": "nao_distribuido",
+   "nota": "Obtido; não referenciado por deps/CMakeLists.txt."
+  },
+  {
+   "id": "nativo:sdl-hidapi",
+   "nome": "SDL — hidapi",
+   "tipo": "subcomponente-nativo",
+   "origem": {
+    "type": "submodulo",
+    "pacote": "i2d-imgui",
+    "caminho": "deps/SDL"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "dinamico",
+   "artefato": "SDL2.dll",
+   "licenca_declarada": "BSD-3-Clause",
+   "licenca_concluida": "BSD-3-Clause",
+   "copyright": [
+    "Copyright (c) 2010, Alan Ott, Signal 11 Software"
+   ],
+   "avisos": [
+    {
+     "submodulo": "deps/SDL",
+     "caminho": "src/hidapi/LICENSE.txt",
+     "sha256": "7d3b087c34f35d4d538e3bcddd1ff8f66e92f9ef336881999482800ddf840913"
+    },
+    {
+     "submodulo": "deps/SDL",
+     "caminho": "src/hidapi/LICENSE-bsd.txt",
+     "sha256": "30eb1bef29b46f8ba7ab8b416035dbd93cb034a45481dd97815b944284582cd2"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Licença tripla (GPL-3.0, BSD, original); escolhida a BSD."
+  },
+  {
+   "id": "nativo:sdl-yuv2rgb",
+   "nome": "SDL — yuv2rgb",
+   "tipo": "subcomponente-nativo",
+   "origem": {
+    "type": "submodulo",
+    "pacote": "i2d-imgui",
+    "caminho": "deps/SDL"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "dinamico",
+   "artefato": "SDL2.dll",
+   "licenca_declarada": "BSD-3-Clause",
+   "licenca_concluida": "BSD-3-Clause",
+   "copyright": [
+    "Copyright (c) 2016, Adrien Descamps"
+   ],
+   "avisos": [
+    {
+     "submodulo": "deps/SDL",
+     "caminho": "src/video/yuv2rgb/LICENSE",
+     "sha256": "f7d74004cc75778cae46c5f0139f244d67c07ef64cf51937e8272352197dcb18"
+    }
+   ],
+   "status": "aprovado",
+   "nota": ""
+  },
+  {
+   "id": "nativo:sdl-libm",
+   "nome": "SDL — libm (fdlibm)",
+   "tipo": "subcomponente-nativo",
+   "origem": {
+    "type": "submodulo",
+    "pacote": "i2d-imgui",
+    "caminho": "deps/SDL"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "dinamico",
+   "artefato": "SDL2.dll",
+   "licenca_declarada": "SunPro",
+   "licenca_concluida": "SunPro",
+   "copyright": [
+    "Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved."
+   ],
+   "avisos": [
+    {
+     "submodulo": "deps/SDL",
+     "caminho": "src/libm/math_private.h",
+     "linhas": [
+      1,
+      10
+     ],
+     "sha256": "565eff8b979411888b4fc163ba49daf7ad9beba47ee485942f032edcefd17948"
+    }
+   ],
+   "status": "proposto",
+   "nota": "Incluído por cautela: uso no build MSVC não confirmado."
+  },
+  {
+   "id": "nativo:sdl-rotate",
+   "nome": "SDL — SDL_rotate (SDL_gfx)",
+   "tipo": "subcomponente-nativo",
+   "origem": {
+    "type": "submodulo",
+    "pacote": "i2d-imgui",
+    "caminho": "deps/SDL"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "dinamico",
+   "artefato": "SDL2.dll",
+   "licenca_declarada": "Zlib",
+   "licenca_concluida": "Zlib",
+   "copyright": [
+    "Copyright (C) 2001-2011 Andreas Schiffler"
+   ],
+   "avisos": [
+    {
+     "submodulo": "deps/SDL",
+     "caminho": "src/render/software/SDL_rotate.c",
+     "linhas": [
+      1,
+      30
+     ],
+     "sha256": "03d540a657f11249f5a1a92209efe03f7876fee272910e98ddc6664ecefe4b69"
+    }
+   ],
+   "status": "aprovado",
+   "nota": ""
+  },
+  {
+   "id": "nativo:sdl-khronos",
+   "nome": "SDL — cabeçalhos Khronos",
+   "tipo": "subcomponente-nativo",
+   "origem": {
+    "type": "submodulo",
+    "pacote": "i2d-imgui",
+    "caminho": "deps/SDL"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "dinamico",
+   "artefato": "SDL2.dll",
+   "licenca_declarada": "Apache-2.0 AND MIT",
+   "licenca_concluida": "Apache-2.0 AND MIT",
+   "copyright": [
+    "Copyright 2008-2022 The Khronos Group Inc."
+   ],
+   "avisos": [
+    {
+     "texto_padrao": "Apache-2.0"
+    },
+    {
+     "texto_padrao": "MIT"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Cabeçalhos usados na compilação; GLES2/gl2.h e gl2ext.h são MIT, os demais Apache-2.0."
+  },
+  {
+   "id": "nativo:freetype-bdf",
+   "nome": "FreeType — driver BDF",
+   "tipo": "subcomponente-nativo",
+   "origem": {
+    "type": "submodulo",
+    "pacote": "i2d-imgui",
+    "caminho": "deps/freetype"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "dinamico",
+   "artefato": "freetype.dll",
+   "licenca_declarada": "MIT",
+   "licenca_concluida": "MIT",
+   "copyright": [
+    "Copyright (C) 2001-2002 by Francesco Zappa Nardelli",
+    "Copyright 2000 Computing Research Labs, New Mexico State University"
+   ],
+   "avisos": [
+    {
+     "submodulo": "deps/freetype",
+     "caminho": "src/bdf/README",
+     "linhas": [
+      99,
+      144
+     ],
+     "sha256": "d97ce69c9dff1f885ad6341b58bdfeecf241337597f78ecc9544776b8f1d7416"
+    }
+   ],
+   "status": "aprovado",
+   "nota": ""
+  },
+  {
+   "id": "nativo:freetype-pcf",
+   "nome": "FreeType — driver PCF",
+   "tipo": "subcomponente-nativo",
+   "origem": {
+    "type": "submodulo",
+    "pacote": "i2d-imgui",
+    "caminho": "deps/freetype"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "dinamico",
+   "artefato": "freetype.dll",
+   "licenca_declarada": "MIT",
+   "licenca_concluida": "MIT",
+   "copyright": [
+    "Copyright (C) 2000 by Francesco Zappa Nardelli"
+   ],
+   "avisos": [
+    {
+     "submodulo": "deps/freetype",
+     "caminho": "src/pcf/README",
+     "linhas": [
+      69,
+      88
+     ],
+     "sha256": "830c4725df0110593b78bd2a2fa5a7c2752c94a9b57d8236c9f32a2ea1d54fb8"
+    }
+   ],
+   "status": "aprovado",
+   "nota": ""
+  },
+  {
+   "id": "nativo:freetype-zlib",
+   "nome": "FreeType — zlib 1.2.12 interno (src/gzip)",
+   "tipo": "subcomponente-nativo",
+   "origem": {
+    "type": "submodulo",
+    "pacote": "i2d-imgui",
+    "caminho": "deps/freetype"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "dinamico",
+   "artefato": "freetype.dll",
+   "licenca_declarada": "Zlib",
+   "licenca_concluida": "Zlib",
+   "copyright": [
+    "Copyright (C) 1995-2022 Jean-loup Gailly and Mark Adler"
+   ],
+   "avisos": [
+    {
+     "submodulo": "deps/freetype",
+     "caminho": "src/gzip/zlib.h",
+     "linhas": [
+      1,
+      23
+     ],
+     "sha256": "8567a7e8b1198675ca66a08e4b3db11c28b2a6a546db086d2f34222c503067eb"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Usado quando não há zlib do sistema (caso do build Windows)."
+  },
+  {
+   "id": "runtime:ldc-druntime-phobos",
+   "nome": "LDC 1.40.0 — druntime e Phobos",
+   "tipo": "runtime",
+   "origem": {
+    "type": "toolchain",
+    "arquivo": "ldc2-1.40.0-windows-x64.7z",
+    "sha256_arquivo": "57acfce11e746719e23fbc0dc116782d14208edcb468793c0476134594befd9f"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "estatico",
+   "artefato": "inochi-creator.exe",
+   "licenca_declarada": "BSL-1.0 AND Zlib",
+   "licenca_concluida": "BSL-1.0 AND Zlib",
+   "copyright": [
+    "Copyright Digital Mars, The D Language Foundation e autores (ver arquivos)",
+    "Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler (zlib 1.3.1 no Phobos)"
+   ],
+   "avisos": [
+    {
+     "caminho": "docs/licencas/textos/ldc-1.40.0-windows-x64-LICENSE.txt",
+     "sha256": "528d3ccc8e94a99615943925ecef85b37334267da5b1c507775b9fbe8e972a7a"
+    },
+    {
+     "caminho": "docs/licencas/textos/phobos-zlib-1.3.1-aviso.txt",
+     "sha256": "d999156096d02d5aa525db1e10aafd03aff265fe699660a6380649026958a04a"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "dub.sdl usa -link-defaultlib-shared=false: runtime D ligado estaticamente."
+  },
+  {
+   "id": "runtime:msvc",
+   "nome": "Runtime Visual C++ 2015-2022 (VCRUNTIME140, VCRUNTIME140_1 e CRT estático)",
+   "tipo": "runtime",
+   "origem": {
+    "type": "toolchain",
+    "arquivo": "MSVC 19.44.35230 / VC Tools 14.44.35207"
+   },
+   "arquivos": [],
+   "distribuido": "sim",
+   "vinculo": "dinamico",
+   "artefato": "inochi-creator.exe",
+   "licenca_declarada": "LicenseRef-MSVC-Runtime",
+   "licenca_concluida": "LicenseRef-MSVC-Runtime",
+   "copyright": [
+    "Copyright (c) Microsoft Corporation"
+   ],
+   "avisos": [],
+   "status": "requer_decisao",
+   "nota": "O .exe importa VCRUNTIME140/_1 (A04-CRT-01); SDL2/freetype/cimgui levam o CRT estático. Licença proprietária com redistribuição pelos termos do Visual Studio. Opções em ADR-004."
+  },
+  {
+   "id": "runtime:windows-ucrt",
+   "nome": "Universal C Runtime (api-ms-win-crt-*)",
+   "tipo": "runtime",
+   "origem": {
+    "type": "sistema"
+   },
+   "arquivos": [],
+   "distribuido": "nao",
+   "vinculo": "dinamico",
+   "artefato": "inochi-creator.exe",
+   "licenca_declarada": "LicenseRef-Windows-OS",
+   "licenca_concluida": "LicenseRef-Windows-OS",
+   "copyright": [
+    "Copyright (c) Microsoft Corporation"
+   ],
+   "avisos": [],
+   "status": "nao_distribuido",
+   "nota": "Componente do Windows 10/11; não é redistribuído."
+  },
+  {
+   "id": "modelo:aka",
+   "nome": "Modelo Aka (exemplo oficial Inochi2D)",
+   "tipo": "modelo-teste",
+   "origem": {
+    "type": "externo",
+    "url": "https://github.com/Inochi2D/example-models",
+    "revisao": "cd95dd00ddff63b1f7d2b84a19914c3c70d05945",
+    "lfs": true
+   },
+   "arquivos": [
+    {
+     "caminho": "Aka.inx",
+     "sha256": "dbf82ffb86d1c761bca883ad37ec1c47487a447f8104290b459ce60aaee81e0f",
+     "tamanho": 17731911
+    },
+    {
+     "caminho": "psd/Aka.psd",
+     "sha256": "d9926d6d6cefca8b5f88019bc5427a355a11354d23d460dfde2a5b65e74a98fa",
+     "tamanho": 19622328
+    }
+   ],
+   "distribuido": "nao",
+   "vinculo": "nenhum",
+   "licenca_declarada": "CC-BY-4.0",
+   "licenca_concluida": "CC-BY-4.0",
+   "copyright": [
+    "Design e rigging: seagetch"
+   ],
+   "avisos": [],
+   "status": "aprovado_teste",
+   "nota": "README de example-models (sha256 dba900d3…): CC BY 4.0. Uso como fixture autorizado com atribuição e indicação de alterações; hashes são os oids LFS (conteúdo ainda não baixado/conferido: A06)."
+  },
+  {
+   "id": "modelo:midori",
+   "nome": "Modelo Midori (exemplo oficial Inochi2D)",
+   "tipo": "modelo-teste",
+   "origem": {
+    "type": "externo",
+    "url": "https://github.com/Inochi2D/example-models",
+    "revisao": "cd95dd00ddff63b1f7d2b84a19914c3c70d05945",
+    "lfs": true
+   },
+   "arquivos": [
+    {
+     "caminho": "Midori.inx",
+     "sha256": "bfa33997dad3b7b94bca3a0dc61241fd5f2464ed9e3d28381bafc8ad5fcc870a",
+     "tamanho": 20585829
+    },
+    {
+     "caminho": "psd/Midori.psd",
+     "sha256": "e064e6f3f87e73d68d8335f6a626be37c681b8533b68c006cc5021cd11698795",
+     "tamanho": 20726881
+    }
+   ],
+   "distribuido": "nao",
+   "vinculo": "nenhum",
+   "licenca_declarada": "CC-BY-4.0",
+   "licenca_concluida": "CC-BY-4.0",
+   "copyright": [
+    "Design e rigging: seagetch"
+   ],
+   "avisos": [],
+   "status": "aprovado_teste",
+   "nota": "README de example-models (sha256 dba900d3…): CC BY 4.0. Uso como fixture autorizado com atribuição e indicação de alterações; hashes são os oids LFS (conteúdo ainda não baixado/conferido: A06)."
+  }
+ ]
+}

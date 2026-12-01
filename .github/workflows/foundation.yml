@@ -287,3 +287,56 @@ jobs:
             artifacts/*.log
           if-no-files-found: warn
           retention-days: 14
+
+  licencas:
+    name: Licencas P01 - inventario, SBOM e avisos
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+      - name: Obter dependencias por SHA (inclui silly do gitlab.com)
+        run: python tools/pinned_deps.py fetch --report artifacts/deps-report.json
+      - name: Publicar evidencia de licenca do silly
+        run: |
+          python - <<'PY'
+          import json
+          report = json.load(open("artifacts/deps-report.json", encoding="utf-8"))
+          silly = next(p for p in report["packages"] if p["name"] == "silly")
+          keys = ("actual_commit", "actual_tree", "license_files_found", "manifest_sha256")
+          print("::notice title=silly_licenca::" + json.dumps({k: silly.get(k) for k in keys}))
+          PY
+          for f in .deps/silly/LICENSE* .deps/silly/dub.*; do
+            if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
+          done
+      - name: Conferir inventario de licencas
+        run: python tools/license_audit.py check | tee artifacts/license-check.json
+      - name: Conferir avisos e SBOM versionados
+        run: |
+          python tools/license_audit.py notices --check
+          python tools/license_audit.py sbom --check
+      - name: Resumo das pendencias de licenca
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          if os.path.exists("artifacts/license-check.json"):
+              r = json.load(open("artifacts/license-check.json", encoding="utf-8"))
+              keys = ("status_counts", "distributed_not_approved", "blocked_assets", "errors")
+              print("::notice title=licencas::" + json.dumps({k: r[k] for k in keys}, ensure_ascii=False))
+          PY
+      - name: Guardar SBOM, avisos e relatorios
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: licencas-p01
+          path: |
+            docs/licencas/sbom-windows-x64.spdx.json
+            THIRD-PARTY-NOTICES.txt
+            artifacts/*.json
+          if-no-files-found: warn
+          retention-days: 30

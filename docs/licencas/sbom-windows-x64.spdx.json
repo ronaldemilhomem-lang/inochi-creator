@@ -1,0 +1,1181 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "InochiVTuber-base-windows-x64",
+  "documentNamespace": "https://github.com/ronaldemilhomem-lang/inochi-creator/spdx/windows-x64/89ad52b45539eb6876f3eb15198870a679f6747b-7be68c0ecd90623c",
+  "creationInfo": {
+    "created": "2026-12-01T00:00:00Z",
+    "creators": [
+      "Tool: tools/license_audit.py",
+      "Organization: InochiVTuber"
+    ],
+    "comment": "Artefato de referência do build win32-full (com InBranding); não é distribuível enquanto houver componentes bloqueados ou pendentes."
+  },
+  "packages": [
+    {
+      "name": "SDL2.dll",
+      "SPDXID": "SPDXRef-File-SDL2.dll",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "packageFileName": "./SDL2.dll",
+      "primaryPackagePurpose": "LIBRARY",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ee57be5cdc71c8d87624bd65ba760802400e8c45aff28b1076bc76ba88f37011"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "comment": "Saída de referência do build Windows reproduzível (BASE.lock: reproducibility)."
+    },
+    {
+      "name": "freetype.dll",
+      "SPDXID": "SPDXRef-File-freetype.dll",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "packageFileName": "./freetype.dll",
+      "primaryPackagePurpose": "LIBRARY",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3b560dc7c4aebb4336486f2683823bb20680af7717280ffab9e1728a98317689"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "comment": "Saída de referência do build Windows reproduzível (BASE.lock: reproducibility)."
+    },
+    {
+      "name": "inochi-creator.exe",
+      "SPDXID": "SPDXRef-File-inochi-creator.exe",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "packageFileName": "./inochi-creator.exe",
+      "primaryPackagePurpose": "APPLICATION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7acb8501da89fb02da1c7ae941a3dde865b978d3398b181984bad4a1df53fbce"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "comment": "Saída de referência do build Windows reproduzível (BASE.lock: reproducibility)."
+    },
+    {
+      "name": "bcaa",
+      "SPDXID": "SPDXRef-dub-bcaa",
+      "downloadLocation": "git+https://github.com/aferust/bcaa@88c9ca896e584ce4c25abc1a3b55d198df73daea",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSL-1.0",
+      "licenseDeclared": "BSL-1.0",
+      "copyrightText": "Copyright © 2020, Ferhat Kurtulmuş",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Sem arquivo de licença; dub.json declara 'boost'.",
+      "versionInfo": "0.0.8"
+    },
+    {
+      "name": "bindbc-loader",
+      "SPDXID": "SPDXRef-dub-bindbc-loader",
+      "downloadLocation": "git+https://github.com/BindBC/bindbc-loader@7a909f39681616399197511d0f002c405c386b5e",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSL-1.0",
+      "licenseDeclared": "BSL-1.0",
+      "copyrightText": "Copyright 2018 - 2022 Michael D. Parker\nCopyright 2023 Aya Partridge",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Papel no BASE.lock: linked_windows.",
+      "versionInfo": "1.0.3"
+    },
+    {
+      "name": "bindbc-sdl",
+      "SPDXID": "SPDXRef-dub-bindbc-sdl",
+      "downloadLocation": "git+https://github.com/BindBC/bindbc-sdl@d6db25d1511588ae24d9debd964d9e3dba3167bc",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSL-1.0",
+      "licenseDeclared": "BSL-1.0",
+      "copyrightText": "Copyright 2018 - 2022 Michael D. Parker",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Papel no BASE.lock: linked_windows.",
+      "versionInfo": "1.1.3"
+    },
+    {
+      "name": "dcv",
+      "SPDXID": "SPDXRef-dub-dcv",
+      "downloadLocation": "git+https://github.com/libmir/dcv@fc23041a33157c9aecbe7937cd84fa7a01a8cda7",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSL-1.0 AND BSD-3-Clause",
+      "licenseDeclared": "BSL-1.0",
+      "copyrightText": "Copyright Relja Ljubobratovic 2016\nCopyright (c) 2006, 2008 Edward Rosten (FAST, University of Cambridge)",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. dcv:core inclui source/dcv/features: detector FAST sob BSD-3-Clause. Fonte idêntica ao dcv-i2d (A04-DCV-01).",
+      "versionInfo": "0.3.0"
+    },
+    {
+      "name": "ddbus",
+      "SPDXID": "SPDXRef-dub-ddbus",
+      "downloadLocation": "git+https://github.com/trishume/ddbus@ab95199093483bfd8860acb979a4b2016ca2025b",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=estatico-linux. Papel no BASE.lock: linked_linux_only.",
+      "versionInfo": "3.0.0-beta.2"
+    },
+    {
+      "name": "diet-ng",
+      "SPDXID": "SPDXRef-dub-diet-ng",
+      "downloadLocation": "git+https://github.com/rejectedsoftware/diet-ng@8ac2ab606aedfc7621ec4835a93fbfef0b1d772a",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=nenhum. Papel no BASE.lock: resolution_only.",
+      "versionInfo": "1.8.4"
+    },
+    {
+      "name": "dportals",
+      "SPDXID": "SPDXRef-dub-dportals",
+      "downloadLocation": "git+https://github.com/Inochi2D/dportals@52e805408bc43c2f74a480e16e17d8d58682fd1f",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "BSD-2-Clause",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=estatico-linux. Papel no BASE.lock: linked_linux_only.",
+      "versionInfo": "0.1.0"
+    },
+    {
+      "name": "dunit",
+      "SPDXID": "SPDXRef-dub-dunit",
+      "downloadLocation": "git+https://github.com/nomad-software/dunit@7aabca699cbfe32581754b19a2b93d1b4178ebdc",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=estatico-linux. Papel no BASE.lock: linked_linux_only.",
+      "versionInfo": "1.0.16"
+    },
+    {
+      "name": "during",
+      "SPDXID": "SPDXRef-dub-during",
+      "downloadLocation": "git+https://github.com/tchaloupka/during@3cd81909a4204b94da7de9f7b9d8e707a7360e74",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "BSL-1.0",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=nenhum. Papel no BASE.lock: resolution_only.",
+      "versionInfo": "0.6.0"
+    },
+    {
+      "name": "dxml",
+      "SPDXID": "SPDXRef-dub-dxml",
+      "downloadLocation": "git+https://github.com/jmdavis/dxml@8d5d0e84596efda20ed6a3d19b15499be2160f7f",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSL-1.0",
+      "licenseDeclared": "BSL-1.0",
+      "copyrightText": "Copyright (c) 2017 - 2025 by Jonathan M Davis",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Papel no BASE.lock: linked_windows.",
+      "versionInfo": "0.4.5"
+    },
+    {
+      "name": "eventcore",
+      "SPDXID": "SPDXRef-dub-eventcore",
+      "downloadLocation": "git+https://github.com/vibe-d/eventcore@d623aa445b1492e7b7ef99ae2daec5d521ded5b7",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=nenhum. Papel no BASE.lock: resolution_only.",
+      "versionInfo": "0.9.41"
+    },
+    {
+      "name": "facetrack-d",
+      "SPDXID": "SPDXRef-dub-facetrack-d",
+      "downloadLocation": "git+https://github.com/Inochi2D/facetrack-d@7041cd9c13d494ad6f4cc225e79fc51e5528eb0f",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-2-Clause",
+      "licenseDeclared": "BSD-2-Clause",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Papel no BASE.lock: linked_windows.",
+      "versionInfo": "0.8.0"
+    },
+    {
+      "name": "fghj",
+      "SPDXID": "SPDXRef-dub-fghj",
+      "downloadLocation": "git+https://github.com/Inochi2D/fghj@cb73df65e289c820e801c62401c8048c03c806bf",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSL-1.0",
+      "licenseDeclared": "BSL-1.0",
+      "copyrightText": "Copyright Tamedia Digital, 2016-2017",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Papel no BASE.lock: linked_windows.",
+      "versionInfo": "1.0.2"
+    },
+    {
+      "name": "gitver",
+      "SPDXID": "SPDXRef-dub-gitver",
+      "downloadLocation": "git+https://github.com/Inochi2D/gitver@47eeace75b7329771ab3e7abdf5d8537a519841c",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "BSD-2-Clause",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=ferramenta. Papel no BASE.lock: build_tool.",
+      "versionInfo": "1.7.2"
+    },
+    {
+      "name": "i18n-d",
+      "SPDXID": "SPDXRef-dub-i18n-d",
+      "downloadLocation": "git+https://github.com/KitsunebiGames/i18n@75c57ea0889d459b73765d932aec02f9b3e71b80",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-2-Clause",
+      "licenseDeclared": "BSD-2-Clause",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Papel no BASE.lock: linked_windows.",
+      "versionInfo": "1.0.2"
+    },
+    {
+      "name": "i2d-imgui",
+      "SPDXID": "SPDXRef-dub-i2d-imgui",
+      "downloadLocation": "git+https://github.com/Inochi2D/i2d-imgui@c6a78f4a7510fd31a86998b7ceedfc2916ecfae0",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSL-1.0",
+      "licenseDeclared": "BSL-1.0",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Somente o binding D; submódulos nativos inventariados à parte.",
+      "versionInfo": "0.8.1"
+    },
+    {
+      "name": "i2d-opengl",
+      "SPDXID": "SPDXRef-dub-i2d-opengl",
+      "downloadLocation": "git+https://github.com/Inochi2D/i2d-opengl@985ab89dd82aafc7f0733e855096a38b4a612762",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSL-1.0",
+      "licenseDeclared": "BSL-1.0",
+      "copyrightText": "Copyright 2018 - 2021 Michael D. Parker\nCopyright 2023 Inochi2D Project",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Papel no BASE.lock: linked_windows.",
+      "versionInfo": "1.0.0"
+    },
+    {
+      "name": "imagefmt",
+      "SPDXID": "SPDXRef-dub-imagefmt",
+      "downloadLocation": "git+https://github.com/tjhann/imagefmt@6a3a974031843bb99048ab02f216435ceafec03d",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-2-Clause",
+      "licenseDeclared": "BSD-2-Clause",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Papel no BASE.lock: linked_windows.",
+      "versionInfo": "2.1.2"
+    },
+    {
+      "name": "inmath",
+      "SPDXID": "SPDXRef-dub-inmath",
+      "downloadLocation": "git+https://github.com/Inochi2D/inmath@c126d978e2034675dbd58eb110e735ba91b805ab",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Papel no BASE.lock: linked_windows.",
+      "versionInfo": "1.3.2"
+    },
+    {
+      "name": "inochi2d",
+      "SPDXID": "SPDXRef-dub-inochi2d",
+      "downloadLocation": "git+https://github.com/Inochi2D/inochi2d@e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-2-Clause",
+      "licenseDeclared": "BSD-2-Clause",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Papel no BASE.lock: linked_windows.",
+      "versionInfo": "0.8.7"
+    },
+    {
+      "name": "kra-d",
+      "SPDXID": "SPDXRef-dub-kra-d",
+      "downloadLocation": "git+https://github.com/Inochi2D/kra-d@6a0bd415c2bb948e4414e9e3b9d2113f1bf21e42",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-2-Clause",
+      "licenseDeclared": "BSD-2-Clause",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Papel no BASE.lock: linked_windows.",
+      "versionInfo": "0.5.6"
+    },
+    {
+      "name": "mir-algorithm",
+      "SPDXID": "SPDXRef-dub-mir-algorithm",
+      "downloadLocation": "git+https://github.com/libmir/mir-algorithm@ba6d483de5024101d15e3609bd5f3461e4aa1d3a",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 AND BSL-1.0",
+      "licenseDeclared": "Apache-2.0",
+      "copyrightText": "Copyright 2020 Ilia Ki, Kaleidic Associates Advisory Limited, Symmetry Investments\nCopyright Don Clugston 2008 - 2010 (mir/bignum/internal/phobos_kernel.d)",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. LICENSE contém só o aviso curto da Apache-2.0; texto integral fornecido. Um arquivo BSL-1.0.",
+      "versionInfo": "3.22.5"
+    },
+    {
+      "name": "mir-core",
+      "SPDXID": "SPDXRef-dub-mir-core",
+      "downloadLocation": "git+https://github.com/libmir/mir-core@4397b03a804b0368100e99252016c7b32aa562d1",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 AND BSL-1.0",
+      "licenseDeclared": "Apache-2.0",
+      "copyrightText": "Copyright 2020 Ilia Ki, Kaleidic Associates Advisory Limited, Symmetry Investments\nWalter Bright e outros (mir/bitmanip.d, origem Phobos)",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Aviso curto da Apache-2.0; texto integral fornecido. mir/bitmanip.d é BSL-1.0.",
+      "versionInfo": "1.7.4"
+    },
+    {
+      "name": "mir-linux-kernel",
+      "SPDXID": "SPDXRef-dub-mir-linux-kernel",
+      "downloadLocation": "git+https://github.com/libmir/mir-linux-kernel@f4031a7d621229aa1e83a35f8c012bc9fa644a52",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSL-1.0",
+      "licenseDeclared": "BSL-1.0",
+      "copyrightText": "Copyright © 2017, Nathan Sashihara",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Código só para Linux (version(linux)); compilado vazio no Windows.",
+      "versionInfo": "1.0.1"
+    },
+    {
+      "name": "mir-random",
+      "SPDXID": "SPDXRef-dub-mir-random",
+      "downloadLocation": "git+https://github.com/libmir/mir-random@c38881dc5264c5ee148ae51e7648d48da5dda520",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSL-1.0 AND Apache-2.0",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "Copyright © 2016-2018, Ilya Yaroshenko; ver copyright por arquivo",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. BSL-1.0 por padrão; engine/pcg.d é Apache-2.0. Sem arquivo de licença na raiz.",
+      "versionInfo": "2.2.19"
+    },
+    {
+      "name": "numem",
+      "SPDXID": "SPDXRef-dub-numem",
+      "downloadLocation": "git+https://github.com/Inochi2D/numem@eec2a935d8cdcae32efce08f8e0023c69b2c38f7",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-2-Clause AND BSL-1.0",
+      "licenseDeclared": "BSD-2-Clause",
+      "copyrightText": "Copyright (c) 2023, Inochi2D Project\nCopyright Guillaume Piolat 2015-2024; Steven Schveighoffer 2008-; Andrei Alexandrescu 2010- (collections/map.d, set.d, internal/btree.d)",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Três arquivos de coleções sob BSL-1.0.",
+      "versionInfo": "0.20.1"
+    },
+    {
+      "name": "openssl",
+      "SPDXID": "SPDXRef-dub-openssl",
+      "downloadLocation": "git+https://github.com/D-Programming-Deimos/openssl@fb3565faf3a0f3694224a22a780d0e5796c65595",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=nenhum. Papel no BASE.lock: resolution_only.",
+      "versionInfo": "3.4.0"
+    },
+    {
+      "name": "openssl-static",
+      "SPDXID": "SPDXRef-dub-openssl-static",
+      "downloadLocation": "git+https://github.com/bildhuus/deimos-openssl-static@4755c3732593e7d01ea07fb088a04c4d651fb029",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=nenhum. Papel no BASE.lock: resolution_only.",
+      "versionInfo": "1.0.5+3.0.8"
+    },
+    {
+      "name": "psd-d",
+      "SPDXID": "SPDXRef-dub-psd-d",
+      "downloadLocation": "git+https://github.com/Inochi2D/psd-d@9135f90b7f59b1d3413eb77a37c2a0f276f8d345",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-2-Clause",
+      "licenseDeclared": "BSD-2-Clause",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Papel no BASE.lock: linked_windows.",
+      "versionInfo": "0.6.3"
+    },
+    {
+      "name": "semver",
+      "SPDXID": "SPDXRef-dub-semver",
+      "downloadLocation": "git+https://github.com/dcarp/semver@3f75dbbf8bd7488750b142f2e77d03ffa0586f66",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=ferramenta. Papel no BASE.lock: build_tool.",
+      "versionInfo": "0.3.4"
+    },
+    {
+      "name": "silly",
+      "SPDXID": "SPDXRef-dub-silly",
+      "downloadLocation": "git+https://gitlab.com/AntonMeep/silly.git@9c7743d73b7dae6c7ec841fe719d0a04a99096b9",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=pendente_ci; distribuido=sim; vinculo=estatico. Fonte só no gitlab.com, inacessível no ambiente de autoria. Código só em version(unittest). Licença a confirmar pelo job de licenças do CI.",
+      "versionInfo": "1.1.1"
+    },
+    {
+      "name": "stdx-allocator",
+      "SPDXID": "SPDXRef-dub-stdx-allocator",
+      "downloadLocation": "git+https://github.com/dlang-community/stdx-allocator@d6e6ce4a838e0dad43ef13f050f96627339cdccd",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "BSL-1.0",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=nenhum. Papel no BASE.lock: resolution_only.",
+      "versionInfo": "2.77.5"
+    },
+    {
+      "name": "taggedalgebraic",
+      "SPDXID": "SPDXRef-dub-taggedalgebraic",
+      "downloadLocation": "git+https://github.com/s-ludwig/taggedalgebraic@b63e073fa4c3523fd12b44d29fab77190d471d2c",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "BSL-1.0",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=nenhum. Papel no BASE.lock: resolution_only.",
+      "versionInfo": "1.0.1"
+    },
+    {
+      "name": "tinyfiledialogs",
+      "SPDXID": "SPDXRef-dub-tinyfiledialogs",
+      "downloadLocation": "git+https://github.com/dayllenger/tinyfiledialogs-d@2811e0c4080233dc77dbfc943b9f7fd423c7ed02",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Zlib",
+      "licenseDeclared": "Zlib",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Papel no BASE.lock: linked_windows.",
+      "versionInfo": "0.10.1"
+    },
+    {
+      "name": "vibe-container",
+      "SPDXID": "SPDXRef-dub-vibe-container",
+      "downloadLocation": "git+https://github.com/vibe-d/vibe-container@3d521928f4bb3205b876894be9e1db3a72fcd186",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=nenhum. Papel no BASE.lock: resolution_only.",
+      "versionInfo": "1.7.2"
+    },
+    {
+      "name": "vibe-core",
+      "SPDXID": "SPDXRef-dub-vibe-core",
+      "downloadLocation": "git+https://github.com/vibe-d/vibe-core@361c6aebdc0a7b00efe6e12906e40adf831ab22e",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=nenhum. Papel no BASE.lock: resolution_only.",
+      "versionInfo": "2.15.1"
+    },
+    {
+      "name": "vibe-d",
+      "SPDXID": "SPDXRef-dub-vibe-d",
+      "downloadLocation": "git+https://github.com/vibe-d/vibe.d@756a3a48331badfdf05bff3557d8b43045b25765",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=nenhum. Papel no BASE.lock: resolution_only.",
+      "versionInfo": "0.9.8"
+    },
+    {
+      "name": "vmc-d",
+      "SPDXID": "SPDXRef-dub-vmc-d",
+      "downloadLocation": "git+https://github.com/Inochi2D/vmc-d@df1a3b2c1a2bd1cb185c21e3c0a11c611755bb66",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Papel no BASE.lock: linked_windows.",
+      "versionInfo": "1.1.3"
+    },
+    {
+      "name": "Material Icons 1.017",
+      "SPDXID": "SPDXRef-fonte-material-icons",
+      "downloadLocation": "git+https://github.com/ronaldemilhomem-lang/inochi-creator@dba60811cff224f8cc9ce367b1d9291bfa5f7640",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0",
+      "licenseDeclared": "Apache-2.0",
+      "copyrightText": "Copyright 2018 Google, Inc. All Rights Reserved.",
+      "comment": "status=aprovado; distribuido=sim; vinculo=embutido."
+    },
+    {
+      "name": "Noto Sans Regular 2.008",
+      "SPDXID": "SPDXRef-fonte-noto-sans",
+      "downloadLocation": "git+https://github.com/ronaldemilhomem-lang/inochi-creator@dba60811cff224f8cc9ce367b1d9291bfa5f7640",
+      "filesAnalyzed": false,
+      "licenseConcluded": "OFL-1.1",
+      "licenseDeclared": "OFL-1.1",
+      "copyrightText": "Copyright 2015-2021 Google LLC. All Rights Reserved.",
+      "comment": "status=aprovado; distribuido=sim; vinculo=embutido. Marca: Noto is a trademark of Google LLC. O repositório traz só um aviso de 3 linhas (res/NotoSans-Regular-LICENSE); a OFL exige o texto integral em cada cópia."
+    },
+    {
+      "name": "Noto Sans CJK 2.004",
+      "SPDXID": "SPDXRef-fonte-noto-sans-cjk",
+      "downloadLocation": "git+https://github.com/ronaldemilhomem-lang/inochi-creator@dba60811cff224f8cc9ce367b1d9291bfa5f7640",
+      "filesAnalyzed": false,
+      "licenseConcluded": "OFL-1.1",
+      "licenseDeclared": "OFL-1.1",
+      "copyrightText": "© 2014-2021 Adobe (http://www.adobe.com/).",
+      "comment": "status=aprovado; distribuido=sim; vinculo=embutido. Marca: Noto is a trademark of Google Inc. Mesmo caso do aviso de 3 linhas."
+    },
+    {
+      "name": "OpenDyslexic 0.920",
+      "SPDXID": "SPDXRef-fonte-opendyslexic",
+      "downloadLocation": "git+https://github.com/ronaldemilhomem-lang/inochi-creator@dba60811cff224f8cc9ce367b1d9291bfa5f7640",
+      "filesAnalyzed": false,
+      "licenseConcluded": "OFL-1.1 AND Bitstream-Vera",
+      "licenseDeclared": "OFL-1.1 AND Bitstream-Vera",
+      "copyrightText": "Copyright (c) 2019-07-29, Abbie Gonzalez, with Reserved Font Name OpenDyslexic.\nCopyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera is a trademark of Bitstream, Inc.",
+      "comment": "status=proposto; distribuido=sim; vinculo=embutido. A fonte declara OFL-1.1 com nome reservado (tabela name, ID 13); o arquivo do repositório descreve a licença Bitstream Vera da origem. Não renomear nem distribuir versão modificada com o nome OpenDyslexic."
+    },
+    {
+      "name": "Banner da tela inicial (ilustração de personagens)",
+      "SPDXID": "SPDXRef-imagem-banner",
+      "downloadLocation": "git+https://github.com/ronaldemilhomem-lang/inochi-creator@dba60811cff224f8cc9ce367b1d9291bfa5f7640",
+      "filesAnalyzed": false,
+      "licenseConcluded": "LicenseRef-Inochi2D-Branding",
+      "licenseDeclared": "LicenseRef-Inochi2D-Branding",
+      "copyrightText": "Inochi2D Project (ativos de marca; README do upstream, linhas 31-32)",
+      "comment": "status=bloqueado; distribuido=bloqueado; vinculo=embutido. Embutido sempre (welcome.d), inclusive sem InBranding: nem a configuração barebones do upstream o exclui. Substituir por arte própria ou obter autorização antes de distribuir."
+    },
+    {
+      "name": "Textura de grade",
+      "SPDXID": "SPDXRef-imagem-grid",
+      "downloadLocation": "git+https://github.com/ronaldemilhomem-lang/inochi-creator@dba60811cff224f8cc9ce367b1d9291bfa5f7640",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-2-Clause",
+      "licenseDeclared": "BSD-2-Clause",
+      "copyrightText": "Copyright (c) 2020-2023, Inochi2D Project",
+      "comment": "status=aprovado; distribuido=sim; vinculo=embutido. Textura técnica de 2×2 pixels, sem conteúdo artístico."
+    },
+    {
+      "name": "Backend OpenGL derivado do Dear ImGui",
+      "SPDXID": "SPDXRef-imgui-backend-opengl-derivado",
+      "downloadLocation": "git+https://github.com/ronaldemilhomem-lang/inochi-creator@dba60811cff224f8cc9ce367b1d9291bfa5f7640",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright © 2020-2023, ImGui & Inochi2D Project",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico."
+    },
+    {
+      "name": "Inochi Creator (base do InochiVTuber)",
+      "SPDXID": "SPDXRef-inochi-creator",
+      "downloadLocation": "git+https://github.com/ronaldemilhomem-lang/inochi-creator@dba60811cff224f8cc9ce367b1d9291bfa5f7640",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-2-Clause",
+      "licenseDeclared": "BSD-2-Clause",
+      "copyrightText": "Copyright (c) 2020-2023, Inochi2D Project",
+      "comment": "status=aprovado; distribuido=sim; vinculo=executavel. Código em source/ (tree 89ad52b na A05), shaders em res/shaders, traduções em tl/ (cabeçalho: mesma licença do pacote) e CONTRIBUTORS.md embutido na janela Sobre."
+    },
+    {
+      "name": "Logos, ícone e ilustrações da mascote Ada",
+      "SPDXID": "SPDXRef-marca-inochi2d",
+      "downloadLocation": "git+https://github.com/ronaldemilhomem-lang/inochi-creator@dba60811cff224f8cc9ce367b1d9291bfa5f7640",
+      "filesAnalyzed": false,
+      "licenseConcluded": "LicenseRef-Inochi2D-Branding",
+      "licenseDeclared": "LicenseRef-Inochi2D-Branding",
+      "copyrightText": "Inochi2D Project; logo de James Daniel; mascote: design Kinu, arte ku-ini, chibi いろは (CONTRIBUTORS.md)",
+      "comment": "status=bloqueado; distribuido=bloqueado; vinculo=embutido. Embutidos com version(InBranding) (configurações *-full/*-nightly/*-demo) e o ícone pelo .rc do Windows; version.h grava 'Inochi2D Project'/'Inochi Creator' nos metadados do .exe. O README do upstream exige permissão por issue para pacotes não oficiais."
+    },
+    {
+      "name": "Modelo Aka (exemplo oficial Inochi2D)",
+      "SPDXID": "SPDXRef-modelo-aka",
+      "downloadLocation": "git+https://github.com/Inochi2D/example-models@cd95dd00ddff63b1f7d2b84a19914c3c70d05945",
+      "filesAnalyzed": false,
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseDeclared": "CC-BY-4.0",
+      "copyrightText": "Design e rigging: seagetch",
+      "comment": "status=aprovado_teste; distribuido=nao; vinculo=nenhum. README de example-models (sha256 dba900d3…): CC BY 4.0. Uso como fixture autorizado com atribuição e indicação de alterações; hashes são os oids LFS (conteúdo ainda não baixado/conferido: A06)."
+    },
+    {
+      "name": "Modelo Midori (exemplo oficial Inochi2D)",
+      "SPDXID": "SPDXRef-modelo-midori",
+      "downloadLocation": "git+https://github.com/Inochi2D/example-models@cd95dd00ddff63b1f7d2b84a19914c3c70d05945",
+      "filesAnalyzed": false,
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseDeclared": "CC-BY-4.0",
+      "copyrightText": "Design e rigging: seagetch",
+      "comment": "status=aprovado_teste; distribuido=nao; vinculo=nenhum. README de example-models (sha256 dba900d3…): CC BY 4.0. Uso como fixture autorizado com atribuição e indicação de alterações; hashes são os oids LFS (conteúdo ainda não baixado/conferido: A06)."
+    },
+    {
+      "name": "SDL 2.28.2",
+      "SPDXID": "SPDXRef-nativo-SDL",
+      "downloadLocation": "git+https://github.com/libsdl-org/SDL.git@031912c4b6c5db80b443f04aa56fec3e4e645153",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Zlib",
+      "licenseDeclared": "Zlib",
+      "copyrightText": "Copyright (C) 1997-2023 Sam Lantinga",
+      "comment": "status=aprovado; distribuido=sim; vinculo=dinamico."
+    },
+    {
+      "name": "cimgui",
+      "SPDXID": "SPDXRef-nativo-cimgui",
+      "downloadLocation": "git+https://github.com/Inochi2D/cimgui.git@49bb5ce65f7d5eeab7861d8ffd5aa2a58ca8f08c",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico."
+    },
+    {
+      "name": "dlg",
+      "SPDXID": "SPDXRef-nativo-dlg",
+      "downloadLocation": "git+https://github.com/nyorain/dlg.git@d142e646e263c89f93663e027c2f0d03739ab42d",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSL-1.0",
+      "licenseDeclared": "BSL-1.0",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=nenhum. Obtido com o FreeType; não referenciado pelo CMake (FT_DEBUG_LOGGING ausente)."
+    },
+    {
+      "name": "FreeType 2",
+      "SPDXID": "SPDXRef-nativo-freetype",
+      "downloadLocation": "git+https://github.com/freetype/freetype.git@d6857981239ea5f6e95cb4eb4402307f3527760a",
+      "filesAnalyzed": false,
+      "licenseConcluded": "FTL",
+      "licenseDeclared": "FTL OR GPL-2.0-or-later",
+      "copyrightText": "Portions of this software are copyright © The FreeType Project (www.freetype.org). All rights reserved.",
+      "comment": "status=proposto; distribuido=sim; vinculo=dinamico. Licença dupla FTL ou GPL-2.0-or-later; escolhida a FTL. Obrigação: crédito na documentação."
+    },
+    {
+      "name": "FreeType — driver BDF",
+      "SPDXID": "SPDXRef-nativo-freetype-bdf",
+      "downloadLocation": "git+https://github.com/freetype/freetype.git@d6857981239ea5f6e95cb4eb4402307f3527760a",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (C) 2001-2002 by Francesco Zappa Nardelli\nCopyright 2000 Computing Research Labs, New Mexico State University",
+      "comment": "status=aprovado; distribuido=sim; vinculo=dinamico."
+    },
+    {
+      "name": "FreeType — driver PCF",
+      "SPDXID": "SPDXRef-nativo-freetype-pcf",
+      "downloadLocation": "git+https://github.com/freetype/freetype.git@d6857981239ea5f6e95cb4eb4402307f3527760a",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (C) 2000 by Francesco Zappa Nardelli",
+      "comment": "status=aprovado; distribuido=sim; vinculo=dinamico."
+    },
+    {
+      "name": "FreeType — zlib 1.2.12 interno (src/gzip)",
+      "SPDXID": "SPDXRef-nativo-freetype-zlib",
+      "downloadLocation": "git+https://github.com/freetype/freetype.git@d6857981239ea5f6e95cb4eb4402307f3527760a",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Zlib",
+      "licenseDeclared": "Zlib",
+      "copyrightText": "Copyright (C) 1995-2022 Jean-loup Gailly and Mark Adler",
+      "comment": "status=aprovado; distribuido=sim; vinculo=dinamico. Usado quando não há zlib do sistema (caso do build Windows)."
+    },
+    {
+      "name": "glbinding",
+      "SPDXID": "SPDXRef-nativo-glbinding",
+      "downloadLocation": "git+https://github.com/cginternals/glbinding.git@55634e35bd8d8bf58cb36f6ed81af0a0f0939973",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=nenhum. Obtido; não referenciado por deps/CMakeLists.txt."
+    },
+    {
+      "name": "GLFW",
+      "SPDXID": "SPDXRef-nativo-glfw",
+      "downloadLocation": "git+https://github.com/glfw/glfw.git@3327050ca66ad34426a82c217c2d60ced61526b7",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Zlib",
+      "licenseDeclared": "Zlib",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=nenhum. Obtido; não referenciado por deps/CMakeLists.txt."
+    },
+    {
+      "name": "Dear ImGui",
+      "SPDXID": "SPDXRef-nativo-imgui",
+      "downloadLocation": "git+https://github.com/Inochi2D/imgui.git@dd5b7c6847372016f45d5b5abda687bd5cd19224",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Embute a fonte ProggyClean (Tristan Grimmer, MIT, docs/FONTS.md)."
+    },
+    {
+      "name": "SDL — hidapi",
+      "SPDXID": "SPDXRef-nativo-sdl-hidapi",
+      "downloadLocation": "git+https://github.com/libsdl-org/SDL.git@031912c4b6c5db80b443f04aa56fec3e4e645153",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-3-Clause",
+      "licenseDeclared": "BSD-3-Clause",
+      "copyrightText": "Copyright (c) 2010, Alan Ott, Signal 11 Software",
+      "comment": "status=aprovado; distribuido=sim; vinculo=dinamico. Licença tripla (GPL-3.0, BSD, original); escolhida a BSD."
+    },
+    {
+      "name": "SDL — cabeçalhos Khronos",
+      "SPDXID": "SPDXRef-nativo-sdl-khronos",
+      "downloadLocation": "git+https://github.com/libsdl-org/SDL.git@031912c4b6c5db80b443f04aa56fec3e4e645153",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 AND MIT",
+      "licenseDeclared": "Apache-2.0 AND MIT",
+      "copyrightText": "Copyright 2008-2022 The Khronos Group Inc.",
+      "comment": "status=aprovado; distribuido=sim; vinculo=dinamico. Cabeçalhos usados na compilação; GLES2/gl2.h e gl2ext.h são MIT, os demais Apache-2.0."
+    },
+    {
+      "name": "SDL — libm (fdlibm)",
+      "SPDXID": "SPDXRef-nativo-sdl-libm",
+      "downloadLocation": "git+https://github.com/libsdl-org/SDL.git@031912c4b6c5db80b443f04aa56fec3e4e645153",
+      "filesAnalyzed": false,
+      "licenseConcluded": "SunPro",
+      "licenseDeclared": "SunPro",
+      "copyrightText": "Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.",
+      "comment": "status=proposto; distribuido=sim; vinculo=dinamico. Incluído por cautela: uso no build MSVC não confirmado."
+    },
+    {
+      "name": "SDL — SDL_rotate (SDL_gfx)",
+      "SPDXID": "SPDXRef-nativo-sdl-rotate",
+      "downloadLocation": "git+https://github.com/libsdl-org/SDL.git@031912c4b6c5db80b443f04aa56fec3e4e645153",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Zlib",
+      "licenseDeclared": "Zlib",
+      "copyrightText": "Copyright (C) 2001-2011 Andreas Schiffler",
+      "comment": "status=aprovado; distribuido=sim; vinculo=dinamico."
+    },
+    {
+      "name": "SDL — yuv2rgb",
+      "SPDXID": "SPDXRef-nativo-sdl-yuv2rgb",
+      "downloadLocation": "git+https://github.com/libsdl-org/SDL.git@031912c4b6c5db80b443f04aa56fec3e4e645153",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-3-Clause",
+      "licenseDeclared": "BSD-3-Clause",
+      "copyrightText": "Copyright (c) 2016, Adrien Descamps",
+      "comment": "status=aprovado; distribuido=sim; vinculo=dinamico."
+    },
+    {
+      "name": "poly2tri — in_circle()",
+      "SPDXID": "SPDXRef-poly2tri-in-circle",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-3-Clause",
+      "licenseDeclared": "BSD-3-Clause",
+      "copyrightText": "Copyright (c) 2009-2018, Poly2Tri Contributors",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Cabeçalho de mesh.d declara a origem; a revisão exata do trecho copiado não é conhecida, o texto da licença foi obtido na revisão indicada."
+    },
+    {
+      "name": "LDC 1.40.0 — druntime e Phobos",
+      "SPDXID": "SPDXRef-runtime-ldc-druntime-phobos",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSL-1.0 AND Zlib",
+      "licenseDeclared": "BSL-1.0 AND Zlib",
+      "copyrightText": "Copyright Digital Mars, The D Language Foundation e autores (ver arquivos)\nCopyright (C) 1995-2024 Jean-loup Gailly and Mark Adler (zlib 1.3.1 no Phobos)",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. dub.sdl usa -link-defaultlib-shared=false: runtime D ligado estaticamente."
+    },
+    {
+      "name": "Runtime Visual C++ 2015-2022 (VCRUNTIME140, VCRUNTIME140_1 e CRT estático)",
+      "SPDXID": "SPDXRef-runtime-msvc",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "LicenseRef-MSVC-Runtime",
+      "licenseDeclared": "LicenseRef-MSVC-Runtime",
+      "copyrightText": "Copyright (c) Microsoft Corporation",
+      "comment": "status=requer_decisao; distribuido=sim; vinculo=dinamico. O .exe importa VCRUNTIME140/_1 (A04-CRT-01); SDL2/freetype/cimgui levam o CRT estático. Licença proprietária com redistribuição pelos termos do Visual Studio. Opções em ADR-004."
+    },
+    {
+      "name": "Universal C Runtime (api-ms-win-crt-*)",
+      "SPDXID": "SPDXRef-runtime-windows-ucrt",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "LicenseRef-Windows-OS",
+      "licenseDeclared": "LicenseRef-Windows-OS",
+      "copyrightText": "Copyright (c) Microsoft Corporation",
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=dinamico. Componente do Windows 10/11; não é redistribuído."
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-File-SDL2.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-File-freetype.dll"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-File-inochi-creator.exe"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-bcaa"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-bindbc-loader"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-bindbc-sdl"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-dcv"
+    },
+    {
+      "spdxElementId": "SPDXRef-dub-ddbus",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-DOCUMENT",
+      "comment": "não distribuído no Windows (estatico-linux)"
+    },
+    {
+      "spdxElementId": "SPDXRef-dub-diet-ng",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-DOCUMENT",
+      "comment": "não distribuído no Windows (nenhum)"
+    },
+    {
+      "spdxElementId": "SPDXRef-dub-dportals",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-DOCUMENT",
+      "comment": "não distribuído no Windows (estatico-linux)"
+    },
+    {
+      "spdxElementId": "SPDXRef-dub-dunit",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-DOCUMENT",
+      "comment": "não distribuído no Windows (estatico-linux)"
+    },
+    {
+      "spdxElementId": "SPDXRef-dub-during",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-DOCUMENT",
+      "comment": "não distribuído no Windows (nenhum)"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-dxml"
+    },
+    {
+      "spdxElementId": "SPDXRef-dub-eventcore",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-DOCUMENT",
+      "comment": "não distribuído no Windows (nenhum)"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-facetrack-d"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-fghj"
+    },
+    {
+      "spdxElementId": "SPDXRef-dub-gitver",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-DOCUMENT",
+      "comment": "não distribuído no Windows (ferramenta)"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-i18n-d"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-i2d-imgui"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-i2d-opengl"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-imagefmt"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-inmath"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-inochi2d"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-kra-d"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-mir-algorithm"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-mir-core"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-mir-linux-kernel"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-mir-random"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-numem"
+    },
+    {
+      "spdxElementId": "SPDXRef-dub-openssl",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-DOCUMENT",
+      "comment": "não distribuído no Windows (nenhum)"
+    },
+    {
+      "spdxElementId": "SPDXRef-dub-openssl-static",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-DOCUMENT",
+      "comment": "não distribuído no Windows (nenhum)"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-psd-d"
+    },
+    {
+      "spdxElementId": "SPDXRef-dub-semver",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-DOCUMENT",
+      "comment": "não distribuído no Windows (ferramenta)"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-silly"
+    },
+    {
+      "spdxElementId": "SPDXRef-dub-stdx-allocator",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-DOCUMENT",
+      "comment": "não distribuído no Windows (nenhum)"
+    },
+    {
+      "spdxElementId": "SPDXRef-dub-taggedalgebraic",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-DOCUMENT",
+      "comment": "não distribuído no Windows (nenhum)"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-tinyfiledialogs"
+    },
+    {
+      "spdxElementId": "SPDXRef-dub-vibe-container",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-DOCUMENT",
+      "comment": "não distribuído no Windows (nenhum)"
+    },
+    {
+      "spdxElementId": "SPDXRef-dub-vibe-core",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-DOCUMENT",
+      "comment": "não distribuído no Windows (nenhum)"
+    },
+    {
+      "spdxElementId": "SPDXRef-dub-vibe-d",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-DOCUMENT",
+      "comment": "não distribuído no Windows (nenhum)"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-dub-vmc-d"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-fonte-material-icons"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-fonte-noto-sans"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-fonte-noto-sans-cjk"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-fonte-opendyslexic"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-imagem-banner"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-imagem-grid"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-imgui-backend-opengl-derivado"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "GENERATED_FROM",
+      "relatedSpdxElement": "SPDXRef-inochi-creator"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-marca-inochi2d"
+    },
+    {
+      "spdxElementId": "SPDXRef-modelo-aka",
+      "relationshipType": "TEST_OF",
+      "relatedSpdxElement": "SPDXRef-File-inochi-creator.exe"
+    },
+    {
+      "spdxElementId": "SPDXRef-modelo-midori",
+      "relationshipType": "TEST_OF",
+      "relatedSpdxElement": "SPDXRef-File-inochi-creator.exe"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-SDL2.dll",
+      "relationshipType": "DYNAMIC_LINK",
+      "relatedSpdxElement": "SPDXRef-nativo-SDL"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-nativo-cimgui"
+    },
+    {
+      "spdxElementId": "SPDXRef-nativo-dlg",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-DOCUMENT",
+      "comment": "não distribuído no Windows (nenhum)"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-freetype.dll",
+      "relationshipType": "DYNAMIC_LINK",
+      "relatedSpdxElement": "SPDXRef-nativo-freetype"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-freetype.dll",
+      "relationshipType": "DYNAMIC_LINK",
+      "relatedSpdxElement": "SPDXRef-nativo-freetype-bdf"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-freetype.dll",
+      "relationshipType": "DYNAMIC_LINK",
+      "relatedSpdxElement": "SPDXRef-nativo-freetype-pcf"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-freetype.dll",
+      "relationshipType": "DYNAMIC_LINK",
+      "relatedSpdxElement": "SPDXRef-nativo-freetype-zlib"
+    },
+    {
+      "spdxElementId": "SPDXRef-nativo-glbinding",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-DOCUMENT",
+      "comment": "não distribuído no Windows (nenhum)"
+    },
+    {
+      "spdxElementId": "SPDXRef-nativo-glfw",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-DOCUMENT",
+      "comment": "não distribuído no Windows (nenhum)"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-nativo-imgui"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-SDL2.dll",
+      "relationshipType": "DYNAMIC_LINK",
+      "relatedSpdxElement": "SPDXRef-nativo-sdl-hidapi"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-SDL2.dll",
+      "relationshipType": "DYNAMIC_LINK",
+      "relatedSpdxElement": "SPDXRef-nativo-sdl-khronos"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-SDL2.dll",
+      "relationshipType": "DYNAMIC_LINK",
+      "relatedSpdxElement": "SPDXRef-nativo-sdl-libm"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-SDL2.dll",
+      "relationshipType": "DYNAMIC_LINK",
+      "relatedSpdxElement": "SPDXRef-nativo-sdl-rotate"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-SDL2.dll",
+      "relationshipType": "DYNAMIC_LINK",
+      "relatedSpdxElement": "SPDXRef-nativo-sdl-yuv2rgb"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-poly2tri-in-circle"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "STATIC_LINK",
+      "relatedSpdxElement": "SPDXRef-runtime-ldc-druntime-phobos"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "DYNAMIC_LINK",
+      "relatedSpdxElement": "SPDXRef-runtime-msvc"
+    },
+    {
+      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
+      "relationshipType": "DYNAMIC_LINK",
+      "relatedSpdxElement": "SPDXRef-runtime-windows-ucrt"
+    }
+  ],
+  "hasExtractedLicensingInfos": [
+    {
+      "licenseId": "LicenseRef-Inochi2D-Branding",
+      "extractedText": "Ativos de marca do Inochi2D Project; o README do upstream exige permissão para uso em pacotes não oficiais.",
+      "name": "LicenseRef-Inochi2D-Branding"
+    },
+    {
+      "licenseId": "LicenseRef-MSVC-Runtime",
+      "extractedText": "Runtime Visual C++ da Microsoft, redistribuível conforme os termos de licença do Visual Studio.",
+      "name": "LicenseRef-MSVC-Runtime"
+    },
+    {
+      "licenseId": "LicenseRef-Windows-OS",
+      "extractedText": "Componente do sistema operacional Windows; não redistribuído.",
+      "name": "LicenseRef-Windows-OS"
+    }
+  ]
+}
