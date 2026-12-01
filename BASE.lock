@@ -1081,9 +1081,24 @@
     "license": "CC-BY-4.0",
     "attribution": "Design e rigging: seagetch",
     "files": {
-      "Aka.inx": "dbf82ffb86d1c761bca883ad37ec1c47487a447f8104290b459ce60aaee81e0f",
-      "Midori.inx": "bfa33997dad3b7b94bca3a0dc61241fd5f2464ed9e3d28381bafc8ad5fcc870a"
+      "Aka.inx": {
+        "sha256": "dbf82ffb86d1c761bca883ad37ec1c47487a447f8104290b459ce60aaee81e0f",
+        "bytes": 17731911
+      },
+      "Midori.inx": {
+        "sha256": "bfa33997dad3b7b94bca3a0dc61241fd5f2464ed9e3d28381bafc8ad5fcc870a",
+        "bytes": 20585829
+      },
+      "psd/Aka.psd": {
+        "sha256": "d9926d6d6cefca8b5f88019bc5427a355a11354d23d460dfde2a5b65e74a98fa",
+        "bytes": 19622328
+      },
+      "psd/Midori.psd": {
+        "sha256": "e064e6f3f87e73d68d8335f6a626be37c681b8533b68c006cc5021cd11698795",
+        "bytes": 20726881
+      }
     },
+    "identity": "oids e tamanhos dos ponteiros Git LFS na revisão fixada",
     "downloaded_and_verified": false
   }
 }

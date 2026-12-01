@@ -198,11 +198,16 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: ./tools/windows_smoke.ps1 -OutDir (Join-Path $env:SRC 'out') -Report artifacts/windows-smoke.json -Seconds 25
+      - name: Perfil de hardware do runner (teste do coletor Q01)
+        if: runner.os == 'Windows' && matrix.label == 'windows-fork'
+        continue-on-error: true
+        shell: pwsh
+        run: ./tools/hardware_profile.ps1 -Output artifacts/hardware-profile-ci.json -Role ci -Note 'runner GitHub windows-2022'
       - name: Exibir log integral do build (evidencia legivel no log do job)
         if: always()
         shell: bash
         run: |
-          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json; do
+          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/hardware-profile-ci.json; do
             if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
           done
       - name: Guardar relatorios, log e saida do build
@@ -339,4 +344,46 @@ jobs:
             THIRD-PARTY-NOTICES.txt
             artifacts/*.json
           if-no-files-found: warn
+          retention-days: 30
+
+  fixtures:
+    name: Fixtures Q01 - Aka/Midori por hash e medicao
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+      - name: Obter example-models na revisao fixada (LFS)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Inochi2D/example-models
+          ref: cd95dd00ddff63b1f7d2b84a19914c3c70d05945
+          path: fixtures/example-models
+          lfs: true
+          persist-credentials: false
+      - name: Conferir hashes e proteger originais
+        run: |
+          mkdir -p artifacts
+          python tools/fixtures.py fixtures/example-models --protect | tee artifacts/fixtures-verify.json
+      - name: Medir modelos com o inspetor INX
+        run: |
+          python tools/inx_inspect.py --summary fixtures/example-models/Aka.inx fixtures/example-models/Midori.inx | tee artifacts/fixtures-inspect.json
+          python - <<'PY'
+          import json
+          keys = ("bytes", "nodes", "node_types", "drawables", "masked_drawables", "max_depth", "vertices", "triangles",
+                  "parameters", "parameters_2d", "bindings", "animations", "textures", "texture_max_width",
+                  "texture_max_height", "texture_encodings", "extensions", "trailing_bytes", "malformed_meshes", "meta")
+          for item in json.load(open("artifacts/fixtures-inspect.json", encoding="utf-8")):
+              print(f"::notice title=inx {item['file']}::" + json.dumps({k: item.get(k) for k in keys}, ensure_ascii=False))
+          PY
+      - name: Guardar relatorios
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fixtures-q01
+          path: artifacts/*.json
           retention-days: 30
