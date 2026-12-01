@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "stage": "Q01",
+  "plan": "InochiVTuber-Plano-Mestre-Revisao-3.docx",
+  "recorded_on": "2026-12-01",
+  "state": "defined_pending_reference_hardware",
+  "hardware_profiles": [
+    {
+      "id": "minimum",
+      "proposed_cpu_cores": 4,
+      "proposed_ram_gib": 8,
+      "target_os": "Windows 10/11 x64",
+      "record": null,
+      "measurement_status": "not_recorded",
+      "published_requirement": false
+    },
+    {
+      "id": "recommended",
+      "proposed_cpu_cores": 6,
+      "proposed_ram_gib": 16,
+      "target_os": "Windows 10/11 x64",
+      "record": null,
+      "measurement_status": "not_recorded",
+      "published_requirement": false
+    }
+  ],
+  "hardware_record_fields": ["os", "cpu", "ram_bytes", "gpus", "disks", "cameras", "graphics_api", "workload"],
+  "hardware_rules": {
+    "ci_server_is_acceptance_machine": false,
+    "software_opengl_qualifies_physical_gpu": false,
+    "required_observations": "CPU exata, GPU/driver, RAM, Windows/build, disco, camera ou ausencia explicita, backend, resolucao, modo de captura e energia; medir GL no build real.",
+    "collector": "tools/windows_reference_profile.ps1"
+  },
+  "corpus_manifest": "tests/fixtures/q01/manifest.json",
+  "official_reference_source": "BASE.lock:test_fixtures",
+  "critical_cases": "tests/casos/qualidade/casos-criticos.csv",
+  "severity": {
+    "S1": "Corrupcao, perda de projeto, travamento grave ou falha de seguranca.",
+    "S2": "Requisito principal quebrado sem contorno viavel.",
+    "S3": "Problema moderado com contorno.",
+    "S4": "Problema leve/cosmetico."
+  },
+  "stable_release": {"known_S1": 0, "known_S2": 0, "mandatory_tests_pass_percent": 100, "continuous_stress_hours": 24},
+  "measurement_protocol": {
+    "warmup_seconds": 60,
+    "interactive_sample_seconds": 600,
+    "repetitions": 3,
+    "percentiles": [50, 95],
+    "cold_open_samples": 30,
+    "condition": "Mesmo hash de modelo, build, CPU/GPU/driver, resolucao, energia e backend; registrar editor/runtime/auxiliares separados e soma.",
+    "timestamps": "Relogio monotono; latencia de tracking ponta a ponta inclui captura, inferencia, filtro e render. Sem pontos suficientes, resultado inconclusivo."
+  },
+  "provisional_targets": {
+    "calibrated_on_reference_hardware": false,
+    "tracking_fps_min": 30,
+    "tracking_latency_p95_ms_less_than": 100,
+    "minimum_cpu_percent_max": 50,
+    "recommended_cpu_percent_max": 25,
+    "recommended_gpu_percent_max": 30,
+    "heavy_model_ram_mib_max": 1536,
+    "export_4k_ram_mib_max": 3072,
+    "memory_growth_mib_per_hour_max": 50,
+    "status": "Metas iniciais do Plano, nao medidas nem requisitos publicados; calibrar em P19/Q12 antes da integracao."
+  },
+  "visual_comparison": {
+    "baseline_conditions": "Mesma GPU/driver/resolucao/escala; camera, pose, seed e passo de tempo fixos.",
+    "pixel_fraction_min": 0.99,
+    "channel_absolute_difference_max_8bit": 4,
+    "ssim_min": 0.98,
+    "mask_policy": "Mascaras apenas para regioes intencionalmente variaveis e versionadas por cena. Revisao humana obrigatoria; nao alargar tolerancia para ocultar falha.",
+    "validated": false
+  },
+  "limits": [
+    "Fixtures sinteticas exercitam contagem de camadas, Unicode, ilhas, buraco e partes finas; nao representam sozinhas a carga de um rig artistico completo.",
+    "Roundtrip SDK Linux/Mesa nao valida UI do Creator, Session, GPUs fisicas ou Windows limpo.",
+    "Download/hash oficial nao comprova abertura/salvamento/exportacao; esses casos pertencem a A06.",
+    "A matriz critica nao conclui auditoria/Q06: os casos completos das 89 pendencias continuam exigidos nas etapas vinculadas."
+  ]
+}

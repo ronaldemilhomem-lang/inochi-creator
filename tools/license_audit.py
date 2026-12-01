@@ -67,7 +67,10 @@ def license_ids(expression: str) -> list[str]:
 def expected_status(component: dict, policy: dict) -> str:
     ids = set(license_ids(component["licenca_concluida"]))
     if component["tipo"] == "modelo-teste":
-        return "aprovado_teste" if ids <= set(policy["teste_apenas"]) else "requer_decisao"
+        # Test fixtures may also use a license already approved for distribution.
+        # Proposed/restricted licenses still require an explicit decision.
+        allowed_tests = set(policy["teste_apenas"]) | set(policy["aprovadas"])
+        return "aprovado_teste" if ids <= allowed_tests else "requer_decisao"
     if component["distribuido"] == "nao":
         return "nao_distribuido"
     if ids & set(policy["bloqueadas"]):

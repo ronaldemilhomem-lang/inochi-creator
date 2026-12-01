@@ -37,6 +37,8 @@ jobs:
           python-version: '3.13.17'
       - name: Validar plano e mapa de codigo
         run: python tools/validate_plan.py
+      - name: Conferir criterios Q01 sem aprovar hardware ausente
+        run: python tools/check_q01.py
       - name: Testar rejeicao de planos invalidos
         run: python -m unittest discover -s tests/foundation -v
       - name: Conferir dub.selections.json contra BASE.lock
@@ -60,6 +62,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Registrar ambiente sem aprovar build do editor
         run: python tools/baseline_probe.py --output artifacts/environment.json
+      - name: Exercitar coletor Windows em perfil exclusivo de CI
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./tools/windows_reference_profile.ps1 -Role ci-only -Output artifacts/ci-only-profile.json
+          $profile = Get-Content artifacts/ci-only-profile.json -Raw | ConvertFrom-Json
+          if ($profile.role -ne 'ci-only' -or -not $profile.cpu -or $profile.ram_bytes -le 0) { throw 'Inventario Windows incompleto' }
+          if (-not $profile.graphics_api.opengl_version -or -not $profile.graphics_api.renderer) { throw "Probe WGL falhou: $($profile.graphics_api.error)" }
       - name: Guardar evidencias da fundacao
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
@@ -68,6 +78,47 @@ jobs:
           path: |
             artifacts/*.json
             artifacts/*.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  q01-corpus:
+    name: Q01 - corpus e SDK original (Linux Mesa)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+      - name: Preparar LDC fixado
+        run: python tools/setup_ldc.py --destination "${{ runner.temp }}/ivt-ldc"
+      - name: Contexto EGL de teste por software
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libegl1 libgl1 libgl1-mesa-dri
+          dpkg-query -W libegl1 libgl1 libgl1-mesa-dri
+      - name: Gerar corpus e conferir hashes
+        run: |
+          python tools/q01_fixtures.py generate
+          python tools/q01_fixtures.py check
+          python tools/check_q01.py
+      - name: Baixar fixtures oficiais autorizadas na revisao fixa
+        run: python tools/fetch_q01_references.py
+      - name: Ler salvar e reabrir sinteticos no SDK sem alterar suas fontes
+        run: python tools/verify_q01_models.py --prepare-deps
+      - name: Guardar corpus e resultados Q01
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: q01-corpus-and-sdk
+          path: |
+            artifacts/q01-fixtures/
+            artifacts/q01-reference/
+            artifacts/q01-*.json
+            artifacts/q01-*.log
+            artifacts/*-roundtrip.inx
           if-no-files-found: warn
           retention-days: 14
 
