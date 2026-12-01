@@ -1,0 +1,244 @@
+// Production function bodies are inserted unchanged by run_save_tests.py.
+// The serializer and UI are test doubles. File creation/rename/failures are real.
+module save_contract;
+
+import std.file;
+import std.path;
+import std.format;
+import std.uuid;
+import std.algorithm.searching : startsWith;
+
+class Puppet {
+    void populateTextureSlots() { }
+    void resetDrivers() { ++driverResets; }
+}
+Puppet puppet;
+string currProjectPath;
+string dialogPath;
+string[] previousProjects;
+string[] previousAutosaves;
+void function(Puppet)[] saveCallbacks;
+int errors, writerCalls, releases, driverResets;
+bool partialWriteFailure;
+enum TrackingMode { None, VMC, VTS, OSF, Dummy }
+string[string] settings, options, trackingStartedWith;
+T incSettingsGet(T)(string key, T fallback) {
+    import std.conv : to;
+    static if (is(T == string) || is(T == int)) {
+        if (auto value = key in settings) return to!T(*value);
+    }
+    return fallback;
+}
+void incTestSetTrackingMode(TrackingMode mode) { }
+void incTestRestartTracker() { trackingStartedWith = options.dup; }
+
+struct TFD_Filter { string[] patterns; string description; }
+string _(string value) { return value; }
+string __(string value) { return value; }
+Puppet incActivePuppet() { return puppet; }
+string incProjectPath() { return currProjectPath; }
+void incPopWelcomeWindow() { }
+string incShowSaveDialog(const(TFD_Filter)[] filters, string path, string title) { return dialogPath; }
+void incAddPrevProject(string path) { previousProjects ~= path; }
+void incAddPrevAutosave(string path) { previousAutosaves ~= path; }
+void incReleaseLockfile() { ++releases; }
+void incSetStatus(string message) { }
+void incSetWindowTitle(string title) { }
+void incDialog(string title, string message) { ++errors; }
+void inWriteINPPuppet(Puppet model, string path) {
+    ++writerCalls;
+    write(path, partialWriteFailure ? "partial" : "fixture-model");
+    if (partialWriteFailure) throw new Exception("Injected serializer failure after partial write");
+}
+void failingCallback(Puppet model) { throw new Exception("Injected callback failure"); }
+
+@@SAVE_PROJECT@@
+
+@@SAVE_FILE@@
+
+class CloseProbe {
+    int closed;
+    void onProjectClose() { ++closed; }
+@@SAVE_ON_CLOSE@@
+}
+
+bool unsupportedImageMessage(string message) {
+    auto ex = new Exception(message);
+    return @@IMAGE_ERROR@@;
+}
+
+@@TRACKING_SETTER@@
+
+@@TRACKING_START@@
+
+void fixture(scope void delegate(string) test) {
+    auto root = buildPath(tempDir(), "ivt-save-" ~ randomUUID().toString());
+    mkdir(root);
+    scope(exit) rmdirRecurse(root);
+    puppet = new Puppet;
+    currProjectPath = "";
+    // tinyfiledialogs cancellation is represented by null, not an empty literal.
+    dialogPath = null;
+    previousProjects = previousAutosaves = null;
+    saveCallbacks = null;
+    errors = writerCalls = releases = driverResets = 0;
+    partialWriteFailure = false;
+    settings = options = trackingStartedWith = null;
+    test(root);
+}
+
+unittest {
+    fixture((root) {
+        currProjectPath = buildPath(root, "missing", "project.inx");
+        auto handler = new CloseProbe;
+        handler.onClickYes();
+        assert(handler.closed == 0, "SAVE-01: failed write must not close the project");
+        assert(errors == 1 && writerCalls == 1 && releases == 0);
+        assert(previousProjects.length == 0);
+    });
+}
+
+unittest {
+    fixture((root) {
+        dialogPath = buildPath(root, "missing", "new-project.inx");
+        auto handler = new CloseProbe;
+        handler.onClickYes();
+        assert(handler.closed == 0, "SAVE-01: first save failure must not close");
+        assert(currProjectPath.length == 0 && previousProjects.length == 0);
+    });
+}
+
+unittest {
+    fixture((root) {
+        auto handler = new CloseProbe;
+        handler.onClickYes();
+        assert(handler.closed == 0 && errors == 0 && writerCalls == 0);
+    });
+}
+
+unittest {
+    fixture((root) {
+        currProjectPath = buildPath(root, "projeto-ç.inx");
+        write(currProjectPath, "original");
+        auto handler = new CloseProbe;
+        handler.onClickYes();
+        assert(handler.closed == 1 && errors == 0);
+        assert(readText(currProjectPath) == "fixture-model");
+        assert(previousProjects == [currProjectPath]);
+        assert(releases == 1 && driverResets == 1);
+    });
+}
+
+unittest {
+    fixture((root) {
+        auto original = buildPath(root, "original.inx");
+        currProjectPath = original;
+        write(original, "original");
+        incSaveProject(buildPath(root, "missing", "save-as.inx"));
+        assert(currProjectPath == original, "Failed Save As must preserve project path");
+        assert(readText(original) == "original" && previousProjects.length == 0);
+    });
+}
+
+unittest {
+    fixture((root) {
+        currProjectPath = buildPath(root, "original.inx");
+        auto original = currProjectPath;
+        incSaveProject(buildPath(root, "missing", "backup"), "stamp");
+        assert(previousAutosaves.length == 0, "Failed autosave must not enter history");
+        assert(currProjectPath == original && previousProjects.length == 0 && releases == 0);
+    });
+}
+
+unittest {
+    fixture((root) {
+        currProjectPath = buildPath(root, "original.inx");
+        auto original = currProjectPath;
+        auto backup = buildPath(root, "backup");
+        incSaveProject(backup, "stamp");
+        assert(previousAutosaves == [backup ~ "_stamp.inx"]);
+        assert(readText(previousAutosaves[0]) == "fixture-model");
+        assert(currProjectPath == original && previousProjects.length == 0 && releases == 0);
+    });
+}
+
+unittest {
+    fixture((root) {
+        currProjectPath = buildPath(root, "original.inx");
+        write(currProjectPath, "original");
+        partialWriteFailure = true;
+        auto handler = new CloseProbe;
+        handler.onClickYes();
+        assert(handler.closed == 0, "Serializer failure must preserve the open project");
+        assert(readText(currProjectPath) == "original");
+        assert(readText(currProjectPath ~ ".swp") == "partial");
+        assert(previousProjects.length == 0 && releases == 0);
+    });
+}
+
+unittest {
+    fixture((root) {
+        currProjectPath = buildPath(root, "directory.inx");
+        mkdir(currProjectPath);
+        auto marker = buildPath(currProjectPath, "original-marker");
+        write(marker, "original");
+        auto handler = new CloseProbe;
+        handler.onClickYes();
+        assert(handler.closed == 0, "Failed final rename must not close the project");
+        assert(readText(marker) == "original" && errors == 1);
+        assert(previousProjects.length == 0);
+    });
+}
+
+unittest {
+    fixture((root) {
+        auto original = buildPath(root, "original.inx");
+        currProjectPath = original;
+        saveCallbacks ~= &failingCallback;
+        incSaveProject(buildPath(root, "new.inx"));
+        assert(currProjectPath == original && previousProjects.length == 0);
+        assert(writerCalls == 0 && errors == 1);
+    });
+}
+
+unittest {
+    fixture((root) {
+        dialogPath = buildPath(root, "sem-extensão");
+        assert(incFileSave());
+        assert(currProjectPath == dialogPath ~ ".inx", "Remember the actual saved filename");
+        assert(readText(currProjectPath) == "fixture-model");
+    });
+}
+
+unittest {
+    assert(!unsupportedImageMessage(null));
+    foreach (message; ["", "x", "unsupport", "unrelated error", "Unsupported format"]) {
+        assert(!unsupportedImageMessage(message));
+    }
+    assert(unsupportedImageMessage("unsupported"));
+    assert(unsupportedImageMessage("unsupported image format"));
+}
+
+unittest {
+    fixture((root) {
+        settings["osf_bind_ip"] = "127.0.0.7";
+        settings["osf_bind_port"] = "20001";
+        settings["vmc_bind_port"] = "40001";
+        settings["vts_phone_ip"] = "192.168.1.23";
+        incViewportTestPresent();
+        assert("osf_bind_ip" in trackingStartedWith, "TRACK-01: restore OSF settings before restart");
+        assert(trackingStartedWith["osf_bind_ip"] == "127.0.0.7");
+        assert(trackingStartedWith["osf_bind_port"] == "20001");
+        assert(trackingStartedWith["port"] == "40001");
+        assert(trackingStartedWith["phoneIP"] == "192.168.1.23");
+    });
+}
+
+unittest {
+    fixture((root) {
+        // The setter must update the shared AA even when it starts null.
+        incTestSetAdaptorOption("address", "127.0.0.8");
+        incTestSetAdaptorOption("port", "40002");
+        assert(options["address"] == "127.0.0.8" && options["port"] == "40002");
+    });
+}

@@ -1,0 +1,22 @@
+{
+  "scope": "production save bodies and image error predicate; serializer/UI doubles; real filesystem",
+  "editor_build": false,
+  "command": [
+    "/workspace/scratch/4d010efdaf56/toolchains/ldc2-1.40.0-linux-x86_64/bin/ldc2",
+    "-unittest",
+    "-main",
+    "-boundscheck=on",
+    "-of=/workspace/scratch/4d010efdaf56/inochi-work/artifacts/image-before-fix/save-contract-tests",
+    "/workspace/scratch/4d010efdaf56/inochi-work/artifacts/image-before-fix/save_contract.d"
+  ],
+  "unittest_blocks": 12,
+  "source_ref": "working_tree",
+  "sources_sha256": {
+    "source/creator/package.d": "f0104a2bbf9db8bbd412a97010d916d3ebd59b90779b0a5d97994f67893bbcf0",
+    "source/creator/io/save.d": "2dd6f65ff79013b351471a9ba91d7186c67105755947d696b5a3e1a88a47eb81",
+    "source/creator/io/package.d": "edae6af1e0fe7240991c1715ba5fd5a6e8c98e848ace409970932c3ee8943f00"
+  },
+  "build_exit_code": 0,
+  "test_exit_code": 1,
+  "binary_sha256": "273da128b05749d603a4bce143d0f0dc937dd6f1d9e7d3181455207a834da720"
+}

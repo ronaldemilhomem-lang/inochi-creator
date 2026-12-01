@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/workspace/scratch/4d010efdaf56/toolchains/ldc2-1.40.0-linux-x86_64/bin/ldc2",
+    "-unittest",
+    "-main",
+    "-boundscheck=on",
+    "-of=/workspace/scratch/4d010efdaf56/inochi-work/artifacts/codeclist-tests",
+    "source/creator/io/codeclist.d"
+  ],
+  "editor_build": false,
+  "build_exit_code": 0,
+  "test_exit_code": 0,
+  "binary_sha256": "d6ba7985869a68d5cba3ccf5f46193315e65bae20d445ace10e6ea3ad7ca8fed"
+}

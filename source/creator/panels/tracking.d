@@ -22,8 +22,6 @@ import std.string;
 */
 class TrackingPanel : Panel {
 private:
-    string[string] optionValues;
-
     bool trackingModeCheckbox(string receiverName, string tooltip, TrackingMode mode) {
         bool track = incTestGetTrackingMode() == mode;
 
@@ -58,15 +56,13 @@ protected:
             ImVec2 avail = incAvailableSpace();
 
             if (trackingModeCheckbox("VMC", _("A reciever which uses your phone and associated app to track your body"), TrackingMode.VMC)) {
-                auto adaptorOptions = incTestGetAdaptorOptions();
-
                 string bindingIP = incSettingsGet("vmc_bind_ip", "0.0.0.0");
                 if (incInputText(_("Bind Address"), avail.x/2, bindingIP, ImGuiInputTextFlags.None)) {
                     incSettingsSet("vmc_bind_ip", bindingIP);
 
                     if (this.canParseAddr(bindingIP)) {
                         incSettingsSave();
-                        adaptorOptions["address"] = bindingIP;
+                        incTestSetAdaptorOption("address", bindingIP);
                         incTestRestartTracker();
                     }
                 }
@@ -78,7 +74,7 @@ protected:
 
                     if (bindingPort > 1 && bindingPort < ushort.max) {
                         incSettingsSave();
-                        optionValues["port"] = bindingPort.text;
+                        incTestSetAdaptorOption("port", bindingPort.text);
                         incTestRestartTracker();
                     }
                 }
@@ -93,7 +89,7 @@ protected:
 
                     if (this.canParseAddr(bindingIP)) {
                         incSettingsSave();
-                        optionValues["phoneIP"] = bindingIP;
+                        incTestSetAdaptorOption("phoneIP", bindingIP);
                         incTestRestartTracker();
                     }
                 }
@@ -107,7 +103,7 @@ protected:
 
                     if (this.canParseAddr(bindingIP)) {
                         incSettingsSave();
-                        optionValues["osf_bind_ip"] = bindingIP;
+                        incTestSetAdaptorOption("osf_bind_ip", bindingIP);
                         incTestRestartTracker();
                     }
                 }
@@ -118,7 +114,7 @@ protected:
 
                     if (bindingPort > 1 && bindingPort < ushort.max) {
                         incSettingsSave();
-                        optionValues["osf_bind_port"] = bindingPort.text;
+                        incTestSetAdaptorOption("osf_bind_port", bindingPort.text);
                         incTestRestartTracker();
                     }
                 }

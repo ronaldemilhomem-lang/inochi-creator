@@ -12,58 +12,24 @@ import std.uni;
 import std.stdio : writeln;
 import i18n;
 import std.path;
+import creator.io.codeclist : ParsedVideoCodec, parseVideoCodecs;
 
 private {
     bool hasffmpeg;
     VideoCodec[] codecs;
 
     bool parseEncoders(string output) {
-        enum LIST_START_TAG = " -------";
-        enum TAG_NAME_START = 7;
+        ParsedVideoCodec[] parsed;
+        if (!parseVideoCodecs(output, parsed)) return false;
 
-        // First we want to find where the encoding list starts
-        // FFMPEG conveniently puts " -------" at the start of the list
-        import std.algorithm.searching : countUntil;
-        ptrdiff_t start = output.countUntil(LIST_START_TAG);
-
-        // To prevent crashes due to ffmpeg changing the format they present the data in
-        // We check whether we could even find our little tag.
-        // Otherwise we'll just assume ffmpeg isn't there for now.
-        if (start == -1) return false;
-
-        // Then we get every line with the starting and ending whitespace from
-        // out earlier operation stripped out.
-        // This prevents us from getting empty entries.
-        string[] lines = splitLines(strip(output[start+LIST_START_TAG.length..$]));
-        foreach(line; lines) {
-            string sline = strip(line);
-            bool isVideoFormat = sline[2] == 'V';
-            bool supportsEncoding = sline[1] == 'E';
-
-            if (isVideoFormat && supportsEncoding) {
-
-                VideoCodec codec;
-                sline = sline[TAG_NAME_START..$];
-
-                // Fetch the tag
-                int i = 0;
-                while(i < sline.length && !isWhite(sline[i])) codec.tag ~= sline[i++];
-                
-                // This line was for some reason invalidly formatted, we're skipping it.
-                if (i >= sline.length) continue;
-
-                // Fetch the name, it'll be the remaining text with all the leading
-                // and ending whitespace stripped out
-                codec.name = strip(sline[i..$]);
-                codecs ~= codec;
-            }
+        VideoCodec[] detected;
+        foreach (entry; parsed) {
+            detected ~= VideoCodec(entry.tag, entry.name);
         }
 
-        import std.algorithm.sorting;
-        sort!((a, b) => a.name < b.name)(codecs);
-
-        codecs = VideoCodec("auto", _("Automatic"))~codecs;
-
+        import std.algorithm.sorting : sort;
+        sort!((a, b) => a.name < b.name)(detected);
+        codecs = VideoCodec("auto", _("Automatic")) ~ detected;
         return true;
     }
 

@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-11-30T23:47:42Z",
+  "environment": {
+    "os": "Windows-2022Server-10.0.20348-SP0",
+    "architecture": "AMD64",
+    "logical_cpu_count": 4,
+    "target_windows_x64": true
+  },
+  "tools": {
+    "git": {
+      "available": true,
+      "exit_code": 0,
+      "version_output": "git version 2.56.1.windows.1\n"
+    },
+    "python": {
+      "available": true,
+      "exit_code": 0,
+      "version_output": "Python 3.13.17\n"
+    },
+    "ldc2": {
+      "available": true,
+      "exit_code": 0,
+      "version_output": "LDC - the LLVM D compiler (1.40.0):\n  based on DMD v2.110.0 and LLVM 19.1.3\n  built with LDC - the LLVM D compiler (1.40.0)\n  Default target: x86_64-pc-windows-msvc\n  Host CPU: znver3\n  http://dlang.org - http://wiki.dlang.org/LDC\n\n\n  Registered Targets:\n    aarch64     - AArch64 (little endian)\n    aarch64_32  - AArch64 (little endian ILP32)\n    aarch64_be  - AArch64 (big endian)\n    amdgcn      - AMD GCN GPUs\n    arm         - ARM\n    arm64       - ARM64 (little endian)\n    arm64_32    - ARM64 (little endian ILP32)\n    armeb       - ARM (big endian)\n    avr         - Atmel AVR Microcontroller\n    bpf         - BPF (host endian)\n    bpfeb       - BPF (big endian)\n    bpfel       - BPF (little endian)\n    hexagon     - Hexagon\n    lanai       - Lanai\n    loongarch32 - 32-bit LoongArch\n    loongarch64 - 64-bit LoongArch\n    mips        - MIPS (32-bit big endian)\n    mips64      - MIPS (64-bit big endian)\n    mips64el    - MIPS (64-bit little endian)\n    mipsel      - MIPS (32-bit little endian)\n    msp430      - MSP430 [experimental]\n    nvptx       - NVIDIA PTX 32-bit\n    nvptx64     - NVIDIA PTX 64-bit\n    ppc32       - PowerPC 32\n    ppc32le     - PowerPC 32 LE\n    ppc64       - PowerPC 64\n    ppc64le     - PowerPC 64 LE\n    r600        - AMD GPUs HD2XXX-HD6XXX\n    riscv32     - 32-bit RISC-V\n    riscv64     - 64-bit RISC-V\n    sparc       - Sparc\n    sparcel     - Sparc LE\n    sparcv9     - Sparc V9\n    spirv       - SPIR-V Logical\n    spirv32     - SPIR-V 32-bit\n    spirv64     - SPIR-V 64-bit\n    systemz     - SystemZ\n    thumb       - Thumb\n    thumbeb     - Thumb (big endian)\n    ve          - VE\n    wasm32      - WebAssembly 32-bit\n    wasm64      - WebAssembly 64-bit\n    x86         - 32-bit X86: Pentium-Pro and above\n    x86-64      - 64-bit X86: EM64T and AMD64\n    xcore       - XCore\n    xtensa      - Xtensa 32\n"
+    },
+    "dub": {
+      "available": true,
+      "exit_code": 0,
+      "version_output": "DUB version 1.39.0-beta.1, built on Dec 15 2024\n"
+    },
+    "cmake": {
+      "available": true,
+      "exit_code": 0,
+      "version_output": "cmake version 3.31.6\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).\n"
+    },
+    "ninja": {
+      "available": true,
+      "exit_code": 0,
+      "version_output": "1.13.2\n"
+    }
+  },
+  "manifest_sha256": "2188fe85c00d8f8aad3d19587740472418bd8e5156832472ca1cc031231c4351",
+  "probe_only": false,
+  "application_build": "failed",
+  "application_executed": false,
+  "clean_windows_validated": false,
+  "baseline_approved": false,
+  "commands": [
+    [
+      "dub",
+      "build",
+      "--config=meta",
+      "--yes"
+    ],
+    [
+      "dub",
+      "build",
+      "--compiler=ldc2",
+      "--arch=x86_64",
+      "--config=win32-full",
+      "--yes"
+    ]
+  ],
+  "duration_seconds": 186.346,
+  "log_filename": "windows-application-build.log",
+  "exit_code": 2
+}

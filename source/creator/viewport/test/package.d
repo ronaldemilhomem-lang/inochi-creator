@@ -219,6 +219,8 @@ void incViewportTestPresent() {
     incTestSetAdaptorOption("address", incSettingsGet("vmc_bind_ip", "0.0.0.0"));
     incTestSetAdaptorOption("port", incSettingsGet("vmc_bind_port", 39540).text);
     incTestSetAdaptorOption("phoneIP", incSettingsGet("vts_phone_ip", "0.0.0.0"));
+    incTestSetAdaptorOption("osf_bind_ip", incSettingsGet("osf_bind_ip", "0.0.0.0"));
+    incTestSetAdaptorOption("osf_bind_port", incSettingsGet("osf_bind_port", 11573).text);
     incTestSetAdaptorOption("appName", "inochi-creator");
     incTestRestartTracker();
 }

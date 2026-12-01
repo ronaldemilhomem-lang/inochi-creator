@@ -1,0 +1,53 @@
+["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-c", "import csv, hashlib, json, subprocess\nfrom pathlib import Path\n\nroot = Path.cwd()\ndata = root / 'docs/evidencias/etapas/dados/a03'\nhistory = json.loads((data / 'historico.json').read_text(encoding='utf-8'))\nrows = list(csv.DictReader((root / 'docs/revisao-upstream.csv').open(encoding='utf-8')))\ncommits = subprocess.check_output([\n    'git', 'rev-list', '--reverse',\n    history['base_commit'] + '..' + history['candidate_commit'],\n]).decode().splitlines()\nassert commits == [r['commit'] for r in history['commits']]\nassert commits == [r['commit'] for r in rows]\nassert len(commits) == 35\nfor entry in history['commits']:\n    subprocess.run(['git', 'merge-base', '--is-ancestor', entry['commit'],\n                    history['candidate_commit']], check=True)\n    patch = subprocess.check_output(['git', 'diff', '--binary', '--no-ext-diff',\n              '--no-textconv', entry['parent'], entry['commit'], '--'])\n    assert hashlib.sha256(patch).hexdigest() == entry['patch_sha256']\nexternal = json.loads((data / 'fontes-externas.json').read_text(encoding='utf-8'))\nfor candidate in external['candidate_forks']:\n    for source in candidate['files'].values():\n        content = source['content'].encode()\n        header = b'blob ' + str(len(content)).encode() + b'\\0'\n        assert hashlib.sha1(header + content).hexdigest() == source['git_blob_sha']\n        assert hashlib.sha256(content).hexdigest() == source['sha256']\nfor pr in external['pull_requests']:\n    assert not pr['applied']\n    for source in pr['patch_files']:\n        assert hashlib.sha256(source['patch'].encode()).hexdigest() == source['patch_sha256']\nprint('35 commits, oito blobs externos e patches registrados conferidos')"]
+35 commits, oito blobs externos e patches registrados conferidos
+
+exit_code=0
+
+["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "tools/validate_plan.py"]
+{
+  "etapas": 100,
+  "pendencias": 89,
+  "grafo_aciclico": true,
+  "status": {
+    "concluido": 3,
+    "pendente": 96,
+    "em_andamento": 1
+  },
+  "liberadas": [
+    "A04",
+    "Q01",
+    "P01",
+    "P02",
+    "Q07"
+  ],
+  "pontos_integracao": 32
+}
+
+exit_code=0
+
+["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-m", "unittest", "discover", "-s", "tests/foundation", "-v"]
+test_actual_plan_has_100_steps_89_requirements_and_no_cycles (test_plan.PlanValidationTests.test_actual_plan_has_100_steps_89_requirements_and_no_cycles) ... ok
+test_catches_missing_source_in_map (test_plan.PlanValidationTests.test_catches_missing_source_in_map) ... ok
+test_policy_decided_does_not_approve_execution (test_plan.PlanValidationTests.test_policy_decided_does_not_approve_execution) ... ok
+test_rejects_completion_without_evidence (test_plan.PlanValidationTests.test_rejects_completion_without_evidence) ... ok
+test_rejects_cross_namespace_evidence (test_plan.PlanValidationTests.test_rejects_cross_namespace_evidence) ... ok
+test_rejects_dependency_cycle (test_plan.PlanValidationTests.test_rejects_dependency_cycle) ... ok
+test_rejects_duplicate_audit_id (test_plan.PlanValidationTests.test_rejects_duplicate_audit_id) ... ok
+test_rejects_missing_roadmap_step (test_plan.PlanValidationTests.test_rejects_missing_roadmap_step) ... ok
+test_rejects_premature_start (test_plan.PlanValidationTests.test_rejects_premature_start) ... ok
+test_rejects_traversal_in_evidence (test_plan.PlanValidationTests.test_rejects_traversal_in_evidence) ... ok
+test_rejects_unknown_dependency (test_plan.PlanValidationTests.test_rejects_unknown_dependency) ... ok
+test_exit_zero_without_executable_is_not_compiled (test_probe.BaselineProbeTests.test_exit_zero_without_executable_is_not_compiled) ... ok
+test_missing_compiler_blocks_build (test_probe.BaselineProbeTests.test_missing_compiler_blocks_build) ... ok
+test_preflight_success_is_not_application_build (test_probe.BaselineProbeTests.test_preflight_success_is_not_application_build) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.014s
+
+OK
+
+exit_code=0
+
+["git", "diff", "--check"]
+
+exit_code=0

@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "status": "candidate_not_approved",
+  "recorded_at": "2026-11-30",
+  "creator": {
+    "repository": "https://github.com/ronaldemilhomem-lang/inochi-creator",
+    "branch": "v0_8",
+    "commit": "dba60811cff224f8cc9ce367b1d9291bfa5f7640",
+    "tree": "d36af226543d171983dc97bd541642854ab40a2c",
+    "manifest_sha256": "f98b34022745cea93c513bd17be9114ae82f7f722dc53791502b597f1f8c5c9c"
+  },
+  "comparison": {
+    "tag": "v0.8.6",
+    "tag_object": "ca34542f471106f64af4c8290c5d113300b6c862",
+    "commit": "371e5f4e21117102dbecc82371bfd9a6e2f5df02",
+    "commits_ahead": 35
+  },
+  "selection_review": {
+    "stage": "A03",
+    "status": "static_selection_complete_build_approval_pending",
+    "candidate_creator_commit": "dba60811cff224f8cc9ce367b1d9291bfa5f7640",
+    "verified_local_patch_commit": "ceec86fafd1f1ed7a7f97c2359bb37aea908e6af",
+    "decision": "retain_candidate_with_A02_fixes_for_A04_pilot",
+    "evidence": "docs/evidencias/etapas/A03.md",
+    "adr": "docs/decisoes/ADR-001-base-candidata.md",
+    "external_patches_applied": false
+  },
+  "candidates": [
+    {
+      "component": "inochi2d",
+      "tag": "v0.8.7",
+      "commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+      "approved": false
+    },
+    {
+      "component": "inochi-session",
+      "tag": "v0.8.7",
+      "commit": "e31b8f5c2b843bcba89a06a20c106c2cf9e18ecf",
+      "approved": false
+    },
+    {
+      "component": "i2d-imgui",
+      "tag": "v0.8.0",
+      "commit": "d943c318ab8f1a915d5387deb005a8961e2b1d2c",
+      "approved": false
+    }
+  ],
+  "toolchain": {
+    "ldc": "1.40.0",
+    "dub_observed_linux": "1.39.0-beta.1",
+    "windows_validated": false,
+    "linux_archive_sha256": "0da61ed2ea96583aa0ccbeb00f8d78983b23d1e87b84a6f2098eb12059475b27",
+    "windows_archive_sha256": "57acfce11e746719e23fbc0dc116782d14208edcb468793c0476134594befd9f"
+  },
+  "resolved_dependencies": null,
+  "approved_combination": null,
+  "approval_requires": [
+    "A04 dependencies and native submodules fixed",
+    "A05 clean Windows builds",
+    "A06 open/save/export fixtures",
+    "P01 licenses and assets"
+  ]
+}

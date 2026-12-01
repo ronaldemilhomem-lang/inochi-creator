@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "package": "i2d-imgui",
+  "tag": "v0.8.1",
+  "commit": "c6a78f4a7510fd31a86998b7ceedfc2916ecfae0",
+  "repository": "https://github.com/Inochi2D/i2d-imgui",
+  "source": "Git tree and .gitmodules from this exact commit",
+  "status": "identified_not_built_or_approved",
+  "submodules": [
+    {
+      "path": "deps/SDL",
+      "commit": "031912c4b6c5db80b443f04aa56fec3e4e645153"
+    },
+    {
+      "path": "deps/cimgui",
+      "commit": "49bb5ce65f7d5eeab7861d8ffd5aa2a58ca8f08c"
+    },
+    {
+      "path": "deps/freetype",
+      "commit": "d6857981239ea5f6e95cb4eb4402307f3527760a"
+    },
+    {
+      "path": "deps/glbinding",
+      "commit": "55634e35bd8d8bf58cb36f6ed81af0a0f0939973"
+    },
+    {
+      "path": "deps/glfw",
+      "commit": "3327050ca66ad34426a82c217c2d60ced61526b7"
+    }
+  ],
+  "next": "Obtain a real checkout and recursive gitlinks, register in DUB, then repeat Windows baseline. Do not use current default branches."
+}
