@@ -57,3 +57,37 @@ class BaselineProbeTests(unittest.TestCase):
         self.assertEqual(report["application_build"], "failed_no_executable")
         self.assertFalse(report["clean_windows_validated"])
         self.assertFalse(report["baseline_approved"])
+
+    def test_pinned_build_skips_registry_and_isolates_dub_home(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.workspace(directory)
+            output = root / "probe.json"
+            dub_home = root / "dub-home"
+            args = ["baseline_probe.py", "--build", "--pinned-dub-home", str(dub_home), "--output", str(output)]
+            calls = []
+
+            def fake_run(command, **kwargs):
+                calls.append((command, kwargs.get("env") or {}))
+                (root / "out").mkdir(exist_ok=True)
+                (root / "out" / "inochi-creator").write_bytes(b"fixture-binary")
+                return SimpleNamespace(returncode=0)
+
+            with patch.object(baseline_probe, "ROOT", root), \
+                 patch.object(sys, "argv", args), \
+                 patch.object(baseline_probe, "run_version", return_value={"available": True}), \
+                 patch.object(baseline_probe.platform, "system", return_value="Linux"), \
+                 patch.object(baseline_probe.platform, "platform", return_value="Linux-test-fixture"), \
+                 patch.object(baseline_probe.platform, "machine", return_value="x86_64"), \
+                 patch.object(baseline_probe.subprocess, "run", side_effect=fake_run), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                code = baseline_probe.main()
+            report = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(code, 0)
+        command, env = calls[-1]
+        self.assertIn("--skip-registry=all", command)
+        self.assertNotIn("--yes", command)
+        self.assertEqual(env["DUB_HOME"], str(dub_home.resolve()))
+        self.assertEqual(report["output_files"][0]["path"], "inochi-creator")
+        self.assertTrue(report["pinned"])
+        self.assertFalse(report["baseline_approved"])
+

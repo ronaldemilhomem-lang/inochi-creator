@@ -1,0 +1,158 @@
+"""BASE.lock pins, dub.selections.json consistency and fetch verification (A04)."""
+import contextlib
+import copy
+import io
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import pinned_deps
+
+
+def git(directory, *args):
+    return subprocess.run(["git", "-C", str(directory), *args], check=True,
+                          capture_output=True, text=True).stdout.strip()
+
+
+class LockTests(unittest.TestCase):
+    def setUp(self):
+        self.lock = json.loads((ROOT / "BASE.lock").read_text(encoding="utf-8"))
+
+    def write(self, lock):
+        handle = tempfile.NamedTemporaryFile("w", suffix=".lock", delete=False, encoding="utf-8")
+        with handle:
+            json.dump(lock, handle)
+        self.addCleanup(Path(handle.name).unlink)
+        return Path(handle.name)
+
+    def test_repository_lock_is_valid_and_not_approved(self):
+        lock = pinned_deps.load_lock(ROOT / "BASE.lock")
+        self.assertIsNone(lock["approved_combination"])
+        self.assertFalse(lock["dub"]["registry_used"])
+        linked = [d for d in lock["dub_dependencies"] if d["role"] == "linked_windows"]
+        self.assertEqual(len(linked), 23)
+        pending = [d["name"] for d in lock["dub_dependencies"] if not d.get("commit")]
+        for name in pending:
+            self.assertIn(f"A04: {name} fixado por commit/tree conferido pelo CI", lock["approval_requires"])
+
+    def test_committed_selections_match_lock(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(pinned_deps.main(["selections", "--check"]), 0)
+
+    def test_selections_exclude_build_tools_and_use_relative_paths(self):
+        lock = pinned_deps.load_lock(ROOT / "BASE.lock")
+        document = json.loads(pinned_deps.selections_document(
+            lock["dub_dependencies"], ROOT / ".deps", ROOT / "dub.selections.json"))
+        self.assertNotIn("gitver", document["versions"])
+        self.assertEqual(document["versions"]["inochi2d"], {"path": ".deps/inochi2d"})
+
+    def test_rejects_duplicate_bad_sha_http_and_silent_unpinned(self):
+        cases = []
+        duplicate = copy.deepcopy(self.lock)
+        duplicate["dub_dependencies"].append(copy.deepcopy(duplicate["dub_dependencies"][0]))
+        cases.append(duplicate)
+        bad_sha = copy.deepcopy(self.lock)
+        bad_sha["dub_dependencies"][0]["commit"] = "1234"
+        cases.append(bad_sha)
+        http = copy.deepcopy(self.lock)
+        http["dub_dependencies"][0]["repository"] = "http://example.invalid/x"
+        cases.append(http)
+        silent = copy.deepcopy(self.lock)
+        silent["dub_dependencies"][0]["commit"] = None
+        silent["dub_dependencies"][0].pop("pin_status", None)
+        cases.append(silent)
+        for lock in cases:
+            with self.assertRaises(pinned_deps.LockError):
+                pinned_deps.load_lock(self.write(lock))
+
+    def test_alternative_must_be_registered(self):
+        lock = pinned_deps.load_lock(ROOT / "BASE.lock")
+        swapped = pinned_deps.apply_alternatives(lock, ["i2d-imgui=0.8.0"])
+        imgui = next(d for d in swapped if d["name"] == "i2d-imgui")
+        self.assertEqual(imgui["commit"], "d943c318ab8f1a915d5387deb005a8961e2b1d2c")
+        self.assertNotIn("decision", imgui)
+        with self.assertRaises(pinned_deps.LockError):
+            pinned_deps.apply_alternatives(lock, ["i2d-imgui=9.9.9"])
+
+
+class FetchTests(unittest.TestCase):
+    """Uses local repositories; file transport is allowed only inside these tests."""
+
+    def setUp(self):
+        self.temp = Path(tempfile.mkdtemp())
+        self.addCleanup(subprocess.run, ["rm", "-rf", str(self.temp)])
+        self.upstream = self.temp / "upstream"
+        self.upstream.mkdir()
+        git(self.upstream, "init", "-q")
+        (self.upstream / "LICENSE").write_text("fixture license\n", encoding="utf-8")
+        (self.upstream / "dub.sdl").write_text('name "fixture"\n', encoding="utf-8")
+        git(self.upstream, "add", "-A")
+        git(self.upstream, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "v1")
+        git(self.upstream, "tag", "v1.0.0")
+        self.commit = git(self.upstream, "rev-parse", "HEAD")
+        self.tree = git(self.upstream, "rev-parse", "HEAD^{tree}")
+        self.dep = {"name": "fixture", "version": "1.0.0", "repository": self.upstream.as_uri(),
+                    "tag": "v1.0.0", "commit": self.commit, "tree": self.tree, "role": "linked_windows",
+                    "license_files": [{"file": "LICENSE", "sha256": pinned_deps.sha256(self.upstream / "LICENSE")}]}
+        patcher = patch.object(pinned_deps, "GIT_SAFE", ["-c", "protocol.file.allow=always"])
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_fetch_verifies_then_reuses(self):
+        dest = self.temp / "deps" / "fixture"
+        first = pinned_deps.fetch_one(self.dep, dest, allow_unpinned=False)
+        self.assertEqual((first["action"], first["status"]), ("fetched", "verified"))
+        self.assertEqual(first["describe"], "v1.0.0")
+        second = pinned_deps.fetch_one(self.dep, dest, allow_unpinned=False)
+        self.assertEqual(second["action"], "reused")
+
+    def test_tampered_tree_and_license_are_rejected(self):
+        for key, value in (("tree", "0" * 40), ("license_files", [{"file": "LICENSE", "sha256": "0" * 64}])):
+            dep = dict(self.dep, **{key: value})
+            with self.assertRaises(pinned_deps.LockError):
+                pinned_deps.fetch_one(dep, self.temp / key, allow_unpinned=False)
+
+    def test_moved_tag_is_rejected(self):
+        (self.upstream / "dub.sdl").write_text('name "fixture2"\n', encoding="utf-8")
+        git(self.upstream, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "v2")
+        git(self.upstream, "tag", "-f", "v1.0.0")
+        with self.assertRaises(pinned_deps.LockError):
+            pinned_deps.fetch_one(self.dep, self.temp / "moved", allow_unpinned=False)
+
+    def test_unpinned_requires_explicit_flag(self):
+        dep = dict(self.dep, commit=None, tree=None, pin_status="tag_only_pending_ci")
+        with self.assertRaises(pinned_deps.LockError):
+            pinned_deps.fetch_one(dep, self.temp / "a", allow_unpinned=False)
+        entry = pinned_deps.fetch_one(dep, self.temp / "b", allow_unpinned=True)
+        self.assertEqual(entry["status"], "unpinned_resolved_from_tag")
+        self.assertEqual(entry["actual_commit"], self.commit)
+
+    def test_unexpected_submodule_set_is_rejected(self):
+        child = self.temp / "child"
+        child.mkdir()
+        git(child, "init", "-q")
+        (child / "f").write_text("x", encoding="utf-8")
+        git(child, "add", "-A")
+        git(child, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "c")
+        git(self.upstream, "-c", "protocol.file.allow=always", "submodule", "add", "-q", child.as_uri(), "deps/child")
+        git(self.upstream, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "sub")
+        git(self.upstream, "tag", "-f", "v1.0.0")
+        dep = dict(self.dep, commit=git(self.upstream, "rev-parse", "HEAD"),
+                   tree=git(self.upstream, "rev-parse", "HEAD^{tree}"),
+                   submodules=[{"path": "deps/other", "commit": "0" * 40, "tree": "0" * 40}])
+        with self.assertRaises(pinned_deps.LockError):
+            pinned_deps.fetch_one(dep, self.temp / "subs", allow_unpinned=False)
+        dep["submodules"] = [{"path": "deps/child", "commit": git(child, "rev-parse", "HEAD"),
+                              "tree": git(child, "rev-parse", "HEAD^{tree}")}]
+        entry = pinned_deps.fetch_one(dep, self.temp / "subs-ok", allow_unpinned=False)
+        self.assertEqual(entry["submodules"][0]["status"], "verified")
+
+
+if __name__ == "__main__":
+    unittest.main()

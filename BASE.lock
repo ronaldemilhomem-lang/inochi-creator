@@ -1,19 +1,23 @@
 {
-  "schema_version": 1,
-  "status": "candidate_not_approved",
+  "schema_version": 2,
+  "status": "pinned_linux_compiled_windows_pending",
   "recorded_at": "2026-11-30",
   "creator": {
     "repository": "https://github.com/ronaldemilhomem-lang/inochi-creator",
     "branch": "v0_8",
     "commit": "dba60811cff224f8cc9ce367b1d9291bfa5f7640",
     "tree": "d36af226543d171983dc97bd541642854ab40a2c",
-    "manifest_sha256": "f98b34022745cea93c513bd17be9114ae82f7f722dc53791502b597f1f8c5c9c"
+    "manifest_sha256": "f98b34022745cea93c513bd17be9114ae82f7f722dc53791502b597f1f8c5c9c",
+    "fork_patch_commit": "ceec86fafd1f1ed7a7f97c2359bb37aea908e6af",
+    "manifest_requirement_inochi2d": "~>0.8.7",
+    "displayed_version_note": "source/creator/ver.d versionado declara v0.8.6 apesar de 35 commits adiante; ver A04"
   },
   "comparison": {
     "tag": "v0.8.6",
     "tag_object": "ca34542f471106f64af4c8290c5d113300b6c862",
     "commit": "371e5f4e21117102dbecc82371bfd9a6e2f5df02",
-    "commits_ahead": 35
+    "commits_ahead": 35,
+    "manifest_requirement_inochi2d": "~>0.8.6"
   },
   "selection_review": {
     "stage": "A03",
@@ -25,39 +29,824 @@
     "adr": "docs/decisoes/ADR-001-base-candidata.md",
     "external_patches_applied": false
   },
-  "candidates": [
-    {
-      "component": "inochi2d",
-      "tag": "v0.8.7",
-      "commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
-      "approved": false
-    },
+  "runtime_companions": [
     {
       "component": "inochi-session",
       "tag": "v0.8.7",
       "commit": "e31b8f5c2b843bcba89a06a20c106c2cf9e18ecf",
-      "approved": false
-    },
-    {
-      "component": "i2d-imgui",
-      "tag": "v0.8.0",
-      "commit": "d943c318ab8f1a915d5387deb005a8961e2b1d2c",
-      "approved": false
+      "approved": false,
+      "note": "Não é dependência de build do Creator; fixado para testes de reprodução em A06/P06."
     }
   ],
   "toolchain": {
     "ldc": "1.40.0",
-    "dub_observed_linux": "1.39.0-beta.1",
-    "windows_validated": false,
+    "ldc_frontend": "DMD v2.110.0",
+    "ldc_llvm": "19.1.3",
+    "dub_bundled_with_ldc": "1.39.0-beta.1",
     "linux_archive_sha256": "0da61ed2ea96583aa0ccbeb00f8d78983b23d1e87b84a6f2098eb12059475b27",
-    "windows_archive_sha256": "57acfce11e746719e23fbc0dc116782d14208edcb468793c0476134594befd9f"
+    "windows_archive_sha256": "57acfce11e746719e23fbc0dc116782d14208edcb468793c0476134594befd9f",
+    "linux_local_observed": {
+      "os": "Ubuntu 24.04 (contêiner de autoria)",
+      "gcc": "13.3.0",
+      "cmake": "3.28.3",
+      "libsdl2-dev": "2.30.0+dfsg-1ubuntu3.1",
+      "libfreetype-dev": "2.13.2+dfsg-1ubuntu0.2"
+    },
+    "windows_observed": null,
+    "windows_validated": false
   },
-  "resolved_dependencies": null,
+  "dub": {
+    "registry_used": false,
+    "procedure": "python tools/pinned_deps.py fetch --dub-home <DUB_HOME isolado>; dub build --skip-registry=all com DUB_HOME definido",
+    "selections_file": "dub.selections.json",
+    "deps_dir": ".deps",
+    "build_tool_registration": "gitver/semver via dub add-local no DUB_HOME isolado; usados pelo preBuildCommands do inochi2d"
+  },
+  "dub_dependencies": [
+    {
+      "name": "bcaa",
+      "version": "0.0.8",
+      "repository": "https://github.com/aferust/bcaa",
+      "tag": "v0.0.8",
+      "commit": "88c9ca896e584ce4c25abc1a3b55d198df73daea",
+      "tree": "db10534853220acef8d917d71b8986ca39c43d1c",
+      "role": "linked_windows",
+      "license_declared": "boost",
+      "license_files": []
+    },
+    {
+      "name": "bindbc-loader",
+      "version": "1.0.3",
+      "repository": "https://github.com/BindBC/bindbc-loader",
+      "tag": "v1.0.3",
+      "commit": "7a909f39681616399197511d0f002c405c386b5e",
+      "tree": "f92e3ded27762d6f674ec20f6100e31e52bf9495",
+      "role": "linked_windows",
+      "license_declared": "Boost",
+      "license_files": [
+        {
+          "file": "LICENSE_1_0.txt",
+          "sha256": "8d8291caf1cee26d23acf3eb67c9f9a2d58f1c681b16a4fbe8cbfb9e3c0b5a9b"
+        }
+      ]
+    },
+    {
+      "name": "bindbc-sdl",
+      "version": "1.1.3",
+      "repository": "https://github.com/BindBC/bindbc-sdl",
+      "tag": "v1.1.3",
+      "commit": "d6db25d1511588ae24d9debd964d9e3dba3167bc",
+      "tree": "bb1316184d8ddded0bcf1a45af73452dcaedce37",
+      "role": "linked_windows",
+      "license_declared": "Boost",
+      "license_files": [
+        {
+          "file": "LICENSE_1_0.txt",
+          "sha256": "8d8291caf1cee26d23acf3eb67c9f9a2d58f1c681b16a4fbe8cbfb9e3c0b5a9b"
+        }
+      ]
+    },
+    {
+      "name": "dcv",
+      "version": "0.3.0",
+      "repository": "https://github.com/libmir/dcv",
+      "tag": "v0.3.0",
+      "commit": "fc23041a33157c9aecbe7937cd84fa7a01a8cda7",
+      "tree": "9d46dc9039e4c3d05146ced03acea0a6d7fcbf30",
+      "role": "linked_windows",
+      "license_declared": "BSL-1.0",
+      "license_files": [
+        {
+          "file": "LICENSE_1_0.txt",
+          "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+        }
+      ]
+    },
+    {
+      "name": "ddbus",
+      "version": "3.0.0-beta.2",
+      "repository": "https://github.com/trishume/ddbus",
+      "tag": "v3.0.0-beta.2",
+      "commit": "ab95199093483bfd8860acb979a4b2016ca2025b",
+      "tree": "17177ba092ffb8228fb45af0f40f87ded516266b",
+      "role": "linked_linux_only",
+      "license_declared": "MIT",
+      "license_files": []
+    },
+    {
+      "name": "diet-ng",
+      "version": "1.8.4",
+      "repository": "https://github.com/rejectedsoftware/diet-ng",
+      "tag": "v1.8.4",
+      "commit": "8ac2ab606aedfc7621ec4835a93fbfef0b1d772a",
+      "tree": "ae78e04b572084ab4aa4f5dd8ff08f067c3ebec6",
+      "role": "resolution_only",
+      "license_declared": "MIT",
+      "license_files": [
+        {
+          "file": "LICENSE.txt",
+          "sha256": "a80196f764bd6871a8e53a5161edb27670efb48427f8371e51fda00e9272182b"
+        }
+      ]
+    },
+    {
+      "name": "dportals",
+      "version": "0.1.0",
+      "repository": "https://github.com/Inochi2D/dportals",
+      "tag": "v0.1.0",
+      "commit": "52e805408bc43c2f74a480e16e17d8d58682fd1f",
+      "tree": "e1fa62d9425f6f767e98a12bfc393248d3616579",
+      "role": "linked_linux_only",
+      "license_declared": "BSD 2-clause",
+      "license_files": []
+    },
+    {
+      "name": "dunit",
+      "version": "1.0.16",
+      "repository": "https://github.com/nomad-software/dunit",
+      "tag": "v1.0.16",
+      "commit": "7aabca699cbfe32581754b19a2b93d1b4178ebdc",
+      "tree": "046f8413df050174594dfcf208ed70b4db0d1292",
+      "role": "linked_linux_only",
+      "license_declared": "MIT",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "f64cf5e20be9b457a65fc5d26b7368664e4ca929c79955361eb3ecb9a0393a83"
+        }
+      ]
+    },
+    {
+      "name": "during",
+      "version": "0.6.0",
+      "repository": "https://github.com/tchaloupka/during",
+      "tag": "v0.6.0",
+      "commit": "3cd81909a4204b94da7de9f7b9d8e707a7360e74",
+      "tree": "03dbd1a58c45be277058c072cc6d153e25a0d08d",
+      "role": "resolution_only",
+      "license_declared": "BSL-1.0",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+        }
+      ]
+    },
+    {
+      "name": "dxml",
+      "version": "0.4.5",
+      "repository": "https://github.com/jmdavis/dxml",
+      "tag": "v0.4.5",
+      "commit": "8d5d0e84596efda20ed6a3d19b15499be2160f7f",
+      "tree": "2dc98b351000ab390c7f1c6487f7032bca810a00",
+      "role": "linked_windows",
+      "license_declared": "BSL-1.0",
+      "license_files": [
+        {
+          "file": "LICENSE.txt",
+          "sha256": "0098864e9b11e6550f39b8f7b3cb405cb12fd7ac5e56cddeab77100649554c17"
+        }
+      ]
+    },
+    {
+      "name": "eventcore",
+      "version": "0.9.41",
+      "repository": "https://github.com/vibe-d/eventcore",
+      "tag": "v0.9.41",
+      "commit": "d623aa445b1492e7b7ef99ae2daec5d521ded5b7",
+      "tree": "9f5017a444e61ec58685ac2c14110b10ccd0f252",
+      "role": "resolution_only",
+      "license_declared": "MIT",
+      "license_files": [
+        {
+          "file": "LICENSE.txt",
+          "sha256": "11610b0cde489d99f2bdc47cbfc9c37e931b71c95fe86e2389e408a4c4df443b"
+        },
+        {
+          "file": "LICENSE_DE.txt",
+          "sha256": "611f9114230101c81da194bb91ef7dfbd8fbf9bf76d87a14ab6a093752c390a0"
+        }
+      ]
+    },
+    {
+      "name": "facetrack-d",
+      "version": "0.8.0",
+      "repository": "https://github.com/Inochi2D/facetrack-d",
+      "tag": "v0.8.0",
+      "commit": "7041cd9c13d494ad6f4cc225e79fc51e5528eb0f",
+      "tree": "c0f910e5240b2424a2e20cc51663e27c95d10180",
+      "role": "linked_windows",
+      "license_declared": "BSD 2-clause",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "9f7bb17c763ba16682d961b89b073004a37213a273ff10d9401fab8acb5ae34d"
+        }
+      ]
+    },
+    {
+      "name": "fghj",
+      "version": "1.0.2",
+      "repository": "https://github.com/Inochi2D/fghj",
+      "tag": "v1.0.2",
+      "commit": "cb73df65e289c820e801c62401c8048c03c806bf",
+      "tree": "f4db6e2e646db186faee9351c153d2522685e4dd",
+      "role": "linked_windows",
+      "license_declared": "BSL-1.0",
+      "license_files": [
+        {
+          "file": "LICENSE.md",
+          "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+        }
+      ]
+    },
+    {
+      "name": "gitver",
+      "version": "1.7.2",
+      "repository": "https://github.com/Inochi2D/gitver",
+      "tag": "v1.7.2",
+      "commit": "47eeace75b7329771ab3e7abdf5d8537a519841c",
+      "tree": "03665d00438ae3a7addd344bb5a057a714ff97f3",
+      "role": "build_tool",
+      "license_declared": "BSD 2-clause",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "32fdecbe0ddaa5e93ad5c1fc5540c47a5cef1130a38f523a3b50a5a84f91d1a3"
+        }
+      ]
+    },
+    {
+      "name": "i18n-d",
+      "version": "1.0.2",
+      "repository": "https://github.com/KitsunebiGames/i18n",
+      "tag": "v1.0.2",
+      "commit": "75c57ea0889d459b73765d932aec02f9b3e71b80",
+      "tree": "8d8082d5473ae5a427442695047d3135bfc30f7f",
+      "role": "linked_windows",
+      "license_declared": "BSD 2-clause",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "1bcd345cebc7385663b7b4a9a4e9be00e5276ec5d582ce0ae00fd99c9121d702"
+        }
+      ]
+    },
+    {
+      "name": "i2d-imgui",
+      "version": "0.8.1",
+      "repository": "https://github.com/Inochi2D/i2d-imgui",
+      "tag": "v0.8.1",
+      "commit": "c6a78f4a7510fd31a86998b7ceedfc2916ecfae0",
+      "tree": "edb7d7f28166f0e27ee95234a3cd5146341eaa35",
+      "role": "linked_windows",
+      "license_declared": "Boost",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "4229cdf0d1e4827c40854e08c22a534d514c7ef849f0575304dcb2084fbe2e6f"
+        }
+      ],
+      "submodules": [
+        {
+          "path": "deps/SDL",
+          "repository": "https://github.com/libsdl-org/SDL.git",
+          "commit": "031912c4b6c5db80b443f04aa56fec3e4e645153",
+          "tree": "ae766606144246097839297946b79899f039b754",
+          "license_files": [
+            {
+              "file": "LICENSE.txt",
+              "sha256": "9928507f684c1965d07f2b6ef4b4723d5efc2f6b4ab731f743a413c51c319927"
+            }
+          ],
+          "build_use": "compilado no Windows/macOS (SDL2.dll); no Linux usa o SDL do sistema"
+        },
+        {
+          "path": "deps/cimgui",
+          "repository": "https://github.com/Inochi2D/cimgui.git",
+          "commit": "49bb5ce65f7d5eeab7861d8ffd5aa2a58ca8f08c",
+          "tree": "b8e8ab6a13d289b89e2bf82faafbf879a0255394",
+          "license_files": [
+            {
+              "file": "LICENSE",
+              "sha256": "cf6a4390b1ae5b4dfbc79a4ab33c58852db4f17b3f5c6d9300f278050223884d"
+            }
+          ],
+          "build_use": "compilado (cimgui estático)"
+        },
+        {
+          "path": "deps/cimgui/imgui",
+          "repository": "https://github.com/Inochi2D/imgui.git",
+          "commit": "dd5b7c6847372016f45d5b5abda687bd5cd19224",
+          "tree": "66607502e87cdfe3cc99c6e3632ad2ba91248695",
+          "license_files": [
+            {
+              "file": "LICENSE.txt",
+              "sha256": "1b64b23b817e547982a86984685f5e9337695caa542753fb6f08d502d5208e38"
+            }
+          ],
+          "build_use": "compilado via cimgui"
+        },
+        {
+          "path": "deps/freetype",
+          "repository": "https://github.com/freetype/freetype.git",
+          "commit": "d6857981239ea5f6e95cb4eb4402307f3527760a",
+          "tree": "932a79c10b9aba5c3f8ac08f581fdc875f11dd6d",
+          "license_files": [
+            {
+              "file": "LICENSE.TXT",
+              "sha256": "c85e842b7ff04d95dab7d68e812773de0f8b67940e5449d35b42c66eb0f619fe"
+            }
+          ],
+          "build_use": "compilado no Windows/macOS (freetype.dll); no Linux usa o FreeType do sistema"
+        },
+        {
+          "path": "deps/freetype/subprojects/dlg",
+          "repository": "https://github.com/nyorain/dlg.git",
+          "commit": "d142e646e263c89f93663e027c2f0d03739ab42d",
+          "tree": "968573346b63a17bf0f1d09e5636cb916d31a986",
+          "license_files": [
+            {
+              "file": "LICENSE",
+              "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+            }
+          ],
+          "build_use": "obtido com o FreeType; uso no build a confirmar em P01"
+        },
+        {
+          "path": "deps/glbinding",
+          "repository": "https://github.com/cginternals/glbinding.git",
+          "commit": "55634e35bd8d8bf58cb36f6ed81af0a0f0939973",
+          "tree": "9be3d14a975c72dbd709a6b9f6a72850a681f449",
+          "license_files": [
+            {
+              "file": "LICENSE",
+              "sha256": "cfc9c7bda6e7b6c755a065ad1c8a2e1967bfe390b7fc7839868b0be927e95805"
+            }
+          ],
+          "build_use": "obtido; não referenciado por deps/CMakeLists.txt"
+        },
+        {
+          "path": "deps/glfw",
+          "repository": "https://github.com/glfw/glfw.git",
+          "commit": "3327050ca66ad34426a82c217c2d60ced61526b7",
+          "tree": "0cdc714ca0db79752dd2302e24a4dbd6a9cd3123",
+          "license_files": [
+            {
+              "file": "LICENSE.md",
+              "sha256": "149704059b5d0bf551637e50042dd4de9c2cae921021f6636298911e3a5f9462"
+            }
+          ],
+          "build_use": "obtido; não referenciado por deps/CMakeLists.txt"
+        }
+      ]
+    },
+    {
+      "name": "i2d-opengl",
+      "version": "1.0.0",
+      "repository": "https://github.com/Inochi2D/i2d-opengl",
+      "tag": "v1.0.0",
+      "commit": "985ab89dd82aafc7f0733e855096a38b4a612762",
+      "tree": "a204d330f5140c504dd225e30bad3ca25990cf19",
+      "role": "linked_windows",
+      "license_declared": "Boost",
+      "license_files": [
+        {
+          "file": "LICENSE_1_0.txt",
+          "sha256": "8d8291caf1cee26d23acf3eb67c9f9a2d58f1c681b16a4fbe8cbfb9e3c0b5a9b"
+        }
+      ]
+    },
+    {
+      "name": "imagefmt",
+      "version": "2.1.2",
+      "repository": "https://github.com/tjhann/imagefmt",
+      "tag": "v2.1.2",
+      "commit": "6a3a974031843bb99048ab02f216435ceafec03d",
+      "tree": "c619ee4cda644c31ea3c856366375fc07404a65b",
+      "role": "linked_windows",
+      "license_declared": "BSD-2-clause",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "24e953488e84593a0838029fe8965d76b7715790c2141b176409c4d019a8addd"
+        }
+      ]
+    },
+    {
+      "name": "inmath",
+      "version": "1.3.2",
+      "repository": "https://github.com/Inochi2D/inmath",
+      "tag": "v1.3.2",
+      "commit": "c126d978e2034675dbd58eb110e735ba91b805ab",
+      "tree": "e7aee84fb8bf157ee47d99eeb87ecc60f655f402",
+      "role": "linked_windows",
+      "license_declared": "MIT",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "a41d7b984611030d67e609c78fdb11a2300fec4ca73ff74559309691d31d7a67"
+        }
+      ]
+    },
+    {
+      "name": "inochi2d",
+      "version": "0.8.7",
+      "repository": "https://github.com/Inochi2D/inochi2d",
+      "tag": "v0.8.7",
+      "commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+      "tree": "927985bfed8a7c438fc0c7fdbab67a1dfcee9bd4",
+      "role": "linked_windows",
+      "license_declared": "BSD 2-clause",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "f79f6e26fa823e5c1881490bfee86627de43fc461ddeab4d80dc7af87cfc1743"
+        }
+      ]
+    },
+    {
+      "name": "kra-d",
+      "version": "0.5.6",
+      "repository": "https://github.com/Inochi2D/kra-d",
+      "tag": "v0.5.6",
+      "commit": "6a0bd415c2bb948e4414e9e3b9d2113f1bf21e42",
+      "tree": "8d2418dc8702c0f3bb6207c659f99a5a5bf2a3dd",
+      "role": "linked_windows",
+      "license_declared": "BSD 2-clause",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "1478f4c74df3f953b540d45d88606e4a2627047d1277953ebdb59761098418a6"
+        }
+      ]
+    },
+    {
+      "name": "mir-algorithm",
+      "version": "3.22.5",
+      "repository": "https://github.com/libmir/mir-algorithm",
+      "tag": "v3.22.5",
+      "commit": "ba6d483de5024101d15e3609bd5f3461e4aa1d3a",
+      "tree": "777d1511e9ece4a1cdccc18a378f5faa1e723c30",
+      "role": "linked_windows",
+      "license_declared": "Apache-2.0",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "afa9d835bfd0ec7041c70d679dcccb79a29a8ffc6df38ed758e09fbfe1e5e5a6"
+        }
+      ]
+    },
+    {
+      "name": "mir-core",
+      "version": "1.7.4",
+      "repository": "https://github.com/libmir/mir-core",
+      "tag": "v1.7.4",
+      "commit": "4397b03a804b0368100e99252016c7b32aa562d1",
+      "tree": "ba93f5ffaa80777aaf5afaa6faceafd754471d3d",
+      "role": "linked_windows",
+      "license_declared": "Apache-2.0",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "afa9d835bfd0ec7041c70d679dcccb79a29a8ffc6df38ed758e09fbfe1e5e5a6"
+        }
+      ]
+    },
+    {
+      "name": "mir-linux-kernel",
+      "version": "1.0.1",
+      "repository": "https://github.com/libmir/mir-linux-kernel",
+      "tag": "v1.0.1",
+      "commit": "f4031a7d621229aa1e83a35f8c012bc9fa644a52",
+      "tree": "e3a27402d3c8441b60aad5199df8340547323e47",
+      "role": "linked_windows",
+      "license_declared": "BSL-1.0",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+        }
+      ]
+    },
+    {
+      "name": "mir-random",
+      "version": "2.2.19",
+      "repository": "https://github.com/libmir/mir-random",
+      "tag": "v2.2.19",
+      "commit": "c38881dc5264c5ee148ae51e7648d48da5dda520",
+      "tree": "d594aa909d769aaea5874a6964b281157e2a7567",
+      "role": "linked_windows",
+      "license_declared": "BSL-1.0 (default), Apache License, Version 2.0 for PCG",
+      "license_files": []
+    },
+    {
+      "name": "numem",
+      "version": "0.20.1",
+      "repository": "https://github.com/Inochi2D/numem",
+      "tag": "v0.20.1",
+      "commit": "eec2a935d8cdcae32efce08f8e0023c69b2c38f7",
+      "tree": "3eda895830c8a3986a19177d8c386831d51832e8",
+      "role": "linked_windows",
+      "license_declared": "BSD 2-clause",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "7709eb85a6f75400bacf500e4b30f88ab0cd059cbfd7fa080698c1d86a526add"
+        }
+      ]
+    },
+    {
+      "name": "openssl",
+      "version": "3.4.0",
+      "repository": "https://github.com/D-Programming-Deimos/openssl",
+      "tag": "v3.4.0",
+      "commit": "fb3565faf3a0f3694224a22a780d0e5796c65595",
+      "tree": "86bed0f5dba3b3ce5cf5b2958e7aeb02358957b6",
+      "role": "resolution_only",
+      "license_declared": "OpenSSL or SSLeay",
+      "license_files": []
+    },
+    {
+      "name": "openssl-static",
+      "version": "1.0.5+3.0.8",
+      "repository": "https://github.com/bildhuus/deimos-openssl-static",
+      "tag": "v1.0.5+3.0.8",
+      "commit": "4755c3732593e7d01ea07fb088a04c4d651fb029",
+      "tree": "e9056b0971915da2c58a855152b56fef769573ec",
+      "role": "resolution_only",
+      "license_declared": "Apache-2.0",
+      "license_files": []
+    },
+    {
+      "name": "psd-d",
+      "version": "0.6.3",
+      "repository": "https://github.com/Inochi2D/psd-d",
+      "tag": "v0.6.3",
+      "commit": "9135f90b7f59b1d3413eb77a37c2a0f276f8d345",
+      "tree": "1d7c490db85b88a8a0a7dec37a71bd78a6643975",
+      "role": "linked_windows",
+      "license_declared": "BSD 2-clause",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "1478f4c74df3f953b540d45d88606e4a2627047d1277953ebdb59761098418a6"
+        }
+      ]
+    },
+    {
+      "name": "semver",
+      "version": "0.3.4",
+      "repository": "https://github.com/dcarp/semver",
+      "tag": "v0.3.4",
+      "commit": "3f75dbbf8bd7488750b142f2e77d03ffa0586f66",
+      "tree": "e0eba5bce0840db74e53671aebfa9e57e2215703",
+      "role": "build_tool",
+      "license_declared": "MIT",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "93aad1db68c3f40bed00e999461d514c52fbeb5447b70d40fda51d89ccd1fde6"
+        }
+      ]
+    },
+    {
+      "name": "silly",
+      "version": "1.1.1",
+      "repository": "https://gitlab.com/AntonMeep/silly.git",
+      "tag": "v1.1.1",
+      "commit": null,
+      "tree": null,
+      "role": "linked_windows",
+      "license_declared": null,
+      "license_files": [],
+      "pin_status": "tag_only_pending_ci",
+      "note": "gitlab.com bloqueado no ambiente de autoria; o espelho GitHub AntonMeep/silly termina em v0.8.2. Commit/tree/licença serão conferidos pelo CI e registrados antes da aprovação."
+    },
+    {
+      "name": "stdx-allocator",
+      "version": "2.77.5",
+      "repository": "https://github.com/dlang-community/stdx-allocator",
+      "tag": "v2.77.5",
+      "commit": "d6e6ce4a838e0dad43ef13f050f96627339cdccd",
+      "tree": "889a8624f5a387b9d19649b8cca37c86a2b6b966",
+      "role": "resolution_only",
+      "license_declared": "Boost",
+      "license_files": []
+    },
+    {
+      "name": "taggedalgebraic",
+      "version": "1.0.1",
+      "repository": "https://github.com/s-ludwig/taggedalgebraic",
+      "tag": "v1.0.1",
+      "commit": "b63e073fa4c3523fd12b44d29fab77190d471d2c",
+      "tree": "a35eef1d9d4b80c976f8978c04fed7c09e4f8b18",
+      "role": "resolution_only",
+      "license_declared": "BSL-1.0",
+      "license_files": []
+    },
+    {
+      "name": "tinyfiledialogs",
+      "version": "0.10.1",
+      "repository": "https://github.com/dayllenger/tinyfiledialogs-d",
+      "tag": "v0.10.1",
+      "commit": "2811e0c4080233dc77dbfc943b9f7fd423c7ed02",
+      "tree": "6071689f94831ae22beb59c43b74dce4514624fc",
+      "role": "linked_windows",
+      "license_declared": "Zlib",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "82e852f0ebb68c11ca851f3a633779621bd2bad81c8aef9efaa8294bbfc4923b"
+        }
+      ]
+    },
+    {
+      "name": "vibe-container",
+      "version": "1.7.2",
+      "repository": "https://github.com/vibe-d/vibe-container",
+      "tag": "v1.7.2",
+      "commit": "3d521928f4bb3205b876894be9e1db3a72fcd186",
+      "tree": "460f9efe183223cdbbbc280fa2880c02e13fff88",
+      "role": "resolution_only",
+      "license_declared": "MIT",
+      "license_files": [
+        {
+          "file": "LICENSE.txt",
+          "sha256": "4c57ab260c6c0fb22ff4094183585e453feffa608cc065ef6763823c72273cb3"
+        },
+        {
+          "file": "LICENSE_DE.txt",
+          "sha256": "b89414faf44a6516ea9469d7994000460dfcab7fbe7861dea6314f7ab404b592"
+        }
+      ]
+    },
+    {
+      "name": "vibe-core",
+      "version": "2.15.1",
+      "repository": "https://github.com/vibe-d/vibe-core",
+      "tag": "v2.15.1",
+      "commit": "361c6aebdc0a7b00efe6e12906e40adf831ab22e",
+      "tree": "ea2254d5f2ecca8fa26ebc09dce72ab4eb3b3dd2",
+      "role": "resolution_only",
+      "license_declared": "MIT",
+      "license_files": [
+        {
+          "file": "LICENSE.txt",
+          "sha256": "8673bdb39e3bf59a4c9d7225cd308506888504e3a5460d1f22fcae546aa23c1f"
+        },
+        {
+          "file": "LICENSE_DE.txt",
+          "sha256": "0d86469ea84e1749eb459b4c42aa38f49dc41e752c57ac509e730038d2e493ee"
+        }
+      ]
+    },
+    {
+      "name": "vibe-d",
+      "version": "0.9.8",
+      "repository": "https://github.com/vibe-d/vibe.d",
+      "tag": "v0.9.8",
+      "commit": "756a3a48331badfdf05bff3557d8b43045b25765",
+      "tree": "e72b9939133b074c80154a35128681c71ea88b50",
+      "role": "resolution_only",
+      "license_declared": "MIT",
+      "license_files": [
+        {
+          "file": "LICENSE.txt",
+          "sha256": "29b3eb20aed96257752e49fb070a6dc6daa2a64cf5cd73d630bfddf3953f478a"
+        },
+        {
+          "file": "LICENSE_DE.txt",
+          "sha256": "f1d7f25c22df739fb1d6e57f635f7b841578f6822d63e3026b0c1590bafcc003"
+        }
+      ]
+    },
+    {
+      "name": "vmc-d",
+      "version": "1.1.3",
+      "repository": "https://github.com/Inochi2D/vmc-d",
+      "tag": "v1.1.3",
+      "commit": "df1a3b2c1a2bd1cb185c21e3c0a11c611755bb66",
+      "tree": "e422ab76f48ebd985ca6f0b3e4a2399f1350fc9d",
+      "role": "linked_windows",
+      "license_declared": "MIT",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "838d70ceec4b9f1624b851bf70a8074fdfc64b715abc07c1abab333e658e5e0d"
+        }
+      ]
+    }
+  ],
+  "alternatives": [
+    {
+      "name": "i2d-imgui",
+      "version": "0.8.0",
+      "tag": "v0.8.0",
+      "commit": "d943c318ab8f1a915d5387deb005a8961e2b1d2c",
+      "tree": "9bbd37b93d428c2e9e003a9e902507f9d0982bc4",
+      "submodules": [
+        {
+          "path": "deps/SDL",
+          "repository": "https://github.com/libsdl-org/SDL.git",
+          "commit": "847539afebe1019c2e1320eccfbe2334d30a2bcc",
+          "tree": "301d72ef809ced0cb6021e44a002f713d60094ca",
+          "license_files": [
+            {
+              "file": "LICENSE.txt",
+              "sha256": "fcb07e07ac6bc8b2fcf047b50431ef4ebe5b619d7ca7c82212018309a9067426"
+            }
+          ],
+          "build_use": "compilado no Windows/macOS (SDL2.dll); no Linux usa o SDL do sistema"
+        },
+        {
+          "path": "deps/cimgui",
+          "repository": "https://github.com/Inochi2D/cimgui.git",
+          "commit": "49bb5ce65f7d5eeab7861d8ffd5aa2a58ca8f08c",
+          "tree": "b8e8ab6a13d289b89e2bf82faafbf879a0255394",
+          "license_files": [
+            {
+              "file": "LICENSE",
+              "sha256": "cf6a4390b1ae5b4dfbc79a4ab33c58852db4f17b3f5c6d9300f278050223884d"
+            }
+          ],
+          "build_use": "compilado (cimgui estático)"
+        },
+        {
+          "path": "deps/cimgui/imgui",
+          "repository": "https://github.com/Inochi2D/imgui.git",
+          "commit": "dd5b7c6847372016f45d5b5abda687bd5cd19224",
+          "tree": "66607502e87cdfe3cc99c6e3632ad2ba91248695",
+          "license_files": [
+            {
+              "file": "LICENSE.txt",
+              "sha256": "1b64b23b817e547982a86984685f5e9337695caa542753fb6f08d502d5208e38"
+            }
+          ],
+          "build_use": "compilado via cimgui"
+        },
+        {
+          "path": "deps/freetype",
+          "repository": "https://github.com/freetype/freetype.git",
+          "commit": "d6857981239ea5f6e95cb4eb4402307f3527760a",
+          "tree": "932a79c10b9aba5c3f8ac08f581fdc875f11dd6d",
+          "license_files": [
+            {
+              "file": "LICENSE.TXT",
+              "sha256": "c85e842b7ff04d95dab7d68e812773de0f8b67940e5449d35b42c66eb0f619fe"
+            }
+          ],
+          "build_use": "compilado no Windows/macOS (freetype.dll); no Linux usa o FreeType do sistema"
+        },
+        {
+          "path": "deps/freetype/subprojects/dlg",
+          "repository": "https://github.com/nyorain/dlg.git",
+          "commit": "d142e646e263c89f93663e027c2f0d03739ab42d",
+          "tree": "968573346b63a17bf0f1d09e5636cb916d31a986",
+          "license_files": [
+            {
+              "file": "LICENSE",
+              "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+            }
+          ],
+          "build_use": "obtido com o FreeType; uso no build a confirmar em P01"
+        },
+        {
+          "path": "deps/glbinding",
+          "repository": "https://github.com/cginternals/glbinding.git",
+          "commit": "55634e35bd8d8bf58cb36f6ed81af0a0f0939973",
+          "tree": "9be3d14a975c72dbd709a6b9f6a72850a681f449",
+          "license_files": [
+            {
+              "file": "LICENSE",
+              "sha256": "cfc9c7bda6e7b6c755a065ad1c8a2e1967bfe390b7fc7839868b0be927e95805"
+            }
+          ],
+          "build_use": "obtido; não referenciado por deps/CMakeLists.txt"
+        },
+        {
+          "path": "deps/glfw",
+          "repository": "https://github.com/glfw/glfw.git",
+          "commit": "3327050ca66ad34426a82c217c2d60ced61526b7",
+          "tree": "0cdc714ca0db79752dd2302e24a4dbd6a9cd3123",
+          "license_files": [
+            {
+              "file": "LICENSE.md",
+              "sha256": "149704059b5d0bf551637e50042dd4de9c2cae921021f6636298911e3a5f9462"
+            }
+          ],
+          "build_use": "obtido; não referenciado por deps/CMakeLists.txt"
+        }
+      ],
+      "decision": "comparação: compila no Linux; embute SDL 2.23.0 (v0.8.1 embute 2.28.2); não selecionada salvo falha da v0.8.1 no Windows"
+    }
+  ],
   "approved_combination": null,
   "approval_requires": [
-    "A04 dependencies and native submodules fixed",
-    "A05 clean Windows builds",
-    "A06 open/save/export fixtures",
-    "P01 licenses and assets"
+    "A04: silly fixado por commit/tree conferido pelo CI",
+    "A04: build Windows x64 da combinação fixada com exit 0 e hashes do executável/DLLs",
+    "A05: dois builds Windows verificáveis e CI funcional",
+    "A06: abertura/salvamento/exportação com fixtures autorizadas",
+    "P01: licenças, avisos e ativos"
   ]
 }

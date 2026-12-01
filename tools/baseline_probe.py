@@ -34,6 +34,8 @@ def main() -> int:
     parser.add_argument("--source-root", type=Path, default=ROOT,
                         help="Source tree to diagnose/build; useful for untouched upstream")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/baseline-probe.json")
+    parser.add_argument("--pinned-dub-home", type=Path,
+                        help="Build fixado (A04): DUB_HOME isolado, --skip-registry=all, release")
     args = parser.parse_args()
     source_root = args.source_root.resolve()
     if args.timeout <= 0:
@@ -52,6 +54,7 @@ def main() -> int:
         "application_executed": False,
         "clean_windows_validated": False,
         "baseline_approved": False,
+        "pinned": bool(args.pinned_dub_home),
     }
     code = 0
     if args.build:
@@ -65,9 +68,20 @@ def main() -> int:
         else:
             config = "win32-full" if platform.system() == "Windows" else "linux-full"
             commands = []
-            if platform.system() == "Windows":
-                commands.append(["dub", "build", "--config=meta", "--yes"])
-            commands.append(["dub", "build", "--compiler=ldc2", "--arch=x86_64", f"--config={config}", "--yes"])
+            env = None
+            if args.pinned_dub_home:
+                # rc.exe directly: `dub build --config=meta` would also build dependencies
+                # in their default configuration (A05 diagnostic), unlike the real build.
+                if platform.system() == "Windows":
+                    commands.append(["rc.exe", "/v", "build-aux\\windows\\inochi-creator.rc"])
+                commands.append(["dub", "build", "--skip-registry=all", "--compiler=ldc2", "--arch=x86_64",
+                                 "--build=release", f"--config={config}"])
+                env = dict(os.environ, DUB_HOME=str(args.pinned_dub_home.resolve()))
+                report["dub_home"] = str(args.pinned_dub_home.resolve())
+            else:
+                if platform.system() == "Windows":
+                    commands.append(["dub", "build", "--config=meta", "--yes"])
+                commands.append(["dub", "build", "--compiler=ldc2", "--arch=x86_64", f"--config={config}", "--yes"])
             log = output.with_suffix(".log")
             report["commands"] = commands
             start = time.monotonic()
@@ -77,7 +91,7 @@ def main() -> int:
                     stream.flush()
                     try:
                         result = subprocess.run(command, cwd=source_root, stdout=stream,
-                                                stderr=subprocess.STDOUT, timeout=args.timeout)
+                                                stderr=subprocess.STDOUT, timeout=args.timeout, env=env)
                         code = result.returncode
                         report["application_build"] = "compiled" if code == 0 else "failed"
                     except subprocess.TimeoutExpired:
@@ -95,8 +109,19 @@ def main() -> int:
                 else:
                     report["binary_sha256"] = hashlib.sha256(artifact.read_bytes()).hexdigest()
                     report["binary_size"] = artifact.stat().st_size
+                    report["output_files"] = [
+                        {"path": path.relative_to(source_root / "out").as_posix(), "size": path.stat().st_size,
+                         "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+                        for path in sorted((source_root / "out").rglob("*")) if path.is_file()]
     report["exit_code"] = code
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if os.environ.get("GITHUB_ACTIONS") == "true" and args.build:
+        summary = {key: report.get(key) for key in ("application_build", "exit_code", "duration_seconds",
+                                                    "binary_sha256", "binary_size", "pinned")}
+        summary["outputs"] = [f"{item['path']}={item['sha256']}" for item in report.get("output_files", [])][:12]
+        summary["tools"] = {name: (info.get("version_output") or "").splitlines()[0][:120]
+                            for name, info in report["tools"].items() if info.get("available")}
+        print(f"::notice title=baseline_probe::{json.dumps(summary, ensure_ascii=False)}")
     print(json.dumps({"report": str(output), "application_build": report["application_build"],
                       "baseline_approved": False, "exit_code": code}, ensure_ascii=False))
     return code

@@ -1,0 +1,113 @@
+{
+	"fileVersion": 1,
+	"versions": {
+		"bcaa": {
+			"path": ".deps/bcaa"
+		},
+		"bindbc-loader": {
+			"path": ".deps/bindbc-loader"
+		},
+		"bindbc-sdl": {
+			"path": ".deps/bindbc-sdl"
+		},
+		"dcv": {
+			"path": ".deps/dcv"
+		},
+		"ddbus": {
+			"path": ".deps/ddbus"
+		},
+		"diet-ng": {
+			"path": ".deps/diet-ng"
+		},
+		"dportals": {
+			"path": ".deps/dportals"
+		},
+		"dunit": {
+			"path": ".deps/dunit"
+		},
+		"during": {
+			"path": ".deps/during"
+		},
+		"dxml": {
+			"path": ".deps/dxml"
+		},
+		"eventcore": {
+			"path": ".deps/eventcore"
+		},
+		"facetrack-d": {
+			"path": ".deps/facetrack-d"
+		},
+		"fghj": {
+			"path": ".deps/fghj"
+		},
+		"i18n-d": {
+			"path": ".deps/i18n-d"
+		},
+		"i2d-imgui": {
+			"path": ".deps/i2d-imgui"
+		},
+		"i2d-opengl": {
+			"path": ".deps/i2d-opengl"
+		},
+		"imagefmt": {
+			"path": ".deps/imagefmt"
+		},
+		"inmath": {
+			"path": ".deps/inmath"
+		},
+		"inochi2d": {
+			"path": ".deps/inochi2d"
+		},
+		"kra-d": {
+			"path": ".deps/kra-d"
+		},
+		"mir-algorithm": {
+			"path": ".deps/mir-algorithm"
+		},
+		"mir-core": {
+			"path": ".deps/mir-core"
+		},
+		"mir-linux-kernel": {
+			"path": ".deps/mir-linux-kernel"
+		},
+		"mir-random": {
+			"path": ".deps/mir-random"
+		},
+		"numem": {
+			"path": ".deps/numem"
+		},
+		"openssl": {
+			"path": ".deps/openssl"
+		},
+		"openssl-static": {
+			"path": ".deps/openssl-static"
+		},
+		"psd-d": {
+			"path": ".deps/psd-d"
+		},
+		"silly": {
+			"path": ".deps/silly"
+		},
+		"stdx-allocator": {
+			"path": ".deps/stdx-allocator"
+		},
+		"taggedalgebraic": {
+			"path": ".deps/taggedalgebraic"
+		},
+		"tinyfiledialogs": {
+			"path": ".deps/tinyfiledialogs"
+		},
+		"vibe-container": {
+			"path": ".deps/vibe-container"
+		},
+		"vibe-core": {
+			"path": ".deps/vibe-core"
+		},
+		"vibe-d": {
+			"path": ".deps/vibe-d"
+		},
+		"vmc-d": {
+			"path": ".deps/vmc-d"
+		}
+	}
+}

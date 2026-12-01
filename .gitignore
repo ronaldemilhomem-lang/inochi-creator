@@ -19,7 +19,7 @@ inochi-creator-test-*
 build/
 version.txt
 
-dub.selections.json
+# dub.selections.json é versionado (A04): gerado de BASE.lock
 testing
 
 *.inx
@@ -44,3 +44,6 @@ build-aux/windows/wix/bin
 __pycache__/
 *.pyc
 /artifacts/
+
+# InochiVTuber A04: dependências obtidas por tools/pinned_deps.py
+/.deps/

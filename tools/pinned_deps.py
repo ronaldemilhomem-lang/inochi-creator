@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""Obtain DUB dependencies at the Git revisions recorded in BASE.lock (stdlib only).
+
+The DUB registry is never consulted. Every package is fetched from its source
+repository at the recorded commit, its commit and tree are verified, recorded
+native submodules are initialised and verified, license files are compared with
+the recorded hashes, and dub.selections.json is written with path entries.
+Build tools invoked by dependencies (gitver/semver) are registered in an
+isolated DUB_HOME. Nothing here approves a build.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+ROLES = {"linked_windows", "linked_linux_only", "resolution_only", "build_tool"}
+GIT_SAFE = ["-c", "protocol.file.allow=never", "-c", "core.autocrlf=false", "-c", "core.longpaths=true"]
+
+
+class LockError(ValueError):
+    pass
+
+
+def load_lock(path: Path) -> dict:
+    lock = json.loads(path.read_text(encoding="utf-8"))
+    deps = lock.get("dub_dependencies")
+    if not isinstance(deps, list) or not deps:
+        raise LockError("BASE.lock sem dub_dependencies")
+    names = [d["name"] for d in deps]
+    if len(names) != len(set(names)):
+        raise LockError("Pacote duplicado em dub_dependencies")
+    for dep in deps:
+        for key in ("name", "version", "repository", "tag", "role"):
+            if not dep.get(key):
+                raise LockError(f"{dep.get('name')}: campo obrigatório ausente: {key}")
+        if dep["role"] not in ROLES:
+            raise LockError(f"{dep['name']}: papel desconhecido {dep['role']}")
+        pinned = bool(dep.get("commit")) and bool(dep.get("tree"))
+        if not pinned and dep.get("pin_status") != "tag_only_pending_ci":
+            raise LockError(f"{dep['name']}: sem commit/tree e sem pendência declarada")
+        for value in (dep.get("commit"), dep.get("tree")):
+            if value and (len(value) != 40 or any(c not in "0123456789abcdef" for c in value)):
+                raise LockError(f"{dep['name']}: SHA inválido {value}")
+        if not dep["repository"].startswith("https://"):
+            raise LockError(f"{dep['name']}: repositório precisa ser https")
+    return lock
+
+
+def apply_alternatives(lock: dict, requested: list[str]) -> list[dict]:
+    deps = [dict(d) for d in lock["dub_dependencies"]]
+    alternatives = {(a["name"], a["version"]): a for a in lock.get("alternatives", [])}
+    for item in requested:
+        name, _, version = item.partition("=")
+        if (name, version) not in alternatives:
+            raise LockError(f"Alternativa não registrada no BASE.lock: {item}")
+        replacement = dict(alternatives[(name, version)])
+        replacement.pop("decision", None)
+        for index, dep in enumerate(deps):
+            if dep["name"] == name:
+                merged = dict(dep)
+                merged.update(replacement)
+                deps[index] = merged
+                break
+        else:
+            raise LockError(f"Alternativa para pacote inexistente: {name}")
+    return deps
+
+
+def selections_document(deps: list[dict], deps_dir: Path, selections_path: Path) -> str:
+    base = selections_path.resolve().parent
+    versions = {}
+    for dep in sorted(deps, key=lambda d: d["name"]):
+        if dep["role"] == "build_tool":
+            continue
+        target = (deps_dir / dep["name"]).resolve()
+        try:
+            relative = os.path.relpath(target, base)
+        except ValueError:  # different Windows drives
+            relative = str(target)
+        versions[dep["name"]] = {"path": Path(relative).as_posix()}
+    return json.dumps({"fileVersion": 1, "versions": versions}, indent="\t") + "\n"
+
+
+def git(directory: Path, *args: str, check: bool = True) -> str:
+    result = subprocess.run(["git", *GIT_SAFE, "-C", str(directory), *args],
+                            capture_output=True, text=True, errors="replace")
+    if check and result.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args)} em {directory} falhou: {result.stderr.strip()[-2000:]}")
+    return result.stdout.strip()
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def reusable(dest: Path, dep: dict) -> bool:
+    if not (dest / ".git").exists() or not dep.get("commit"):
+        return False
+    try:
+        if git(dest, "rev-parse", "HEAD") != dep["commit"]:
+            return False
+        if git(dest, "status", "--porcelain", "--untracked-files=no", "--ignore-submodules=none"):
+            return False
+        if git(dest, "rev-parse", f"refs/tags/{dep['tag']}^{{commit}}") != dep["commit"]:
+            return False
+    except RuntimeError:
+        return False
+    return True
+
+
+def fetch_one(dep: dict, dest: Path, allow_unpinned: bool) -> dict:
+    entry = {"name": dep["name"], "version": dep["version"], "role": dep["role"],
+             "expected_commit": dep.get("commit"), "expected_tree": dep.get("tree")}
+    if not dep.get("commit") and not allow_unpinned:
+        raise LockError(f"{dep['name']} sem commit fixado; use --allow-unpinned apenas para diagnóstico")
+    if reusable(dest, dep):
+        entry["action"] = "reused"
+    else:
+        if dest.exists():
+            shutil.rmtree(dest)
+        dest.mkdir(parents=True)
+        git(dest, "init", "-q")
+        git(dest, "config", "core.autocrlf", "false")
+        git(dest, "config", "core.longpaths", "true")
+        git(dest, "remote", "add", "origin", dep["repository"])
+        tag_ref = f"+refs/tags/{dep['tag']}:refs/tags/{dep['tag']}"
+        # The tag is fetched too: DUB and gitver derive versions from `git describe`.
+        git(dest, "fetch", "-q", "--depth", "1", "--no-tags", "origin", tag_ref)
+        if dep.get("commit"):
+            git(dest, "fetch", "-q", "--depth", "1", "--no-tags", "origin", dep["commit"])
+        target = dep.get("commit") or f"refs/tags/{dep['tag']}^{{commit}}"
+        git(dest, "-c", "advice.detachedHead=false", "checkout", "-q", "--detach", target)
+        entry["action"] = "fetched"
+    commit = git(dest, "rev-parse", "HEAD")
+    tree = git(dest, "rev-parse", "HEAD^{tree}")
+    tag_commit = git(dest, "rev-parse", f"refs/tags/{dep['tag']}^{{commit}}")
+    entry.update(actual_commit=commit, actual_tree=tree, tag_commit=tag_commit,
+                 describe=git(dest, "describe", "--tags", check=False))
+    if tag_commit != commit:
+        raise LockError(f"{dep['name']}: tag {dep['tag']} aponta para {tag_commit}, não para {commit}")
+    if dep.get("commit"):
+        if commit != dep["commit"] or tree != dep["tree"]:
+            raise LockError(f"{dep['name']}: revisão divergente {commit}/{tree}")
+        entry["status"] = "verified"
+    else:
+        entry["status"] = "unpinned_resolved_from_tag"
+    expected_subs = {s["path"]: s for s in dep.get("submodules", [])}
+    if expected_subs:
+        git(dest, "submodule", "update", "--init", "--recursive", "--depth", "1")
+        listed = git(dest, "submodule", "status", "--recursive").splitlines()
+        # Each line: optional status flag (space, +, -, U), SHA, path, (describe)
+        actual_paths = {line.strip().lstrip("+-U").split()[1] for line in listed if line.strip()}
+        if actual_paths != set(expected_subs):
+            raise LockError(f"{dep['name']}: submódulos divergentes {sorted(actual_paths ^ set(expected_subs))}")
+        entry["submodules"] = []
+        for path, sub in sorted(expected_subs.items()):
+            sub_dir = dest / path
+            sub_commit = git(sub_dir, "rev-parse", "HEAD")
+            sub_tree = git(sub_dir, "rev-parse", "HEAD^{tree}")
+            if sub_commit != sub["commit"] or sub_tree != sub["tree"]:
+                raise LockError(f"{dep['name']}/{path}: revisão divergente {sub_commit}/{sub_tree}")
+            for lic in sub.get("license_files", []):
+                if sha256(sub_dir / lic["file"]) != lic["sha256"]:
+                    raise LockError(f"{dep['name']}/{path}: licença divergente {lic['file']}")
+            entry["submodules"].append({"path": path, "commit": sub_commit, "status": "verified"})
+    elif (dest / ".gitmodules").is_file() and git(dest, "config", "--file", ".gitmodules", "--list", check=False):
+        entry["submodules_not_initialised"] = True
+    for lic in dep.get("license_files", []):
+        if sha256(dest / lic["file"]) != lic["sha256"]:
+            raise LockError(f"{dep['name']}: licença divergente {lic['file']}")
+    entry["license_files_verified"] = len(dep.get("license_files", []))
+    return entry
+
+
+def register_tools(deps: list[dict], deps_dir: Path, dub_home: Path) -> list[dict]:
+    env = dict(os.environ, DUB_HOME=str(dub_home.resolve()))
+    dub_home.mkdir(parents=True, exist_ok=True)
+    registered = []
+    for dep in deps:
+        if dep["role"] != "build_tool":
+            continue
+        command = ["dub", "add-local", str((deps_dir / dep["name"]).resolve()), dep["version"]]
+        result = subprocess.run(command, env=env, capture_output=True, text=True, errors="replace")
+        if result.returncode != 0:
+            raise RuntimeError(f"dub add-local {dep['name']} falhou: {result.stderr.strip()}")
+        registered.append({"name": dep["name"], "version": dep["version"]})
+    return registered
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name in ("fetch", "selections"):
+        p = sub.add_parser(name)
+        p.add_argument("--lock", type=Path, default=ROOT / "BASE.lock")
+        p.add_argument("--deps-dir", type=Path, default=ROOT / ".deps")
+        p.add_argument("--selections", type=Path, default=ROOT / "dub.selections.json")
+        p.add_argument("--alternative", action="append", default=[], metavar="NOME=VERSAO")
+    fetch = sub.choices["fetch"]
+    fetch.add_argument("--dub-home", type=Path, help="DUB_HOME isolado para ferramentas de build")
+    fetch.add_argument("--report", type=Path, default=ROOT / "artifacts/deps-report.json")
+    fetch.add_argument("--skip", action="append", default=[], metavar="NOME",
+                       help="Diagnóstico: não obter este pacote (host inacessível); fica registrado")
+    fetch.add_argument("--allow-unpinned", action="store_true",
+                       help="Diagnóstico: resolver por tag pacotes ainda sem commit no lock")
+    sub.choices["selections"].add_argument("--check", action="store_true",
+                                           help="Falhar se o arquivo existente divergir do lock")
+    args = parser.parse_args(argv)
+    lock = load_lock(args.lock)
+    deps = apply_alternatives(lock, args.alternative)
+    document = selections_document(deps, args.deps_dir, args.selections)
+    if args.command == "selections":
+        if args.check:
+            current = args.selections.read_text(encoding="utf-8") if args.selections.is_file() else ""
+            if current != document:
+                print("dub.selections.json diverge do BASE.lock", file=sys.stderr)
+                return 1
+            print(json.dumps({"selections": "consistent", "packages": len(json.loads(document)["versions"])}))
+            return 0
+        args.selections.write_text(document, encoding="utf-8")
+        return 0
+    report = {"schema_version": 1, "lock_sha256": sha256(args.lock), "alternatives": args.alternative,
+              "dub_registry_used": False, "packages": [], "build_approved": False}
+    code = 0
+    try:
+        unknown = set(args.skip) - {d["name"] for d in deps}
+        if unknown:
+            raise LockError(f"--skip com pacote inexistente: {sorted(unknown)}")
+        report["skipped"] = sorted(args.skip)
+        for dep in deps:
+            if dep["name"] in args.skip:
+                continue
+            report["packages"].append(fetch_one(dep, args.deps_dir / dep["name"], args.allow_unpinned))
+        args.selections.write_text(document, encoding="utf-8")
+        report["selections_sha256"] = sha256(args.selections)
+        if args.dub_home:
+            report["registered_build_tools"] = register_tools(deps, args.deps_dir, args.dub_home)
+    except (LockError, RuntimeError, OSError) as exc:
+        report["error"] = str(exc)
+        code = 1
+    unpinned = [p for p in report["packages"] if p.get("status") == "unpinned_resolved_from_tag"]
+    report["unpinned"] = [{"name": p["name"], "commit": p["actual_commit"], "tree": p["actual_tree"]} for p in unpinned]
+    if code:
+        report["result"] = "failed"
+    elif report.get("skipped"):
+        report["result"] = "incomplete_skipped"
+    else:
+        report["result"] = "verified_with_unpinned" if unpinned else "verified"
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        summary = {"result": report["result"], "packages": len(report["packages"]),
+                   "unpinned": report["unpinned"], "skipped": report.get("skipped"),
+                   "error": report.get("error")}
+        print(f"::notice title=pinned_deps::{json.dumps(summary, ensure_ascii=False)}")
+    print(json.dumps({"result": report["result"], "packages": len(report["packages"]),
+                      "report": str(args.report)}, ensure_ascii=False))
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
