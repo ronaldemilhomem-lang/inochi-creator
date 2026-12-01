@@ -2,7 +2,7 @@ etapa,trabalho,depende_de,criterio,status,evidencia
 A01,Auditar arquitetura upstream,,"Mapa de arquivos reais, pontos de integração e formatos.",concluido,docs/evidencias/etapas/A01.md
 A02,Investigar bugs,A01,Issues e regressões reproduzíveis.,concluido,docs/evidencias/etapas/A02.md
 A03,Avaliar forks e PRs,A02,Selecionar correções justificadas sem duplicar código.,concluido,docs/evidencias/etapas/A03.md
-A04,Fixar base e dependências,A01;A03,"Lockfile, hashes e toolchain Windows x64.",pendente,
+A04,Fixar base e dependências,A01;A03,"Lockfile, hashes e toolchain Windows x64.",concluido,docs/evidencias/etapas/A04.md
 A05,Compilar original e CI,A04,Workflow reproduzível e logs com código de saída.,pendente,
 A06,Testar e empacotar baseline,A05;Q01;P01,Modelos de teste autorizados; instalador de referência.,pendente,
 P01,Auditar licenças e ativos,A01,"Inventário SPDX, dependências transitivas, modelos e avisos por revisão.",pendente,

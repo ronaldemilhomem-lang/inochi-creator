@@ -1,0 +1,7 @@
+Failed to write crash dump<HOME do teste>/.local/state/: No such file or directory
+
+
+
+===   Inochi Creator has crashed   ===
+Please send us the inochi-creator-crashdump.txt file in your log directory, XDG_STATE_HOME. For Flatpak, this is in ~/.var/app/com.inochi2d.inochi-creator.
+Attach the file as a git issue @ https://github.com/Inochi2D/inochi-creator/issues

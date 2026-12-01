@@ -1,0 +1,172 @@
+{
+  "run": "https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/46553711135",
+  "head_sha": "0e0cd54aa0d4",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 142323354416,
+      "name": "Fundacao e parser D - ubuntu-24.04",
+      "conclusion": "success",
+      "started_at": "2026-12-01T01:29:21Z",
+      "completed_at": "2026-12-01T01:29:49Z",
+      "failed_steps": [],
+      "annotations": []
+    },
+    {
+      "id": 142323354714,
+      "name": "Build fixado A04 - linux-fork",
+      "conclusion": "success",
+      "started_at": "2026-12-01T01:29:21Z",
+      "completed_at": "2026-12-01T01:31:37Z",
+      "failed_steps": [],
+      "annotations": [
+        {
+          "level": "notice",
+          "title": "baseline_probe",
+          "message": "{\"application_build\": \"compiled\", \"exit_code\": 0, \"duration_seconds\": 69.078, \"binary_sha256\": \"fa2b8cf3fdc870562116f10276a13f11dc173404d88d28c86aaab11366aabe95\", \"binary_size\": 31005520, \"pinned\": true, \"outputs\": [\"inochi-creator=fa2b8cf3fdc870562116f10276a13f11dc173404d88d28c86aaab11366aabe95\"], \"tools\": {\"git\": \"git version 2.56.1\", \"python\": \"Python 3.13.17\", \"ldc2\": \"LDC - the LLVM D compiler (1.40.0):\", \"dub\": \"DUB version 1.39.0-beta.1, built on Dec 15 2024\", \"cmake\": \"cmake version 3.31.6\", \"ninja\": \"1.13.2\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+        },
+        {
+          "level": "notice",
+          "title": "linux_system_packages",
+          "message": "libfreetype-dev=2.13.2+dfsg-1ubuntu0.2 libsdl2-dev=2.30.0+dfsg-1ubuntu3.1 "
+        }
+      ]
+    },
+    {
+      "id": 142323354769,
+      "name": "Build fixado A04 - windows-original",
+      "conclusion": "success",
+      "started_at": "2026-12-01T01:29:21Z",
+      "completed_at": "2026-12-01T01:33:52Z",
+      "failed_steps": [],
+      "annotations": [
+        {
+          "level": "notice",
+          "title": "baseline_probe",
+          "message": "{\"application_build\": \"compiled\", \"exit_code\": 0, \"duration_seconds\": 181.818, \"binary_sha256\": \"e3b710247ddd4657073e151442835da273ffdf29770a7af99c473273076822d7\", \"binary_size\": 28611584, \"pinned\": true, \"outputs\": [\"freetype.dll=28b94ab4935d4ddb5be163b8db28cd2e7de7ac59d110b7f87c60575f469ccafa\", \"inochi-creator.exe=e3b710247ddd4657073e151442835da273ffdf29770a7af99c473273076822d7\", \"SDL2.dll=c30b62cecc0339ccf5d9a38fba5837853db7f841c1945ac23eb7a8d68aa216da\"], \"tools\": {\"git\": \"git version 2.56.1.windows.1\", \"python\": \"Python 3.13.17\", \"ldc2\": \"LDC - the LLVM D compiler (1.40.0):\", \"dub\": \"DUB version 1.39.0-beta.1, built on Dec 15 2024\", \"cmake\": \"cmake version 3.31.6\", \"ninja\": \"1.13.2\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "windows_toolchain",
+          "message": "VCToolsVersion=14.44.35207; WindowsSDKVersion=10.0.26100.0\\; VisualStudioVersion=17.0; cl=Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64; removido_do_PATH=C:\\Strawberry\\c\\bin,C:\\Strawberry\\perl\\site\\bin,C:\\Strawberry\\perl\\bin"
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+        }
+      ]
+    },
+    {
+      "id": 142323354864,
+      "name": "Fundacao e parser D - windows-2022",
+      "conclusion": "success",
+      "started_at": "2026-12-01T01:29:21Z",
+      "completed_at": "2026-12-01T01:30:03Z",
+      "failed_steps": [],
+      "annotations": []
+    },
+    {
+      "id": 142323354865,
+      "name": "Build fixado A04 - windows-fork-imgui080",
+      "conclusion": "success",
+      "started_at": "2026-12-01T01:29:21Z",
+      "completed_at": "2026-12-01T01:33:01Z",
+      "failed_steps": [],
+      "annotations": [
+        {
+          "level": "notice",
+          "title": "baseline_probe",
+          "message": "{\"application_build\": \"compiled\", \"exit_code\": 0, \"duration_seconds\": 142.59, \"binary_sha256\": \"f92c0ec946b9e94bf037a6000fff89a911744d5055d11f408885f346843a7595\", \"binary_size\": 28612608, \"pinned\": true, \"outputs\": [\"freetype.dll=10852a4e96560149bd82f3be4dec534c5ca24e09eceb548fc9e2a86b56ca92b2\", \"inochi-creator.exe=f92c0ec946b9e94bf037a6000fff89a911744d5055d11f408885f346843a7595\", \"SDL2.dll=5e17a050270b04bcf830ceba06fa990c2abd15e694586f40b1ffcdc76f350b67\"], \"tools\": {\"git\": \"git version 2.56.1.windows.1\", \"python\": \"Python 3.13.17\", \"ldc2\": \"LDC - the LLVM D compiler (1.40.0):\", \"dub\": \"DUB version 1.39.0-beta.1, built on Dec 15 2024\", \"cmake\": \"cmake version 3.31.6\", \"ninja\": \"1.13.2\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "windows_toolchain",
+          "message": "VCToolsVersion=14.44.35207; WindowsSDKVersion=10.0.26100.0\\; VisualStudioVersion=17.0; cl=Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64; removido_do_PATH=C:\\Strawberry\\c\\bin,C:\\Strawberry\\perl\\site\\bin,C:\\Strawberry\\perl\\bin"
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+        }
+      ]
+    },
+    {
+      "id": 142323354934,
+      "name": "Build fixado A04 - windows-fork",
+      "conclusion": "success",
+      "started_at": "2026-12-01T01:29:21Z",
+      "completed_at": "2026-12-01T01:33:24Z",
+      "failed_steps": [],
+      "annotations": [
+        {
+          "level": "notice",
+          "title": "baseline_probe",
+          "message": "{\"application_build\": \"compiled\", \"exit_code\": 0, \"duration_seconds\": 166.942, \"binary_sha256\": \"19782a6b3026cbf54af8b78dcf5a099c706252ba31ddbcc1e552d6e2192a6f46\", \"binary_size\": 28612608, \"pinned\": true, \"outputs\": [\"freetype.dll=e296cc265f435a9e2870a343b59e84fe3ac1337a9bb2cb4f94cbaf0171f51a49\", \"inochi-creator.exe=19782a6b3026cbf54af8b78dcf5a099c706252ba31ddbcc1e552d6e2192a6f46\", \"SDL2.dll=0e704a574e9d3d2285788751dc3c67f14e4999d02981ccc1437d1961e3b35343\"], \"tools\": {\"git\": \"git version 2.56.1.windows.1\", \"python\": \"Python 3.13.17\", \"ldc2\": \"LDC - the LLVM D compiler (1.40.0):\", \"dub\": \"DUB version 1.39.0-beta.1, built on Dec 15 2024\", \"cmake\": \"cmake version 3.31.6\", \"ninja\": \"1.13.2\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "windows_toolchain",
+          "message": "VCToolsVersion=14.44.35207; WindowsSDKVersion=10.0.26100.0\\; VisualStudioVersion=17.0; cl=Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64; removido_do_PATH=C:\\Strawberry\\c\\bin,C:\\Strawberry\\perl\\site\\bin,C:\\Strawberry\\perl\\bin"
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+        }
+      ]
+    },
+    {
+      "id": 142323356681,
+      "name": "Diagnostico experimental do upstream Windows x64",
+      "conclusion": "skipped",
+      "started_at": "2026-12-01T01:29:18Z",
+      "completed_at": "2026-12-01T01:29:18Z",
+      "failed_steps": [],
+      "annotations": []
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "foundation-evidence-windows-2022",
+      "size_in_bytes": 2792,
+      "digest": "sha256:3203926f018386bca4a1ffef12829b00597a55a389c8421c8dab112ef65e1939",
+      "expires_at": "2026-12-15T01:29:58Z"
+    },
+    {
+      "name": "pinned-build-windows-original",
+      "size_in_bytes": 22730112,
+      "digest": "sha256:889c918dba72a5145193cac071c3168dec3fd50d2e6a8309f6fe5e53d3c4e6d7",
+      "expires_at": "2026-12-15T01:33:44Z"
+    },
+    {
+      "name": "pinned-build-windows-fork",
+      "size_in_bytes": 22730125,
+      "digest": "sha256:24faf180bfe2f210f2d96355a9d706d3d74aece366aa26e505709d39dcafd115",
+      "expires_at": "2026-12-15T01:33:18Z"
+    },
+    {
+      "name": "foundation-evidence-ubuntu-24.04",
+      "size_in_bytes": 2769,
+      "digest": "sha256:4a79673f8b784ec428c7abfb5bcbd9e0fe5d128fadd2f68fafceeaf1d8d6a164",
+      "expires_at": "2026-12-15T01:29:46Z"
+    },
+    {
+      "name": "pinned-build-windows-fork-imgui080",
+      "size_in_bytes": 22654695,
+      "digest": "sha256:9ae642bfddec3f974d9dae56925bb3b0f4bc11334faac952bf379e7b5632f948",
+      "expires_at": "2026-12-15T01:32:56Z"
+    },
+    {
+      "name": "pinned-build-linux-fork",
+      "size_in_bytes": 22298714,
+      "digest": "sha256:b11926db3d161eb9e9552735d6b338e2da92e800cda7d6e38294fc13fc51bb6f",
+      "expires_at": "2026-12-15T01:31:32Z"
+    }
+  ]
+}

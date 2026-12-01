@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "status": "pinned_linux_compiled_windows_pending",
+  "status": "pinned_compiled_windows_x64_and_linux_not_approved",
   "recorded_at": "2026-11-30",
   "creator": {
     "repository": "https://github.com/ronaldemilhomem-lang/inochi-creator",
@@ -52,8 +52,28 @@
       "libsdl2-dev": "2.30.0+dfsg-1ubuntu3.1",
       "libfreetype-dev": "2.13.2+dfsg-1ubuntu0.2"
     },
-    "windows_observed": null,
-    "windows_validated": false
+    "windows_observed": {
+      "runner": "GitHub Actions windows-2022 (Windows Server 2022 x64)",
+      "msvc_cl": "19.44.35230 (x64)",
+      "vc_tools": "14.44.35207",
+      "windows_sdk": "10.0.26100.0",
+      "visual_studio": "17.0 (2022)",
+      "cmake": "3.31.6",
+      "git": "2.56.1.windows.1",
+      "python": "3.13.17",
+      "ldc": "1.40.0",
+      "dub": "1.39.0-beta.1",
+      "path_sanitized": "C:\\Strawberry\\c\\bin, C:\\Strawberry\\perl\\site\\bin, C:\\Strawberry\\perl\\bin removidos do PATH",
+      "evidence": "docs/evidencias/etapas/dados/a04/ci-run-46553711135.json"
+    },
+    "windows_validated": "build_only_ci_runner",
+    "linux_ci_observed": {
+      "runner": "ubuntu-24.04",
+      "cmake": "3.31.6",
+      "git": "2.56.1",
+      "libsdl2-dev": "2.30.0+dfsg-1ubuntu3.1",
+      "libfreetype-dev": "2.13.2+dfsg-1ubuntu0.2"
+    }
   },
   "dub": {
     "registry_used": false,
@@ -848,9 +868,74 @@
   ],
   "approved_combination": null,
   "approval_requires": [
-    "A04: build Windows x64 da combinação fixada com exit 0 e hashes do executável/DLLs",
-    "A05: dois builds Windows verificáveis e CI funcional",
-    "A06: abertura/salvamento/exportação com fixtures autorizadas",
-    "P01: licenças, avisos e ativos"
-  ]
+    "A05: workflow reproduzível com logs completos retidos, dois builds Windows verificáveis e execução do executável",
+    "A06: abertura/salvamento/exportação com fixtures autorizadas e pacote de referência",
+    "P01: licenças, avisos (incluindo pacotes sem arquivo de licença na raiz) e ativos",
+    "J06/Q14: inventário de DLLs/runtime e instalação em Windows limpo sem internet"
+  ],
+  "build_results": {
+    "ci_run": "https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/46553711135",
+    "lock_commit": "0e0cd54ebe786881b838f6652c4b84cf1d37caa2",
+    "note": "Arquivos gerados no CI; não executados; não validados em Windows limpo. Hashes diferem entre builds equivalentes (ver A04: reprodutibilidade).",
+    "builds": [
+      {
+        "label": "windows-fork",
+        "source": "fork (A02+A04)",
+        "i2d_imgui": "0.8.1",
+        "exit_code": 0,
+        "duration_seconds": 166.942,
+        "outputs_sha256": {
+          "freetype.dll": "e296cc265f435a9e2870a343b59e84fe3ac1337a9bb2cb4f94cbaf0171f51a49",
+          "inochi-creator.exe": "19782a6b3026cbf54af8b78dcf5a099c706252ba31ddbcc1e552d6e2192a6f46",
+          "SDL2.dll": "0e704a574e9d3d2285788751dc3c67f14e4999d02981ccc1437d1961e3b35343"
+        }
+      },
+      {
+        "label": "windows-original",
+        "source": "dba60811cff224f8cc9ce367b1d9291bfa5f7640",
+        "i2d_imgui": "0.8.1",
+        "exit_code": 0,
+        "duration_seconds": 181.818,
+        "outputs_sha256": {
+          "freetype.dll": "28b94ab4935d4ddb5be163b8db28cd2e7de7ac59d110b7f87c60575f469ccafa",
+          "inochi-creator.exe": "e3b710247ddd4657073e151442835da273ffdf29770a7af99c473273076822d7",
+          "SDL2.dll": "c30b62cecc0339ccf5d9a38fba5837853db7f841c1945ac23eb7a8d68aa216da"
+        }
+      },
+      {
+        "label": "windows-fork-imgui080",
+        "source": "fork (A02+A04)",
+        "i2d_imgui": "0.8.0",
+        "exit_code": 0,
+        "duration_seconds": 142.59,
+        "outputs_sha256": {
+          "freetype.dll": "10852a4e96560149bd82f3be4dec534c5ca24e09eceb548fc9e2a86b56ca92b2",
+          "inochi-creator.exe": "f92c0ec946b9e94bf037a6000fff89a911744d5055d11f408885f346843a7595",
+          "SDL2.dll": "5e17a050270b04bcf830ceba06fa990c2abd15e694586f40b1ffcdc76f350b67"
+        }
+      },
+      {
+        "label": "linux-fork",
+        "source": "fork (A02+A04)",
+        "i2d_imgui": "0.8.1",
+        "exit_code": 0,
+        "duration_seconds": 69.078,
+        "outputs_sha256": {
+          "inochi-creator": "fa2b8cf3fdc870562116f10276a13f11dc173404d88d28c86aaab11366aabe95"
+        }
+      }
+    ]
+  },
+  "selected_combination": {
+    "stage": "A04",
+    "basis": "compilação real Windows x64 e Linux com dependências verificadas; teste de fumaça Linux",
+    "creator_original": "dba60811cff224f8cc9ce367b1d9291bfa5f7640",
+    "creator_fork_commit": "0e0cd54ebe786881b838f6652c4b84cf1d37caa2",
+    "inochi2d": "0.8.7 e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+    "i2d_imgui": "0.8.1 c6a78f4a7510fd31a86998b7ceedfc2916ecfae0",
+    "dcv": "0.3.0 fc23041a33157c9aecbe7937cd84fa7a01a8cda7",
+    "inochi_session_companion": "0.8.7 e31b8f5c2b843bcba89a06a20c106c2cf9e18ecf (não compilado nesta etapa)",
+    "toolchain": "LDC 1.40.0 + DUB 1.39.0-beta.1; MSVC 19.44.35230; Windows SDK 10.0.26100.0; CMake 3.31.6",
+    "adr": "docs/decisoes/ADR-002-fixacao-dependencias.md"
+  }
 }

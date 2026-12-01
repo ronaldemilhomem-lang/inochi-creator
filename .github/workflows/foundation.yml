@@ -179,6 +179,25 @@ jobs:
       - name: Build fixado Linux
         if: runner.os == 'Linux'
         run: python tools/baseline_probe.py --build --pinned-dub-home "${{ runner.temp }}/ivt-dub" --source-root "$SRC" --timeout 4800 --output artifacts/pinned-build.json
+      - name: Inventariar binarios PE (subsistema e DLLs importadas)
+        if: runner.os == 'Windows' && success()
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          $lines = foreach ($file in Get-ChildItem (Join-Path $env:SRC 'out') -File | Where-Object { $_.Extension -in '.exe', '.dll' }) {
+            $imports = @(dumpbin /nologo /dependents $file.FullName | Where-Object { $_ -match '^\s+\S+\.(dll|DLL)\s*$' } | ForEach-Object { $_.Trim() })
+            $subsystem = @(dumpbin /nologo /headers $file.FullName | Where-Object { $_ -match 'subsystem \(' } | ForEach-Object { $_.Trim() })
+            "$($file.Name): $($subsystem -join ' ') | importa: $($imports -join ', ')"
+          }
+          $lines | Set-Content -Encoding utf8 artifacts/pe-inventory.txt
+          Write-Host "::notice title=pe_inventory::$($lines -join ' || ')"
+      - name: Exibir log integral do build (evidencia legivel no log do job)
+        if: always()
+        shell: bash
+        run: |
+          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt; do
+            if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
+          done
       - name: Guardar relatorios, log e saida do build
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -187,6 +206,7 @@ jobs:
           path: |
             artifacts/*.json
             artifacts/*.log
+            artifacts/*.txt
             ${{ env.SRC }}/dub.selections.json
             ${{ env.SRC }}/out/**
           if-no-files-found: warn

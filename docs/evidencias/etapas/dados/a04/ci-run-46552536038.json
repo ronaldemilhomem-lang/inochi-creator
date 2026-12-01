@@ -1,0 +1,136 @@
+{
+  "run": "https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/46552536038",
+  "head_sha": "75b2ac4",
+  "jobs": [
+    {
+      "id": 142319307722,
+      "name": "Fundacao e parser D - windows-2022",
+      "conclusion": "failure",
+      "failed_steps": [
+        "Testar rejeicao de planos invalidos"
+      ],
+      "annotations": [
+        {
+          "level": "warning",
+          "title": "",
+          "message": "No files were found with the provided path: artifacts/*.json\nartifacts/*.log. No artifacts will be uploaded."
+        },
+        {
+          "level": "failure",
+          "title": "",
+          "message": "Process completed with exit code 1."
+        }
+      ]
+    },
+    {
+      "id": 142319308134,
+      "name": "Fundacao e parser D - ubuntu-24.04",
+      "conclusion": "failure",
+      "failed_steps": [
+        "Testar rejeicao de planos invalidos"
+      ],
+      "annotations": [
+        {
+          "level": "warning",
+          "title": "",
+          "message": "No files were found with the provided path: artifacts/*.json\nartifacts/*.log. No artifacts will be uploaded."
+        },
+        {
+          "level": "failure",
+          "title": "",
+          "message": "Process completed with exit code 1."
+        }
+      ]
+    },
+    {
+      "id": 142319308167,
+      "name": "Build fixado A04 - windows-original",
+      "conclusion": "failure",
+      "failed_steps": [
+        "Obter dependencias por SHA, sem registro DUB"
+      ],
+      "annotations": [
+        {
+          "level": "failure",
+          "title": "",
+          "message": "Process completed with exit code 1."
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"failed\", \"packages\": 15, \"unpinned\": [], \"skipped\": [], \"error\": \"i2d-imgui/deps/cimgui/imgui: licen�a divergente LICENSE.txt\"}"
+        }
+      ]
+    },
+    {
+      "id": 142319308230,
+      "name": "Build fixado A04 - linux-fork",
+      "conclusion": "success",
+      "failed_steps": [],
+      "annotations": [
+        {
+          "level": "notice",
+          "title": "baseline_probe",
+          "message": "{\"application_build\": \"compiled\", \"exit_code\": 0, \"duration_seconds\": 89.793, \"binary_sha256\": \"99908424fa10d7cc77c998c1d7174399a48b776de093573162c9cd6bf19bc286\", \"binary_size\": 31005496, \"pinned\": true, \"outputs\": [\"inochi-creator=99908424fa10d7cc77c998c1d7174399a48b776de093573162c9cd6bf19bc286\"], \"tools\": {\"git\": \"git version 2.56.1\", \"python\": \"Python 3.13.17\", \"ldc2\": \"LDC - the LLVM D compiler (1.40.0):\", \"dub\": \"DUB version 1.39.0-beta.1, built on Dec 15 2024\", \"cmake\": \"cmake version 3.31.6\", \"ninja\": \"1.13.2\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"verified_with_unpinned\", \"packages\": 38, \"unpinned\": [{\"name\": \"silly\", \"commit\": \"9c7743d73b7dae6c7ec841fe719d0a04a99096b9\", \"tree\": \"462a3f496b54e77dc68bb6ad0b8d644014cf87da\"}], \"skipped\": [], \"error\": null}"
+        },
+        {
+          "level": "notice",
+          "title": "linux_system_packages",
+          "message": "libfreetype-dev=2.13.2+dfsg-1ubuntu0.2 libsdl2-dev=2.30.0+dfsg-1ubuntu3.1 "
+        }
+      ]
+    },
+    {
+      "id": 142319308236,
+      "name": "Build fixado A04 - windows-fork",
+      "conclusion": "failure",
+      "failed_steps": [
+        "Obter dependencias por SHA, sem registro DUB"
+      ],
+      "annotations": [
+        {
+          "level": "failure",
+          "title": "",
+          "message": "Process completed with exit code 1."
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"failed\", \"packages\": 15, \"unpinned\": [], \"skipped\": [], \"error\": \"i2d-imgui/deps/cimgui/imgui: licen�a divergente LICENSE.txt\"}"
+        }
+      ]
+    },
+    {
+      "id": 142319308258,
+      "name": "Build fixado A04 - windows-fork-imgui080",
+      "conclusion": "failure",
+      "failed_steps": [
+        "Obter dependencias por SHA, sem registro DUB"
+      ],
+      "annotations": [
+        {
+          "level": "failure",
+          "title": "",
+          "message": "Process completed with exit code 1."
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"failed\", \"packages\": 15, \"unpinned\": [], \"skipped\": [], \"error\": \"i2d-imgui/deps/cimgui/imgui: licen�a divergente LICENSE.txt\"}"
+        }
+      ]
+    },
+    {
+      "id": 142319309709,
+      "name": "Diagnostico experimental do upstream Windows x64",
+      "conclusion": "skipped",
+      "failed_steps": [],
+      "annotations": []
+    }
+  ]
+}

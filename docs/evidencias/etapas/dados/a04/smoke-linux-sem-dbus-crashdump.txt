@@ -1,0 +1,21 @@
+=== Args State ===
+
+
+=== Exception ===
+ddbus.exception.DBusException@.deps/ddbus/source/ddbus/thin.d(1038): /usr/bin/dbus-launch terminated abnormally without any error message
+----------------
+??:? [0x557598efa4ae]
+??:? [0x557598efa112]
+??:? [0x557598f2151e]
+??:? [0x557598f0280c]
+??:? [0x557598e24ed6]
+??:? [0x557598e28628]
+??:? [0x557598e21787]
+??:? [0x557598cbf32a]
+??:? [0x557598d1d48a]
+??:? [0x557598f024ec]
+??:? [0x557598f023e7]
+??:? [0x557598f0223c]
+??:? [0x7f014042a1c9]
+??:? __libc_start_main [0x7f014042a28a]
+??:? [0x557598c25504]
