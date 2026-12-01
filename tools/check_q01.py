@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Q01 readiness gate: corpus, release criteria and reference hardware records. Stdlib only.
+
+Adapted from tools/check_q01.py of PR #2 (commit 9f6920e) to the unified Q01 records:
+docs/qualidade/metas.json (profiles, hardware rules, stable release), the procedural corpus
+manifest and profiles written by tools/hardware_profile.ps1. Passing verifies records; it
+never approves the application. Q01 cannot be marked complete while a profile is missing
+or does not qualify.
+SPDX-License-Identifier: BSD-2-Clause
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+METAS = Path("docs/qualidade/metas.json")
+MANIFEST = Path("tests/fixtures/q01/manifest.json")
+STABLE_RELEASE = {"S1_conhecidos": 0, "S2_conhecidos": 0, "testes_obrigatorios_aprovados_pct": 100,
+                  "estresse_continuo_h": 24}
+
+
+def version_tuple(text: str) -> tuple[int, int] | None:
+    match = re.match(r"\s*(\d+)\.(\d+)", text or "")
+    return (int(match.group(1)), int(match.group(2))) if match else None
+
+
+def profile_blockers(profile: dict, record: dict, rules: dict) -> list[str]:
+    name = profile["id"]
+    missing = [field for field in rules["campos_obrigatorios"] if field not in record]
+    if missing:
+        return [f"{name}: registro sem os campos {missing}"]
+    blockers = []
+    if record.get("role") != name:
+        blockers.append(f"{name}: registro gravado com -Role {record.get('role')}")
+    caption = (record.get("windows") or {}).get("caption") or ""
+    if not any(system in caption for system in rules["sistemas_aceitos"]):
+        blockers.append(f"{name}: sistema '{caption}' não é Windows 10/11 (CI e servidor não qualificam)")
+    if record.get("virtual_machine"):
+        blockers.append(f"{name}: máquina virtual não qualifica")
+    gpus = [g for g in record.get("gpus") or [] if isinstance(g, dict) and "error" not in g]
+    if not record.get("cpu") or not gpus or not (record.get("memory") or {}).get("total_bytes") or not record.get("disks"):
+        blockers.append(f"{name}: CPU, GPU, memória ou disco não observados")
+    if any(not g.get("driver_version") for g in gpus):
+        blockers.append(f"{name}: driver de GPU não registrado")
+    graphics = record.get("graphics_api") or {}
+    observed = version_tuple(graphics.get("opengl_version") or "")
+    if not observed or not graphics.get("renderer"):
+        blockers.append(f"{name}: OpenGL não observado ({graphics.get('error') or 'sem versão'})")
+    else:
+        if observed < version_tuple(rules["opengl_minimo"]):
+            blockers.append(f"{name}: OpenGL {graphics['opengl_version']} abaixo de {rules['opengl_minimo']}")
+        if any(software in graphics["renderer"].lower() for software in rules["renderizadores_por_software"]):
+            blockers.append(f"{name}: renderizador por software ({graphics['renderer']}) não qualifica GPU física")
+    power = record.get("power_plan")
+    if not power or isinstance(power, dict):
+        blockers.append(f"{name}: plano de energia não observado")
+    workload = record.get("workload") or {}
+    if any(not workload.get(key) for key in ("backend", "resolution", "capture_mode")):
+        blockers.append(f"{name}: condições de ensaio ausentes")
+    return blockers
+
+
+def check(root: Path) -> dict:
+    metas = json.loads((root / METAS).read_text(encoding="utf-8"))
+    if metas.get("liberacao_estavel") != STABLE_RELEASE:
+        raise ValueError("critério de liberação estável foi relaxado ou removido")
+    manifest = json.loads((root / MANIFEST).read_text(encoding="utf-8"))
+    valid = [entry for entry in manifest["files"].values() if entry["valid"]]
+    if sorted(entry["layers"] for entry in valid) != [30, 150, 400]:
+        raise ValueError("as três fixtures procedurais (30/150/400 camadas) não estão no manifesto")
+    if not (root / manifest["license_file"]).is_file():
+        raise ValueError("licença das fixtures procedurais ausente")
+    profiles, rules = metas["perfis_hardware"], metas["regras_hardware"]
+    if {p["id"] for p in profiles} != {"minimo", "recomendado"}:
+        raise ValueError("perfis mínimo e recomendado não definidos")
+    blockers = []
+    for profile in profiles:
+        if not profile.get("registro"):
+            blockers.append(f"{profile['id']}: máquina real ainda não registrada")
+            continue
+        path = (root / profile["registro"]).resolve()
+        if not path.is_relative_to(root.resolve()) or not path.is_file():
+            raise ValueError(f"registro inexistente ou fora do repositório: {profile['registro']}")
+        record = json.loads(path.read_text(encoding="utf-8-sig"))  # PowerShell 5.1 grava com BOM
+        blockers += profile_blockers(profile, record, rules)
+    with (root / "docs/dependencias.csv").open(encoding="utf-8", newline="") as stream:
+        q01 = next(row for row in csv.DictReader(stream) if row["etapa"] == "Q01")
+    ready = not blockers
+    if q01["status"] == "concluido" and not ready:
+        raise ValueError("Q01 marcada como concluída sem perfis de referência válidos")
+    return {"schema_version": 1, "stage": "Q01", "synthetic_models": len(valid),
+            "invalid_inputs": len(manifest["files"]) - len(valid), "hardware_blockers": blockers,
+            "q01_ready": ready, "q01_status": q01["status"], "application_validated": False}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--require-ready", action="store_true", help="Falhar enquanto houver bloqueio")
+    args = parser.parse_args(argv)
+    try:
+        result = check(args.root)
+    except (OSError, ValueError, KeyError, StopIteration) as exc:
+        parser.exit(1, f"Q01: verificação falhou: {exc}\n")
+    print(json.dumps(result, ensure_ascii=False))
+    return 1 if args.require_ready and not result["q01_ready"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

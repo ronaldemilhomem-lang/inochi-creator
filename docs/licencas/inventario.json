@@ -1806,7 +1806,7 @@
    ],
    "avisos": [],
    "status": "aprovado_teste",
-   "nota": "README de example-models (sha256 dba900d3…): CC BY 4.0. Uso como fixture autorizado com atribuição e indicação de alterações; hashes são os oids LFS (conteúdo ainda não baixado/conferido: A06)."
+   "nota": "INX e PSD baixados sem alteração e conferidos por SHA-256 no CI da Q01 (job fixtures, dados/q01/fixtures-verify.json); o INX foi conferido de novo, de forma independente, no PR #2 (dados/q01/references-local.json). Abertura, salvamento e exportação no Creator/Session ficam para a A06."
   },
   {
    "id": "modelo:midori",
@@ -1839,7 +1839,106 @@
    ],
    "avisos": [],
    "status": "aprovado_teste",
-   "nota": "README de example-models (sha256 dba900d3…): CC BY 4.0. Uso como fixture autorizado com atribuição e indicação de alterações; hashes são os oids LFS (conteúdo ainda não baixado/conferido: A06)."
+   "nota": "INX e PSD baixados sem alteração e conferidos por SHA-256 no CI da Q01 (job fixtures, dados/q01/fixtures-verify.json); o INX foi conferido de novo, de forma independente, no PR #2 (dados/q01/references-local.json). Abertura, salvamento e exportação no Creator/Session ficam para a A06."
+  },
+  {
+   "id": "modelo:q01:chibi-30",
+   "nome": "Fixture procedural Q01 chibi-30",
+   "tipo": "modelo-teste",
+   "origem": {
+    "type": "gerado",
+    "gerador": "tools/q01_fixtures.py",
+    "gerador_sha256": "fac84f73c8d8c54f1e60526409708467cdc37b21a45a57b7056bd72c56dcd7a2",
+    "sdk_schema_commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5"
+   },
+   "arquivos": [
+    {
+     "caminho": "artifacts/q01-fixtures/chibi-30.inx",
+     "sha256": "cbfa345e07ccc4ecec0509656037f9f4232dedbcbb98bd200dad27c8e566d503",
+     "tamanho": 507696
+    }
+   ],
+   "distribuido": "nao",
+   "vinculo": "nenhum",
+   "licenca_declarada": "BSD-2-Clause",
+   "licenca_concluida": "BSD-2-Clause",
+   "copyright": [
+    "Copyright (c) 2026, InochiVTuber contributors"
+   ],
+   "avisos": [
+    {
+     "caminho": "tests/fixtures/q01/LICENSE",
+     "sha256": "527593004b2d179828b3e787214f281798b75835c29bb1c1ea310715ad8dd0aa"
+    }
+   ],
+   "status": "aprovado_teste",
+   "nota": "Arte geometrica procedural de teste; hashes e contagens versionados no manifesto Q01. Nao incluida no instalador; nao representa carga completa de rig artistico. Origem: PR #2 (commit 9f6920e)."
+  },
+  {
+   "id": "modelo:q01:anime-150",
+   "nome": "Fixture procedural Q01 anime-150",
+   "tipo": "modelo-teste",
+   "origem": {
+    "type": "gerado",
+    "gerador": "tools/q01_fixtures.py",
+    "gerador_sha256": "fac84f73c8d8c54f1e60526409708467cdc37b21a45a57b7056bd72c56dcd7a2",
+    "sdk_schema_commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5"
+   },
+   "arquivos": [
+    {
+     "caminho": "artifacts/q01-fixtures/anime-150.inx",
+     "sha256": "1d6b200075df7240f137f349ed6bc2d27722fa7dda49b8f35bfebbad676d4174",
+     "tamanho": 2529741
+    }
+   ],
+   "distribuido": "nao",
+   "vinculo": "nenhum",
+   "licenca_declarada": "BSD-2-Clause",
+   "licenca_concluida": "BSD-2-Clause",
+   "copyright": [
+    "Copyright (c) 2026, InochiVTuber contributors"
+   ],
+   "avisos": [
+    {
+     "caminho": "tests/fixtures/q01/LICENSE",
+     "sha256": "527593004b2d179828b3e787214f281798b75835c29bb1c1ea310715ad8dd0aa"
+    }
+   ],
+   "status": "aprovado_teste",
+   "nota": "Arte geometrica procedural de teste; hashes e contagens versionados no manifesto Q01. Nao incluida no instalador; nao representa carga completa de rig artistico. Origem: PR #2 (commit 9f6920e)."
+  },
+  {
+   "id": "modelo:q01:assimetrico-400",
+   "nome": "Fixture procedural Q01 assimetrico-400",
+   "tipo": "modelo-teste",
+   "origem": {
+    "type": "gerado",
+    "gerador": "tools/q01_fixtures.py",
+    "gerador_sha256": "fac84f73c8d8c54f1e60526409708467cdc37b21a45a57b7056bd72c56dcd7a2",
+    "sdk_schema_commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5"
+   },
+   "arquivos": [
+    {
+     "caminho": "artifacts/q01-fixtures/assimetrico-400.inx",
+     "sha256": "14da1ed1e88ef5ee31fbb68cb2b281d881add8c21c0a10fa2c506db6963c708e",
+     "tamanho": 6742544
+    }
+   ],
+   "distribuido": "nao",
+   "vinculo": "nenhum",
+   "licenca_declarada": "BSD-2-Clause",
+   "licenca_concluida": "BSD-2-Clause",
+   "copyright": [
+    "Copyright (c) 2026, InochiVTuber contributors"
+   ],
+   "avisos": [
+    {
+     "caminho": "tests/fixtures/q01/LICENSE",
+     "sha256": "527593004b2d179828b3e787214f281798b75835c29bb1c1ea310715ad8dd0aa"
+    }
+   ],
+   "status": "aprovado_teste",
+   "nota": "Arte geometrica procedural de teste; hashes e contagens versionados no manifesto Q01. Nao incluida no instalador; nao representa carga completa de rig artistico. Origem: PR #2 (commit 9f6920e)."
   }
  ]
 }

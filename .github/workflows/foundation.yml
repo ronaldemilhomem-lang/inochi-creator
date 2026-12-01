@@ -37,6 +37,8 @@ jobs:
           python-version: '3.13.17'
       - name: Validar plano e mapa de codigo
         run: python tools/validate_plan.py
+      - name: Conferir portao da Q01 (sem aprovar hardware ausente)
+        run: python tools/check_q01.py
       - name: Testar rejeicao de planos invalidos
         run: python -m unittest discover -s tests/foundation -v
       - name: Conferir dub.selections.json contra BASE.lock
@@ -60,6 +62,30 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Registrar ambiente sem aprovar build do editor
         run: python tools/baseline_probe.py --output artifacts/environment.json
+      - name: Coletor de hardware no Windows PowerShell 5.1 (mesmo comando do dono)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tools\hardware_profile.ps1 -Output artifacts\hardware-profile-ci.json -Role ci -Note "runner GitHub windows-2022"
+      - name: Conferir o perfil contra o portao da Q01 (o runner nao pode qualificar)
+        if: runner.os == 'Windows'
+        shell: python
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          import json, sys
+          sys.path.insert(0, "tools")
+          import check_q01
+          rules = json.load(open("docs/qualidade/metas.json", encoding="utf-8"))["regras_hardware"]
+          record = json.load(open("artifacts/hardware-profile-ci.json", encoding="utf-8-sig"))
+          graphics = record["graphics_api"]
+          blockers = check_q01.profile_blockers({"id": "ci"}, record, rules)
+          print("::notice title=hardware_profile_gate::" + json.dumps({"opengl": graphics, "bloqueios": blockers}, ensure_ascii=False))
+          if not graphics.get("opengl_version") or not graphics.get("renderer"):
+              sys.exit("sonda WGL sem versao ou renderizador: " + str(graphics.get("error")))
+          if any("sem os campos" in b for b in blockers):
+              sys.exit("perfil sem campos exigidos pelo portao: " + str(blockers))
+          if not blockers:
+              sys.exit("o runner de CI nao pode qualificar como maquina de referencia")
       - name: Guardar evidencias da fundacao
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
@@ -198,16 +224,11 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: ./tools/windows_smoke.ps1 -OutDir (Join-Path $env:SRC 'out') -Report artifacts/windows-smoke.json -Seconds 25
-      - name: Perfil de hardware do runner (teste do coletor Q01)
-        if: runner.os == 'Windows' && matrix.label == 'windows-fork'
-        continue-on-error: true
-        shell: pwsh
-        run: ./tools/hardware_profile.ps1 -Output artifacts/hardware-profile-ci.json -Role ci -Note 'runner GitHub windows-2022'
       - name: Exibir log integral do build (evidencia legivel no log do job)
         if: always()
         shell: bash
         run: |
-          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/hardware-profile-ci.json; do
+          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json; do
             if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
           done
       - name: Guardar relatorios, log e saida do build
@@ -347,9 +368,11 @@ jobs:
           retention-days: 30
 
   fixtures:
-    name: Fixtures Q01 - Aka/Midori por hash e medicao
+    name: Fixtures Q01 - oficiais, corpus procedural e SDK fixado
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -385,12 +408,53 @@ jobs:
           python tools/inx_mutants.py fixtures/example-models/Aka.inx artifacts/invalidos
           python -c "import json; m=json.load(open('artifacts/invalidos/manifesto.json')); print('::notice title=inx_mutantes::'+json.dumps({x['file']: x['rejected_by_inspector'] for x in m['mutants']}))"
           cp artifacts/invalidos/manifesto.json artifacts/invalidos-manifesto.json
+      - name: Corpus procedural do PR 2 - gerar, conferir hashes e ler com o inspetor
+        run: |
+          python tools/q01_fixtures.py generate
+          python tools/q01_fixtures.py check
+          python tools/inx_inspect.py --summary artifacts/q01-fixtures/*.inx > artifacts/q01-fixtures-inspect.json || true
+          python - <<'PY'
+          import json
+          manifest = json.load(open("tests/fixtures/q01/manifest.json", encoding="utf-8"))["files"]
+          seen = {r["file"]: r for r in json.load(open("artifacts/q01-fixtures-inspect.json", encoding="utf-8"))}
+          wrong = []
+          for name, entry in manifest.items():
+              r = seen[name]
+              if entry["valid"]:
+                  ok = r["valid"] and (r["drawables"], r["vertices"], r["triangles"]) == (entry["layers"], entry["vertices"], entry["triangles"])
+              else:
+                  ok = not r["valid"]
+              if not ok:
+                  wrong.append(name)
+          print("::notice title=q01_corpus::" + json.dumps({n: ("aceito" if seen[n]["valid"] else "recusado") for n in manifest}))
+          raise SystemExit(f"inspetor diverge do manifesto: {wrong}" if wrong else 0)
+          PY
+      - name: Preparar LDC fixado
+        run: python tools/setup_ldc.py --destination "${{ runner.temp }}/ivt-ldc"
+      - name: Contexto EGL de teste por software (somente teste)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libegl1 libgl1 libgl1-mesa-dri
+          echo "::notice title=q01_egl::$(dpkg-query -W -f='${Package}=${Version} ' libegl1 libgl1 libgl1-mesa-dri)"
+      - name: SDK fixado - carregar, salvar em copia e reabrir (corpus + Aka/Midori)
+        run: python tools/verify_q01_models.py --prepare-deps --reference fixtures/example-models
+      - name: Exibir relatorios do SDK (evidencia legivel no log do job)
+        if: always()
+        run: |
+          for f in artifacts/q01-native.json artifacts/q01-fixtures-inspect.json; do
+            if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
+          done
+          if [ -f artifacts/q01-native.json ]; then
+            python -c "import json; r=json.load(open('artifacts/q01-native.json')); print('::notice title=q01_sdk::' + json.dumps({'resultado': r['result'], 'modelos': {m['file']: [m['layers'], m['vertices'], m['triangles'], m['normalized_state_equal'], m['texture_pixels_equal']] for m in r['models']}, 'erro': r.get('error')}))"
+          fi
       - name: Guardar relatorios
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fixtures-q01
-          path: artifacts/*.json
+          path: |
+            artifacts/*.json
+            artifacts/q01-native.log
           retention-days: 30
 
   abi-piloto:

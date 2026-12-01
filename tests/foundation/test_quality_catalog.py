@@ -62,3 +62,19 @@ class AuditIndexTests(unittest.TestCase):
         rows = [line.split("|")[1].strip() for line in (ROOT / "tests/casos/auditoria/INDICE.md").read_text(encoding="utf-8").splitlines()
                 if line.startswith("| ") and not line.startswith("| ID")]
         self.assertEqual(rows, audit)
+
+    def test_index_coverage_column_matches_catalog(self):
+        cases = json.loads((ROOT / "docs/qualidade/casos-criticos.json").read_text(encoding="utf-8"))["casos"]
+        expected = {}
+        for case in cases:
+            for audit_id in case["auditoria"]:
+                expected.setdefault(audit_id, set()).add(case["id"])
+        text = (ROOT / "tests/casos/auditoria/INDICE.md").read_text(encoding="utf-8")
+        covered = 0
+        for line in text.splitlines():
+            if line.startswith("| ") and not line.startswith("| ID"):
+                cells = [c.strip() for c in line.split("|")]
+                listed = set() if cells[4] == "—" else set(cells[4].split(", "))
+                self.assertEqual(listed, expected.get(cells[1], set()), cells[1])
+                covered += bool(listed)
+        self.assertIn(f"Cobertos por caso crítico: {covered} de 89.", text)

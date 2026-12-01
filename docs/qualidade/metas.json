@@ -3,12 +3,15 @@
  "registrado_em": "2026-12-01",
  "metodo": {
   "percentis": "p50 e p95 pelo método nearest-rank sobre as amostras após o aquecimento",
-  "aquecimento": "descartar os primeiros 30 s ou 10% das amostras, o que for maior",
-  "amostras": "≥30 medições por operação ou ≥10 min de série contínua",
+  "aquecimento": "descartar os primeiros 60 s ou 10% das amostras, o que for maior (60 s vem do PR #2, mais rígido que os 30 s da primeira versão)",
+  "amostras": "≥30 medições por operação ou ≥10 min de série contínua; tempos de abertura com ≥30 aberturas a frio",
   "repeticoes": "3 execuções independentes; reportar a mediana e o pior caso",
   "ambiente": "perfil de tools/hardware_profile.ps1, plano de energia, versão/commit e hashes do build",
   "linha_de_base": "medir o upstream fixado no mesmo hardware antes de qualquer alteração",
-  "aprovacao": "meta só vale após calibração no perfil registrado; não aprovar por contagem de testes ou cobertura isolada"
+  "aprovacao": "meta só vale após calibração no perfil registrado; não aprovar por contagem de testes ou cobertura isolada",
+  "condicao": "mesmo hash de modelo e de build, mesma CPU/GPU/driver, resolução, plano de energia e backend; editor, runtime e processos auxiliares medidos separados e somados",
+  "relogio": "relógio monótono; a latência de rastreamento ponta a ponta inclui captura, inferência, filtro e render",
+  "inconclusivo": "sem amostras suficientes o resultado é inconclusivo, nunca aprovado"
  },
  "metas": [
   {
@@ -164,6 +167,74 @@
    ],
    "estado": "decidida",
    "calibrar_em": []
+  },
+  {
+   "id": "M13",
+   "metrica": "Comparação visual de render",
+   "alvo": "≥99% dos pixels com diferença ≤4/255 por canal e SSIM ≥0,98 nas mesmas condições (GPU/driver, resolução, escala, câmera, pose, seed e passo fixos); máscaras só para regiões intencionalmente variáveis, versionadas por cena e com revisão humana; tolerância não pode ser alargada para esconder falha",
+   "auditoria": [
+    "Q04",
+    "Q05"
+   ],
+   "estado": "provisória",
+   "calibrar_em": [
+    "A06",
+    "Q05",
+    "Q11"
+   ],
+   "origem": "PR #2 (visual_comparison)"
   }
- ]
+ ],
+ "perfis_hardware": [
+  {
+   "id": "minimo",
+   "sistema": "Windows 10/11 x64",
+   "nucleos_propostos": 4,
+   "ram_gib_proposta": 8,
+   "registro": null
+  },
+  {
+   "id": "recomendado",
+   "sistema": "Windows 10/11 x64",
+   "nucleos_propostos": 6,
+   "ram_gib_proposta": 16,
+   "registro": null
+  }
+ ],
+ "regras_hardware": {
+  "coletor": "tools/hardware_profile.ps1",
+  "pasta_registros": "docs/evidencias/etapas/dados/q01/",
+  "campos_obrigatorios": [
+   "windows",
+   "cpu",
+   "memory",
+   "gpus",
+   "disks",
+   "cameras",
+   "power_plan",
+   "graphics_api",
+   "workload",
+   "virtual_machine"
+  ],
+  "sistemas_aceitos": [
+   "Windows 10",
+   "Windows 11"
+  ],
+  "opengl_minimo": "3.2",
+  "renderizadores_por_software": [
+   "llvmpipe",
+   "softpipe",
+   "gdi generic",
+   "software rasterizer",
+   "microsoft basic render"
+  ],
+  "nao_qualificam": "runner de CI, servidor, máquina virtual e OpenGL por software",
+  "origem": "PR #2 (hardware_rules), adaptado ao coletor único"
+ },
+ "liberacao_estavel": {
+  "S1_conhecidos": 0,
+  "S2_conhecidos": 0,
+  "testes_obrigatorios_aprovados_pct": 100,
+  "estresse_continuo_h": 24
+ }
 }

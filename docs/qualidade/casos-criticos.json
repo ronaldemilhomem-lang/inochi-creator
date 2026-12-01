@@ -115,7 +115,10 @@
    ],
    "fixtures": [
     "Aka",
-    "Midori"
+    "Midori",
+    "chibi-30",
+    "anime-150",
+    "assimetrico-400"
    ],
    "ambiente": [
     "windows-ci",
@@ -124,14 +127,16 @@
    "passos": [
     "Copiar a fixture para pasta de trabalho",
     "Abrir no editor 5 vezes, medindo do comando até a janela pronta",
-    "Registrar log e uso de memória"
+    "Registrar log e uso de memória",
+    "Conferir que o SHA-256 dos originais não mudou"
    ],
-   "criterio": "Abre sem erro nas 5 vezes; tempo p50/p95 registrado para a calibração da meta.",
+   "criterio": "Abre sem erro nas 5 vezes; tempo p50/p95 registrado para a calibração da meta; originais com SHA-256 preservado.",
    "severidade_se_falhar": {
     "trava, corrompe ou não abre": "S1",
     "lentidão acima da meta calibrada": "S3"
    },
-   "status": "definido"
+   "status": "definido",
+   "complementado_por": "PR #2 (QC-OPEN)"
   },
   {
    "id": "QC05",
@@ -142,11 +147,15 @@
     "B06"
    ],
    "auditoria": [
-    "C08"
+    "C08",
+    "C09"
    ],
    "fixtures": [
     "Aka",
-    "Midori"
+    "Midori",
+    "chibi-30",
+    "anime-150",
+    "assimetrico-400"
    ],
    "ambiente": [
     "windows-ci",
@@ -156,13 +165,17 @@
     "Abrir a fixture",
     "Salvar como .inx novo",
     "Reabrir e salvar de novo",
-    "Comparar as medições do inx_inspect com as do original"
+    "Comparar as medições do inx_inspect com as do original",
+    "Comparar o render pela tolerância visual M13"
    ],
    "criterio": "Nós, drawables, vértices, triângulos, parâmetros, bindings, texturas e extensões (FlipConfig, bindings do Session) iguais ao original; diferenças só onde documentadas.",
    "severidade_se_falhar": {
     "perda ou alteração de dados": "S1"
    },
-   "status": "definido"
+   "status": "parcial",
+   "complementado_por": "PR #2 (QC-SAVE)",
+   "automacao": "tools/verify_q01_models.py: carregar, salvar em cópia e reabrir no SDK fixado, com estado e pixels iguais, nas fixtures procedurais (job q01-corpus, Linux/Mesa); falta o editor (A06)",
+   "evidencia": "docs/evidencias/etapas/Q01.md"
   },
   {
    "id": "QC06",
@@ -174,7 +187,9 @@
    ],
    "auditoria": [
     "C08",
-    "R01"
+    "R01",
+    "C06",
+    "E04"
    ],
    "fixtures": [
     "Aka",
@@ -187,14 +202,17 @@
    "passos": [
     "Exportar INP pelo editor",
     "Abrir no Inochi Session v0.8.7 (e31b8f5)",
-    "Comparar poses de referência"
+    "Comparar poses de referência",
+    "Conferir pose neutra, combinações e limites",
+    "Listar as perdas"
    ],
    "criterio": "Modelo abre e responde aos parâmetros; perdas legadas listadas.",
    "severidade_se_falhar": {
     "não abre": "S2",
     "diferença visual não documentada": "S3"
    },
-   "status": "definido"
+   "status": "definido",
+   "complementado_por": "PR #2 (QC-INP)"
   },
   {
    "id": "QC07",
@@ -236,10 +254,13 @@
     "Q10"
    ],
    "auditoria": [
-    "Q11"
+    "Q11",
+    "C09",
+    "Q07"
    ],
    "fixtures": [
-    "Midori"
+    "Midori",
+    "anime-150"
    ],
    "ambiente": [
     "windows-ci",
@@ -248,13 +269,16 @@
    "passos": [
     "Iniciar salvamento",
     "Encerrar o processo no meio da escrita",
-    "Reabrir o editor"
+    "Reabrir o editor",
+    "Repetir durante o autosave",
+    "Comparar hashes com o snapshot de referência"
    ],
    "criterio": "Arquivo original intacto ou recuperável; autosave oferecido; nenhum arquivo meio escrito tratado como válido.",
    "severidade_se_falhar": {
     "corrupção ou perda": "S1"
    },
-   "status": "definido"
+   "status": "definido",
+   "complementado_por": "PR #2 (QC-RECOVER)"
   },
   {
    "id": "QC09",
@@ -265,10 +289,12 @@
     "Q06"
    ],
    "auditoria": [
-    "Q02"
+    "Q02",
+    "C09"
    ],
    "fixtures": [
-    "Mutantes do Aka (11)"
+    "Mutantes do Aka (11)",
+    "Inválidas do corpus Q01 (7, com índice de malha e textura inexistente)"
    ],
    "ambiente": [
     "windows-ci",
@@ -276,15 +302,18 @@
    ],
    "passos": [
     "Gerar mutantes com tools/inx_mutants.py",
-    "Abrir cada mutante no editor"
+    "Abrir cada mutante no editor",
+    "Gerar as 7 inválidas com tools/q01_fixtures.py",
+    "Abrir cada uma em processo filho com timeout, com um projeto descartável já aberto"
    ],
-   "criterio": "Recusa com mensagem, sem travar e sem alterar outros arquivos.",
+   "criterio": "Recusa com mensagem, sem travar e sem alterar outros arquivos; projeto aberto preservado; comportamento observado registrado por arquivo.",
    "severidade_se_falhar": {
     "trava": "S1",
     "mensagem ausente ou enganosa": "S3"
    },
    "status": "parcial",
-   "automacao": "tools/inx_mutants.py + inx_inspect (job fixtures); falta o editor (A06)"
+   "automacao": "tools/inx_mutants.py e tools/q01_fixtures.py + inx_inspect (jobs fixtures e q01-corpus); falta o editor (A06)",
+   "complementado_por": "PR #2 (QC-INVALID)"
   },
   {
    "id": "QC10",
@@ -351,13 +380,15 @@
    ],
    "passos": [
     "Instalar em VM sem rede",
-    "Abrir, editar, rigar, rastrear localmente e exportar"
+    "Abrir, editar, rigar, rastrear localmente e exportar",
+    "Registrar qualquer tentativa de acesso à rede"
    ],
    "criterio": "Todas as funções essenciais funcionam; nenhum download implícito.",
    "severidade_se_falhar": {
     "função essencial depende de rede": "S2"
    },
-   "status": "definido"
+   "status": "definido",
+   "complementado_por": "PR #2 (QC-OFFLINE)"
   },
   {
    "id": "QC13",
@@ -391,13 +422,16 @@
    "titulo": "Atualização e desinstalação preservam projetos",
    "gate": "G4",
    "etapas": [
-    "Q18"
+    "Q18",
+    "Q17"
    ],
    "auditoria": [
-    "E06"
+    "E06",
+    "Q11"
    ],
    "fixtures": [
-    "Aka"
+    "Aka",
+    "projetos com nomes Unicode"
    ],
    "ambiente": [
     "perfis-referencia"
@@ -405,13 +439,16 @@
    "passos": [
     "Instalar a versão N, criar projeto e configurações",
     "Atualizar para N+1",
-    "Desinstalar"
+    "Desinstalar",
+    "Interromper a atualização e fazer rollback",
+    "Repetir com o projeto em caminho com acentos"
    ],
-   "criterio": "Projetos e configurações preservados; nada do usuário removido.",
+   "criterio": "Projetos e configurações preservados; nada do usuário removido; sem elevação de privilégio inesperada.",
    "severidade_se_falhar": {
     "perda de projeto": "S1"
    },
-   "status": "definido"
+   "status": "definido",
+   "complementado_por": "PR #2 (QC-ROLLBACK)"
   },
   {
    "id": "QC15",
@@ -454,7 +491,8 @@
     "Q03"
    ],
    "fixtures": [
-    "Midori"
+    "Midori",
+    "assimetrico-400"
    ],
    "ambiente": [
     "perfis-referencia"
@@ -467,7 +505,8 @@
     "travamento ou perda": "S1",
     "vazamento acima da meta": "S2"
    },
-   "status": "definido"
+   "status": "definido",
+   "complementado_por": "PR #2 (QC-STRESS)"
   },
   {
    "id": "QC17",
@@ -475,11 +514,20 @@
    "gate": "G3",
    "etapas": [
     "I06",
-    "Q12"
+    "Q12",
+    "P11",
+    "P12",
+    "I02",
+    "I04",
+    "I05"
    ],
    "auditoria": [
     "T09",
-    "T03"
+    "T03",
+    "T01",
+    "T04",
+    "T06",
+    "T07"
    ],
    "fixtures": [
     "Aka"
@@ -490,13 +538,16 @@
    "passos": [
     "Cobrir a câmera e restaurar",
     "Desconectar e reconectar o celular",
-    "Medir latência ponta a ponta"
+    "Medir latência ponta a ponta",
+    "Calibrar",
+    "Testar lateralidade e confiança"
    ],
-   "criterio": "Recuperação sem reinício; p95 de latência dentro da meta calibrada.",
+   "criterio": "Recuperação sem reinício; p95 de latência dentro da meta calibrada; lado correto e sem saltos visíveis.",
    "severidade_se_falhar": {
     "não recupera": "S2"
    },
-   "status": "definido"
+   "status": "definido",
+   "complementado_por": "PR #2 (QC-TRACK)"
   },
   {
    "id": "QC18",
@@ -504,10 +555,15 @@
    "gate": "G3",
    "etapas": [
     "J01",
-    "G05"
+    "G05",
+    "P18",
+    "J02",
+    "Q12"
    ],
    "auditoria": [
-    "AN06"
+    "AN06",
+    "E02",
+    "E03"
    ],
    "fixtures": [
     "Aka"
@@ -517,13 +573,16 @@
    ],
    "passos": [
     "Exportar 10 min com claquete (bipe e clarão)",
-    "Medir o desvio no início e no fim"
+    "Medir o desvio no início e no fim",
+    "Exportar MP4 e GIF a 24, 30 e 60 FPS",
+    "Cancelar a exportação e provocar falta de espaço"
    ],
-   "criterio": "Desvio ≤16,7 ms em todo o vídeo.",
+   "criterio": "Desvio ≤16,7 ms em todo o vídeo; cancelamento remove parciais e preserva o projeto.",
    "severidade_se_falhar": {
     "fora da tolerância": "S2"
    },
-   "status": "definido"
+   "status": "definido",
+   "complementado_por": "PR #2 (QC-MEDIA)"
   },
   {
    "id": "QC19",
@@ -531,11 +590,15 @@
    "gate": "G2",
    "etapas": [
     "P06",
-    "D06"
+    "D06",
+    "Q03"
    ],
    "auditoria": [
     "R01",
-    "R02"
+    "R02",
+    "C05",
+    "C06",
+    "R08"
    ],
    "fixtures": [
     "Aka",
@@ -546,13 +609,16 @@
    ],
    "passos": [
     "Aplicar poses de referência no editor e no runtime",
-    "Comparar capturas"
+    "Comparar capturas",
+    "Executar 10 poses e combinações extremas de FK, IK, física e limites",
+    "Comparar bake e runtime"
    ],
    "criterio": "Diferenças dentro da tolerância visual (Q05); perdas legadas explícitas.",
    "severidade_se_falhar": {
     "perda silenciosa de recurso aprovado": "S2"
    },
-   "status": "definido"
+   "status": "definido",
+   "complementado_por": "PR #2 (QC-RIG)"
   },
   {
    "id": "QC20",
@@ -586,7 +652,9 @@
    "titulo": "Fronteira ABI C/C++ contida",
    "gate": "G1",
    "etapas": [
-    "P03"
+    "P03",
+    "Q03",
+    "Q08"
    ],
    "auditoria": [
     "A04",
@@ -612,7 +680,225 @@
    },
    "status": "automatizado",
    "automacao": "job abi-piloto (tools/abi_pilot.py e tools/abi_pilot_mutations.py)",
-   "evidencia": "docs/evidencias/etapas/P03.md"
+   "evidencia": "docs/evidencias/etapas/P03.md",
+   "complementado_por": "PR #2 (QC-ABI)"
+  },
+  {
+   "id": "QC22",
+   "titulo": "Topologia de malha: buracos, ilhas e partes finas",
+   "gate": "G2",
+   "etapas": [
+    "P04",
+    "C03",
+    "C06"
+   ],
+   "auditoria": [
+    "R01",
+    "R02",
+    "R10"
+   ],
+   "fixtures": [
+    "chibi-30",
+    "anime-150",
+    "assimetrico-400"
+   ],
+   "ambiente": [
+    "windows-ci"
+   ],
+   "passos": [
+    "Gerar contorno e triangulação das partes com buraco, ilhas e parte fina",
+    "Validar componentes, buracos, winding, índices, área e espelhamento"
+   ],
+   "criterio": "Topologia e partes finas preservadas; índices válidos e nenhum triângulo degenerado.",
+   "severidade_se_falhar": {
+    "índice inválido ou triângulo degenerado aceito": "S2"
+   },
+   "status": "definido",
+   "origem": "PR #2 (QC-TOPOLOGY)"
+  },
+  {
+   "id": "QC23",
+   "titulo": "Desfazer e refazer",
+   "gate": "G3",
+   "etapas": [
+    "B05",
+    "Q03"
+   ],
+   "auditoria": [
+    "U03",
+    "R06"
+   ],
+   "fixtures": [
+    "anime-150"
+   ],
+   "ambiente": [
+    "windows-ci"
+   ],
+   "passos": [
+    "Guardar snapshot antes de cada operação",
+    "Duplicar, substituir textura, remalhar e editar parâmetro",
+    "Desfazer e refazer tudo em sequência"
+   ],
+   "criterio": "Estado antes e depois idêntico ao esperado, inclusive vínculos e ordem.",
+   "severidade_se_falhar": {
+    "estado divergente ou perda": "S1"
+   },
+   "status": "definido",
+   "origem": "PR #2 (QC-UNDO)"
+  },
+  {
+   "id": "QC24",
+   "titulo": "Física estável em várias taxas de quadros",
+   "gate": "G2",
+   "etapas": [
+    "P09",
+    "F06",
+    "Q12"
+   ],
+   "auditoria": [
+    "F04",
+    "F05"
+   ],
+   "fixtures": [
+    "Aka",
+    "Midori"
+   ],
+   "ambiente": [
+    "perfis-referencia"
+   ],
+   "passos": [
+    "Simular a 15, 24, 30, 60 e 120 FPS com as mesmas entradas e seed",
+    "Pausar por longo tempo e retomar",
+    "Aplicar entrada extrema"
+   ],
+   "criterio": "Sem NaN, explosão ou instabilidade; desvio dentro da tolerância revisada por cena.",
+   "severidade_se_falhar": {
+    "instabilidade ou NaN": "S2"
+   },
+   "status": "definido",
+   "origem": "PR #2 (QC-PHYSICS)"
+  },
+  {
+   "id": "QC25",
+   "titulo": "OBS com transparência real",
+   "gate": "G3",
+   "etapas": [
+    "P15",
+    "I06"
+   ],
+   "auditoria": [
+    "T10"
+   ],
+   "fixtures": [
+    "anime-150"
+   ],
+   "ambiente": [
+    "perfis-referencia"
+   ],
+   "passos": [
+    "Transmitir 1 h com alfa pelo caminho aprovado",
+    "Alternar foco e monitores",
+    "Testar Spout2, captura de janela e o fallback"
+   ],
+   "criterio": "Transparência real no caminho aprovado; fallback identificado; sem congelar em segundo plano.",
+   "severidade_se_falhar": {
+    "sem transparência ou congelamento": "S2"
+   },
+   "status": "definido",
+   "origem": "PR #2 (QC-OBS)"
+  },
+  {
+   "id": "QC26",
+   "titulo": "Exportação PSD",
+   "gate": "G3",
+   "etapas": [
+    "P17",
+    "J03"
+   ],
+   "auditoria": [
+    "E01"
+   ],
+   "fixtures": [
+    "arte em camadas com nomes Unicode (definida na P17)"
+   ],
+   "ambiente": [
+    "windows-ci"
+   ],
+   "passos": [
+    "Exportar PSD",
+    "Abrir em leitores independentes (Krita, GIMP)",
+    "Comparar ordem, nomes, offsets, opacidade, visibilidade e pixels"
+   ],
+   "criterio": "Arte e camadas preservadas; o rig não é prometido dentro do PSD.",
+   "severidade_se_falhar": {
+    "camada ou pixel perdido": "S2"
+   },
+   "status": "definido",
+   "origem": "PR #2 (QC-PSD)"
+  },
+  {
+   "id": "QC27",
+   "titulo": "GPUs de fabricantes diferentes",
+   "gate": "G3",
+   "etapas": [
+    "Q05",
+    "Q11",
+    "Q12"
+   ],
+   "auditoria": [
+    "Q04"
+   ],
+   "fixtures": [
+    "chibi-30",
+    "anime-150",
+    "assimetrico-400",
+    "Aka",
+    "Midori"
+   ],
+   "ambiente": [
+    "perfis-referencia"
+   ],
+   "passos": [
+    "Capturar e comparar render e geometria em Intel, AMD e NVIDIA, com resolução e driver registrados",
+    "Alternar contextos e captura",
+    "Medir p50/p95 e consumo"
+   ],
+   "criterio": "Sem artefatos ou deadlock; diferenças dentro da tolerância M13 revisada por cena.",
+   "severidade_se_falhar": {
+    "artefato ou deadlock": "S2"
+   },
+   "status": "definido",
+   "origem": "PR #2 (QC-GPU)"
+  },
+  {
+   "id": "QC28",
+   "titulo": "Filas, workers e cancelamento",
+   "gate": "G3",
+   "etapas": [
+    "Q03",
+    "Q09"
+   ],
+   "auditoria": [
+    "A06"
+   ],
+   "fixtures": [
+    "anime-150"
+   ],
+   "ambiente": [
+    "windows-ci"
+   ],
+   "passos": [
+    "Cancelar exportação e inferência em curso",
+    "Saturar a fila",
+    "Fechar o editor com worker ativo",
+    "Induzir timeout e falha do processo auxiliar"
+   ],
+   "criterio": "Sem corrida, deadlock, uso após liberação ou perda; encerramento recuperável.",
+   "severidade_se_falhar": {
+    "perda, deadlock ou uso após liberação": "S1"
+   },
+   "status": "definido",
+   "origem": "PR #2 (QC-CONCURRENCY)"
   }
  ]
 }

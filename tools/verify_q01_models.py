@@ -2,6 +2,9 @@
 """Compile a test-only EGL host and check Q01 fixtures with the unmodified pinned SDK.
 
 Linux/Mesa only. This is not an editor UI or Windows acceptance test.
+From PR #2 (commit 9f6920e). Unification added --reference: the official fixtures pinned in
+BASE.lock (Aka/Midori) go through the same load/save-copy/reload check after their SHA-256
+is confirmed. The SDK host counts Part nodes only (MeshGroup excluded), unlike inx_inspect.
 SPDX-License-Identifier: BSD-2-Clause
 """
 from __future__ import annotations
@@ -30,6 +33,7 @@ def main() -> int:
     p.add_argument('--compiler', default='ldc2')
     p.add_argument('--fixtures', type=Path, default=ROOT / 'artifacts/q01-fixtures')
     p.add_argument('--report', type=Path, default=ROOT / 'artifacts/q01-native.json')
+    p.add_argument('--reference', type=Path, help='Pasta com os .inx oficiais do BASE.lock (test_fixtures)')
     args = p.parse_args()
     lock = load_lock(ROOT / 'BASE.lock')
     report = {'schema_version': 1, 'stage': 'Q01', 'host': sys.platform,
@@ -97,6 +101,22 @@ def main() -> int:
                     raise RuntimeError(f'SDK count mismatch {name}: {key}')
             observed.update(file=name, input_sha256=entry['sha256'], output_sha256=hashlib.sha256(target.read_bytes()).hexdigest())
             report['models'].append(observed)
+        if args.reference:
+            official = {n: f for n, f in lock['test_fixtures']['files'].items() if n.endswith('.inx')}
+            for name, entry in sorted(official.items()):
+                source = args.reference / name
+                if hashlib.sha256(source.read_bytes()).hexdigest() != entry['sha256']:
+                    raise RuntimeError(f'Reference hash mismatch: {name}')
+                target = args.report.parent / (source.stem + '-roundtrip.inx')
+                stdout = run([str(exe), str(source), str(target)], 300,
+                             dict(os.environ, LIBGL_ALWAYS_SOFTWARE='1'))
+                observed = json.loads(next(line[len('Q01_JSON='):] for line in stdout.splitlines()
+                                           if line.startswith('Q01_JSON=')))
+                if hashlib.sha256(source.read_bytes()).hexdigest() != entry['sha256']:
+                    raise RuntimeError(f'Reference changed during the check: {name}')
+                observed.update(file=name, official=True, input_sha256=entry['sha256'],
+                                output_sha256=hashlib.sha256(target.read_bytes()).hexdigest())
+                report['models'].append(observed)
         report['result'] = 'passed_sdk_roundtrip_on_software_opengl'
     except (OSError, RuntimeError, ValueError, StopIteration, subprocess.TimeoutExpired) as ex:
         report['error'] = str(ex)

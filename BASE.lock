@@ -1124,6 +1124,21 @@
         "texture_max_width": 1647,
         "texture_max_height": 2785
       }
+    },
+    "independent_download_check": "docs/evidencias/etapas/dados/q01/references-local.json (PR #2, INX)",
+    "runtime_validated": false,
+    "synthetic_corpus": {
+      "manifest": "tests/fixtures/q01/manifest.json",
+      "generator": "tools/q01_fixtures.py",
+      "license": "BSD-2-Clause",
+      "models": {
+        "chibi-30.inx": 30,
+        "anime-150.inx": 150,
+        "assimetrico-400.inx": 400
+      },
+      "invalid_inputs": 7,
+      "sdk_validation": "inochi2d 0.8.7 fixado: carregar, salvar em cópia e reabrir, estado normalizado e pixels iguais (tools/verify_q01_models.py, Linux/Mesa); interface do editor e Windows pendentes (A06)",
+      "origin": "PR #2, commits cf94695 e 9f6920e"
     }
   }
 }
