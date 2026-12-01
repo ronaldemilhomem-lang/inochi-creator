@@ -1,0 +1,142 @@
+{
+  "run": "https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/46554958165",
+  "head_sha": "ec58a70",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 142327579648,
+      "name": "Build fixado A04 - windows-original",
+      "conclusion": "success",
+      "started_at": "2026-12-01T01:38:39Z",
+      "completed_at": "2026-12-01T01:42:11Z",
+      "annotations": [
+        {
+          "level": "notice",
+          "title": "pe_inventory",
+          "message": "freetype.dll: 3 subsystem (Windows CUI) | importa: KERNEL32.dll || inochi-creator.exe: 2 subsystem (Windows GUI) | importa: SDL2.dll, freetype.dll, KERNEL32.dll, USER32.dll, SHELL32.dll, ole32.dll, COMDLG32.dll, VCRUNTIME140.dll, VCRUNTIME140_1.dll, IMM32.dll, WS2_32.dll, api-ms-win-crt-string-l1-1-0.dll, api-ms-win-crt-math-l1-1-0.dll, api-ms-win-crt-heap-l1-1-0.dll, api-ms-win-crt-runtime-l1-1-0.dll, api-ms-win-crt-stdio-l1-1-0.dll, api-ms-win-crt-locale-l1-1-0.dll, api-ms-win-crt-environment-l1-1-0.dll, api-ms-win-crt-convert-l1-1-0.dll, api-ms-win-crt-filesystem-l1-1-0.dll, api-ms-win-crt-utility-l1-1-0.dll, api-ms-win-crt-time-l1-1-0.dll, ADVAPI32.dll || SDL2.dll: 3 subsystem (Windows CUI) | importa: KERNEL32.dll, USER32.dll, GDI32.dll, WINMM.dll, IMM32.dll, ole32.dll, OLEAUT32.dll, VERSION.dll, ADVAPI32.dll, SETUPAPI.dll, SHELL32.dll"
+        },
+        {
+          "level": "notice",
+          "title": "baseline_probe",
+          "message": "{\"application_build\": \"compiled\", \"exit_code\": 0, \"duration_seconds\": 131.691, \"binary_sha256\": \"73014833fccc0fa617f81fd95da6f2accdc3c43962274d03c1319c2f7ac941c6\", \"binary_size\": 28611584, \"pinned\": true, \"outputs\": [\"freetype.dll=78f8103a3bab04ce64bdc30b0b1757f64dfd971c206429d2553e692fa9ab4434\", \"inochi-creator.exe=73014833fccc0fa617f81fd95da6f2accdc3c43962274d03c1319c2f7ac941c6\", \"SDL2.dll=a314ed2df0391c06d1c93dc4ee1e934e983e29fa762679c6347400ec567773dd\"], \"tools\": {\"git\": \"git version 2.56.1.windows.1\", \"python\": \"Python 3.13.17\", \"ldc2\": \"LDC - the LLVM D compiler (1.40.0):\", \"dub\": \"DUB version 1.39.0-beta.1, built on Dec 15 2024\", \"cmake\": \"cmake version 3.31.6\", \"ninja\": \"1.13.2\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "windows_toolchain",
+          "message": "VCToolsVersion=14.44.35207; WindowsSDKVersion=10.0.26100.0\\; VisualStudioVersion=17.0; cl=Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64; removido_do_PATH=C:\\Strawberry\\c\\bin,C:\\Strawberry\\perl\\site\\bin,C:\\Strawberry\\perl\\bin"
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+        }
+      ]
+    },
+    {
+      "id": 142327580120,
+      "name": "Build fixado A04 - windows-fork",
+      "conclusion": "success",
+      "started_at": "2026-12-01T01:38:39Z",
+      "completed_at": "2026-12-01T01:42:42Z",
+      "annotations": [
+        {
+          "level": "notice",
+          "title": "pe_inventory",
+          "message": "freetype.dll: 3 subsystem (Windows CUI) | importa: KERNEL32.dll || inochi-creator.exe: 2 subsystem (Windows GUI) | importa: SDL2.dll, freetype.dll, KERNEL32.dll, USER32.dll, SHELL32.dll, ole32.dll, COMDLG32.dll, VCRUNTIME140.dll, VCRUNTIME140_1.dll, IMM32.dll, WS2_32.dll, api-ms-win-crt-string-l1-1-0.dll, api-ms-win-crt-math-l1-1-0.dll, api-ms-win-crt-heap-l1-1-0.dll, api-ms-win-crt-runtime-l1-1-0.dll, api-ms-win-crt-stdio-l1-1-0.dll, api-ms-win-crt-locale-l1-1-0.dll, api-ms-win-crt-environment-l1-1-0.dll, api-ms-win-crt-convert-l1-1-0.dll, api-ms-win-crt-filesystem-l1-1-0.dll, api-ms-win-crt-utility-l1-1-0.dll, api-ms-win-crt-time-l1-1-0.dll, ADVAPI32.dll || SDL2.dll: 3 subsystem (Windows CUI) | importa: KERNEL32.dll, USER32.dll, GDI32.dll, WINMM.dll, IMM32.dll, ole32.dll, OLEAUT32.dll, VERSION.dll, ADVAPI32.dll, SETUPAPI.dll, SHELL32.dll"
+        },
+        {
+          "level": "notice",
+          "title": "baseline_probe",
+          "message": "{\"application_build\": \"compiled\", \"exit_code\": 0, \"duration_seconds\": 156.031, \"binary_sha256\": \"91652b3ae939a68a3b3e60d5f19fff896a2c1d4a9efc1842328be9ec861c13b1\", \"binary_size\": 28612608, \"pinned\": true, \"outputs\": [\"freetype.dll=9c68188384d20cb6b1c3989dc52131c8e778b1b588f193202cc8ad2e97c981ac\", \"inochi-creator.exe=91652b3ae939a68a3b3e60d5f19fff896a2c1d4a9efc1842328be9ec861c13b1\", \"SDL2.dll=7dd53943249754f0b011b56697a29e00b6f85cd339994eb9bf358265e9f42660\"], \"tools\": {\"git\": \"git version 2.56.1.windows.1\", \"python\": \"Python 3.13.17\", \"ldc2\": \"LDC - the LLVM D compiler (1.40.0):\", \"dub\": \"DUB version 1.39.0-beta.1, built on Dec 15 2024\", \"cmake\": \"cmake version 3.31.6\", \"ninja\": \"1.13.2\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "windows_toolchain",
+          "message": "VCToolsVersion=14.44.35207; WindowsSDKVersion=10.0.26100.0\\; VisualStudioVersion=17.0; cl=Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64; removido_do_PATH=C:\\Strawberry\\c\\bin,C:\\Strawberry\\perl\\site\\bin,C:\\Strawberry\\perl\\bin"
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+        }
+      ]
+    },
+    {
+      "id": 142327580183,
+      "name": "Fundacao e parser D - windows-2022",
+      "conclusion": "success",
+      "started_at": "2026-12-01T01:38:39Z",
+      "completed_at": "2026-12-01T01:39:25Z",
+      "annotations": []
+    },
+    {
+      "id": 142327580194,
+      "name": "Build fixado A04 - linux-fork",
+      "conclusion": "success",
+      "started_at": "2026-12-01T01:38:39Z",
+      "completed_at": "2026-12-01T01:41:27Z",
+      "annotations": [
+        {
+          "level": "notice",
+          "title": "baseline_probe",
+          "message": "{\"application_build\": \"compiled\", \"exit_code\": 0, \"duration_seconds\": 87.514, \"binary_sha256\": \"634d3505da0fd6751034af3fda7c628d88daf07aa25115db39be4dcf48c82dcb\", \"binary_size\": 31005296, \"pinned\": true, \"outputs\": [\"inochi-creator=634d3505da0fd6751034af3fda7c628d88daf07aa25115db39be4dcf48c82dcb\"], \"tools\": {\"git\": \"git version 2.56.1\", \"python\": \"Python 3.13.17\", \"ldc2\": \"LDC - the LLVM D compiler (1.40.0):\", \"dub\": \"DUB version 1.39.0-beta.1, built on Dec 15 2024\", \"cmake\": \"cmake version 3.31.6\", \"ninja\": \"1.13.2\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+        },
+        {
+          "level": "notice",
+          "title": "linux_system_packages",
+          "message": "libfreetype-dev=2.13.2+dfsg-1ubuntu0.2 libsdl2-dev=2.30.0+dfsg-1ubuntu3.1 "
+        }
+      ]
+    },
+    {
+      "id": 142327580201,
+      "name": "Fundacao e parser D - ubuntu-24.04",
+      "conclusion": "success",
+      "started_at": "2026-12-01T01:38:39Z",
+      "completed_at": "2026-12-01T01:39:06Z",
+      "annotations": []
+    },
+    {
+      "id": 142327580205,
+      "name": "Build fixado A04 - windows-fork-imgui080",
+      "conclusion": "success",
+      "started_at": "2026-12-01T01:38:39Z",
+      "completed_at": "2026-12-01T01:43:03Z",
+      "annotations": [
+        {
+          "level": "notice",
+          "title": "pe_inventory",
+          "message": "freetype.dll: 3 subsystem (Windows CUI) | importa: KERNEL32.dll || inochi-creator.exe: 2 subsystem (Windows GUI) | importa: SDL2.dll, freetype.dll, KERNEL32.dll, USER32.dll, SHELL32.dll, ole32.dll, COMDLG32.dll, VCRUNTIME140.dll, VCRUNTIME140_1.dll, IMM32.dll, WS2_32.dll, api-ms-win-crt-string-l1-1-0.dll, api-ms-win-crt-math-l1-1-0.dll, api-ms-win-crt-heap-l1-1-0.dll, api-ms-win-crt-runtime-l1-1-0.dll, api-ms-win-crt-stdio-l1-1-0.dll, api-ms-win-crt-locale-l1-1-0.dll, api-ms-win-crt-environment-l1-1-0.dll, api-ms-win-crt-convert-l1-1-0.dll, api-ms-win-crt-filesystem-l1-1-0.dll, api-ms-win-crt-utility-l1-1-0.dll, api-ms-win-crt-time-l1-1-0.dll, ADVAPI32.dll || SDL2.dll: 3 subsystem (Windows CUI) | importa: USER32.dll, GDI32.dll, WINMM.dll, IMM32.dll, ole32.dll, OLEAUT32.dll, VERSION.dll, ADVAPI32.dll, SETUPAPI.dll, SHELL32.dll, KERNEL32.dll"
+        },
+        {
+          "level": "notice",
+          "title": "baseline_probe",
+          "message": "{\"application_build\": \"compiled\", \"exit_code\": 0, \"duration_seconds\": 167.906, \"binary_sha256\": \"996f071f44d4069d384f4231d0e73f188eb08cc2e5f8460d94d5c011c2db0d0f\", \"binary_size\": 28612608, \"pinned\": true, \"outputs\": [\"freetype.dll=6d0656aad10e34c7aeecbbb710bfbf033ca27402927f209ad1d67b7bc2dc78c6\", \"inochi-creator.exe=996f071f44d4069d384f4231d0e73f188eb08cc2e5f8460d94d5c011c2db0d0f\", \"SDL2.dll=181e273280868867df671499259f61678bee42270cf6f56d8bd1c892280d0d6f\"], \"tools\": {\"git\": \"git version 2.56.1.windows.1\", \"python\": \"Python 3.13.17\", \"ldc2\": \"LDC - the LLVM D compiler (1.40.0):\", \"dub\": \"DUB version 1.39.0-beta.1, built on Dec 15 2024\", \"cmake\": \"cmake version 3.31.6\", \"ninja\": \"1.13.2\"}}"
+        },
+        {
+          "level": "notice",
+          "title": "windows_toolchain",
+          "message": "VCToolsVersion=14.44.35207; WindowsSDKVersion=10.0.26100.0\\; VisualStudioVersion=17.0; cl=Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64; removido_do_PATH=C:\\Strawberry\\c\\bin,C:\\Strawberry\\perl\\site\\bin,C:\\Strawberry\\perl\\bin"
+        },
+        {
+          "level": "notice",
+          "title": "pinned_deps",
+          "message": "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+        }
+      ]
+    },
+    {
+      "id": 142327581690,
+      "name": "Diagnostico experimental do upstream Windows x64",
+      "conclusion": "skipped",
+      "started_at": "2026-12-01T01:38:36Z",
+      "completed_at": "2026-12-01T01:38:36Z",
+      "annotations": []
+    }
+  ]
+}

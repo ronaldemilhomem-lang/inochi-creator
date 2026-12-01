@@ -1,0 +1,124 @@
+{
+  "ambiente": "contêiner de autoria Ubuntu 24.04; LDC 1.40.0 (SHA-256 conferido); DUB 1.39.0-beta.1; GCC 13.3.0; CMake 3.28.3; registro DUB inacessível; silly substituído por pacote vazio local (não é evidência da combinação)",
+  "builds": [
+    {
+      "id": "orig-1",
+      "fonte": "original dba6081",
+      "i2d_imgui": "0.8.1",
+      "obtencao": "clones experimentais com tags",
+      "exit": 2,
+      "duracao_s": 41,
+      "resultado": "CMake: Could NOT find SDL2 (libsdl2-dev ausente)"
+    },
+    {
+      "id": "orig-2",
+      "fonte": "original dba6081",
+      "i2d_imgui": "0.8.1",
+      "obtencao": "idem, após instalar libsdl2-dev",
+      "exit": 0,
+      "duracao_s": 61,
+      "observacao": "reaproveitou bibliotecas compiladas na tentativa 1",
+      "sha256": "d2078be4d8b83a10169e2df626c537f8bd14d9ca43dbcbe7df044f1e66394743",
+      "in_version": "v0.8.7"
+    },
+    {
+      "id": "fork-incremental",
+      "fonte": "fork",
+      "i2d_imgui": "0.8.1",
+      "exit": 0,
+      "duracao_s": 25,
+      "observacao": "incremental",
+      "sha256": "19039c498c3ab19bf39c041edb331727ec9d58be95d09617fb9290bd8f0598a5"
+    },
+    {
+      "id": "orig-imgui080",
+      "fonte": "original dba6081",
+      "i2d_imgui": "0.8.0",
+      "exit": 0,
+      "duracao_s": 35,
+      "sha256": "b96f5c89522b1952b306be2d298acca499979951bdce9bad60331781ed59ec73"
+    },
+    {
+      "id": "fork-limpo-sem-tags",
+      "fonte": "fork",
+      "i2d_imgui": "0.8.1",
+      "obtencao": "pinned_deps.py (versão inicial, só SHA)",
+      "exit_obtencao": 0,
+      "duracao_obtencao_s": 47,
+      "exit": 0,
+      "duracao_s": 97,
+      "sha256": "524caf18b4cbb733d5511ea59b6b7392736d8655f557a34f861511769c4eda5f",
+      "in_version": "commit+e2235f6",
+      "achado": "A04-GITVER-01"
+    },
+    {
+      "id": "fork-limpo-1",
+      "fonte": "fork",
+      "i2d_imgui": "0.8.1",
+      "obtencao": "pinned_deps.py com tags",
+      "exit_obtencao": 0,
+      "duracao_obtencao_s": 55,
+      "exit": 0,
+      "duracao_s": 97,
+      "sha256": "8cba9a5f03612a35253390cba587c4513b9f7d3e789093ed5bcd895a0c4a97f3",
+      "in_version": "v0.8.7"
+    },
+    {
+      "id": "fork-limpo-2",
+      "fonte": "fork",
+      "i2d_imgui": "0.8.1",
+      "exit": 0,
+      "duracao_s": null,
+      "sha256": "73be4228edfea6f17773670cf0e9fa9e7147181e2554018ea9745ff8752417f7",
+      "log": "build-linux-fork-limpo-2.log"
+    },
+    {
+      "id": "fork-limpo-3",
+      "fonte": "fork",
+      "i2d_imgui": "0.8.1",
+      "exit": 0,
+      "duracao_s": null,
+      "sha256": "b710e2ba9a31374692393a480f19c93b409dee510005d4d8004b30553c3a370b",
+      "log": "build-linux-fork-limpo-3.log"
+    }
+  ],
+  "reprodutibilidade": {
+    "comparacao": "fork-limpo-2 x fork-limpo-3",
+    "tamanhos": [
+      30996496,
+      30996440
+    ],
+    "simbolos_definidos": [
+      17562,
+      17562
+    ],
+    "diferenca_de_nomes": ".classref x .classref.17",
+    "comentario_compilador": "idêntico (GCC 13.3.0, ldc 1.40.0, clang 15.0.6)",
+    "conclusao": "diferença de ordenação; sem carimbo de data nem caminho divergente; causa não determinada"
+  },
+  "fumaca": [
+    {
+      "binario": "fork-incremental (19039c49…)",
+      "modo": "Xvfb+llvmpipe, D-Bus de sessão",
+      "resultado": "running_after_20s",
+      "captura": "smoke-linux-fork-xvfb.png"
+    },
+    {
+      "binario": "fork-incremental (19039c49…)",
+      "modo": "sem ~/.local/state, sem D-Bus",
+      "resultado": "exited_code_0; crashdump não gravado",
+      "log": "smoke-linux-sem-state-dir.log"
+    },
+    {
+      "binario": "fork-limpo-3 (b710e2ba…)",
+      "modo": "sem D-Bus",
+      "resultado": "exited_code_0; DBusException",
+      "crashdump": "smoke-linux-sem-dbus-crashdump.txt"
+    },
+    {
+      "binario": "fork-limpo-3 (b710e2ba…)",
+      "modo": "tools/smoke_linux_xvfb.sh final, com e sem D-Bus",
+      "resultado": "running_after_20s / exited_code_0 com crashdump"
+    }
+  ]
+}
