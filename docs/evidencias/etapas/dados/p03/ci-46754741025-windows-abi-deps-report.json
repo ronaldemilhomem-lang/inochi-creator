@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "lock_sha256": "453f491165d6623347757176411b1839ff6a47f78427f03fd16da543f0b7e54e",
+  "alternatives": [],
+  "dub_registry_used": false,
+  "packages": [
+    {
+      "name": "bindbc-loader",
+      "version": "1.0.3",
+      "role": "linked_windows",
+      "expected_commit": "7a909f39681616399197511d0f002c405c386b5e",
+      "expected_tree": "f92e3ded27762d6f674ec20f6100e31e52bf9495",
+      "action": "fetched",
+      "actual_commit": "7a909f39681616399197511d0f002c405c386b5e",
+      "actual_tree": "f92e3ded27762d6f674ec20f6100e31e52bf9495",
+      "tag_commit": "7a909f39681616399197511d0f002c405c386b5e",
+      "describe": "v1.0.3",
+      "status": "verified",
+      "license_files_verified": 1
+    }
+  ],
+  "build_approved": false,
+  "skipped": [],
+  "only": [
+    "bindbc-loader"
+  ],
+  "unpinned": [],
+  "result": "verified_subset"
+}

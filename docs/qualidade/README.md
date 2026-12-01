@@ -47,7 +47,7 @@ S1 e S2 bloqueiam qualquer versão anunciada como aprovada. Um teste automatizad
 
 ## Casos críticos
 
-São 20 casos (`QC01`–`QC20`) ligados aos gates G0–G4, com passos, critério e severidade para cada tipo de falha. O G0 cobre inicialização, build reproduzível, fixtures, abrir, salvar/reabrir, exportar para o Session, falha de gravação, arquivos inválidos e detecção de falha. Três já são automatizados (QC01–QC03) e quatro estão parcialmente cobertos (QC07, QC09, QC10, QC20).
+São 21 casos (`QC01`–`QC21`) ligados aos gates G0–G4, com passos, critério e severidade para cada tipo de falha. O G0 cobre inicialização, build reproduzível, fixtures, abrir, salvar/reabrir, exportar para o Session, falha de gravação, arquivos inválidos e detecção de falha. O QC21 (G1, P03) cobre a fronteira ABI C/C++. Quatro já são automatizados (QC01–QC03 e QC21) e quatro estão parcialmente cobertos (QC07, QC09, QC10, QC20).
 
 ## Medição
 

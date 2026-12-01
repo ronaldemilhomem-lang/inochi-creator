@@ -1,0 +1,416 @@
+{
+  "schema_version": 1,
+  "plataforma": "windows-x86_64",
+  "sanitizers": false,
+  "ambiente": "runner GitHub windows-2022",
+  "coerencia": {
+    "constantes_comparadas": 22,
+    "divergentes": [],
+    "ausentes_em_d": [],
+    "funcoes_c": [
+      "ivt_piloto_abi_version",
+      "ivt_piloto_last_error",
+      "ivt_piloto_create",
+      "ivt_piloto_destroy",
+      "ivt_piloto_set_name",
+      "ivt_piloto_get_name",
+      "ivt_piloto_transform",
+      "ivt_piloto_subdivide",
+      "ivt_piloto_cancel",
+      "ivt_piloto_buffer_data",
+      "ivt_piloto_buffer_count",
+      "ivt_piloto_buffer_free",
+      "ivt_piloto_debug_live_objects",
+      "ivt_piloto_debug_fail_next"
+    ],
+    "funcoes_iguais": true,
+    "ok": true
+  },
+  "ferramentas": {
+    "cmake": "cmake version 3.31.6",
+    "ldc2": "LDC - the LLVM D compiler (1.40.0):",
+    "dub": "DUB version 1.39.0-beta.1, built on Dec 15 2024",
+    "python": "3.13.17",
+    "sistema": "Windows 2022Server AMD64",
+    "cl": "19.44.35230 (x64)",
+    "vctools": "14.44.35207",
+    "windows_sdk": "10.0.26100.0"
+  },
+  "exports": {
+    "ivt_piloto": {
+      "arquivo": "ivt_piloto.dll",
+      "exportados": 14,
+      "extras": [],
+      "faltando": [],
+      "dependencias": [
+        "KERNEL32.dll"
+      ],
+      "ok": true
+    },
+    "ivt_piloto_v2": {
+      "arquivo": "ivt_piloto_v2.dll",
+      "exportados": 14,
+      "extras": [],
+      "faltando": [],
+      "dependencias": [
+        "KERNEL32.dll"
+      ],
+      "ok": true
+    },
+    "ivt_piloto_incompleto": {
+      "arquivo": "ivt_piloto_incompleto.dll",
+      "exportados": 13,
+      "extras": [],
+      "faltando": [],
+      "dependencias": [
+        "KERNEL32.dll"
+      ],
+      "ok": true
+    }
+  },
+  "lnk4098_conflito_crt": false,
+  "execucoes": {
+    "estatico": {
+      "abi_versao": "1.0",
+      "aprovados": 12,
+      "compilador_d": "LDC 2110",
+      "concorrencia_mesmo_handle": "mesmo handle: 34438 OK, 5562 BUSY em 40000",
+      "digest_sha256": "748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4",
+      "fatal": "",
+      "medicoes": {
+        "ambiente": "runner GitHub windows-2022",
+        "chamada_trivial_abi_version": {
+          "amostras": 200,
+          "p50": 1.66,
+          "p95": 1.66,
+          "unidade": "ns/chamada"
+        },
+        "create_destroy": {
+          "amostras": 200,
+          "p50": 41.9,
+          "p95": 42.8,
+          "unidade": "ns/par"
+        },
+        "nota": "medição de diagnóstico; não é hardware de referência da Q01",
+        "subdivide_64x2^8_com_free": {
+          "amostras": 100,
+          "p50": 117.5,
+          "p95": 147.1,
+          "unidade": "us/operação"
+        },
+        "transform_4096_vertices": {
+          "amostras": 300,
+          "p50": 30.0,
+          "p95": 30.1,
+          "unidade": "us/operação"
+        }
+      },
+      "modo": "estatico",
+      "observacoes": [],
+      "plataforma": "windows-x86_64",
+      "reprovados": 0,
+      "resultado": "aprovado",
+      "schema_version": 1,
+      "testes": [
+        {
+          "detalhe": "",
+          "id": "T01",
+          "ms": 0.0,
+          "nome": "versao",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T02",
+          "ms": 0.425,
+          "nome": "criar_destruir",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T03",
+          "ms": 3.948,
+          "nome": "configuracao_versionada",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T04",
+          "ms": 0.117,
+          "nome": "texto_utf8_ida_volta",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T05",
+          "ms": 0.238,
+          "nome": "transformacao_ida_volta",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T06",
+          "ms": 0.04,
+          "nome": "subdivisao_e_propriedade",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T07",
+          "ms": 0.038,
+          "nome": "excecoes_cpp_contidas",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T08",
+          "ms": 0.381,
+          "nome": "erro_por_thread",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T09",
+          "ms": 0.296,
+          "nome": "cancelamento_e_reentrancia",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T10",
+          "ms": 0.074,
+          "nome": "excecao_d_no_callback",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T11",
+          "ms": 21.061,
+          "nome": "concorrencia",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T12",
+          "ms": 0.28,
+          "nome": "gc_durante_callback",
+          "resultado": "aprovado"
+        }
+      ]
+    },
+    "dinamico": {
+      "abi_versao": "1.0",
+      "aprovados": 17,
+      "compilador_d": "LDC 2110",
+      "concorrencia_mesmo_handle": "mesmo handle: 35048 OK, 4952 BUSY em 40000",
+      "digest_sha256": "748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4",
+      "fatal": "",
+      "medicoes": {
+        "ambiente": "runner GitHub windows-2022",
+        "chamada_trivial_abi_version": {
+          "amostras": 200,
+          "p50": 1.35,
+          "p95": 1.36,
+          "unidade": "ns/chamada"
+        },
+        "create_destroy": {
+          "amostras": 200,
+          "p50": 39.0,
+          "p95": 39.2,
+          "unidade": "ns/par"
+        },
+        "nota": "medição de diagnóstico; não é hardware de referência da Q01",
+        "subdivide_64x2^8_com_free": {
+          "amostras": 100,
+          "p50": 112.3,
+          "p95": 116.6,
+          "unidade": "us/operação"
+        },
+        "transform_4096_vertices": {
+          "amostras": 300,
+          "p50": 21.1,
+          "p95": 21.2,
+          "unidade": "us/operação"
+        }
+      },
+      "modo": "dinamico",
+      "observacoes": [
+        {
+          "descricao": "bindbc_caminho_absoluto_unicode",
+          "id": "O01",
+          "resultado": "não carregou: D:\\a\\inochi-creator\\inochi-creator\\pilotos\\p03-abi\\build\\módulos ação\\ivt_piloto.dll: The specified module could not be found.\r\n"
+        }
+      ],
+      "plataforma": "windows-x86_64",
+      "reprovados": 0,
+      "resultado": "aprovado",
+      "schema_version": 1,
+      "testes": [
+        {
+          "detalhe": "",
+          "id": "L01",
+          "ms": 1.396,
+          "nome": "modulo_ausente_fallback",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "L02",
+          "ms": 0.903,
+          "nome": "versao_maior_incompativel",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "L03",
+          "ms": 0.768,
+          "nome": "simbolo_ausente",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "L04",
+          "ms": 0.769,
+          "nome": "bindbc_nome_simples_pasta_unicode",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "L05",
+          "ms": 0.743,
+          "nome": "nativo_caminho_absoluto_unicode",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T01",
+          "ms": 0.0,
+          "nome": "versao",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T02",
+          "ms": 0.077,
+          "nome": "criar_destruir",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T03",
+          "ms": 4.02,
+          "nome": "configuracao_versionada",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T04",
+          "ms": 0.092,
+          "nome": "texto_utf8_ida_volta",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T05",
+          "ms": 0.211,
+          "nome": "transformacao_ida_volta",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T06",
+          "ms": 0.081,
+          "nome": "subdivisao_e_propriedade",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T07",
+          "ms": 0.032,
+          "nome": "excecoes_cpp_contidas",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T08",
+          "ms": 0.377,
+          "nome": "erro_por_thread",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T09",
+          "ms": 0.274,
+          "nome": "cancelamento_e_reentrancia",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T10",
+          "ms": 0.094,
+          "nome": "excecao_d_no_callback",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T11",
+          "ms": 15.999,
+          "nome": "concorrencia",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T12",
+          "ms": 0.272,
+          "nome": "gc_durante_callback",
+          "resultado": "aprovado"
+        }
+      ]
+    }
+  },
+  "digests": {
+    "estatico": "748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4",
+    "dinamico": "748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4"
+  },
+  "digests_iguais": true,
+  "passos": {
+    "cmake_configurar": {
+      "comando": "cmake -S D:\\a\\inochi-creator\\inochi-creator\\pilotos\\p03-abi\\modulo -B D:\\a\\inochi-creator\\inochi-creator\\pilotos\\p03-abi\\build\\cmake -G Visual Studio 17 2022 -A x64",
+      "codigo_saida": 0,
+      "segundos": 14.177,
+      "log": "artifacts/abi-piloto-logs/cmake-configurar.log"
+    },
+    "cmake_compilar": {
+      "comando": "cmake --build D:\\a\\inochi-creator\\inochi-creator\\pilotos\\p03-abi\\build\\cmake --config Release",
+      "codigo_saida": 0,
+      "segundos": 9.586,
+      "log": "artifacts/abi-piloto-logs/cmake-compilar.log"
+    },
+    "dub_estatico": {
+      "comando": "dub build --root D:\\a\\inochi-creator\\inochi-creator\\pilotos\\p03-abi\\d --skip-registry=all --compiler=ldc2 --build=release --config=estatico --force --arch=x86_64",
+      "codigo_saida": 0,
+      "segundos": 4.37,
+      "log": "artifacts/abi-piloto-logs/dub-estatico.log"
+    },
+    "dub_dinamico": {
+      "comando": "dub build --root D:\\a\\inochi-creator\\inochi-creator\\pilotos\\p03-abi\\d --skip-registry=all --compiler=ldc2 --build=release --config=dinamico --force --arch=x86_64",
+      "codigo_saida": 0,
+      "segundos": 4.397,
+      "log": "artifacts/abi-piloto-logs/dub-dinamico.log"
+    },
+    "executar_estatico": {
+      "comando": "D:\\a\\inochi-creator\\inochi-creator\\pilotos\\p03-abi\\build\\d\\ivt-abi-teste-estatico.exe --relatorio D:\\a\\inochi-creator\\inochi-creator\\pilotos\\p03-abi\\build\\relatorio-estatico.json --ambiente runner GitHub windows-2022 --medir",
+      "codigo_saida": 0,
+      "segundos": 0.075,
+      "log": "artifacts/abi-piloto-logs/executar-estatico.log"
+    },
+    "executar_dinamico": {
+      "comando": "D:\\a\\inochi-creator\\inochi-creator\\pilotos\\p03-abi\\build\\execução-ç\\ivt-abi-teste-dinamico.exe --modulo ivt_piloto.dll --variante-v2 ivt_piloto_v2.dll --variante-incompleta ivt_piloto_incompleto.dll --caminho-absoluto D:\\a\\inochi-creator\\inochi-creator\\pilotos\\p03-abi\\build\\módulos ação\\ivt_piloto.dll --relatorio D:\\a\\inochi-creator\\inochi-creator\\pilotos\\p03-abi\\build\\relatorio-dinamico.json --ambiente runner GitHub windows-2022 --medir",
+      "codigo_saida": 0,
+      "segundos": 0.07,
+      "log": "artifacts/abi-piloto-logs/executar-dinamico.log"
+    }
+  },
+  "falhas": [],
+  "resultado": "aprovado"
+}

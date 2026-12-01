@@ -2,24 +2,24 @@
 
 Rastreia as 89 pendências da auditoria (`docs/plano/auditoria.json`) até os casos de teste. A pendência Q06 pede um caso por ID, escrito antes de a etapa começar; esta tabela mostra quais IDs já têm caso crítico (`docs/qualidade/casos-criticos.json`) e quais ainda não têm nenhum. Os casos por etapa ficam em `tests/casos/etapas/`.
 
-Cobertos por caso crítico: 13 de 89.
+Cobertos por caso crítico: 16 de 89.
 
 | ID | Política | Etapas | Casos críticos | Critério de aceite |
 |---|---|---|---|---|
 | C01 | Procedimento | A04, A05 | — | BASE.lock registra SHA, tag, formato e combinação que compila e passa testes de modelos originais. |
 | C02 | Procedimento | A04, P20 | — | Build limpo repetível em Windows x64; inventário de dependências e versões completo, sem resolução aberta no build final. |
 | C03 | Adiado (fontes) | A01, P02 | — | docs/mapa-codigo.csv rastreia cada função externa integrada; rejeições justificadas por teste ou licença. |
-| C04 | Procedimento | P03, A05 | — | Teste D/C++ de ida e volta, ownership, erros e chamadas concorrentes; nenhum pânico/exceção cruza a ABI; processo auxiliar pode falhar sem derrubar editor. |
+| C04 | Procedimento | P03, A05 | QC21 | Teste D/C++ de ida e volta, ownership, erros e chamadas concorrentes; nenhum pânico/exceção cruza a ABI; processo auxiliar pode falhar sem derrubar editor. |
 | C05 | Procedimento | P06, D04, D05, D06 | — | Round-trip preserva dados; teste de poses combinadas, IK, física e limites. Escolha registrada antes de D04–D06. |
 | C06 | Procedimento | D06, J04 | — | 10 poses e combinações extremas + animação e física; comparação visual/geométrica no Session original quando compatível e no runtime estendido para todos os recursos aprovados. |
 | C07 | Procedimento | P01, P20, Q16 | QC20 | Zero dependência distribuída com licença desconhecida ou não aprovada. Avisos, fontes correspondentes, patches e obrigações verificadas por componente. |
 | C08 | Adiado (fontes/build) | A05, A06 | QC01, QC04, QC05, QC06 | Build Windows original, abertura/salvamento/exportação e comparação de modelos de referência. |
 | C09 | Procedimento | B05, B06, Q06 | — | Round-trip sem perdas; testes de ZIP malicioso, disco cheio, versões desconhecidas e migração/reversão. Projeto original preservado. |
-| C10 | Procedimento | P03, P11, P17 | — | Cada piloto tem evidência, fallback e aprovação própria. Tracking mede p50/p95 ponta a ponta em hardware fixado. |
+| C10 | Procedimento | P03, P11, P17 | QC21 | Cada piloto tem evidência, fallback e aprovação própria. Tracking mede p50/p95 ponta a ponta em hardware fixado. |
 | A01 | Decidido | A01, A02, A03, A04, A05, A06, P20 | — | Grafo acíclico com gates por requisito. Nenhum trabalho dependente inicia antes da aprovação; todos os 100 IDs preservados. |
 | A02 | Procedimento | A01, Q01 | — | Grafo sem ciclos; toda etapa fora da fase 0 tem pelo menos uma predecessora. |
 | A03 | Decidido | A01, B04 | — | Verificação de imports e contratos; nenhum ciclo; runtime validado. |
-| A04 | Procedimento | P03, Q03 | — | Testes de versão, buffers inválidos, cancelamento e ownership; contrato por módulo. |
+| A04 | Procedimento | P03, Q03 | QC21 | Testes de versão, buffers inválidos, cancelamento e ownership; contrato por módulo. |
 | A05 | Procedimento | P03, Q08, Q12 | — | Sem regressão de p95 e sem pausas perceptíveis no cenário de referência; perfil e orçamento aprovados em Q12. |
 | A06 | Procedimento | P14, I03, Q09 | — | Entradas inválidas e excesso de mensagens não derrubam editor; reconexão, cancelamento e recuperação testados. |
 | A07 | Decidido | P20, A03 | — | Um registro de decisão (docs/decisoes/) por substituição, atendendo aos 3 itens. |

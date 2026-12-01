@@ -159,7 +159,7 @@ JSONValue summary(double[] values, string unit) {
 
 __gshared uint64_t sink;
 
-/// Método Q01 (vizinho mais próximo, aquecimento antes das amostras).
+/// Diagnóstico: percentis nearest-rank como na Q01, aquecimento descartado; sem as 3 repetições do método.
 JSONValue measureCalls(string environment) {
     double[] callNs, transformUs, subdivideUs, pairNs;
     auto handle = newHandle();

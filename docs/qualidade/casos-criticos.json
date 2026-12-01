@@ -11,7 +11,8 @@
  },
  "ambientes": {
   "windows-ci": "Runner GitHub windows-2022 (sem GPU; OpenGL por software)",
-  "perfis-referencia": "Máquinas mínima e recomendada registradas com tools/hardware_profile.ps1 (pendentes)"
+  "perfis-referencia": "Máquinas mínima e recomendada registradas com tools/hardware_profile.ps1 (pendentes)",
+  "linux-ci": "Runner GitHub ubuntu-24.04 (sanitizers ASan/UBSan/LSan; não é alvo de distribuição)"
  },
  "casos": [
   {
@@ -579,6 +580,39 @@
    "status": "parcial",
    "automacao": "job licencas (gate falha hoje por ADR-004)",
    "evidencia": "docs/evidencias/etapas/P01.md"
+  },
+  {
+   "id": "QC21",
+   "titulo": "Fronteira ABI C/C++ contida",
+   "gate": "G1",
+   "etapas": [
+    "P03"
+   ],
+   "auditoria": [
+    "A04",
+    "C04",
+    "C10"
+   ],
+   "fixtures": [],
+   "ambiente": [
+    "windows-ci",
+    "linux-ci"
+   ],
+   "passos": [
+    "Compilar o módulo piloto estático (/MD), DLL (/MT), v2 e incompleto",
+    "Executar a suíte D nos modos estático e dinâmico, o dinâmico numa pasta com acentos",
+    "Repetir no Linux com ASan, UBSan e LSan",
+    "Injetar as 15 mutações do contrato"
+   ],
+   "criterio": "Todos os testes aprovados nos dois modos e plataformas; exports iguais ao cabeçalho; mesma saída (SHA-256) nos dois modos; sem LNK4098 no modo estático; 15/15 mutações detectadas.",
+   "severidade_se_falhar": {
+    "exceção atravessando a fronteira ou módulo ausente/incompatível derrubando o editor": "S1",
+    "vazamento, escrita fora do buffer ou estado errado sob concorrência": "S2",
+    "mensagem de erro ou relatório incorreto": "S3"
+   },
+   "status": "automatizado",
+   "automacao": "job abi-piloto (tools/abi_pilot.py e tools/abi_pilot_mutations.py)",
+   "evidencia": "docs/evidencias/etapas/P03.md"
   }
  ]
 }

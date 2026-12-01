@@ -10,15 +10,18 @@
 
 Q01, P01/P02 e análise de CI podem avançar sem adicionar recursos dependentes ao aplicativo. Não tratar a versão escolhida automaticamente pelo resolvedor DUB como aprovada. A escolha de runtime para ossos/física permanece em P06 antes de D04–D06.
 
-## Próximas entregas após a Q01 (em andamento)
+## Próximas entregas após a P03
+
+P03 concluída: contrato da ABI C v1, ADR-005 e piloto verificado em Windows x64 e Linux. Ela é pré-requisito de Q03 (falta Q02), P06 (falta P05), P10 e P17 (faltam A06).
 
 Bloqueio da A06: Q01 precisa das máquinas reais mínima e recomendada, registradas com `tools/hardware_profile.ps1`. Isso depende do dono do projeto.
 
-Trabalho liberado que não depende disso: P02, P03, Q02 e Q07.
+Trabalho liberado que não depende disso: P02, Q02 e Q07.
 
-1. **Dono:** rodar o coletor no PC de referência e decidir os itens da ADR-004 (licenças propostas, runtime Visual C++, identidade visual).
-2. **P03:** ABI C versionada D/C++ com teste de ida e volta, sobre o build fixado.
-3. **Q02:** testes unitários de geometria, parâmetros, física e serialização. O inspetor e os mutantes já servem para a serialização.
-4. **A06**, após a Q01: abrir, salvar, reabrir e exportar Aka/Midori no `.exe` reproduzível (QC04–QC06, QC09), medindo nos perfis registrados.
+1. **Dono:** rodar o coletor no PC de referência e decidir os itens da ADR-004 (licenças propostas, runtime Visual C++, identidade visual). A escolha do runtime também define a correção do `LNK4098` do editor (ADR-005, item 5).
+2. **Q02:** testes unitários de geometria, parâmetros, física e serialização. O inspetor e os mutantes já servem para a serialização; com a Q02, a Q03 fica liberada.
+3. **P02:** comparação de editores de rigging, sem copiar código não aprovado.
+4. **Q07:** análise estática de D e C++, com avisos e regras do CI. O piloto já compila com `/W4 /WX` e `-Werror`.
+5. **A06**, após a Q01: abrir, salvar, reabrir e exportar Aka/Midori no `.exe` reproduzível (QC04–QC06, QC09), medindo nos perfis registrados.
 
 Decisões dos PRs #471/#423/#438 ficam ligadas a B05/B02/C04–C06. O #402 requer redesenho. Ver A03 e ADR-001.

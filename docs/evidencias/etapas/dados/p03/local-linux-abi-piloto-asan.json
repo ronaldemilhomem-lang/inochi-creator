@@ -1,0 +1,388 @@
+{
+  "schema_version": 1,
+  "plataforma": "linux-x86_64",
+  "sanitizers": true,
+  "ambiente": "contêiner de autoria Linux (Ubuntu 24.04)",
+  "coerencia": {
+    "constantes_comparadas": 22,
+    "divergentes": [],
+    "ausentes_em_d": [],
+    "funcoes_c": [
+      "ivt_piloto_abi_version",
+      "ivt_piloto_last_error",
+      "ivt_piloto_create",
+      "ivt_piloto_destroy",
+      "ivt_piloto_set_name",
+      "ivt_piloto_get_name",
+      "ivt_piloto_transform",
+      "ivt_piloto_subdivide",
+      "ivt_piloto_cancel",
+      "ivt_piloto_buffer_data",
+      "ivt_piloto_buffer_count",
+      "ivt_piloto_buffer_free",
+      "ivt_piloto_debug_live_objects",
+      "ivt_piloto_debug_fail_next"
+    ],
+    "funcoes_iguais": true,
+    "ok": true
+  },
+  "ferramentas": {
+    "cmake": "cmake version 3.28.3",
+    "ldc2": "LDC - the LLVM D compiler (1.40.0):",
+    "dub": "DUB version 1.39.0-beta.1, built on Dec 15 2024",
+    "python": "3.13.18",
+    "sistema": "Linux 6.18.44-fc-v1045 x86_64",
+    "cxx": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "exports": {
+    "ivt_piloto": {
+      "arquivo": "libivt_piloto.so",
+      "exportados": 14,
+      "extras": [],
+      "faltando": [],
+      "dependencias": [
+        "/lib64/ld-linux-x86-64.so.2",
+        "libasan.so.8",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libstdc++.so.6",
+        "libubsan.so.1",
+        "linux-vdso.so.1"
+      ],
+      "ok": true
+    },
+    "ivt_piloto_v2": {
+      "arquivo": "libivt_piloto_v2.so",
+      "exportados": 14,
+      "extras": [],
+      "faltando": [],
+      "dependencias": [
+        "/lib64/ld-linux-x86-64.so.2",
+        "libasan.so.8",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libstdc++.so.6",
+        "libubsan.so.1",
+        "linux-vdso.so.1"
+      ],
+      "ok": true
+    },
+    "ivt_piloto_incompleto": {
+      "arquivo": "libivt_piloto_incompleto.so",
+      "exportados": 13,
+      "extras": [],
+      "faltando": [],
+      "dependencias": [
+        "/lib64/ld-linux-x86-64.so.2",
+        "libasan.so.8",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libstdc++.so.6",
+        "libubsan.so.1",
+        "linux-vdso.so.1"
+      ],
+      "ok": true
+    }
+  },
+  "lnk4098_conflito_crt": null,
+  "sanitizer_ambiente": {
+    "LD_PRELOAD": "/usr/lib/gcc/x86_64-linux-gnu/13/libasan.so /usr/lib/x86_64-linux-gnu/libstdc++.so.6",
+    "ASAN_OPTIONS": "detect_leaks=1:abort_on_error=1",
+    "LSAN_OPTIONS": "suppressions=/home/claude/inochi-creator/pilotos/p03-abi/lsan.supp:print_suppressions=1",
+    "UBSAN_OPTIONS": "print_stacktrace=1:halt_on_error=1",
+    "LD_LIBRARY_PATH": "/home/claude/inochi-creator/pilotos/p03-abi/build/execução-ç"
+  },
+  "execucoes": {
+    "estatico": {
+      "abi_versao": "1.0",
+      "aprovados": 12,
+      "compilador_d": "LDC 2110",
+      "concorrencia_mesmo_handle": "mesmo handle: 36384 OK, 3616 BUSY em 40000",
+      "digest_sha256": "748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4",
+      "fatal": "",
+      "medicoes": null,
+      "modo": "estatico",
+      "observacoes": [],
+      "plataforma": "linux-x86_64",
+      "reprovados": 0,
+      "resultado": "aprovado",
+      "schema_version": 1,
+      "testes": [
+        {
+          "detalhe": "",
+          "id": "T01",
+          "ms": 0.003,
+          "nome": "versao",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T02",
+          "ms": 0.123,
+          "nome": "criar_destruir",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T03",
+          "ms": 7.543,
+          "nome": "configuracao_versionada",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T04",
+          "ms": 0.068,
+          "nome": "texto_utf8_ida_volta",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T05",
+          "ms": 0.269,
+          "nome": "transformacao_ida_volta",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T06",
+          "ms": 0.068,
+          "nome": "subdivisao_e_propriedade",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T07",
+          "ms": 0.04,
+          "nome": "excecoes_cpp_contidas",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T08",
+          "ms": 0.276,
+          "nome": "erro_por_thread",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T09",
+          "ms": 0.285,
+          "nome": "cancelamento_e_reentrancia",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T10",
+          "ms": 0.063,
+          "nome": "excecao_d_no_callback",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T11",
+          "ms": 12.398,
+          "nome": "concorrencia",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T12",
+          "ms": 0.681,
+          "nome": "gc_durante_callback",
+          "resultado": "aprovado"
+        }
+      ]
+    },
+    "dinamico": {
+      "abi_versao": "1.0",
+      "aprovados": 17,
+      "compilador_d": "LDC 2110",
+      "concorrencia_mesmo_handle": "mesmo handle: 39308 OK, 692 BUSY em 40000",
+      "digest_sha256": "748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4",
+      "fatal": "",
+      "medicoes": null,
+      "modo": "dinamico",
+      "observacoes": [
+        {
+          "descricao": "bindbc_caminho_absoluto_unicode",
+          "id": "O01",
+          "resultado": "carregou"
+        }
+      ],
+      "plataforma": "linux-x86_64",
+      "reprovados": 0,
+      "resultado": "aprovado",
+      "schema_version": 1,
+      "testes": [
+        {
+          "detalhe": "",
+          "id": "L01",
+          "ms": 0.159,
+          "nome": "modulo_ausente_fallback",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "L02",
+          "ms": 0.557,
+          "nome": "versao_maior_incompativel",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "L03",
+          "ms": 0.316,
+          "nome": "simbolo_ausente",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "L04",
+          "ms": 0.263,
+          "nome": "bindbc_nome_simples_pasta_unicode",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "L05",
+          "ms": 0.289,
+          "nome": "nativo_caminho_absoluto_unicode",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T01",
+          "ms": 0.0,
+          "nome": "versao",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T02",
+          "ms": 0.957,
+          "nome": "criar_destruir",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T03",
+          "ms": 23.218,
+          "nome": "configuracao_versionada",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T04",
+          "ms": 0.785,
+          "nome": "texto_utf8_ida_volta",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T05",
+          "ms": 0.828,
+          "nome": "transformacao_ida_volta",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T06",
+          "ms": 0.362,
+          "nome": "subdivisao_e_propriedade",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T07",
+          "ms": 0.32,
+          "nome": "excecoes_cpp_contidas",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T08",
+          "ms": 0.763,
+          "nome": "erro_por_thread",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T09",
+          "ms": 1.132,
+          "nome": "cancelamento_e_reentrancia",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T10",
+          "ms": 0.417,
+          "nome": "excecao_d_no_callback",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T11",
+          "ms": 54.93,
+          "nome": "concorrencia",
+          "resultado": "aprovado"
+        },
+        {
+          "detalhe": "",
+          "id": "T12",
+          "ms": 0.743,
+          "nome": "gc_durante_callback",
+          "resultado": "aprovado"
+        }
+      ]
+    }
+  },
+  "digests": {
+    "estatico": "748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4",
+    "dinamico": "748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4"
+  },
+  "digests_iguais": true,
+  "passos": {
+    "cmake_configurar": {
+      "comando": "cmake -S /home/claude/inochi-creator/pilotos/p03-abi/modulo -B /home/claude/inochi-creator/pilotos/p03-abi/build/cmake -DCMAKE_BUILD_TYPE=Release -DIVT_SANITIZE=ON",
+      "codigo_saida": 0,
+      "segundos": 0.395,
+      "log": "/tmp/p03/logs-asan/cmake-configurar.log"
+    },
+    "cmake_compilar": {
+      "comando": "cmake --build /home/claude/inochi-creator/pilotos/p03-abi/build/cmake --config Release",
+      "codigo_saida": 0,
+      "segundos": 4.888,
+      "log": "/tmp/p03/logs-asan/cmake-compilar.log"
+    },
+    "dub_estatico": {
+      "comando": "dub build --root /home/claude/inochi-creator/pilotos/p03-abi/d --skip-registry=all --compiler=ldc2 --build=release --config=estatico --force",
+      "codigo_saida": 0,
+      "segundos": 4.246,
+      "log": "/tmp/p03/logs-asan/dub-estatico.log"
+    },
+    "dub_dinamico": {
+      "comando": "dub build --root /home/claude/inochi-creator/pilotos/p03-abi/d --skip-registry=all --compiler=ldc2 --build=release --config=dinamico --force",
+      "codigo_saida": 0,
+      "segundos": 5.233,
+      "log": "/tmp/p03/logs-asan/dub-dinamico.log"
+    },
+    "executar_estatico": {
+      "comando": "/home/claude/inochi-creator/pilotos/p03-abi/build/d/ivt-abi-teste-estatico --relatorio /home/claude/inochi-creator/pilotos/p03-abi/build/relatorio-estatico.json --ambiente contêiner de autoria Linux (Ubuntu 24.04)",
+      "codigo_saida": 0,
+      "segundos": 0.027,
+      "log": "/tmp/p03/logs-asan/executar-estatico.log"
+    },
+    "executar_dinamico": {
+      "comando": "/home/claude/inochi-creator/pilotos/p03-abi/build/execução-ç/ivt-abi-teste-dinamico --modulo libivt_piloto.so --variante-v2 libivt_piloto_v2.so --variante-incompleta libivt_piloto_incompleto.so --caminho-absoluto /home/claude/inochi-creator/pilotos/p03-abi/build/módulos ação/libivt_piloto.so --relatorio /home/claude/inochi-creator/pilotos/p03-abi/build/relatorio-dinamico.json --ambiente contêiner de autoria Linux (Ubuntu 24.04)",
+      "codigo_saida": 0,
+      "segundos": 0.207,
+      "log": "/tmp/p03/logs-asan/executar-dinamico.log"
+    }
+  },
+  "falhas": [],
+  "resultado": "aprovado"
+}
