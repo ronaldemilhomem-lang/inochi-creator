@@ -392,3 +392,68 @@ jobs:
           name: fixtures-q01
           path: artifacts/*.json
           retention-days: 30
+
+  abi-piloto:
+    name: ABI C D/C++ P03 - ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+      - name: Preparar LDC candidato por hash
+        run: python tools/setup_ldc.py --destination "${{ runner.temp }}/ivt-ldc"
+      - name: Obter somente bindbc-loader por SHA (sem registro DUB)
+        run: python tools/pinned_deps.py fetch --only bindbc-loader --report artifacts/abi-deps-report.json
+      - name: Piloto ABI Windows x64 (MSVC + LDC), depois mutacoes
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          $env:PATH = (@($env:PATH -split ';' | Where-Object { $_ -notlike '*Strawberry*' })) -join ';'
+          python tools/abi_pilot.py --dub-home "${{ runner.temp }}/ivt-dub-abi" --output artifacts/abi-piloto.json --logs artifacts/abi-piloto-logs --measure --ambiente "runner GitHub windows-2022"
+          $pilot = $LASTEXITCODE
+          python tools/abi_pilot_mutations.py --dub-home "${{ runner.temp }}/ivt-dub-mut" --output artifacts/abi-mutacoes.json
+          $mutations = $LASTEXITCODE
+          if ($pilot -ne 0) { exit $pilot }
+          exit $mutations
+      - name: Piloto ABI Linux (normal, ASan/UBSan/LSan e mutacoes)
+        if: runner.os == 'Linux'
+        run: |
+          set +e
+          python tools/abi_pilot.py --dub-home "$RUNNER_TEMP/ivt-dub-abi" --output artifacts/abi-piloto.json --logs artifacts/abi-piloto-logs --measure --ambiente "runner GitHub ubuntu-24.04"
+          pilot=$?
+          python tools/abi_pilot.py --dub-home "$RUNNER_TEMP/ivt-dub-abi" --output artifacts/abi-piloto-asan.json --logs artifacts/abi-piloto-asan-logs --sanitize --ambiente "runner GitHub ubuntu-24.04"
+          asan=$?
+          python tools/abi_pilot_mutations.py --dub-home "$RUNNER_TEMP/ivt-dub-mut" --output artifacts/abi-mutacoes.json
+          mutations=$?
+          echo "piloto=$pilot asan=$asan mutacoes=$mutations"
+          exit $(( pilot || asan || mutations ))
+      - name: Exibir relatorios e logs (evidencia legivel no log do job)
+        if: always()
+        shell: bash
+        run: |
+          for f in artifacts/abi-*.json artifacts/abi-piloto-logs/*.log artifacts/abi-piloto-asan-logs/*.log; do
+            if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
+          done
+      - name: Guardar relatorios e logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: abi-piloto-${{ runner.os }}
+          path: |
+            artifacts/abi-*.json
+            artifacts/abi-piloto-logs/**
+            artifacts/abi-piloto-asan-logs/**
+            pilotos/p03-abi/build/cmake/saida/**
+          if-no-files-found: warn
+          retention-days: 30

@@ -252,6 +252,8 @@ def main(argv: list[str] | None = None) -> int:
     fetch.add_argument("--report", type=Path, default=ROOT / "artifacts/deps-report.json")
     fetch.add_argument("--skip", action="append", default=[], metavar="NOME",
                        help="Diagnóstico: não obter este pacote (host inacessível); fica registrado")
+    fetch.add_argument("--only", action="append", default=[], metavar="NOME",
+                       help="Obter somente estes pacotes (pilotos isolados); não grava dub.selections.json")
     fetch.add_argument("--allow-unpinned", action="store_true",
                        help="Diagnóstico: resolver por tag pacotes ainda sem commit no lock")
     sub.choices["clean"].add_argument("--dub-home", type=Path, help="DUB_HOME isolado a remover")
@@ -280,17 +282,23 @@ def main(argv: list[str] | None = None) -> int:
               "dub_registry_used": False, "packages": [], "build_approved": False}
     code = 0
     try:
-        unknown = set(args.skip) - {d["name"] for d in deps}
+        names = {d["name"] for d in deps}
+        unknown = (set(args.skip) | set(args.only)) - names
         if unknown:
-            raise LockError(f"--skip com pacote inexistente: {sorted(unknown)}")
+            raise LockError(f"--skip/--only com pacote inexistente: {sorted(unknown)}")
+        if args.skip and args.only:
+            raise LockError("--skip e --only são exclusivos")
         report["skipped"] = sorted(args.skip)
+        if args.only:
+            report["only"] = sorted(args.only)
         for dep in deps:
-            if dep["name"] in args.skip:
+            if dep["name"] in args.skip or (args.only and dep["name"] not in args.only):
                 continue
             report["packages"].append(fetch_one(dep, args.deps_dir / dep["name"], args.allow_unpinned))
-        args.selections.write_text(document, encoding="utf-8")
-        report["selections_sha256"] = sha256(args.selections)
-        if args.dub_home:
+        if not args.only:  # seleção parcial não pode substituir a do editor
+            args.selections.write_text(document, encoding="utf-8")
+            report["selections_sha256"] = sha256(args.selections)
+        if args.dub_home and not args.only:
             report["registered_build_tools"] = register_tools(deps, args.deps_dir, args.dub_home)
     except (LockError, RuntimeError, OSError) as exc:
         report["error"] = str(exc)
@@ -301,6 +309,8 @@ def main(argv: list[str] | None = None) -> int:
         report["result"] = "failed"
     elif report.get("skipped"):
         report["result"] = "incomplete_skipped"
+    elif report.get("only"):
+        report["result"] = "verified_subset_with_unpinned" if unpinned else "verified_subset"
     else:
         report["result"] = "verified_with_unpinned" if unpinned else "verified"
     args.report.parent.mkdir(parents=True, exist_ok=True)

@@ -151,6 +151,23 @@ class FetchTests(unittest.TestCase):
         self.assertFalse(dub_home.exists())
         self.assertEqual(pinned_deps.fetch_one(self.dep, dest, allow_unpinned=False)["action"], "reused")
 
+    def test_only_fetches_subset_without_writing_selections(self):
+        other = dict(self.dep, name="other", repository="https://invalid.invalid/never")
+        lock = {"dub_dependencies": [self.dep, other]}
+        selections = self.temp / "dub.selections.json"
+        report = self.temp / "report.json"
+        base = ["fetch", "--deps-dir", str(self.temp / "deps"), "--selections", str(selections),
+                "--report", str(report)]
+        with patch.object(pinned_deps, "load_lock", return_value=lock), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(pinned_deps.main(base + ["--only", "fixture"]), 0)
+            data = json.loads(report.read_text(encoding="utf-8"))
+            self.assertEqual(data["result"], "verified_subset")
+            self.assertEqual([p["name"] for p in data["packages"]], ["fixture"])
+            self.assertFalse(selections.exists(), "seleção parcial não pode ser gravada")
+            for extra in (["--only", "missing"], ["--only", "fixture", "--skip", "other"]):
+                self.assertEqual(pinned_deps.main(base + extra), 1, extra)
+
     def test_unpinned_requires_explicit_flag(self):
         dep = dict(self.dep, commit=None, tree=None, pin_status="tag_only_pending_ci")
         with self.assertRaises(pinned_deps.LockError):
