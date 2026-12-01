@@ -70,6 +70,15 @@ class InspectTests(unittest.TestCase):
             with self.assertRaises(ii.InxError):
                 ii.inspect(case)
 
+    def test_tga_size_and_nul_padded_metadata(self):
+        tga = bytes([0, 0, 2]) + bytes(9) + struct.pack("<HH", 512, 256) + bytes([32, 8]) + bytes(16)
+        puppet = json.loads(json.dumps(PUPPET))
+        puppet["meta"]["artist"] = "Teste\u0000\u0000"
+        report = ii.inspect(build(puppet, [(1, tga)]))
+        self.assertEqual((report["texture_max_width"], report["texture_max_height"]), (512, 256))
+        self.assertEqual(report["meta"]["artist"], "Teste")
+        self.assertEqual(report["meta_nul_padded_fields"], ["artist"])
+
     def test_malformed_mesh_is_flagged(self):
         broken = json.loads(json.dumps(PUPPET))
         broken["nodes"]["children"][0]["mesh"]["indices"] = [0, 1]
@@ -78,3 +87,20 @@ class InspectTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MutantTests(unittest.TestCase):
+    def test_all_mutants_are_rejected_and_deterministic(self):
+        import inx_mutants
+        source = build(PUPPET, [(0, png(64, 64) + b"\0" * 64)], [("com.example", b'{"a":1}')])
+        first = inx_mutants.mutants(source)
+        self.assertEqual([m[0] for m in first], [m[0] for m in inx_mutants.mutants(source)])
+        self.assertGreaterEqual(len(first), 10)
+        for name, _, blob in first:
+            with self.assertRaises(ii.InxError, msg=name):
+                ii.inspect(blob)
+
+    def test_invalid_source_is_refused(self):
+        import inx_mutants
+        with self.assertRaises(ii.InxError):
+            inx_mutants.mutants(b"not an inx")

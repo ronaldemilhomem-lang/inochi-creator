@@ -1,0 +1,169 @@
+{
+ "schema_version": 1,
+ "registrado_em": "2026-12-01",
+ "metodo": {
+  "percentis": "p50 e p95 pelo método nearest-rank sobre as amostras após o aquecimento",
+  "aquecimento": "descartar os primeiros 30 s ou 10% das amostras, o que for maior",
+  "amostras": "≥30 medições por operação ou ≥10 min de série contínua",
+  "repeticoes": "3 execuções independentes; reportar a mediana e o pior caso",
+  "ambiente": "perfil de tools/hardware_profile.ps1, plano de energia, versão/commit e hashes do build",
+  "linha_de_base": "medir o upstream fixado no mesmo hardware antes de qualquer alteração",
+  "aprovacao": "meta só vale após calibração no perfil registrado; não aprovar por contagem de testes ou cobertura isolada"
+ },
+ "metas": [
+  {
+   "id": "M01",
+   "metrica": "Rastreamento: taxa e latência ponta a ponta",
+   "alvo": "≥30 FPS sustentados; p95 < 100 ms",
+   "auditoria": [
+    "T09"
+   ],
+   "estado": "provisória",
+   "calibrar_em": [
+    "P19",
+    "I06",
+    "Q12"
+   ]
+  },
+  {
+   "id": "M02",
+   "metrica": "CPU/GPU em uso ao vivo (face, corpo, mãos e OBS)",
+   "alvo": "CPU ≤25% e GPU ≤30% no perfil recomendado; CPU ≤50% no mínimo",
+   "auditoria": [
+    "T09"
+   ],
+   "estado": "provisória",
+   "calibrar_em": [
+    "P19",
+    "Q12"
+   ]
+  },
+  {
+   "id": "M03",
+   "metrica": "Memória",
+   "alvo": "modelo pesado ≤1,5 GB; exportação 4K ≤3 GB; crescimento ≤50 MB/h",
+   "auditoria": [
+    "Q03"
+   ],
+   "estado": "provisória",
+   "calibrar_em": [
+    "P19",
+    "Q12",
+    "Q13"
+   ]
+  },
+  {
+   "id": "M04",
+   "metrica": "Viewport 3D",
+   "alvo": "60 FPS no hardware de referência, sem regressão 2D",
+   "auditoria": [
+    "L01"
+   ],
+   "estado": "provisória",
+   "calibrar_em": [
+    "P10",
+    "E01"
+   ]
+  },
+  {
+   "id": "M05",
+   "metrica": "Sincronia áudio/vídeo exportados",
+   "alvo": "≤16,7 ms ao longo de 10 min",
+   "auditoria": [
+    "AN06"
+   ],
+   "estado": "decidida",
+   "calibrar_em": [
+    "G05",
+    "J01"
+   ]
+  },
+  {
+   "id": "M06",
+   "metrica": "Erro de alinhamento da referência 3D",
+   "alvo": "≤3 px em resolução fixa",
+   "auditoria": [
+    "L04"
+   ],
+   "estado": "provisória",
+   "calibrar_em": [
+    "E04",
+    "E05"
+   ]
+  },
+  {
+   "id": "M07",
+   "metrica": "Identificação automática de camadas",
+   "alvo": "≥90% em fixtures padronizadas",
+   "auditoria": [
+    "R03"
+   ],
+   "estado": "provisória",
+   "calibrar_em": [
+    "P02",
+    "D01"
+   ]
+  },
+  {
+   "id": "M08",
+   "metrica": "Coerência da sincronização labial",
+   "alvo": "≥80% (20 frases, ≥2 vozes, 3 avaliadores)",
+   "auditoria": [
+    "AN07"
+   ],
+   "estado": "provisória",
+   "calibrar_em": [
+    "P16",
+    "G06"
+   ]
+  },
+  {
+   "id": "M09",
+   "metrica": "Exportação de vídeo",
+   "alvo": "4K a 24/30/60 FPS sem limite de duração, sem exaurir memória",
+   "auditoria": [
+    "E03"
+   ],
+   "estado": "provisória",
+   "calibrar_em": [
+    "J01",
+    "J02",
+    "Q12"
+   ]
+  },
+  {
+   "id": "M10",
+   "metrica": "Usabilidade no beta",
+   "alvo": "SUS ≥68 e ≥6 de 8 completam o fluxo",
+   "auditoria": [
+    "Q10"
+   ],
+   "estado": "proposta",
+   "calibrar_em": [
+    "Q19"
+   ]
+  },
+  {
+   "id": "M11",
+   "metrica": "Estabilidade contínua",
+   "alvo": "24 h sem travamento ou perda",
+   "auditoria": [
+    "Q12"
+   ],
+   "estado": "provisória",
+   "calibrar_em": [
+    "Q13"
+   ]
+  },
+  {
+   "id": "M12",
+   "metrica": "Reprodutibilidade do build Windows",
+   "alvo": "dois builds limpos idênticos bit a bit",
+   "auditoria": [
+    "E05"
+   ],
+   "estado": "decidida",
+   "calibrar_em": []
+  }
+ ]
+}

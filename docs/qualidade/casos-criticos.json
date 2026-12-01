@@ -1,0 +1,584 @@
+{
+ "schema_version": 1,
+ "registrado_em": "2026-12-01",
+ "severidade_fonte": "Auditoria Q07 (decidido)",
+ "gates": {
+  "G0": "baseline",
+  "G1": "formato e pilotos",
+  "G2": "rig e runtime",
+  "G3": "beta com todos os requisitos",
+  "G4": "release"
+ },
+ "ambientes": {
+  "windows-ci": "Runner GitHub windows-2022 (sem GPU; OpenGL por software)",
+  "perfis-referencia": "Máquinas mínima e recomendada registradas com tools/hardware_profile.ps1 (pendentes)"
+ },
+ "casos": [
+  {
+   "id": "QC01",
+   "titulo": "Inicialização no Windows",
+   "gate": "G0",
+   "etapas": [
+    "A05",
+    "A06"
+   ],
+   "auditoria": [
+    "C08"
+   ],
+   "fixtures": [],
+   "ambiente": [
+    "windows-ci",
+    "perfis-referencia"
+   ],
+   "passos": [
+    "Executar o .exe com HOME/configuração isolados",
+    "Aguardar 25 s",
+    "Verificar processo, título da janela e crashdumps novos"
+   ],
+   "criterio": "Processo ativo após 25 s, janela 'Inochi Creator - New Project', nenhum crashdump novo.",
+   "severidade_se_falhar": {
+    "trava ou não abre": "S1"
+   },
+   "status": "automatizado",
+   "automacao": "tools/windows_smoke.ps1 (job pinned-build)",
+   "evidencia": "docs/evidencias/etapas/A05.md"
+  },
+  {
+   "id": "QC02",
+   "titulo": "Build Windows reproduzível",
+   "gate": "G0",
+   "etapas": [
+    "A05"
+   ],
+   "auditoria": [
+    "E05"
+   ],
+   "fixtures": [],
+   "ambiente": [
+    "windows-ci"
+   ],
+   "passos": [
+    "Limpar dependências, saída e DUB_HOME",
+    "Compilar duas vezes o mesmo commit",
+    "Comparar hashes de out/"
+   ],
+   "criterio": "Exit 0 nos dois builds e arquivos idênticos bit a bit (ADR-003).",
+   "severidade_se_falhar": {
+    "diferença ou falha de build": "S2"
+   },
+   "status": "automatizado",
+   "automacao": "job repeat-build (compare_builds --require-identical)",
+   "evidencia": "docs/evidencias/etapas/A05.md"
+  },
+  {
+   "id": "QC03",
+   "titulo": "Fixtures autorizadas e íntegras",
+   "gate": "G0",
+   "etapas": [
+    "Q01",
+    "A06"
+   ],
+   "auditoria": [
+    "Q02"
+   ],
+   "fixtures": [
+    "Aka",
+    "Midori"
+   ],
+   "ambiente": [
+    "windows-ci"
+   ],
+   "passos": [
+    "Obter example-models@cd95dd0 via LFS",
+    "Conferir SHA-256 e tamanho contra o BASE.lock",
+    "Deixar as cópias somente leitura",
+    "Medir com tools/inx_inspect.py"
+   ],
+   "criterio": "Os quatro arquivos conferidos; medições registradas.",
+   "severidade_se_falhar": {
+    "hash divergente": "S2"
+   },
+   "status": "automatizado",
+   "automacao": "job fixtures",
+   "evidencia": "docs/evidencias/etapas/Q01.md"
+  },
+  {
+   "id": "QC04",
+   "titulo": "Abrir modelos de referência",
+   "gate": "G0",
+   "etapas": [
+    "A06"
+   ],
+   "auditoria": [
+    "C08"
+   ],
+   "fixtures": [
+    "Aka",
+    "Midori"
+   ],
+   "ambiente": [
+    "windows-ci",
+    "perfis-referencia"
+   ],
+   "passos": [
+    "Copiar a fixture para pasta de trabalho",
+    "Abrir no editor 5 vezes, medindo do comando até a janela pronta",
+    "Registrar log e uso de memória"
+   ],
+   "criterio": "Abre sem erro nas 5 vezes; tempo p50/p95 registrado para a calibração da meta.",
+   "severidade_se_falhar": {
+    "trava, corrompe ou não abre": "S1",
+    "lentidão acima da meta calibrada": "S3"
+   },
+   "status": "definido"
+  },
+  {
+   "id": "QC05",
+   "titulo": "Salvar, reabrir e comparar (ida e volta)",
+   "gate": "G0",
+   "etapas": [
+    "A06",
+    "B06"
+   ],
+   "auditoria": [
+    "C08"
+   ],
+   "fixtures": [
+    "Aka",
+    "Midori"
+   ],
+   "ambiente": [
+    "windows-ci",
+    "perfis-referencia"
+   ],
+   "passos": [
+    "Abrir a fixture",
+    "Salvar como .inx novo",
+    "Reabrir e salvar de novo",
+    "Comparar as medições do inx_inspect com as do original"
+   ],
+   "criterio": "Nós, drawables, vértices, triângulos, parâmetros, bindings, texturas e extensões (FlipConfig, bindings do Session) iguais ao original; diferenças só onde documentadas.",
+   "severidade_se_falhar": {
+    "perda ou alteração de dados": "S1"
+   },
+   "status": "definido"
+  },
+  {
+   "id": "QC06",
+   "titulo": "Exportar INP e reproduzir no Inochi Session",
+   "gate": "G0",
+   "etapas": [
+    "A06",
+    "P06"
+   ],
+   "auditoria": [
+    "C08",
+    "R01"
+   ],
+   "fixtures": [
+    "Aka",
+    "Midori"
+   ],
+   "ambiente": [
+    "windows-ci",
+    "perfis-referencia"
+   ],
+   "passos": [
+    "Exportar INP pelo editor",
+    "Abrir no Inochi Session v0.8.7 (e31b8f5)",
+    "Comparar poses de referência"
+   ],
+   "criterio": "Modelo abre e responde aos parâmetros; perdas legadas listadas.",
+   "severidade_se_falhar": {
+    "não abre": "S2",
+    "diferença visual não documentada": "S3"
+   },
+   "status": "definido"
+  },
+  {
+   "id": "QC07",
+   "titulo": "Falha de gravação preserva o original",
+   "gate": "G0",
+   "etapas": [
+    "A02",
+    "B06",
+    "Q10"
+   ],
+   "auditoria": [
+    "Q11"
+   ],
+   "fixtures": [
+    "Aka"
+   ],
+   "ambiente": [
+    "windows-ci",
+    "perfis-referencia"
+   ],
+   "passos": [
+    "Abrir a fixture",
+    "Salvar em destino sem permissão e em volume cheio",
+    "Fechar o editor escolhendo salvar"
+   ],
+   "criterio": "Mensagem de erro; arquivo original e caminho do projeto inalterados; o editor não fecha como se tivesse salvo.",
+   "severidade_se_falhar": {
+    "perda do original ou fechamento indevido": "S1"
+   },
+   "status": "parcial",
+   "evidencia": "docs/evidencias/etapas/A02.md"
+  },
+  {
+   "id": "QC08",
+   "titulo": "Processo encerrado durante o salvamento",
+   "gate": "G4",
+   "etapas": [
+    "B06",
+    "Q10"
+   ],
+   "auditoria": [
+    "Q11"
+   ],
+   "fixtures": [
+    "Midori"
+   ],
+   "ambiente": [
+    "windows-ci",
+    "perfis-referencia"
+   ],
+   "passos": [
+    "Iniciar salvamento",
+    "Encerrar o processo no meio da escrita",
+    "Reabrir o editor"
+   ],
+   "criterio": "Arquivo original intacto ou recuperável; autosave oferecido; nenhum arquivo meio escrito tratado como válido.",
+   "severidade_se_falhar": {
+    "corrupção ou perda": "S1"
+   },
+   "status": "definido"
+  },
+  {
+   "id": "QC09",
+   "titulo": "Arquivos inválidos",
+   "gate": "G0",
+   "etapas": [
+    "A06",
+    "Q06"
+   ],
+   "auditoria": [
+    "Q02"
+   ],
+   "fixtures": [
+    "Mutantes do Aka (11)"
+   ],
+   "ambiente": [
+    "windows-ci",
+    "perfis-referencia"
+   ],
+   "passos": [
+    "Gerar mutantes com tools/inx_mutants.py",
+    "Abrir cada mutante no editor"
+   ],
+   "criterio": "Recusa com mensagem, sem travar e sem alterar outros arquivos.",
+   "severidade_se_falhar": {
+    "trava": "S1",
+    "mensagem ausente ou enganosa": "S3"
+   },
+   "status": "parcial",
+   "automacao": "tools/inx_mutants.py + inx_inspect (job fixtures); falta o editor (A06)"
+  },
+  {
+   "id": "QC10",
+   "titulo": "Falha detectada sem depender do código de saída",
+   "gate": "G0",
+   "etapas": [
+    "Q01"
+   ],
+   "auditoria": [],
+   "fixtures": [],
+   "ambiente": [
+    "windows-ci"
+   ],
+   "passos": [
+    "Em todo teste automatizado, verificar crashdump, log e estado da janela além do exit code"
+   ],
+   "criterio": "Nenhum teste considera sucesso só por exit 0 (A04-DBUS-01).",
+   "severidade_se_falhar": {
+    "falso positivo de teste": "S2"
+   },
+   "status": "parcial",
+   "automacao": "tools/windows_smoke.ps1 verifica crashdump e janela"
+  },
+  {
+   "id": "QC11",
+   "titulo": "Crashdump sem diretório de estado",
+   "gate": "G4",
+   "etapas": [
+    "B06",
+    "Q10"
+   ],
+   "auditoria": [],
+   "fixtures": [],
+   "ambiente": [
+    "windows-ci",
+    "perfis-referencia"
+   ],
+   "passos": [
+    "Remover o diretório de estado",
+    "Provocar falha controlada"
+   ],
+   "criterio": "Crashdump gravado (diretório criado) ou erro registrado em local alternativo (A04-DUMP-01).",
+   "severidade_se_falhar": {
+    "diagnóstico perdido": "S3"
+   },
+   "status": "definido"
+  },
+  {
+   "id": "QC12",
+   "titulo": "Uso essencial sem internet",
+   "gate": "G3",
+   "etapas": [
+    "J06",
+    "Q14"
+   ],
+   "auditoria": [
+    "E06"
+   ],
+   "fixtures": [
+    "Aka"
+   ],
+   "ambiente": [
+    "perfis-referencia"
+   ],
+   "passos": [
+    "Instalar em VM sem rede",
+    "Abrir, editar, rigar, rastrear localmente e exportar"
+   ],
+   "criterio": "Todas as funções essenciais funcionam; nenhum download implícito.",
+   "severidade_se_falhar": {
+    "função essencial depende de rede": "S2"
+   },
+   "status": "definido"
+  },
+  {
+   "id": "QC13",
+   "titulo": "Instalador em Windows limpo",
+   "gate": "G4",
+   "etapas": [
+    "J06",
+    "Q17"
+   ],
+   "auditoria": [
+    "E06"
+   ],
+   "fixtures": [
+    "Aka"
+   ],
+   "ambiente": [
+    "perfis-referencia"
+   ],
+   "passos": [
+    "Instalar em Windows 10 e 11 limpos, inclusive em caminho com acentos",
+    "Abrir uma fixture"
+   ],
+   "criterio": "Instala e abre sem dependências externas; runtime Visual C++ resolvido (A04-CRT-01, ADR-004).",
+   "severidade_se_falhar": {
+    "não inicia em máquina limpa": "S2"
+   },
+   "status": "definido"
+  },
+  {
+   "id": "QC14",
+   "titulo": "Atualização e desinstalação preservam projetos",
+   "gate": "G4",
+   "etapas": [
+    "Q18"
+   ],
+   "auditoria": [
+    "E06"
+   ],
+   "fixtures": [
+    "Aka"
+   ],
+   "ambiente": [
+    "perfis-referencia"
+   ],
+   "passos": [
+    "Instalar a versão N, criar projeto e configurações",
+    "Atualizar para N+1",
+    "Desinstalar"
+   ],
+   "criterio": "Projetos e configurações preservados; nada do usuário removido.",
+   "severidade_se_falhar": {
+    "perda de projeto": "S1"
+   },
+   "status": "definido"
+  },
+  {
+   "id": "QC15",
+   "titulo": "Desempenho com modelo pesado",
+   "gate": "G3",
+   "etapas": [
+    "Q12"
+   ],
+   "auditoria": [
+    "Q03",
+    "T09"
+   ],
+   "fixtures": [
+    "Fixture ~400 camadas (a produzir)",
+    "Midori"
+   ],
+   "ambiente": [
+    "perfis-referencia"
+   ],
+   "passos": [
+    "Abrir o modelo",
+    "Medir FPS e p95 das operações por 10 min (método em metas.json)"
+   ],
+   "criterio": "Metas calibradas atingidas no perfil recomendado.",
+   "severidade_se_falhar": {
+    "abaixo da meta calibrada": "S3",
+    "inutilizável": "S2"
+   },
+   "status": "definido"
+  },
+  {
+   "id": "QC16",
+   "titulo": "Estresse contínuo de 24 h",
+   "gate": "G4",
+   "etapas": [
+    "Q13"
+   ],
+   "auditoria": [
+    "Q12",
+    "Q03"
+   ],
+   "fixtures": [
+    "Midori"
+   ],
+   "ambiente": [
+    "perfis-referencia"
+   ],
+   "passos": [
+    "Modo ao vivo e ciclos de edição/exportação por 24 h com registro"
+   ],
+   "criterio": "Sem travamento ou perda; crescimento de memória dentro da meta.",
+   "severidade_se_falhar": {
+    "travamento ou perda": "S1",
+    "vazamento acima da meta": "S2"
+   },
+   "status": "definido"
+  },
+  {
+   "id": "QC17",
+   "titulo": "Rastreamento: perda, reconexão e latência",
+   "gate": "G3",
+   "etapas": [
+    "I06",
+    "Q12"
+   ],
+   "auditoria": [
+    "T09",
+    "T03"
+   ],
+   "fixtures": [
+    "Aka"
+   ],
+   "ambiente": [
+    "perfis-referencia"
+   ],
+   "passos": [
+    "Cobrir a câmera e restaurar",
+    "Desconectar e reconectar o celular",
+    "Medir latência ponta a ponta"
+   ],
+   "criterio": "Recuperação sem reinício; p95 de latência dentro da meta calibrada.",
+   "severidade_se_falhar": {
+    "não recupera": "S2"
+   },
+   "status": "definido"
+  },
+  {
+   "id": "QC18",
+   "titulo": "Sincronia de áudio e vídeo na exportação",
+   "gate": "G3",
+   "etapas": [
+    "J01",
+    "G05"
+   ],
+   "auditoria": [
+    "AN06"
+   ],
+   "fixtures": [
+    "Aka"
+   ],
+   "ambiente": [
+    "perfis-referencia"
+   ],
+   "passos": [
+    "Exportar 10 min com claquete (bipe e clarão)",
+    "Medir o desvio no início e no fim"
+   ],
+   "criterio": "Desvio ≤16,7 ms em todo o vídeo.",
+   "severidade_se_falhar": {
+    "fora da tolerância": "S2"
+   },
+   "status": "definido"
+  },
+  {
+   "id": "QC19",
+   "titulo": "Fidelidade de poses, FK/IK e física",
+   "gate": "G2",
+   "etapas": [
+    "P06",
+    "D06"
+   ],
+   "auditoria": [
+    "R01",
+    "R02"
+   ],
+   "fixtures": [
+    "Aka",
+    "Midori"
+   ],
+   "ambiente": [
+    "perfis-referencia"
+   ],
+   "passos": [
+    "Aplicar poses de referência no editor e no runtime",
+    "Comparar capturas"
+   ],
+   "criterio": "Diferenças dentro da tolerância visual (Q05); perdas legadas explícitas.",
+   "severidade_se_falhar": {
+    "perda silenciosa de recurso aprovado": "S2"
+   },
+   "status": "definido"
+  },
+  {
+   "id": "QC20",
+   "titulo": "Distribuição com licenças aprovadas",
+   "gate": "G4",
+   "etapas": [
+    "Q16",
+    "J06"
+   ],
+   "auditoria": [
+    "C07"
+   ],
+   "fixtures": [],
+   "ambiente": [
+    "windows-ci"
+   ],
+   "passos": [
+    "python tools/license_audit.py check --require-distributable",
+    "Conferir avisos no instalador"
+   ],
+   "criterio": "Exit 0; THIRD-PARTY-NOTICES.txt e LICENSE incluídos; nenhum ativo bloqueado.",
+   "severidade_se_falhar": {
+    "componente não aprovado distribuído": "S1"
+   },
+   "status": "parcial",
+   "automacao": "job licencas (gate falha hoje por ADR-004)",
+   "evidencia": "docs/evidencias/etapas/P01.md"
+  }
+ ]
+}

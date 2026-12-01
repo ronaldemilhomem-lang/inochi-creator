@@ -380,6 +380,11 @@ jobs:
           for item in json.load(open("artifacts/fixtures-inspect.json", encoding="utf-8")):
               print(f"::notice title=inx {item['file']}::" + json.dumps({k: item.get(k) for k in keys}, ensure_ascii=False))
           PY
+      - name: Gerar arquivos invalidos a partir do Aka (todos devem ser recusados)
+        run: |
+          python tools/inx_mutants.py fixtures/example-models/Aka.inx artifacts/invalidos
+          python -c "import json; m=json.load(open('artifacts/invalidos/manifesto.json')); print('::notice title=inx_mutantes::'+json.dumps({x['file']: x['rejected_by_inspector'] for x in m['mutants']}))"
+          cp artifacts/invalidos/manifesto.json artifacts/invalidos-manifesto.json
       - name: Guardar relatorios
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

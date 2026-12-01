@@ -42,9 +42,11 @@ class Reader:
         return struct.unpack(">I", self.take(4, what))[0]
 
 
-def png_size(blob: bytes) -> tuple[int, int] | None:
+def image_size(blob: bytes, encoding: int) -> tuple[int, int] | None:
     if blob[:8] == b"\x89PNG\r\n\x1a\n" and blob[12:16] == b"IHDR" and len(blob) >= 24:
         return struct.unpack(">II", blob[16:24])
+    if encoding == 1 and len(blob) >= 18 and blob[2] in (2, 3, 10, 11):  # TGA: width/height LE at 12..15
+        return struct.unpack("<HH", blob[12:16])
     return None
 
 
@@ -87,7 +89,7 @@ def inspect(data: bytes) -> dict:
         length = reader.u32(f"textura {index}: tamanho")
         encoding = reader.take(1, f"textura {index}: codificação")[0]
         blob = reader.take(length, f"textura {index}: dados")
-        size = png_size(blob)
+        size = image_size(blob, encoding)
         textures.append({"slot": index, "encoding": ENCODINGS.get(encoding, f"desconhecida({encoding})"),
                          "bytes": length, "width": size[0] if size else None, "height": size[1] if size else None})
     extensions = []
@@ -106,8 +108,10 @@ def inspect(data: bytes) -> dict:
     widths = [t["width"] for t in textures if t["width"]]
     return {
         "schema_version": 1, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
-        "meta": {key: meta.get(key) for key in ("name", "version", "rigger", "artist", "copyright", "licenseURL",
-                                                "contact", "reference", "preservePixels") if key in meta},
+        "meta": {key: meta[key].rstrip("\0") if isinstance(meta[key], str) else meta[key]
+                 for key in ("name", "version", "rigger", "artist", "copyright", "licenseURL", "contact", "reference",
+                             "preservePixels") if key in meta},
+        "meta_nul_padded_fields": sorted(k for k, v in meta.items() if isinstance(v, str) and "\0" in v),
         "json_bytes": len(payload),
         "nodes": sum(stats["node_types"].values()), "node_types": dict(sorted(stats["node_types"].items())),
         "drawables": stats["drawables"], "masked_drawables": stats["masked_drawables"],

@@ -79,10 +79,10 @@ $hw = [ordered]@{
             [ordered]@{ capacity_bytes = [uint64]$_.Capacity; configured_mhz = $_.ConfiguredClockSpeed }
         })
     }
-    gpus = $gpus
-    displays = $displays
-    disks = $disks
-    cameras = $cameras
+    gpus = @($gpus)
+    displays = @($displays)
+    disks = @($disks)
+    cameras = @($cameras)
     power_plan = $power
     virtual_machine = ($cs.Model -match 'Virtual Machine|VMware|KVM|QEMU|HVM|VirtualBox') -or ($cs.Manufacturer -match 'innotek|Xen|QEMU|VMware')
     not_collected = @('nome da máquina', 'usuário', 'números de série', 'MAC', 'IPs', 'IDs de dispositivo')
@@ -96,6 +96,6 @@ Set-Content -Encoding utf8 -Path $Output -Value $json
 Write-Host "Perfil gravado em $Output"
 if ($env:GITHUB_ACTIONS -eq 'true') {
     $summary = [ordered]@{ windows = "$($os.Caption) $($os.BuildNumber)"; cpu = $hw.cpu[0].name; logical = $hw.cpu[0].logical
-                           ram_gb = [math]::Round($cs.TotalPhysicalMemory / 1GB, 1); gpus = @($gpus | ForEach-Object { "$($_.name) $($_.driver_version)" }) }
+                           ram_gb = [math]::Round($cs.TotalPhysicalMemory / 1GB, 1); gpus = @(@($gpus) | ForEach-Object { "$($_.name) $($_.driver_version)" }) }
     Write-Host "::notice title=hardware_profile::$($summary | ConvertTo-Json -Compress)"
 }

@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "tool": "tools/hardware_profile.ps1",
+  "role": "ci",
+  "note": "runner GitHub windows-2022",
+  "collected_on": "2026-12-01",
+  "windows": {
+    "caption": "Microsoft Windows Server 2022 Datacenter",
+    "version": "10.0.20348",
+    "build": "20348",
+    "ubr": 5870,
+    "display_version": "21H2",
+    "architecture": "64-bit"
+  },
+  "cpu": [
+    {
+      "name": "AMD EPYC 9V45 96-Core Processor",
+      "cores": 2,
+      "logical": 4,
+      "max_mhz": 2596
+    }
+  ],
+  "memory": {
+    "total_bytes": 17174360064,
+    "modules": [
+      {
+        "capacity_bytes": 1073741824,
+        "configured_mhz": 0
+      },
+      {
+        "capacity_bytes": 16106127360,
+        "configured_mhz": 0
+      }
+    ]
+  },
+  "gpus": {
+    "name": "Microsoft Hyper-V Video",
+    "driver_version": "10.0.20348.1",
+    "driver_date": "2006-06-21",
+    "vram_bytes": null,
+    "video_processor": null,
+    "current_resolution": "1024x768",
+    "refresh_hz": 1
+  },
+  "displays": {
+    "primary": true,
+    "width": 1024,
+    "height": 768,
+    "bits": 32
+  },
+  "disks": [
+    {
+      "model": "Microsoft NVMe Direct Disk v2",
+      "media": "SSD",
+      "bus": "NVMe",
+      "size_bytes": 236223201280
+    },
+    {
+      "model": "Virtual_Disk NVME Premium",
+      "media": "SSD",
+      "bus": "NVMe",
+      "size_bytes": 274877906944
+    }
+  ],
+  "cameras": null,
+  "power_plan": "High performance",
+  "virtual_machine": true,
+  "not_collected": [
+    "nome da máquina",
+    "usuário",
+    "números de série",
+    "MAC",
+    "IPs",
+    "IDs de dispositivo"
+  ]
+}
