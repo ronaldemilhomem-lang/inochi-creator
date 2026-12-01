@@ -1,0 +1,30 @@
+name "ivt-abi-piloto"
+description "P03: testes de ida e volta da ABI C D/C++ (piloto; não é distribuído)"
+authors "InochiVTuber contributors"
+copyright "Copyright © 2026, InochiVTuber contributors"
+license "BSD 2-clause"
+targetType "executable"
+targetPath "../build/d"
+
+// Mesmas escolhas de CRT/runtime do editor (dub.sdl da raiz).
+dflags "-mscrtlib=msvcrt" platform="windows-ldc"
+dflags "-link-defaultlib-shared=false" platform="linux-ldc"
+lflags "-rpath=$$ORIGIN" platform="linux"
+
+// DLL/.so carregada em tempo de execução; bindbc-loader 1.0.3 vem de .deps (BASE.lock).
+configuration "dinamico" {
+	targetName "ivt-abi-teste-dinamico"
+	versions "IvtPilotoDinamico"
+	dependency "bindbc-loader" path="../../../.deps/bindbc-loader"
+	subConfiguration "bindbc-loader" "noBC"
+}
+
+// Biblioteca estática ligada ao executável, como o cimgui do i2d-imgui.
+configuration "estatico" {
+	targetName "ivt-abi-teste-estatico"
+	versions "IvtPilotoEstatico"
+	excludedSourceFiles "source/ivt/piloto/loader.d"
+	libs "$PACKAGE_DIR/../build/cmake/saida/ivt_piloto_estatico" platform="windows"
+	sourceFiles "$PACKAGE_DIR/../build/cmake/saida/libivt_piloto_estatico.a" platform="linux"
+	libs "stdc++" platform="linux"
+}

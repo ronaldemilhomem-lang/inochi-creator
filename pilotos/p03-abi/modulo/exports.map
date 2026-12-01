@@ -1,0 +1,5 @@
+/* Somente a ABI C sai da .so: instâncias de templates da STL ficam locais. */
+{
+  global: ivt_piloto_*;
+  local: *;
+};

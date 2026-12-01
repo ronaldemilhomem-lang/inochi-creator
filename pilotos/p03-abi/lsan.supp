@@ -1,0 +1,5 @@
+# LeakSanitizer (P03). Única supressão: bindbc-loader 1.0.3, sharedlib.d, addErr() aloca as
+# mensagens com malloc e resetErrors() zera a lista sem liberá-las (vazamento pequeno por
+# falha de carregamento). Achado registrado em docs/evidencias/etapas/P03.md. Qualquer outro
+# vazamento (módulo C++ ou código D) continua reprovando a execução.
+leak:_D6bindbc6loader9sharedlib6addErr
