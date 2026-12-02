@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "stage": "Q08",
+  "known_diagnostics": [
+    {"case": "ISO-03", "kind": "SEGV", "stack_contains": ["isolados.d:68"], "finding": "Q02-GEO-QUAD"},
+    {"case": "ISO-09", "kind": "SEGV", "stack_contains": ["isolados.d:144"], "finding": "Q02-SER-LIMITES"}
+  ],
+  "limits": [
+    "Known diagnostics are findings, never evidence of memory safety. Unexpected diagnostics fail the campaign.",
+    "D GC suballocation boundaries can be invisible to ASan native allocation interceptors. The gc-boundary control records this limitation.",
+    "LDC 1.40.0 does not offer -fsanitize=undefined. C++ UBSan uses GCC and the existing P03 ABI pilot on Linux.",
+    "LSan must detect an intentional 17-byte native leak and accept a clean process. Runtime fatal errors are incomplete results.",
+    "Q02-SER-MODO and Q02-SER-TIPO are logical failures; absence of an ASan diagnostic cannot clear them.",
+    "The bounded GC observation is not a UI latency measurement, Windows clean installation test or 24-hour stress test.",
+    "LDC SDK ASan and GCC C++ sanitizer processes remain separate; no second runtime is preloaded into the SDK process.",
+    "The existing P03 suppression remains restricted to bindbc-loader addErr. Q08 introduces no suppressions."
+  ]
+}

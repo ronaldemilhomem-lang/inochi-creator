@@ -86,7 +86,7 @@ Q04,Regressão upstream,A06,Comparar funcionalidades existentes e modelos antigo
 Q05,Testes visuais,Q04,Capturas de referência e tolerância documentada.,pendente,
 Q06,Fuzz de arquivos,B06,"Entradas truncadas, corrompidas e grandes com limites.",pendente,
 Q07,Análise estática,A01,"D e C++: avisos, revisão e regras do CI.",pendente,
-Q08,Sanitizers e memória,Q02,"ASan/UBSan onde suportado, vazamentos e ownership.",pendente,
+Q08,Sanitizers e memória,Q02,"ASan/UBSan onde suportado, vazamentos e ownership.",em_andamento,docs/evidencias/etapas/Q08.md
 Q09,Concorrência,Q03,"Workers, cancelamento, filas, corridas e encerramento.",pendente,
 Q10,Recuperação,B06,"Disco cheio, processo morto e projeto original intacto.",pendente,
 Q11,Compatibilidade GPU,E01,"Intel/AMD/NVIDIA representativos, drivers e fallback.",pendente,

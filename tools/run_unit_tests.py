@@ -93,13 +93,19 @@ def include_flags(deps_dir: Path, sdk_dir: Path | None = None) -> list[str]:
     return flags
 
 
-def build(output: Path, deps_dir: Path, coverage: bool, sdk_dir: Path | None = None) -> subprocess.CompletedProcess:
+def build_command(output: Path, deps_dir: Path, coverage: bool, sdk_dir: Path | None = None,
+                  extra_flags: tuple[str, ...] = ()) -> list[str]:
     sdk = sdk_dir or deps_dir / "inochi2d"
     command = ["ldc2", "-i", "-release", "-O", f"-of={output}", f"-J{sdk / 'shaders'}", f"-I{SOURCES}"]
     command += [f"-d-version={v}" for v in VERSIONS] + include_flags(deps_dir, sdk_dir)
     command += ["-cov"] if coverage else []
+    command += list(extra_flags)
     command += sorted(str(p) for p in SOURCES.glob("*.d"))
-    return run(command, timeout=900)
+    return command
+
+
+def build(output: Path, deps_dir: Path, coverage: bool, sdk_dir: Path | None = None) -> subprocess.CompletedProcess:
+    return run(build_command(output, deps_dir, coverage, sdk_dir), timeout=900)
 
 
 def parse_lst(text: str) -> tuple[int, int] | None:

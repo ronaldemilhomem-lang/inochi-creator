@@ -29,3 +29,5 @@ Q02 concluída em `inochivtuber/q02-testes`: 77 testes unitários do SDK fixado,
 5. **A06**, após a Q01: abrir, salvar, reabrir e exportar Aka/Midori no `.exe` reproduzível (QC04–QC06, QC09), medindo nos perfis registrados.
 
 Decisões dos PRs #471/#423/#438 ficam ligadas a B05/B02/C04–C06. O #402 requer redesenho. Ver A03 e ADR-001.
+
+Ordem solicitada: prosseguir com **Q08 antes da Q03**. A instrumentação, controles e evidências ficam na branch `inochivtuber/q08-memoria`; a etapa permanece em andamento até consolidar suporte real e resultados.

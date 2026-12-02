@@ -1,0 +1,32 @@
+/* SPDX-License-Identifier: BSD-2-Clause
+   Q08 intentional defects: child process only; never linked into the editor. */
+module controles;
+import core.stdc.stdlib : malloc, free;
+import core.volatile : volatileLoad, volatileStore;
+import std.conv : to;
+import std.stdio : writeln;
+
+pragma(inline, false) void leakNative() {
+    auto p = cast(ubyte*)malloc(17);
+    volatileStore(p, cast(ubyte)42);
+}
+
+int main(string[] args) {
+    if (args.length < 2) return 2;
+    auto mode = args[1];
+    size_t offset = args.length > 2 ? args[2].to!size_t : 16;
+    if (mode == "leak") { leakNative(); return 0; }
+    if (mode == "gc-boundary") {
+        auto data = new ubyte[](8);
+        // Deliberately bypass D bounds checks: probes visibility inside a GC allocation.
+        writeln(volatileLoad(data.ptr + offset));
+        return 0;
+    }
+    auto p = cast(ubyte*)malloc(8);
+    volatileStore(p, cast(ubyte)42);
+    if (mode == "uaf") { free(p); writeln(volatileLoad(p)); return 0; }
+    if (mode == "overflow") { writeln(volatileLoad(p + offset)); free(p); return 0; }
+    if (mode == "clean") { writeln(volatileLoad(p)); free(p); return 0; }
+    free(p);
+    return 2;
+}

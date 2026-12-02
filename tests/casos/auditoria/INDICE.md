@@ -2,7 +2,7 @@
 
 Rastreia as 89 pendências da auditoria (`docs/plano/auditoria.json`) até os casos de teste. A pendência Q06 pede um caso por ID, escrito antes de a etapa começar; esta tabela mostra quais IDs já têm caso crítico (`docs/qualidade/casos-criticos.json`) e quais ainda não têm nenhum. Os casos por etapa ficam em `tests/casos/etapas/`.
 
-Cobertos por caso crítico: 38 de 89.
+Cobertos por caso crítico: 39 de 89.
 
 | ID | Política | Etapas | Casos críticos | Critério de aceite |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@ Cobertos por caso crítico: 38 de 89.
 | A02 | Procedimento | A01, Q01 | — | Grafo sem ciclos; toda etapa fora da fase 0 tem pelo menos uma predecessora. |
 | A03 | Decidido | A01, B04 | — | Verificação de imports e contratos; nenhum ciclo; runtime validado. |
 | A04 | Procedimento | P03, Q03 | QC21 | Testes de versão, buffers inválidos, cancelamento e ownership; contrato por módulo. |
-| A05 | Procedimento | P03, Q08, Q12 | — | Sem regressão de p95 e sem pausas perceptíveis no cenário de referência; perfil e orçamento aprovados em Q12. |
+| A05 | Procedimento | P03, Q08, Q12 | QC30 | Sem regressão de p95 e sem pausas perceptíveis no cenário de referência; perfil e orçamento aprovados em Q12. |
 | A06 | Procedimento | P14, I03, Q09 | QC28 | Entradas inválidas e excesso de mensagens não derrubam editor; reconexão, cancelamento e recuperação testados. |
 | A07 | Decidido | P20, A03 | — | Um registro de decisão (docs/decisoes/) por substituição, atendendo aos 3 itens. |
 | A08 | Procedimento | P01, A04 | — | Cada componente tem SHA, licença e caminho/símbolo mapeados, build reaplicável e SBOM. |
