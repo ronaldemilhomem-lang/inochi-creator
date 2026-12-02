@@ -65,12 +65,17 @@ def classify(case: str, kinds: list[str], log: str, policy: dict) -> list[dict]:
 # CI 46970703063: com "never" o controle ainda cai (0xC0000409) e mais casos ISO falham,
 # então o modo não foi adotado; a sonda continua na comparação como evidência.
 UAR_NEVER = "--fsanitize-address-use-after-return=never"
+# O ASan do LLVM, por padrão, representa as variáveis locais de cada função instrumentada com
+# um alloca dinâmico. No Windows x64 o catch roda como funclet que acessa o frame pai; o
+# relançamento a partir dele cai sob ASan (Q08-WIN-ASAN-EH-01). Frame estático mantém as
+# redzones de pilha (stack-buffer-overflow) e só deixa de usar o alloca dinâmico.
+NO_DYNAMIC_ALLOCA = "--asan-stack-dynamic-alloca=false"
 
 
 def d_sanitizer_flags(windows: bool) -> tuple[str, ...]:
-    """Flags D com ASan. Windows mantém o layout de frame padrão do SEH; Linux usa frame pointers."""
+    """Flags D com ASan. Windows: layout de frame padrão do SEH e locais em frame estático."""
     if windows:
-        return ("-g", "-fsanitize=address")
+        return ("-g", "-fsanitize=address", NO_DYNAMIC_ALLOCA)
     return ("-g", "--frame-pointer=all", "-fsanitize=address")
 
 
@@ -180,11 +185,16 @@ def run_campaign(args: argparse.Namespace) -> dict:
         str(CONTROLS / "controles.d"), f"-of={d_control}"])
     if WINDOWS:
         report["exception_flag_comparison"] = {}
-        # Q08-WIN-ASAN-EH-01: o mesmo controle com o modo UAR padrão (runtime) e com "never".
+        # Q08-WIN-ASAN-EH-01: o mesmo controle de relançamento sob cada forma de instrumentar a pilha.
+        asan = ("-g", "-fsanitize=address")
         for label, flags in (("plain-default", ("-g",)), ("plain-frame-all", ("-g", "--frame-pointer=all")),
                              ("asan-frame-all", ("-g", "--frame-pointer=all", "-fsanitize=address")),
-                             ("asan-uar-runtime", ("-g", "-fsanitize=address")),
-                             ("asan-uar-never", ("-g", "-fsanitize=address", UAR_NEVER))):
+                             ("asan-uar-runtime", asan),
+                             ("asan-uar-never", (*asan, UAR_NEVER)),
+                             ("asan-static-frame", (*asan, NO_DYNAMIC_ALLOCA)),
+                             ("asan-static-frame-uar-never", (*asan, NO_DYNAMIC_ALLOCA, UAR_NEVER)),
+                             ("asan-static-frame-align16", (*asan, NO_DYNAMIC_ALLOCA, "--asan-realign-stack=16")),
+                             ("asan-no-stack", (*asan, "--asan-stack=false"))):
             probe = work / ("probe-" + label + suffix)
             compiled, _ = campaign.run(f"{label}-build", ["ldc2", "-release", "-O", *flags,
                 str(CONTROLS / "controles.d"), f"-of={probe}"])
@@ -196,7 +206,8 @@ def run_campaign(args: argparse.Namespace) -> dict:
         (incomplete if WINDOWS else failures).append("LDC ASan unavailable; inspect d-address-build/output.log")
     else:
         for mode, expected in (("clean", None), ("overflow", "heap-buffer-overflow"),
-                               ("uaf", "heap-use-after-free"), ("gc-boundary", None)):
+                               ("uaf", "heap-use-after-free"), ("stack-overflow", "stack-buffer-overflow"),
+                               ("gc-boundary", None)):
             step, _ = campaign.run(f"d-address-{mode}", [str(d_control), mode], env=env)
             if mode == "clean" and (step["exit"] != 0 or step["diagnostics"]):
                 failures.append("D ASan negative control")

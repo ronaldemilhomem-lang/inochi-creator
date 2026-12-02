@@ -51,8 +51,9 @@ class MemoryChecks(unittest.TestCase):
 
 
 
-    def test_asan_flags_keep_platform_frame_layout_and_default_uar(self):
+    def test_asan_flags_keep_platform_frame_layout(self):
+        windows = memory.d_sanitizer_flags(True)
+        self.assertEqual(windows, ("-g", "-fsanitize=address", "--asan-stack-dynamic-alloca=false"))
         # UAR=never foi testado (CI 46970703063) e piorou o Windows; não pode voltar sem nova evidência.
-        self.assertEqual(memory.d_sanitizer_flags(True), ("-g", "-fsanitize=address"))
+        self.assertNotIn(memory.UAR_NEVER, windows)
         self.assertEqual(memory.d_sanitizer_flags(False), ("-g", "--frame-pointer=all", "-fsanitize=address"))
-        self.assertNotIn(memory.UAR_NEVER, memory.d_sanitizer_flags(True))
