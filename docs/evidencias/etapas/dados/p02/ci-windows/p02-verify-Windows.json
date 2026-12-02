@@ -1,0 +1,289 @@
+{
+  "ferramenta": "tools/p02_catalog.py verify",
+  "git": "git version 2.56.1.windows.1",
+  "python": "3.13.17",
+  "candidatos": 17,
+  "simbolos_conferidos": 58,
+  "aprovados": 17,
+  "reprovados": [],
+  "resultados": [
+    {
+      "id": "nijigenerate",
+      "commit": "4fcb5e1c87f920c13bdc8dec6fe5774c3c9fccce",
+      "simbolos_conferidos": 4,
+      "maturidade_medida": {
+        "commits": 2322,
+        "autores_total": 35,
+        "primeiro_commit": "2020-11-19T23:31:09+01:00",
+        "data_commit": "2026-10-13T01:05:32+09:00",
+        "commits_365d": 383,
+        "autores_365d": 4
+      },
+      "ok": true,
+      "problemas": []
+    },
+    {
+      "id": "nijilive",
+      "commit": "0d9589a0e53343f158925adfbd5218d5014aaee0",
+      "simbolos_conferidos": 5,
+      "maturidade_medida": {
+        "commits": 1016,
+        "autores_total": 16,
+        "primeiro_commit": "2020-10-09T00:14:09+02:00",
+        "data_commit": "2026-10-22T01:38:14+09:00",
+        "commits_365d": 239,
+        "autores_365d": 2
+      },
+      "ok": true,
+      "problemas": []
+    },
+    {
+      "id": "rigby2d",
+      "commit": "f8878d11bbf5cff1cb38b4ec3c030d57e8e0ff49",
+      "simbolos_conferidos": 4,
+      "maturidade_medida": {
+        "commits": 528,
+        "autores_total": 6,
+        "primeiro_commit": "2026-10-13T13:51:21+05:30",
+        "data_commit": "2026-12-01T21:57:45+00:00",
+        "commits_365d": 528,
+        "autores_365d": 6
+      },
+      "ok": true,
+      "problemas": []
+    },
+    {
+      "id": "openbone-uxcentury",
+      "commit": "4f9cd63270c9962bb6f1b10992d1afc8b84cca0a",
+      "simbolos_conferidos": 5,
+      "maturidade_medida": {
+        "commits": 233,
+        "autores_total": 4,
+        "primeiro_commit": "2026-11-08T18:38:05+04:00",
+        "data_commit": "2026-12-02T18:44:39+04:00",
+        "commits_365d": 233,
+        "autores_365d": 4
+      },
+      "ok": true,
+      "problemas": []
+    },
+    {
+      "id": "openbone-samlinb",
+      "commit": "c7e9a0805f178ef1caefd18d0b0de52fe88a5647",
+      "simbolos_conferidos": 2,
+      "maturidade_medida": {
+        "commits": 41,
+        "autores_total": 2,
+        "primeiro_commit": "2026-10-25T12:26:38+08:00",
+        "data_commit": "2026-11-14T13:28:52+08:00",
+        "commits_365d": 41,
+        "autores_365d": 2
+      },
+      "ok": true,
+      "problemas": []
+    },
+    {
+      "id": "libretoon",
+      "commit": "764ccfaa2781e603b238ccfd8b188ed121bfd7a4",
+      "simbolos_conferidos": 3,
+      "maturidade_medida": {
+        "commits": 99,
+        "autores_total": 2,
+        "primeiro_commit": "2026-10-29T22:07:46+01:00",
+        "data_commit": "2026-11-29T08:56:57+01:00",
+        "commits_365d": 99,
+        "autores_365d": 2
+      },
+      "ok": true,
+      "problemas": []
+    },
+    {
+      "id": "animeeffects",
+      "commit": "acbc7fb4ef006692300cb9f72c8dbc4b58df987d",
+      "simbolos_conferidos": 3,
+      "maturidade_medida": {
+        "commits": 980,
+        "autores_total": 21,
+        "primeiro_commit": "2016-08-18T21:44:02+09:00",
+        "data_commit": "2026-07-11T21:20:22-04:00",
+        "commits_365d": 73,
+        "autores_365d": 4
+      },
+      "ok": true,
+      "problemas": []
+    },
+    {
+      "id": "iki",
+      "commit": "86e0bf85399e8b0a2058526008e97185b0f90a95",
+      "simbolos_conferidos": 6,
+      "maturidade_medida": {
+        "commits": 858,
+        "autores_total": 4,
+        "primeiro_commit": "2026-06-04T22:58:58+09:00",
+        "data_commit": "2026-12-02T17:46:03+09:00",
+        "commits_365d": 858,
+        "autores_365d": 4
+      },
+      "ok": true,
+      "problemas": []
+    },
+    {
+      "id": "stretchystudio",
+      "commit": "24a83a27ba43e43e9d2e3de5e33994594e6199c2",
+      "simbolos_conferidos": 4,
+      "maturidade_medida": {
+        "commits": 125,
+        "autores_total": 2,
+        "primeiro_commit": "2026-04-07T08:01:29-05:00",
+        "data_commit": "2026-04-27T22:53:06-05:00",
+        "commits_365d": 125,
+        "autores_365d": 2
+      },
+      "ok": true,
+      "problemas": []
+    },
+    {
+      "id": "umamo",
+      "commit": "b5cb72d212059decbdbbef3e26bc09d0ac057f44",
+      "simbolos_conferidos": 3,
+      "maturidade_medida": {
+        "commits": 433,
+        "autores_total": 2,
+        "primeiro_commit": "2026-07-13T19:50:25+09:00",
+        "data_commit": "2026-08-12T21:45:58+09:00",
+        "commits_365d": 433,
+        "autores_365d": 2
+      },
+      "ok": true,
+      "problemas": []
+    },
+    {
+      "id": "dragonbones-js",
+      "commit": "64b6c69ae35777c2404be68c9192e2c56906079e",
+      "simbolos_conferidos": 3,
+      "maturidade_medida": {
+        "commits": 416,
+        "autores_total": 33,
+        "primeiro_commit": "2013-08-06T00:24:57-07:00",
+        "data_commit": "2025-05-24T22:08:50+08:00",
+        "commits_365d": 2,
+        "autores_365d": 1
+      },
+      "ok": true,
+      "problemas": []
+    },
+    {
+      "id": "coa-tools2",
+      "commit": "a7f26343098b78c4554f5eacb08199a9c0c23cff",
+      "simbolos_conferidos": 3,
+      "maturidade_medida": {
+        "commits": 590,
+        "autores_total": 12,
+        "primeiro_commit": "2016-03-06T21:22:50+01:00",
+        "data_commit": "2026-06-24T03:15:01+09:00",
+        "commits_365d": 29,
+        "autores_365d": 2
+      },
+      "ok": true,
+      "problemas": []
+    },
+    {
+      "id": "opentoonz",
+      "commit": "7dc554613a3a2254128cc854c61d0db152143743",
+      "simbolos_conferidos": 5,
+      "maturidade_medida": {
+        "commits": 5362,
+        "autores_total": 159,
+        "primeiro_commit": "2016-03-19T02:57:51+09:00",
+        "data_commit": "2026-12-01T17:21:31-06:00",
+        "commits_365d": 517,
+        "autores_365d": 29
+      },
+      "ok": true,
+      "problemas": []
+    },
+    {
+      "id": "godot",
+      "commit": "8bcb7986fa6b08727bac7d1db32920af445bf508",
+      "simbolos_conferidos": 6,
+      "maturidade_medida": {
+        "commits": 88028,
+        "autores_total": 3962,
+        "primeiro_commit": "2014-01-04T13:08:52-03:00",
+        "data_commit": "2026-12-02T07:56:15-06:00",
+        "commits_365d": 8481,
+        "autores_365d": 651
+      },
+      "ok": true,
+      "problemas": []
+    },
+    {
+      "id": "synfig",
+      "commit": "ab42d3c5c11800844b9bff31b1e13b74032616eb",
+      "simbolos_conferidos": 2,
+      "maturidade_medida": {
+        "commits": 12557,
+        "autores_total": 163,
+        "primeiro_commit": "2005-03-21T07:08:04+00:00",
+        "data_commit": "2026-11-29T13:05:56+03:00",
+        "commits_365d": 139,
+        "autores_365d": 25
+      },
+      "ok": true,
+      "problemas": []
+    },
+    {
+      "id": "spine-runtimes",
+      "commit": "2086ed6d2cb710e37fb30d9f5fb0539eb2065888",
+      "simbolos_conferidos": 0,
+      "maturidade_medida": {
+        "commits": 11385,
+        "autores_total": 224,
+        "primeiro_commit": "2013-02-20T01:13:59+01:00",
+        "data_commit": "2026-12-01T18:08:29+01:00",
+        "commits_365d": 664,
+        "autores_365d": 10
+      },
+      "ok": true,
+      "problemas": []
+    },
+    {
+      "id": "live2d-cubism-framework",
+      "commit": "45de21229a9faab9675525bc59deddbe089b0e95",
+      "simbolos_conferidos": 0,
+      "maturidade_medida": {
+        "commits": 115,
+        "autores_total": 17,
+        "primeiro_commit": "2018-04-25T15:44:29+09:00",
+        "data_commit": "2026-06-26T21:33:26+09:00",
+        "commits_365d": 8,
+        "autores_365d": 2
+      },
+      "ok": true,
+      "problemas": []
+    }
+  ],
+  "check": {
+    "candidatos": 17,
+    "simbolos": 58,
+    "eixos": [
+      "autorig",
+      "deformacao",
+      "fisica",
+      "formato",
+      "ik",
+      "importacao",
+      "malha",
+      "ossos",
+      "parametros",
+      "pesos"
+    ],
+    "decisoes": {
+      "reaproveitar": 0,
+      "adaptar": 4,
+      "referencia": 10,
+      "rejeitar": 3
+    },
+    "arquivos_externos_no_repositorio": 0
+  }
+}

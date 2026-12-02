@@ -1,0 +1,23 @@
+{
+  "candidatos": 17,
+  "simbolos": 58,
+  "eixos": [
+    "autorig",
+    "deformacao",
+    "fisica",
+    "formato",
+    "ik",
+    "importacao",
+    "malha",
+    "ossos",
+    "parametros",
+    "pesos"
+  ],
+  "decisoes": {
+    "reaproveitar": 0,
+    "adaptar": 4,
+    "referencia": 10,
+    "rejeitar": 3
+  },
+  "arquivos_externos_no_repositorio": 0
+}

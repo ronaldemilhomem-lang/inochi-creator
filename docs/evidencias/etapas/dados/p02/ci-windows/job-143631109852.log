@@ -1,0 +1,575 @@
+﻿2026-12-02T16:48:15.7114349Z Current runner version: '2.338.2'
+2026-12-02T16:48:15.7137764Z ##[group]Runner Image Provisioner
+2026-12-02T16:48:15.7138519Z Hosted Compute Agent
+2026-12-02T16:48:15.7139079Z Version: 20261111.635
+2026-12-02T16:48:15.7139637Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-02T16:48:15.7140301Z Build Date: 2026-11-11T01:49:01Z
+2026-12-02T16:48:15.7140944Z Worker ID: {9bc48315-a676-4329-a97e-98abe7cfe73e}
+2026-12-02T16:48:15.7141568Z Region: southcentralus
+2026-12-02T16:48:15.7142085Z Cloud: Azure
+2026-12-02T16:48:15.7142546Z ##[endgroup]
+2026-12-02T16:48:15.7143734Z ##[group]Operating System
+2026-12-02T16:48:15.7144312Z Microsoft Windows Server 2022
+2026-12-02T16:48:15.7144866Z 10.0.20348
+2026-12-02T16:48:15.7145316Z Datacenter
+2026-12-02T16:48:15.7145775Z ##[endgroup]
+2026-12-02T16:48:15.7146251Z ##[group]Runner Image
+2026-12-02T16:48:15.7146841Z Image: windows-2022
+2026-12-02T16:48:15.7147332Z Version: 20261123.376.1
+2026-12-02T16:48:15.7148680Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-12-02T16:48:15.7151484Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-12-02T16:48:15.7152802Z ##[endgroup]
+2026-12-02T16:48:15.7154237Z ##[group]GITHUB_TOKEN Permissions
+2026-12-02T16:48:15.7156282Z Contents: read
+2026-12-02T16:48:15.7156793Z Metadata: read
+2026-12-02T16:48:15.7157336Z ##[endgroup]
+2026-12-02T16:48:15.7159445Z Secret source: Actions
+2026-12-02T16:48:15.7160707Z Cache mode: write
+2026-12-02T16:48:15.7161364Z Prepare workflow directory
+2026-12-02T16:48:15.7526577Z Prepare all required actions
+2026-12-02T16:48:15.7593862Z Getting action download info
+2026-12-02T16:48:16.1579051Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-02T16:48:16.2644386Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-02T16:48:16.3799700Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-02T16:48:16.5950293Z Complete job name: Catalogo de rigging P02 - windows-2022
+2026-12-02T16:48:16.7603015Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-02T16:48:16.7604278Z with:
+2026-12-02T16:48:16.7604679Z   persist-credentials: false
+2026-12-02T16:48:16.7605213Z   repository: ronaldemilhomem-lang/inochi-creator
+2026-12-02T16:48:16.7609514Z   token: ***
+2026-12-02T16:48:16.7609896Z   ssh-strict: true
+2026-12-02T16:48:16.7610285Z   ssh-user: git
+2026-12-02T16:48:16.7610652Z   clean: true
+2026-12-02T16:48:16.7611050Z   sparse-checkout-cone-mode: true
+2026-12-02T16:48:16.7611525Z   fetch-depth: 1
+2026-12-02T16:48:16.7611909Z   fetch-tags: false
+2026-12-02T16:48:16.7612301Z   show-progress: true
+2026-12-02T16:48:16.7612696Z   lfs: false
+2026-12-02T16:48:16.7613082Z   submodules: false
+2026-12-02T16:48:16.7613479Z   set-safe-directory: true
+2026-12-02T16:48:16.7613936Z   allow-unsafe-pr-checkout: false
+2026-12-02T16:48:16.7614593Z env:
+2026-12-02T16:48:16.7614933Z   PYTHONUTF8: 1
+2026-12-02T16:48:16.7615306Z ##[endgroup]
+2026-12-02T16:48:16.9207262Z Syncing repository: ronaldemilhomem-lang/inochi-creator
+2026-12-02T16:48:16.9209076Z ##[group]Getting Git version info
+2026-12-02T16:48:16.9209727Z Working directory is 'D:\a\inochi-creator\inochi-creator'
+2026-12-02T16:48:16.9991733Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-02T16:48:17.3187589Z git version 2.56.1.windows.1
+2026-12-02T16:48:17.3228512Z ##[endgroup]
+2026-12-02T16:48:17.3242043Z Temporarily overriding HOME='D:\a\_temp\69639e96-f90b-4f7e-832c-3f693ef889e6' before making global git config changes
+2026-12-02T16:48:17.3243404Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T16:48:17.3252376Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\inochi-creator\inochi-creator
+2026-12-02T16:48:17.3835116Z Deleting the contents of 'D:\a\inochi-creator\inochi-creator'
+2026-12-02T16:48:17.3838927Z ##[group]Determining repository object format
+2026-12-02T16:48:17.3840883Z ##[endgroup]
+2026-12-02T16:48:17.3841969Z ##[group]Initializing the repository
+2026-12-02T16:48:17.3850107Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\inochi-creator\inochi-creator
+2026-12-02T16:48:17.4598035Z Initialized empty Git repository in D:/a/inochi-creator/inochi-creator/.git/
+2026-12-02T16:48:17.4632329Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/ronaldemilhomem-lang/inochi-creator
+2026-12-02T16:48:17.5201277Z ##[endgroup]
+2026-12-02T16:48:17.5202171Z ##[group]Disabling automatic garbage collection
+2026-12-02T16:48:17.5209708Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-02T16:48:17.5499978Z ##[endgroup]
+2026-12-02T16:48:17.5501428Z ##[group]Setting up auth
+2026-12-02T16:48:17.5502620Z Removing SSH command configuration
+2026-12-02T16:48:17.5509026Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T16:48:17.5807196Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-02T16:48:18.8593048Z Removing HTTP extra header
+2026-12-02T16:48:18.8603771Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T16:48:18.8893016Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-02T16:48:19.3396920Z Removing includeIf entries pointing to credentials config files
+2026-12-02T16:48:19.3407708Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T16:48:19.3706489Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-02T16:48:19.8573523Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-eaecf6a0-1438-4ad3-acb7-7c4f2bae947f.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-02T16:48:19.8872337Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/inochi-creator/inochi-creator/.git.path D:\a\_temp\git-credentials-eaecf6a0-1438-4ad3-acb7-7c4f2bae947f.config
+2026-12-02T16:48:19.9154367Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/inochi-creator/inochi-creator/.git/worktrees/*.path D:\a\_temp\git-credentials-eaecf6a0-1438-4ad3-acb7-7c4f2bae947f.config
+2026-12-02T16:48:19.9489853Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-eaecf6a0-1438-4ad3-acb7-7c4f2bae947f.config
+2026-12-02T16:48:19.9776153Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-eaecf6a0-1438-4ad3-acb7-7c4f2bae947f.config
+2026-12-02T16:48:20.0058829Z ##[endgroup]
+2026-12-02T16:48:20.0059290Z ##[group]Fetching the repository
+2026-12-02T16:48:20.0070399Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +9a073465c9dd08878af05237370ee0390d38fbb7:refs/remotes/origin/inochivtuber/p02-rigging
+2026-12-02T16:48:21.7453067Z From https://github.com/ronaldemilhomem-lang/inochi-creator
+2026-12-02T16:48:21.7453815Z  * [new ref]         9a073465c9dd08878af05237370ee0390d38fbb7 -> origin/inochivtuber/p02-rigging
+2026-12-02T16:48:21.7489303Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/inochivtuber/p02-rigging
+2026-12-02T16:48:21.7848609Z   origin/inochivtuber/p02-rigging
+2026-12-02T16:48:21.7881572Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/inochivtuber/p02-rigging
+2026-12-02T16:48:21.8188263Z 9a073465c9dd08878af05237370ee0390d38fbb7
+2026-12-02T16:48:21.8210832Z ##[endgroup]
+2026-12-02T16:48:21.8211708Z ##[group]Determining the checkout info
+2026-12-02T16:48:21.8212287Z ##[endgroup]
+2026-12-02T16:48:21.8221463Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-02T16:48:21.8553070Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-02T16:48:21.8835770Z ##[group]Checking out the ref
+2026-12-02T16:48:21.8843987Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B inochivtuber/p02-rigging refs/remotes/origin/inochivtuber/p02-rigging
+2026-12-02T16:48:22.3328539Z Switched to a new branch 'inochivtuber/p02-rigging'
+2026-12-02T16:48:22.3394869Z branch 'inochivtuber/p02-rigging' set up to track 'origin/inochivtuber/p02-rigging'.
+2026-12-02T16:48:22.3450789Z ##[endgroup]
+2026-12-02T16:48:22.3875360Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-02T16:48:22.4149090Z 9a073465c9dd08878af05237370ee0390d38fbb7
+2026-12-02T16:48:22.4186003Z ##[group]Removing auth
+2026-12-02T16:48:22.4186388Z Removing SSH command configuration
+2026-12-02T16:48:22.4194999Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T16:48:22.4492964Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-02T16:48:22.8932691Z Removing HTTP extra header
+2026-12-02T16:48:22.8940506Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T16:48:22.9231191Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-02T16:48:23.3807203Z Removing includeIf entries pointing to credentials config files
+2026-12-02T16:48:23.3807831Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T16:48:23.4069295Z includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git.path
+2026-12-02T16:48:23.4070342Z includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git/worktrees/*.path
+2026-12-02T16:48:23.4070930Z includeif.gitdir:/github/workspace/.git.path
+2026-12-02T16:48:23.4071441Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-02T16:48:23.4103873Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git.path
+2026-12-02T16:48:23.4371565Z D:\a\_temp\git-credentials-eaecf6a0-1438-4ad3-acb7-7c4f2bae947f.config
+2026-12-02T16:48:23.4404613Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git.path D\:\\a\\_temp\\git\-credentials\-eaecf6a0\-1438\-4ad3\-acb7\-7c4f2bae947f\.config
+2026-12-02T16:48:23.4709784Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git/worktrees/*.path
+2026-12-02T16:48:23.4966819Z D:\a\_temp\git-credentials-eaecf6a0-1438-4ad3-acb7-7c4f2bae947f.config
+2026-12-02T16:48:23.5002453Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-eaecf6a0\-1438\-4ad3\-acb7\-7c4f2bae947f\.config
+2026-12-02T16:48:23.5292801Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-02T16:48:23.5558987Z /github/runner_temp/git-credentials-eaecf6a0-1438-4ad3-acb7-7c4f2bae947f.config
+2026-12-02T16:48:23.5591043Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-eaecf6a0\-1438\-4ad3\-acb7\-7c4f2bae947f\.config
+2026-12-02T16:48:23.5881226Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-02T16:48:23.6135370Z /github/runner_temp/git-credentials-eaecf6a0-1438-4ad3-acb7-7c4f2bae947f.config
+2026-12-02T16:48:23.6166345Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-eaecf6a0\-1438\-4ad3\-acb7\-7c4f2bae947f\.config
+2026-12-02T16:48:23.6453917Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-02T16:48:24.0980575Z Removing credentials config 'D:\a\_temp\git-credentials-eaecf6a0-1438-4ad3-acb7-7c4f2bae947f.config'
+2026-12-02T16:48:24.0992327Z ##[endgroup]
+2026-12-02T16:48:24.1424355Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-02T16:48:24.1424800Z with:
+2026-12-02T16:48:24.1424998Z   python-version: 3.13.17
+2026-12-02T16:48:24.1425223Z   check-latest: false
+2026-12-02T16:48:24.1427889Z   token: ***
+2026-12-02T16:48:24.1428215Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-02T16:48:24.1428589Z   update-environment: true
+2026-12-02T16:48:24.1428811Z   allow-prereleases: false
+2026-12-02T16:48:24.1429014Z   freethreaded: false
+2026-12-02T16:48:24.1429209Z env:
+2026-12-02T16:48:24.1429378Z   PYTHONUTF8: 1
+2026-12-02T16:48:24.1429556Z ##[endgroup]
+2026-12-02T16:48:24.2807785Z ##[group]Installed versions
+2026-12-02T16:48:24.2895886Z Successfully set up CPython (3.13.17)
+2026-12-02T16:48:24.2896650Z ##[endgroup]
+2026-12-02T16:48:24.3148664Z ##[group]Run mkdir -p artifacts
+2026-12-02T16:48:24.3149078Z [36;1mmkdir -p artifacts[0m
+2026-12-02T16:48:24.3149496Z [36;1mpython tools/p02_catalog.py check | tee artifacts/p02-check-Windows.json[0m
+2026-12-02T16:48:24.3215357Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-02T16:48:24.3215772Z env:
+2026-12-02T16:48:24.3215961Z   PYTHONUTF8: 1
+2026-12-02T16:48:24.3216245Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-02T16:48:24.3216705Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-02T16:48:24.3217144Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-02T16:48:24.3217532Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-02T16:48:24.3217921Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-02T16:48:24.3218223Z ##[endgroup]
+2026-12-02T16:48:25.8234897Z {
+2026-12-02T16:48:25.8235359Z   "candidatos": 17,
+2026-12-02T16:48:25.8235646Z   "simbolos": 58,
+2026-12-02T16:48:25.8235909Z   "eixos": [
+2026-12-02T16:48:25.8236130Z     "autorig",
+2026-12-02T16:48:25.8236353Z     "deformacao",
+2026-12-02T16:48:25.8236583Z     "fisica",
+2026-12-02T16:48:25.8236788Z     "formato",
+2026-12-02T16:48:25.8236998Z     "ik",
+2026-12-02T16:48:25.8237208Z     "importacao",
+2026-12-02T16:48:25.8237448Z     "malha",
+2026-12-02T16:48:25.8237654Z     "ossos",
+2026-12-02T16:48:25.8237860Z     "parametros",
+2026-12-02T16:48:25.8238121Z     "pesos"
+2026-12-02T16:48:25.8238315Z   ],
+2026-12-02T16:48:25.8238473Z   "decisoes": {
+2026-12-02T16:48:25.8238690Z     "reaproveitar": 0,
+2026-12-02T16:48:25.8238898Z     "adaptar": 4,
+2026-12-02T16:48:25.8239082Z     "referencia": 10,
+2026-12-02T16:48:25.8239265Z     "rejeitar": 3
+2026-12-02T16:48:25.8239432Z   },
+2026-12-02T16:48:25.8239614Z   "arquivos_externos_no_repositorio": 0
+2026-12-02T16:48:25.8239866Z }
+2026-12-02T16:48:25.8867567Z ##[group]Run git --version
+2026-12-02T16:48:25.8867901Z [36;1mgit --version[0m
+2026-12-02T16:48:25.8868377Z [36;1mpython tools/p02_catalog.py verify --work "D:\a\_temp/p02" --output artifacts/p02-verify-Windows.json[0m
+2026-12-02T16:48:25.8880899Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-02T16:48:25.8881290Z env:
+2026-12-02T16:48:25.8881470Z   PYTHONUTF8: 1
+2026-12-02T16:48:25.8881757Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-02T16:48:25.8882208Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-02T16:48:25.8882668Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-02T16:48:25.8883060Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-02T16:48:25.8883442Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-02T16:48:25.8883741Z ##[endgroup]
+2026-12-02T16:48:25.9417390Z git version 2.56.1.windows.1
+2026-12-02T16:49:14.5324809Z {"candidatos": 17, "simbolos_conferidos": 58, "aprovados": 17, "reprovados": []}
+2026-12-02T16:49:14.5544692Z ##[group]Run for f in artifacts/p02-*.json; do
+2026-12-02T16:49:14.5545115Z [36;1mfor f in artifacts/p02-*.json; do[0m
+2026-12-02T16:49:14.5545443Z [36;1m  if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi[0m
+2026-12-02T16:49:14.5545748Z [36;1mdone[0m
+2026-12-02T16:49:14.5557290Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-02T16:49:14.5557666Z env:
+2026-12-02T16:49:14.5557848Z   PYTHONUTF8: 1
+2026-12-02T16:49:14.5558131Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-02T16:49:14.5558575Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-02T16:49:14.5559008Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-02T16:49:14.5559423Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-02T16:49:14.5559824Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-02T16:49:14.5560126Z ##[endgroup]
+2026-12-02T16:49:14.5882662Z ===== artifacts/p02-check-Windows.json
+2026-12-02T16:49:14.6167266Z {
+2026-12-02T16:49:14.6167609Z   "candidatos": 17,
+2026-12-02T16:49:14.6167921Z   "simbolos": 58,
+2026-12-02T16:49:14.6168194Z   "eixos": [
+2026-12-02T16:49:14.6168453Z     "autorig",
+2026-12-02T16:49:14.6168730Z     "deformacao",
+2026-12-02T16:49:14.6169010Z     "fisica",
+2026-12-02T16:49:14.6169290Z     "formato",
+2026-12-02T16:49:14.6169544Z     "ik",
+2026-12-02T16:49:14.6169795Z     "importacao",
+2026-12-02T16:49:14.6170073Z     "malha",
+2026-12-02T16:49:14.6170334Z     "ossos",
+2026-12-02T16:49:14.6170598Z     "parametros",
+2026-12-02T16:49:14.6170881Z     "pesos"
+2026-12-02T16:49:14.6171123Z   ],
+2026-12-02T16:49:14.6171366Z   "decisoes": {
+2026-12-02T16:49:14.6171659Z     "reaproveitar": 0,
+2026-12-02T16:49:14.6171989Z     "adaptar": 4,
+2026-12-02T16:49:14.6172194Z     "referencia": 10,
+2026-12-02T16:49:14.6172422Z     "rejeitar": 3
+2026-12-02T16:49:14.6172595Z   },
+2026-12-02T16:49:14.6172797Z   "arquivos_externos_no_repositorio": 0
+2026-12-02T16:49:14.6173037Z }
+2026-12-02T16:49:14.6174531Z ===== artifacts/p02-verify-Windows.json
+2026-12-02T16:49:14.6300404Z {
+2026-12-02T16:49:14.6300851Z   "ferramenta": "tools/p02_catalog.py verify",
+2026-12-02T16:49:14.6301343Z   "git": "git version 2.56.1.windows.1",
+2026-12-02T16:49:14.6301745Z   "python": "3.13.17",
+2026-12-02T16:49:14.6302067Z   "candidatos": 17,
+2026-12-02T16:49:14.6302378Z   "simbolos_conferidos": 58,
+2026-12-02T16:49:14.6302680Z   "aprovados": 17,
+2026-12-02T16:49:14.6302950Z   "reprovados": [],
+2026-12-02T16:49:14.6303236Z   "resultados": [
+2026-12-02T16:49:14.6303577Z     {
+2026-12-02T16:49:14.6303846Z       "id": "nijigenerate",
+2026-12-02T16:49:14.6304273Z       "commit": "4fcb5e1c87f920c13bdc8dec6fe5774c3c9fccce",
+2026-12-02T16:49:14.6304759Z       "simbolos_conferidos": 4,
+2026-12-02T16:49:14.6306673Z       "maturidade_medida": {
+2026-12-02T16:49:14.6307041Z         "commits": 2322,
+2026-12-02T16:49:14.6307339Z         "autores_total": 35,
+2026-12-02T16:49:14.6307683Z         "primeiro_commit": "2020-11-19T23:31:09+01:00",
+2026-12-02T16:49:14.6308140Z         "data_commit": "2026-10-13T01:05:32+09:00",
+2026-12-02T16:49:14.6308547Z         "commits_365d": 383,
+2026-12-02T16:49:14.6308843Z         "autores_365d": 4
+2026-12-02T16:49:14.6309122Z       },
+2026-12-02T16:49:14.6309388Z       "ok": true,
+2026-12-02T16:49:14.6309696Z       "problemas": []
+2026-12-02T16:49:14.6310015Z     },
+2026-12-02T16:49:14.6310241Z     {
+2026-12-02T16:49:14.6310468Z       "id": "nijilive",
+2026-12-02T16:49:14.6310819Z       "commit": "0d9589a0e53343f158925adfbd5218d5014aaee0",
+2026-12-02T16:49:14.6311259Z       "simbolos_conferidos": 5,
+2026-12-02T16:49:14.6311597Z       "maturidade_medida": {
+2026-12-02T16:49:14.6311926Z         "commits": 1016,
+2026-12-02T16:49:14.6312233Z         "autores_total": 16,
+2026-12-02T16:49:14.6312604Z         "primeiro_commit": "2020-10-09T00:14:09+02:00",
+2026-12-02T16:49:14.6315413Z         "data_commit": "2026-10-22T01:38:14+09:00",
+2026-12-02T16:49:14.6315838Z         "commits_365d": 239,
+2026-12-02T16:49:14.6316071Z         "autores_365d": 2
+2026-12-02T16:49:14.6316273Z       },
+2026-12-02T16:49:14.6316447Z       "ok": true,
+2026-12-02T16:49:14.6316642Z       "problemas": []
+2026-12-02T16:49:14.6316832Z     },
+2026-12-02T16:49:14.6316998Z     {
+2026-12-02T16:49:14.6317168Z       "id": "rigby2d",
+2026-12-02T16:49:14.6317425Z       "commit": "f8878d11bbf5cff1cb38b4ec3c030d57e8e0ff49",
+2026-12-02T16:49:14.6317733Z       "simbolos_conferidos": 4,
+2026-12-02T16:49:14.6317963Z       "maturidade_medida": {
+2026-12-02T16:49:14.6318181Z         "commits": 528,
+2026-12-02T16:49:14.6318385Z         "autores_total": 6,
+2026-12-02T16:49:14.6318626Z         "primeiro_commit": "2026-10-13T13:51:21+05:30",
+2026-12-02T16:49:14.6318927Z         "data_commit": "2026-12-01T21:57:45+00:00",
+2026-12-02T16:49:14.6319199Z         "commits_365d": 528,
+2026-12-02T16:49:14.6319415Z         "autores_365d": 6
+2026-12-02T16:49:14.6319613Z       },
+2026-12-02T16:49:14.6319777Z       "ok": true,
+2026-12-02T16:49:14.6319960Z       "problemas": []
+2026-12-02T16:49:14.6320152Z     },
+2026-12-02T16:49:14.6320307Z     {
+2026-12-02T16:49:14.6320484Z       "id": "openbone-uxcentury",
+2026-12-02T16:49:14.6320756Z       "commit": "4f9cd63270c9962bb6f1b10992d1afc8b84cca0a",
+2026-12-02T16:49:14.6321042Z       "simbolos_conferidos": 5,
+2026-12-02T16:49:14.6321269Z       "maturidade_medida": {
+2026-12-02T16:49:14.6321526Z         "commits": 233,
+2026-12-02T16:49:14.6321724Z         "autores_total": 4,
+2026-12-02T16:49:14.6321949Z         "primeiro_commit": "2026-11-08T18:38:05+04:00",
+2026-12-02T16:49:14.6322230Z         "data_commit": "2026-12-02T18:44:39+04:00",
+2026-12-02T16:49:14.6322476Z         "commits_365d": 233,
+2026-12-02T16:49:14.6322728Z         "autores_365d": 4
+2026-12-02T16:49:14.6323018Z       },
+2026-12-02T16:49:14.6323278Z       "ok": true,
+2026-12-02T16:49:14.6323570Z       "problemas": []
+2026-12-02T16:49:14.6323858Z     },
+2026-12-02T16:49:14.6324068Z     {
+2026-12-02T16:49:14.6324243Z       "id": "openbone-samlinb",
+2026-12-02T16:49:14.6324503Z       "commit": "c7e9a0805f178ef1caefd18d0b0de52fe88a5647",
+2026-12-02T16:49:14.6324796Z       "simbolos_conferidos": 2,
+2026-12-02T16:49:14.6325016Z       "maturidade_medida": {
+2026-12-02T16:49:14.6325222Z         "commits": 41,
+2026-12-02T16:49:14.6325418Z         "autores_total": 2,
+2026-12-02T16:49:14.6325643Z         "primeiro_commit": "2026-10-25T12:26:38+08:00",
+2026-12-02T16:49:14.6325918Z         "data_commit": "2026-11-14T13:28:52+08:00",
+2026-12-02T16:49:14.6326181Z         "commits_365d": 41,
+2026-12-02T16:49:14.6326525Z         "autores_365d": 2
+2026-12-02T16:49:14.6326723Z       },
+2026-12-02T16:49:14.6326892Z       "ok": true,
+2026-12-02T16:49:14.6327084Z       "problemas": []
+2026-12-02T16:49:14.6327418Z     },
+2026-12-02T16:49:14.6327577Z     {
+2026-12-02T16:49:14.6327845Z       "id": "libretoon",
+2026-12-02T16:49:14.6328175Z       "commit": "764ccfaa2781e603b238ccfd8b188ed121bfd7a4",
+2026-12-02T16:49:14.6328689Z       "simbolos_conferidos": 3,
+2026-12-02T16:49:14.6328919Z       "maturidade_medida": {
+2026-12-02T16:49:14.6329131Z         "commits": 99,
+2026-12-02T16:49:14.6329461Z         "autores_total": 2,
+2026-12-02T16:49:14.6329806Z         "primeiro_commit": "2026-10-29T22:07:46+01:00",
+2026-12-02T16:49:14.6330201Z         "data_commit": "2026-11-29T08:56:57+01:00",
+2026-12-02T16:49:14.6330463Z         "commits_365d": 99,
+2026-12-02T16:49:14.6330675Z         "autores_365d": 2
+2026-12-02T16:49:14.6330868Z       },
+2026-12-02T16:49:14.6331036Z       "ok": true,
+2026-12-02T16:49:14.6331219Z       "problemas": []
+2026-12-02T16:49:14.6331417Z     },
+2026-12-02T16:49:14.6331578Z     {
+2026-12-02T16:49:14.6331747Z       "id": "animeeffects",
+2026-12-02T16:49:14.6332000Z       "commit": "acbc7fb4ef006692300cb9f72c8dbc4b58df987d",
+2026-12-02T16:49:14.6332315Z       "simbolos_conferidos": 3,
+2026-12-02T16:49:14.6333157Z       "maturidade_medida": {
+2026-12-02T16:49:14.6333384Z         "commits": 980,
+2026-12-02T16:49:14.6333581Z         "autores_total": 21,
+2026-12-02T16:49:14.6333819Z         "primeiro_commit": "2016-08-18T21:44:02+09:00",
+2026-12-02T16:49:14.6334247Z         "data_commit": "2026-07-11T21:20:22-04:00",
+2026-12-02T16:49:14.6334513Z         "commits_365d": 73,
+2026-12-02T16:49:14.6334716Z         "autores_365d": 4
+2026-12-02T16:49:14.6334910Z       },
+2026-12-02T16:49:14.6335075Z       "ok": true,
+2026-12-02T16:49:14.6335261Z       "problemas": []
+2026-12-02T16:49:14.6335445Z     },
+2026-12-02T16:49:14.6335604Z     {
+2026-12-02T16:49:14.6335765Z       "id": "iki",
+2026-12-02T16:49:14.6335986Z       "commit": "86e0bf85399e8b0a2058526008e97185b0f90a95",
+2026-12-02T16:49:14.6336267Z       "simbolos_conferidos": 6,
+2026-12-02T16:49:14.6336487Z       "maturidade_medida": {
+2026-12-02T16:49:14.6336700Z         "commits": 858,
+2026-12-02T16:49:14.6336907Z         "autores_total": 4,
+2026-12-02T16:49:14.6337134Z         "primeiro_commit": "2026-06-04T22:58:58+09:00",
+2026-12-02T16:49:14.6337411Z         "data_commit": "2026-12-02T17:46:03+09:00",
+2026-12-02T16:49:14.6337668Z         "commits_365d": 858,
+2026-12-02T16:49:14.6337876Z         "autores_365d": 4
+2026-12-02T16:49:14.6338066Z       },
+2026-12-02T16:49:14.6338225Z       "ok": true,
+2026-12-02T16:49:14.6338400Z       "problemas": []
+2026-12-02T16:49:14.6338580Z     },
+2026-12-02T16:49:14.6338737Z     {
+2026-12-02T16:49:14.6338911Z       "id": "stretchystudio",
+2026-12-02T16:49:14.6339169Z       "commit": "24a83a27ba43e43e9d2e3de5e33994594e6199c2",
+2026-12-02T16:49:14.6339454Z       "simbolos_conferidos": 4,
+2026-12-02T16:49:14.6339682Z       "maturidade_medida": {
+2026-12-02T16:49:14.6339891Z         "commits": 125,
+2026-12-02T16:49:14.6340084Z         "autores_total": 2,
+2026-12-02T16:49:14.6340312Z         "primeiro_commit": "2026-04-07T08:01:29-05:00",
+2026-12-02T16:49:14.6340583Z         "data_commit": "2026-04-27T22:53:06-05:00",
+2026-12-02T16:49:14.6340826Z         "commits_365d": 125,
+2026-12-02T16:49:14.6341022Z         "autores_365d": 2
+2026-12-02T16:49:14.6341210Z       },
+2026-12-02T16:49:14.6341394Z       "ok": true,
+2026-12-02T16:49:14.6341574Z       "problemas": []
+2026-12-02T16:49:14.6341753Z     },
+2026-12-02T16:49:14.6341905Z     {
+2026-12-02T16:49:14.6342064Z       "id": "umamo",
+2026-12-02T16:49:14.6342298Z       "commit": "b5cb72d212059decbdbbef3e26bc09d0ac057f44",
+2026-12-02T16:49:14.6342579Z       "simbolos_conferidos": 3,
+2026-12-02T16:49:14.6342790Z       "maturidade_medida": {
+2026-12-02T16:49:14.6342988Z         "commits": 433,
+2026-12-02T16:49:14.6343178Z         "autores_total": 2,
+2026-12-02T16:49:14.6343405Z         "primeiro_commit": "2026-07-13T19:50:25+09:00",
+2026-12-02T16:49:14.6343683Z         "data_commit": "2026-08-12T21:45:58+09:00",
+2026-12-02T16:49:14.6344048Z         "commits_365d": 433,
+2026-12-02T16:49:14.6344250Z         "autores_365d": 2
+2026-12-02T16:49:14.6344442Z       },
+2026-12-02T16:49:14.6344601Z       "ok": true,
+2026-12-02T16:49:14.6344775Z       "problemas": []
+2026-12-02T16:49:14.6344953Z     },
+2026-12-02T16:49:14.6345104Z     {
+2026-12-02T16:49:14.6368370Z       "id": "dragonbones-js",
+2026-12-02T16:49:14.6368704Z       "commit": "64b6c69ae35777c2404be68c9192e2c56906079e",
+2026-12-02T16:49:14.6369016Z       "simbolos_conferidos": 3,
+2026-12-02T16:49:14.6369256Z       "maturidade_medida": {
+2026-12-02T16:49:14.6369484Z         "commits": 416,
+2026-12-02T16:49:14.6369685Z         "autores_total": 33,
+2026-12-02T16:49:14.6369923Z         "primeiro_commit": "2013-08-06T00:24:57-07:00",
+2026-12-02T16:49:14.6370203Z         "data_commit": "2025-05-24T22:08:50+08:00",
+2026-12-02T16:49:14.6370458Z         "commits_365d": 2,
+2026-12-02T16:49:14.6370662Z         "autores_365d": 1
+2026-12-02T16:49:14.6370854Z       },
+2026-12-02T16:49:14.6371026Z       "ok": true,
+2026-12-02T16:49:14.6371211Z       "problemas": []
+2026-12-02T16:49:14.6371524Z     },
+2026-12-02T16:49:14.6371690Z     {
+2026-12-02T16:49:14.6371869Z       "id": "coa-tools2",
+2026-12-02T16:49:14.6372114Z       "commit": "a7f26343098b78c4554f5eacb08199a9c0c23cff",
+2026-12-02T16:49:14.6372401Z       "simbolos_conferidos": 3,
+2026-12-02T16:49:14.6372623Z       "maturidade_medida": {
+2026-12-02T16:49:14.6372830Z         "commits": 590,
+2026-12-02T16:49:14.6373016Z         "autores_total": 12,
+2026-12-02T16:49:14.6373243Z         "primeiro_commit": "2016-03-06T21:22:50+01:00",
+2026-12-02T16:49:14.6373521Z         "data_commit": "2026-06-24T03:15:01+09:00",
+2026-12-02T16:49:14.6373771Z         "commits_365d": 29,
+2026-12-02T16:49:14.6373968Z         "autores_365d": 2
+2026-12-02T16:49:14.6374170Z       },
+2026-12-02T16:49:14.6374333Z       "ok": true,
+2026-12-02T16:49:14.6374514Z       "problemas": []
+2026-12-02T16:49:14.6374691Z     },
+2026-12-02T16:49:14.6374852Z     {
+2026-12-02T16:49:14.6375022Z       "id": "opentoonz",
+2026-12-02T16:49:14.6375261Z       "commit": "7dc554613a3a2254128cc854c61d0db152143743",
+2026-12-02T16:49:14.6375531Z       "simbolos_conferidos": 5,
+2026-12-02T16:49:14.6375749Z       "maturidade_medida": {
+2026-12-02T16:49:14.6375955Z         "commits": 5362,
+2026-12-02T16:49:14.6376154Z         "autores_total": 159,
+2026-12-02T16:49:14.6376397Z         "primeiro_commit": "2016-03-19T02:57:51+09:00",
+2026-12-02T16:49:14.6376670Z         "data_commit": "2026-12-01T17:21:31-06:00",
+2026-12-02T16:49:14.6376915Z         "commits_365d": 517,
+2026-12-02T16:49:14.6377114Z         "autores_365d": 29
+2026-12-02T16:49:14.6377321Z       },
+2026-12-02T16:49:14.6377492Z       "ok": true,
+2026-12-02T16:49:14.6377664Z       "problemas": []
+2026-12-02T16:49:14.6377845Z     },
+2026-12-02T16:49:14.6378003Z     {
+2026-12-02T16:49:14.6378161Z       "id": "godot",
+2026-12-02T16:49:14.6378387Z       "commit": "8bcb7986fa6b08727bac7d1db32920af445bf508",
+2026-12-02T16:49:14.6378665Z       "simbolos_conferidos": 6,
+2026-12-02T16:49:14.6378884Z       "maturidade_medida": {
+2026-12-02T16:49:14.6379087Z         "commits": 88028,
+2026-12-02T16:49:14.6379288Z         "autores_total": 3962,
+2026-12-02T16:49:14.6379522Z         "primeiro_commit": "2014-01-04T13:08:52-03:00",
+2026-12-02T16:49:14.6379802Z         "data_commit": "2026-12-02T07:56:15-06:00",
+2026-12-02T16:49:14.6380044Z         "commits_365d": 8481,
+2026-12-02T16:49:14.6380247Z         "autores_365d": 651
+2026-12-02T16:49:14.6380433Z       },
+2026-12-02T16:49:14.6380590Z       "ok": true,
+2026-12-02T16:49:14.6380767Z       "problemas": []
+2026-12-02T16:49:14.6380944Z     },
+2026-12-02T16:49:14.6381094Z     {
+2026-12-02T16:49:14.6381252Z       "id": "synfig",
+2026-12-02T16:49:14.6381470Z       "commit": "ab42d3c5c11800844b9bff31b1e13b74032616eb",
+2026-12-02T16:49:14.6381745Z       "simbolos_conferidos": 2,
+2026-12-02T16:49:14.6381965Z       "maturidade_medida": {
+2026-12-02T16:49:14.6382266Z         "commits": 12557,
+2026-12-02T16:49:14.6382461Z         "autores_total": 163,
+2026-12-02T16:49:14.6382696Z         "primeiro_commit": "2005-03-21T07:08:04+00:00",
+2026-12-02T16:49:14.6382964Z         "data_commit": "2026-11-29T13:05:56+03:00",
+2026-12-02T16:49:14.6383207Z         "commits_365d": 139,
+2026-12-02T16:49:14.6383403Z         "autores_365d": 25
+2026-12-02T16:49:14.6383594Z       },
+2026-12-02T16:49:14.6383755Z       "ok": true,
+2026-12-02T16:49:14.6383934Z       "problemas": []
+2026-12-02T16:49:14.6384112Z     },
+2026-12-02T16:49:14.6384272Z     {
+2026-12-02T16:49:14.6384437Z       "id": "spine-runtimes",
+2026-12-02T16:49:14.6384681Z       "commit": "2086ed6d2cb710e37fb30d9f5fb0539eb2065888",
+2026-12-02T16:49:14.6384955Z       "simbolos_conferidos": 0,
+2026-12-02T16:49:14.6385171Z       "maturidade_medida": {
+2026-12-02T16:49:14.6385373Z         "commits": 11385,
+2026-12-02T16:49:14.6385569Z         "autores_total": 224,
+2026-12-02T16:49:14.6385796Z         "primeiro_commit": "2013-02-20T01:13:59+01:00",
+2026-12-02T16:49:14.6386157Z         "data_commit": "2026-12-01T18:08:29+01:00",
+2026-12-02T16:49:14.6386401Z         "commits_365d": 664,
+2026-12-02T16:49:14.6386615Z         "autores_365d": 10
+2026-12-02T16:49:14.6386804Z       },
+2026-12-02T16:49:14.6386956Z       "ok": true,
+2026-12-02T16:49:14.6387127Z       "problemas": []
+2026-12-02T16:49:14.6387299Z     },
+2026-12-02T16:49:14.6387449Z     {
+2026-12-02T16:49:14.6387617Z       "id": "live2d-cubism-framework",
+2026-12-02T16:49:14.6387889Z       "commit": "45de21229a9faab9675525bc59deddbe089b0e95",
+2026-12-02T16:49:14.6388159Z       "simbolos_conferidos": 0,
+2026-12-02T16:49:14.6388366Z       "maturidade_medida": {
+2026-12-02T16:49:14.6388564Z         "commits": 115,
+2026-12-02T16:49:14.6388758Z         "autores_total": 17,
+2026-12-02T16:49:14.6388984Z         "primeiro_commit": "2018-04-25T15:44:29+09:00",
+2026-12-02T16:49:14.6389246Z         "data_commit": "2026-06-26T21:33:26+09:00",
+2026-12-02T16:49:14.6389490Z         "commits_365d": 8,
+2026-12-02T16:49:14.6389684Z         "autores_365d": 2
+2026-12-02T16:49:14.6389870Z       },
+2026-12-02T16:49:14.6390021Z       "ok": true,
+2026-12-02T16:49:14.6390193Z       "problemas": []
+2026-12-02T16:49:14.6390365Z     }
+2026-12-02T16:49:14.6390514Z   ],
+2026-12-02T16:49:14.6390670Z   "check": {
+2026-12-02T16:49:14.6390852Z     "candidatos": 17,
+2026-12-02T16:49:14.6391039Z     "simbolos": 58,
+2026-12-02T16:49:14.6391216Z     "eixos": [
+2026-12-02T16:49:14.6391391Z       "autorig",
+2026-12-02T16:49:14.6391574Z       "deformacao",
+2026-12-02T16:49:14.6391747Z       "fisica",
+2026-12-02T16:49:14.6391917Z       "formato",
+2026-12-02T16:49:14.6392079Z       "ik",
+2026-12-02T16:49:14.6392237Z       "importacao",
+2026-12-02T16:49:14.6392405Z       "malha",
+2026-12-02T16:49:14.6392568Z       "ossos",
+2026-12-02T16:49:14.6392734Z       "parametros",
+2026-12-02T16:49:14.6392916Z       "pesos"
+2026-12-02T16:49:14.6393091Z     ],
+2026-12-02T16:49:14.6393255Z     "decisoes": {
+2026-12-02T16:49:14.6393442Z       "reaproveitar": 0,
+2026-12-02T16:49:14.6393643Z       "adaptar": 4,
+2026-12-02T16:49:14.6393824Z       "referencia": 10,
+2026-12-02T16:49:14.6394013Z       "rejeitar": 3
+2026-12-02T16:49:14.6394181Z     },
+2026-12-02T16:49:14.6394364Z     "arquivos_externos_no_repositorio": 0
+2026-12-02T16:49:14.6394607Z   }
+2026-12-02T16:49:14.6394766Z }
+2026-12-02T16:49:14.6538336Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-02T16:49:14.6538811Z with:
+2026-12-02T16:49:14.6539018Z   name: rigging-p02-Windows
+2026-12-02T16:49:14.6539259Z   path: artifacts/p02-*.json
+2026-12-02T16:49:14.6539491Z   if-no-files-found: warn
+2026-12-02T16:49:14.6539704Z   retention-days: 30
+2026-12-02T16:49:14.6539904Z   compression-level: 6
+2026-12-02T16:49:14.6540102Z   overwrite: false
+2026-12-02T16:49:14.6540324Z   include-hidden-files: false
+2026-12-02T16:49:14.6540547Z   archive: true
+2026-12-02T16:49:14.6541328Z env:
+2026-12-02T16:49:14.6541502Z   PYTHONUTF8: 1
+2026-12-02T16:49:14.6541780Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-02T16:49:14.6542242Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-02T16:49:14.6542677Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-02T16:49:14.6543107Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-02T16:49:14.6543493Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-02T16:49:14.6543793Z ##[endgroup]
+2026-12-02T16:49:14.8247106Z With the provided path, there will be 2 files uploaded
+2026-12-02T16:49:14.8252429Z Artifact name is valid!
+2026-12-02T16:49:14.8253882Z Root directory input is valid!
+2026-12-02T16:49:15.1088334Z Uploading artifact: rigging-p02-Windows.zip
+2026-12-02T16:49:15.1131845Z Beginning upload of artifact content to blob storage
+2026-12-02T16:49:15.2815978Z Uploaded bytes 2212
+2026-12-02T16:49:15.3214111Z Finished uploading artifact content to blob storage!
+2026-12-02T16:49:15.3215611Z SHA256 digest of uploaded artifact is a411be7cf8280156964eeb08fbe0904c0fd7f7cbcdb77cdcafb868703ce273ba
+2026-12-02T16:49:15.3216495Z Finalizing artifact upload
+2026-12-02T16:49:15.9383072Z Artifact rigging-p02-Windows successfully finalized. Artifact ID 15633670846
+2026-12-02T16:49:15.9383987Z Artifact rigging-p02-Windows has been successfully uploaded! Final size is 2212 bytes. Artifact ID is 15633670846
+2026-12-02T16:49:15.9390411Z Artifact download URL: https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/46928736683/artifacts/15633670846
+2026-12-02T16:49:15.9678689Z Post job cleanup.
+2026-12-02T16:49:16.1285823Z Post job cleanup.
+2026-12-02T16:49:16.2969285Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-02T16:49:16.3250361Z git version 2.56.1.windows.1
+2026-12-02T16:49:16.3301554Z Temporarily overriding HOME='D:\a\_temp\2d39e288-b9c0-438a-b650-ae25ae07caf0' before making global git config changes
+2026-12-02T16:49:16.3302776Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T16:49:16.3312652Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\inochi-creator\inochi-creator
+2026-12-02T16:49:16.3595633Z Removing SSH command configuration
+2026-12-02T16:49:16.3605472Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T16:49:16.3895524Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-02T16:49:16.9072994Z Removing HTTP extra header
+2026-12-02T16:49:16.9083560Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T16:49:16.9390560Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-02T16:49:17.4103553Z Removing includeIf entries pointing to credentials config files
+2026-12-02T16:49:17.4118967Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T16:49:17.4440133Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-02T16:49:17.9511650Z Cleaning up orphan processes
