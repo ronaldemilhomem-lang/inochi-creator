@@ -86,6 +86,32 @@ jobs:
               sys.exit("perfil sem campos exigidos pelo portao: " + str(blockers))
           if not blockers:
               sys.exit("o runner de CI nao pode qualificar como maquina de referencia")
+      - name: Coletor de hardware em Python, comparado ao do PowerShell na mesma maquina
+        if: runner.os == 'Windows'
+        shell: cmd
+        env:
+          PYTHONUTF8: '1'
+        run: python tools\hardware_profile.py --output artifacts\hardware-profile-ci-python.json --role ci --note "runner GitHub windows-2022" --compare artifacts\hardware-profile-ci.json
+      - name: Conferir o perfil Python contra o portao da Q01 (o runner nao pode qualificar)
+        if: runner.os == 'Windows'
+        shell: python
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          import json, sys
+          sys.path.insert(0, "tools")
+          import check_q01
+          rules = json.load(open("docs/qualidade/metas.json", encoding="utf-8"))["regras_hardware"]
+          record = json.load(open("artifacts/hardware-profile-ci-python.json", encoding="utf-8-sig"))
+          print(json.dumps(record, ensure_ascii=False, indent=2))
+          blockers = check_q01.profile_blockers({"id": "ci"}, record, rules)
+          print("::notice title=hardware_profile_python_gate::" + json.dumps({"bloqueios": blockers}, ensure_ascii=False))
+          if not record["graphics_api"].get("opengl_version"):
+              sys.exit("sonda WGL em Python sem versao: " + str(record["graphics_api"].get("error")))
+          if any("sem os campos" in b for b in blockers):
+              sys.exit("perfil Python sem campos exigidos pelo portao: " + str(blockers))
+          if not blockers:
+              sys.exit("o runner de CI nao pode qualificar como maquina de referencia")
       - name: Guardar evidencias da fundacao
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
