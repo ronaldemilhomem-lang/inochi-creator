@@ -20,9 +20,10 @@ Q01 unificada: `inochivtuber/q01-unificacao` incorpora o PR #2 (corpus procedura
 
 Trabalho liberado que não depende disso: P02, Q03, Q07 e Q08.
 
-Q02 concluída em `inochivtuber/q02-testes`: 77 testes unitários do SDK fixado, cobertura com linha de base e 16 mutações, aprovados no CI (Linux e Windows). Ela registra 16 achados no SDK (três S1 de leitura de arquivo: `Q02-SER-MODO`, `Q02-SER-LIMITES` e `Q02-SER-TIPO`), que precisam de decisão antes da A06: corrigir no SDK ou proteger no editor. Ela libera Q03 e Q08.
+Q02 concluída em `inochivtuber/q02-testes`: 77 testes unitários do SDK fixado, cobertura com linha de base e 16 mutações, aprovados no CI (Linux e Windows). Ela registra 16 achados no SDK (três S1 de leitura de arquivo: `Q02-SER-MODO`, `Q02-SER-LIMITES` e `Q02-SER-TIPO`), que precisam de decisão antes da A06: corrigir no SDK ou proteger no editor. Decidido em 02/12/2026: corrigir no SDK (ADR-007). Ela libera Q03 e Q08.
 
-1. **Dono:** rodar o coletor no PC de referência e decidir os itens da ADR-004 (licenças propostas, runtime Visual C++, identidade visual). A escolha do runtime também define a correção do `LNK4098` do editor (ADR-005, item 5).
+1. **Dono:** enviar o perfil mínimo do notebook (Q01). Já decididos em 02/12/2026: licenças propostas aprovadas, CRT estático (ADR-004 e ADR-005, item 5) e correção dos três S1 no SDK (ADR-007). Falta a identidade visual (B01).
+   **Antes da A06:** aplicar os patches da ADR-007 e transformar os casos de achado da Q02 em regressão.
 2. **Q03** (integração entre módulos, IPC e runtime) e **Q08** (sanitizers e memória), liberadas pela Q02. A Q08 pode reaproveitar a suíte da Q02 com ASan/UBSan.
 3. **P02:** comparação de editores de rigging, sem copiar código não aprovado.
 4. **Q07:** análise estática de D e C++, com avisos e regras do CI. O piloto já compila com `/W4 /WX` e `-Werror`.

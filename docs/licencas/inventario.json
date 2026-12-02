@@ -13,13 +13,12 @@
    "ISC",
    "Apache-2.0",
    "OFL-1.1",
-   "MPL-2.0"
-  ],
-  "propostas_permissivas": [
+   "MPL-2.0",
    "FTL",
    "Bitstream-Vera",
    "SunPro"
   ],
+  "propostas_permissivas": [],
   "exigem_avaliacao": [
    "LGPL",
    "GPL",
@@ -31,7 +30,17 @@
   ],
   "teste_apenas": [
    "CC-BY-4.0"
-  ]
+  ],
+  "aprovacao_dono": {
+   "data": "2026-12-02",
+   "licencas": [
+    "FTL",
+    "Bitstream-Vera",
+    "SunPro"
+   ],
+   "decisao": "docs/decisoes/ADR-004-licencas-e-ativos.md",
+   "motivo": "permissivas equivalentes: exigem só aviso de licença; FTL também exige crédito na documentação"
+  }
  },
  "textos_padrao": {
   "MIT": "docs/licencas/textos/spdx/MIT.txt",
@@ -261,7 +270,7 @@
      "sha256": "6dfd08b75d3e09866dcc3166aa5369ababbefdab677fcffd17278844822b6751"
     }
    ],
-   "status": "proposto",
+   "status": "aprovado",
    "nota": "A fonte declara OFL-1.1 com nome reservado (tabela name, ID 13); o arquivo do repositório descreve a licença Bitstream Vera da origem. Não renomear nem distribuir versão modificada com o nome OpenDyslexic."
   },
   {
@@ -1336,7 +1345,7 @@
      "sha256": "08c135755dd589039470f1fdbb400daaabaaa50d0b366d19cebff4d22986baa1"
     }
    ],
-   "status": "proposto",
+   "status": "aprovado",
    "nota": "Licença dupla FTL ou GPL-2.0-or-later; escolhida a FTL. Obrigação: crédito na documentação."
   },
   {
@@ -1541,7 +1550,7 @@
      "sha256": "565eff8b979411888b4fc163ba49daf7ad9beba47ee485942f032edcefd17948"
     }
    ],
-   "status": "proposto",
+   "status": "aprovado",
    "nota": "Incluído por cautela: uso no build MSVC não confirmado."
   },
   {

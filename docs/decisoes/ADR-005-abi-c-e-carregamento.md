@@ -55,6 +55,9 @@ e números em `docs/evidencias/etapas/P03.md`.
      Windows;
    - CRT estático: `-mscrtlib=libcmt` no editor, mantendo o cimgui estático.
 
+   Em 02/12/2026 o dono escolheu o **CRT estático** (ADR-004). A A06 aplica
+   `-mscrtlib=libcmt` e confere a ausência do `LNK4098` e dos imports `VCRUNTIME140*`.
+
    Em ambos os casos a troca exige um build com evidência. Ela não foi feita na P03,
    porque o aplicativo não foi alterado nesta etapa.
 

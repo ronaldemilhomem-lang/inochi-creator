@@ -1,6 +1,6 @@
 # ADR-004 — licenças, avisos e ativos da distribuição
 
-Data: 01/12/2026. Estado: **adotada em P01**, com três itens que dependem do dono do projeto (seção "Pendências do dono").
+Data: 01/12/2026. Estado: **adotada em P01**. Em 02/12/2026 o dono aprovou as três licenças propostas e escolheu o CRT estático; resta a identidade visual (seção "Pendências do dono").
 
 ## Contexto
 
@@ -21,8 +21,8 @@ A política da auditoria C07 aceita MIT, BSD, Boost, zlib, Apache, ISC, OFL e MP
 
 | Item | Situação | Opções |
 |---|---|---|
-| Licenças permissivas fora da lista C07: FTL (FreeType), Bitstream-Vera (OpenDyslexic) e SunPro (libm do SDL) | `proposto` | Aprovar como permissivas equivalentes (recomendado: todas só exigem aviso, e FTL também exige crédito), ou substituir o componente. |
-| Runtime Visual C++ (`VCRUNTIME140`/`_1`, A04-CRT-01) | `requer_decisao` | (a) Incluir o pacote Visual C++ Redistributable no instalador offline, que é a forma recomendada pela Microsoft; exige administrador. (b) Copiar as DLLs para a pasta do aplicativo; a Microsoft não recomenda, porque elas não recebem atualizações. (c) Ligar o CRT estaticamente também no código D (`-mscrtlib=libcmt`), como SDL2/freetype/cimgui já fazem, e eliminar a DLL; precisa ser testado em J06/P20. A P03 mostrou que o cimgui `/MT` dentro do `.exe` `/MD` gera `LNK4098`: (a) e (b) pedem trocar o cimgui para `static_dynamicCRT`, e (c) resolve o conflito diretamente (ADR-005, item 5). |
+| Licenças permissivas fora da lista C07: FTL (FreeType), Bitstream-Vera (OpenDyslexic) e SunPro (libm do SDL) | `aprovado` em 02/12/2026 | **Decisão do dono:** aprovadas como permissivas equivalentes. Todas só exigem aviso, e a FTL também exige crédito. Em `inventario.json` → `politica`, passaram para `aprovadas`, com `aprovacao_dono`. Os três componentes passaram de `proposto` para `aprovado`, e o SBOM foi regenerado. |
+| Runtime Visual C++ (`VCRUNTIME140`/`_1`, A04-CRT-01) | `requer_decisao` até a implementação | **Decisão do dono (02/12/2026): opção (c), CRT estático.** O inventário continua `requer_decisao` até o `.exe` deixar de importar `VCRUNTIME140*`. A A06 implementa e confere isso no inventário PE do `.exe`; a J06/P20 revalida no instalador. Opções avaliadas: (a) Incluir o pacote Visual C++ Redistributable no instalador offline, que é a forma recomendada pela Microsoft; exige administrador. (b) Copiar as DLLs para a pasta do aplicativo; a Microsoft não recomenda, porque elas não recebem atualizações. (c) Ligar o CRT estaticamente também no código D (`-mscrtlib=libcmt`), como SDL2/freetype/cimgui já fazem, e eliminar a DLL; precisa ser testado em J06/P20. A P03 mostrou que o cimgui `/MT` dentro do `.exe` `/MD` gera `LNK4098`: (a) e (b) pedem trocar o cimgui para `static_dynamicCRT`, e (c) resolve o conflito diretamente (ADR-005, item 5). |
 | Identidade visual | `bloqueado` | Criar logo, ícone e banner próprios (B01/U01, com aprovação escrita do dono), ou pedir permissão ao Inochi2D Project. Em qualquer caso, `banner.png` exige ação, porque é embutido sem `InBranding`. |
 
 ## Consequências

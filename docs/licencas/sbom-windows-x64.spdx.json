@@ -3,7 +3,7 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "InochiVTuber-base-windows-x64",
-  "documentNamespace": "https://github.com/ronaldemilhomem-lang/inochi-creator/spdx/windows-x64/89ad52b45539eb6876f3eb15198870a679f6747b-183134ebafc69dd4",
+  "documentNamespace": "https://github.com/ronaldemilhomem-lang/inochi-creator/spdx/windows-x64/89ad52b45539eb6876f3eb15198870a679f6747b-13c23eb9338b8319",
   "creationInfo": {
     "created": "2026-12-01T00:00:00Z",
     "creators": [
@@ -523,7 +523,7 @@
       "licenseConcluded": "OFL-1.1 AND Bitstream-Vera",
       "licenseDeclared": "OFL-1.1 AND Bitstream-Vera",
       "copyrightText": "Copyright (c) 2019-07-29, Abbie Gonzalez, with Reserved Font Name OpenDyslexic.\nCopyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera is a trademark of Bitstream, Inc.",
-      "comment": "status=proposto; distribuido=sim; vinculo=embutido. A fonte declara OFL-1.1 com nome reservado (tabela name, ID 13); o arquivo do repositório descreve a licença Bitstream Vera da origem. Não renomear nem distribuir versão modificada com o nome OpenDyslexic."
+      "comment": "status=aprovado; distribuido=sim; vinculo=embutido. A fonte declara OFL-1.1 com nome reservado (tabela name, ID 13); o arquivo do repositório descreve a licença Bitstream Vera da origem. Não renomear nem distribuir versão modificada com o nome OpenDyslexic."
     },
     {
       "name": "Banner da tela inicial (ilustração de personagens)",
@@ -663,7 +663,7 @@
       "licenseConcluded": "FTL",
       "licenseDeclared": "FTL OR GPL-2.0-or-later",
       "copyrightText": "Portions of this software are copyright © The FreeType Project (www.freetype.org). All rights reserved.",
-      "comment": "status=proposto; distribuido=sim; vinculo=dinamico. Licença dupla FTL ou GPL-2.0-or-later; escolhida a FTL. Obrigação: crédito na documentação."
+      "comment": "status=aprovado; distribuido=sim; vinculo=dinamico. Licença dupla FTL ou GPL-2.0-or-later; escolhida a FTL. Obrigação: crédito na documentação."
     },
     {
       "name": "FreeType — driver BDF",
@@ -753,7 +753,7 @@
       "licenseConcluded": "SunPro",
       "licenseDeclared": "SunPro",
       "copyrightText": "Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.",
-      "comment": "status=proposto; distribuido=sim; vinculo=dinamico. Incluído por cautela: uso no build MSVC não confirmado."
+      "comment": "status=aprovado; distribuido=sim; vinculo=dinamico. Incluído por cautela: uso no build MSVC não confirmado."
     },
     {
       "name": "SDL — SDL_rotate (SDL_gfx)",
