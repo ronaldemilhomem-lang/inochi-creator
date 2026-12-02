@@ -1,0 +1,22 @@
+{
+    "aprovados": 1,
+    "casos": [
+        {
+            "area": "fisica",
+            "detalhe": "",
+            "id": "FIS-05",
+            "ms": 0.658000000000000029,
+            "nome": "pausa_longa",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "não usado (--sem-gl)",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": true
+}

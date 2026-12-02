@@ -1,0 +1,2 @@
+SER-06  aceita_modo_sem_interpolacao       achado        aprovado   | Q02-SER-MODO: Stepped/Bezier são aceitos no carregamento e derrubam o processo ao aplicar (ISO-01/02)
+contexto: não usado (--sem-gl); 1 casos, 0 reprovados, pulados: []

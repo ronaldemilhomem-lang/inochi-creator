@@ -1,0 +1,27 @@
+AddressSanitizer:DEADLYSIGNAL
+=================================================================
+==3630==ERROR: AddressSanitizer: SEGV on unknown address 0x7f650010416b (pc 0x7f6400988919 bp 0x7ffc64af8280 sp 0x7ffc64af7a18 T0)
+==3630==The signal is caused by a READ memory access.
+    #0 0x7f6400988919 in __nss_database_lookup ??:?
+    #1 0x556b404c4439 in MemcmpInterceptorCommon(void*, int (*)(void const*, void const*, unsigned long), void const*, void const*, unsigned long) /home/runner/work/llvm-project/llvm-project/compiler-rt/lib/asan/../sanitizer_common/sanitizer_common_interceptors.inc:834
+    #2 0x556b404c4d1c in bcmp /home/runner/work/llvm-project/llvm-project/compiler-rt/lib/asan/../sanitizer_common/sanitizer_common_interceptors.inc:859
+    #3 0x556b40384c47 in _D4core8internal5array8equality__T8__equalsThThZQoFNaNbNiNeMxAhMxQeZb //home/runner/work/_temp/ivt-ldc/ldc2-1.40.0-linux-x86_64/bin/../import/core/internal/array/equality.d:40
+    #4 0x556b40384c47 in _D8inochi2d3fmt6binfmt15inVerifySectionFAhQcZb //home/runner/work/inochi-creator/inochi-creator/.deps/inochi2d/source/inochi2d/fmt/binfmt.d:25
+    #5 0x556b40384c47 in _D8inochi2d3fmt__T15inLoadINPPuppetTCQBj4core6puppet6PuppetZQBqFAhZQBf //home/runner/work/inochi-creator/inochi-creator/.deps/inochi2d/source/inochi2d/fmt/package.d:88
+    #6 0x556b403da15f in _D8isolados12executaFilhoFAyaQdZi //home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/isolados.d:144
+    #7 0x556b4040618f in _Dmain //home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/app.d:71
+    #8 0x556b405ad93c in _D2rt6dmain212_d_run_main2UAAamPUQgZiZ6runAllMFZv ??:?
+    #9 0x556b405ad837 in _d_run_main2 ??:?
+    #10 0x556b405ad68c in _d_run_main ??:?
+    #11 0x7f640082a1c9 in __libc_init_first ??:?
+    #12 0x7f640082a28a in __libc_start_main ??:?
+    #13 0x556b40281954 in _start ??:?
+
+==3630==Register values:
+rax = 0x000000000000016b  rbx = 0x0000556b40643140  rcx = 0x0000556b40643140  rdx = 0x0000000000000008  
+rdi = 0x00007f650010416b  rsi = 0x0000556b40643140  rbp = 0x00007ffc64af8280  rsp = 0x00007ffc64af7a18  
+ r8 = 0x00000aade80c0628   r9 = 0x00000aade80c0628  r10 = 0x0000556b40803158  r11 = 0x3ffffffffffffff8  
+r12 = 0xffffffffffffffc7  r13 = 0x0000000000000008  r14 = 0x00007f6400988620  r15 = 0x00007f650010416b  
+AddressSanitizer can not provide additional info.
+SUMMARY: AddressSanitizer: SEGV ??:? in __nss_database_lookup
+==3630==ABORTING

@@ -1,0 +1,22 @@
+{
+    "aprovados": 1,
+    "casos": [
+        {
+            "area": "serializacao",
+            "detalhe": "",
+            "id": "SER-09",
+            "ms": 0.302999999999999992,
+            "nome": "tipo_de_no_desconhecido",
+            "observacao": "Q02-SER-TIPO: nó de tipo desconhecido some em silêncio com a subárvore; salvar de novo perde dados",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "não usado (--sem-gl)",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": true
+}

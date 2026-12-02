@@ -1,0 +1,22 @@
+{
+    "aprovados": 1,
+    "casos": [
+        {
+            "area": "fisica",
+            "detalhe": "",
+            "id": "FIS-06",
+            "ms": 4.98800000000000043,
+            "nome": "entrada_extrema",
+            "observacao": "pêndulo após salto de 1e6 px: [0.001875, 1.54972e-06] em 2 s, [0.001875, 1.54972e-06] em 20 s",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "não usado (--sem-gl)",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": true
+}

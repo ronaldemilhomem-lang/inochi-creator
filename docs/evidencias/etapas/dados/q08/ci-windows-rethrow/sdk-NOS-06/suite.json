@@ -1,0 +1,22 @@
+{
+    "aprovados": 1,
+    "casos": [
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "NOS-06",
+            "ms": 0.110000000000000001,
+            "nome": "trava_na_raiz",
+            "observacao": "Q02-GEO-TRANSL (consequência): travar na raiz desloca o nó em (1, 1); destravar volta | antes [110, 0]; travado [111, 1]; translação local [111, 1, 1]",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "não usado (--sem-gl)",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": true
+}

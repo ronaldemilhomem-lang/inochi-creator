@@ -1,0 +1,47 @@
+=================================================================
+==750==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x502000000020 at pc 0x55b6d133b476 bp 0x7ffdea0283f0 sp 0x7ffdea0283e8
+READ of size 1 at 0x502000000020 thread T0
+    #0 0x55b6d133b475 in main /workspace/scratch/4d010efdaf56/inochi-q08/tests/memoria/controles.cpp:23
+    #1 0x7f9f28c4aca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #2 0x7f9f28c4ad64 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #3 0x55b6d133b130 in _start (/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/cpp-controls+0x1130) (BuildId: 2d332fcbe40071018bf961678e6cfd2b16c45a0f)
+
+0x502000000020 is located 8 bytes after 8-byte region [0x502000000010,0x502000000018)
+allocated by thread T0 here:
+    #0 0x7f9f2928ec57 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+    #1 0x55b6d133b2c6 in main /workspace/scratch/4d010efdaf56/inochi-q08/tests/memoria/controles.cpp:17
+    #2 0x7f9f28c4aca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow /workspace/scratch/4d010efdaf56/inochi-q08/tests/memoria/controles.cpp:23 in main
+Shadow bytes around the buggy address:
+  0x501ffffffd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x501ffffffe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x501ffffffe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x501fffffff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x501fffffff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x502000000000: fa fa 00 fa[fa]fa fa fa fa fa fa fa fa fa fa fa
+  0x502000000080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x502000000100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x502000000180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x502000000200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x502000000280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==750==ABORTING

@@ -1,0 +1,2 @@
+NOS-06  trava_na_raiz                      achado        aprovado   | Q02-GEO-TRANSL (consequência): travar na raiz desloca o nó em (1, 1); destravar volta | antes [110, 0]; travado [111, 1]; translação local [111, 1, 1]
+contexto: não usado (--sem-gl); 1 casos, 0 reprovados, pulados: []

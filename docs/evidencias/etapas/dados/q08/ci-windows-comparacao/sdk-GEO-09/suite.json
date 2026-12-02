@@ -1,0 +1,22 @@
+{
+    "aprovados": 1,
+    "casos": [
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-09",
+            "ms": 0.0609999999999999987,
+            "nome": "grade_uv_trocada",
+            "observacao": "Q02-GEO-UV: regenerateGrid troca largura e altura nas UVs (ferramenta de grade do Creator) | UV do canto (100,10) = (10.00, 0.10); o correto seria (1, 1)",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "não usado (--sem-gl)",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": true
+}

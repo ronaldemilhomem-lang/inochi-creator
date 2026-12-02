@@ -1,0 +1,2 @@
+GEO-09  grade_uv_trocada                   achado        aprovado   | Q02-GEO-UV: regenerateGrid troca largura e altura nas UVs (ferramenta de grade do Creator) | UV do canto (100,10) = (10.00, 0.10); o correto seria (1, 1)
+contexto: não usado (--sem-gl); 1 casos, 0 reprovados, pulados: []

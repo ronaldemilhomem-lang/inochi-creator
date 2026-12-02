@@ -8,3 +8,5 @@
 *.md text eol=lf
 *.ps1 text eol=lf
 docs/licencas/textos/** -text -whitespace
+# Preserve raw sanitizer output bytes and their SHA-256 manifests on both platforms.
+docs/evidencias/etapas/dados/q08/** -text -whitespace

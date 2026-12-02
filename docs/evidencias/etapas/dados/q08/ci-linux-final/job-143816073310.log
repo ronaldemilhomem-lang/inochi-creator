@@ -1,0 +1,2505 @@
+﻿2026-12-02T21:54:55.2920618Z Current runner version: '2.338.2'
+2026-12-02T21:54:55.2937605Z ##[group]Runner Image Provisioner
+2026-12-02T21:54:55.2938257Z Hosted Compute Agent
+2026-12-02T21:54:55.2938987Z Version: 20261111.635
+2026-12-02T21:54:55.2939457Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-02T21:54:55.2939978Z Build Date: 2026-11-11T01:49:01Z
+2026-12-02T21:54:55.2940466Z Worker ID: {3e226621-7ddc-45bb-95d2-7d5ba461f581}
+2026-12-02T21:54:55.2940962Z Region: us-west-2
+2026-12-02T21:54:55.2941345Z Cloud: AWS
+2026-12-02T21:54:55.2941740Z ##[endgroup]
+2026-12-02T21:54:55.2942909Z ##[group]Operating System
+2026-12-02T21:54:55.2943400Z Ubuntu
+2026-12-02T21:54:55.2943782Z 24.04.5
+2026-12-02T21:54:55.2944104Z LTS
+2026-12-02T21:54:55.2944658Z ##[endgroup]
+2026-12-02T21:54:55.2945040Z ##[group]Runner Image
+2026-12-02T21:54:55.2945447Z Image: ubuntu-24.04
+2026-12-02T21:54:55.2945859Z Version: 20261122.23.1
+2026-12-02T21:54:55.2946772Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-02T21:54:55.2947896Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-12-02T21:54:55.2948560Z ##[endgroup]
+2026-12-02T21:54:55.2949541Z ##[group]GITHUB_TOKEN Permissions
+2026-12-02T21:54:55.2951230Z Contents: read
+2026-12-02T21:54:55.2951633Z Metadata: read
+2026-12-02T21:54:55.2952158Z ##[endgroup]
+2026-12-02T21:54:55.2953755Z Secret source: Actions
+2026-12-02T21:54:55.2954449Z Cache mode: write
+2026-12-02T21:54:55.2955016Z Prepare workflow directory
+2026-12-02T21:54:55.3217561Z Prepare all required actions
+2026-12-02T21:54:55.3268118Z Getting action download info
+2026-12-02T21:54:55.8613454Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-02T21:54:56.7572323Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-02T21:54:56.9207408Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-02T21:54:57.1917576Z Complete job name: Memoria Q08 - ubuntu-24.04
+2026-12-02T21:54:57.2645493Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-02T21:54:57.2646847Z with:
+2026-12-02T21:54:57.2647590Z   persist-credentials: false
+2026-12-02T21:54:57.2648578Z   repository: ronaldemilhomem-lang/inochi-creator
+2026-12-02T21:54:57.2654954Z   token: ***
+2026-12-02T21:54:57.2655702Z   ssh-strict: true
+2026-12-02T21:54:57.2656442Z   ssh-user: git
+2026-12-02T21:54:57.2657146Z   clean: true
+2026-12-02T21:54:57.2657929Z   sparse-checkout-cone-mode: true
+2026-12-02T21:54:57.2658999Z   fetch-depth: 1
+2026-12-02T21:54:57.2659778Z   fetch-tags: false
+2026-12-02T21:54:57.2660537Z   show-progress: true
+2026-12-02T21:54:57.2661447Z   lfs: false
+2026-12-02T21:54:57.2662149Z   submodules: false
+2026-12-02T21:54:57.2662907Z   set-safe-directory: true
+2026-12-02T21:54:57.2663783Z   allow-unsafe-pr-checkout: false
+2026-12-02T21:54:57.2664854Z env:
+2026-12-02T21:54:57.2665512Z   PYTHONUTF8: 1
+2026-12-02T21:54:57.2666251Z ##[endgroup]
+2026-12-02T21:54:59.3876580Z Syncing repository: ronaldemilhomem-lang/inochi-creator
+2026-12-02T21:54:59.3877816Z ##[group]Getting Git version info
+2026-12-02T21:54:59.3878273Z Working directory is '/home/runner/work/inochi-creator/inochi-creator'
+2026-12-02T21:54:59.3879148Z [command]/usr/bin/git version
+2026-12-02T21:54:59.4994740Z git version 2.56.1
+2026-12-02T21:54:59.5009478Z ##[endgroup]
+2026-12-02T21:54:59.5016994Z Temporarily overriding HOME='/home/runner/work/_temp/1569a6c1-f6c1-4365-a2a4-ce639e7a55e2' before making global git config changes
+2026-12-02T21:54:59.5017901Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T21:54:59.5021602Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/inochi-creator/inochi-creator
+2026-12-02T21:54:59.5450008Z Deleting the contents of '/home/runner/work/inochi-creator/inochi-creator'
+2026-12-02T21:54:59.5452069Z ##[group]Determining repository object format
+2026-12-02T21:54:59.5453286Z ##[endgroup]
+2026-12-02T21:54:59.5453803Z ##[group]Initializing the repository
+2026-12-02T21:54:59.5456064Z [command]/usr/bin/git init /home/runner/work/inochi-creator/inochi-creator
+2026-12-02T21:54:59.5826160Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-02T21:54:59.5826866Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-02T21:54:59.5827370Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-02T21:54:59.5827718Z hint: call:
+2026-12-02T21:54:59.5827998Z hint:
+2026-12-02T21:54:59.5828332Z hint: 	git config --global init.defaultBranch <name>
+2026-12-02T21:54:59.5828814Z hint:
+2026-12-02T21:54:59.5829302Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-02T21:54:59.5829764Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-02T21:54:59.5830201Z hint:
+2026-12-02T21:54:59.5830484Z hint: 	git branch -m <name>
+2026-12-02T21:54:59.5830755Z hint:
+2026-12-02T21:54:59.5831171Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-02T21:54:59.5837597Z Initialized empty Git repository in /home/runner/work/inochi-creator/inochi-creator/.git/
+2026-12-02T21:54:59.5845251Z [command]/usr/bin/git remote add origin https://github.com/ronaldemilhomem-lang/inochi-creator
+2026-12-02T21:54:59.5886787Z ##[endgroup]
+2026-12-02T21:54:59.5889705Z ##[group]Disabling automatic garbage collection
+2026-12-02T21:54:59.5890139Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-02T21:54:59.5911637Z ##[endgroup]
+2026-12-02T21:54:59.5912340Z ##[group]Setting up auth
+2026-12-02T21:54:59.5915275Z Removing SSH command configuration
+2026-12-02T21:54:59.5915807Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T21:54:59.5944715Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T21:54:59.8086277Z Removing HTTP extra header
+2026-12-02T21:54:59.8091051Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T21:54:59.8117681Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T21:54:59.8263604Z Removing includeIf entries pointing to credentials config files
+2026-12-02T21:54:59.8267114Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T21:54:59.8290931Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T21:54:59.8441322Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-cb65b16c-7947-4093-987e-34ee32afb6df.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-02T21:54:59.8472478Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git.path /home/runner/work/_temp/git-credentials-cb65b16c-7947-4093-987e-34ee32afb6df.config
+2026-12-02T21:54:59.8493935Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-cb65b16c-7947-4093-987e-34ee32afb6df.config
+2026-12-02T21:54:59.8516875Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-cb65b16c-7947-4093-987e-34ee32afb6df.config
+2026-12-02T21:54:59.8538566Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-cb65b16c-7947-4093-987e-34ee32afb6df.config
+2026-12-02T21:54:59.8559530Z ##[endgroup]
+2026-12-02T21:54:59.8559983Z ##[group]Fetching the repository
+2026-12-02T21:54:59.8564096Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +df2b8b1493b9e2b93e073fc38ede650c93785ea1:refs/remotes/origin/inochivtuber/q08-memoria
+2026-12-02T21:55:01.1397928Z From https://github.com/ronaldemilhomem-lang/inochi-creator
+2026-12-02T21:55:01.1398819Z  * [new ref]         df2b8b1493b9e2b93e073fc38ede650c93785ea1 -> origin/inochivtuber/q08-memoria
+2026-12-02T21:55:01.1408029Z [command]/usr/bin/git branch --list --remote origin/inochivtuber/q08-memoria
+2026-12-02T21:55:01.1439327Z   origin/inochivtuber/q08-memoria
+2026-12-02T21:55:01.1446045Z [command]/usr/bin/git rev-parse refs/remotes/origin/inochivtuber/q08-memoria
+2026-12-02T21:55:01.1464207Z df2b8b1493b9e2b93e073fc38ede650c93785ea1
+2026-12-02T21:55:01.1466371Z ##[endgroup]
+2026-12-02T21:55:01.1466778Z ##[group]Determining the checkout info
+2026-12-02T21:55:01.1468004Z ##[endgroup]
+2026-12-02T21:55:01.1471309Z [command]/usr/bin/git sparse-checkout disable
+2026-12-02T21:55:01.1519884Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-02T21:55:01.1542522Z ##[group]Checking out the ref
+2026-12-02T21:55:01.1545787Z [command]/usr/bin/git checkout --progress --force -B inochivtuber/q08-memoria refs/remotes/origin/inochivtuber/q08-memoria
+2026-12-02T21:55:01.3244581Z Switched to a new branch 'inochivtuber/q08-memoria'
+2026-12-02T21:55:01.3251774Z branch 'inochivtuber/q08-memoria' set up to track 'origin/inochivtuber/q08-memoria'.
+2026-12-02T21:55:01.3259971Z ##[endgroup]
+2026-12-02T21:55:01.3310067Z [command]/usr/bin/git log -1 --format=%H
+2026-12-02T21:55:01.3316214Z df2b8b1493b9e2b93e073fc38ede650c93785ea1
+2026-12-02T21:55:01.3326276Z ##[group]Removing auth
+2026-12-02T21:55:01.3326567Z Removing SSH command configuration
+2026-12-02T21:55:01.3329311Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T21:55:01.3352511Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T21:55:01.3502529Z Removing HTTP extra header
+2026-12-02T21:55:01.3504627Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T21:55:01.3527085Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T21:55:01.3675462Z Removing includeIf entries pointing to credentials config files
+2026-12-02T21:55:01.3700075Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T21:55:01.3701623Z includeif.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git.path
+2026-12-02T21:55:01.3702551Z includeif.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git/worktrees/*.path
+2026-12-02T21:55:01.3703850Z includeif.gitdir:/github/workspace/.git.path
+2026-12-02T21:55:01.3704365Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-02T21:55:01.3709176Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git.path
+2026-12-02T21:55:01.3725122Z /home/runner/work/_temp/git-credentials-cb65b16c-7947-4093-987e-34ee32afb6df.config
+2026-12-02T21:55:01.3738032Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-cb65b16c\-7947\-4093\-987e\-34ee32afb6df\.config
+2026-12-02T21:55:01.3761669Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git/worktrees/*.path
+2026-12-02T21:55:01.3777323Z /home/runner/work/_temp/git-credentials-cb65b16c-7947-4093-987e-34ee32afb6df.config
+2026-12-02T21:55:01.3784342Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-cb65b16c\-7947\-4093\-987e\-34ee32afb6df\.config
+2026-12-02T21:55:01.3808229Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-02T21:55:01.3824471Z /github/runner_temp/git-credentials-cb65b16c-7947-4093-987e-34ee32afb6df.config
+2026-12-02T21:55:01.3830200Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-cb65b16c\-7947\-4093\-987e\-34ee32afb6df\.config
+2026-12-02T21:55:01.3853293Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-02T21:55:01.3869540Z /github/runner_temp/git-credentials-cb65b16c-7947-4093-987e-34ee32afb6df.config
+2026-12-02T21:55:01.3874679Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-cb65b16c\-7947\-4093\-987e\-34ee32afb6df\.config
+2026-12-02T21:55:01.3899452Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T21:55:01.4045285Z Removing credentials config '/home/runner/work/_temp/git-credentials-cb65b16c-7947-4093-987e-34ee32afb6df.config'
+2026-12-02T21:55:01.4050913Z ##[endgroup]
+2026-12-02T21:55:01.4244149Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-02T21:55:01.4244488Z with:
+2026-12-02T21:55:01.4244730Z   python-version: 3.13.17
+2026-12-02T21:55:01.4245010Z   check-latest: false
+2026-12-02T21:55:01.4246708Z   token: ***
+2026-12-02T21:55:01.4247240Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-02T21:55:01.4247569Z   update-environment: true
+2026-12-02T21:55:01.4247819Z   allow-prereleases: false
+2026-12-02T21:55:01.4248055Z   freethreaded: false
+2026-12-02T21:55:01.4248299Z env:
+2026-12-02T21:55:01.4248504Z   PYTHONUTF8: 1
+2026-12-02T21:55:01.4248880Z ##[endgroup]
+2026-12-02T21:55:01.5111346Z ##[group]Installed versions
+2026-12-02T21:55:01.5473900Z Version 3.13.17 was not found in the local cache
+2026-12-02T21:55:02.5173069Z Version 3.13.17 is available for downloading
+2026-12-02T21:55:02.5174036Z Download from "https://github.com/actions/python-versions/releases/download/3.13.17-39711892467/python-3.13.17-linux-24.04-x64.tar.gz"
+2026-12-02T21:55:03.2751357Z Extract downloaded archive
+2026-12-02T21:55:03.2882970Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/0b2dc87c-0603-4232-b7b9-9cad14a58af2 -f /home/runner/work/_temp/e7683572-edd9-4efd-b2ef-ce209c45628a
+2026-12-02T21:55:05.0662593Z Execute installation script
+2026-12-02T21:55:05.0736616Z Check if Python hostedtoolcache folder exist...
+2026-12-02T21:55:05.0737046Z Create Python 3.13.17 folder
+2026-12-02T21:55:05.0744687Z Copy Python binaries to hostedtoolcache folder
+2026-12-02T21:55:05.2903781Z Create additional symlinks (Required for the UsePythonVersion Azure Pipelines task and the setup-python GitHub Action)
+2026-12-02T21:55:05.2933793Z Upgrading pip...
+2026-12-02T21:55:06.9509694Z Collecting pip
+2026-12-02T21:55:07.0025440Z Downloading pip-26.3-py3-none-any.whl.metadata (4.6 kB)
+2026-12-02T21:55:07.0147609Z Downloading pip-26.3-py3-none-any.whl (2.0 MB)
+2026-12-02T21:55:07.1080916Z ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 26.1 MB/s  0:00:00
+2026-12-02T21:55:07.1081286Z 
+2026-12-02T21:55:07.1722598Z Installing collected packages: pip
+2026-12-02T21:55:07.1723288Z Attempting uninstall: pip
+2026-12-02T21:55:07.1743160Z Found existing installation: pip 26.2.2
+2026-12-02T21:55:07.1913645Z Uninstalling pip-26.2.2:
+2026-12-02T21:55:07.1946340Z Successfully uninstalled pip-26.2.2
+2026-12-02T21:55:07.8229206Z Successfully installed pip-26.3
+2026-12-02T21:55:07.8795320Z Create complete file
+2026-12-02T21:55:07.8823670Z Successfully set up CPython (3.13.17)
+2026-12-02T21:55:07.8825049Z ##[endgroup]
+2026-12-02T21:55:07.8944732Z ##[group]Run python tools/setup_ldc.py --destination "/home/runner/work/_temp/ivt-ldc"
+2026-12-02T21:55:07.8945301Z [36;1mpython tools/setup_ldc.py --destination "/home/runner/work/_temp/ivt-ldc"[0m
+2026-12-02T21:55:08.2761498Z shell: /usr/bin/bash -e {0}
+2026-12-02T21:55:08.2761815Z env:
+2026-12-02T21:55:08.2762114Z   PYTHONUTF8: 1
+2026-12-02T21:55:08.2762403Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-02T21:55:08.2762848Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib/pkgconfig
+2026-12-02T21:55:08.2763236Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-02T21:55:08.2763590Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-02T21:55:08.2763924Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-02T21:55:08.2764256Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib
+2026-12-02T21:55:08.2764543Z ##[endgroup]
+2026-12-02T21:55:14.3052245Z {"compiler_bin": "/home/runner/work/_temp/ivt-ldc/ldc2-1.40.0-linux-x86_64/bin", "sha256": "0da61ed2ea96583aa0ccbeb00f8d78983b23d1e87b84a6f2098eb12059475b27", "version": "1.40.0", "production_approved": false}
+2026-12-02T21:55:14.3189484Z ##[group]Run sudo apt-get update -q
+2026-12-02T21:55:14.3189823Z [36;1msudo apt-get update -q[0m
+2026-12-02T21:55:14.3190170Z [36;1msudo apt-get install -y -q libegl1 libgl1 libgl1-mesa-dri[0m
+2026-12-02T21:55:14.3215275Z shell: /usr/bin/bash -e {0}
+2026-12-02T21:55:14.3215562Z env:
+2026-12-02T21:55:14.3215789Z   PYTHONUTF8: 1
+2026-12-02T21:55:14.3216077Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-02T21:55:14.3216466Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib/pkgconfig
+2026-12-02T21:55:14.3216860Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-02T21:55:14.3217205Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-02T21:55:14.3217534Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-02T21:55:14.3217891Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib
+2026-12-02T21:55:14.3218186Z ##[endgroup]
+2026-12-02T21:55:14.4948433Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-12-02T21:55:14.5175306Z Hit:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble InRelease
+2026-12-02T21:55:14.5228081Z Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2026-12-02T21:55:14.5557180Z Get:4 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2026-12-02T21:55:14.5568292Z Get:5 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2026-12-02T21:55:14.6014475Z Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2026-12-02T21:55:14.6935121Z Get:7 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1510 kB]
+2026-12-02T21:55:14.7356713Z Get:8 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [323 kB]
+2026-12-02T21:55:14.7443195Z Get:9 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1728 kB]
+2026-12-02T21:55:14.7845572Z Get:10 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [348 kB]
+2026-12-02T21:55:14.7937136Z Get:11 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2010 kB]
+2026-12-02T21:55:14.8343639Z Get:12 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [455 kB]
+2026-12-02T21:55:14.8393257Z Get:22 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [804 kB]
+2026-12-02T21:55:14.8447613Z Get:13 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [59.6 kB]
+2026-12-02T21:55:14.8484349Z Get:14 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [15.1 kB]
+2026-12-02T21:55:14.8527876Z Get:15 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [31.2 kB]
+2026-12-02T21:55:14.8560236Z Get:16 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1256 kB]
+2026-12-02T21:55:14.8824004Z Get:17 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/main Translation-en [250 kB]
+2026-12-02T21:55:14.8916377Z Get:18 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1256 kB]
+2026-12-02T21:55:14.9204782Z Get:19 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [256 kB]
+2026-12-02T21:55:14.9262089Z Get:23 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [882 kB]
+2026-12-02T21:55:14.9293287Z Get:20 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1874 kB]
+2026-12-02T21:55:14.9687923Z Get:21 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [429 kB]
+2026-12-02T21:55:25.3157387Z Fetched 13.9 MB in 1s (11.2 MB/s)
+2026-12-02T21:55:26.3064139Z Reading package lists...
+2026-12-02T21:55:26.3354259Z Reading package lists...
+2026-12-02T21:55:26.5416337Z Building dependency tree...
+2026-12-02T21:55:26.5423054Z Reading state information...
+2026-12-02T21:55:26.6868465Z libgl1 is already the newest version (1.7.0-1build1).
+2026-12-02T21:55:26.6869453Z libgl1 set to manually installed.
+2026-12-02T21:55:26.6869871Z libgl1-mesa-dri is already the newest version (25.2.8-0ubuntu0.24.04.5).
+2026-12-02T21:55:26.6870309Z libgl1-mesa-dri set to manually installed.
+2026-12-02T21:55:26.6870718Z The following additional packages will be installed:
+2026-12-02T21:55:26.6873091Z   libegl-mesa0
+2026-12-02T21:55:26.7017814Z The following NEW packages will be installed:
+2026-12-02T21:55:26.7023778Z   libegl-mesa0 libegl1
+2026-12-02T21:55:26.7175111Z 0 upgraded, 2 newly installed, 0 to remove and 84 not upgraded.
+2026-12-02T21:55:26.7175526Z Need to get 146 kB of archives.
+2026-12-02T21:55:26.7175946Z After this operation, 502 kB of additional disk space will be used.
+2026-12-02T21:55:26.7176500Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-12-02T21:55:26.8136509Z Get:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libegl-mesa0 amd64 25.2.8-0ubuntu0.24.04.5 [117 kB]
+2026-12-02T21:55:26.9463076Z Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libegl1 amd64 1.7.0-1build1 [28.7 kB]
+2026-12-02T21:55:27.8341810Z Fetched 146 kB in 0s (614 kB/s)
+2026-12-02T21:55:27.9360884Z Selecting previously unselected package libegl-mesa0:amd64.
+2026-12-02T21:55:28.1100542Z (Reading database ... 
+2026-12-02T21:55:28.1100976Z (Reading database ... 5%
+2026-12-02T21:55:28.1101307Z (Reading database ... 10%
+2026-12-02T21:55:28.1101648Z (Reading database ... 15%
+2026-12-02T21:55:28.1101980Z (Reading database ... 20%
+2026-12-02T21:55:28.1102274Z (Reading database ... 25%
+2026-12-02T21:55:28.1102619Z (Reading database ... 30%
+2026-12-02T21:55:28.1102928Z (Reading database ... 35%
+2026-12-02T21:55:28.1103242Z (Reading database ... 40%
+2026-12-02T21:55:28.1103577Z (Reading database ... 45%
+2026-12-02T21:55:28.1103942Z (Reading database ... 50%
+2026-12-02T21:55:28.1817003Z (Reading database ... 55%
+2026-12-02T21:55:28.5495683Z (Reading database ... 60%
+2026-12-02T21:55:28.5940329Z (Reading database ... 65%
+2026-12-02T21:55:28.6512908Z (Reading database ... 70%
+2026-12-02T21:55:28.7517467Z (Reading database ... 75%
+2026-12-02T21:55:29.2651608Z (Reading database ... 80%
+2026-12-02T21:55:30.0861728Z (Reading database ... 85%
+2026-12-02T21:55:31.3005019Z (Reading database ... 90%
+2026-12-02T21:55:31.9653623Z (Reading database ... 95%
+2026-12-02T21:55:31.9654344Z (Reading database ... 100%
+2026-12-02T21:55:31.9654716Z (Reading database ... 216824 files and directories currently installed.)
+2026-12-02T21:55:31.9696688Z Preparing to unpack .../libegl-mesa0_25.2.8-0ubuntu0.24.04.5_amd64.deb ...
+2026-12-02T21:55:31.9719305Z Unpacking libegl-mesa0:amd64 (25.2.8-0ubuntu0.24.04.5) ...
+2026-12-02T21:55:31.9896007Z Selecting previously unselected package libegl1:amd64.
+2026-12-02T21:55:31.9995941Z Preparing to unpack .../libegl1_1.7.0-1build1_amd64.deb ...
+2026-12-02T21:55:31.9999830Z Unpacking libegl1:amd64 (1.7.0-1build1) ...
+2026-12-02T21:55:32.0249249Z Setting up libegl-mesa0:amd64 (25.2.8-0ubuntu0.24.04.5) ...
+2026-12-02T21:55:32.0262696Z Setting up libegl1:amd64 (1.7.0-1build1) ...
+2026-12-02T21:55:32.0276179Z Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+2026-12-02T21:55:37.3359260Z 
+2026-12-02T21:55:37.3360136Z Running kernel seems to be up-to-date.
+2026-12-02T21:55:37.3360693Z 
+2026-12-02T21:55:37.3360956Z No services need to be restarted.
+2026-12-02T21:55:37.3361184Z 
+2026-12-02T21:55:37.3361342Z No containers need to be restarted.
+2026-12-02T21:55:37.3361680Z 
+2026-12-02T21:55:37.3363787Z No user sessions are running outdated binaries.
+2026-12-02T21:55:37.3364205Z 
+2026-12-02T21:55:37.3364428Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-02T21:55:38.2085177Z ##[group]Run python tools/run_memory_checks.py --prepare-deps --output artifacts/memoria-q08.json
+2026-12-02T21:55:38.2085741Z [36;1mpython tools/run_memory_checks.py --prepare-deps --output artifacts/memoria-q08.json[0m
+2026-12-02T21:55:38.2109595Z shell: /usr/bin/bash -e {0}
+2026-12-02T21:55:38.2109860Z env:
+2026-12-02T21:55:38.2110134Z   PYTHONUTF8: 1
+2026-12-02T21:55:38.2110404Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-02T21:55:38.2110800Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib/pkgconfig
+2026-12-02T21:55:38.2111172Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-02T21:55:38.2111504Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-02T21:55:38.2111867Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-02T21:55:38.2112317Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib
+2026-12-02T21:55:38.2112636Z ##[endgroup]
+2026-12-02T21:57:11.1950328Z {"fixtures": 10, "valid_models": 3, "invalid_inputs": 7, "manifest_sha256": "7ceae390538e84d164b91ebf1e5cbad937bb85fe316fa9ba1aca3aa51f9cae86", "application_validated": false}
+2026-12-02T21:57:11.1952127Z {"result": "executado_com_achados", "failures": [], "incomplete": [], "capabilities": {"d_address_compiles": true, "stack_buffer_overflow_detected": true, "gc_suballocation_overflow_detected": false, "d_address_exception_works": true, "d_address_exception-rethrow_works": true, "d_leak_calibrated": true, "lsan_runtime_fatal": false, "d_leak_unsupported_on_platform": false, "d_undefined_compiles": false}, "findings": [{"case": "ISO-03", "kind": "SEGV", "known": true, "finding": "Q02-GEO-QUAD"}, {"case": "ISO-09", "kind": "SEGV", "known": true, "finding": "Q02-SER-LIMITES"}], "memory_clean": false}
+2026-12-02T21:57:11.2067812Z ##[group]Run from pathlib import Path
+2026-12-02T21:57:11.2068119Z [36;1mfrom pathlib import Path[0m
+2026-12-02T21:57:11.2068400Z [36;1mpath = Path("artifacts/memoria-q08.json")[0m
+2026-12-02T21:57:11.2069068Z [36;1mprint(path.read_text(encoding="utf-8") if path.is_file() else "Relatorio ausente: consultar o passo que falhou.")[0m
+2026-12-02T21:57:11.2072794Z shell: /opt/hostedtoolcache/Python/3.13.17/x64/bin/python {0}
+2026-12-02T21:57:11.2073130Z env:
+2026-12-02T21:57:11.2073342Z   PYTHONUTF8: 1
+2026-12-02T21:57:11.2073649Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-02T21:57:11.2074002Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib/pkgconfig
+2026-12-02T21:57:11.2074392Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-02T21:57:11.2074748Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-02T21:57:11.2075092Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-02T21:57:11.2075503Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib
+2026-12-02T21:57:11.2075787Z ##[endgroup]
+2026-12-02T21:57:11.2234202Z {
+2026-12-02T21:57:11.2234684Z   "schema_version": 1,
+2026-12-02T21:57:11.2234947Z   "stage": "Q08",
+2026-12-02T21:57:11.2235210Z   "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+2026-12-02T21:57:11.2235945Z   "source_commit": "df2b8b1493b9e2b93e073fc38ede650c93785ea1",
+2026-12-02T21:57:11.2236466Z   "policy_sha256": "9d5a20f737ff4a67b45e560805a97567bf2cc7b36323f1a724056f378621a014",
+2026-12-02T21:57:11.2237093Z   "base_lock_sha256": "d92f02a71fef5fc53820e821ab15e73c40667d850aa6c13a9ea7bcbb16290d32",
+2026-12-02T21:57:11.2237557Z   "source_sha256": {
+2026-12-02T21:57:11.2238094Z     "tests/unidade/source/app.d": "d7183549703a8a0b8b26c82f5d78e00dd00aca2445901dfbd5b04dedf179a354",
+2026-12-02T21:57:11.2238957Z     "tests/unidade/source/com_gl.d": "843dfc55cecf4dabc96912f252606b1af3cdea69ab73c6c9ac87689c458788bd",
+2026-12-02T21:57:11.2239708Z     "tests/unidade/source/contexto_gl.d": "62f003fb95a2eb15511153460f88ba8e3b67ab4500ef230d401a1688afd56e22",
+2026-12-02T21:57:11.2240433Z     "tests/unidade/source/fisica.d": "f62c000abd858a043611f0af304315c7cff2c16c39e5cbc6ece4c6f08fc1fbcb",
+2026-12-02T21:57:11.2241163Z     "tests/unidade/source/geometria.d": "fe958156303cee438fa05e27d469e40626899a3ec59c454e6aeec1ed6b022563",
+2026-12-02T21:57:11.2241893Z     "tests/unidade/source/isolados.d": "e48ca031ab716549e3074b2b64a18abc248719382762d57740108b6ec4647016",
+2026-12-02T21:57:11.2242609Z     "tests/unidade/source/nos.d": "9136e816ac1336c74d4e55e1deb4f3fbe11d8f3ae42919bae50a2ee248ae2dfd",
+2026-12-02T21:57:11.2243305Z     "tests/unidade/source/parametros.d": "e271e6755323e3cdfaaf304620a6d673b4f0d87916ab5c6f1bc754ffd7a157a5",
+2026-12-02T21:57:11.2244009Z     "tests/unidade/source/quadro.d": "d4fe5406f6dd20bd78e8c4761d883982cb943c4618102c15dfa3258e0fe88095",
+2026-12-02T21:57:11.2244710Z     "tests/unidade/source/serializacao.d": "54158f29a072ff519e2dc01f55da149688bffe0468a42e4ae0cc5288c72812a0"
+2026-12-02T21:57:11.2245257Z   },
+2026-12-02T21:57:11.2245500Z   "failures": [],
+2026-12-02T21:57:11.2245792Z   "incomplete": [],
+2026-12-02T21:57:11.2246061Z   "findings": [
+2026-12-02T21:57:11.2246331Z     {
+2026-12-02T21:57:11.2246546Z       "case": "ISO-03",
+2026-12-02T21:57:11.2246760Z       "kind": "SEGV",
+2026-12-02T21:57:11.2246984Z       "known": true,
+2026-12-02T21:57:11.2247207Z       "finding": "Q02-GEO-QUAD"
+2026-12-02T21:57:11.2247448Z     },
+2026-12-02T21:57:11.2247650Z     {
+2026-12-02T21:57:11.2247829Z       "case": "ISO-09",
+2026-12-02T21:57:11.2248068Z       "kind": "SEGV",
+2026-12-02T21:57:11.2248274Z       "known": true,
+2026-12-02T21:57:11.2248523Z       "finding": "Q02-SER-LIMITES"
+2026-12-02T21:57:11.2248967Z     }
+2026-12-02T21:57:11.2249138Z   ],
+2026-12-02T21:57:11.2249348Z   "capabilities": {
+2026-12-02T21:57:11.2249557Z     "d_address_compiles": true,
+2026-12-02T21:57:11.2249801Z     "stack_buffer_overflow_detected": true,
+2026-12-02T21:57:11.2250218Z     "gc_suballocation_overflow_detected": false,
+2026-12-02T21:57:11.2250498Z     "d_address_exception_works": true,
+2026-12-02T21:57:11.2250771Z     "d_address_exception-rethrow_works": true,
+2026-12-02T21:57:11.2251054Z     "d_leak_calibrated": true,
+2026-12-02T21:57:11.2251295Z     "lsan_runtime_fatal": false,
+2026-12-02T21:57:11.2251570Z     "d_leak_unsupported_on_platform": false,
+2026-12-02T21:57:11.2251842Z     "d_undefined_compiles": false
+2026-12-02T21:57:11.2252075Z   },
+2026-12-02T21:57:11.2252741Z   "memory_clean": false,
+2026-12-02T21:57:11.2252963Z   "leak_absence_proven": false,
+2026-12-02T21:57:11.2253204Z   "steps": {
+2026-12-02T21:57:11.2253519Z     "ldc-version": {
+2026-12-02T21:57:11.2253788Z       "command": [
+2026-12-02T21:57:11.2253982Z         "ldc2",
+2026-12-02T21:57:11.2254185Z         "--version"
+2026-12-02T21:57:11.2254398Z       ],
+2026-12-02T21:57:11.2254586Z       "exit": 0,
+2026-12-02T21:57:11.2254803Z       "timeout": false,
+2026-12-02T21:57:11.2255016Z       "seconds": 0.007,
+2026-12-02T21:57:11.2255262Z       "log": "ldc-version/output.log",
+2026-12-02T21:57:11.2255624Z       "log_sha256": "bd6c5b8b882dd68572290b93e0394e142f35165fba3249918c9abf70c723f9d8",
+2026-12-02T21:57:11.2255968Z       "diagnostics": [],
+2026-12-02T21:57:11.2256217Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2256447Z     },
+2026-12-02T21:57:11.2256636Z     "cpp-version": {
+2026-12-02T21:57:11.2256915Z       "command": [
+2026-12-02T21:57:11.2257119Z         "g++",
+2026-12-02T21:57:11.2257315Z         "--version"
+2026-12-02T21:57:11.2257525Z       ],
+2026-12-02T21:57:11.2257727Z       "exit": 0,
+2026-12-02T21:57:11.2257937Z       "timeout": false,
+2026-12-02T21:57:11.2258165Z       "seconds": 0.067,
+2026-12-02T21:57:11.2258380Z       "log": "cpp-version/output.log",
+2026-12-02T21:57:11.2259018Z       "log_sha256": "59d1cbef41d4ae78d5063d525b7aa13d18dc0493ea00537efc19b2ee398cb5a8",
+2026-12-02T21:57:11.2259512Z       "diagnostics": [],
+2026-12-02T21:57:11.2259754Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2259987Z     },
+2026-12-02T21:57:11.2260203Z     "baseline-build": {
+2026-12-02T21:57:11.2260448Z       "command": [
+2026-12-02T21:57:11.2260651Z         "ldc2",
+2026-12-02T21:57:11.2260849Z         "-i",
+2026-12-02T21:57:11.2261071Z         "-release",
+2026-12-02T21:57:11.2261270Z         "-O",
+2026-12-02T21:57:11.2261585Z         "-of=/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade",
+2026-12-02T21:57:11.2262013Z         "-J/home/runner/work/inochi-creator/inochi-creator/.deps/inochi2d/shaders",
+2026-12-02T21:57:11.2262414Z         "-I/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source",
+2026-12-02T21:57:11.2262770Z         "-d-version=InDoesRender",
+2026-12-02T21:57:11.2263051Z         "-d-version=GL_32",
+2026-12-02T21:57:11.2263288Z         "-d-version=GL_ARB_gl_spirv",
+2026-12-02T21:57:11.2263553Z         "-d-version=GL_KHR_blend_equation_advanced",
+2026-12-02T21:57:11.2263833Z         "-d-version=GL_ARB_texture_filter_anisotropic",
+2026-12-02T21:57:11.2264208Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/inochi2d",
+2026-12-02T21:57:11.2264596Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/inochi2d/source",
+2026-12-02T21:57:11.2264984Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/imagefmt",
+2026-12-02T21:57:11.2265352Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/inmath",
+2026-12-02T21:57:11.2265728Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/i2d-opengl",
+2026-12-02T21:57:11.2266244Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/i2d-opengl/source",
+2026-12-02T21:57:11.2266640Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/fghj",
+2026-12-02T21:57:11.2267021Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/fghj/source",
+2026-12-02T21:57:11.2267400Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/numem",
+2026-12-02T21:57:11.2267870Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/numem/source",
+2026-12-02T21:57:11.2268275Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/bcaa",
+2026-12-02T21:57:11.2268852Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/bcaa/source",
+2026-12-02T21:57:11.2269663Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/mir-core",
+2026-12-02T21:57:11.2270171Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/mir-core/source",
+2026-12-02T21:57:11.2270660Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/mir-algorithm",
+2026-12-02T21:57:11.2271092Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/mir-algorithm/source",
+2026-12-02T21:57:11.2271529Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/bindbc-loader",
+2026-12-02T21:57:11.2271951Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/bindbc-loader/source",
+2026-12-02T21:57:11.2272453Z         "/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/app.d",
+2026-12-02T21:57:11.2272925Z         "/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/com_gl.d",
+2026-12-02T21:57:11.2273402Z         "/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/contexto_gl.d",
+2026-12-02T21:57:11.2273843Z         "/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/fisica.d",
+2026-12-02T21:57:11.2274561Z         "/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/geometria.d",
+2026-12-02T21:57:11.2275056Z         "/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/isolados.d",
+2026-12-02T21:57:11.2275510Z         "/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/nos.d",
+2026-12-02T21:57:11.2275942Z         "/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/parametros.d",
+2026-12-02T21:57:11.2276369Z         "/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/quadro.d",
+2026-12-02T21:57:11.2276830Z         "/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/serializacao.d"
+2026-12-02T21:57:11.2277173Z       ],
+2026-12-02T21:57:11.2277381Z       "exit": 0,
+2026-12-02T21:57:11.2277623Z       "timeout": false,
+2026-12-02T21:57:11.2277830Z       "seconds": 18.727,
+2026-12-02T21:57:11.2278084Z       "log": "baseline-build/output.log",
+2026-12-02T21:57:11.2278428Z       "log_sha256": "90fa7b2435038b8250bf1f915c53ad6cbdd14413a11cb04b3a3be0abccac1a31",
+2026-12-02T21:57:11.2278957Z       "diagnostics": [],
+2026-12-02T21:57:11.2279192Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2279415Z     },
+2026-12-02T21:57:11.2279620Z     "baseline-run": {
+2026-12-02T21:57:11.2279826Z       "command": [
+2026-12-02T21:57:11.2280159Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade",
+2026-12-02T21:57:11.2280490Z         "--relatorio",
+2026-12-02T21:57:11.2280828Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/baseline-run/suite.json",
+2026-12-02T21:57:11.2281438Z         "--corpus",
+2026-12-02T21:57:11.2281735Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus"
+2026-12-02T21:57:11.2282054Z       ],
+2026-12-02T21:57:11.2282266Z       "exit": 0,
+2026-12-02T21:57:11.2282471Z       "timeout": false,
+2026-12-02T21:57:11.2282686Z       "seconds": 8.424,
+2026-12-02T21:57:11.2282951Z       "log": "baseline-run/output.log",
+2026-12-02T21:57:11.2283293Z       "log_sha256": "937e4789e5d9fca4d24d4e00372824372d7ad80702488cc982c2d5949072be2f",
+2026-12-02T21:57:11.2283650Z       "diagnostics": [],
+2026-12-02T21:57:11.2283873Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2284095Z     },
+2026-12-02T21:57:11.2284301Z     "d-address-build": {
+2026-12-02T21:57:11.2284530Z       "command": [
+2026-12-02T21:57:11.2284730Z         "ldc2",
+2026-12-02T21:57:11.2284914Z         "-release",
+2026-12-02T21:57:11.2285129Z         "-O",
+2026-12-02T21:57:11.2285317Z         "-g",
+2026-12-02T21:57:11.2285530Z         "--frame-pointer=all",
+2026-12-02T21:57:11.2285770Z         "-fsanitize=address",
+2026-12-02T21:57:11.2286135Z         "/home/runner/work/inochi-creator/inochi-creator/tests/memoria/controles.d",
+2026-12-02T21:57:11.2286551Z         "-of=/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/d-controls"
+2026-12-02T21:57:11.2286900Z       ],
+2026-12-02T21:57:11.2287094Z       "exit": 0,
+2026-12-02T21:57:11.2287297Z       "timeout": false,
+2026-12-02T21:57:11.2287521Z       "seconds": 0.484,
+2026-12-02T21:57:11.2287765Z       "log": "d-address-build/output.log",
+2026-12-02T21:57:11.2288127Z       "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+2026-12-02T21:57:11.2288485Z       "diagnostics": [],
+2026-12-02T21:57:11.2288850Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2289087Z     },
+2026-12-02T21:57:11.2289284Z     "d-address-clean": {
+2026-12-02T21:57:11.2289506Z       "command": [
+2026-12-02T21:57:11.2289819Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/d-controls",
+2026-12-02T21:57:11.2290172Z         "clean"
+2026-12-02T21:57:11.2290378Z       ],
+2026-12-02T21:57:11.2290564Z       "exit": 0,
+2026-12-02T21:57:11.2290775Z       "timeout": false,
+2026-12-02T21:57:11.2291008Z       "seconds": 0.004,
+2026-12-02T21:57:11.2291230Z       "log": "d-address-clean/output.log",
+2026-12-02T21:57:11.2291600Z       "log_sha256": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0",
+2026-12-02T21:57:11.2292431Z       "diagnostics": [],
+2026-12-02T21:57:11.2292664Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2292919Z     },
+2026-12-02T21:57:11.2293143Z     "d-address-overflow": {
+2026-12-02T21:57:11.2293386Z       "command": [
+2026-12-02T21:57:11.2293685Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/d-controls",
+2026-12-02T21:57:11.2294069Z         "overflow"
+2026-12-02T21:57:11.2294304Z       ],
+2026-12-02T21:57:11.2294480Z       "exit": 87,
+2026-12-02T21:57:11.2294707Z       "timeout": false,
+2026-12-02T21:57:11.2294916Z       "seconds": 0.051,
+2026-12-02T21:57:11.2295168Z       "log": "d-address-overflow/output.log",
+2026-12-02T21:57:11.2295524Z       "log_sha256": "f184a96b919152a32b71f96b62f1078cc19ab54d6e7c42b3c06b0d90fabf7fc1",
+2026-12-02T21:57:11.2295857Z       "diagnostics": [
+2026-12-02T21:57:11.2296095Z         "heap-buffer-overflow"
+2026-12-02T21:57:11.2296319Z       ],
+2026-12-02T21:57:11.2296561Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2296791Z     },
+2026-12-02T21:57:11.2296984Z     "d-address-uaf": {
+2026-12-02T21:57:11.2297203Z       "command": [
+2026-12-02T21:57:11.2297498Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/d-controls",
+2026-12-02T21:57:11.2297825Z         "uaf"
+2026-12-02T21:57:11.2298032Z       ],
+2026-12-02T21:57:11.2298218Z       "exit": 87,
+2026-12-02T21:57:11.2298422Z       "timeout": false,
+2026-12-02T21:57:11.2298817Z       "seconds": 0.053,
+2026-12-02T21:57:11.2299098Z       "log": "d-address-uaf/output.log",
+2026-12-02T21:57:11.2299476Z       "log_sha256": "f70be84ed8ca0a0e9db47c0d2b11b255c5347a5f62d8e6424690c289c7af4958",
+2026-12-02T21:57:11.2299812Z       "diagnostics": [
+2026-12-02T21:57:11.2300042Z         "heap-use-after-free"
+2026-12-02T21:57:11.2300279Z       ],
+2026-12-02T21:57:11.2300491Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2300718Z     },
+2026-12-02T21:57:11.2300969Z     "d-address-stack-overflow": {
+2026-12-02T21:57:11.2301196Z       "command": [
+2026-12-02T21:57:11.2301544Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/d-controls",
+2026-12-02T21:57:11.2301897Z         "stack-overflow"
+2026-12-02T21:57:11.2302119Z       ],
+2026-12-02T21:57:11.2302307Z       "exit": 87,
+2026-12-02T21:57:11.2302501Z       "timeout": false,
+2026-12-02T21:57:11.2302739Z       "seconds": 0.053,
+2026-12-02T21:57:11.2303000Z       "log": "d-address-stack-overflow/output.log",
+2026-12-02T21:57:11.2303368Z       "log_sha256": "99ffdfa866dd66d59aba3db1b67703f150be8f927ebfae834778cd4d3b67b18a",
+2026-12-02T21:57:11.2303715Z       "diagnostics": [
+2026-12-02T21:57:11.2304010Z         "stack-buffer-overflow"
+2026-12-02T21:57:11.2304281Z       ],
+2026-12-02T21:57:11.2304505Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2304730Z     },
+2026-12-02T21:57:11.2304946Z     "d-address-gc-boundary": {
+2026-12-02T21:57:11.2305176Z       "command": [
+2026-12-02T21:57:11.2305493Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/d-controls",
+2026-12-02T21:57:11.2305848Z         "gc-boundary"
+2026-12-02T21:57:11.2306041Z       ],
+2026-12-02T21:57:11.2306256Z       "exit": 0,
+2026-12-02T21:57:11.2306490Z       "timeout": false,
+2026-12-02T21:57:11.2306717Z       "seconds": 0.004,
+2026-12-02T21:57:11.2306969Z       "log": "d-address-gc-boundary/output.log",
+2026-12-02T21:57:11.2307316Z       "log_sha256": "2115cdb6bfcfb008eb2bab2bb79347cb064a48e4e7c4115ccbe4469c787bb6c4",
+2026-12-02T21:57:11.2307673Z       "diagnostics": [],
+2026-12-02T21:57:11.2307900Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2308122Z     },
+2026-12-02T21:57:11.2308355Z     "d-address-exception": {
+2026-12-02T21:57:11.2308587Z       "command": [
+2026-12-02T21:57:11.2309054Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/d-controls",
+2026-12-02T21:57:11.2309392Z         "exception"
+2026-12-02T21:57:11.2309597Z       ],
+2026-12-02T21:57:11.2309814Z       "exit": 0,
+2026-12-02T21:57:11.2310023Z       "timeout": false,
+2026-12-02T21:57:11.2310312Z       "seconds": 0.004,
+2026-12-02T21:57:11.2310554Z       "log": "d-address-exception/output.log",
+2026-12-02T21:57:11.2310898Z       "log_sha256": "25d47ea32b71b268f13c7b649db094ea678df2f7ee15cee71a1038c203137a46",
+2026-12-02T21:57:11.2311281Z       "diagnostics": [],
+2026-12-02T21:57:11.2311537Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2311823Z     },
+2026-12-02T21:57:11.2312032Z     "d-address-exception-rethrow": {
+2026-12-02T21:57:11.2312364Z       "command": [
+2026-12-02T21:57:11.2312713Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/d-controls",
+2026-12-02T21:57:11.2313069Z         "exception-rethrow"
+2026-12-02T21:57:11.2313297Z       ],
+2026-12-02T21:57:11.2313498Z       "exit": 0,
+2026-12-02T21:57:11.2314608Z       "timeout": false,
+2026-12-02T21:57:11.2314836Z       "seconds": 0.005,
+2026-12-02T21:57:11.2315116Z       "log": "d-address-exception-rethrow/output.log",
+2026-12-02T21:57:11.2315498Z       "log_sha256": "568a2421a4b95c5a3be7659f4c9b7da46560b6170a860368bbfed8464357ce54",
+2026-12-02T21:57:11.2315835Z       "diagnostics": [],
+2026-12-02T21:57:11.2316078Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2316364Z     },
+2026-12-02T21:57:11.2316556Z     "d-leak-clean": {
+2026-12-02T21:57:11.2316756Z       "command": [
+2026-12-02T21:57:11.2317073Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/d-controls",
+2026-12-02T21:57:11.2317440Z         "clean"
+2026-12-02T21:57:11.2317651Z       ],
+2026-12-02T21:57:11.2317833Z       "exit": 0,
+2026-12-02T21:57:11.2318020Z       "timeout": false,
+2026-12-02T21:57:11.2318250Z       "seconds": 0.006,
+2026-12-02T21:57:11.2318488Z       "log": "d-leak-clean/output.log",
+2026-12-02T21:57:11.2319010Z       "log_sha256": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0",
+2026-12-02T21:57:11.2319358Z       "diagnostics": [],
+2026-12-02T21:57:11.2319584Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2319812Z     },
+2026-12-02T21:57:11.2320053Z     "d-leak-positive": {
+2026-12-02T21:57:11.2320270Z       "command": [
+2026-12-02T21:57:11.2320576Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/d-controls",
+2026-12-02T21:57:11.2320904Z         "leak"
+2026-12-02T21:57:11.2321106Z       ],
+2026-12-02T21:57:11.2321305Z       "exit": 87,
+2026-12-02T21:57:11.2321492Z       "timeout": false,
+2026-12-02T21:57:11.2321719Z       "seconds": 0.051,
+2026-12-02T21:57:11.2321991Z       "log": "d-leak-positive/output.log",
+2026-12-02T21:57:11.2322378Z       "log_sha256": "1addad15eaa8d5853f0d9fb4a5c2ba0fecb7e0bbaa8ab56aa8b893facd64053b",
+2026-12-02T21:57:11.2322739Z       "diagnostics": [
+2026-12-02T21:57:11.2323009Z         "17",
+2026-12-02T21:57:11.2323222Z         "leak"
+2026-12-02T21:57:11.2323410Z       ],
+2026-12-02T21:57:11.2323619Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2323868Z     },
+2026-12-02T21:57:11.2324070Z     "sdk-address-build": {
+2026-12-02T21:57:11.2324301Z       "command": [
+2026-12-02T21:57:11.2324503Z         "ldc2",
+2026-12-02T21:57:11.2324731Z         "-i",
+2026-12-02T21:57:11.2324947Z         "-release",
+2026-12-02T21:57:11.2325140Z         "-O",
+2026-12-02T21:57:11.2325458Z         "-of=/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2325894Z         "-J/home/runner/work/inochi-creator/inochi-creator/.deps/inochi2d/shaders",
+2026-12-02T21:57:11.2326290Z         "-I/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source",
+2026-12-02T21:57:11.2326661Z         "-d-version=InDoesRender",
+2026-12-02T21:57:11.2326897Z         "-d-version=GL_32",
+2026-12-02T21:57:11.2327167Z         "-d-version=GL_ARB_gl_spirv",
+2026-12-02T21:57:11.2327428Z         "-d-version=GL_KHR_blend_equation_advanced",
+2026-12-02T21:57:11.2327711Z         "-d-version=GL_ARB_texture_filter_anisotropic",
+2026-12-02T21:57:11.2328087Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/inochi2d",
+2026-12-02T21:57:11.2328488Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/inochi2d/source",
+2026-12-02T21:57:11.2329060Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/imagefmt",
+2026-12-02T21:57:11.2329447Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/inmath",
+2026-12-02T21:57:11.2329847Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/i2d-opengl",
+2026-12-02T21:57:11.2330281Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/i2d-opengl/source",
+2026-12-02T21:57:11.2330675Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/fghj",
+2026-12-02T21:57:11.2331052Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/fghj/source",
+2026-12-02T21:57:11.2331436Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/numem",
+2026-12-02T21:57:11.2331834Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/numem/source",
+2026-12-02T21:57:11.2332217Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/bcaa",
+2026-12-02T21:57:11.2332633Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/bcaa/source",
+2026-12-02T21:57:11.2333040Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/mir-core",
+2026-12-02T21:57:11.2333433Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/mir-core/source",
+2026-12-02T21:57:11.2333855Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/mir-algorithm",
+2026-12-02T21:57:11.2334270Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/mir-algorithm/source",
+2026-12-02T21:57:11.2334680Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/bindbc-loader",
+2026-12-02T21:57:11.2335077Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/bindbc-loader/source",
+2026-12-02T21:57:11.2335428Z         "-g",
+2026-12-02T21:57:11.2335682Z         "--frame-pointer=all",
+2026-12-02T21:57:11.2335932Z         "-fsanitize=address",
+2026-12-02T21:57:11.2336252Z         "/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/app.d",
+2026-12-02T21:57:11.2336664Z         "/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/com_gl.d",
+2026-12-02T21:57:11.2337139Z         "/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/contexto_gl.d",
+2026-12-02T21:57:11.2337597Z         "/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/fisica.d",
+2026-12-02T21:57:11.2338040Z         "/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/geometria.d",
+2026-12-02T21:57:11.2338493Z         "/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/isolados.d",
+2026-12-02T21:57:11.2339119Z         "/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/nos.d",
+2026-12-02T21:57:11.2339589Z         "/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/parametros.d",
+2026-12-02T21:57:11.2340045Z         "/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/quadro.d",
+2026-12-02T21:57:11.2340485Z         "/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/serializacao.d"
+2026-12-02T21:57:11.2340838Z       ],
+2026-12-02T21:57:11.2341029Z       "exit": 0,
+2026-12-02T21:57:11.2341253Z       "timeout": false,
+2026-12-02T21:57:11.2341513Z       "seconds": 37.446,
+2026-12-02T21:57:11.2341756Z       "log": "sdk-address-build/output.log",
+2026-12-02T21:57:11.2342115Z       "log_sha256": "90fa7b2435038b8250bf1f915c53ad6cbdd14413a11cb04b3a3be0abccac1a31",
+2026-12-02T21:57:11.2342451Z       "diagnostics": [],
+2026-12-02T21:57:11.2342695Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2342936Z     },
+2026-12-02T21:57:11.2343119Z     "sdk-GEO-": {
+2026-12-02T21:57:11.2343346Z       "command": [
+2026-12-02T21:57:11.2343656Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2344044Z         "--filtro",
+2026-12-02T21:57:11.2344244Z         "GEO-",
+2026-12-02T21:57:11.2344429Z         "--corpus",
+2026-12-02T21:57:11.2344743Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus",
+2026-12-02T21:57:11.2345127Z         "--relatorio",
+2026-12-02T21:57:11.2345478Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/sdk-GEO-/suite.json"
+2026-12-02T21:57:11.2345835Z       ],
+2026-12-02T21:57:11.2346028Z       "exit": 0,
+2026-12-02T21:57:11.2346244Z       "timeout": false,
+2026-12-02T21:57:11.2346483Z       "seconds": 0.106,
+2026-12-02T21:57:11.2346724Z       "log": "sdk-GEO-/output.log",
+2026-12-02T21:57:11.2347067Z       "log_sha256": "0e44cca6415edd8a9a7b56b0f8931941a97b9e7b5522e3ee75e98fad1b4d319a",
+2026-12-02T21:57:11.2347410Z       "diagnostics": [],
+2026-12-02T21:57:11.2347650Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2347875Z     },
+2026-12-02T21:57:11.2348075Z     "sdk-leaks-GEO-": {
+2026-12-02T21:57:11.2348310Z       "command": [
+2026-12-02T21:57:11.2348761Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2349154Z         "--filtro",
+2026-12-02T21:57:11.2349360Z         "GEO-",
+2026-12-02T21:57:11.2349563Z         "--corpus",
+2026-12-02T21:57:11.2349877Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus",
+2026-12-02T21:57:11.2350197Z         "--sem-gl"
+2026-12-02T21:57:11.2350394Z       ],
+2026-12-02T21:57:11.2350590Z       "exit": 0,
+2026-12-02T21:57:11.2350810Z       "timeout": false,
+2026-12-02T21:57:11.2351035Z       "seconds": 0.009,
+2026-12-02T21:57:11.2351269Z       "log": "sdk-leaks-GEO-/output.log",
+2026-12-02T21:57:11.2351645Z       "log_sha256": "3c4b965434f2ace4b9d57df9fedc5190a0787694749e662374b9a1de660c4959",
+2026-12-02T21:57:11.2351992Z       "diagnostics": [],
+2026-12-02T21:57:11.2352314Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2352588Z     },
+2026-12-02T21:57:11.2352802Z     "sdk-NOS-": {
+2026-12-02T21:57:11.2353001Z       "command": [
+2026-12-02T21:57:11.2353391Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2353750Z         "--filtro",
+2026-12-02T21:57:11.2353959Z         "NOS-",
+2026-12-02T21:57:11.2354198Z         "--corpus",
+2026-12-02T21:57:11.2354487Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus",
+2026-12-02T21:57:11.2354877Z         "--relatorio",
+2026-12-02T21:57:11.2355228Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/sdk-NOS-/suite.json"
+2026-12-02T21:57:11.2355586Z       ],
+2026-12-02T21:57:11.2355785Z       "exit": 0,
+2026-12-02T21:57:11.2355990Z       "timeout": false,
+2026-12-02T21:57:11.2356216Z       "seconds": 0.111,
+2026-12-02T21:57:11.2356458Z       "log": "sdk-NOS-/output.log",
+2026-12-02T21:57:11.2356889Z       "log_sha256": "71a104a0f8426e06a1f6a55715841fbabea887c37800b3ead91cee997e3bfb27",
+2026-12-02T21:57:11.2357239Z       "diagnostics": [],
+2026-12-02T21:57:11.2357472Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2357708Z     },
+2026-12-02T21:57:11.2357928Z     "sdk-leaks-NOS-": {
+2026-12-02T21:57:11.2358128Z       "command": [
+2026-12-02T21:57:11.2358461Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2358981Z         "--filtro",
+2026-12-02T21:57:11.2359195Z         "NOS-",
+2026-12-02T21:57:11.2359453Z         "--corpus",
+2026-12-02T21:57:11.2359730Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus",
+2026-12-02T21:57:11.2360075Z         "--sem-gl"
+2026-12-02T21:57:11.2360276Z       ],
+2026-12-02T21:57:11.2360467Z       "exit": 0,
+2026-12-02T21:57:11.2360698Z       "timeout": false,
+2026-12-02T21:57:11.2360914Z       "seconds": 0.009,
+2026-12-02T21:57:11.2361156Z       "log": "sdk-leaks-NOS-/output.log",
+2026-12-02T21:57:11.2361511Z       "log_sha256": "36fdfbc474d8b2c424632a154c6f7a7db7d03b97f2ab30348428cf2d73a082e0",
+2026-12-02T21:57:11.2361881Z       "diagnostics": [],
+2026-12-02T21:57:11.2362136Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2362357Z     },
+2026-12-02T21:57:11.2364570Z     "sdk-PAR-": {
+2026-12-02T21:57:11.2364776Z       "command": [
+2026-12-02T21:57:11.2365145Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2365523Z         "--filtro",
+2026-12-02T21:57:11.2365721Z         "PAR-",
+2026-12-02T21:57:11.2365921Z         "--corpus",
+2026-12-02T21:57:11.2366244Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus",
+2026-12-02T21:57:11.2366569Z         "--relatorio",
+2026-12-02T21:57:11.2366921Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/sdk-PAR-/suite.json"
+2026-12-02T21:57:11.2367265Z       ],
+2026-12-02T21:57:11.2367495Z       "exit": 0,
+2026-12-02T21:57:11.2367711Z       "timeout": false,
+2026-12-02T21:57:11.2367940Z       "seconds": 0.103,
+2026-12-02T21:57:11.2368172Z       "log": "sdk-PAR-/output.log",
+2026-12-02T21:57:11.2368500Z       "log_sha256": "e9e46268b8227e5f6200f04cb9931785a601614be573275b9a94f01eec027db6",
+2026-12-02T21:57:11.2369013Z       "diagnostics": [],
+2026-12-02T21:57:11.2369252Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2369494Z     },
+2026-12-02T21:57:11.2369702Z     "sdk-leaks-PAR-": {
+2026-12-02T21:57:11.2369915Z       "command": [
+2026-12-02T21:57:11.2370207Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2370556Z         "--filtro",
+2026-12-02T21:57:11.2370859Z         "PAR-",
+2026-12-02T21:57:11.2371068Z         "--corpus",
+2026-12-02T21:57:11.2371380Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus",
+2026-12-02T21:57:11.2371698Z         "--sem-gl"
+2026-12-02T21:57:11.2371901Z       ],
+2026-12-02T21:57:11.2372103Z       "exit": 0,
+2026-12-02T21:57:11.2372317Z       "timeout": false,
+2026-12-02T21:57:11.2372533Z       "seconds": 0.009,
+2026-12-02T21:57:11.2372749Z       "log": "sdk-leaks-PAR-/output.log",
+2026-12-02T21:57:11.2373110Z       "log_sha256": "5753aa13673171914e4517385a6a556d3b4c7fc0578398286feb12590194c212",
+2026-12-02T21:57:11.2373460Z       "diagnostics": [],
+2026-12-02T21:57:11.2373724Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2373946Z     },
+2026-12-02T21:57:11.2374127Z     "sdk-FIS-": {
+2026-12-02T21:57:11.2374396Z       "command": [
+2026-12-02T21:57:11.2374720Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2375054Z         "--filtro",
+2026-12-02T21:57:11.2375263Z         "FIS-",
+2026-12-02T21:57:11.2375460Z         "--corpus",
+2026-12-02T21:57:11.2375763Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus",
+2026-12-02T21:57:11.2376138Z         "--relatorio",
+2026-12-02T21:57:11.2376531Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/sdk-FIS-/suite.json"
+2026-12-02T21:57:11.2376888Z       ],
+2026-12-02T21:57:11.2377081Z       "exit": 0,
+2026-12-02T21:57:11.2377297Z       "timeout": false,
+2026-12-02T21:57:11.2377528Z       "seconds": 0.131,
+2026-12-02T21:57:11.2377744Z       "log": "sdk-FIS-/output.log",
+2026-12-02T21:57:11.2378102Z       "log_sha256": "7671f91fa0dc9009894683bb33cf480b4ae834f7be4441db7260cfd8e1410468",
+2026-12-02T21:57:11.2378438Z       "diagnostics": [],
+2026-12-02T21:57:11.2378876Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2379119Z     },
+2026-12-02T21:57:11.2379308Z     "sdk-leaks-FIS-": {
+2026-12-02T21:57:11.2379545Z       "command": [
+2026-12-02T21:57:11.2379849Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2380185Z         "--filtro",
+2026-12-02T21:57:11.2380415Z         "FIS-",
+2026-12-02T21:57:11.2380614Z         "--corpus",
+2026-12-02T21:57:11.2380921Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus",
+2026-12-02T21:57:11.2381266Z         "--sem-gl"
+2026-12-02T21:57:11.2381462Z       ],
+2026-12-02T21:57:11.2381669Z       "exit": 0,
+2026-12-02T21:57:11.2381870Z       "timeout": false,
+2026-12-02T21:57:11.2382093Z       "seconds": 0.038,
+2026-12-02T21:57:11.2382322Z       "log": "sdk-leaks-FIS-/output.log",
+2026-12-02T21:57:11.2382738Z       "log_sha256": "5e9a3c18e61d57aa699c1fa8028bfb7f14758495a77713123fbba0a48511a5e2",
+2026-12-02T21:57:11.2383093Z       "diagnostics": [],
+2026-12-02T21:57:11.2383316Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2383541Z     },
+2026-12-02T21:57:11.2383768Z     "sdk-SER-": {
+2026-12-02T21:57:11.2383974Z       "command": [
+2026-12-02T21:57:11.2384301Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2384637Z         "--filtro",
+2026-12-02T21:57:11.2384841Z         "SER-",
+2026-12-02T21:57:11.2385048Z         "--corpus",
+2026-12-02T21:57:11.2385358Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus",
+2026-12-02T21:57:11.2385702Z         "--relatorio",
+2026-12-02T21:57:11.2386038Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/sdk-SER-/suite.json"
+2026-12-02T21:57:11.2386416Z       ],
+2026-12-02T21:57:11.2386616Z       "exit": 0,
+2026-12-02T21:57:11.2386837Z       "timeout": false,
+2026-12-02T21:57:11.2387065Z       "seconds": 0.098,
+2026-12-02T21:57:11.2387291Z       "log": "sdk-SER-/output.log",
+2026-12-02T21:57:11.2387621Z       "log_sha256": "3a9f232b736ae64ea35068c0c6dcaba0740d62695c6c42c14e4a1f35a9e7bdeb",
+2026-12-02T21:57:11.2387974Z       "diagnostics": [],
+2026-12-02T21:57:11.2388216Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2388436Z     },
+2026-12-02T21:57:11.2388805Z     "sdk-leaks-SER-": {
+2026-12-02T21:57:11.2389022Z       "command": [
+2026-12-02T21:57:11.2389361Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2389712Z         "--filtro",
+2026-12-02T21:57:11.2389920Z         "SER-",
+2026-12-02T21:57:11.2390124Z         "--corpus",
+2026-12-02T21:57:11.2390420Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus",
+2026-12-02T21:57:11.2390746Z         "--sem-gl"
+2026-12-02T21:57:11.2390961Z       ],
+2026-12-02T21:57:11.2391181Z       "exit": 0,
+2026-12-02T21:57:11.2391393Z       "timeout": false,
+2026-12-02T21:57:11.2391607Z       "seconds": 0.015,
+2026-12-02T21:57:11.2391846Z       "log": "sdk-leaks-SER-/output.log",
+2026-12-02T21:57:11.2392209Z       "log_sha256": "567badff6244b480a1b81225d07b2b6ac696899df01e5f3ea31ac2256a57f00e",
+2026-12-02T21:57:11.2392627Z       "diagnostics": [],
+2026-12-02T21:57:11.2392892Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2393122Z     },
+2026-12-02T21:57:11.2393330Z     "sdk-GL-": {
+2026-12-02T21:57:11.2393594Z       "command": [
+2026-12-02T21:57:11.2393895Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2394324Z         "--filtro",
+2026-12-02T21:57:11.2394531Z         "GL-",
+2026-12-02T21:57:11.2394740Z         "--corpus",
+2026-12-02T21:57:11.2395069Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus",
+2026-12-02T21:57:11.2395407Z         "--relatorio",
+2026-12-02T21:57:11.2395744Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/sdk-GL-/suite.json"
+2026-12-02T21:57:11.2396088Z       ],
+2026-12-02T21:57:11.2396303Z       "exit": 0,
+2026-12-02T21:57:11.2396535Z       "timeout": false,
+2026-12-02T21:57:11.2396744Z       "seconds": 0.121,
+2026-12-02T21:57:11.2397015Z       "log": "sdk-GL-/output.log",
+2026-12-02T21:57:11.2397341Z       "log_sha256": "0a4b829f13f3f93433918b3f0e86346f64a3e955c75c4aa6f133a1aebc852cf0",
+2026-12-02T21:57:11.2397669Z       "diagnostics": [],
+2026-12-02T21:57:11.2397929Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2398149Z     },
+2026-12-02T21:57:11.2398344Z     "sdk-ISO-01": {
+2026-12-02T21:57:11.2398585Z       "command": [
+2026-12-02T21:57:11.2399021Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2399412Z         "--caso-isolado",
+2026-12-02T21:57:11.2399634Z         "ISO-01",
+2026-12-02T21:57:11.2399837Z         "--corpus",
+2026-12-02T21:57:11.2400140Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus"
+2026-12-02T21:57:11.2400551Z       ],
+2026-12-02T21:57:11.2400772Z       "exit": -4,
+2026-12-02T21:57:11.2400975Z       "timeout": false,
+2026-12-02T21:57:11.2401221Z       "seconds": 0.085,
+2026-12-02T21:57:11.2401456Z       "log": "sdk-ISO-01/output.log",
+2026-12-02T21:57:11.2401823Z       "log_sha256": "cdcf56d62d3a9d9dec5e5af4984bbce8dec029ccfa94f041c17c5a37f4381ac0",
+2026-12-02T21:57:11.2402184Z       "diagnostics": [],
+2026-12-02T21:57:11.2402413Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2402621Z     },
+2026-12-02T21:57:11.2402832Z     "sdk-ISO-02": {
+2026-12-02T21:57:11.2403051Z       "command": [
+2026-12-02T21:57:11.2403357Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2403743Z         "--caso-isolado",
+2026-12-02T21:57:11.2403948Z         "ISO-02",
+2026-12-02T21:57:11.2404169Z         "--corpus",
+2026-12-02T21:57:11.2404480Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus"
+2026-12-02T21:57:11.2404796Z       ],
+2026-12-02T21:57:11.2404996Z       "exit": -4,
+2026-12-02T21:57:11.2405204Z       "timeout": false,
+2026-12-02T21:57:11.2405426Z       "seconds": 0.104,
+2026-12-02T21:57:11.2405667Z       "log": "sdk-ISO-02/output.log",
+2026-12-02T21:57:11.2406004Z       "log_sha256": "8218aa4b2e61a2dadb7a9e9fe5c86262dd695bfc80ad58d7a60c901da90854b6",
+2026-12-02T21:57:11.2406393Z       "diagnostics": [],
+2026-12-02T21:57:11.2406622Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2406855Z     },
+2026-12-02T21:57:11.2407062Z     "sdk-ISO-03": {
+2026-12-02T21:57:11.2407256Z       "command": [
+2026-12-02T21:57:11.2407590Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2407932Z         "--caso-isolado",
+2026-12-02T21:57:11.2408203Z         "ISO-03",
+2026-12-02T21:57:11.2408431Z         "--corpus",
+2026-12-02T21:57:11.2408872Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus"
+2026-12-02T21:57:11.2409229Z       ],
+2026-12-02T21:57:11.2409422Z       "exit": 87,
+2026-12-02T21:57:11.2409637Z       "timeout": false,
+2026-12-02T21:57:11.2409882Z       "seconds": 0.59,
+2026-12-02T21:57:11.2410114Z       "log": "sdk-ISO-03/output.log",
+2026-12-02T21:57:11.2410471Z       "log_sha256": "79f7d7cc04bc084ff3fc09594bffd564c1f0a2f30cbc88b9ee8d8de801b079f5",
+2026-12-02T21:57:11.2410814Z       "diagnostics": [
+2026-12-02T21:57:11.2411010Z         "SEGV"
+2026-12-02T21:57:11.2411270Z       ],
+2026-12-02T21:57:11.2411469Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2411703Z     },
+2026-12-02T21:57:11.2411889Z     "sdk-ISO-04": {
+2026-12-02T21:57:11.2412133Z       "command": [
+2026-12-02T21:57:11.2412550Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2412897Z         "--caso-isolado",
+2026-12-02T21:57:11.2413111Z         "ISO-04",
+2026-12-02T21:57:11.2413323Z         "--corpus",
+2026-12-02T21:57:11.2413633Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus"
+2026-12-02T21:57:11.2413991Z       ],
+2026-12-02T21:57:11.2414181Z       "exit": 0,
+2026-12-02T21:57:11.2414386Z       "timeout": false,
+2026-12-02T21:57:11.2414610Z       "seconds": 0.101,
+2026-12-02T21:57:11.2414836Z       "log": "sdk-ISO-04/output.log",
+2026-12-02T21:57:11.2415206Z       "log_sha256": "7071029efdb2afa1b7240781752f8be593dc4fcd9eb1155e575dd8d4be58750f",
+2026-12-02T21:57:11.2415546Z       "diagnostics": [],
+2026-12-02T21:57:11.2415760Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2416074Z     },
+2026-12-02T21:57:11.2416267Z     "sdk-ISO-05": {
+2026-12-02T21:57:11.2416496Z       "command": [
+2026-12-02T21:57:11.2416801Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2417130Z         "--caso-isolado",
+2026-12-02T21:57:11.2417364Z         "ISO-05",
+2026-12-02T21:57:11.2417566Z         "--corpus",
+2026-12-02T21:57:11.2417873Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus"
+2026-12-02T21:57:11.2418247Z       ],
+2026-12-02T21:57:11.2418440Z       "exit": 3,
+2026-12-02T21:57:11.2418854Z       "timeout": false,
+2026-12-02T21:57:11.2419091Z       "seconds": 0.105,
+2026-12-02T21:57:11.2419323Z       "log": "sdk-ISO-05/output.log",
+2026-12-02T21:57:11.2419666Z       "log_sha256": "0000083990b5c86011e721f4336d2f2c2421977988869e1b7e5060338f867859",
+2026-12-02T21:57:11.2419998Z       "diagnostics": [],
+2026-12-02T21:57:11.2420237Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2420475Z     },
+2026-12-02T21:57:11.2420657Z     "sdk-ISO-06": {
+2026-12-02T21:57:11.2420881Z       "command": [
+2026-12-02T21:57:11.2421218Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2421576Z         "--caso-isolado",
+2026-12-02T21:57:11.2421809Z         "ISO-06",
+2026-12-02T21:57:11.2422001Z         "--corpus",
+2026-12-02T21:57:11.2422317Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus"
+2026-12-02T21:57:11.2422637Z       ],
+2026-12-02T21:57:11.2422826Z       "exit": 0,
+2026-12-02T21:57:11.2423057Z       "timeout": false,
+2026-12-02T21:57:11.2423275Z       "seconds": 0.112,
+2026-12-02T21:57:11.2423532Z       "log": "sdk-ISO-06/output.log",
+2026-12-02T21:57:11.2423879Z       "log_sha256": "ff0f84f7e8cb5ff8e690c04f036b9d8ff04f99c1b198bbe2951bae7a576e996d",
+2026-12-02T21:57:11.2424230Z       "diagnostics": [],
+2026-12-02T21:57:11.2424480Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2424706Z     },
+2026-12-02T21:57:11.2424904Z     "sdk-ISO-07": {
+2026-12-02T21:57:11.2425108Z       "command": [
+2026-12-02T21:57:11.2425401Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2425789Z         "--caso-isolado",
+2026-12-02T21:57:11.2426033Z         "ISO-07",
+2026-12-02T21:57:11.2426247Z         "--corpus",
+2026-12-02T21:57:11.2426584Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus"
+2026-12-02T21:57:11.2426895Z       ],
+2026-12-02T21:57:11.2427120Z       "exit": 3,
+2026-12-02T21:57:11.2427326Z       "timeout": false,
+2026-12-02T21:57:11.2427537Z       "seconds": 0.098,
+2026-12-02T21:57:11.2427773Z       "log": "sdk-ISO-07/output.log",
+2026-12-02T21:57:11.2428112Z       "log_sha256": "8a4d8afe3e46bb8169a15a62e0862541ab3635b0d0e55f341c8f09881ea46c7e",
+2026-12-02T21:57:11.2428506Z       "diagnostics": [],
+2026-12-02T21:57:11.2428883Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2429120Z     },
+2026-12-02T21:57:11.2429321Z     "sdk-ISO-08": {
+2026-12-02T21:57:11.2429528Z       "command": [
+2026-12-02T21:57:11.2429958Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2430316Z         "--caso-isolado",
+2026-12-02T21:57:11.2430525Z         "ISO-08",
+2026-12-02T21:57:11.2430754Z         "--corpus",
+2026-12-02T21:57:11.2431046Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus"
+2026-12-02T21:57:11.2431422Z       ],
+2026-12-02T21:57:11.2431611Z       "exit": 3,
+2026-12-02T21:57:11.2431805Z       "timeout": false,
+2026-12-02T21:57:11.2432041Z       "seconds": 0.096,
+2026-12-02T21:57:11.2432338Z       "log": "sdk-ISO-08/output.log",
+2026-12-02T21:57:11.2432728Z       "log_sha256": "8a4d8afe3e46bb8169a15a62e0862541ab3635b0d0e55f341c8f09881ea46c7e",
+2026-12-02T21:57:11.2433090Z       "diagnostics": [],
+2026-12-02T21:57:11.2433332Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2433575Z     },
+2026-12-02T21:57:11.2433802Z     "sdk-ISO-09": {
+2026-12-02T21:57:11.2434026Z       "command": [
+2026-12-02T21:57:11.2434357Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2434718Z         "--caso-isolado",
+2026-12-02T21:57:11.2434971Z         "ISO-09",
+2026-12-02T21:57:11.2435171Z         "--corpus",
+2026-12-02T21:57:11.2435464Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus"
+2026-12-02T21:57:11.2435800Z       ],
+2026-12-02T21:57:11.2436052Z       "exit": 87,
+2026-12-02T21:57:11.2436297Z       "timeout": false,
+2026-12-02T21:57:11.2436525Z       "seconds": 0.59,
+2026-12-02T21:57:11.2436739Z       "log": "sdk-ISO-09/output.log",
+2026-12-02T21:57:11.2437141Z       "log_sha256": "24f6d6042791cf1b177c91c6a551995c75a696222791e8cf990d4a387adf00bd",
+2026-12-02T21:57:11.2437482Z       "diagnostics": [
+2026-12-02T21:57:11.2437693Z         "SEGV"
+2026-12-02T21:57:11.2437895Z       ],
+2026-12-02T21:57:11.2438115Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2438344Z     },
+2026-12-02T21:57:11.2438555Z     "sdk-ISO-10": {
+2026-12-02T21:57:11.2438908Z       "command": [
+2026-12-02T21:57:11.2439247Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2439588Z         "--caso-isolado",
+2026-12-02T21:57:11.2439809Z         "ISO-10",
+2026-12-02T21:57:11.2440009Z         "--corpus",
+2026-12-02T21:57:11.2440287Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus"
+2026-12-02T21:57:11.2440628Z       ],
+2026-12-02T21:57:11.2440831Z       "exit": 3,
+2026-12-02T21:57:11.2441125Z       "timeout": false,
+2026-12-02T21:57:11.2441342Z       "seconds": 0.094,
+2026-12-02T21:57:11.2441553Z       "log": "sdk-ISO-10/output.log",
+2026-12-02T21:57:11.2441925Z       "log_sha256": "a5e257d89534b1c17a28f268c760b20f07598c704af736c996936bb680ecabc5",
+2026-12-02T21:57:11.2442262Z       "diagnostics": [],
+2026-12-02T21:57:11.2442490Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2442725Z     },
+2026-12-02T21:57:11.2442912Z     "sdk-ISO-11": {
+2026-12-02T21:57:11.2443128Z       "command": [
+2026-12-02T21:57:11.2443451Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2443829Z         "--caso-isolado",
+2026-12-02T21:57:11.2444052Z         "ISO-11",
+2026-12-02T21:57:11.2444256Z         "--corpus",
+2026-12-02T21:57:11.2444571Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus"
+2026-12-02T21:57:11.2444887Z       ],
+2026-12-02T21:57:11.2445067Z       "exit": 0,
+2026-12-02T21:57:11.2445294Z       "timeout": false,
+2026-12-02T21:57:11.2445507Z       "seconds": 0.128,
+2026-12-02T21:57:11.2445731Z       "log": "sdk-ISO-11/output.log",
+2026-12-02T21:57:11.2446126Z       "log_sha256": "77955afecb412b0aeddeba28e6a2d921c2ce0cfd2f29d0b1d55982965a92b582",
+2026-12-02T21:57:11.2446454Z       "diagnostics": [],
+2026-12-02T21:57:11.2446699Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2446917Z     },
+2026-12-02T21:57:11.2447105Z     "sdk-ISO-12": {
+2026-12-02T21:57:11.2447331Z       "command": [
+2026-12-02T21:57:11.2447739Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2448096Z         "--caso-isolado",
+2026-12-02T21:57:11.2448314Z         "ISO-12",
+2026-12-02T21:57:11.2448561Z         "--corpus",
+2026-12-02T21:57:11.2449005Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus"
+2026-12-02T21:57:11.2449332Z       ],
+2026-12-02T21:57:11.2449540Z       "exit": 0,
+2026-12-02T21:57:11.2449750Z       "timeout": false,
+2026-12-02T21:57:11.2449973Z       "seconds": 0.129,
+2026-12-02T21:57:11.2450224Z       "log": "sdk-ISO-12/output.log",
+2026-12-02T21:57:11.2450576Z       "log_sha256": "77955afecb412b0aeddeba28e6a2d921c2ce0cfd2f29d0b1d55982965a92b582",
+2026-12-02T21:57:11.2450923Z       "diagnostics": [],
+2026-12-02T21:57:11.2451182Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2451409Z     },
+2026-12-02T21:57:11.2451619Z     "sdk-ISO-13": {
+2026-12-02T21:57:11.2453972Z       "command": [
+2026-12-02T21:57:11.2454317Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/unidade-asan",
+2026-12-02T21:57:11.2454669Z         "--caso-isolado",
+2026-12-02T21:57:11.2454902Z         "ISO-13",
+2026-12-02T21:57:11.2455111Z         "--corpus",
+2026-12-02T21:57:11.2455402Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/corpus"
+2026-12-02T21:57:11.2455751Z       ],
+2026-12-02T21:57:11.2456009Z       "exit": 0,
+2026-12-02T21:57:11.2456229Z       "timeout": false,
+2026-12-02T21:57:11.2456453Z       "seconds": 0.131,
+2026-12-02T21:57:11.2456683Z       "log": "sdk-ISO-13/output.log",
+2026-12-02T21:57:11.2457015Z       "log_sha256": "77955afecb412b0aeddeba28e6a2d921c2ce0cfd2f29d0b1d55982965a92b582",
+2026-12-02T21:57:11.2457386Z       "diagnostics": [],
+2026-12-02T21:57:11.2457626Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2457848Z     },
+2026-12-02T21:57:11.2458085Z     "d-undefined-probe": {
+2026-12-02T21:57:11.2458343Z       "command": [
+2026-12-02T21:57:11.2458558Z         "ldc2",
+2026-12-02T21:57:11.2458930Z         "-fsanitize=undefined",
+2026-12-02T21:57:11.2459200Z         "-c",
+2026-12-02T21:57:11.2459504Z         "/home/runner/work/inochi-creator/inochi-creator/tests/memoria/controles.d"
+2026-12-02T21:57:11.2459827Z       ],
+2026-12-02T21:57:11.2460025Z       "exit": 1,
+2026-12-02T21:57:11.2460243Z       "timeout": false,
+2026-12-02T21:57:11.2460442Z       "seconds": 0.008,
+2026-12-02T21:57:11.2460724Z       "log": "d-undefined-probe/output.log",
+2026-12-02T21:57:11.2461081Z       "log_sha256": "4aa0402ef725749d7ca29d7b46e3fa4abce0807013f10ec4b26c0d6f6cf0f8d3",
+2026-12-02T21:57:11.2461428Z       "diagnostics": [],
+2026-12-02T21:57:11.2461672Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2461882Z     },
+2026-12-02T21:57:11.2462105Z     "cpp-address-build": {
+2026-12-02T21:57:11.2462331Z       "command": [
+2026-12-02T21:57:11.2462528Z         "g++",
+2026-12-02T21:57:11.2462748Z         "-O1",
+2026-12-02T21:57:11.2462956Z         "-g",
+2026-12-02T21:57:11.2463185Z         "-fno-omit-frame-pointer",
+2026-12-02T21:57:11.2463435Z         "-fsanitize=address",
+2026-12-02T21:57:11.2463756Z         "/home/runner/work/inochi-creator/inochi-creator/tests/memoria/controles.cpp",
+2026-12-02T21:57:11.2464114Z         "-o",
+2026-12-02T21:57:11.2464411Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/cpp-controls"
+2026-12-02T21:57:11.2464801Z       ],
+2026-12-02T21:57:11.2464986Z       "exit": 0,
+2026-12-02T21:57:11.2465176Z       "timeout": false,
+2026-12-02T21:57:11.2465450Z       "seconds": 2.216,
+2026-12-02T21:57:11.2465683Z       "log": "cpp-address-build/output.log",
+2026-12-02T21:57:11.2466050Z       "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+2026-12-02T21:57:11.2466388Z       "diagnostics": [],
+2026-12-02T21:57:11.2466605Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2466860Z     },
+2026-12-02T21:57:11.2467051Z     "cpp-clean": {
+2026-12-02T21:57:11.2467257Z       "command": [
+2026-12-02T21:57:11.2467690Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/cpp-controls",
+2026-12-02T21:57:11.2468066Z         "clean"
+2026-12-02T21:57:11.2468285Z       ],
+2026-12-02T21:57:11.2468474Z       "exit": 0,
+2026-12-02T21:57:11.2468879Z       "timeout": false,
+2026-12-02T21:57:11.2469105Z       "seconds": 0.089,
+2026-12-02T21:57:11.2469353Z       "log": "cpp-clean/output.log",
+2026-12-02T21:57:11.2469708Z       "log_sha256": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0",
+2026-12-02T21:57:11.2470050Z       "diagnostics": [],
+2026-12-02T21:57:11.2470267Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2470510Z     },
+2026-12-02T21:57:11.2470754Z     "cpp-overflow": {
+2026-12-02T21:57:11.2470973Z       "command": [
+2026-12-02T21:57:11.2471278Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/cpp-controls",
+2026-12-02T21:57:11.2471602Z         "overflow"
+2026-12-02T21:57:11.2471819Z       ],
+2026-12-02T21:57:11.2472022Z       "exit": 87,
+2026-12-02T21:57:11.2472231Z       "timeout": false,
+2026-12-02T21:57:11.2472557Z       "seconds": 0.189,
+2026-12-02T21:57:11.2472796Z       "log": "cpp-overflow/output.log",
+2026-12-02T21:57:11.2473192Z       "log_sha256": "5d9796d333e49657a5bdb75ca6aa8e774b4148bd981dec0f7d8442c22e98348a",
+2026-12-02T21:57:11.2473552Z       "diagnostics": [
+2026-12-02T21:57:11.2473789Z         "heap-buffer-overflow"
+2026-12-02T21:57:11.2474086Z       ],
+2026-12-02T21:57:11.2474294Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2474535Z     },
+2026-12-02T21:57:11.2474758Z     "cpp-uaf": {
+2026-12-02T21:57:11.2474947Z       "command": [
+2026-12-02T21:57:11.2475272Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/cpp-controls",
+2026-12-02T21:57:11.2475635Z         "uaf"
+2026-12-02T21:57:11.2475885Z       ],
+2026-12-02T21:57:11.2476088Z       "exit": 87,
+2026-12-02T21:57:11.2476282Z       "timeout": false,
+2026-12-02T21:57:11.2476517Z       "seconds": 0.012,
+2026-12-02T21:57:11.2476744Z       "log": "cpp-uaf/output.log",
+2026-12-02T21:57:11.2477075Z       "log_sha256": "76e7a06ef0c8b95112574b36c3654137ba56342753b650a2404c442f6b987e7f",
+2026-12-02T21:57:11.2477435Z       "diagnostics": [
+2026-12-02T21:57:11.2477661Z         "heap-use-after-free"
+2026-12-02T21:57:11.2477895Z       ],
+2026-12-02T21:57:11.2478122Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2478345Z     },
+2026-12-02T21:57:11.2478576Z     "cpp-undefined-build": {
+2026-12-02T21:57:11.2478990Z       "command": [
+2026-12-02T21:57:11.2479253Z         "g++",
+2026-12-02T21:57:11.2479447Z         "-O1",
+2026-12-02T21:57:11.2479630Z         "-g",
+2026-12-02T21:57:11.2479873Z         "-fsanitize=undefined",
+2026-12-02T21:57:11.2480123Z         "-fno-sanitize-recover=undefined",
+2026-12-02T21:57:11.2480509Z         "/home/runner/work/inochi-creator/inochi-creator/tests/memoria/controles.cpp",
+2026-12-02T21:57:11.2480836Z         "-o",
+2026-12-02T21:57:11.2481159Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/cpp-undefined-control"
+2026-12-02T21:57:11.2481561Z       ],
+2026-12-02T21:57:11.2481756Z       "exit": 0,
+2026-12-02T21:57:11.2481959Z       "timeout": false,
+2026-12-02T21:57:11.2482183Z       "seconds": 0.114,
+2026-12-02T21:57:11.2482422Z       "log": "cpp-undefined-build/output.log",
+2026-12-02T21:57:11.2482809Z       "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+2026-12-02T21:57:11.2483173Z       "diagnostics": [],
+2026-12-02T21:57:11.2483397Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2483626Z     },
+2026-12-02T21:57:11.2483816Z     "cpp-undefined": {
+2026-12-02T21:57:11.2484056Z       "command": [
+2026-12-02T21:57:11.2484393Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/cpp-undefined-control",
+2026-12-02T21:57:11.2484743Z         "undefined"
+2026-12-02T21:57:11.2484967Z       ],
+2026-12-02T21:57:11.2485154Z       "exit": 1,
+2026-12-02T21:57:11.2485379Z       "timeout": false,
+2026-12-02T21:57:11.2485634Z       "seconds": 0.085,
+2026-12-02T21:57:11.2485908Z       "log": "cpp-undefined/output.log",
+2026-12-02T21:57:11.2486278Z       "log_sha256": "a023a2fd5bc6d0f196fd14224a75e3760e1c058efbe4363f20d6df2ce34c5de5",
+2026-12-02T21:57:11.2486637Z       "diagnostics": [
+2026-12-02T21:57:11.2486871Z         "undefined-behavior"
+2026-12-02T21:57:11.2487108Z       ],
+2026-12-02T21:57:11.2487308Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2487538Z     },
+2026-12-02T21:57:11.2487730Z     "profile-build": {
+2026-12-02T21:57:11.2487991Z       "command": [
+2026-12-02T21:57:11.2488202Z         "ldc2",
+2026-12-02T21:57:11.2488397Z         "-i",
+2026-12-02T21:57:11.2488745Z         "-release",
+2026-12-02T21:57:11.2488977Z         "-O",
+2026-12-02T21:57:11.2489277Z         "-of=/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/perfil-sdk",
+2026-12-02T21:57:11.2489788Z         "-J/home/runner/work/inochi-creator/inochi-creator/.deps/inochi2d/shaders",
+2026-12-02T21:57:11.2490208Z         "-I/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source",
+2026-12-02T21:57:11.2490547Z         "-d-version=InDoesRender",
+2026-12-02T21:57:11.2490850Z         "-d-version=GL_32",
+2026-12-02T21:57:11.2491078Z         "-d-version=GL_ARB_gl_spirv",
+2026-12-02T21:57:11.2491373Z         "-d-version=GL_KHR_blend_equation_advanced",
+2026-12-02T21:57:11.2491673Z         "-d-version=GL_ARB_texture_filter_anisotropic",
+2026-12-02T21:57:11.2492068Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/inochi2d",
+2026-12-02T21:57:11.2492488Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/inochi2d/source",
+2026-12-02T21:57:11.2492881Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/imagefmt",
+2026-12-02T21:57:11.2493258Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/inmath",
+2026-12-02T21:57:11.2493661Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/i2d-opengl",
+2026-12-02T21:57:11.2494054Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/i2d-opengl/source",
+2026-12-02T21:57:11.2494471Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/fghj",
+2026-12-02T21:57:11.2494844Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/fghj/source",
+2026-12-02T21:57:11.2495227Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/numem",
+2026-12-02T21:57:11.2495601Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/numem/source",
+2026-12-02T21:57:11.2495963Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/bcaa",
+2026-12-02T21:57:11.2496402Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/bcaa/source",
+2026-12-02T21:57:11.2496777Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/mir-core",
+2026-12-02T21:57:11.2497172Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/mir-core/source",
+2026-12-02T21:57:11.2497574Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/mir-algorithm",
+2026-12-02T21:57:11.2497971Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/mir-algorithm/source",
+2026-12-02T21:57:11.2498416Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/bindbc-loader",
+2026-12-02T21:57:11.2498962Z         "-I/home/runner/work/inochi-creator/inochi-creator/.deps/bindbc-loader/source",
+2026-12-02T21:57:11.2499426Z         "/home/runner/work/inochi-creator/inochi-creator/tests/memoria/perfil_sdk.d"
+2026-12-02T21:57:11.2499752Z       ],
+2026-12-02T21:57:11.2499934Z       "exit": 0,
+2026-12-02T21:57:11.2500227Z       "timeout": false,
+2026-12-02T21:57:11.2500449Z       "seconds": 16.083,
+2026-12-02T21:57:11.2500688Z       "log": "profile-build/output.log",
+2026-12-02T21:57:11.2501043Z       "log_sha256": "90fa7b2435038b8250bf1f915c53ad6cbdd14413a11cb04b3a3be0abccac1a31",
+2026-12-02T21:57:11.2501380Z       "diagnostics": [],
+2026-12-02T21:57:11.2501661Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2501886Z     },
+2026-12-02T21:57:11.2502077Z     "profile-run": {
+2026-12-02T21:57:11.2502296Z       "command": [
+2026-12-02T21:57:11.2502666Z         "/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/perfil-sdk"
+2026-12-02T21:57:11.2503008Z       ],
+2026-12-02T21:57:11.2503196Z       "exit": 0,
+2026-12-02T21:57:11.2503391Z       "timeout": false,
+2026-12-02T21:57:11.2503627Z       "seconds": 0.145,
+2026-12-02T21:57:11.2503851Z       "log": "profile-run/output.log",
+2026-12-02T21:57:11.2504241Z       "log_sha256": "21b25ec39dc8e5671add79758a8552e737c91d9e4b374fc5d28e2f5ff3f473f1",
+2026-12-02T21:57:11.2504579Z       "diagnostics": [],
+2026-12-02T21:57:11.2504796Z       "lsan_unavailable": false
+2026-12-02T21:57:11.2505042Z     }
+2026-12-02T21:57:11.2505244Z   },
+2026-12-02T21:57:11.2505431Z   "limits": [
+2026-12-02T21:57:11.2505803Z     "Known diagnostics are findings, never evidence of memory safety. Unexpected diagnostics fail the campaign.",
+2026-12-02T21:57:11.2506427Z     "D GC suballocation boundaries can be invisible to ASan native allocation interceptors. The gc-boundary control records this limitation.",
+2026-12-02T21:57:11.2507139Z     "LDC 1.40.0 does not offer -fsanitize=undefined. C++ UBSan uses GCC and the existing P03 ABI pilot on Linux.",
+2026-12-02T21:57:11.2507732Z     "LSan must detect an intentional 17-byte native leak and accept a clean process. Runtime fatal errors are incomplete results.",
+2026-12-02T21:57:11.2508303Z     "Q02-SER-MODO and Q02-SER-TIPO are logical failures; absence of an ASan diagnostic cannot clear them.",
+2026-12-02T21:57:11.2509039Z     "The bounded GC observation is not a UI latency measurement, Windows clean installation test or 24-hour stress test.",
+2026-12-02T21:57:11.2509613Z     "LDC SDK ASan and GCC C++ sanitizer processes remain separate; no second runtime is preloaded into the SDK process.",
+2026-12-02T21:57:11.2510186Z     "The existing P03 suppression remains restricted to bindbc-loader addErr. Q08 introduces no suppressions."
+2026-12-02T21:57:11.2510672Z   ],
+2026-12-02T21:57:11.2510865Z   "dependencies": {
+2026-12-02T21:57:11.2511084Z     "inochi2d": {
+2026-12-02T21:57:11.2511337Z       "commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+2026-12-02T21:57:11.2511667Z       "tree": "927985bfed8a7c438fc0c7fdbab67a1dfcee9bd4"
+2026-12-02T21:57:11.2511946Z     },
+2026-12-02T21:57:11.2512129Z     "imagefmt": {
+2026-12-02T21:57:11.2512495Z       "commit": "6a3a974031843bb99048ab02f216435ceafec03d",
+2026-12-02T21:57:11.2512813Z       "tree": "c619ee4cda644c31ea3c856366375fc07404a65b"
+2026-12-02T21:57:11.2513140Z     },
+2026-12-02T21:57:11.2513357Z     "inmath": {
+2026-12-02T21:57:11.2513597Z       "commit": "c126d978e2034675dbd58eb110e735ba91b805ab",
+2026-12-02T21:57:11.2513942Z       "tree": "e7aee84fb8bf157ee47d99eeb87ecc60f655f402"
+2026-12-02T21:57:11.2514214Z     },
+2026-12-02T21:57:11.2514409Z     "i2d-opengl": {
+2026-12-02T21:57:11.2514692Z       "commit": "985ab89dd82aafc7f0733e855096a38b4a612762",
+2026-12-02T21:57:11.2515029Z       "tree": "a204d330f5140c504dd225e30bad3ca25990cf19"
+2026-12-02T21:57:11.2515294Z     },
+2026-12-02T21:57:11.2515506Z     "fghj": {
+2026-12-02T21:57:11.2515753Z       "commit": "cb73df65e289c820e801c62401c8048c03c806bf",
+2026-12-02T21:57:11.2516080Z       "tree": "f4db6e2e646db186faee9351c153d2522685e4dd"
+2026-12-02T21:57:11.2516340Z     },
+2026-12-02T21:57:11.2516538Z     "numem": {
+2026-12-02T21:57:11.2516780Z       "commit": "eec2a935d8cdcae32efce08f8e0023c69b2c38f7",
+2026-12-02T21:57:11.2517268Z       "tree": "3eda895830c8a3986a19177d8c386831d51832e8"
+2026-12-02T21:57:11.2517523Z     },
+2026-12-02T21:57:11.2517697Z     "bcaa": {
+2026-12-02T21:57:11.2517984Z       "commit": "88c9ca896e584ce4c25abc1a3b55d198df73daea",
+2026-12-02T21:57:11.2518288Z       "tree": "db10534853220acef8d917d71b8986ca39c43d1c"
+2026-12-02T21:57:11.2518570Z     },
+2026-12-02T21:57:11.2518943Z     "mir-core": {
+2026-12-02T21:57:11.2519179Z       "commit": "4397b03a804b0368100e99252016c7b32aa562d1",
+2026-12-02T21:57:11.2519508Z       "tree": "ba93f5ffaa80777aaf5afaa6faceafd754471d3d"
+2026-12-02T21:57:11.2519780Z     },
+2026-12-02T21:57:11.2519995Z     "mir-algorithm": {
+2026-12-02T21:57:11.2520327Z       "commit": "ba6d483de5024101d15e3609bd5f3461e4aa1d3a",
+2026-12-02T21:57:11.2520645Z       "tree": "777d1511e9ece4a1cdccc18a378f5faa1e723c30"
+2026-12-02T21:57:11.2520930Z     },
+2026-12-02T21:57:11.2521178Z     "bindbc-loader": {
+2026-12-02T21:57:11.2521444Z       "commit": "7a909f39681616399197511d0f002c405c386b5e",
+2026-12-02T21:57:11.2521744Z       "tree": "f92e3ded27762d6f674ec20f6100e31e52bf9495"
+2026-12-02T21:57:11.2522010Z     }
+2026-12-02T21:57:11.2522206Z   },
+2026-12-02T21:57:11.2522435Z   "sdk_commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+2026-12-02T21:57:11.2522715Z   "sem_gl": false,
+2026-12-02T21:57:11.2522966Z   "baseline": {
+2026-12-02T21:57:11.2523171Z     "aprovados": 77,
+2026-12-02T21:57:11.2523387Z     "casos": [
+2026-12-02T21:57:11.2523578Z       {
+2026-12-02T21:57:11.2523787Z         "area": "geometria",
+2026-12-02T21:57:11.2524031Z         "detalhe": "",
+2026-12-02T21:57:11.2524237Z         "id": "GEO-01",
+2026-12-02T21:57:11.2524452Z         "ms": 0.0,
+2026-12-02T21:57:11.2524684Z         "nome": "ponto_no_triangulo",
+2026-12-02T21:57:11.2524951Z         "observacao": "",
+2026-12-02T21:57:11.2525218Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2525462Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2525688Z       },
+2026-12-02T21:57:11.2525884Z       {
+2026-12-02T21:57:11.2526101Z         "area": "geometria",
+2026-12-02T21:57:11.2526380Z         "detalhe": "",
+2026-12-02T21:57:11.2526594Z         "id": "GEO-02",
+2026-12-02T21:57:11.2526797Z         "ms": 0.004,
+2026-12-02T21:57:11.2527060Z         "nome": "triangulo_que_contem",
+2026-12-02T21:57:11.2527311Z         "observacao": "",
+2026-12-02T21:57:11.2527582Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2527826Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2528041Z       },
+2026-12-02T21:57:11.2528269Z       {
+2026-12-02T21:57:11.2528467Z         "area": "geometria",
+2026-12-02T21:57:11.2528842Z         "detalhe": "",
+2026-12-02T21:57:11.2529068Z         "id": "GEO-03",
+2026-12-02T21:57:11.2529285Z         "ms": 0.01,
+2026-12-02T21:57:11.2529537Z         "nome": "coordenadas_no_triangulo",
+2026-12-02T21:57:11.2529800Z         "observacao": "",
+2026-12-02T21:57:11.2530066Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2530314Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2530537Z       },
+2026-12-02T21:57:11.2530752Z       {
+2026-12-02T21:57:11.2530948Z         "area": "geometria",
+2026-12-02T21:57:11.2531162Z         "detalhe": "",
+2026-12-02T21:57:11.2531396Z         "id": "GEO-04",
+2026-12-02T21:57:11.2531659Z         "ms": 0.001,
+2026-12-02T21:57:11.2531874Z         "nome": "malha_basica",
+2026-12-02T21:57:11.2532153Z         "observacao": "",
+2026-12-02T21:57:11.2532370Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2532628Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2532853Z       },
+2026-12-02T21:57:11.2532927Z       {
+2026-12-02T21:57:11.2533050Z         "area": "geometria",
+2026-12-02T21:57:11.2533164Z         "detalhe": "",
+2026-12-02T21:57:11.2533245Z         "id": "GEO-05",
+2026-12-02T21:57:11.2533347Z         "ms": 0.0,
+2026-12-02T21:57:11.2533438Z         "nome": "corrige_sentido",
+2026-12-02T21:57:11.2533545Z         "observacao": "",
+2026-12-02T21:57:11.2533642Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2533756Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2533829Z       },
+2026-12-02T21:57:11.2533934Z       {
+2026-12-02T21:57:11.2534059Z         "area": "geometria",
+2026-12-02T21:57:11.2534147Z         "detalhe": "",
+2026-12-02T21:57:11.2534251Z         "id": "GEO-06",
+2026-12-02T21:57:11.2534326Z         "ms": 0.001,
+2026-12-02T21:57:11.2534448Z         "nome": "copia_independente",
+2026-12-02T21:57:11.2534518Z         "observacao": "",
+2026-12-02T21:57:11.2534653Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2534763Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2534834Z       },
+2026-12-02T21:57:11.2534930Z       {
+2026-12-02T21:57:11.2535014Z         "area": "geometria",
+2026-12-02T21:57:11.2535143Z         "detalhe": "",
+2026-12-02T21:57:11.2535286Z         "id": "GEO-07",
+2026-12-02T21:57:11.2535391Z         "ms": 0.0,
+2026-12-02T21:57:11.2535517Z         "nome": "copia_compartilha_grade",
+2026-12-02T21:57:11.2535951Z         "observacao": "Q02-GEO-COPIA: MeshData.copy() não duplica gridAxes",
+2026-12-02T21:57:11.2536088Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2536179Z         "tipo": "achado"
+2026-12-02T21:57:11.2536279Z       },
+2026-12-02T21:57:11.2536364Z       {
+2026-12-02T21:57:11.2536462Z         "area": "geometria",
+2026-12-02T21:57:11.2536588Z         "detalhe": "",
+2026-12-02T21:57:11.2536664Z         "id": "GEO-08",
+2026-12-02T21:57:11.2536768Z         "ms": 0.009,
+2026-12-02T21:57:11.2536866Z         "nome": "grade_detecta_e_reconstroi",
+2026-12-02T21:57:11.2536960Z         "observacao": "",
+2026-12-02T21:57:11.2537057Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2537177Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2537248Z       },
+2026-12-02T21:57:11.2537366Z       {
+2026-12-02T21:57:11.2537467Z         "area": "geometria",
+2026-12-02T21:57:11.2537556Z         "detalhe": "",
+2026-12-02T21:57:11.2537672Z         "id": "GEO-09",
+2026-12-02T21:57:11.2537747Z         "ms": 0.017,
+2026-12-02T21:57:11.2537864Z         "nome": "grade_uv_trocada",
+2026-12-02T21:57:11.2538230Z         "observacao": "Q02-GEO-UV: regenerateGrid troca largura e altura nas UVs (ferramenta de grade do Creator) | UV do canto (100,10) = (10.00, 0.10); o correto seria (1, 1)",
+2026-12-02T21:57:11.2538383Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2538500Z         "tipo": "achado"
+2026-12-02T21:57:11.2538587Z       },
+2026-12-02T21:57:11.2538825Z       {
+2026-12-02T21:57:11.2538916Z         "area": "geometria",
+2026-12-02T21:57:11.2539027Z         "detalhe": "",
+2026-12-02T21:57:11.2539116Z         "id": "GEO-10",
+2026-12-02T21:57:11.2539218Z         "ms": 0.009,
+2026-12-02T21:57:11.2539339Z         "nome": "transformacao_basica",
+2026-12-02T21:57:11.2539598Z         "observacao": "rotação de +90° em z leva (1,0) para (0.000, 1.000)",
+2026-12-02T21:57:11.2539708Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2539804Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2539921Z       },
+2026-12-02T21:57:11.2539996Z       {
+2026-12-02T21:57:11.2540109Z         "area": "geometria",
+2026-12-02T21:57:11.2540218Z         "detalhe": "",
+2026-12-02T21:57:11.2540307Z         "id": "GEO-11",
+2026-12-02T21:57:11.2540413Z         "ms": 0.0,
+2026-12-02T21:57:11.2540518Z         "nome": "composicao_de_transformacoes",
+2026-12-02T21:57:11.2540631Z         "observacao": "",
+2026-12-02T21:57:11.2540703Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2540837Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2540952Z       },
+2026-12-02T21:57:11.2541024Z       {
+2026-12-02T21:57:11.2541131Z         "area": "geometria",
+2026-12-02T21:57:11.2541195Z         "detalhe": "",
+2026-12-02T21:57:11.2541321Z         "id": "GEO-12",
+2026-12-02T21:57:11.2541400Z         "ms": 0.003,
+2026-12-02T21:57:11.2541517Z         "nome": "composicao_translacao",
+2026-12-02T21:57:11.2541981Z         "observacao": "Q02-GEO-TRANSL: Transform * Transform grava translation = M·(1,1,1,1) | translation composta = [16, 1, 1]; a origem real é (15, 0, 0)",
+2026-12-02T21:57:11.2542054Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2542184Z         "tipo": "achado"
+2026-12-02T21:57:11.2542270Z       },
+2026-12-02T21:57:11.2542373Z       {
+2026-12-02T21:57:11.2542453Z         "area": "geometria",
+2026-12-02T21:57:11.2542544Z         "detalhe": "",
+2026-12-02T21:57:11.2542672Z         "id": "GEO-13",
+2026-12-02T21:57:11.2544875Z         "ms": 0.006,
+2026-12-02T21:57:11.2544991Z         "nome": "hierarquia_de_nos",
+2026-12-02T21:57:11.2545191Z         "observacao": "caminho: /Raiz/Rosto/Olho | transform.translation do filho = [122, 2, 1]",
+2026-12-02T21:57:11.2545292Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2545388Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2545512Z       },
+2026-12-02T21:57:11.2545608Z       {
+2026-12-02T21:57:11.2545742Z         "area": "geometria",
+2026-12-02T21:57:11.2545833Z         "detalhe": "",
+2026-12-02T21:57:11.2545925Z         "id": "GEO-17",
+2026-12-02T21:57:11.2546036Z         "ms": 0.0,
+2026-12-02T21:57:11.2546124Z         "nome": "caminho_em_cache",
+2026-12-02T21:57:11.2546389Z         "observacao": "Q02-GEO-CAMINHO: getNodePath() não reflete renomeação",
+2026-12-02T21:57:11.2546491Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2546599Z         "tipo": "achado"
+2026-12-02T21:57:11.2546711Z       },
+2026-12-02T21:57:11.2546781Z       {
+2026-12-02T21:57:11.2546892Z         "area": "geometria",
+2026-12-02T21:57:11.2546970Z         "detalhe": "",
+2026-12-02T21:57:11.2547075Z         "id": "GEO-14",
+2026-12-02T21:57:11.2547184Z         "ms": 0.001,
+2026-12-02T21:57:11.2547271Z         "nome": "insercao_e_ordem",
+2026-12-02T21:57:11.2547379Z         "observacao": "",
+2026-12-02T21:57:11.2547463Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2547588Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2547675Z       },
+2026-12-02T21:57:11.2547767Z       {
+2026-12-02T21:57:11.2547850Z         "area": "geometria",
+2026-12-02T21:57:11.2547956Z         "detalhe": "",
+2026-12-02T21:57:11.2548057Z         "id": "GEO-15",
+2026-12-02T21:57:11.2548142Z         "ms": 0.005,
+2026-12-02T21:57:11.2548259Z         "nome": "valores_de_transformacao",
+2026-12-02T21:57:11.2548381Z         "observacao": "",
+2026-12-02T21:57:11.2548509Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2548579Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2548839Z       },
+2026-12-02T21:57:11.2548940Z       {
+2026-12-02T21:57:11.2549023Z         "area": "geometria",
+2026-12-02T21:57:11.2549126Z         "detalhe": "",
+2026-12-02T21:57:11.2549193Z         "id": "GEO-16",
+2026-12-02T21:57:11.2549320Z         "ms": 0.0,
+2026-12-02T21:57:11.2549418Z         "nome": "espelhamento_de_valores",
+2026-12-02T21:57:11.2549528Z         "observacao": "",
+2026-12-02T21:57:11.2549659Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2549735Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2549854Z       },
+2026-12-02T21:57:11.2549926Z       {
+2026-12-02T21:57:11.2550031Z         "area": "geometria",
+2026-12-02T21:57:11.2550108Z         "detalhe": "",
+2026-12-02T21:57:11.2550202Z         "id": "NOS-01",
+2026-12-02T21:57:11.2550328Z         "ms": 0.002,
+2026-12-02T21:57:11.2550415Z         "nome": "eixos_de_valor",
+2026-12-02T21:57:11.2550521Z         "observacao": "",
+2026-12-02T21:57:11.2550619Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2550704Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2550839Z       },
+2026-12-02T21:57:11.2550947Z       {
+2026-12-02T21:57:11.2551028Z         "area": "geometria",
+2026-12-02T21:57:11.2551137Z         "detalhe": "",
+2026-12-02T21:57:11.2551232Z         "id": "NOS-02",
+2026-12-02T21:57:11.2551317Z         "ms": 0.001,
+2026-12-02T21:57:11.2551441Z         "nome": "ordem_z",
+2026-12-02T21:57:11.2551522Z         "observacao": "",
+2026-12-02T21:57:11.2551650Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2551739Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2551839Z       },
+2026-12-02T21:57:11.2551946Z       {
+2026-12-02T21:57:11.2552026Z         "area": "geometria",
+2026-12-02T21:57:11.2552129Z         "detalhe": "",
+2026-12-02T21:57:11.2552206Z         "id": "NOS-03",
+2026-12-02T21:57:11.2552474Z         "ms": 0.003,
+2026-12-02T21:57:11.2552597Z         "nome": "visibilidade_e_identidade",
+2026-12-02T21:57:11.2552704Z         "observacao": "",
+2026-12-02T21:57:11.2552832Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2552920Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2553021Z       },
+2026-12-02T21:57:11.2553103Z       {
+2026-12-02T21:57:11.2553208Z         "area": "geometria",
+2026-12-02T21:57:11.2553286Z         "detalhe": "",
+2026-12-02T21:57:11.2553397Z         "id": "NOS-04",
+2026-12-02T21:57:11.2553501Z         "ms": 0.003,
+2026-12-02T21:57:11.2553604Z         "nome": "posicao_relativa",
+2026-12-02T21:57:11.2553728Z         "observacao": "",
+2026-12-02T21:57:11.2553862Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2553974Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2554035Z       },
+2026-12-02T21:57:11.2554158Z       {
+2026-12-02T21:57:11.2554240Z         "area": "geometria",
+2026-12-02T21:57:11.2554346Z         "detalhe": "",
+2026-12-02T21:57:11.2554453Z         "id": "NOS-05",
+2026-12-02T21:57:11.2554521Z         "ms": 0.005,
+2026-12-02T21:57:11.2554660Z         "nome": "reparentar",
+2026-12-02T21:57:11.2554760Z         "observacao": "",
+2026-12-02T21:57:11.2554871Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2554955Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2555054Z       },
+2026-12-02T21:57:11.2555176Z       {
+2026-12-02T21:57:11.2555255Z         "area": "geometria",
+2026-12-02T21:57:11.2555359Z         "detalhe": "",
+2026-12-02T21:57:11.2555437Z         "id": "NOS-06",
+2026-12-02T21:57:11.2555524Z         "ms": 0.008,
+2026-12-02T21:57:11.2555620Z         "nome": "trava_na_raiz",
+2026-12-02T21:57:11.2556190Z         "observacao": "Q02-GEO-TRANSL (consequência): travar na raiz desloca o nó em (1, 1); destravar volta | antes [110, 0]; travado [111, 1]; translação local [111, 1, 1]",
+2026-12-02T21:57:11.2556305Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2556386Z         "tipo": "achado"
+2026-12-02T21:57:11.2556476Z       },
+2026-12-02T21:57:11.2556560Z       {
+2026-12-02T21:57:11.2556722Z         "area": "geometria",
+2026-12-02T21:57:11.2556800Z         "detalhe": "",
+2026-12-02T21:57:11.2556904Z         "id": "NOS-07",
+2026-12-02T21:57:11.2556994Z         "ms": 0.005,
+2026-12-02T21:57:11.2557117Z         "nome": "limites_combinados",
+2026-12-02T21:57:11.2557581Z         "observacao": "Q02-GEO-TRANSL (consequência): limites de nós sem malha saem deslocados em (1, 1) | limites [-2, 0, 11, 21]; translação no mundo de a = [11, 6, 1]",
+2026-12-02T21:57:11.2557666Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2557773Z         "tipo": "achado"
+2026-12-02T21:57:11.2557844Z       },
+2026-12-02T21:57:11.2557943Z       {
+2026-12-02T21:57:11.2558071Z         "area": "parametros",
+2026-12-02T21:57:11.2558146Z         "detalhe": "",
+2026-12-02T21:57:11.2558252Z         "id": "PAR-01",
+2026-12-02T21:57:11.2558325Z         "ms": 0.001,
+2026-12-02T21:57:11.2558451Z         "nome": "mapeamento",
+2026-12-02T21:57:11.2558542Z         "observacao": "",
+2026-12-02T21:57:11.2558875Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2559017Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2559092Z       },
+2026-12-02T21:57:11.2559197Z       {
+2026-12-02T21:57:11.2559291Z         "area": "parametros",
+2026-12-02T21:57:11.2559395Z         "detalhe": "",
+2026-12-02T21:57:11.2559472Z         "id": "PAR-02",
+2026-12-02T21:57:11.2559573Z         "ms": 0.0,
+2026-12-02T21:57:11.2559716Z         "nome": "deslocamento_entre_pontos",
+2026-12-02T21:57:11.2559804Z         "observacao": "",
+2026-12-02T21:57:11.2559911Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2559994Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2560091Z       },
+2026-12-02T21:57:11.2560154Z       {
+2026-12-02T21:57:11.2560287Z         "area": "parametros",
+2026-12-02T21:57:11.2560363Z         "detalhe": "",
+2026-12-02T21:57:11.2560471Z         "id": "PAR-03",
+2026-12-02T21:57:11.2560586Z         "ms": 0.013,
+2026-12-02T21:57:11.2560660Z         "nome": "pontos_de_eixo",
+2026-12-02T21:57:11.2560788Z         "observacao": "",
+2026-12-02T21:57:11.2560872Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2560982Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2561053Z       },
+2026-12-02T21:57:11.2561139Z       {
+2026-12-02T21:57:11.2561267Z         "area": "parametros",
+2026-12-02T21:57:11.2561343Z         "detalhe": "",
+2026-12-02T21:57:11.2561447Z         "id": "PAR-04",
+2026-12-02T21:57:11.2561522Z         "ms": 0.002,
+2026-12-02T21:57:11.2561637Z         "nome": "vinculo_linear",
+2026-12-02T21:57:11.2561728Z         "observacao": "",
+2026-12-02T21:57:11.2561849Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2561957Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2562079Z       },
+2026-12-02T21:57:11.2562167Z       {
+2026-12-02T21:57:11.2562261Z         "area": "parametros",
+2026-12-02T21:57:11.2562380Z         "detalhe": "",
+2026-12-02T21:57:11.2562456Z         "id": "PAR-05",
+2026-12-02T21:57:11.2562571Z         "ms": 0.016,
+2026-12-02T21:57:11.2562664Z         "nome": "modos_de_interpolacao",
+2026-12-02T21:57:11.2563108Z         "observacao": "cúbica em 0,25 com 3 pontos lineares (trecho de borda): 2.1875 | pico em 8: linear 4.0000, cúbica 3.8750 em 0,25",
+2026-12-02T21:57:11.2563232Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2563317Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2563416Z       },
+2026-12-02T21:57:11.2563490Z       {
+2026-12-02T21:57:11.2563601Z         "area": "parametros",
+2026-12-02T21:57:11.2563720Z         "detalhe": "",
+2026-12-02T21:57:11.2563802Z         "id": "PAR-06",
+2026-12-02T21:57:11.2563921Z         "ms": 0.006,
+2026-12-02T21:57:11.2564003Z         "nome": "vinculo_2d",
+2026-12-02T21:57:11.2564114Z         "observacao": "",
+2026-12-02T21:57:11.2564209Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2564317Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2564388Z       },
+2026-12-02T21:57:11.2564487Z       {
+2026-12-02T21:57:11.2564596Z         "area": "parametros",
+2026-12-02T21:57:11.2564682Z         "detalhe": "",
+2026-12-02T21:57:11.2564847Z         "id": "PAR-07",
+2026-12-02T21:57:11.2564921Z         "ms": 0.007,
+2026-12-02T21:57:11.2565037Z         "nome": "reinterpolacao",
+2026-12-02T21:57:11.2565105Z         "observacao": "",
+2026-12-02T21:57:11.2565241Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2565350Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2565422Z       },
+2026-12-02T21:57:11.2565519Z       {
+2026-12-02T21:57:11.2565588Z         "area": "parametros",
+2026-12-02T21:57:11.2565715Z         "detalhe": "",
+2026-12-02T21:57:11.2565812Z         "id": "PAR-08",
+2026-12-02T21:57:11.2565911Z         "ms": 0.0,
+2026-12-02T21:57:11.2566022Z         "nome": "mesclagem",
+2026-12-02T21:57:11.2566093Z         "observacao": "",
+2026-12-02T21:57:11.2566225Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2566307Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2566406Z       },
+2026-12-02T21:57:11.2566476Z       {
+2026-12-02T21:57:11.2566569Z         "area": "parametros",
+2026-12-02T21:57:11.2566713Z         "detalhe": "",
+2026-12-02T21:57:11.2566796Z         "id": "PAR-09",
+2026-12-02T21:57:11.2566898Z         "ms": 0.001,
+2026-12-02T21:57:11.2566991Z         "nome": "mesclagem_por_media",
+2026-12-02T21:57:11.2567500Z         "observacao": "Q02-PAR-MEDIA: multiplicativa e ponderada usam média simples | multiplicativa 2 e 3: 2.5 (produto seria 6) | ponderada (2;1) e (4;3): 7 (média ponderada seria 3,5)",
+2026-12-02T21:57:11.2567601Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2567717Z         "tipo": "achado"
+2026-12-02T21:57:11.2567817Z       },
+2026-12-02T21:57:11.2567891Z       {
+2026-12-02T21:57:11.2567990Z         "area": "parametros",
+2026-12-02T21:57:11.2568085Z         "detalhe": "",
+2026-12-02T21:57:11.2568213Z         "id": "PAR-10",
+2026-12-02T21:57:11.2568289Z         "ms": 0.001,
+2026-12-02T21:57:11.2568409Z         "nome": "mesclagem_por_eixo",
+2026-12-02T21:57:11.2568877Z         "observacao": "Q02-PAR-EIXO: pushIOffsetAxis aditivo soma 1 no outro eixo | aditiva só no eixo x (+3): [3, 1]",
+2026-12-02T21:57:11.2568992Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2569110Z         "tipo": "achado"
+2026-12-02T21:57:11.2569180Z       },
+2026-12-02T21:57:11.2569275Z       {
+2026-12-02T21:57:11.2569362Z         "area": "parametros",
+2026-12-02T21:57:11.2569472Z         "detalhe": "",
+2026-12-02T21:57:11.2569601Z         "id": "PAR-11",
+2026-12-02T21:57:11.2569675Z         "ms": 0.015,
+2026-12-02T21:57:11.2569794Z         "nome": "espelhar_e_extrapolar",
+2026-12-02T21:57:11.2569874Z         "observacao": "",
+2026-12-02T21:57:11.2569985Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2570077Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2570225Z       },
+2026-12-02T21:57:11.2570297Z       {
+2026-12-02T21:57:11.2570407Z         "area": "parametros",
+2026-12-02T21:57:11.2570529Z         "detalhe": "",
+2026-12-02T21:57:11.2570621Z         "id": "PAR-12",
+2026-12-02T21:57:11.2570723Z         "ms": 0.003,
+2026-12-02T21:57:11.2570823Z         "nome": "copia_e_troca_de_keypoints",
+2026-12-02T21:57:11.2570935Z         "observacao": "",
+2026-12-02T21:57:11.2571009Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2571140Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2571238Z       },
+2026-12-02T21:57:11.2571311Z       {
+2026-12-02T21:57:11.2571437Z         "area": "parametros",
+2026-12-02T21:57:11.2571503Z         "detalhe": "",
+2026-12-02T21:57:11.2571629Z         "id": "PAR-13",
+2026-12-02T21:57:11.2571702Z         "ms": 0.009,
+2026-12-02T21:57:11.2571818Z         "nome": "gestao_de_vinculos",
+2026-12-02T21:57:11.2571928Z         "observacao": "",
+2026-12-02T21:57:11.2571998Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2572133Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2572205Z       },
+2026-12-02T21:57:11.2572302Z       {
+2026-12-02T21:57:11.2572382Z         "area": "parametros",
+2026-12-02T21:57:11.2572493Z         "detalhe": "",
+2026-12-02T21:57:11.2572621Z         "id": "PAR-14",
+2026-12-02T21:57:11.2572695Z         "ms": 0.009,
+2026-12-02T21:57:11.2572814Z         "nome": "deformacao_aritmetica",
+2026-12-02T21:57:11.2572941Z         "observacao": "",
+2026-12-02T21:57:11.2573042Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2573138Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2573247Z       },
+2026-12-02T21:57:11.2573319Z       {
+2026-12-02T21:57:11.2573446Z         "area": "parametros",
+2026-12-02T21:57:11.2573541Z         "detalhe": "",
+2026-12-02T21:57:11.2573636Z         "id": "PAR-16",
+2026-12-02T21:57:11.2573747Z         "ms": 0.001,
+2026-12-02T21:57:11.2573827Z         "nome": "zero_em_1d",
+2026-12-02T21:57:11.2574200Z         "observacao": "Q02-PAR-ZERO: setZero em 1D depende do eixo y não usado | keypoint mais próximo de 0 vale [0, -1]",
+2026-12-02T21:57:11.2574288Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2574401Z         "tipo": "achado"
+2026-12-02T21:57:11.2574514Z       },
+2026-12-02T21:57:11.2574585Z       {
+2026-12-02T21:57:11.2574717Z         "area": "parametros",
+2026-12-02T21:57:11.2574795Z         "detalhe": "",
+2026-12-02T21:57:11.2574905Z         "id": "PAR-15",
+2026-12-02T21:57:11.2574990Z         "ms": 0.0,
+2026-12-02T21:57:11.2575113Z         "nome": "deformacao_negacao",
+2026-12-02T21:57:11.2575315Z         "observacao": "Q02-PAR-NEG: -Deformation não compila",
+2026-12-02T21:57:11.2575398Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2575506Z         "tipo": "achado"
+2026-12-02T21:57:11.2575587Z       },
+2026-12-02T21:57:11.2575702Z       {
+2026-12-02T21:57:11.2575784Z         "area": "fisica",
+2026-12-02T21:57:11.2575890Z         "detalhe": "",
+2026-12-02T21:57:11.2575992Z         "id": "FIS-01",
+2026-12-02T21:57:11.2576078Z         "ms": 0.473,
+2026-12-02T21:57:11.2576190Z         "nome": "repouso",
+2026-12-02T21:57:11.2576268Z         "observacao": "",
+2026-12-02T21:57:11.2576383Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2576455Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2576578Z       },
+2026-12-02T21:57:11.2576692Z       {
+2026-12-02T21:57:11.2576772Z         "area": "fisica",
+2026-12-02T21:57:11.2576881Z         "detalhe": "",
+2026-12-02T21:57:11.2576949Z         "id": "FIS-02",
+2026-12-02T21:57:11.2577071Z         "ms": 1.436,
+2026-12-02T21:57:11.2577170Z         "nome": "resposta_e_amortecimento",
+2026-12-02T21:57:11.2577528Z         "observacao": "Pendulum: pico |x| = 0.4421, último 0,5 s = 0.00000 | SpringPendulum: pico |x| = 0.4939, último 0,5 s = 0.00000",
+2026-12-02T21:57:11.2577639Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2577711Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2577831Z       },
+2026-12-02T21:57:11.2577918Z       {
+2026-12-02T21:57:11.2578022Z         "area": "fisica",
+2026-12-02T21:57:11.2578138Z         "detalhe": "",
+2026-12-02T21:57:11.2578237Z         "id": "FIS-03",
+2026-12-02T21:57:11.2578360Z         "ms": 0.943,
+2026-12-02T21:57:11.2578444Z         "nome": "determinismo",
+2026-12-02T21:57:11.2578553Z         "observacao": "",
+2026-12-02T21:57:11.2578783Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2578894Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2578989Z       },
+2026-12-02T21:57:11.2579116Z       {
+2026-12-02T21:57:11.2579195Z         "area": "fisica",
+2026-12-02T21:57:11.2579304Z         "detalhe": "",
+2026-12-02T21:57:11.2579399Z         "id": "FIS-04",
+2026-12-02T21:57:11.2579486Z         "ms": 3.308,
+2026-12-02T21:57:11.2579612Z         "nome": "taxas_de_quadros",
+2026-12-02T21:57:11.2580334Z         "observacao": "Pendulum em t = 1/3 s: [\"15 FPS 0.068484\", \"24 FPS 0.068484\", \"30 FPS 0.068484\", \"60 FPS 0.068484\", \"120 FPS 0.068484\"]; dispersão 1.86e-07 | SpringPendulum em t = 1/3 s: [\"15 FPS 0.081782\", \"24 FPS 0.081782\", \"30 FPS 0.081782\", \"60 FPS 0.081781\", \"120 FPS 0.081781\"]; dispersão 1.94e-07",
+2026-12-02T21:57:11.2580447Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2580548Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2580637Z       },
+2026-12-02T21:57:11.2580761Z       {
+2026-12-02T21:57:11.2580840Z         "area": "fisica",
+2026-12-02T21:57:11.2580945Z         "detalhe": "",
+2026-12-02T21:57:11.2581074Z         "id": "FIS-05",
+2026-12-02T21:57:11.2581176Z         "ms": 0.308,
+2026-12-02T21:57:11.2581301Z         "nome": "pausa_longa",
+2026-12-02T21:57:11.2581381Z         "observacao": "",
+2026-12-02T21:57:11.2581495Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2581579Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2581694Z       },
+2026-12-02T21:57:11.2581776Z       {
+2026-12-02T21:57:11.2581878Z         "area": "fisica",
+2026-12-02T21:57:11.2581956Z         "detalhe": "",
+2026-12-02T21:57:11.2582062Z         "id": "FIS-06",
+2026-12-02T21:57:11.2582163Z         "ms": 2.048,
+2026-12-02T21:57:11.2582269Z         "nome": "entrada_extrema",
+2026-12-02T21:57:11.2582598Z         "observacao": "pêndulo após salto de 1e6 px: [0.001875, 1.54972e-06] em 2 s, [0.001875, 1.54972e-06] em 20 s",
+2026-12-02T21:57:11.2582687Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2582813Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2582912Z       },
+2026-12-02T21:57:11.2582998Z       {
+2026-12-02T21:57:11.2583104Z         "area": "fisica",
+2026-12-02T21:57:11.2583185Z         "detalhe": "",
+2026-12-02T21:57:11.2583293Z         "id": "FIS-09",
+2026-12-02T21:57:11.2583357Z         "ms": 2.456,
+2026-12-02T21:57:11.2583503Z         "nome": "entrada_extrema_mola",
+2026-12-02T21:57:11.2584148Z         "observacao": "Q02-FIS-MOLA: pêndulo com mola passa segundos muito fora da faixa após entrada extrema | mola após salto de 1e6 px: [-18241.3, 9043.92] em 2 s, [-0.001875, 3.33786e-06] em 20 s (faixa do parâmetro: [-1, 1])",
+2026-12-02T21:57:11.2584235Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2584361Z         "tipo": "achado"
+2026-12-02T21:57:11.2584428Z       },
+2026-12-02T21:57:11.2584549Z       {
+2026-12-02T21:57:11.2584627Z         "area": "fisica",
+2026-12-02T21:57:11.2584734Z         "detalhe": "",
+2026-12-02T21:57:11.2584842Z         "id": "FIS-07",
+2026-12-02T21:57:11.2584905Z         "ms": 0.073,
+2026-12-02T21:57:11.2585044Z         "nome": "modos_de_mapeamento",
+2026-12-02T21:57:11.2585133Z         "observacao": "",
+2026-12-02T21:57:11.2585240Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2585341Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2585429Z       },
+2026-12-02T21:57:11.2585512Z       {
+2026-12-02T21:57:11.2585629Z         "area": "fisica",
+2026-12-02T21:57:11.2585731Z         "detalhe": "",
+2026-12-02T21:57:11.2585808Z         "id": "FIS-08",
+2026-12-02T21:57:11.2585895Z         "ms": 0.006,
+2026-12-02T21:57:11.2585995Z         "nome": "valores_da_fisica",
+2026-12-02T21:57:11.2586115Z         "observacao": "",
+2026-12-02T21:57:11.2586197Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2586365Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2586455Z       },
+2026-12-02T21:57:11.2586539Z       {
+2026-12-02T21:57:11.2586660Z         "area": "serializacao",
+2026-12-02T21:57:11.2586738Z         "detalhe": "",
+2026-12-02T21:57:11.2586847Z         "id": "SER-01",
+2026-12-02T21:57:11.2586920Z         "ms": 0.018,
+2026-12-02T21:57:11.2587039Z         "nome": "malha_ida_e_volta",
+2026-12-02T21:57:11.2587153Z         "observacao": "",
+2026-12-02T21:57:11.2587257Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2587369Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2587441Z       },
+2026-12-02T21:57:11.2587535Z       {
+2026-12-02T21:57:11.2587627Z         "area": "serializacao",
+2026-12-02T21:57:11.2587729Z         "detalhe": "",
+2026-12-02T21:57:11.2587832Z         "id": "SER-02",
+2026-12-02T21:57:11.2587908Z         "ms": 0.003,
+2026-12-02T21:57:11.2693268Z         "nome": "transformacao_ida_e_volta",
+2026-12-02T21:57:11.2693688Z         "observacao": "",
+2026-12-02T21:57:11.2693806Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2693886Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2693952Z       },
+2026-12-02T21:57:11.2694013Z       {
+2026-12-02T21:57:11.2694088Z         "area": "serializacao",
+2026-12-02T21:57:11.2694154Z         "detalhe": "",
+2026-12-02T21:57:11.2694232Z         "id": "SER-03",
+2026-12-02T21:57:11.2694471Z         "ms": 0.063,
+2026-12-02T21:57:11.2694574Z         "nome": "puppet_json_ida_e_volta",
+2026-12-02T21:57:11.2694655Z         "observacao": "",
+2026-12-02T21:57:11.2694736Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2694825Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2694882Z       },
+2026-12-02T21:57:11.2694943Z       {
+2026-12-02T21:57:11.2695022Z         "area": "serializacao",
+2026-12-02T21:57:11.2695091Z         "detalhe": "",
+2026-12-02T21:57:11.2695165Z         "id": "SER-04",
+2026-12-02T21:57:11.2695248Z         "ms": 0.064,
+2026-12-02T21:57:11.2695374Z         "nome": "puppet_inp_ida_e_volta",
+2026-12-02T21:57:11.2695457Z         "observacao": "",
+2026-12-02T21:57:11.2695546Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2695623Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2695686Z       },
+2026-12-02T21:57:11.2695756Z       {
+2026-12-02T21:57:11.2695835Z         "area": "serializacao",
+2026-12-02T21:57:11.2695911Z         "detalhe": "",
+2026-12-02T21:57:11.2695977Z         "id": "SER-05",
+2026-12-02T21:57:11.2696048Z         "ms": 0.042,
+2026-12-02T21:57:11.2696168Z         "nome": "campos_desconhecidos_e_opcionais",
+2026-12-02T21:57:11.2696256Z         "observacao": "",
+2026-12-02T21:57:11.2696351Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2696426Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2696493Z       },
+2026-12-02T21:57:11.2696549Z       {
+2026-12-02T21:57:11.2696624Z         "area": "serializacao",
+2026-12-02T21:57:11.2696686Z         "detalhe": "",
+2026-12-02T21:57:11.2696756Z         "id": "SER-06",
+2026-12-02T21:57:11.2696824Z         "ms": 0.038,
+2026-12-02T21:57:11.2696936Z         "nome": "aceita_modo_sem_interpolacao",
+2026-12-02T21:57:11.2697542Z         "observacao": "Q02-SER-MODO: Stepped/Bezier são aceitos no carregamento e derrubam o processo ao aplicar (ISO-01/02)",
+2026-12-02T21:57:11.2697640Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2697724Z         "tipo": "achado"
+2026-12-02T21:57:11.2697786Z       },
+2026-12-02T21:57:11.2697868Z       {
+2026-12-02T21:57:11.2697948Z         "area": "serializacao",
+2026-12-02T21:57:11.2698025Z         "detalhe": "",
+2026-12-02T21:57:11.2698101Z         "id": "SER-09",
+2026-12-02T21:57:11.2698178Z         "ms": 0.038,
+2026-12-02T21:57:11.2698292Z         "nome": "tipo_de_no_desconhecido",
+2026-12-02T21:57:11.2698987Z         "observacao": "Q02-SER-TIPO: nó de tipo desconhecido some em silêncio com a subárvore; salvar de novo perde dados",
+2026-12-02T21:57:11.2699097Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2699185Z         "tipo": "achado"
+2026-12-02T21:57:11.2699254Z       },
+2026-12-02T21:57:11.2699324Z       {
+2026-12-02T21:57:11.2699536Z         "area": "serializacao",
+2026-12-02T21:57:11.2699614Z         "detalhe": "",
+2026-12-02T21:57:11.2699680Z         "id": "SER-07",
+2026-12-02T21:57:11.2699751Z         "ms": 0.0,
+2026-12-02T21:57:11.2699834Z         "nome": "formato_binario",
+2026-12-02T21:57:11.2699922Z         "observacao": "",
+2026-12-02T21:57:11.2700017Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2700095Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2700170Z       },
+2026-12-02T21:57:11.2700252Z       {
+2026-12-02T21:57:11.2700360Z         "area": "serializacao",
+2026-12-02T21:57:11.2700436Z         "detalhe": "",
+2026-12-02T21:57:11.2700514Z         "id": "SER-08",
+2026-12-02T21:57:11.2700581Z         "ms": 0.088,
+2026-12-02T21:57:11.2700705Z         "nome": "carregar_da_memoria_e_json",
+2026-12-02T21:57:11.2700788Z         "observacao": "",
+2026-12-02T21:57:11.2700884Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2700969Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2701039Z       },
+2026-12-02T21:57:11.2701103Z       {
+2026-12-02T21:57:11.2701182Z         "area": "serializacao",
+2026-12-02T21:57:11.2701274Z         "detalhe": "",
+2026-12-02T21:57:11.2701356Z         "id": "SER-10",
+2026-12-02T21:57:11.2701440Z         "ms": 0.494,
+2026-12-02T21:57:11.2701544Z         "nome": "extensoes_em_arquivo",
+2026-12-02T21:57:11.2701688Z         "observacao": "",
+2026-12-02T21:57:11.2701771Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2701848Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2701916Z       },
+2026-12-02T21:57:11.2701978Z       {
+2026-12-02T21:57:11.2702064Z         "area": "serializacao",
+2026-12-02T21:57:11.2702131Z         "detalhe": "",
+2026-12-02T21:57:11.2702205Z         "id": "SER-11",
+2026-12-02T21:57:11.2702275Z         "ms": 0.136,
+2026-12-02T21:57:11.2702360Z         "nome": "puppet_em_arquivo",
+2026-12-02T21:57:11.2702449Z         "observacao": "",
+2026-12-02T21:57:11.2702555Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2702651Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2702718Z       },
+2026-12-02T21:57:11.2702795Z       {
+2026-12-02T21:57:11.2702886Z         "area": "parametros",
+2026-12-02T21:57:11.2702978Z         "detalhe": "",
+2026-12-02T21:57:11.2703058Z         "id": "GL-01",
+2026-12-02T21:57:11.2703128Z         "ms": 82.464,
+2026-12-02T21:57:11.2703229Z         "nome": "deformacao_em_part",
+2026-12-02T21:57:11.2703309Z         "observacao": "",
+2026-12-02T21:57:11.2703397Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2703482Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2703551Z       },
+2026-12-02T21:57:11.2703629Z       {
+2026-12-02T21:57:11.2703717Z         "area": "serializacao",
+2026-12-02T21:57:11.2703796Z         "detalhe": "",
+2026-12-02T21:57:11.2703866Z         "id": "GL-02",
+2026-12-02T21:57:11.2703936Z         "ms": 0.233,
+2026-12-02T21:57:11.2704027Z         "nome": "inp_com_textura",
+2026-12-02T21:57:11.2704112Z         "observacao": "",
+2026-12-02T21:57:11.2704190Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2704290Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2704366Z       },
+2026-12-02T21:57:11.2704442Z       {
+2026-12-02T21:57:11.2704540Z         "area": "parametros",
+2026-12-02T21:57:11.2704612Z         "detalhe": "",
+2026-12-02T21:57:11.2704687Z         "id": "GL-03",
+2026-12-02T21:57:11.2704760Z         "ms": 0.15,
+2026-12-02T21:57:11.2704883Z         "nome": "deformacao_cubica_e_espelho",
+2026-12-02T21:57:11.2704964Z         "observacao": "",
+2026-12-02T21:57:11.2705053Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2705138Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2705203Z       },
+2026-12-02T21:57:11.2705276Z       {
+2026-12-02T21:57:11.2705362Z         "area": "serializacao",
+2026-12-02T21:57:11.2705444Z         "detalhe": "",
+2026-12-02T21:57:11.2705516Z         "id": "GL-04",
+2026-12-02T21:57:11.2705602Z         "ms": 0.214,
+2026-12-02T21:57:11.2705719Z         "nome": "deformacao_ida_e_volta",
+2026-12-02T21:57:11.2705802Z         "observacao": "",
+2026-12-02T21:57:11.2705985Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2706077Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2706158Z       },
+2026-12-02T21:57:11.2706227Z       {
+2026-12-02T21:57:11.2706319Z         "area": "parametros",
+2026-12-02T21:57:11.2706397Z         "detalhe": "",
+2026-12-02T21:57:11.2706484Z         "id": "ISO-01",
+2026-12-02T21:57:11.2706570Z         "ms": 362.884,
+2026-12-02T21:57:11.2706667Z         "nome": "aplicar_modo_stepped",
+2026-12-02T21:57:11.2707292Z         "observacao": "Q02-SER-MODO: InterpolateMode.Stepped cai em assert(0) ao aplicar | derrubou (código -4): carregado com Stepped",
+2026-12-02T21:57:11.2707390Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2707475Z         "tipo": "achado"
+2026-12-02T21:57:11.2707544Z       },
+2026-12-02T21:57:11.2707626Z       {
+2026-12-02T21:57:11.2707723Z         "area": "parametros",
+2026-12-02T21:57:11.2707802Z         "detalhe": "",
+2026-12-02T21:57:11.2707885Z         "id": "ISO-02",
+2026-12-02T21:57:11.2707971Z         "ms": 340.305,
+2026-12-02T21:57:11.2708076Z         "nome": "aplicar_modo_bezier",
+2026-12-02T21:57:11.2708554Z         "observacao": "Q02-SER-MODO: InterpolateMode.Bezier cai em assert(0) ao aplicar | derrubou (código -4): carregado com Bezier",
+2026-12-02T21:57:11.2708903Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2709005Z         "tipo": "achado"
+2026-12-02T21:57:11.2709202Z       },
+2026-12-02T21:57:11.2709274Z       {
+2026-12-02T21:57:11.2709362Z         "area": "geometria",
+2026-12-02T21:57:11.2709448Z         "detalhe": "",
+2026-12-02T21:57:11.2709523Z         "id": "ISO-03",
+2026-12-02T21:57:11.2709591Z         "ms": 366.395,
+2026-12-02T21:57:11.2709683Z         "nome": "create_quad_mesh",
+2026-12-02T21:57:11.2710162Z         "observacao": "Q02-GEO-QUAD: createQuadMesh escreve em gridAxes vazio (sem uso no Creator) | derrubou (código -11)",
+2026-12-02T21:57:11.2710258Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2710338Z         "tipo": "achado"
+2026-12-02T21:57:11.2710425Z       },
+2026-12-02T21:57:11.2710496Z       {
+2026-12-02T21:57:11.2710591Z         "area": "parametros",
+2026-12-02T21:57:11.2710670Z         "detalhe": "",
+2026-12-02T21:57:11.2710771Z         "id": "ISO-04",
+2026-12-02T21:57:11.2710834Z         "ms": 120.473,
+2026-12-02T21:57:11.2710928Z         "nome": "mover_ponto_de_eixo",
+2026-12-02T21:57:11.2711638Z         "observacao": "Q02-PAR-MOVER: moveAxisPoint lê o eixo inteiro em vez do ponto e não grava o novo valor (sem uso no Creator) | concluiu (código 0): eixo após mover o ponto 1 para 0,8: [0, 0.6, 0, 1]",
+2026-12-02T21:57:11.2711726Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2711809Z         "tipo": "achado"
+2026-12-02T21:57:11.2711879Z       },
+2026-12-02T21:57:11.2711951Z       {
+2026-12-02T21:57:11.2712043Z         "area": "serializacao",
+2026-12-02T21:57:11.2712123Z         "detalhe": "",
+2026-12-02T21:57:11.2712209Z         "id": "ISO-05",
+2026-12-02T21:57:11.2712388Z         "ms": 36.714,
+2026-12-02T21:57:11.2712510Z         "nome": "vertices_impares",
+2026-12-02T21:57:11.2712965Z         "observacao": "lista de vértices com quantidade ímpar de números | recusou (código 3): exceção: FGHJ value is empty",
+2026-12-02T21:57:11.2713070Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2713168Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2713242Z       },
+2026-12-02T21:57:11.2713331Z       {
+2026-12-02T21:57:11.2713427Z         "area": "parametros",
+2026-12-02T21:57:11.2713511Z         "detalhe": "",
+2026-12-02T21:57:11.2713594Z         "id": "ISO-06",
+2026-12-02T21:57:11.2713688Z         "ms": 63.754,
+2026-12-02T21:57:11.2713806Z         "nome": "deformacao_contagem_errada",
+2026-12-02T21:57:11.2714646Z         "observacao": "Q02-PAR-CONTAGEM: deformação com contagem errada de vértices não é recusada; a interpolação lê além do vetor | concluiu (código 0): update aceito; aplicado sem exceção: 4 deslocamentos",
+2026-12-02T21:57:11.2714746Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2714831Z         "tipo": "achado"
+2026-12-02T21:57:11.2715058Z       },
+2026-12-02T21:57:11.2715132Z       {
+2026-12-02T21:57:11.2715215Z         "area": "serializacao",
+2026-12-02T21:57:11.2715280Z         "detalhe": "",
+2026-12-02T21:57:11.2715363Z         "id": "ISO-07",
+2026-12-02T21:57:11.2715458Z         "ms": 34.519,
+2026-12-02T21:57:11.2715539Z         "nome": "inp_invalid_empty",
+2026-12-02T21:57:11.2715969Z         "observacao": "corpus Q01: invalid-empty.inx | recusou (código 3): exceção: Invalid data format for INP puppet",
+2026-12-02T21:57:11.2716063Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2716167Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2716244Z       },
+2026-12-02T21:57:11.2716326Z       {
+2026-12-02T21:57:11.2716433Z         "area": "serializacao",
+2026-12-02T21:57:11.2716573Z         "detalhe": "",
+2026-12-02T21:57:11.2716686Z         "id": "ISO-08",
+2026-12-02T21:57:11.2716772Z         "ms": 34.946,
+2026-12-02T21:57:11.2716888Z         "nome": "inp_invalid_magic",
+2026-12-02T21:57:11.2717387Z         "observacao": "corpus Q01: invalid-magic.inx | recusou (código 3): exceção: Invalid data format for INP puppet",
+2026-12-02T21:57:11.2717495Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2717596Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2717678Z       },
+2026-12-02T21:57:11.2717774Z       {
+2026-12-02T21:57:11.2717876Z         "area": "serializacao",
+2026-12-02T21:57:11.2718104Z         "detalhe": "",
+2026-12-02T21:57:11.2718199Z         "id": "ISO-09",
+2026-12-02T21:57:11.2718297Z         "ms": 341.906,
+2026-12-02T21:57:11.2718418Z         "nome": "inp_invalid_json_length",
+2026-12-02T21:57:11.2719467Z         "observacao": "Q02-SER-LIMITES: o leitor INP não confere tamanhos contra o arquivo | corpus Q01: invalid-json-length.inx | derrubou (código -11)",
+2026-12-02T21:57:11.2719596Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2719700Z         "tipo": "achado"
+2026-12-02T21:57:11.2719792Z       },
+2026-12-02T21:57:11.2719883Z       {
+2026-12-02T21:57:11.2720012Z         "area": "serializacao",
+2026-12-02T21:57:11.2720117Z         "detalhe": "",
+2026-12-02T21:57:11.2720219Z         "id": "ISO-10",
+2026-12-02T21:57:11.2720319Z         "ms": 39.028,
+2026-12-02T21:57:11.2720438Z         "nome": "inp_invalid_json",
+2026-12-02T21:57:11.2721054Z         "observacao": "corpus Q01: invalid-json.inx | recusou (código 3): exceção: unexpected end of input data after '{'",
+2026-12-02T21:57:11.2721177Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2721297Z         "tipo": "comportamento"
+2026-12-02T21:57:11.2721385Z       },
+2026-12-02T21:57:11.2721473Z       {
+2026-12-02T21:57:11.2721557Z         "area": "serializacao",
+2026-12-02T21:57:11.2721623Z         "detalhe": "",
+2026-12-02T21:57:11.2721703Z         "id": "ISO-11",
+2026-12-02T21:57:11.2721768Z         "ms": 56.466,
+2026-12-02T21:57:11.2721868Z         "nome": "inp_invalid_texture_truncated",
+2026-12-02T21:57:11.2722542Z         "observacao": "Q02-SER-LIMITES: o leitor INP não confere tamanhos contra o arquivo (lê além do fim) | corpus Q01: invalid-texture-truncated.inx | concluiu (código 0): aceito: 4 nós de topo, 30 texturas",
+2026-12-02T21:57:11.2722633Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2722712Z         "tipo": "achado"
+2026-12-02T21:57:11.2722773Z       },
+2026-12-02T21:57:11.2722849Z       {
+2026-12-02T21:57:11.2722923Z         "area": "serializacao",
+2026-12-02T21:57:11.2723011Z         "detalhe": "",
+2026-12-02T21:57:11.2723083Z         "id": "ISO-12",
+2026-12-02T21:57:11.2723160Z         "ms": 53.833,
+2026-12-02T21:57:11.2723234Z         "nome": "inp_invalid_mesh_index",
+2026-12-02T21:57:11.2723723Z         "observacao": "Q02-SER-VALIDA: o SDK não valida índices de malha nem referências de textura | corpus Q01: invalid-mesh-index.inx | concluiu (código 0): aceito: 4 nós de topo, 30 texturas",
+2026-12-02T21:57:11.2723787Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2723843Z         "tipo": "achado"
+2026-12-02T21:57:11.2723894Z       },
+2026-12-02T21:57:11.2723942Z       {
+2026-12-02T21:57:11.2724107Z         "area": "serializacao",
+2026-12-02T21:57:11.2724167Z         "detalhe": "",
+2026-12-02T21:57:11.2724226Z         "id": "ISO-13",
+2026-12-02T21:57:11.2724285Z         "ms": 52.96,
+2026-12-02T21:57:11.2724368Z         "nome": "inp_invalid_texture_reference",
+2026-12-02T21:57:11.2724864Z         "observacao": "Q02-SER-VALIDA: o SDK não valida índices de malha nem referências de textura | corpus Q01: invalid-texture-reference.inx | concluiu (código 0): aceito: 4 nós de topo, 30 texturas",
+2026-12-02T21:57:11.2724935Z         "resultado": "aprovado",
+2026-12-02T21:57:11.2725001Z         "tipo": "achado"
+2026-12-02T21:57:11.2725052Z       }
+2026-12-02T21:57:11.2725108Z     ],
+2026-12-02T21:57:11.2725175Z     "compilador": "LDC 2110",
+2026-12-02T21:57:11.2725355Z     "contexto_gl": "llvmpipe (LLVM 20.1.2, 256 bits) | 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+2026-12-02T21:57:11.2725415Z     "pulados": [],
+2026-12-02T21:57:11.2725469Z     "reprovados": 0,
+2026-12-02T21:57:11.2725536Z     "resultado": "aprovado",
+2026-12-02T21:57:11.2725599Z     "schema_version": 1,
+2026-12-02T21:57:11.2725659Z     "sem_gl": false
+2026-12-02T21:57:11.2725711Z   },
+2026-12-02T21:57:11.2725768Z   "sanitizer_d_flags": [
+2026-12-02T21:57:11.2725820Z     "-g",
+2026-12-02T21:57:11.2725883Z     "--frame-pointer=all",
+2026-12-02T21:57:11.2725943Z     "-fsanitize=address"
+2026-12-02T21:57:11.2726040Z   ],
+2026-12-02T21:57:11.2726249Z   "sdk_asan_executable_sha256": "f8af16fcaa8ec228bde9808cf392a213f58f7b6720b37c9f3a84df2633a19aa5",
+2026-12-02T21:57:11.2726315Z   "instrumented_cases": [
+2026-12-02T21:57:11.2726372Z     "GEO-01",
+2026-12-02T21:57:11.2726427Z     "GEO-02",
+2026-12-02T21:57:11.2726478Z     "GEO-03",
+2026-12-02T21:57:11.2726529Z     "GEO-04",
+2026-12-02T21:57:11.2726576Z     "GEO-05",
+2026-12-02T21:57:11.2726625Z     "GEO-06",
+2026-12-02T21:57:11.2726674Z     "GEO-07",
+2026-12-02T21:57:11.2726727Z     "GEO-08",
+2026-12-02T21:57:11.2726778Z     "GEO-09",
+2026-12-02T21:57:11.2726834Z     "GEO-10",
+2026-12-02T21:57:11.2726893Z     "GEO-11",
+2026-12-02T21:57:11.2726944Z     "GEO-12",
+2026-12-02T21:57:11.2726997Z     "GEO-13",
+2026-12-02T21:57:11.2727046Z     "GEO-14",
+2026-12-02T21:57:11.2727100Z     "GEO-15",
+2026-12-02T21:57:11.2727148Z     "GEO-16",
+2026-12-02T21:57:11.2727199Z     "GEO-17",
+2026-12-02T21:57:11.2727249Z     "NOS-01",
+2026-12-02T21:57:11.2727303Z     "NOS-02",
+2026-12-02T21:57:11.2727363Z     "NOS-03",
+2026-12-02T21:57:11.2727412Z     "NOS-04",
+2026-12-02T21:57:11.2727467Z     "NOS-05",
+2026-12-02T21:57:11.2727516Z     "NOS-06",
+2026-12-02T21:57:11.2727569Z     "NOS-07",
+2026-12-02T21:57:11.2727621Z     "PAR-01",
+2026-12-02T21:57:11.2727675Z     "PAR-02",
+2026-12-02T21:57:11.2727724Z     "PAR-03",
+2026-12-02T21:57:11.2727780Z     "PAR-04",
+2026-12-02T21:57:11.2727835Z     "PAR-05",
+2026-12-02T21:57:11.2727884Z     "PAR-06",
+2026-12-02T21:57:11.2727939Z     "PAR-07",
+2026-12-02T21:57:11.2727989Z     "PAR-08",
+2026-12-02T21:57:11.2728043Z     "PAR-09",
+2026-12-02T21:57:11.2728093Z     "PAR-10",
+2026-12-02T21:57:11.2728151Z     "PAR-11",
+2026-12-02T21:57:11.2728202Z     "PAR-12",
+2026-12-02T21:57:11.2728258Z     "PAR-13",
+2026-12-02T21:57:11.2728309Z     "PAR-14",
+2026-12-02T21:57:11.2728359Z     "PAR-15",
+2026-12-02T21:57:11.2728412Z     "PAR-16",
+2026-12-02T21:57:11.2728460Z     "FIS-01",
+2026-12-02T21:57:11.2728512Z     "FIS-02",
+2026-12-02T21:57:11.2728563Z     "FIS-03",
+2026-12-02T21:57:11.2728613Z     "FIS-04",
+2026-12-02T21:57:11.2728920Z     "FIS-05",
+2026-12-02T21:57:11.2728991Z     "FIS-06",
+2026-12-02T21:57:11.2729051Z     "FIS-07",
+2026-12-02T21:57:11.2729105Z     "FIS-08",
+2026-12-02T21:57:11.2729166Z     "FIS-09",
+2026-12-02T21:57:11.2729219Z     "SER-01",
+2026-12-02T21:57:11.2729279Z     "SER-02",
+2026-12-02T21:57:11.2729330Z     "SER-03",
+2026-12-02T21:57:11.2729390Z     "SER-04",
+2026-12-02T21:57:11.2729450Z     "SER-05",
+2026-12-02T21:57:11.2729501Z     "SER-06",
+2026-12-02T21:57:11.2729559Z     "SER-07",
+2026-12-02T21:57:11.2729611Z     "SER-08",
+2026-12-02T21:57:11.2729669Z     "SER-09",
+2026-12-02T21:57:11.2729821Z     "SER-10",
+2026-12-02T21:57:11.2729880Z     "SER-11",
+2026-12-02T21:57:11.2729934Z     "GL-01",
+2026-12-02T21:57:11.2729994Z     "GL-02",
+2026-12-02T21:57:11.2730054Z     "GL-03",
+2026-12-02T21:57:11.2730105Z     "GL-04",
+2026-12-02T21:57:11.2730165Z     "ISO-01",
+2026-12-02T21:57:11.2730215Z     "ISO-02",
+2026-12-02T21:57:11.2730275Z     "ISO-03",
+2026-12-02T21:57:11.2730325Z     "ISO-04",
+2026-12-02T21:57:11.2730386Z     "ISO-05",
+2026-12-02T21:57:11.2730438Z     "ISO-06",
+2026-12-02T21:57:11.2730499Z     "ISO-07",
+2026-12-02T21:57:11.2730558Z     "ISO-08",
+2026-12-02T21:57:11.2730608Z     "ISO-09",
+2026-12-02T21:57:11.2730665Z     "ISO-10",
+2026-12-02T21:57:11.2730715Z     "ISO-11",
+2026-12-02T21:57:11.2730772Z     "ISO-12",
+2026-12-02T21:57:11.2730821Z     "ISO-13"
+2026-12-02T21:57:11.2730878Z   ],
+2026-12-02T21:57:11.2730933Z   "gc_profile": {
+2026-12-02T21:57:11.2731024Z     "allocated_thread_delta_bytes": 34337520,
+2026-12-02T21:57:11.2731100Z     "baseline_gc_used_bytes": 544,
+2026-12-02T21:57:11.2731159Z     "batches": 30,
+2026-12-02T21:57:11.2731232Z     "final_gc_used_bytes": 35648,
+2026-12-02T21:57:11.2731303Z     "forced_collect_wall_ms_p95": 0.017,
+2026-12-02T21:57:11.2731380Z     "gc_collections_observed": 61,
+2026-12-02T21:57:11.2731443Z     "gc_max_pause_ms": 0.149,
+2026-12-02T21:57:11.2731519Z     "gc_profile_total_pause_ms": 0.987,
+2026-12-02T21:57:11.2731645Z     "interactive_latency_validated": false,
+2026-12-02T21:57:11.2731714Z     "iterations_per_batch": 50,
+2026-12-02T21:57:11.2731786Z     "leak_absence_proven": false,
+2026-12-02T21:57:11.2731855Z     "mean_iteration_ms_p50": 0.0934,
+2026-12-02T21:57:11.2731943Z     "mean_iteration_ms_p95": 0.09573999999999999,
+2026-12-02T21:57:11.2732000Z     "samples": [
+2026-12-02T21:57:11.2732059Z       {
+2026-12-02T21:57:11.2732139Z         "allocated_thread_bytes": 1600944,
+2026-12-02T21:57:11.2732195Z         "batch": 0,
+2026-12-02T21:57:11.2732264Z         "batch_ms": 5.078,
+2026-12-02T21:57:11.2732335Z         "forced_collect_wall_ms": 0.014,
+2026-12-02T21:57:11.2732409Z         "free_after_collect": 1048000,
+2026-12-02T21:57:11.2732474Z         "used_after_collect": 576,
+2026-12-02T21:57:11.2732549Z         "used_before_collect": 115024
+2026-12-02T21:57:11.2732600Z       },
+2026-12-02T21:57:11.2732658Z       {
+2026-12-02T21:57:11.2732733Z         "allocated_thread_bytes": 2745488,
+2026-12-02T21:57:11.2732790Z         "batch": 1,
+2026-12-02T21:57:11.2732858Z         "batch_ms": 4.691,
+2026-12-02T21:57:11.2732925Z         "forced_collect_wall_ms": 0.012,
+2026-12-02T21:57:11.2732998Z         "free_after_collect": 1046784,
+2026-12-02T21:57:11.2733064Z         "used_after_collect": 1792,
+2026-12-02T21:57:11.2733137Z         "used_before_collect": 116176
+2026-12-02T21:57:11.2733195Z       },
+2026-12-02T21:57:11.2733248Z       {
+2026-12-02T21:57:11.2733325Z         "allocated_thread_bytes": 3890000,
+2026-12-02T21:57:11.2733383Z         "batch": 2,
+2026-12-02T21:57:11.2733449Z         "batch_ms": 4.709,
+2026-12-02T21:57:11.2733517Z         "forced_collect_wall_ms": 0.013,
+2026-12-02T21:57:11.2733589Z         "free_after_collect": 1045648,
+2026-12-02T21:57:11.2733654Z         "used_after_collect": 2928,
+2026-12-02T21:57:11.2733724Z         "used_before_collect": 124544
+2026-12-02T21:57:11.2733782Z       },
+2026-12-02T21:57:11.2733832Z       {
+2026-12-02T21:57:11.2733905Z         "allocated_thread_bytes": 5034640,
+2026-12-02T21:57:11.2733962Z         "batch": 3,
+2026-12-02T21:57:11.2734026Z         "batch_ms": 4.725,
+2026-12-02T21:57:11.2734092Z         "forced_collect_wall_ms": 0.012,
+2026-12-02T21:57:11.2734164Z         "free_after_collect": 1044432,
+2026-12-02T21:57:11.2734232Z         "used_after_collect": 4144,
+2026-12-02T21:57:11.2734295Z         "used_before_collect": 132048
+2026-12-02T21:57:11.2734352Z       },
+2026-12-02T21:57:11.2734403Z       {
+2026-12-02T21:57:11.2734476Z         "allocated_thread_bytes": 6179216,
+2026-12-02T21:57:11.2734530Z         "batch": 4,
+2026-12-02T21:57:11.2734595Z         "batch_ms": 4.684,
+2026-12-02T21:57:11.2734692Z         "forced_collect_wall_ms": 0.01,
+2026-12-02T21:57:11.2734766Z         "free_after_collect": 1043312,
+2026-12-02T21:57:11.2734839Z         "used_after_collect": 5264,
+2026-12-02T21:57:11.2734906Z         "used_before_collect": 133184
+2026-12-02T21:57:11.2734964Z       },
+2026-12-02T21:57:11.2735015Z       {
+2026-12-02T21:57:11.2735093Z         "allocated_thread_bytes": 7323792,
+2026-12-02T21:57:11.2735148Z         "batch": 5,
+2026-12-02T21:57:11.2735215Z         "batch_ms": 4.667,
+2026-12-02T21:57:11.2735288Z         "forced_collect_wall_ms": 0.011,
+2026-12-02T21:57:11.2735352Z         "free_after_collect": 1042112,
+2026-12-02T21:57:11.2735423Z         "used_after_collect": 6464,
+2026-12-02T21:57:11.2735487Z         "used_before_collect": 134320
+2026-12-02T21:57:11.2735545Z       },
+2026-12-02T21:57:11.2735596Z       {
+2026-12-02T21:57:11.2735671Z         "allocated_thread_bytes": 8468416,
+2026-12-02T21:57:11.2735724Z         "batch": 6,
+2026-12-02T21:57:11.2735791Z         "batch_ms": 4.663,
+2026-12-02T21:57:11.2735868Z         "forced_collect_wall_ms": 0.012,
+2026-12-02T21:57:11.2735932Z         "free_after_collect": 1040992,
+2026-12-02T21:57:11.2736002Z         "used_after_collect": 7584,
+2026-12-02T21:57:11.2736065Z         "used_before_collect": 135456
+2026-12-02T21:57:11.2736125Z       },
+2026-12-02T21:57:11.2736175Z       {
+2026-12-02T21:57:11.2736281Z         "allocated_thread_bytes": 9613056,
+2026-12-02T21:57:11.2736343Z         "batch": 7,
+2026-12-02T21:57:11.2736402Z         "batch_ms": 4.655,
+2026-12-02T21:57:11.2736474Z         "forced_collect_wall_ms": 0.011,
+2026-12-02T21:57:11.2736539Z         "free_after_collect": 1039680,
+2026-12-02T21:57:11.2736611Z         "used_after_collect": 8896,
+2026-12-02T21:57:11.2736674Z         "used_before_collect": 136672
+2026-12-02T21:57:11.2736733Z       },
+2026-12-02T21:57:11.2736783Z       {
+2026-12-02T21:57:11.2736859Z         "allocated_thread_bytes": 10757760,
+2026-12-02T21:57:11.2736919Z         "batch": 8,
+2026-12-02T21:57:11.2736980Z         "batch_ms": 4.643,
+2026-12-02T21:57:11.2737051Z         "forced_collect_wall_ms": 0.012,
+2026-12-02T21:57:11.2737115Z         "free_after_collect": 1038544,
+2026-12-02T21:57:11.2737186Z         "used_after_collect": 10032,
+2026-12-02T21:57:11.2737250Z         "used_before_collect": 137840
+2026-12-02T21:57:11.2737310Z       },
+2026-12-02T21:57:11.2737367Z       {
+2026-12-02T21:57:11.2737436Z         "allocated_thread_bytes": 11902208,
+2026-12-02T21:57:11.2737499Z         "batch": 9,
+2026-12-02T21:57:11.2737557Z         "batch_ms": 4.665,
+2026-12-02T21:57:11.2737629Z         "forced_collect_wall_ms": 0.013,
+2026-12-02T21:57:11.2737692Z         "free_after_collect": 1037424,
+2026-12-02T21:57:11.2737762Z         "used_after_collect": 11152,
+2026-12-02T21:57:11.2737827Z         "used_before_collect": 138960
+2026-12-02T21:57:11.2737884Z       },
+2026-12-02T21:57:11.2737942Z       {
+2026-12-02T21:57:11.2738010Z         "allocated_thread_bytes": 13046656,
+2026-12-02T21:57:11.2738076Z         "batch": 10,
+2026-12-02T21:57:11.2738137Z         "batch_ms": 4.658,
+2026-12-02T21:57:11.2738209Z         "forced_collect_wall_ms": 0.012,
+2026-12-02T21:57:11.2738270Z         "free_after_collect": 1036304,
+2026-12-02T21:57:11.2738336Z         "used_after_collect": 12272,
+2026-12-02T21:57:11.2738402Z         "used_before_collect": 144480
+2026-12-02T21:57:11.2738451Z       },
+2026-12-02T21:57:11.2738512Z       {
+2026-12-02T21:57:11.2738582Z         "allocated_thread_bytes": 14191728,
+2026-12-02T21:57:11.2738819Z         "batch": 11,
+2026-12-02T21:57:11.2738896Z         "batch_ms": 4.67,
+2026-12-02T21:57:11.2738972Z         "forced_collect_wall_ms": 0.014,
+2026-12-02T21:57:11.2739037Z         "free_after_collect": 1034864,
+2026-12-02T21:57:11.2739108Z         "used_after_collect": 13712,
+2026-12-02T21:57:11.2739181Z         "used_before_collect": 151024
+2026-12-02T21:57:11.2739236Z       },
+2026-12-02T21:57:11.2739298Z       {
+2026-12-02T21:57:11.2739368Z         "allocated_thread_bytes": 15336176,
+2026-12-02T21:57:11.2739489Z         "batch": 12,
+2026-12-02T21:57:11.2739551Z         "batch_ms": 4.728,
+2026-12-02T21:57:11.2739626Z         "forced_collect_wall_ms": 0.013,
+2026-12-02T21:57:11.2739701Z         "free_after_collect": 1033840,
+2026-12-02T21:57:11.2739765Z         "used_after_collect": 14736,
+2026-12-02T21:57:11.2739839Z         "used_before_collect": 152080
+2026-12-02T21:57:11.2739893Z       },
+2026-12-02T21:57:11.2739951Z       {
+2026-12-02T21:57:11.2740020Z         "allocated_thread_bytes": 16480624,
+2026-12-02T21:57:11.2740084Z         "batch": 13,
+2026-12-02T21:57:11.2740142Z         "batch_ms": 4.695,
+2026-12-02T21:57:11.2740215Z         "forced_collect_wall_ms": 0.014,
+2026-12-02T21:57:11.2740286Z         "free_after_collect": 1032704,
+2026-12-02T21:57:11.2740350Z         "used_after_collect": 15872,
+2026-12-02T21:57:11.2740419Z         "used_before_collect": 160672
+2026-12-02T21:57:11.2740470Z       },
+2026-12-02T21:57:11.2740528Z       {
+2026-12-02T21:57:11.2740595Z         "allocated_thread_bytes": 17625072,
+2026-12-02T21:57:11.2740661Z         "batch": 14,
+2026-12-02T21:57:11.2740725Z         "batch_ms": 4.651,
+2026-12-02T21:57:11.2740792Z         "forced_collect_wall_ms": 0.012,
+2026-12-02T21:57:11.2740861Z         "free_after_collect": 1031584,
+2026-12-02T21:57:11.2740923Z         "used_after_collect": 16992,
+2026-12-02T21:57:11.2740993Z         "used_before_collect": 161888
+2026-12-02T21:57:11.2741080Z       },
+2026-12-02T21:57:11.2741138Z       {
+2026-12-02T21:57:11.2741208Z         "allocated_thread_bytes": 18769872,
+2026-12-02T21:57:11.2741270Z         "batch": 15,
+2026-12-02T21:57:11.2741335Z         "batch_ms": 4.67,
+2026-12-02T21:57:11.2741401Z         "forced_collect_wall_ms": 0.013,
+2026-12-02T21:57:11.2741472Z         "free_after_collect": 1030192,
+2026-12-02T21:57:11.2741535Z         "used_after_collect": 18384,
+2026-12-02T21:57:11.2741606Z         "used_before_collect": 168400
+2026-12-02T21:57:11.2741656Z       },
+2026-12-02T21:57:11.2741713Z       {
+2026-12-02T21:57:11.2741787Z         "allocated_thread_bytes": 19914832,
+2026-12-02T21:57:11.2741842Z         "batch": 16,
+2026-12-02T21:57:11.2741906Z         "batch_ms": 4.659,
+2026-12-02T21:57:11.2741973Z         "forced_collect_wall_ms": 0.013,
+2026-12-02T21:57:11.2742044Z         "free_after_collect": 1029104,
+2026-12-02T21:57:11.2742107Z         "used_after_collect": 19472,
+2026-12-02T21:57:11.2742182Z         "used_before_collect": 166048
+2026-12-02T21:57:11.2742232Z       },
+2026-12-02T21:57:11.2742288Z       {
+2026-12-02T21:57:11.2742361Z         "allocated_thread_bytes": 21059280,
+2026-12-02T21:57:11.2742417Z         "batch": 17,
+2026-12-02T21:57:11.2742479Z         "batch_ms": 4.676,
+2026-12-02T21:57:11.2742544Z         "forced_collect_wall_ms": 0.014,
+2026-12-02T21:57:11.2742616Z         "free_after_collect": 1027984,
+2026-12-02T21:57:11.2742678Z         "used_after_collect": 20592,
+2026-12-02T21:57:11.2742747Z         "used_before_collect": 165856
+2026-12-02T21:57:11.2742804Z       },
+2026-12-02T21:57:11.2742854Z       {
+2026-12-02T21:57:11.2742932Z         "allocated_thread_bytes": 22203728,
+2026-12-02T21:57:11.2742987Z         "batch": 18,
+2026-12-02T21:57:11.2743050Z         "batch_ms": 4.652,
+2026-12-02T21:57:11.2743116Z         "forced_collect_wall_ms": 0.013,
+2026-12-02T21:57:11.2743186Z         "free_after_collect": 1026864,
+2026-12-02T21:57:11.2743249Z         "used_after_collect": 21712,
+2026-12-02T21:57:11.2743321Z         "used_before_collect": 167072
+2026-12-02T21:57:11.2743378Z       },
+2026-12-02T21:57:11.2743428Z       {
+2026-12-02T21:57:11.2743505Z         "allocated_thread_bytes": 23348176,
+2026-12-02T21:57:11.2743560Z         "batch": 19,
+2026-12-02T21:57:11.2743620Z         "batch_ms": 4.658,
+2026-12-02T21:57:11.2743685Z         "forced_collect_wall_ms": 0.015,
+2026-12-02T21:57:11.2743754Z         "free_after_collect": 1025744,
+2026-12-02T21:57:11.2743820Z         "used_after_collect": 22832,
+2026-12-02T21:57:11.2743884Z         "used_before_collect": 169408
+2026-12-02T21:57:11.2743945Z       },
+2026-12-02T21:57:11.2743995Z       {
+2026-12-02T21:57:11.2744116Z         "allocated_thread_bytes": 24492624,
+2026-12-02T21:57:11.2744174Z         "batch": 20,
+2026-12-02T21:57:11.2744241Z         "batch_ms": 4.678,
+2026-12-02T21:57:11.2744307Z         "forced_collect_wall_ms": 0.016,
+2026-12-02T21:57:11.2744377Z         "free_after_collect": 1024624,
+2026-12-02T21:57:11.2744447Z         "used_after_collect": 23952,
+2026-12-02T21:57:11.2744515Z         "used_before_collect": 174928
+2026-12-02T21:57:11.2744571Z       },
+2026-12-02T21:57:11.2744622Z       {
+2026-12-02T21:57:11.2744696Z         "allocated_thread_bytes": 25637584,
+2026-12-02T21:57:11.2744751Z         "batch": 21,
+2026-12-02T21:57:11.2744818Z         "batch_ms": 4.653,
+2026-12-02T21:57:11.2744892Z         "forced_collect_wall_ms": 0.015,
+2026-12-02T21:57:11.2744958Z         "free_after_collect": 1023168,
+2026-12-02T21:57:11.2745030Z         "used_after_collect": 25408,
+2026-12-02T21:57:11.2745093Z         "used_before_collect": 176304
+2026-12-02T21:57:11.2745150Z       },
+2026-12-02T21:57:11.2745202Z       {
+2026-12-02T21:57:11.2745280Z         "allocated_thread_bytes": 26782848,
+2026-12-02T21:57:11.2745335Z         "batch": 22,
+2026-12-02T21:57:11.2745400Z         "batch_ms": 4.694,
+2026-12-02T21:57:11.2745472Z         "forced_collect_wall_ms": 0.015,
+2026-12-02T21:57:11.2745536Z         "free_after_collect": 1021904,
+2026-12-02T21:57:11.2745638Z         "used_after_collect": 26672,
+2026-12-02T21:57:11.2745702Z         "used_before_collect": 177632
+2026-12-02T21:57:11.2745759Z       },
+2026-12-02T21:57:11.2745810Z       {
+2026-12-02T21:57:11.2745888Z         "allocated_thread_bytes": 27927296,
+2026-12-02T21:57:11.2745945Z         "batch": 23,
+2026-12-02T21:57:11.2746000Z         "batch_ms": 4.697,
+2026-12-02T21:57:11.2746072Z         "forced_collect_wall_ms": 0.017,
+2026-12-02T21:57:11.2746135Z         "free_after_collect": 1020784,
+2026-12-02T21:57:11.2746205Z         "used_after_collect": 27792,
+2026-12-02T21:57:11.2746267Z         "used_before_collect": 178752
+2026-12-02T21:57:11.2746328Z       },
+2026-12-02T21:57:11.2746378Z       {
+2026-12-02T21:57:11.2746453Z         "allocated_thread_bytes": 29071744,
+2026-12-02T21:57:11.2746513Z         "batch": 24,
+2026-12-02T21:57:11.2746572Z         "batch_ms": 4.663,
+2026-12-02T21:57:11.2746642Z         "forced_collect_wall_ms": 0.014,
+2026-12-02T21:57:11.2746704Z         "free_after_collect": 1019664,
+2026-12-02T21:57:11.2746775Z         "used_after_collect": 28912,
+2026-12-02T21:57:11.2746838Z         "used_before_collect": 179872
+2026-12-02T21:57:11.2746896Z       },
+2026-12-02T21:57:11.2746952Z       {
+2026-12-02T21:57:11.2747017Z         "allocated_thread_bytes": 30216192,
+2026-12-02T21:57:11.2747077Z         "batch": 25,
+2026-12-02T21:57:11.2747133Z         "batch_ms": 4.728,
+2026-12-02T21:57:11.2747203Z         "forced_collect_wall_ms": 0.017,
+2026-12-02T21:57:11.2747266Z         "free_after_collect": 1018528,
+2026-12-02T21:57:11.2747336Z         "used_after_collect": 30048,
+2026-12-02T21:57:11.2747399Z         "used_before_collect": 181008
+2026-12-02T21:57:11.2747462Z       },
+2026-12-02T21:57:11.2747518Z       {
+2026-12-02T21:57:11.2747585Z         "allocated_thread_bytes": 31360640,
+2026-12-02T21:57:11.2747644Z         "batch": 26,
+2026-12-02T21:57:11.2747701Z         "batch_ms": 4.787,
+2026-12-02T21:57:11.2747771Z         "forced_collect_wall_ms": 0.016,
+2026-12-02T21:57:11.2747836Z         "free_after_collect": 1017408,
+2026-12-02T21:57:11.2747907Z         "used_after_collect": 31168,
+2026-12-02T21:57:11.2747976Z         "used_before_collect": 182128
+2026-12-02T21:57:11.2748026Z       },
+2026-12-02T21:57:11.2748084Z       {
+2026-12-02T21:57:11.2748150Z         "allocated_thread_bytes": 32505088,
+2026-12-02T21:57:11.2748211Z         "batch": 27,
+2026-12-02T21:57:11.2748268Z         "batch_ms": 4.703,
+2026-12-02T21:57:11.2748341Z         "forced_collect_wall_ms": 0.016,
+2026-12-02T21:57:11.2748404Z         "free_after_collect": 1016288,
+2026-12-02T21:57:11.2748471Z         "used_after_collect": 32288,
+2026-12-02T21:57:11.2748571Z         "used_before_collect": 183248
+2026-12-02T21:57:11.2748791Z       },
+2026-12-02T21:57:11.2748866Z       {
+2026-12-02T21:57:11.2748936Z         "allocated_thread_bytes": 33649536,
+2026-12-02T21:57:11.2748998Z         "batch": 28,
+2026-12-02T21:57:11.2749057Z         "batch_ms": 4.668,
+2026-12-02T21:57:11.2749133Z         "forced_collect_wall_ms": 0.016,
+2026-12-02T21:57:11.2749209Z         "free_after_collect": 1015168,
+2026-12-02T21:57:11.2749272Z         "used_after_collect": 33408,
+2026-12-02T21:57:11.2749345Z         "used_before_collect": 184368
+2026-12-02T21:57:11.2749395Z       },
+2026-12-02T21:57:11.2749456Z       {
+2026-12-02T21:57:11.2749525Z         "allocated_thread_bytes": 34793984,
+2026-12-02T21:57:11.2749588Z         "batch": 29,
+2026-12-02T21:57:11.2749648Z         "batch_ms": 4.685,
+2026-12-02T21:57:11.2749719Z         "forced_collect_wall_ms": 0.018,
+2026-12-02T21:57:11.2749791Z         "free_after_collect": 1014048,
+2026-12-02T21:57:11.2749855Z         "used_after_collect": 34528,
+2026-12-02T21:57:11.2749925Z         "used_before_collect": 193856
+2026-12-02T21:57:11.2749977Z       }
+2026-12-02T21:57:11.2750036Z     ],
+2026-12-02T21:57:11.2750214Z     "scope": "Q02 puppetDeTeste + 30 update ticks + serialization; uninstrumented; no UI/GPU",
+2026-12-02T21:57:11.2750287Z     "serialized_bytes": 2631044
+2026-12-02T21:57:11.2750345Z   },
+2026-12-02T21:57:11.2750478Z   "result": "executado_com_achados"
+2026-12-02T21:57:11.2750542Z }
+2026-12-02T21:57:11.2750549Z 
+2026-12-02T21:57:11.2792707Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-02T21:57:11.2792780Z with:
+2026-12-02T21:57:11.2792862Z   name: memoria-q08-Linux
+2026-12-02T21:57:11.2793137Z   path: artifacts/memoria-q08.json
+build/memoria-q08/steps.json
+build/memoria-q08/**/output.log
+build/memoria-q08/**/suite.json
+
+2026-12-02T21:57:11.2793206Z   if-no-files-found: warn
+2026-12-02T21:57:11.2793275Z   retention-days: 30
+2026-12-02T21:57:11.2793339Z   compression-level: 6
+2026-12-02T21:57:11.2793404Z   overwrite: false
+2026-12-02T21:57:11.2793474Z   include-hidden-files: false
+2026-12-02T21:57:11.2793536Z   archive: true
+2026-12-02T21:57:11.2793596Z env:
+2026-12-02T21:57:11.2793657Z   PYTHONUTF8: 1
+2026-12-02T21:57:11.2793776Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-02T21:57:11.2793911Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib/pkgconfig
+2026-12-02T21:57:11.2794032Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-02T21:57:11.2794165Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-02T21:57:11.2794264Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-02T21:57:11.2794381Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib
+2026-12-02T21:57:11.2794437Z ##[endgroup]
+2026-12-02T21:57:11.4169648Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-02T21:57:11.4231567Z The least common ancestor is /home/runner/work/inochi-creator/inochi-creator. This will be the root directory of the artifact
+2026-12-02T21:57:11.4239492Z With the provided path, there will be 57 files uploaded
+2026-12-02T21:57:11.4239822Z Artifact name is valid!
+2026-12-02T21:57:11.4239923Z Root directory input is valid!
+2026-12-02T21:57:11.9265590Z Uploading artifact: memoria-q08-Linux.zip
+2026-12-02T21:57:11.9293465Z Beginning upload of artifact content to blob storage
+2026-12-02T21:57:12.5073579Z Uploaded bytes 51155
+2026-12-02T21:57:12.5950834Z Finished uploading artifact content to blob storage!
+2026-12-02T21:57:12.5951434Z SHA256 digest of uploaded artifact is 88c55f96a08bc5f811489060932850d140d78274bb4f47fbe698b7b530c5cf87
+2026-12-02T21:57:12.5951991Z Finalizing artifact upload
+2026-12-02T21:57:13.3572950Z Artifact memoria-q08-Linux successfully finalized. Artifact ID 15658972486
+2026-12-02T21:57:13.3573691Z Artifact memoria-q08-Linux has been successfully uploaded! Final size is 51155 bytes. Artifact ID is 15658972486
+2026-12-02T21:57:13.3576474Z Artifact download URL: https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/46979389629/artifacts/15658972486
+2026-12-02T21:57:13.3717348Z Post job cleanup.
+2026-12-02T21:57:13.4675455Z Post job cleanup.
+2026-12-02T21:57:13.5327820Z [command]/usr/bin/git version
+2026-12-02T21:57:13.5357759Z git version 2.56.1
+2026-12-02T21:57:13.5380652Z Temporarily overriding HOME='/home/runner/work/_temp/0855ccf9-5b33-43c0-a1be-fc03bc43a9b3' before making global git config changes
+2026-12-02T21:57:13.5381545Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T21:57:13.5383747Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/inochi-creator/inochi-creator
+2026-12-02T21:57:13.5407260Z Removing SSH command configuration
+2026-12-02T21:57:13.5412130Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T21:57:13.5435934Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T21:57:13.5596780Z Removing HTTP extra header
+2026-12-02T21:57:13.5600914Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T21:57:13.5637474Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T21:57:13.5824985Z Removing includeIf entries pointing to credentials config files
+2026-12-02T21:57:13.5829593Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T21:57:13.5861129Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T21:57:13.6227789Z Cleaning up orphan processes

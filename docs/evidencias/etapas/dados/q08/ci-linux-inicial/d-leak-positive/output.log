@@ -1,0 +1,15 @@
+
+=================================================================
+==3428==ERROR: LeakSanitizer: detected memory leaks
+
+Direct leak of 17 byte(s) in 1 object(s) allocated from:
+    #0 0x55804ce6a00f in malloc /home/runner/work/llvm-project/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:68
+    #1 0x55804cdea89d in _D9controles10leakNativeFZv //home/runner/work/inochi-creator/inochi-creator/tests/memoria/controles.d:10
+    #2 0x55804cdeaa5a in _Dmain //home/runner/work/inochi-creator/inochi-creator/tests/memoria/controles.d:18
+    #3 0x55804ced881c in _D2rt6dmain212_d_run_main2UAAamPUQgZiZ6runAllMFZv ??:?
+    #4 0x55804ced856c in _d_run_main ??:?
+    #5 0x7f2bba62a1c9 in __libc_init_first ??:?
+    #6 0x7f2bba62a28a in __libc_start_main ??:?
+    #7 0x55804cdea7c4 in _start ??:?
+
+SUMMARY: AddressSanitizer: 17 byte(s) leaked in 1 allocation(s).

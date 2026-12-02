@@ -1,0 +1,1803 @@
+{
+  "schema_version": 1,
+  "stage": "Q08",
+  "platform": "Windows-2022Server-10.0.20348-SP0",
+  "source_commit": "16e0c823050d39d2b4e75270a28c324189a709ef",
+  "policy_sha256": "50cddd0d4600d41df31c9f633a56889169e5b18c98a543e76905ca1d749d14d5",
+  "base_lock_sha256": "431685e7846fe1f1246665de403658cff49bb7550a77b9b759766d42c474998e",
+  "source_sha256": {
+    "tests/unidade/source/app.d": "d7183549703a8a0b8b26c82f5d78e00dd00aca2445901dfbd5b04dedf179a354",
+    "tests/unidade/source/com_gl.d": "843dfc55cecf4dabc96912f252606b1af3cdea69ab73c6c9ac87689c458788bd",
+    "tests/unidade/source/contexto_gl.d": "62f003fb95a2eb15511153460f88ba8e3b67ab4500ef230d401a1688afd56e22",
+    "tests/unidade/source/fisica.d": "f62c000abd858a043611f0af304315c7cff2c16c39e5cbc6ece4c6f08fc1fbcb",
+    "tests/unidade/source/geometria.d": "fe958156303cee438fa05e27d469e40626899a3ec59c454e6aeec1ed6b022563",
+    "tests/unidade/source/isolados.d": "e48ca031ab716549e3074b2b64a18abc248719382762d57740108b6ec4647016",
+    "tests/unidade/source/nos.d": "9136e816ac1336c74d4e55e1deb4f3fbe11d8f3ae42919bae50a2ee248ae2dfd",
+    "tests/unidade/source/parametros.d": "e271e6755323e3cdfaaf304620a6d673b4f0d87916ab5c6f1bc754ffd7a157a5",
+    "tests/unidade/source/quadro.d": "d4fe5406f6dd20bd78e8c4761d883982cb943c4618102c15dfa3258e0fe88095",
+    "tests/unidade/source/serializacao.d": "54158f29a072ff519e2dc01f55da149688bffe0468a42e4ae0cc5288c72812a0"
+  },
+  "failures": [
+    "SDK case group SER-",
+    "ASan case inventory differs from Q02",
+    "untriaged sanitizer diagnostic (retain raw log)"
+  ],
+  "incomplete": [
+    "LSan uncalibrated: clean/17-byte leak control did not establish support"
+  ],
+  "findings": [
+    {
+      "case": "SER-",
+      "kind": "access-violation",
+      "known": false,
+      "finding": null
+    },
+    {
+      "case": "ISO-03",
+      "kind": "access-violation",
+      "known": false,
+      "finding": null
+    },
+    {
+      "case": "ISO-09",
+      "kind": "access-violation",
+      "known": false,
+      "finding": null
+    }
+  ],
+  "capabilities": {
+    "d_address_compiles": true,
+    "gc_suballocation_overflow_detected": false,
+    "d_leak_calibrated": false,
+    "lsan_runtime_fatal": false,
+    "d_undefined_compiles": false
+  },
+  "memory_clean": false,
+  "leak_absence_proven": false,
+  "steps": {
+    "ldc-version": {
+      "command": [
+        "ldc2",
+        "--version"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 0.058,
+      "log": "ldc-version/output.log",
+      "log_sha256": "3b654b0c054f231c18a7c21036af6037fe62ca6afdc16dac9410a05b2e9fa554",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "baseline-build": {
+      "command": [
+        "ldc2",
+        "-i",
+        "-release",
+        "-O",
+        "-of=D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\unidade.exe",
+        "-JD:\\a\\inochi-creator\\inochi-creator\\.deps\\inochi2d\\shaders",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source",
+        "-d-version=InDoesRender",
+        "-d-version=GL_32",
+        "-d-version=GL_ARB_gl_spirv",
+        "-d-version=GL_KHR_blend_equation_advanced",
+        "-d-version=GL_ARB_texture_filter_anisotropic",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\inochi2d",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\inochi2d\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\imagefmt",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\inmath",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\i2d-opengl",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\i2d-opengl\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\fghj",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\fghj\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\numem",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\numem\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\bcaa",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\bcaa\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\mir-core",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\mir-core\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\mir-algorithm",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\mir-algorithm\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\bindbc-loader",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\bindbc-loader\\source",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source\\app.d",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source\\com_gl.d",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source\\contexto_gl.d",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source\\fisica.d",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source\\geometria.d",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source\\isolados.d",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source\\nos.d",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source\\parametros.d",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source\\quadro.d",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source\\serializacao.d"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 28.626,
+      "log": "baseline-build/output.log",
+      "log_sha256": "27b385e377fc863ee8390c3a30453a758ef42ad10abd80d3be77dd406a09fb40",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "baseline-run": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\unidade.exe",
+        "--relatorio",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\baseline-run\\suite.json",
+        "--corpus",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\corpus",
+        "--sem-gl"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 0.073,
+      "log": "baseline-run/output.log",
+      "log_sha256": "669162f2f41f595778ebd1120f7b0e16b1d1139bdb353e49d933f992bd2fc0df",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "d-address-build": {
+      "command": [
+        "ldc2",
+        "-release",
+        "-O",
+        "-g",
+        "--frame-pointer=all",
+        "-fsanitize=address",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\memoria\\controles.d",
+        "-of=D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\d-controls.exe"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 1.233,
+      "log": "d-address-build/output.log",
+      "log_sha256": "fdecb55be7b78c50589f6198ba1942f0dcd086e3beb1be475e13ad0fb2e7ffd2",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "d-address-clean": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\d-controls.exe",
+        "clean"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 0.137,
+      "log": "d-address-clean/output.log",
+      "log_sha256": "9e4c59bb9e5ca6ca840eb57555c3f45692474ff6c1379d3579eec60e18667cbe",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "d-address-overflow": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\d-controls.exe",
+        "overflow"
+      ],
+      "exit": 86,
+      "timeout": false,
+      "seconds": 0.925,
+      "log": "d-address-overflow/output.log",
+      "log_sha256": "736fa51febe6984bf3dab015e2a3812f1c3585506f5c185380206c46b5e03625",
+      "diagnostics": [
+        "heap-buffer-overflow"
+      ],
+      "lsan_unavailable": false
+    },
+    "d-address-uaf": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\d-controls.exe",
+        "uaf"
+      ],
+      "exit": 86,
+      "timeout": false,
+      "seconds": 0.071,
+      "log": "d-address-uaf/output.log",
+      "log_sha256": "43b52b9c3489cf8f22fbcf78220deff2b71133ddb2e29654f91c14a435e8539d",
+      "diagnostics": [
+        "heap-use-after-free"
+      ],
+      "lsan_unavailable": false
+    },
+    "d-address-gc-boundary": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\d-controls.exe",
+        "gc-boundary"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 0.058,
+      "log": "d-address-gc-boundary/output.log",
+      "log_sha256": "2be814ef1c9172dc56be984fb90eae70215203c95f89bf9451ab7139ef566e1e",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "d-leak-clean": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\d-controls.exe",
+        "clean"
+      ],
+      "exit": 86,
+      "timeout": false,
+      "seconds": 0.005,
+      "log": "d-leak-clean/output.log",
+      "log_sha256": "c79cc7e97439472ac0d72386efebc1ece65f6b688726a30a38d39db49b67495a",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "d-leak-positive": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\d-controls.exe",
+        "leak"
+      ],
+      "exit": 86,
+      "timeout": false,
+      "seconds": 0.004,
+      "log": "d-leak-positive/output.log",
+      "log_sha256": "8999a1f144089a13addab039f5de2c946ec56ec279eb3d25f4e3a7c35434a629",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "sdk-address-build": {
+      "command": [
+        "ldc2",
+        "-i",
+        "-release",
+        "-O",
+        "-of=D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\unidade-asan.exe",
+        "-JD:\\a\\inochi-creator\\inochi-creator\\.deps\\inochi2d\\shaders",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source",
+        "-d-version=InDoesRender",
+        "-d-version=GL_32",
+        "-d-version=GL_ARB_gl_spirv",
+        "-d-version=GL_KHR_blend_equation_advanced",
+        "-d-version=GL_ARB_texture_filter_anisotropic",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\inochi2d",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\inochi2d\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\imagefmt",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\inmath",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\i2d-opengl",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\i2d-opengl\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\fghj",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\fghj\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\numem",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\numem\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\bcaa",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\bcaa\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\mir-core",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\mir-core\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\mir-algorithm",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\mir-algorithm\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\bindbc-loader",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\bindbc-loader\\source",
+        "-g",
+        "--frame-pointer=all",
+        "-fsanitize=address",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source\\app.d",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source\\com_gl.d",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source\\contexto_gl.d",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source\\fisica.d",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source\\geometria.d",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source\\isolados.d",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source\\nos.d",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source\\parametros.d",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source\\quadro.d",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source\\serializacao.d"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 44.49,
+      "log": "sdk-address-build/output.log",
+      "log_sha256": "b5da84173bd0b13da8d80679bd2594646820205a0f0f656af1f39f846621d3bf",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "sdk-GEO-": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\unidade-asan.exe",
+        "--filtro",
+        "GEO-",
+        "--corpus",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\corpus",
+        "--relatorio",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\sdk-GEO-\\suite.json",
+        "--sem-gl"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 0.075,
+      "log": "sdk-GEO-/output.log",
+      "log_sha256": "6461c8e63e342d76c8ea42a951b99fc1306c39a1658a4921eb0c61d620b9b534",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "sdk-NOS-": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\unidade-asan.exe",
+        "--filtro",
+        "NOS-",
+        "--corpus",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\corpus",
+        "--relatorio",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\sdk-NOS-\\suite.json",
+        "--sem-gl"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 0.065,
+      "log": "sdk-NOS-/output.log",
+      "log_sha256": "6fc45368a90f2c9f56cf5a88865bfb42d90c7e33733e66ddb646b3c2add5361b",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "sdk-PAR-": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\unidade-asan.exe",
+        "--filtro",
+        "PAR-",
+        "--corpus",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\corpus",
+        "--relatorio",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\sdk-PAR-\\suite.json",
+        "--sem-gl"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 0.061,
+      "log": "sdk-PAR-/output.log",
+      "log_sha256": "253be97aa9628f3be8ed215a5bd6b77fb5b20c9c3f1fd2a12de2cb7353eaef6f",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "sdk-FIS-": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\unidade-asan.exe",
+        "--filtro",
+        "FIS-",
+        "--corpus",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\corpus",
+        "--relatorio",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\sdk-FIS-\\suite.json",
+        "--sem-gl"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 0.088,
+      "log": "sdk-FIS-/output.log",
+      "log_sha256": "cb17edf8ef33f12c0b963db671b16e192fa30c4590874d042c28df8bbc355238",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "sdk-SER-": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\unidade-asan.exe",
+        "--filtro",
+        "SER-",
+        "--corpus",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\corpus",
+        "--relatorio",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\sdk-SER-\\suite.json",
+        "--sem-gl"
+      ],
+      "exit": 86,
+      "timeout": false,
+      "seconds": 1.9,
+      "log": "sdk-SER-/output.log",
+      "log_sha256": "1a62456cb99bca991d4867babbc143adea839a687188b8e5a8a48370efc71bda",
+      "diagnostics": [
+        "access-violation"
+      ],
+      "lsan_unavailable": false
+    },
+    "sdk-ISO-01": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\unidade-asan.exe",
+        "--caso-isolado",
+        "ISO-01",
+        "--corpus",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\corpus",
+        "--sem-gl"
+      ],
+      "exit": 3221225501,
+      "timeout": false,
+      "seconds": 0.06,
+      "log": "sdk-ISO-01/output.log",
+      "log_sha256": "bbe14d9afb94e9480af6984a2e9cf525cca887f2bfb1e37e0fd1455423a47820",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "sdk-ISO-02": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\unidade-asan.exe",
+        "--caso-isolado",
+        "ISO-02",
+        "--corpus",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\corpus",
+        "--sem-gl"
+      ],
+      "exit": 3221225501,
+      "timeout": false,
+      "seconds": 0.058,
+      "log": "sdk-ISO-02/output.log",
+      "log_sha256": "b853367c7ab735fd326f9d5ab072c4fa493de16889b8cd8e8d1964b415ce790a",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "sdk-ISO-03": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\unidade-asan.exe",
+        "--caso-isolado",
+        "ISO-03",
+        "--corpus",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\corpus",
+        "--sem-gl"
+      ],
+      "exit": 86,
+      "timeout": false,
+      "seconds": 0.122,
+      "log": "sdk-ISO-03/output.log",
+      "log_sha256": "f87d6675dd7ea5f2af327e4cb710d508318d534f4ec3a52f7fe6321522cd7380",
+      "diagnostics": [
+        "access-violation"
+      ],
+      "lsan_unavailable": false
+    },
+    "sdk-ISO-04": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\unidade-asan.exe",
+        "--caso-isolado",
+        "ISO-04",
+        "--corpus",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\corpus",
+        "--sem-gl"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 0.062,
+      "log": "sdk-ISO-04/output.log",
+      "log_sha256": "a91bdd73df4b1710fdc8cb26b6c02fd8b8a84b85f2076cd5ddcbf9e12d013716",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "sdk-ISO-05": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\unidade-asan.exe",
+        "--caso-isolado",
+        "ISO-05",
+        "--corpus",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\corpus",
+        "--sem-gl"
+      ],
+      "exit": 3,
+      "timeout": false,
+      "seconds": 0.059,
+      "log": "sdk-ISO-05/output.log",
+      "log_sha256": "e2fd112c3b4698866c757b84c79fcff5e5dffbab70803b428a280b63f5d0ef51",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "sdk-ISO-07": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\unidade-asan.exe",
+        "--caso-isolado",
+        "ISO-07",
+        "--corpus",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\corpus",
+        "--sem-gl"
+      ],
+      "exit": 3,
+      "timeout": false,
+      "seconds": 0.063,
+      "log": "sdk-ISO-07/output.log",
+      "log_sha256": "e2fd112c3b4698866c757b84c79fcff5e5dffbab70803b428a280b63f5d0ef51",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "sdk-ISO-08": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\unidade-asan.exe",
+        "--caso-isolado",
+        "ISO-08",
+        "--corpus",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\corpus",
+        "--sem-gl"
+      ],
+      "exit": 3,
+      "timeout": false,
+      "seconds": 0.061,
+      "log": "sdk-ISO-08/output.log",
+      "log_sha256": "e2fd112c3b4698866c757b84c79fcff5e5dffbab70803b428a280b63f5d0ef51",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "sdk-ISO-09": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\unidade-asan.exe",
+        "--caso-isolado",
+        "ISO-09",
+        "--corpus",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\corpus",
+        "--sem-gl"
+      ],
+      "exit": 86,
+      "timeout": false,
+      "seconds": 0.123,
+      "log": "sdk-ISO-09/output.log",
+      "log_sha256": "c981bee023061344b1a945cb8079b3e920e5b5dc5a8501bf431f21b39e37a741",
+      "diagnostics": [
+        "access-violation"
+      ],
+      "lsan_unavailable": false
+    },
+    "sdk-ISO-10": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\unidade-asan.exe",
+        "--caso-isolado",
+        "ISO-10",
+        "--corpus",
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\corpus",
+        "--sem-gl"
+      ],
+      "exit": 3,
+      "timeout": false,
+      "seconds": 0.079,
+      "log": "sdk-ISO-10/output.log",
+      "log_sha256": "e2fd112c3b4698866c757b84c79fcff5e5dffbab70803b428a280b63f5d0ef51",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "d-undefined-probe": {
+      "command": [
+        "ldc2",
+        "-fsanitize=undefined",
+        "-c",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\memoria\\controles.d"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "seconds": 0.019,
+      "log": "d-undefined-probe/output.log",
+      "log_sha256": "e2d25f0393eb628a3bc824dc3630f6ef2396782ffc0a38f099990db8557f59ed",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "cpp-address-build": {
+      "command": [
+        "cl",
+        "/nologo",
+        "/EHsc",
+        "/O2",
+        "/Zi",
+        "/fsanitize=address",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\memoria\\controles.cpp",
+        "/Fe:D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\cpp-controls.exe",
+        "/link",
+        "/INCREMENTAL:NO"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 4.014,
+      "log": "cpp-address-build/output.log",
+      "log_sha256": "2160b525e7c50f71338cd1bc7b48cd45db7aed5e6745a4341859e5c69e6f5043",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "cpp-clean": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\cpp-controls.exe",
+        "clean"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 0.077,
+      "log": "cpp-clean/output.log",
+      "log_sha256": "9e4c59bb9e5ca6ca840eb57555c3f45692474ff6c1379d3579eec60e18667cbe",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "cpp-overflow": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\cpp-controls.exe",
+        "overflow"
+      ],
+      "exit": 86,
+      "timeout": false,
+      "seconds": 0.076,
+      "log": "cpp-overflow/output.log",
+      "log_sha256": "cb79a86c0f33c39eb0fa2bf3073a73a63e57f6a4120b262a04824a8a307230f0",
+      "diagnostics": [
+        "heap-buffer-overflow"
+      ],
+      "lsan_unavailable": false
+    },
+    "cpp-uaf": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\cpp-controls.exe",
+        "uaf"
+      ],
+      "exit": 86,
+      "timeout": false,
+      "seconds": 0.074,
+      "log": "cpp-uaf/output.log",
+      "log_sha256": "a129020b7eaf8af57a1ca06ee126ce9fbb4a83723272a4b121262c5b24702788",
+      "diagnostics": [
+        "heap-use-after-free"
+      ],
+      "lsan_unavailable": false
+    },
+    "profile-build": {
+      "command": [
+        "ldc2",
+        "-i",
+        "-release",
+        "-O",
+        "-of=D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\perfil-sdk.exe",
+        "-JD:\\a\\inochi-creator\\inochi-creator\\.deps\\inochi2d\\shaders",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source",
+        "-d-version=InDoesRender",
+        "-d-version=GL_32",
+        "-d-version=GL_ARB_gl_spirv",
+        "-d-version=GL_KHR_blend_equation_advanced",
+        "-d-version=GL_ARB_texture_filter_anisotropic",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\inochi2d",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\inochi2d\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\imagefmt",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\inmath",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\i2d-opengl",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\i2d-opengl\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\fghj",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\fghj\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\numem",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\numem\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\bcaa",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\bcaa\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\mir-core",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\mir-core\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\mir-algorithm",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\mir-algorithm\\source",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\bindbc-loader",
+        "-ID:\\a\\inochi-creator\\inochi-creator\\.deps\\bindbc-loader\\source",
+        "D:\\a\\inochi-creator\\inochi-creator\\tests\\memoria\\perfil_sdk.d"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 19.494,
+      "log": "profile-build/output.log",
+      "log_sha256": "36c6f58731d001d4918f449a36ac598bc2147f89c5a805c8ac1c9eab6907dd66",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    },
+    "profile-run": {
+      "command": [
+        "D:\\a\\inochi-creator\\inochi-creator\\build\\memoria-q08\\perfil-sdk.exe"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 0.141,
+      "log": "profile-run/output.log",
+      "log_sha256": "a324a610421f1125bc17c7360dd7e0bb58c8ad77c898907fa49b845487c6d0a8",
+      "diagnostics": [],
+      "lsan_unavailable": false
+    }
+  },
+  "limits": [
+    "Known diagnostics are findings, never evidence of memory safety. Unexpected diagnostics fail the campaign.",
+    "D GC suballocation boundaries can be invisible to ASan native allocation interceptors. The gc-boundary control records this limitation.",
+    "LDC 1.40.0 does not offer -fsanitize=undefined. C++ UBSan uses GCC and the existing P03 ABI pilot on Linux.",
+    "LSan must detect an intentional 17-byte native leak and accept a clean process. Runtime fatal errors are incomplete results.",
+    "Q02-SER-MODO and Q02-SER-TIPO are logical failures; absence of an ASan diagnostic cannot clear them.",
+    "The bounded GC observation is not a UI latency measurement, Windows clean installation test or 24-hour stress test.",
+    "LDC SDK ASan and GCC C++ sanitizer processes remain separate; no second runtime is preloaded into the SDK process.",
+    "The existing P03 suppression remains restricted to bindbc-loader addErr. Q08 introduces no suppressions."
+  ],
+  "dependencies": {
+    "inochi2d": {
+      "commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+      "tree": "927985bfed8a7c438fc0c7fdbab67a1dfcee9bd4"
+    },
+    "imagefmt": {
+      "commit": "6a3a974031843bb99048ab02f216435ceafec03d",
+      "tree": "c619ee4cda644c31ea3c856366375fc07404a65b"
+    },
+    "inmath": {
+      "commit": "c126d978e2034675dbd58eb110e735ba91b805ab",
+      "tree": "e7aee84fb8bf157ee47d99eeb87ecc60f655f402"
+    },
+    "i2d-opengl": {
+      "commit": "985ab89dd82aafc7f0733e855096a38b4a612762",
+      "tree": "a204d330f5140c504dd225e30bad3ca25990cf19"
+    },
+    "fghj": {
+      "commit": "cb73df65e289c820e801c62401c8048c03c806bf",
+      "tree": "f4db6e2e646db186faee9351c153d2522685e4dd"
+    },
+    "numem": {
+      "commit": "eec2a935d8cdcae32efce08f8e0023c69b2c38f7",
+      "tree": "3eda895830c8a3986a19177d8c386831d51832e8"
+    },
+    "bcaa": {
+      "commit": "88c9ca896e584ce4c25abc1a3b55d198df73daea",
+      "tree": "db10534853220acef8d917d71b8986ca39c43d1c"
+    },
+    "mir-core": {
+      "commit": "4397b03a804b0368100e99252016c7b32aa562d1",
+      "tree": "ba93f5ffaa80777aaf5afaa6faceafd754471d3d"
+    },
+    "mir-algorithm": {
+      "commit": "ba6d483de5024101d15e3609bd5f3461e4aa1d3a",
+      "tree": "777d1511e9ece4a1cdccc18a378f5faa1e723c30"
+    },
+    "bindbc-loader": {
+      "commit": "7a909f39681616399197511d0f002c405c386b5e",
+      "tree": "f92e3ded27762d6f674ec20f6100e31e52bf9495"
+    }
+  },
+  "sdk_commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+  "sem_gl": true,
+  "baseline": {
+    "aprovados": 69,
+    "casos": [
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "GEO-01",
+        "ms": 0.005,
+        "nome": "ponto_no_triangulo",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "GEO-02",
+        "ms": 0.001,
+        "nome": "triangulo_que_contem",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "GEO-03",
+        "ms": 0.031,
+        "nome": "coordenadas_no_triangulo",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "GEO-04",
+        "ms": 0.001,
+        "nome": "malha_basica",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "GEO-05",
+        "ms": 0.003,
+        "nome": "corrige_sentido",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "GEO-06",
+        "ms": 0.004,
+        "nome": "copia_independente",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "GEO-07",
+        "ms": 0.0,
+        "nome": "copia_compartilha_grade",
+        "observacao": "Q02-GEO-COPIA: MeshData.copy() não duplica gridAxes",
+        "resultado": "aprovado",
+        "tipo": "achado"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "GEO-08",
+        "ms": 0.011,
+        "nome": "grade_detecta_e_reconstroi",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "GEO-09",
+        "ms": 0.054,
+        "nome": "grade_uv_trocada",
+        "observacao": "Q02-GEO-UV: regenerateGrid troca largura e altura nas UVs (ferramenta de grade do Creator) | UV do canto (100,10) = (10.00, 0.10); o correto seria (1, 1)",
+        "resultado": "aprovado",
+        "tipo": "achado"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "GEO-10",
+        "ms": 0.01,
+        "nome": "transformacao_basica",
+        "observacao": "rotação de +90° em z leva (1,0) para (0.000, 1.000)",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "GEO-11",
+        "ms": 0.003,
+        "nome": "composicao_de_transformacoes",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "GEO-12",
+        "ms": 0.011,
+        "nome": "composicao_translacao",
+        "observacao": "Q02-GEO-TRANSL: Transform * Transform grava translation = M·(1,1,1,1) | translation composta = [16, 1, 1]; a origem real é (15, 0, 0)",
+        "resultado": "aprovado",
+        "tipo": "achado"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "GEO-13",
+        "ms": 0.014,
+        "nome": "hierarquia_de_nos",
+        "observacao": "caminho: /Raiz/Rosto/Olho | transform.translation do filho = [122, 2, 1]",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "GEO-17",
+        "ms": 0.004,
+        "nome": "caminho_em_cache",
+        "observacao": "Q02-GEO-CAMINHO: getNodePath() não reflete renomeação",
+        "resultado": "aprovado",
+        "tipo": "achado"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "GEO-14",
+        "ms": 0.007,
+        "nome": "insercao_e_ordem",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "GEO-15",
+        "ms": 0.035,
+        "nome": "valores_de_transformacao",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "GEO-16",
+        "ms": 0.0,
+        "nome": "espelhamento_de_valores",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "NOS-01",
+        "ms": 0.005,
+        "nome": "eixos_de_valor",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "NOS-02",
+        "ms": 0.007,
+        "nome": "ordem_z",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "NOS-03",
+        "ms": 0.007,
+        "nome": "visibilidade_e_identidade",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "NOS-04",
+        "ms": 0.008,
+        "nome": "posicao_relativa",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "NOS-05",
+        "ms": 0.003,
+        "nome": "reparentar",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "NOS-06",
+        "ms": 0.02,
+        "nome": "trava_na_raiz",
+        "observacao": "Q02-GEO-TRANSL (consequência): travar na raiz desloca o nó em (1, 1); destravar volta | antes [110, 0]; travado [111, 1]; translação local [111, 1, 1]",
+        "resultado": "aprovado",
+        "tipo": "achado"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "NOS-07",
+        "ms": 0.009,
+        "nome": "limites_combinados",
+        "observacao": "Q02-GEO-TRANSL (consequência): limites de nós sem malha saem deslocados em (1, 1) | limites [-2, 0, 11, 21]; translação no mundo de a = [11, 6, 1]",
+        "resultado": "aprovado",
+        "tipo": "achado"
+      },
+      {
+        "area": "parametros",
+        "detalhe": "",
+        "id": "PAR-01",
+        "ms": 0.007,
+        "nome": "mapeamento",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "parametros",
+        "detalhe": "",
+        "id": "PAR-02",
+        "ms": 0.006,
+        "nome": "deslocamento_entre_pontos",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "parametros",
+        "detalhe": "",
+        "id": "PAR-03",
+        "ms": 0.027,
+        "nome": "pontos_de_eixo",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "parametros",
+        "detalhe": "",
+        "id": "PAR-04",
+        "ms": 0.006,
+        "nome": "vinculo_linear",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "parametros",
+        "detalhe": "",
+        "id": "PAR-05",
+        "ms": 0.019,
+        "nome": "modos_de_interpolacao",
+        "observacao": "cúbica em 0,25 com 3 pontos lineares (trecho de borda): 2.1875 | pico em 8: linear 4.0000, cúbica 3.8750 em 0,25",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "parametros",
+        "detalhe": "",
+        "id": "PAR-06",
+        "ms": 0.009,
+        "nome": "vinculo_2d",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "parametros",
+        "detalhe": "",
+        "id": "PAR-07",
+        "ms": 0.008,
+        "nome": "reinterpolacao",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "parametros",
+        "detalhe": "",
+        "id": "PAR-08",
+        "ms": 0.001,
+        "nome": "mesclagem",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "parametros",
+        "detalhe": "",
+        "id": "PAR-09",
+        "ms": 0.004,
+        "nome": "mesclagem_por_media",
+        "observacao": "Q02-PAR-MEDIA: multiplicativa e ponderada usam média simples | multiplicativa 2 e 3: 2.5 (produto seria 6) | ponderada (2;1) e (4;3): 7 (média ponderada seria 3,5)",
+        "resultado": "aprovado",
+        "tipo": "achado"
+      },
+      {
+        "area": "parametros",
+        "detalhe": "",
+        "id": "PAR-10",
+        "ms": 0.004,
+        "nome": "mesclagem_por_eixo",
+        "observacao": "Q02-PAR-EIXO: pushIOffsetAxis aditivo soma 1 no outro eixo | aditiva só no eixo x (+3): [3, 1]",
+        "resultado": "aprovado",
+        "tipo": "achado"
+      },
+      {
+        "area": "parametros",
+        "detalhe": "",
+        "id": "PAR-11",
+        "ms": 0.012,
+        "nome": "espelhar_e_extrapolar",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "parametros",
+        "detalhe": "",
+        "id": "PAR-12",
+        "ms": 0.004,
+        "nome": "copia_e_troca_de_keypoints",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "parametros",
+        "detalhe": "",
+        "id": "PAR-13",
+        "ms": 0.03,
+        "nome": "gestao_de_vinculos",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "parametros",
+        "detalhe": "",
+        "id": "PAR-14",
+        "ms": 0.05,
+        "nome": "deformacao_aritmetica",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "parametros",
+        "detalhe": "",
+        "id": "PAR-16",
+        "ms": 0.002,
+        "nome": "zero_em_1d",
+        "observacao": "Q02-PAR-ZERO: setZero em 1D depende do eixo y não usado | keypoint mais próximo de 0 vale [0, -1]",
+        "resultado": "aprovado",
+        "tipo": "achado"
+      },
+      {
+        "area": "parametros",
+        "detalhe": "",
+        "id": "PAR-15",
+        "ms": 0.0,
+        "nome": "deformacao_negacao",
+        "observacao": "Q02-PAR-NEG: -Deformation não compila",
+        "resultado": "aprovado",
+        "tipo": "achado"
+      },
+      {
+        "area": "fisica",
+        "detalhe": "",
+        "id": "FIS-01",
+        "ms": 0.424,
+        "nome": "repouso",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "fisica",
+        "detalhe": "",
+        "id": "FIS-02",
+        "ms": 1.238,
+        "nome": "resposta_e_amortecimento",
+        "observacao": "Pendulum: pico |x| = 0.4421, último 0,5 s = 0.00000 | SpringPendulum: pico |x| = 0.4939, último 0,5 s = 0.00000",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "fisica",
+        "detalhe": "",
+        "id": "FIS-03",
+        "ms": 0.854,
+        "nome": "determinismo",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "fisica",
+        "detalhe": "",
+        "id": "FIS-04",
+        "ms": 3.595,
+        "nome": "taxas_de_quadros",
+        "observacao": "Pendulum em t = 1/3 s: [\"15 FPS 0.068484\", \"24 FPS 0.068484\", \"30 FPS 0.068484\", \"60 FPS 0.068484\", \"120 FPS 0.068484\"]; dispersão 1.86e-07 | SpringPendulum em t = 1/3 s: [\"15 FPS 0.081782\", \"24 FPS 0.081782\", \"30 FPS 0.081782\", \"60 FPS 0.081781\", \"120 FPS 0.081781\"]; dispersão 1.94e-07",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "fisica",
+        "detalhe": "",
+        "id": "FIS-05",
+        "ms": 0.395,
+        "nome": "pausa_longa",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "fisica",
+        "detalhe": "",
+        "id": "FIS-06",
+        "ms": 2.082,
+        "nome": "entrada_extrema",
+        "observacao": "pêndulo após salto de 1e6 px: [0.001875, 1.54972e-06] em 2 s, [0.001875, 1.54972e-06] em 20 s",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "fisica",
+        "detalhe": "",
+        "id": "FIS-09",
+        "ms": 2.379,
+        "nome": "entrada_extrema_mola",
+        "observacao": "Q02-FIS-MOLA: pêndulo com mola passa segundos muito fora da faixa após entrada extrema | mola após salto de 1e6 px: [-18241.3, 9043.92] em 2 s, [-0.001875, 3.33786e-06] em 20 s (faixa do parâmetro: [-1, 1])",
+        "resultado": "aprovado",
+        "tipo": "achado"
+      },
+      {
+        "area": "fisica",
+        "detalhe": "",
+        "id": "FIS-07",
+        "ms": 0.069,
+        "nome": "modos_de_mapeamento",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "fisica",
+        "detalhe": "",
+        "id": "FIS-08",
+        "ms": 0.006,
+        "nome": "valores_da_fisica",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "serializacao",
+        "detalhe": "",
+        "id": "SER-01",
+        "ms": 0.037,
+        "nome": "malha_ida_e_volta",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "serializacao",
+        "detalhe": "",
+        "id": "SER-02",
+        "ms": 0.01,
+        "nome": "transformacao_ida_e_volta",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "serializacao",
+        "detalhe": "",
+        "id": "SER-03",
+        "ms": 0.084,
+        "nome": "puppet_json_ida_e_volta",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "serializacao",
+        "detalhe": "",
+        "id": "SER-04",
+        "ms": 0.083,
+        "nome": "puppet_inp_ida_e_volta",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "serializacao",
+        "detalhe": "",
+        "id": "SER-05",
+        "ms": 0.053,
+        "nome": "campos_desconhecidos_e_opcionais",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "serializacao",
+        "detalhe": "",
+        "id": "SER-06",
+        "ms": 0.04,
+        "nome": "aceita_modo_sem_interpolacao",
+        "observacao": "Q02-SER-MODO: Stepped/Bezier são aceitos no carregamento e derrubam o processo ao aplicar (ISO-01/02)",
+        "resultado": "aprovado",
+        "tipo": "achado"
+      },
+      {
+        "area": "serializacao",
+        "detalhe": "",
+        "id": "SER-09",
+        "ms": 0.05,
+        "nome": "tipo_de_no_desconhecido",
+        "observacao": "Q02-SER-TIPO: nó de tipo desconhecido some em silêncio com a subárvore; salvar de novo perde dados",
+        "resultado": "aprovado",
+        "tipo": "achado"
+      },
+      {
+        "area": "serializacao",
+        "detalhe": "",
+        "id": "SER-07",
+        "ms": 0.0,
+        "nome": "formato_binario",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "serializacao",
+        "detalhe": "",
+        "id": "SER-08",
+        "ms": 0.122,
+        "nome": "carregar_da_memoria_e_json",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "serializacao",
+        "detalhe": "",
+        "id": "SER-10",
+        "ms": 2.327,
+        "nome": "extensoes_em_arquivo",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "serializacao",
+        "detalhe": "",
+        "id": "SER-11",
+        "ms": 1.027,
+        "nome": "puppet_em_arquivo",
+        "observacao": "",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "parametros",
+        "detalhe": "",
+        "id": "ISO-01",
+        "ms": 5.572,
+        "nome": "aplicar_modo_stepped",
+        "observacao": "Q02-SER-MODO: InterpolateMode.Stepped cai em assert(0) ao aplicar | derrubou (código -1073741795): carregado com Stepped",
+        "resultado": "aprovado",
+        "tipo": "achado"
+      },
+      {
+        "area": "parametros",
+        "detalhe": "",
+        "id": "ISO-02",
+        "ms": 4.957,
+        "nome": "aplicar_modo_bezier",
+        "observacao": "Q02-SER-MODO: InterpolateMode.Bezier cai em assert(0) ao aplicar | derrubou (código -1073741795): carregado com Bezier",
+        "resultado": "aprovado",
+        "tipo": "achado"
+      },
+      {
+        "area": "geometria",
+        "detalhe": "",
+        "id": "ISO-03",
+        "ms": 4.86,
+        "nome": "create_quad_mesh",
+        "observacao": "Q02-GEO-QUAD: createQuadMesh escreve em gridAxes vazio (sem uso no Creator) | derrubou (código -1073741819)",
+        "resultado": "aprovado",
+        "tipo": "achado"
+      },
+      {
+        "area": "parametros",
+        "detalhe": "",
+        "id": "ISO-04",
+        "ms": 5.216,
+        "nome": "mover_ponto_de_eixo",
+        "observacao": "Q02-PAR-MOVER: moveAxisPoint lê o eixo inteiro em vez do ponto e não grava o novo valor (sem uso no Creator) | concluiu (código 0): eixo após mover o ponto 1 para 0,8: [0, 0.6, 0, 1]",
+        "resultado": "aprovado",
+        "tipo": "achado"
+      },
+      {
+        "area": "serializacao",
+        "detalhe": "",
+        "id": "ISO-05",
+        "ms": 5.135,
+        "nome": "vertices_impares",
+        "observacao": "lista de vértices com quantidade ímpar de números | recusou (código 3): exceção: FGHJ value is empty",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "serializacao",
+        "detalhe": "",
+        "id": "ISO-07",
+        "ms": 5.286,
+        "nome": "inp_invalid_empty",
+        "observacao": "corpus Q01: invalid-empty.inx | recusou (código 3): exceção: Invalid data format for INP puppet",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "serializacao",
+        "detalhe": "",
+        "id": "ISO-08",
+        "ms": 5.23,
+        "nome": "inp_invalid_magic",
+        "observacao": "corpus Q01: invalid-magic.inx | recusou (código 3): exceção: Invalid data format for INP puppet",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      },
+      {
+        "area": "serializacao",
+        "detalhe": "",
+        "id": "ISO-09",
+        "ms": 4.833,
+        "nome": "inp_invalid_json_length",
+        "observacao": "Q02-SER-LIMITES: o leitor INP não confere tamanhos contra o arquivo | corpus Q01: invalid-json-length.inx | derrubou (código -1073741819)",
+        "resultado": "aprovado",
+        "tipo": "achado"
+      },
+      {
+        "area": "serializacao",
+        "detalhe": "",
+        "id": "ISO-10",
+        "ms": 5.254,
+        "nome": "inp_invalid_json",
+        "observacao": "corpus Q01: invalid-json.inx | recusou (código 3): exceção: unexpected end of input data after '{'",
+        "resultado": "aprovado",
+        "tipo": "comportamento"
+      }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "não usado (--sem-gl)",
+    "pulados": [
+      "GL-01",
+      "GL-02",
+      "GL-03",
+      "GL-04",
+      "ISO-06",
+      "ISO-11",
+      "ISO-12",
+      "ISO-13"
+    ],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": true
+  },
+  "sdk_asan_executable_sha256": "7994895244d46a89496ef4698b048bec3f44772e8a598dec006d82ab8ede6b48",
+  "instrumented_cases": [
+    "GEO-01",
+    "GEO-02",
+    "GEO-03",
+    "GEO-04",
+    "GEO-05",
+    "GEO-06",
+    "GEO-07",
+    "GEO-08",
+    "GEO-09",
+    "GEO-10",
+    "GEO-11",
+    "GEO-12",
+    "GEO-13",
+    "GEO-14",
+    "GEO-15",
+    "GEO-16",
+    "GEO-17",
+    "NOS-01",
+    "NOS-02",
+    "NOS-03",
+    "NOS-04",
+    "NOS-05",
+    "NOS-06",
+    "NOS-07",
+    "PAR-01",
+    "PAR-02",
+    "PAR-03",
+    "PAR-04",
+    "PAR-05",
+    "PAR-06",
+    "PAR-07",
+    "PAR-08",
+    "PAR-09",
+    "PAR-10",
+    "PAR-11",
+    "PAR-12",
+    "PAR-13",
+    "PAR-14",
+    "PAR-15",
+    "PAR-16",
+    "FIS-01",
+    "FIS-02",
+    "FIS-03",
+    "FIS-04",
+    "FIS-05",
+    "FIS-06",
+    "FIS-07",
+    "FIS-08",
+    "FIS-09",
+    "ISO-01",
+    "ISO-02",
+    "ISO-03",
+    "ISO-04",
+    "ISO-05",
+    "ISO-07",
+    "ISO-08",
+    "ISO-09",
+    "ISO-10"
+  ],
+  "cpp_asan_runtime": {
+    "source": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\clang_rt.asan_dynamic-x86_64.dll",
+    "sha256": "3aa742521e8cbd23252f0545aa51d5a15624a3e4430fbe2f81567afaeb3fc59b",
+    "test_only": true
+  },
+  "gc_profile": {
+    "allocated_thread_delta_bytes": 34337520,
+    "baseline_gc_used_bytes": 640,
+    "batches": 30,
+    "final_gc_used_bytes": 35760,
+    "forced_collect_wall_ms_p95": 0.024,
+    "gc_collections_observed": 61,
+    "gc_max_pause_ms": 0.459,
+    "gc_profile_total_pause_ms": 1.701,
+    "interactive_latency_validated": false,
+    "iterations_per_batch": 50,
+    "leak_absence_proven": false,
+    "mean_iteration_ms_p50": 0.08456,
+    "mean_iteration_ms_p95": 0.08625999999999999,
+    "samples": [
+      {
+        "allocated_thread_bytes": 1601056,
+        "batch": 0,
+        "batch_ms": 4.857,
+        "forced_collect_wall_ms": 0.03,
+        "free_after_collect": 1047904,
+        "used_after_collect": 672,
+        "used_before_collect": 115120
+      },
+      {
+        "allocated_thread_bytes": 2745600,
+        "batch": 1,
+        "batch_ms": 4.275,
+        "forced_collect_wall_ms": 0.017,
+        "free_after_collect": 1046688,
+        "used_after_collect": 1888,
+        "used_before_collect": 116272
+      },
+      {
+        "allocated_thread_bytes": 3890112,
+        "batch": 2,
+        "batch_ms": 4.255,
+        "forced_collect_wall_ms": 0.015,
+        "free_after_collect": 1045552,
+        "used_after_collect": 3024,
+        "used_before_collect": 124640
+      },
+      {
+        "allocated_thread_bytes": 5034752,
+        "batch": 3,
+        "batch_ms": 4.222,
+        "forced_collect_wall_ms": 0.014,
+        "free_after_collect": 1044336,
+        "used_after_collect": 4240,
+        "used_before_collect": 132144
+      },
+      {
+        "allocated_thread_bytes": 6179328,
+        "batch": 4,
+        "batch_ms": 4.22,
+        "forced_collect_wall_ms": 0.019,
+        "free_after_collect": 1043216,
+        "used_after_collect": 5360,
+        "used_before_collect": 133280
+      },
+      {
+        "allocated_thread_bytes": 7323904,
+        "batch": 5,
+        "batch_ms": 4.223,
+        "forced_collect_wall_ms": 0.014,
+        "free_after_collect": 1042016,
+        "used_after_collect": 6560,
+        "used_before_collect": 134416
+      },
+      {
+        "allocated_thread_bytes": 8468528,
+        "batch": 6,
+        "batch_ms": 4.214,
+        "forced_collect_wall_ms": 0.016,
+        "free_after_collect": 1040896,
+        "used_after_collect": 7680,
+        "used_before_collect": 135552
+      },
+      {
+        "allocated_thread_bytes": 9613168,
+        "batch": 7,
+        "batch_ms": 4.225,
+        "forced_collect_wall_ms": 0.016,
+        "free_after_collect": 1039584,
+        "used_after_collect": 8992,
+        "used_before_collect": 136768
+      },
+      {
+        "allocated_thread_bytes": 10757872,
+        "batch": 8,
+        "batch_ms": 4.223,
+        "forced_collect_wall_ms": 0.016,
+        "free_after_collect": 1038448,
+        "used_after_collect": 10128,
+        "used_before_collect": 137936
+      },
+      {
+        "allocated_thread_bytes": 11902320,
+        "batch": 9,
+        "batch_ms": 4.273,
+        "forced_collect_wall_ms": 0.017,
+        "free_after_collect": 1037328,
+        "used_after_collect": 11248,
+        "used_before_collect": 139056
+      },
+      {
+        "allocated_thread_bytes": 13046768,
+        "batch": 10,
+        "batch_ms": 4.222,
+        "forced_collect_wall_ms": 0.018,
+        "free_after_collect": 1036208,
+        "used_after_collect": 12368,
+        "used_before_collect": 144544
+      },
+      {
+        "allocated_thread_bytes": 14191840,
+        "batch": 11,
+        "batch_ms": 4.214,
+        "forced_collect_wall_ms": 0.017,
+        "free_after_collect": 1034768,
+        "used_after_collect": 13808,
+        "used_before_collect": 151120
+      },
+      {
+        "allocated_thread_bytes": 15336288,
+        "batch": 12,
+        "batch_ms": 4.211,
+        "forced_collect_wall_ms": 0.017,
+        "free_after_collect": 1033744,
+        "used_after_collect": 14832,
+        "used_before_collect": 152176
+      },
+      {
+        "allocated_thread_bytes": 16480736,
+        "batch": 13,
+        "batch_ms": 4.313,
+        "forced_collect_wall_ms": 0.018,
+        "free_after_collect": 1032608,
+        "used_after_collect": 15968,
+        "used_before_collect": 160864
+      },
+      {
+        "allocated_thread_bytes": 17625184,
+        "batch": 14,
+        "batch_ms": 4.238,
+        "forced_collect_wall_ms": 0.018,
+        "free_after_collect": 1031488,
+        "used_after_collect": 17088,
+        "used_before_collect": 162080
+      },
+      {
+        "allocated_thread_bytes": 18769984,
+        "batch": 15,
+        "batch_ms": 4.232,
+        "forced_collect_wall_ms": 0.021,
+        "free_after_collect": 1030096,
+        "used_after_collect": 18480,
+        "used_before_collect": 163472
+      },
+      {
+        "allocated_thread_bytes": 19914944,
+        "batch": 16,
+        "batch_ms": 4.235,
+        "forced_collect_wall_ms": 0.018,
+        "free_after_collect": 1029008,
+        "used_after_collect": 19568,
+        "used_before_collect": 166144
+      },
+      {
+        "allocated_thread_bytes": 21059392,
+        "batch": 17,
+        "batch_ms": 4.225,
+        "forced_collect_wall_ms": 0.02,
+        "free_after_collect": 1027888,
+        "used_after_collect": 20688,
+        "used_before_collect": 166048
+      },
+      {
+        "allocated_thread_bytes": 22203840,
+        "batch": 18,
+        "batch_ms": 4.228,
+        "forced_collect_wall_ms": 0.021,
+        "free_after_collect": 1026768,
+        "used_after_collect": 21808,
+        "used_before_collect": 168384
+      },
+      {
+        "allocated_thread_bytes": 23348288,
+        "batch": 19,
+        "batch_ms": 4.233,
+        "forced_collect_wall_ms": 0.019,
+        "free_after_collect": 1025648,
+        "used_after_collect": 22928,
+        "used_before_collect": 169504
+      },
+      {
+        "allocated_thread_bytes": 24492736,
+        "batch": 20,
+        "batch_ms": 4.243,
+        "forced_collect_wall_ms": 0.02,
+        "free_after_collect": 1024528,
+        "used_after_collect": 24048,
+        "used_before_collect": 174992
+      },
+      {
+        "allocated_thread_bytes": 25637696,
+        "batch": 21,
+        "batch_ms": 4.222,
+        "forced_collect_wall_ms": 0.02,
+        "free_after_collect": 1023072,
+        "used_after_collect": 25504,
+        "used_before_collect": 176368
+      },
+      {
+        "allocated_thread_bytes": 26782960,
+        "batch": 22,
+        "batch_ms": 4.224,
+        "forced_collect_wall_ms": 0.02,
+        "free_after_collect": 1021808,
+        "used_after_collect": 26768,
+        "used_before_collect": 177696
+      },
+      {
+        "allocated_thread_bytes": 27927408,
+        "batch": 23,
+        "batch_ms": 4.225,
+        "forced_collect_wall_ms": 0.021,
+        "free_after_collect": 1020688,
+        "used_after_collect": 27888,
+        "used_before_collect": 178816
+      },
+      {
+        "allocated_thread_bytes": 29071856,
+        "batch": 24,
+        "batch_ms": 4.275,
+        "forced_collect_wall_ms": 0.022,
+        "free_after_collect": 1019552,
+        "used_after_collect": 29024,
+        "used_before_collect": 179952
+      },
+      {
+        "allocated_thread_bytes": 30216304,
+        "batch": 25,
+        "batch_ms": 4.232,
+        "forced_collect_wall_ms": 0.021,
+        "free_after_collect": 1018416,
+        "used_after_collect": 30160,
+        "used_before_collect": 181088
+      },
+      {
+        "allocated_thread_bytes": 31360752,
+        "batch": 26,
+        "batch_ms": 4.226,
+        "forced_collect_wall_ms": 0.024,
+        "free_after_collect": 1017296,
+        "used_after_collect": 31280,
+        "used_before_collect": 182208
+      },
+      {
+        "allocated_thread_bytes": 32505200,
+        "batch": 27,
+        "batch_ms": 4.234,
+        "forced_collect_wall_ms": 0.024,
+        "free_after_collect": 1016176,
+        "used_after_collect": 32400,
+        "used_before_collect": 183328
+      },
+      {
+        "allocated_thread_bytes": 33649648,
+        "batch": 28,
+        "batch_ms": 4.231,
+        "forced_collect_wall_ms": 0.023,
+        "free_after_collect": 1015056,
+        "used_after_collect": 33520,
+        "used_before_collect": 184448
+      },
+      {
+        "allocated_thread_bytes": 34794096,
+        "batch": 29,
+        "batch_ms": 4.229,
+        "forced_collect_wall_ms": 0.023,
+        "free_after_collect": 1013936,
+        "used_after_collect": 34640,
+        "used_before_collect": 194080
+      }
+    ],
+    "scope": "Q02 puppetDeTeste + 30 update ticks + serialization; uninstrumented; no UI/GPU",
+    "serialized_bytes": 2630994
+  },
+  "result": "reprovado"
+}

@@ -1,0 +1,2 @@
+FIS-06  entrada_extrema                    comportamento aprovado   | pêndulo após salto de 1e6 px: [0.001875, 1.54972e-06] em 2 s, [0.001875, 1.54972e-06] em 20 s
+contexto: não usado (--sem-gl); 1 casos, 0 reprovados, pulados: []

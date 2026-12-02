@@ -1,0 +1,6 @@
+/home/runner/work/inochi-creator/inochi-creator/tests/memoria/controles.cpp:14:20: runtime error: signed integer overflow: 2147483647 + 16 cannot be represented in type 'int'
+    #0 0x557121ecd3db in main /home/runner/work/inochi-creator/inochi-creator/tests/memoria/controles.cpp:14
+    #1 0x7fdb2a42a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #2 0x7fdb2a42a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #3 0x557121ecd184 in _start (/home/runner/work/inochi-creator/inochi-creator/build/memoria-q08/cpp-undefined-control+0x1184) (BuildId: 9c144a00e255d8549b57a58f4a262de423a19e8d)
+

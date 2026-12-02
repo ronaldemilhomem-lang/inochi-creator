@@ -1,0 +1,23 @@
+=================================================================
+==7912==ERROR: AddressSanitizer: access-violation on unknown address 0x000000000011 (pc 0x7ff6929bda4c bp 0x00e7352ff6a0 sp 0x00e7352ff560 T0)
+==7912==The signal is caused by a READ memory access.
+==7912==Hint: address points to the zero page.
+==7912==*** WARNING: Failed to initialize DbgHelp!              ***
+==7912==*** Most likely this means that the app is already      ***
+==7912==*** using DbgHelp, possibly with incompatible flags.    ***
+==7912==*** Due to technical reasons, symbolization might crash ***
+==7912==*** or produce wrong results.                           ***
+    #0 0x7ff6929bda4b in _d_throw_exception (D:\a\inochi-creator\inochi-creator\build\memoria-q08\probe-asan-frame-all.exe+0x14007da4b)
+    #1 0x7ff6929411f9 in _D9controles16rethrowExceptionFZv D:\a\inochi-creator\inochi-creator\tests\memoria\controles.d:16
+    #2 0x7ff692941929 in D main D:\a\inochi-creator\inochi-creator\tests\memoria\controles.d:28
+    #3 0x7ff6929c19f0 in _D2rt6dmain212_d_run_main2UAAamPUQgZiZ6runAllMFZv (D:\a\inochi-creator\inochi-creator\build\memoria-q08\probe-asan-frame-all.exe+0x1400819f0)
+    #4 0x7ff6929c169a in _d_run_main2 (D:\a\inochi-creator\inochi-creator\build\memoria-q08\probe-asan-frame-all.exe+0x14008169a)
+    #5 0x7ff6929c1955 in _d_wrun_main (D:\a\inochi-creator\inochi-creator\build\memoria-q08\probe-asan-frame-all.exe+0x140081955)
+    #6 0x7ff6929e492f in invoke_main D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:90
+    #7 0x7ff6929e492f in __scrt_common_main_seh D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:288
+    #8 0x7ffeb4804f7f  (C:\Windows\System32\KERNEL32.DLL+0x180014f7f)
+    #9 0x7ffeb5a9edca  (C:\Windows\SYSTEM32\ntdll.dll+0x18007edca)
+
+AddressSanitizer can not provide additional info.
+SUMMARY: AddressSanitizer: access-violation (D:\a\inochi-creator\inochi-creator\build\memoria-q08\probe-asan-frame-all.exe+0x14007da4b) in _d_throw_exception
+==7912==ABORTING

@@ -1,0 +1,18 @@
+GEO-01  ponto_no_triangulo                 comportamento aprovado  
+GEO-02  triangulo_que_contem               comportamento aprovado  
+GEO-03  coordenadas_no_triangulo           comportamento aprovado  
+GEO-04  malha_basica                       comportamento aprovado  
+GEO-05  corrige_sentido                    comportamento aprovado  
+GEO-06  copia_independente                 comportamento aprovado  
+GEO-07  copia_compartilha_grade            achado        aprovado   | Q02-GEO-COPIA: MeshData.copy() não duplica gridAxes
+GEO-08  grade_detecta_e_reconstroi         comportamento aprovado  
+GEO-09  grade_uv_trocada                   achado        aprovado   | Q02-GEO-UV: regenerateGrid troca largura e altura nas UVs (ferramenta de grade do Creator) | UV do canto (100,10) = (10.00, 0.10); o correto seria (1, 1)
+GEO-10  transformacao_basica               comportamento aprovado   | rotação de +90° em z leva (1,0) para (0.000, 1.000)
+GEO-11  composicao_de_transformacoes       comportamento aprovado  
+GEO-12  composicao_translacao              achado        aprovado   | Q02-GEO-TRANSL: Transform * Transform grava translation = M·(1,1,1,1) | translation composta = [16, 1, 1]; a origem real é (15, 0, 0)
+GEO-13  hierarquia_de_nos                  comportamento aprovado   | caminho: /Raiz/Rosto/Olho | transform.translation do filho = [122, 2, 1]
+GEO-17  caminho_em_cache                   achado        aprovado   | Q02-GEO-CAMINHO: getNodePath() não reflete renomeação
+GEO-14  insercao_e_ordem                   comportamento aprovado  
+GEO-15  valores_de_transformacao           comportamento aprovado  
+GEO-16  espelhamento_de_valores            comportamento aprovado  
+contexto: llvmpipe (LLVM 20.1.2, 256 bits) | 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5; 17 casos, 0 reprovados, pulados: []

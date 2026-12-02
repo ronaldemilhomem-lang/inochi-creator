@@ -1,0 +1,82 @@
+{
+    "aprovados": 7,
+    "casos": [
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "NOS-01",
+            "ms": 0.0429999999999999966,
+            "nome": "eixos_de_valor",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "NOS-02",
+            "ms": 0.0160000000000000003,
+            "nome": "ordem_z",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "NOS-03",
+            "ms": 0.0160000000000000003,
+            "nome": "visibilidade_e_identidade",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "NOS-04",
+            "ms": 0.0229999999999999996,
+            "nome": "posicao_relativa",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "NOS-05",
+            "ms": 0.0170000000000000012,
+            "nome": "reparentar",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "NOS-06",
+            "ms": 0.0790000000000000008,
+            "nome": "trava_na_raiz",
+            "observacao": "Q02-GEO-TRANSL (consequência): travar na raiz desloca o nó em (1, 1); destravar volta | antes [110, 0]; travado [111, 1]; translação local [111, 1, 1]",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "NOS-07",
+            "ms": 0.0240000000000000005,
+            "nome": "limites_combinados",
+            "observacao": "Q02-GEO-TRANSL (consequência): limites de nós sem malha saem deslocados em (1, 1) | limites [-2, 0, 11, 21]; translação no mundo de a = [11, 6, 1]",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "não usado (--sem-gl)",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": true
+}

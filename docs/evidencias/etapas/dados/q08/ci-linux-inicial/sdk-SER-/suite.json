@@ -1,0 +1,122 @@
+{
+    "aprovados": 11,
+    "casos": [
+        {
+            "area": "serializacao",
+            "detalhe": "",
+            "id": "SER-01",
+            "ms": 0.25,
+            "nome": "malha_ida_e_volta",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "serializacao",
+            "detalhe": "",
+            "id": "SER-02",
+            "ms": 0.0509999999999999967,
+            "nome": "transformacao_ida_e_volta",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "serializacao",
+            "detalhe": "",
+            "id": "SER-03",
+            "ms": 0.64700000000000002,
+            "nome": "puppet_json_ida_e_volta",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "serializacao",
+            "detalhe": "",
+            "id": "SER-04",
+            "ms": 0.78400000000000003,
+            "nome": "puppet_inp_ida_e_volta",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "serializacao",
+            "detalhe": "",
+            "id": "SER-05",
+            "ms": 0.369999999999999996,
+            "nome": "campos_desconhecidos_e_opcionais",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "serializacao",
+            "detalhe": "",
+            "id": "SER-06",
+            "ms": 0.287999999999999978,
+            "nome": "aceita_modo_sem_interpolacao",
+            "observacao": "Q02-SER-MODO: Stepped\/Bezier são aceitos no carregamento e derrubam o processo ao aplicar (ISO-01\/02)",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        },
+        {
+            "area": "serializacao",
+            "detalhe": "",
+            "id": "SER-09",
+            "ms": 0.342000000000000026,
+            "nome": "tipo_de_no_desconhecido",
+            "observacao": "Q02-SER-TIPO: nó de tipo desconhecido some em silêncio com a subárvore; salvar de novo perde dados",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        },
+        {
+            "area": "serializacao",
+            "detalhe": "",
+            "id": "SER-07",
+            "ms": 0.0,
+            "nome": "formato_binario",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "serializacao",
+            "detalhe": "",
+            "id": "SER-08",
+            "ms": 0.595999999999999974,
+            "nome": "carregar_da_memoria_e_json",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "serializacao",
+            "detalhe": "",
+            "id": "SER-10",
+            "ms": 1.87400000000000011,
+            "nome": "extensoes_em_arquivo",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "serializacao",
+            "detalhe": "",
+            "id": "SER-11",
+            "ms": 0.679000000000000048,
+            "nome": "puppet_em_arquivo",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "llvmpipe (LLVM 20.1.2, 256 bits) | 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": false
+}

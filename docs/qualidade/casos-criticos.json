@@ -932,6 +932,40 @@
    "status": "automatizado",
    "automacao": "job unidade (tools/run_unit_tests.py)",
    "evidencia": "docs/evidencias/etapas/Q02.md"
+  },
+  {
+   "id": "QC30",
+   "titulo": "Sanitizers calibrados e ownership rastreado",
+   "gate": "G1",
+   "etapas": [
+    "Q08",
+    "Q12"
+   ],
+   "auditoria": [
+    "A05"
+   ],
+   "fixtures": [
+    "Fixture puppetDeTeste da Q02 e corpus Q01"
+   ],
+   "ambiente": [
+    "linux-ci",
+    "windows-ci"
+   ],
+   "passos": [
+    "Calibrar ASan com processo limpo, overflow e uso após liberação",
+    "Calibrar LSan com processo limpo e vazamento intencional de 17 bytes",
+    "Executar a suíte Q02 sem alterar casos ou resultados esperados, retendo stderr dos filhos",
+    "Exigir triagem por caso, assinatura e pilha para todo diagnóstico e registrar limitações do GC/toolchain",
+    "Medir alocação e coletas na carga limitada e reutilizar o piloto P03 de ownership"
+   ],
+   "criterio": "Campanha rastreável; nenhum diagnóstico novo sem triagem; detector não calibrado é incompleto; orçamento interativo A05 permanece para Q12.",
+   "severidade_se_falhar": {
+    "uso após liberação, perda ou acesso inválido no produto": "S1",
+    "campanha sem evidência ou controle positivo que não detecta": "S2"
+   },
+   "status": "parcial",
+   "automacao": "job memoria (tools/run_memory_checks.py), job P03 (tools/abi_pilot.py)",
+   "evidencia": "docs/evidencias/etapas/Q08.md"
   }
  ]
 }

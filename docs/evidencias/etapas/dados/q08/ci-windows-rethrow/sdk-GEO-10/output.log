@@ -1,0 +1,2 @@
+GEO-10  transformacao_basica               comportamento aprovado   | rotação de +90° em z leva (1,0) para (0.000, 1.000)
+contexto: não usado (--sem-gl); 1 casos, 0 reprovados, pulados: []

@@ -1,0 +1,12 @@
+SER-01  malha_ida_e_volta                  comportamento aprovado  
+SER-02  transformacao_ida_e_volta          comportamento aprovado  
+SER-03  puppet_json_ida_e_volta            comportamento aprovado  
+SER-04  puppet_inp_ida_e_volta             comportamento aprovado  
+SER-05  campos_desconhecidos_e_opcionais   comportamento aprovado  
+SER-06  aceita_modo_sem_interpolacao       achado        aprovado   | Q02-SER-MODO: Stepped/Bezier são aceitos no carregamento e derrubam o processo ao aplicar (ISO-01/02)
+SER-09  tipo_de_no_desconhecido            achado        aprovado   | Q02-SER-TIPO: nó de tipo desconhecido some em silêncio com a subárvore; salvar de novo perde dados
+SER-07  formato_binario                    comportamento aprovado  
+SER-08  carregar_da_memoria_e_json         comportamento aprovado  
+SER-10  extensoes_em_arquivo               comportamento aprovado  
+SER-11  puppet_em_arquivo                  comportamento aprovado  
+contexto: llvmpipe (LLVM 20.1.2, 256 bits) | 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5; 11 casos, 0 reprovados, pulados: []

@@ -1,0 +1,23 @@
+=================================================================
+==6328==ERROR: AddressSanitizer: access-violation on unknown address 0x000000000011 (pc 0x7ff73a85d93c bp 0x00c0baaff6a0 sp 0x00c0baaff560 T0)
+==6328==The signal is caused by a READ memory access.
+==6328==Hint: address points to the zero page.
+==6328==*** WARNING: Failed to initialize DbgHelp!              ***
+==6328==*** Most likely this means that the app is already      ***
+==6328==*** using DbgHelp, possibly with incompatible flags.    ***
+==6328==*** Due to technical reasons, symbolization might crash ***
+==6328==*** or produce wrong results.                           ***
+    #0 0x7ff73a85d93b in _d_throw_exception (D:\a\inochi-creator\inochi-creator\build\memoria-q08\d-controls.exe+0x14007d93b)
+    #1 0x7ff73a7e11e9 in _D9controles16rethrowExceptionFZv D:\a\inochi-creator\inochi-creator\tests\memoria\controles.d:16
+    #2 0x7ff73a7e1919 in D main D:\a\inochi-creator\inochi-creator\tests\memoria\controles.d:28
+    #3 0x7ff73a8618e0 in _D2rt6dmain212_d_run_main2UAAamPUQgZiZ6runAllMFZv (D:\a\inochi-creator\inochi-creator\build\memoria-q08\d-controls.exe+0x1400818e0)
+    #4 0x7ff73a86158a in _d_run_main2 (D:\a\inochi-creator\inochi-creator\build\memoria-q08\d-controls.exe+0x14008158a)
+    #5 0x7ff73a861845 in _d_wrun_main (D:\a\inochi-creator\inochi-creator\build\memoria-q08\d-controls.exe+0x140081845)
+    #6 0x7ff73a88481f in invoke_main D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:90
+    #7 0x7ff73a88481f in __scrt_common_main_seh D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:288
+    #8 0x7ffeb4804f7f  (C:\Windows\System32\KERNEL32.DLL+0x180014f7f)
+    #9 0x7ffeb5a9edca  (C:\Windows\SYSTEM32\ntdll.dll+0x18007edca)
+
+AddressSanitizer can not provide additional info.
+SUMMARY: AddressSanitizer: access-violation (D:\a\inochi-creator\inochi-creator\build\memoria-q08\d-controls.exe+0x14007d93b) in _d_throw_exception
+==6328==ABORTING
