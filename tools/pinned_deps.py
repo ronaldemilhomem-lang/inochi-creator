@@ -156,6 +156,8 @@ def reusable(dest: Path, dep: dict) -> bool:
 
 
 def _tree_with_index(dest: Path, index: Path, *steps: tuple[str, ...]) -> str:
+    # Absolute: git runs with -C dest, so a relative GIT_INDEX_FILE would resolve inside dest again.
+    index = index.resolve()
     env = {"GIT_INDEX_FILE": str(index)}
     try:
         git(dest, "read-tree", "HEAD", env=env)
@@ -193,7 +195,8 @@ def apply_patches(dest: Path, dep: dict, root: Path = ROOT) -> list[dict]:
         git(dest, "apply", "--whitespace=nowarn", str(path))
         applied.append({"file": item["file"], "sha256": item["sha256"]})
     if applied and not checkout_matches(dest, dep, root):
-        raise LockError(f"{dep['name']}: checkout não corresponde ao commit fixado com os patches declarados")
+        detail = git(dest, "diff-tree", "-r", "--name-only", expected_tree(dest, dep, root), worktree_tree(dest), check=False)
+        raise LockError(f"{dep['name']}: checkout não corresponde ao commit fixado com os patches declarados: {detail}")
     return applied
 
 

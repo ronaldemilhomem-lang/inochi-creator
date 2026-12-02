@@ -230,6 +230,16 @@ class FetchTests(unittest.TestCase):
         self.assertEqual(fourth["action"], "reused")
         self.assertTrue(pinned_deps.checkout_matches(dest, dep, root))
 
+    def test_patches_work_with_relative_deps_dir(self):
+        # CI A04: fetch --deps-dir "./.deps" (caminho relativo).
+        root, dep = self.patched_dep()
+        previous = os.getcwd()
+        os.chdir(self.temp)
+        self.addCleanup(os.chdir, previous)
+        entry = pinned_deps.fetch_one(dep, Path(".deps") / "fixture", allow_unpinned=False, root=root)
+        self.assertEqual(len(entry["patches"]), 1)
+        self.assertTrue(pinned_deps.checkout_matches(Path(".deps") / "fixture", dep, root))
+
     def test_patch_with_wrong_hash_or_missing_file_is_rejected(self):
         root, dep = self.patched_dep()
         for change in ({"sha256": "0" * 64}, {"file": "patches/missing.patch"}, {"file": "../outside.patch"}):
