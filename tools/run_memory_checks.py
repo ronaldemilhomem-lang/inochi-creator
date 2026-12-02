@@ -61,18 +61,16 @@ def classify(case: str, kinds: list[str], log: str, policy: dict) -> list[dict]:
     return rows
 
 
+# Sonda da hipótese llvm-project 215376 (relançar fora de catch cai com UAR "runtime").
+# CI 46970703063: com "never" o controle ainda cai (0xC0000409) e mais casos ISO falham,
+# então o modo não foi adotado; a sonda continua na comparação como evidência.
 UAR_NEVER = "--fsanitize-address-use-after-return=never"
-WINDOWS_UAR_LIMIT = (
-    "Windows D ASan uses " + UAR_NEVER + ": in LLVM's default runtime mode, rethrowing out of a catch "
-    "handler crashes under ASan on Windows (llvm-project issue 215376; Q08-WIN-ASAN-EH-01). "
-    "Stack-use-after-return is therefore not checked on Windows; heap overflow and use-after-free "
-    "still are, with positive controls.")
 
 
 def d_sanitizer_flags(windows: bool) -> tuple[str, ...]:
-    """Flags D com ASan. Windows: layout de frame padrão do SEH e UAR desligado (ver limite)."""
+    """Flags D com ASan. Windows mantém o layout de frame padrão do SEH; Linux usa frame pointers."""
     if windows:
-        return ("-g", "-fsanitize=address", UAR_NEVER)
+        return ("-g", "-fsanitize=address")
     return ("-g", "--frame-pointer=all", "-fsanitize=address")
 
 
@@ -178,8 +176,6 @@ def run_campaign(args: argparse.Namespace) -> dict:
     d_control = work / ("d-controls" + suffix)
     sanitizer_flags = d_sanitizer_flags(WINDOWS)
     report["sanitizer_d_flags"] = list(sanitizer_flags)
-    if WINDOWS:
-        report["limits"].append(WINDOWS_UAR_LIMIT)
     built, _ = campaign.run("d-address-build", ["ldc2", "-release", "-O", *sanitizer_flags,
         str(CONTROLS / "controles.d"), f"-of={d_control}"])
     if WINDOWS:
