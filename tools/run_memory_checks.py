@@ -176,11 +176,21 @@ def run_campaign(args: argparse.Namespace) -> dict:
                 failures.append(f"D ASan positive control {mode}")
             elif mode == "gc-boundary":
                 report["capabilities"]["gc_suballocation_overflow_detected"] = bool(step["diagnostics"])
+        for mode in ("exception", "exception-rethrow"):
+            eh, _ = campaign.run(f"d-address-{mode}", [str(d_control), mode], env=env)
+            valid = eh["exit"] == 0 and not eh["diagnostics"]
+            report["capabilities"][f"d_address_{mode}_works"] = valid
+            if not valid:
+                incomplete.append(f"D {mode} control fails under ASan (separate from product behavior)")
         clean, text_a = campaign.run("d-leak-clean", [str(d_control), "clean"], env=environment(True))
         leak, text_b = campaign.run("d-leak-positive", [str(d_control), "leak"], env=environment(True))
         lsan = clean["exit"] == 0 and not clean["diagnostics"] and positive_control(leak, "leak")
         report["capabilities"].update(d_leak_calibrated=lsan, lsan_runtime_fatal=lsan_unavailable(text_a + text_b))
-        if not lsan:
+        unsupported = WINDOWS and "detect_leaks is not supported on this platform" in text_a + text_b
+        report["capabilities"]["d_leak_unsupported_on_platform"] = unsupported
+        if unsupported:
+            report["limits"].append("Windows LSan: runtime explicitly rejects detect_leaks; leak checking is covered on Linux, not certified on Windows.")
+        elif not lsan:
             incomplete.append("LSan uncalibrated: clean/17-byte leak control did not establish support")
 
         asan_exe = work / ("unidade-asan" + suffix)
@@ -192,7 +202,9 @@ def run_campaign(args: argparse.Namespace) -> dict:
             report["sdk_asan_executable_sha256"] = digest(asan_exe)
             active = {c["id"] for c in suite["casos"]}
             report["instrumented_cases"] = []
-            for prefix in ("GEO-", "NOS-", "PAR-", "FIS-", "SER-", "GL-"):
+            # A failing Windows case must not prevent the remaining cases from running.
+            prefixes = sorted(c for c in active if not c.startswith("ISO-")) if WINDOWS else ("GEO-", "NOS-", "PAR-", "FIS-", "SER-", "GL-")
+            for prefix in prefixes:
                 expected = {case for case in active if case.startswith(prefix)}
                 if not expected:
                     continue
@@ -206,7 +218,7 @@ def run_campaign(args: argparse.Namespace) -> dict:
                 report["findings"] += classify(prefix, step["diagnostics"], log, policy)
                 if step["exit"] != 0 or parsed.get("resultado") != "aprovado" or observed != expected:
                     failures.append(f"SDK case group {prefix}")
-                if lsan and prefix != "GL-":
+                if lsan and not prefix.startswith("GL-"):
                     leak_step, leak_log = campaign.run(f"sdk-leaks-{prefix}", command + ["--sem-gl"], env=environment(True))
                     report["findings"] += classify(prefix, leak_step["diagnostics"], leak_log, policy)
                     if leak_step["exit"] != 0 or leak_step["lsan_unavailable"]:

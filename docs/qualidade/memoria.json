@@ -3,7 +3,9 @@
   "stage": "Q08",
   "known_diagnostics": [
     {"case": "ISO-03", "kind": "SEGV", "stack_contains": ["isolados.d:68"], "finding": "Q02-GEO-QUAD"},
-    {"case": "ISO-09", "kind": "SEGV", "stack_contains": ["isolados.d:144"], "finding": "Q02-SER-LIMITES"}
+    {"case": "ISO-09", "kind": "SEGV", "stack_contains": ["isolados.d:144"], "finding": "Q02-SER-LIMITES"},
+    {"case": "ISO-03", "kind": "access-violation", "stack_contains": ["isolados.d:68"], "finding": "Q02-GEO-QUAD"},
+    {"case": "ISO-09", "kind": "access-violation", "stack_contains": ["isolados.d:144"], "finding": "Q02-SER-LIMITES"}
   ],
   "limits": [
     "Known diagnostics are findings, never evidence of memory safety. Unexpected diagnostics fail the campaign.",

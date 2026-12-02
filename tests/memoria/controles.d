@@ -11,10 +11,23 @@ pragma(inline, false) void leakNative() {
     volatileStore(p, cast(ubyte)42);
 }
 
+pragma(inline, false) void rethrowException() {
+    try { throw new Exception("Q08 controlled rethrow"); }
+    catch (Exception error) { throw error; }
+}
+
 int main(string[] args) {
     if (args.length < 2) return 2;
     auto mode = args[1];
     size_t offset = args.length > 2 ? args[2].to!size_t : 16;
+    if (mode == "exception") {
+        try { throw new Exception("Q08 controlled exception"); }
+        catch (Exception) { writeln("Q08_EXCEPTION_CAUGHT"); return 0; }
+    }
+    if (mode == "exception-rethrow") {
+        try { rethrowException(); }
+        catch (Exception) { writeln("Q08_RETHROW_CAUGHT"); return 0; }
+    }
     if (mode == "leak") { leakNative(); return 0; }
     if (mode == "gc-boundary") {
         auto data = new ubyte[](8);
