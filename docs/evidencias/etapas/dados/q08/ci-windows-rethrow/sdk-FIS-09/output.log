@@ -1,0 +1,2 @@
+FIS-09  entrada_extrema_mola               achado        aprovado   | Q02-FIS-MOLA: pêndulo com mola passa segundos muito fora da faixa após entrada extrema | mola após salto de 1e6 px: [-18241.3, 9043.92] em 2 s, [-0.001875, 3.33786e-06] em 20 s (faixa do parâmetro: [-1, 1])
+contexto: não usado (--sem-gl); 1 casos, 0 reprovados, pulados: []

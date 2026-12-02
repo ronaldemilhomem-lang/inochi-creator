@@ -1,0 +1,22 @@
+{
+    "aprovados": 1,
+    "casos": [
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-11",
+            "ms": 0.0739999999999999963,
+            "nome": "espelhar_e_extrapolar",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "não usado (--sem-gl)",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": true
+}

@@ -1,0 +1,22 @@
+{
+    "aprovados": 1,
+    "casos": [
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-15",
+            "ms": 0.0,
+            "nome": "deformacao_negacao",
+            "observacao": "Q02-PAR-NEG: -Deformation não compila",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "não usado (--sem-gl)",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": true
+}

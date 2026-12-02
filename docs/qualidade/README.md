@@ -59,7 +59,7 @@ São 30 casos (`QC01`–`QC30`) ligados aos gates G0–G4, com passos, critério
 - O QC29 (G1, Q02) cobre os testes unitários do núcleo: suíte contra o SDK fixado, cobertura de linhas com linha de base (`cobertura.json`) e mutações.
 - QC22–QC28 vieram do PR #2: topologia de malha, desfazer/refazer, física em várias taxas de quadros, OBS, PSD, GPUs de fabricantes diferentes e filas/cancelamento.
 
-Cinco já são automatizados (QC01–QC03, QC21 e QC29) e cinco estão parcialmente cobertos (QC05, QC07, QC09, QC10, QC20).
+Cinco já são automatizados (QC01–QC03, QC21 e QC29) e seis estão parcialmente cobertos (QC05, QC07, QC09, QC10, QC20, QC30).
 
 ## Medição
 

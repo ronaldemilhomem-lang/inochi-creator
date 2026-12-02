@@ -1,0 +1,22 @@
+{
+    "aprovados": 1,
+    "casos": [
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-02",
+            "ms": 0.0240000000000000005,
+            "nome": "deslocamento_entre_pontos",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "não usado (--sem-gl)",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": true
+}

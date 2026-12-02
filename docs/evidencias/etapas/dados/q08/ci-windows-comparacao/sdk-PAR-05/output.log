@@ -1,0 +1,2 @@
+PAR-05  modos_de_interpolacao              comportamento aprovado   | cúbica em 0,25 com 3 pontos lineares (trecho de borda): 2.1875 | pico em 8: linear 4.0000, cúbica 3.8750 em 0,25
+contexto: não usado (--sem-gl); 1 casos, 0 reprovados, pulados: []

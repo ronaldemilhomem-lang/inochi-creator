@@ -1,0 +1,22 @@
+{
+    "aprovados": 1,
+    "casos": [
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-12",
+            "ms": 0.0560000000000000012,
+            "nome": "composicao_translacao",
+            "observacao": "Q02-GEO-TRANSL: Transform * Transform grava translation = M·(1,1,1,1) | translation composta = [16, 1, 1]; a origem real é (15, 0, 0)",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "não usado (--sem-gl)",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": true
+}

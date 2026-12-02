@@ -1,0 +1,22 @@
+{
+    "aprovados": 1,
+    "casos": [
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-05",
+            "ms": 0.116000000000000006,
+            "nome": "modos_de_interpolacao",
+            "observacao": "cúbica em 0,25 com 3 pontos lineares (trecho de borda): 2.1875 | pico em 8: linear 4.0000, cúbica 3.8750 em 0,25",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "não usado (--sem-gl)",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": true
+}

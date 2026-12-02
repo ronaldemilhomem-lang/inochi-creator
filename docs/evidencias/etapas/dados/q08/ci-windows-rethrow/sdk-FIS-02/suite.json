@@ -1,0 +1,22 @@
+{
+    "aprovados": 1,
+    "casos": [
+        {
+            "area": "fisica",
+            "detalhe": "",
+            "id": "FIS-02",
+            "ms": 3.3879999999999999,
+            "nome": "resposta_e_amortecimento",
+            "observacao": "Pendulum: pico |x| = 0.4421, último 0,5 s = 0.00000 | SpringPendulum: pico |x| = 0.4939, último 0,5 s = 0.00000",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "não usado (--sem-gl)",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": true
+}

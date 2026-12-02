@@ -1,0 +1,102 @@
+{
+    "aprovados": 9,
+    "casos": [
+        {
+            "area": "fisica",
+            "detalhe": "",
+            "id": "FIS-01",
+            "ms": 0.946999999999999953,
+            "nome": "repouso",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "fisica",
+            "detalhe": "",
+            "id": "FIS-02",
+            "ms": 2.71099999999999985,
+            "nome": "resposta_e_amortecimento",
+            "observacao": "Pendulum: pico |x| = 0.4421, último 0,5 s = 0.00000 | SpringPendulum: pico |x| = 0.4939, último 0,5 s = 0.00000",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "fisica",
+            "detalhe": "",
+            "id": "FIS-03",
+            "ms": 1.72999999999999998,
+            "nome": "determinismo",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "fisica",
+            "detalhe": "",
+            "id": "FIS-04",
+            "ms": 11.5389999999999997,
+            "nome": "taxas_de_quadros",
+            "observacao": "Pendulum em t = 1\/3 s: [\"15 FPS 0.068484\", \"24 FPS 0.068484\", \"30 FPS 0.068484\", \"60 FPS 0.068484\", \"120 FPS 0.068484\"]; dispersão 1.86e-07 | SpringPendulum em t = 1\/3 s: [\"15 FPS 0.081782\", \"24 FPS 0.081782\", \"30 FPS 0.081782\", \"60 FPS 0.081781\", \"120 FPS 0.081781\"]; dispersão 1.94e-07",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "fisica",
+            "detalhe": "",
+            "id": "FIS-05",
+            "ms": 0.656000000000000028,
+            "nome": "pausa_longa",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "fisica",
+            "detalhe": "",
+            "id": "FIS-06",
+            "ms": 3.75800000000000001,
+            "nome": "entrada_extrema",
+            "observacao": "pêndulo após salto de 1e6 px: [0.001875, 1.54972e-06] em 2 s, [0.001875, 1.54972e-06] em 20 s",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "fisica",
+            "detalhe": "",
+            "id": "FIS-09",
+            "ms": 4.70000000000000018,
+            "nome": "entrada_extrema_mola",
+            "observacao": "Q02-FIS-MOLA: pêndulo com mola passa segundos muito fora da faixa após entrada extrema | mola após salto de 1e6 px: [-18241.3, 9043.92] em 2 s, [-0.001875, 3.33786e-06] em 20 s (faixa do parâmetro: [-1, 1])",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        },
+        {
+            "area": "fisica",
+            "detalhe": "",
+            "id": "FIS-07",
+            "ms": 0.607999999999999985,
+            "nome": "modos_de_mapeamento",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "fisica",
+            "detalhe": "",
+            "id": "FIS-08",
+            "ms": 0.0280000000000000006,
+            "nome": "valores_da_fisica",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "não usado (--sem-gl)",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": true
+}

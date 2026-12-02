@@ -1,0 +1,27 @@
+=================================================================
+==3900==ERROR: AddressSanitizer: access-violation on unknown address 0x127a3860114b (pc 0x7ff65af65620 bp 0x00e0451fdd00 sp 0x00e0451fdc78 T0)
+==3900==The signal is caused by a READ memory access.
+==3900==*** WARNING: Failed to initialize DbgHelp!              ***
+==3900==*** Most likely this means that the app is already      ***
+==3900==*** using DbgHelp, possibly with incompatible flags.    ***
+==3900==*** Due to technical reasons, symbolization might crash ***
+==3900==*** or produce wrong results.                           ***
+    #0 0x7ff65af6561f in memcmp D:\a\_work\1\s\src\vctools\crt\vcruntime\src\string\amd64\memcmp.asm:72
+    #1 0x7ff65aeb3554 in MemcmpInterceptorCommon(void *, int (__cdecl *)(void const *, void const *, unsigned __int64), void const *, void const *, unsigned __int64) D:\a\llvm-project\llvm-project\compiler-rt\lib\sanitizer_common\sanitizer_common_interceptors.inc:834
+    #2 0x7ff65aeb3a4c in memcmp D:\a\llvm-project\llvm-project\compiler-rt\lib\sanitizer_common\sanitizer_common_interceptors.inc:845
+    #3 0x7ff65ad60376 in core.internal.array.equality::__equals!(ubyte, ubyte) D:\a\_temp\ivt-ldc\ldc2-1.40.0-windows-x64\import\core\internal\array\equality.d:40
+    #4 0x7ff65ad60376 in inochi2d.fmt.binfmt::inVerifySection D:\a\inochi-creator\inochi-creator\.deps\inochi2d\source\inochi2d\fmt\binfmt.d:25
+    #5 0x7ff65ad60376 in _D8inochi2d3fmt__T15inLoadINPPuppetTCQBj4core6puppet6PuppetZQBqFAhZQBf D:\a\inochi-creator\inochi-creator\.deps\inochi2d\source\inochi2d\fmt\package.d:88
+    #6 0x7ff65adb00ef in _D8isolados12executaFilhoFAyaQdZi D:\a\inochi-creator\inochi-creator\tests\unidade\source\isolados.d:144
+    #7 0x7ff65addb148 in D main D:\a\inochi-creator\inochi-creator\tests\unidade\source\app.d:71
+    #8 0x7ff65af205f0 in _D2rt6dmain212_d_run_main2UAAamPUQgZiZ6runAllMFZv (D:\a\inochi-creator\inochi-creator\build\memoria-q08\unidade-asan.exe+0x1402d05f0)
+    #9 0x7ff65af2029a in _d_run_main2 (D:\a\inochi-creator\inochi-creator\build\memoria-q08\unidade-asan.exe+0x1402d029a)
+    #10 0x7ff65af20555 in _d_wrun_main (D:\a\inochi-creator\inochi-creator\build\memoria-q08\unidade-asan.exe+0x1402d0555)
+    #11 0x7ff65af3e23f in invoke_main D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:90
+    #12 0x7ff65af3e23f in __scrt_common_main_seh D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:288
+    #13 0x7ffd21c04f7f  (C:\Windows\System32\KERNEL32.DLL+0x180014f7f)
+    #14 0x7ffd22d7edca  (C:\Windows\SYSTEM32\ntdll.dll+0x18007edca)
+
+AddressSanitizer can not provide additional info.
+SUMMARY: AddressSanitizer: access-violation D:\a\_work\1\s\src\vctools\crt\vcruntime\src\string\amd64\memcmp.asm:72 in memcmp
+==3900==ABORTING

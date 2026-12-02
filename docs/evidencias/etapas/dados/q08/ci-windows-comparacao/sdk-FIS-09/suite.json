@@ -1,0 +1,22 @@
+{
+    "aprovados": 1,
+    "casos": [
+        {
+            "area": "fisica",
+            "detalhe": "",
+            "id": "FIS-09",
+            "ms": 8.37899999999999956,
+            "nome": "entrada_extrema_mola",
+            "observacao": "Q02-FIS-MOLA: pêndulo com mola passa segundos muito fora da faixa após entrada extrema | mola após salto de 1e6 px: [-18241.3, 9043.92] em 2 s, [-0.001875, 3.33786e-06] em 20 s (faixa do parâmetro: [-1, 1])",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "não usado (--sem-gl)",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": true
+}

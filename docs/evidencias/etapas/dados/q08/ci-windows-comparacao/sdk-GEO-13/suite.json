@@ -1,0 +1,22 @@
+{
+    "aprovados": 1,
+    "casos": [
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-13",
+            "ms": 0.0640000000000000013,
+            "nome": "hierarquia_de_nos",
+            "observacao": "caminho: \/Raiz\/Rosto\/Olho | transform.translation do filho = [122, 2, 1]",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "não usado (--sem-gl)",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": true
+}

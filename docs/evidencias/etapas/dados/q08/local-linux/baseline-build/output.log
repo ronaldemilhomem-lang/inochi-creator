@@ -1,0 +1,2 @@
+/workspace/scratch/4d010efdaf56/inochi-q08/.deps/fghj/source/fghj/fghj.d(244): Deprecation: cannot throw object of qualified type `immutable(EmptyFghjException)`
+/workspace/scratch/4d010efdaf56/inochi-q08/.deps/fghj/source/fghj/fghj.d(168): Deprecation: cannot throw object of qualified type `immutable(EmptyFghjException)`

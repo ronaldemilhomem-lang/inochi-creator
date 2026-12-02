@@ -1,0 +1,735 @@
+{
+  "ldc-version": {
+    "command": [
+      "ldc2",
+      "--version"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.038,
+    "log": "ldc-version/output.log",
+    "log_sha256": "399ca8880303311a2cb6b865c5d4a27d158fe038e7df12ad9dd6c6304d374c88",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "cpp-version": {
+    "command": [
+      "g++",
+      "--version"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.001,
+    "log": "cpp-version/output.log",
+    "log_sha256": "5f6798e87440f1e8b88bf6822c33bebe434f83374640a7f8ba967902ee1ea098",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "baseline-build": {
+    "command": [
+      "ldc2",
+      "-i",
+      "-release",
+      "-O",
+      "-of=/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade",
+      "-J/workspace/scratch/4d010efdaf56/inochi-q08/.deps/inochi2d/shaders",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source",
+      "-d-version=InDoesRender",
+      "-d-version=GL_32",
+      "-d-version=GL_ARB_gl_spirv",
+      "-d-version=GL_KHR_blend_equation_advanced",
+      "-d-version=GL_ARB_texture_filter_anisotropic",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/inochi2d",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/inochi2d/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/imagefmt",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/inmath",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/i2d-opengl",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/i2d-opengl/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/fghj",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/fghj/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/numem",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/numem/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/bcaa",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/bcaa/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/mir-core",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/mir-core/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/mir-algorithm",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/mir-algorithm/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/bindbc-loader",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/bindbc-loader/source",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/app.d",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/com_gl.d",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/contexto_gl.d",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/fisica.d",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/geometria.d",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/isolados.d",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/nos.d",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/parametros.d",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/quadro.d",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/serializacao.d"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 26.568,
+    "log": "baseline-build/output.log",
+    "log_sha256": "9f7afaded20aa092d67a45c00bd6845b5f7e38da499b932e277e58a52e8d27b8",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "baseline-run": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade",
+      "--relatorio",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/baseline-run/suite.json",
+      "--corpus",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/corpus"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.925,
+    "log": "baseline-run/output.log",
+    "log_sha256": "857bd4bccb1ef0a5d2d181b3f1972a0a9ce7b17ea54ecc7eaa4e80ff33859d5b",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "d-address-build": {
+    "command": [
+      "ldc2",
+      "-release",
+      "-O",
+      "-g",
+      "--frame-pointer=all",
+      "-fsanitize=address",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/memoria/controles.d",
+      "-of=/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/d-controls"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.632,
+    "log": "d-address-build/output.log",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "d-address-clean": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/d-controls",
+      "clean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.005,
+    "log": "d-address-clean/output.log",
+    "log_sha256": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "d-address-overflow": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/d-controls",
+      "overflow"
+    ],
+    "exit": 87,
+    "timeout": false,
+    "seconds": 0.057,
+    "log": "d-address-overflow/output.log",
+    "log_sha256": "015584543fe22b31b1e5b2281604a76f98d354e6760678b87720b40e153845e8",
+    "diagnostics": [
+      "heap-buffer-overflow"
+    ],
+    "lsan_unavailable": false
+  },
+  "d-address-uaf": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/d-controls",
+      "uaf"
+    ],
+    "exit": 87,
+    "timeout": false,
+    "seconds": 0.055,
+    "log": "d-address-uaf/output.log",
+    "log_sha256": "43313f2732fa708b935b34830e35ccc0f2ed557df745c516ac5ad5765ef6d123",
+    "diagnostics": [
+      "heap-use-after-free"
+    ],
+    "lsan_unavailable": false
+  },
+  "d-address-gc-boundary": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/d-controls",
+      "gc-boundary"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.005,
+    "log": "d-address-gc-boundary/output.log",
+    "log_sha256": "2115cdb6bfcfb008eb2bab2bb79347cb064a48e4e7c4115ccbe4469c787bb6c4",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "d-leak-clean": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/d-controls",
+      "clean"
+    ],
+    "exit": 87,
+    "timeout": false,
+    "seconds": 0.004,
+    "log": "d-leak-clean/output.log",
+    "log_sha256": "8afc7241a14c41a4d177e101d1f19e85079d85b69486c328e37f8e8dccdd5bef",
+    "diagnostics": [],
+    "lsan_unavailable": true
+  },
+  "d-leak-positive": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/d-controls",
+      "leak"
+    ],
+    "exit": 87,
+    "timeout": false,
+    "seconds": 0.004,
+    "log": "d-leak-positive/output.log",
+    "log_sha256": "af3a93bba1ff0c2b28dce1d1747c1dce714a4b8c1ee03a516cb58e34cedececd",
+    "diagnostics": [],
+    "lsan_unavailable": true
+  },
+  "sdk-address-build": {
+    "command": [
+      "ldc2",
+      "-i",
+      "-release",
+      "-O",
+      "-of=/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade-asan",
+      "-J/workspace/scratch/4d010efdaf56/inochi-q08/.deps/inochi2d/shaders",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source",
+      "-d-version=InDoesRender",
+      "-d-version=GL_32",
+      "-d-version=GL_ARB_gl_spirv",
+      "-d-version=GL_KHR_blend_equation_advanced",
+      "-d-version=GL_ARB_texture_filter_anisotropic",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/inochi2d",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/inochi2d/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/imagefmt",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/inmath",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/i2d-opengl",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/i2d-opengl/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/fghj",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/fghj/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/numem",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/numem/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/bcaa",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/bcaa/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/mir-core",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/mir-core/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/mir-algorithm",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/mir-algorithm/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/bindbc-loader",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/bindbc-loader/source",
+      "-g",
+      "--frame-pointer=all",
+      "-fsanitize=address",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/app.d",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/com_gl.d",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/contexto_gl.d",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/fisica.d",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/geometria.d",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/isolados.d",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/nos.d",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/parametros.d",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/quadro.d",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/serializacao.d"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 45.174,
+    "log": "sdk-address-build/output.log",
+    "log_sha256": "9f7afaded20aa092d67a45c00bd6845b5f7e38da499b932e277e58a52e8d27b8",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "sdk-GEO-": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade-asan",
+      "--filtro",
+      "GEO-",
+      "--corpus",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/corpus",
+      "--relatorio",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/sdk-GEO-/suite.json"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.094,
+    "log": "sdk-GEO-/output.log",
+    "log_sha256": "cbc62d33392d5f1c45ec591e7f618ee3afbacf83a7307131cdf37916bc99acf7",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "sdk-NOS-": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade-asan",
+      "--filtro",
+      "NOS-",
+      "--corpus",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/corpus",
+      "--relatorio",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/sdk-NOS-/suite.json"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.083,
+    "log": "sdk-NOS-/output.log",
+    "log_sha256": "c41f71af3f18d3a3b75192a64942f5f3b626fbda4beeaa10298718758e0fd885",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "sdk-PAR-": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade-asan",
+      "--filtro",
+      "PAR-",
+      "--corpus",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/corpus",
+      "--relatorio",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/sdk-PAR-/suite.json"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.083,
+    "log": "sdk-PAR-/output.log",
+    "log_sha256": "2253b74f384228664b2bf202f9f7eb0d40c60ab86647da60c155bda0bb5de303",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "sdk-FIS-": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade-asan",
+      "--filtro",
+      "FIS-",
+      "--corpus",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/corpus",
+      "--relatorio",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/sdk-FIS-/suite.json"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.124,
+    "log": "sdk-FIS-/output.log",
+    "log_sha256": "138a6891d024c5884eaa50dfb581ec3b00f3e2abeda77ebc4befa2d4d4a05aa1",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "sdk-SER-": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade-asan",
+      "--filtro",
+      "SER-",
+      "--corpus",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/corpus",
+      "--relatorio",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/sdk-SER-/suite.json"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.088,
+    "log": "sdk-SER-/output.log",
+    "log_sha256": "def63bd89042e25e861ef899fcc4576b8ad419ecaf92f4c849fe7ececaef6cbb",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "sdk-GL-": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade-asan",
+      "--filtro",
+      "GL-",
+      "--corpus",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/corpus",
+      "--relatorio",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/sdk-GL-/suite.json"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.117,
+    "log": "sdk-GL-/output.log",
+    "log_sha256": "248d233dd6524a51838d883695aefa4e9816d1e72e7b755e906fb6011059fd65",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "sdk-ISO-01": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade-asan",
+      "--caso-isolado",
+      "ISO-01",
+      "--corpus",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/corpus"
+    ],
+    "exit": -4,
+    "timeout": false,
+    "seconds": 0.075,
+    "log": "sdk-ISO-01/output.log",
+    "log_sha256": "cdcf56d62d3a9d9dec5e5af4984bbce8dec029ccfa94f041c17c5a37f4381ac0",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "sdk-ISO-02": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade-asan",
+      "--caso-isolado",
+      "ISO-02",
+      "--corpus",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/corpus"
+    ],
+    "exit": -4,
+    "timeout": false,
+    "seconds": 0.204,
+    "log": "sdk-ISO-02/output.log",
+    "log_sha256": "8218aa4b2e61a2dadb7a9e9fe5c86262dd695bfc80ad58d7a60c901da90854b6",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "sdk-ISO-03": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade-asan",
+      "--caso-isolado",
+      "ISO-03",
+      "--corpus",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/corpus"
+    ],
+    "exit": 87,
+    "timeout": false,
+    "seconds": 0.853,
+    "log": "sdk-ISO-03/output.log",
+    "log_sha256": "dd327ca923330c67d4afef57c4f111cecefbdaf27bf830c3e0e54b3e8d86dd47",
+    "diagnostics": [
+      "SEGV"
+    ],
+    "lsan_unavailable": false
+  },
+  "sdk-ISO-04": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade-asan",
+      "--caso-isolado",
+      "ISO-04",
+      "--corpus",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/corpus"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.104,
+    "log": "sdk-ISO-04/output.log",
+    "log_sha256": "7071029efdb2afa1b7240781752f8be593dc4fcd9eb1155e575dd8d4be58750f",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "sdk-ISO-05": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade-asan",
+      "--caso-isolado",
+      "ISO-05",
+      "--corpus",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/corpus"
+    ],
+    "exit": 3,
+    "timeout": false,
+    "seconds": 0.086,
+    "log": "sdk-ISO-05/output.log",
+    "log_sha256": "0000083990b5c86011e721f4336d2f2c2421977988869e1b7e5060338f867859",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "sdk-ISO-06": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade-asan",
+      "--caso-isolado",
+      "ISO-06",
+      "--corpus",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/corpus"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.121,
+    "log": "sdk-ISO-06/output.log",
+    "log_sha256": "ff0f84f7e8cb5ff8e690c04f036b9d8ff04f99c1b198bbe2951bae7a576e996d",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "sdk-ISO-07": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade-asan",
+      "--caso-isolado",
+      "ISO-07",
+      "--corpus",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/corpus"
+    ],
+    "exit": 3,
+    "timeout": false,
+    "seconds": 0.084,
+    "log": "sdk-ISO-07/output.log",
+    "log_sha256": "8a4d8afe3e46bb8169a15a62e0862541ab3635b0d0e55f341c8f09881ea46c7e",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "sdk-ISO-08": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade-asan",
+      "--caso-isolado",
+      "ISO-08",
+      "--corpus",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/corpus"
+    ],
+    "exit": 3,
+    "timeout": false,
+    "seconds": 0.089,
+    "log": "sdk-ISO-08/output.log",
+    "log_sha256": "8a4d8afe3e46bb8169a15a62e0862541ab3635b0d0e55f341c8f09881ea46c7e",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "sdk-ISO-09": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade-asan",
+      "--caso-isolado",
+      "ISO-09",
+      "--corpus",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/corpus"
+    ],
+    "exit": 87,
+    "timeout": false,
+    "seconds": 0.851,
+    "log": "sdk-ISO-09/output.log",
+    "log_sha256": "8fcd8147221df36269783ef14656e0660695725b122a17ea5392f18168188ce0",
+    "diagnostics": [
+      "SEGV"
+    ],
+    "lsan_unavailable": false
+  },
+  "sdk-ISO-10": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade-asan",
+      "--caso-isolado",
+      "ISO-10",
+      "--corpus",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/corpus"
+    ],
+    "exit": 3,
+    "timeout": false,
+    "seconds": 0.108,
+    "log": "sdk-ISO-10/output.log",
+    "log_sha256": "a5e257d89534b1c17a28f268c760b20f07598c704af736c996936bb680ecabc5",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "sdk-ISO-11": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade-asan",
+      "--caso-isolado",
+      "ISO-11",
+      "--corpus",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/corpus"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.154,
+    "log": "sdk-ISO-11/output.log",
+    "log_sha256": "77955afecb412b0aeddeba28e6a2d921c2ce0cfd2f29d0b1d55982965a92b582",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "sdk-ISO-12": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade-asan",
+      "--caso-isolado",
+      "ISO-12",
+      "--corpus",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/corpus"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.15,
+    "log": "sdk-ISO-12/output.log",
+    "log_sha256": "77955afecb412b0aeddeba28e6a2d921c2ce0cfd2f29d0b1d55982965a92b582",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "sdk-ISO-13": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/unidade-asan",
+      "--caso-isolado",
+      "ISO-13",
+      "--corpus",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/corpus"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.15,
+    "log": "sdk-ISO-13/output.log",
+    "log_sha256": "77955afecb412b0aeddeba28e6a2d921c2ce0cfd2f29d0b1d55982965a92b582",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "d-undefined-probe": {
+    "command": [
+      "ldc2",
+      "-fsanitize=undefined",
+      "-c",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/memoria/controles.d"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "seconds": 0.008,
+    "log": "d-undefined-probe/output.log",
+    "log_sha256": "4aa0402ef725749d7ca29d7b46e3fa4abce0807013f10ec4b26c0d6f6cf0f8d3",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "cpp-address-build": {
+    "command": [
+      "g++",
+      "-O1",
+      "-g",
+      "-fno-omit-frame-pointer",
+      "-fsanitize=address",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/memoria/controles.cpp",
+      "-o",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/cpp-controls"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.079,
+    "log": "cpp-address-build/output.log",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "cpp-clean": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/cpp-controls",
+      "clean"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.004,
+    "log": "cpp-clean/output.log",
+    "log_sha256": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "cpp-overflow": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/cpp-controls",
+      "overflow"
+    ],
+    "exit": 87,
+    "timeout": false,
+    "seconds": 0.012,
+    "log": "cpp-overflow/output.log",
+    "log_sha256": "ef458fd874608578e41b5b36a4e1591b3f7d68904c1ba9235e056a6c847c83f6",
+    "diagnostics": [
+      "heap-buffer-overflow"
+    ],
+    "lsan_unavailable": false
+  },
+  "cpp-uaf": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/cpp-controls",
+      "uaf"
+    ],
+    "exit": 87,
+    "timeout": false,
+    "seconds": 0.012,
+    "log": "cpp-uaf/output.log",
+    "log_sha256": "d1c9885a7d702e8a37c60e36d0458d96b97af39ba62964d682bba5018b545f49",
+    "diagnostics": [
+      "heap-use-after-free"
+    ],
+    "lsan_unavailable": false
+  },
+  "cpp-undefined-build": {
+    "command": [
+      "g++",
+      "-O1",
+      "-g",
+      "-fsanitize=undefined",
+      "-fno-sanitize-recover=undefined",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/memoria/controles.cpp",
+      "-o",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/cpp-undefined-control"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.074,
+    "log": "cpp-undefined-build/output.log",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "cpp-undefined": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/cpp-undefined-control",
+      "undefined"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "seconds": 0.009,
+    "log": "cpp-undefined/output.log",
+    "log_sha256": "f3b96f08520647f72d69d37a674515416fc2f2a74335f2e862b34d08fc2ca157",
+    "diagnostics": [
+      "undefined-behavior"
+    ],
+    "lsan_unavailable": false
+  },
+  "profile-build": {
+    "command": [
+      "ldc2",
+      "-i",
+      "-release",
+      "-O",
+      "-of=/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/perfil-sdk",
+      "-J/workspace/scratch/4d010efdaf56/inochi-q08/.deps/inochi2d/shaders",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source",
+      "-d-version=InDoesRender",
+      "-d-version=GL_32",
+      "-d-version=GL_ARB_gl_spirv",
+      "-d-version=GL_KHR_blend_equation_advanced",
+      "-d-version=GL_ARB_texture_filter_anisotropic",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/inochi2d",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/inochi2d/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/imagefmt",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/inmath",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/i2d-opengl",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/i2d-opengl/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/fghj",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/fghj/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/numem",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/numem/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/bcaa",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/bcaa/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/mir-core",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/mir-core/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/mir-algorithm",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/mir-algorithm/source",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/bindbc-loader",
+      "-I/workspace/scratch/4d010efdaf56/inochi-q08/.deps/bindbc-loader/source",
+      "/workspace/scratch/4d010efdaf56/inochi-q08/tests/memoria/perfil_sdk.d"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 19.313,
+    "log": "profile-build/output.log",
+    "log_sha256": "9f7afaded20aa092d67a45c00bd6845b5f7e38da499b932e277e58a52e8d27b8",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  },
+  "profile-run": {
+    "command": [
+      "/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/perfil-sdk"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 0.269,
+    "log": "profile-run/output.log",
+    "log_sha256": "2dcb9493a38a639cd91f3aa9311f3b0ee3b2ca48705b5d48b82202edeb9f950b",
+    "diagnostics": [],
+    "lsan_unavailable": false
+  }
+}

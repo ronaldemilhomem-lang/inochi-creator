@@ -1,0 +1,22 @@
+{
+    "aprovados": 1,
+    "casos": [
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-07",
+            "ms": 0.0170000000000000012,
+            "nome": "copia_compartilha_grade",
+            "observacao": "Q02-GEO-COPIA: MeshData.copy() não duplica gridAxes",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "não usado (--sem-gl)",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": true
+}

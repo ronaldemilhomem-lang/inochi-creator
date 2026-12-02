@@ -1,0 +1,17 @@
+PAR-01  mapeamento                         comportamento aprovado  
+PAR-02  deslocamento_entre_pontos          comportamento aprovado  
+PAR-03  pontos_de_eixo                     comportamento aprovado  
+PAR-04  vinculo_linear                     comportamento aprovado  
+PAR-05  modos_de_interpolacao              comportamento aprovado   | cúbica em 0,25 com 3 pontos lineares (trecho de borda): 2.1875 | pico em 8: linear 4.0000, cúbica 3.8750 em 0,25
+PAR-06  vinculo_2d                         comportamento aprovado  
+PAR-07  reinterpolacao                     comportamento aprovado  
+PAR-08  mesclagem                          comportamento aprovado  
+PAR-09  mesclagem_por_media                achado        aprovado   | Q02-PAR-MEDIA: multiplicativa e ponderada usam média simples | multiplicativa 2 e 3: 2.5 (produto seria 6) | ponderada (2;1) e (4;3): 7 (média ponderada seria 3,5)
+PAR-10  mesclagem_por_eixo                 achado        aprovado   | Q02-PAR-EIXO: pushIOffsetAxis aditivo soma 1 no outro eixo | aditiva só no eixo x (+3): [3, 1]
+PAR-11  espelhar_e_extrapolar              comportamento aprovado  
+PAR-12  copia_e_troca_de_keypoints         comportamento aprovado  
+PAR-13  gestao_de_vinculos                 comportamento aprovado  
+PAR-14  deformacao_aritmetica              comportamento aprovado  
+PAR-16  zero_em_1d                         achado        aprovado   | Q02-PAR-ZERO: setZero em 1D depende do eixo y não usado | keypoint mais próximo de 0 vale [0, -1]
+PAR-15  deformacao_negacao                 achado        aprovado   | Q02-PAR-NEG: -Deformation não compila
+contexto: não usado (--sem-gl); 16 casos, 0 reprovados, pulados: []

@@ -1,0 +1,52 @@
+=================================================================
+==7620==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x122532da01a0 at pc 0x7ff7bda81250 bp 0x008b22aff830 sp 0x008b22aff838
+READ of size 1 at 0x122532da01a0 thread T0
+    #0 0x7ff7bda8124f in main D:\a\inochi-creator\inochi-creator\tests\memoria\controles.cpp:23
+    #1 0x7ff7bda834ef in invoke_main D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:78
+    #2 0x7ff7bda834ef in __scrt_common_main_seh D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:288
+    #3 0x7ffc05cb4f7f  (C:\Windows\System32\KERNEL32.DLL+0x180014f7f)
+    #4 0x7ffc06f3edca  (C:\Windows\SYSTEM32\ntdll.dll+0x18007edca)
+
+0x122532da01a0 is located 8 bytes after 8-byte region [0x122532da0190,0x122532da0198)
+allocated by thread T0 here:
+    #0 0x7ffbced9d638  (D:\a\inochi-creator\inochi-creator\build\memoria-q08\clang_rt.asan_dynamic-x86_64.dll+0x18004d638)
+    #1 0x7ff7bda82483 in malloc D:\a\_work\1\s\src\vctools\asan\llvm\compiler-rt\lib\asan\asan_malloc_win_thunk.cpp:100
+    #2 0x7ff7bda8119d in main D:\a\inochi-creator\inochi-creator\tests\memoria\controles.cpp:17
+    #3 0x7ff7bda834ef in invoke_main D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:78
+    #4 0x7ff7bda834ef in __scrt_common_main_seh D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:288
+    #5 0x7ffc05cb4f7f  (C:\Windows\System32\KERNEL32.DLL+0x180014f7f)
+    #6 0x7ffc06f3edca  (C:\Windows\SYSTEM32\ntdll.dll+0x18007edca)
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow D:\a\inochi-creator\inochi-creator\tests\memoria\controles.cpp:23 in main
+Shadow bytes around the buggy address:
+  0x122532d9ff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x122532d9ff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x122532da0000: fa fa fd fd fa fa 00 fa fa fa 00 00 fa fa 00 05
+  0x122532da0080: fa fa 00 06 fa fa 00 06 fa fa 00 00 fa fa 00 00
+  0x122532da0100: fa fa 00 04 fa fa 00 05 fa fa 00 00 fa fa 00 07
+=>0x122532da0180: fa fa 00 fa[fa]fa fa fa fa fa fa fa fa fa fa fa
+  0x122532da0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x122532da0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x122532da0300: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x122532da0380: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x122532da0400: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==7620==ABORTING

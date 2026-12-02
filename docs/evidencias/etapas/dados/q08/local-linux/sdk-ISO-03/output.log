@@ -1,0 +1,25 @@
+AddressSanitizer:DEADLYSIGNAL
+=================================================================
+==519==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000008 (pc 0x5628b17b095e bp 0x7ffcc6d58cb0 sp 0x7ffcc6d58ae0 T0)
+==519==The signal is caused by a READ memory access.
+==519==Hint: address points to the zero page.
+    #0 0x5628b17b095e in core.internal.array.appending._d_arrayappendcTX!(float[], float)._d_arrayappendcTX(scope return ref float[], ulong) //workspace/scratch/4d010efdaf56/toolchains/ldc/ldc2-1.40.0-linux-x86_64/bin/../import/core/internal/array/appending.d:40
+    #1 0x5628b17b095e in inochi2d.core.meshdata.MeshData.createQuadMesh(inmath.linalg.Vector!(int, 2).Vector, inmath.linalg.Vector!(float, 4).Vector, inmath.linalg.Vector!(int, 2).Vector, inmath.linalg.Vector!(int, 2).Vector) //workspace/scratch/4d010efdaf56/inochi-q08/.deps/inochi2d/source/inochi2d/core/meshdata.d:265
+    #2 0x5628b183f14d in isolados.casos().__lambda_L67_C13!(immutable(char)[]).__lambda_L67_C13(immutable(char)[]) //workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/isolados.d:68
+    #3 0x5628b18432bc in isolados.executaFilho(immutable(char)[], immutable(char)[]) //workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/isolados.d:147
+    #4 0x5628b186f18f in D main //workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/app.d:71
+    #5 0x5628b1a1693c in rt.dmain2._d_run_main2(char[][], ulong, extern(C) int(char[][]) function).runAll() ??:?
+    #6 0x5628b1a16837 in _d_run_main2 ??:?
+    #7 0x5628b1a1668c in _d_run_main ??:?
+    #8 0x7f93acd6fca7 in __libc_init_first ??:?
+    #9 0x7f93acd6fd64 in __libc_start_main ??:?
+    #10 0x5628b16ea950 in _start ??:?
+
+==519==Register values:
+rax = 0x0000000000000001  rbx = 0x00007ffcc6d58ae0  rcx = 0x00000ff2f55f8380  rdx = 0x00007f93ab001ac0  
+rdi = 0x00000ff275600359  rsi = 0x00007f93ab001ca0  rbp = 0x00007ffcc6d58cb0  rsp = 0x00007ffcc6d58ae0  
+ r8 = 0x0000000000000002   r9 = 0x0000000000000003  r10 = 0x0000000000000003  r11 = 0x00007f93ab001c60  
+r12 = 0x00005628b1b91290  r13 = 0x0000000000000000  r14 = 0x0000000000000002  r15 = 0x0000000000000000  
+AddressSanitizer can not provide additional info.
+SUMMARY: AddressSanitizer: SEGV //workspace/scratch/4d010efdaf56/toolchains/ldc/ldc2-1.40.0-linux-x86_64/bin/../import/core/internal/array/appending.d:40 in core.internal.array.appending._d_arrayappendcTX!(float[], float)._d_arrayappendcTX(scope return ref float[], ulong)
+==519==ABORTING

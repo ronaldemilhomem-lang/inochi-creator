@@ -1,0 +1,22 @@
+{
+    "aprovados": 1,
+    "casos": [
+        {
+            "area": "serializacao",
+            "detalhe": "",
+            "id": "SER-06",
+            "ms": 0.347999999999999976,
+            "nome": "aceita_modo_sem_interpolacao",
+            "observacao": "Q02-SER-MODO: Stepped\/Bezier são aceitos no carregamento e derrubam o processo ao aplicar (ISO-01\/02)",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "não usado (--sem-gl)",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": true
+}

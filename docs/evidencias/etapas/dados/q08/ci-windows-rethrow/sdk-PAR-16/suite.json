@@ -1,0 +1,22 @@
+{
+    "aprovados": 1,
+    "casos": [
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-16",
+            "ms": 0.0820000000000000034,
+            "nome": "zero_em_1d",
+            "observacao": "Q02-PAR-ZERO: setZero em 1D depende do eixo y não usado | keypoint mais próximo de 0 vale [0, -1]",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "não usado (--sem-gl)",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": true
+}

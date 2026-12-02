@@ -1,0 +1,6 @@
+/workspace/scratch/4d010efdaf56/inochi-q08/tests/memoria/controles.cpp:14:20: runtime error: signed integer overflow: 2147483647 + 16 cannot be represented in type 'int'
+    #0 0x560b3a557369 in main /workspace/scratch/4d010efdaf56/inochi-q08/tests/memoria/controles.cpp:14
+    #1 0x7f56852a9ca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #2 0x7f56852a9d64 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #3 0x560b3a5570f0 in _start (/workspace/scratch/4d010efdaf56/inochi-q08/build/q08-local-03/cpp-undefined-control+0x10f0) (BuildId: bdc115c39c274cd776651a55325c4d349692a116)
+

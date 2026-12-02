@@ -1,0 +1,3 @@
+   Creating library D:\a\inochi-creator\inochi-creator\build\memoria-q08\unidade-asan.lib and object D:\a\inochi-creator\inochi-creator\build\memoria-q08\unidade-asan.exp
+D:\a\inochi-creator\inochi-creator\.deps\fghj\source\fghj\fghj.d(244): Deprecation: cannot throw object of qualified type `immutable(EmptyFghjException)`
+D:\a\inochi-creator\inochi-creator\.deps\fghj\source\fghj\fghj.d(168): Deprecation: cannot throw object of qualified type `immutable(EmptyFghjException)`

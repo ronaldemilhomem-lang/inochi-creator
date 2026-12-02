@@ -1,0 +1,2 @@
+PAR-16  zero_em_1d                         achado        aprovado   | Q02-PAR-ZERO: setZero em 1D depende do eixo y não usado | keypoint mais próximo de 0 vale [0, -1]
+contexto: não usado (--sem-gl); 1 casos, 0 reprovados, pulados: []

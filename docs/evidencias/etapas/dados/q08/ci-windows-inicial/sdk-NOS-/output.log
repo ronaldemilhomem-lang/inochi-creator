@@ -1,0 +1,8 @@
+NOS-01  eixos_de_valor                     comportamento aprovado  
+NOS-02  ordem_z                            comportamento aprovado  
+NOS-03  visibilidade_e_identidade          comportamento aprovado  
+NOS-04  posicao_relativa                   comportamento aprovado  
+NOS-05  reparentar                         comportamento aprovado  
+NOS-06  trava_na_raiz                      achado        aprovado   | Q02-GEO-TRANSL (consequência): travar na raiz desloca o nó em (1, 1); destravar volta | antes [110, 0]; travado [111, 1]; translação local [111, 1, 1]
+NOS-07  limites_combinados                 achado        aprovado   | Q02-GEO-TRANSL (consequência): limites de nós sem malha saem deslocados em (1, 1) | limites [-2, 0, 11, 21]; translação no mundo de a = [11, 6, 1]
+contexto: não usado (--sem-gl); 7 casos, 0 reprovados, pulados: []

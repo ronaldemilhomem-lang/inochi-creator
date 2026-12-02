@@ -1,0 +1,16 @@
+$ /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/d/ivt-abi-teste-estatico --relatorio /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/relatorio-estatico.json --ambiente runner GitHub ubuntu-24.04
+T01 versao                       aprovado      0.00 ms 
+T02 criar_destruir               aprovado      0.07 ms 
+T03 configuracao_versionada      aprovado      7.62 ms 
+T04 texto_utf8_ida_volta         aprovado      0.07 ms 
+T05 transformacao_ida_volta      aprovado      0.25 ms 
+T06 subdivisao_e_propriedade     aprovado      0.03 ms 
+T07 excecoes_cpp_contidas        aprovado      0.03 ms 
+T08 erro_por_thread              aprovado      0.15 ms 
+T09 cancelamento_e_reentrancia   aprovado      0.10 ms 
+T10 excecao_d_no_callback        aprovado      0.05 ms 
+T11 concorrencia                 aprovado      6.54 ms 
+T12 gc_durante_callback          aprovado      0.47 ms 
+modo estatico: 12 aprovados, 0 reprovados; digest 748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4
+
+[exit 0]

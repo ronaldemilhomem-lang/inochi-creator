@@ -1,0 +1,5 @@
+GL-01   deformacao_em_part                 comportamento aprovado  
+GL-02   inp_com_textura                    comportamento aprovado  
+GL-03   deformacao_cubica_e_espelho        comportamento aprovado  
+GL-04   deformacao_ida_e_volta             comportamento aprovado  
+contexto: llvmpipe (LLVM 19.1.7, 256 bits) | 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1; 4 casos, 0 reprovados, pulados: []

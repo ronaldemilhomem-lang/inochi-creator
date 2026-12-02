@@ -1,0 +1,2 @@
+FIS-02  resposta_e_amortecimento           comportamento aprovado   | Pendulum: pico |x| = 0.4421, último 0,5 s = 0.00000 | SpringPendulum: pico |x| = 0.4939, último 0,5 s = 0.00000
+contexto: não usado (--sem-gl); 1 casos, 0 reprovados, pulados: []

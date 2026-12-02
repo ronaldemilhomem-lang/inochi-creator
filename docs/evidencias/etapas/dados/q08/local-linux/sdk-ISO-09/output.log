@@ -1,0 +1,27 @@
+AddressSanitizer:DEADLYSIGNAL
+=================================================================
+==641==ERROR: AddressSanitizer: SEGV on unknown address 0x7f4d0851016b (pc 0x7f4c08c4f45a bp 0x7fff6fa5c7a0 sp 0x7fff6fa5bf38 T0)
+==641==The signal is caused by a READ memory access.
+    #0 0x7f4c08c4f45a in _dl_mcount_wrapper ??:?
+    #1 0x55b8f1eb0439 in MemcmpInterceptorCommon(void*, int (*)(void const*, void const*, unsigned long), void const*, void const*, unsigned long) /home/runner/work/llvm-project/llvm-project/compiler-rt/lib/asan/../sanitizer_common/sanitizer_common_interceptors.inc:834
+    #2 0x55b8f1eb0d1c in bcmp /home/runner/work/llvm-project/llvm-project/compiler-rt/lib/asan/../sanitizer_common/sanitizer_common_interceptors.inc:859
+    #3 0x55b8f1d70c47 in core.internal.array.equality.__equals!(ubyte, ubyte).__equals(scope const(ubyte[]), scope const(ubyte[])) //workspace/scratch/4d010efdaf56/toolchains/ldc/ldc2-1.40.0-linux-x86_64/bin/../import/core/internal/array/equality.d:40
+    #4 0x55b8f1d70c47 in inochi2d.fmt.binfmt.inVerifySection(ubyte[], ubyte[]) //workspace/scratch/4d010efdaf56/inochi-q08/.deps/inochi2d/source/inochi2d/fmt/binfmt.d:25
+    #5 0x55b8f1d70c47 in inochi2d.fmt.inLoadINPPuppet!(inochi2d.core.puppet.Puppet).inLoadINPPuppet(ubyte[]) //workspace/scratch/4d010efdaf56/inochi-q08/.deps/inochi2d/source/inochi2d/fmt/package.d:88
+    #6 0x55b8f1dc615f in isolados.executaFilho(immutable(char)[], immutable(char)[]) //workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/isolados.d:144
+    #7 0x55b8f1df218f in D main //workspace/scratch/4d010efdaf56/inochi-q08/tests/unidade/source/app.d:71
+    #8 0x55b8f1f9993c in rt.dmain2._d_run_main2(char[][], ulong, extern(C) int(char[][]) function).runAll() ??:?
+    #9 0x55b8f1f99837 in _d_run_main2 ??:?
+    #10 0x55b8f1f9968c in _d_run_main ??:?
+    #11 0x7f4c08b06ca7 in __libc_init_first ??:?
+    #12 0x7f4c08b06d64 in __libc_start_main ??:?
+    #13 0x55b8f1c6d950 in _start ??:?
+
+==641==Register values:
+rax = 0x00000000000000ff  rbx = 0x000055b8f202f0c0  rcx = 0x000055b8f202f0c0  rdx = 0x0000000000000008  
+rdi = 0x00007f4d0851016b  rsi = 0x000055b8f202f0c0  rbp = 0x00007fff6fa5c7a0  rsp = 0x00007fff6fa5bf38  
+ r8 = 0x00000ab79e3fde18   r9 = 0x00000ab79e3fde18  r10 = 0x000055b8f21ef558  r11 = 0x3ffffffffffffff8  
+r12 = 0xffffffffffffffc7  r13 = 0x0000000000000008  r14 = 0x00007f4c08c4f440  r15 = 0x00007f4d0851016b  
+AddressSanitizer can not provide additional info.
+SUMMARY: AddressSanitizer: SEGV ??:? in _dl_mcount_wrapper
+==641==ABORTING

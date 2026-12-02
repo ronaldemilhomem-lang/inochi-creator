@@ -1,0 +1,25 @@
+AddressSanitizer:DEADLYSIGNAL
+=================================================================
+==3566==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000008 (pc 0x560164e4595e bp 0x7ffe16e36cb0 sp 0x7ffe16e36ae0 T0)
+==3566==The signal is caused by a READ memory access.
+==3566==Hint: address points to the zero page.
+    #0 0x560164e4595e in _D4core8internal5array9appending__T17_d_arrayappendcTXHTAfTfZQBaFNaNbNcNeMNkKQvmZQz //home/runner/work/_temp/ivt-ldc/ldc2-1.40.0-linux-x86_64/bin/../import/core/internal/array/appending.d:40
+    #1 0x560164e4595e in _D8inochi2d4core8meshdata8MeshData14createQuadMeshFS6inmath6linalg__T6VectorTiVii2ZQoSQBiQBe__TQBaTfVii4ZQBkQCfQCiZSQEkQEeQEcQDw //home/runner/work/inochi-creator/inochi-creator/.deps/inochi2d/source/inochi2d/core/meshdata.d:265
+    #2 0x560164ed414d in _D8isolados5casosFZ__T16__lambda_L67_C13TAyaZQxFQhZv //home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/isolados.d:68
+    #3 0x560164ed82bc in _D8isolados12executaFilhoFAyaQdZi //home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/isolados.d:147
+    #4 0x560164f0418f in _Dmain //home/runner/work/inochi-creator/inochi-creator/tests/unidade/source/app.d:71
+    #5 0x5601650ab93c in _D2rt6dmain212_d_run_main2UAAamPUQgZiZ6runAllMFZv ??:?
+    #6 0x5601650ab837 in _d_run_main2 ??:?
+    #7 0x5601650ab68c in _d_run_main ??:?
+    #8 0x7f5dcfe2a1c9 in __libc_init_first ??:?
+    #9 0x7f5dcfe2a28a in __libc_start_main ??:?
+    #10 0x560164d7f954 in _start ??:?
+
+==3566==Register values:
+rax = 0x0000000000000001  rbx = 0x00007ffe16e36ae0  rcx = 0x00000fec39bf8380  rdx = 0x00007f5dce001ac0  
+rdi = 0x00000febb9c00359  rsi = 0x00007f5dce001ca0  rbp = 0x00007ffe16e36cb0  rsp = 0x00007ffe16e36ae0  
+ r8 = 0x0000000000000002   r9 = 0x0000000000000003  r10 = 0x0000000000000003  r11 = 0x00007f5dce001c60  
+r12 = 0x0000560165225e70  r13 = 0x0000000000000000  r14 = 0x0000000000000002  r15 = 0x0000000000000000  
+AddressSanitizer can not provide additional info.
+SUMMARY: AddressSanitizer: SEGV //home/runner/work/_temp/ivt-ldc/ldc2-1.40.0-linux-x86_64/bin/../import/core/internal/array/appending.d:40 in _D4core8internal5array9appending__T17_d_arrayappendcTXHTAfTfZQBaFNaNbNcNeMNkKQvmZQz
+==3566==ABORTING

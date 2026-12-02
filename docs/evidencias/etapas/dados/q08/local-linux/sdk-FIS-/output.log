@@ -1,0 +1,10 @@
+FIS-01  repouso                            comportamento aprovado  
+FIS-02  resposta_e_amortecimento           comportamento aprovado   | Pendulum: pico |x| = 0.4421, último 0,5 s = 0.00000 | SpringPendulum: pico |x| = 0.4939, último 0,5 s = 0.00000
+FIS-03  determinismo                       comportamento aprovado  
+FIS-04  taxas_de_quadros                   comportamento aprovado   | Pendulum em t = 1/3 s: ["15 FPS 0.068484", "24 FPS 0.068484", "30 FPS 0.068484", "60 FPS 0.068484", "120 FPS 0.068484"]; dispersão 1.86e-07 | SpringPendulum em t = 1/3 s: ["15 FPS 0.081782", "24 FPS 0.081782", "30 FPS 0.081782", "60 FPS 0.081781", "120 FPS 0.081781"]; dispersão 1.94e-07
+FIS-05  pausa_longa                        comportamento aprovado  
+FIS-06  entrada_extrema                    comportamento aprovado   | pêndulo após salto de 1e6 px: [0.001875, 1.54972e-06] em 2 s, [0.001875, 1.54972e-06] em 20 s
+FIS-09  entrada_extrema_mola               achado        aprovado   | Q02-FIS-MOLA: pêndulo com mola passa segundos muito fora da faixa após entrada extrema | mola após salto de 1e6 px: [-18241.3, 9043.92] em 2 s, [-0.001875, 3.33786e-06] em 20 s (faixa do parâmetro: [-1, 1])
+FIS-07  modos_de_mapeamento                comportamento aprovado  
+FIS-08  valores_da_fisica                  comportamento aprovado  
+contexto: llvmpipe (LLVM 19.1.7, 256 bits) | 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1; 9 casos, 0 reprovados, pulados: []

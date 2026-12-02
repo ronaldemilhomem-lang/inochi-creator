@@ -1,0 +1,52 @@
+{
+    "aprovados": 4,
+    "casos": [
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "GL-01",
+            "ms": 27.536999999999999,
+            "nome": "deformacao_em_part",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "serializacao",
+            "detalhe": "",
+            "id": "GL-02",
+            "ms": 1.27200000000000002,
+            "nome": "inp_com_textura",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "GL-03",
+            "ms": 0.991999999999999993,
+            "nome": "deformacao_cubica_e_espelho",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "serializacao",
+            "detalhe": "",
+            "id": "GL-04",
+            "ms": 1.67500000000000004,
+            "nome": "deformacao_ida_e_volta",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "llvmpipe (LLVM 19.1.7, 256 bits) | 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": false
+}

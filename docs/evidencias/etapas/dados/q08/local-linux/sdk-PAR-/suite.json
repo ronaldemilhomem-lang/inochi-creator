@@ -1,0 +1,172 @@
+{
+    "aprovados": 16,
+    "casos": [
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-01",
+            "ms": 0.0109999999999999994,
+            "nome": "mapeamento",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-02",
+            "ms": 0.0050000000000000001,
+            "nome": "deslocamento_entre_pontos",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-03",
+            "ms": 0.0389999999999999999,
+            "nome": "pontos_de_eixo",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-04",
+            "ms": 0.0100000000000000002,
+            "nome": "vinculo_linear",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-05",
+            "ms": 0.0589999999999999969,
+            "nome": "modos_de_interpolacao",
+            "observacao": "cúbica em 0,25 com 3 pontos lineares (trecho de borda): 2.1875 | pico em 8: linear 4.0000, cúbica 3.8750 em 0,25",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-06",
+            "ms": 0.0160000000000000003,
+            "nome": "vinculo_2d",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-07",
+            "ms": 0.0200000000000000004,
+            "nome": "reinterpolacao",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-08",
+            "ms": 0.00400000000000000008,
+            "nome": "mesclagem",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-09",
+            "ms": 0.0100000000000000002,
+            "nome": "mesclagem_por_media",
+            "observacao": "Q02-PAR-MEDIA: multiplicativa e ponderada usam média simples | multiplicativa 2 e 3: 2.5 (produto seria 6) | ponderada (2;1) e (4;3): 7 (média ponderada seria 3,5)",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        },
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-10",
+            "ms": 0.0100000000000000002,
+            "nome": "mesclagem_por_eixo",
+            "observacao": "Q02-PAR-EIXO: pushIOffsetAxis aditivo soma 1 no outro eixo | aditiva só no eixo x (+3): [3, 1]",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        },
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-11",
+            "ms": 0.0410000000000000017,
+            "nome": "espelhar_e_extrapolar",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-12",
+            "ms": 0.0149999999999999994,
+            "nome": "copia_e_troca_de_keypoints",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-13",
+            "ms": 0.0240000000000000005,
+            "nome": "gestao_de_vinculos",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-14",
+            "ms": 0.0550000000000000003,
+            "nome": "deformacao_aritmetica",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-16",
+            "ms": 0.0120000000000000002,
+            "nome": "zero_em_1d",
+            "observacao": "Q02-PAR-ZERO: setZero em 1D depende do eixo y não usado | keypoint mais próximo de 0 vale [0, -1]",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        },
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "PAR-15",
+            "ms": 0.0,
+            "nome": "deformacao_negacao",
+            "observacao": "Q02-PAR-NEG: -Deformation não compila",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "llvmpipe (LLVM 19.1.7, 256 bits) | 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": false
+}

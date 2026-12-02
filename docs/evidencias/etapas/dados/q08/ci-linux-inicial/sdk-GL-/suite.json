@@ -1,0 +1,52 @@
+{
+    "aprovados": 4,
+    "casos": [
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "GL-01",
+            "ms": 36.3659999999999997,
+            "nome": "deformacao_em_part",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "serializacao",
+            "detalhe": "",
+            "id": "GL-02",
+            "ms": 1.55899999999999994,
+            "nome": "inp_com_textura",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "parametros",
+            "detalhe": "",
+            "id": "GL-03",
+            "ms": 0.949999999999999956,
+            "nome": "deformacao_cubica_e_espelho",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "serializacao",
+            "detalhe": "",
+            "id": "GL-04",
+            "ms": 1.50600000000000001,
+            "nome": "deformacao_ida_e_volta",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "llvmpipe (LLVM 20.1.2, 256 bits) | 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": false
+}

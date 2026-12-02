@@ -1,0 +1,24 @@
+=================================================================
+==6120==ERROR: AddressSanitizer: access-violation on unknown address 0x000045e0360e (pc 0x7ff768a4367c bp 0x0008d1afe1d0 sp 0x0008d1afe060 T0)
+==6120==The signal is caused by a READ memory access.
+==6120==*** WARNING: Failed to initialize DbgHelp!              ***
+==6120==*** Most likely this means that the app is already      ***
+==6120==*** using DbgHelp, possibly with incompatible flags.    ***
+==6120==*** Due to technical reasons, symbolization might crash ***
+==6120==*** or produce wrong results.                           ***
+    #0 0x7ff768a4367b in _d_throw_exception (D:\a\inochi-creator\inochi-creator\build\memoria-q08\unidade-asan.exe+0x1402c367b)
+    #1 0x7ff768890ee6 in _D8inochi2d3fmt__T12inLoadPuppetTCQBg4core6puppet6PuppetZQBnFAyaZQBg D:\a\inochi-creator\inochi-creator\.deps\inochi2d\source\inochi2d\fmt\package.d:53
+    #2 0x7ff7688ad7c0 in _D12serializacao15puppetEmArquivoFZv D:\a\inochi-creator\inochi-creator\tests\unidade\source\serializacao.d:230
+    #3 0x7ff7688b0ab6 in _D6quadro7executaFSQr4CasoZSQBa9Resultado D:\a\inochi-creator\inochi-creator\tests\unidade\source\quadro.d:79
+    #4 0x7ff76890b18e in D main D:\a\inochi-creator\inochi-creator\tests\unidade\source\app.d:89
+    #5 0x7ff768a4f440 in _D2rt6dmain212_d_run_main2UAAamPUQgZiZ6runAllMFZv (D:\a\inochi-creator\inochi-creator\build\memoria-q08\unidade-asan.exe+0x1402cf440)
+    #6 0x7ff768a4f0ea in _d_run_main2 (D:\a\inochi-creator\inochi-creator\build\memoria-q08\unidade-asan.exe+0x1402cf0ea)
+    #7 0x7ff768a4f3a5 in _d_wrun_main (D:\a\inochi-creator\inochi-creator\build\memoria-q08\unidade-asan.exe+0x1402cf3a5)
+    #8 0x7ff768a6d08f in invoke_main D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:90
+    #9 0x7ff768a6d08f in __scrt_common_main_seh D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:288
+    #10 0x7ffeb4804f7f  (C:\Windows\System32\KERNEL32.DLL+0x180014f7f)
+    #11 0x7ffeb5a9edca  (C:\Windows\SYSTEM32\ntdll.dll+0x18007edca)
+
+AddressSanitizer can not provide additional info.
+SUMMARY: AddressSanitizer: access-violation (D:\a\inochi-creator\inochi-creator\build\memoria-q08\unidade-asan.exe+0x1402c367b) in _d_throw_exception
+==6120==ABORTING

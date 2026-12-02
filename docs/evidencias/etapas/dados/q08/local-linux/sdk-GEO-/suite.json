@@ -1,0 +1,182 @@
+{
+    "aprovados": 17,
+    "casos": [
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-01",
+            "ms": 0.0,
+            "nome": "ponto_no_triangulo",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-02",
+            "ms": 0.00600000000000000012,
+            "nome": "triangulo_que_contem",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-03",
+            "ms": 0.0140000000000000003,
+            "nome": "coordenadas_no_triangulo",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-04",
+            "ms": 0.00400000000000000008,
+            "nome": "malha_basica",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-05",
+            "ms": 0.00100000000000000002,
+            "nome": "corrige_sentido",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-06",
+            "ms": 0.00200000000000000004,
+            "nome": "copia_independente",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-07",
+            "ms": 0.00100000000000000002,
+            "nome": "copia_compartilha_grade",
+            "observacao": "Q02-GEO-COPIA: MeshData.copy() não duplica gridAxes",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-08",
+            "ms": 0.0149999999999999994,
+            "nome": "grade_detecta_e_reconstroi",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-09",
+            "ms": 0.0299999999999999989,
+            "nome": "grade_uv_trocada",
+            "observacao": "Q02-GEO-UV: regenerateGrid troca largura e altura nas UVs (ferramenta de grade do Creator) | UV do canto (100,10) = (10.00, 0.10); o correto seria (1, 1)",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-10",
+            "ms": 0.0250000000000000014,
+            "nome": "transformacao_basica",
+            "observacao": "rotação de +90° em z leva (1,0) para (0.000, 1.000)",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-11",
+            "ms": 0.00100000000000000002,
+            "nome": "composicao_de_transformacoes",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-12",
+            "ms": 0.00800000000000000017,
+            "nome": "composicao_translacao",
+            "observacao": "Q02-GEO-TRANSL: Transform * Transform grava translation = M·(1,1,1,1) | translation composta = [16, 1, 1]; a origem real é (15, 0, 0)",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-13",
+            "ms": 0.0219999999999999987,
+            "nome": "hierarquia_de_nos",
+            "observacao": "caminho: \/Raiz\/Rosto\/Olho | transform.translation do filho = [122, 2, 1]",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-17",
+            "ms": 0.00100000000000000002,
+            "nome": "caminho_em_cache",
+            "observacao": "Q02-GEO-CAMINHO: getNodePath() não reflete renomeação",
+            "resultado": "aprovado",
+            "tipo": "achado"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-14",
+            "ms": 0.00700000000000000015,
+            "nome": "insercao_e_ordem",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-15",
+            "ms": 0.00899999999999999932,
+            "nome": "valores_de_transformacao",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        },
+        {
+            "area": "geometria",
+            "detalhe": "",
+            "id": "GEO-16",
+            "ms": 0.0,
+            "nome": "espelhamento_de_valores",
+            "observacao": "",
+            "resultado": "aprovado",
+            "tipo": "comportamento"
+        }
+    ],
+    "compilador": "LDC 2110",
+    "contexto_gl": "llvmpipe (LLVM 19.1.7, 256 bits) | 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+    "pulados": [],
+    "reprovados": 0,
+    "resultado": "aprovado",
+    "schema_version": 1,
+    "sem_gl": false
+}

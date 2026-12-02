@@ -1,0 +1,2 @@
+GEO-12  composicao_translacao              achado        aprovado   | Q02-GEO-TRANSL: Transform * Transform grava translation = M·(1,1,1,1) | translation composta = [16, 1, 1]; a origem real é (15, 0, 0)
+contexto: não usado (--sem-gl); 1 casos, 0 reprovados, pulados: []

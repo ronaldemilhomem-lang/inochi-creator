@@ -1,0 +1,2 @@
+/home/runner/work/inochi-creator/inochi-creator/.deps/fghj/source/fghj/fghj.d(244): Deprecation: cannot throw object of qualified type `immutable(EmptyFghjException)`
+/home/runner/work/inochi-creator/inochi-creator/.deps/fghj/source/fghj/fghj.d(168): Deprecation: cannot throw object of qualified type `immutable(EmptyFghjException)`

@@ -1,0 +1,25 @@
+=================================================================
+==5028==ERROR: AddressSanitizer: access-violation on unknown address 0x000000000008 (pc 0x7ff7688516cf bp 0x00fe322fe5f0 sp 0x00fe322fe3c0 T0)
+==5028==The signal is caused by a READ memory access.
+==5028==Hint: address points to the zero page.
+==5028==*** WARNING: Failed to initialize DbgHelp!              ***
+==5028==*** Most likely this means that the app is already      ***
+==5028==*** using DbgHelp, possibly with incompatible flags.    ***
+==5028==*** Due to technical reasons, symbolization might crash ***
+==5028==*** or produce wrong results.                           ***
+    #0 0x7ff7688516ce in core.internal.array.appending::_d_arrayappendcTX!(float[], float) D:\a\_temp\ivt-ldc\ldc2-1.40.0-windows-x64\import\core\internal\array\appending.d:40
+    #1 0x7ff7688516ce in _D8inochi2d4core8meshdata8MeshData14createQuadMeshFS6inmath6linalg__T6VectorTiVii2ZQoSQBiQBe__TQBaTfVii4ZQBkQCfQCiZSQEkQEeQEcQDw D:\a\inochi-creator\inochi-creator\.deps\inochi2d\source\inochi2d\core\meshdata.d:265
+    #2 0x7ff7688db620 in isolados.casos.__lambda_L67_C13(__T8)(string) D:\a\inochi-creator\inochi-creator\tests\unidade\source\isolados.d:68
+    #3 0x7ff7688df8b4 in _D8isolados12executaFilhoFAyaQdZi D:\a\inochi-creator\inochi-creator\tests\unidade\source\isolados.d:147
+    #4 0x7ff76890a7b8 in D main D:\a\inochi-creator\inochi-creator\tests\unidade\source\app.d:71
+    #5 0x7ff768a4f440 in _D2rt6dmain212_d_run_main2UAAamPUQgZiZ6runAllMFZv (D:\a\inochi-creator\inochi-creator\build\memoria-q08\unidade-asan.exe+0x1402cf440)
+    #6 0x7ff768a4f0ea in _d_run_main2 (D:\a\inochi-creator\inochi-creator\build\memoria-q08\unidade-asan.exe+0x1402cf0ea)
+    #7 0x7ff768a4f3a5 in _d_wrun_main (D:\a\inochi-creator\inochi-creator\build\memoria-q08\unidade-asan.exe+0x1402cf3a5)
+    #8 0x7ff768a6d08f in invoke_main D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:90
+    #9 0x7ff768a6d08f in __scrt_common_main_seh D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:288
+    #10 0x7ffeb4804f7f  (C:\Windows\System32\KERNEL32.DLL+0x180014f7f)
+    #11 0x7ffeb5a9edca  (C:\Windows\SYSTEM32\ntdll.dll+0x18007edca)
+
+AddressSanitizer can not provide additional info.
+SUMMARY: AddressSanitizer: access-violation D:\a\_temp\ivt-ldc\ldc2-1.40.0-windows-x64\import\core\internal\array\appending.d:40 in core.internal.array.appending::_d_arrayappendcTX!(float[], float)
+==5028==ABORTING
