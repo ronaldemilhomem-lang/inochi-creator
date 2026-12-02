@@ -1,0 +1,25 @@
+$ cmake --build D:\a\inochi-creator\inochi-creator\build\integracao-q03\cmake --config Release
+MSBuild version 17.14.60+43b635718 for .NET Framework
+
+  1>Checking Build System
+  Building Custom Rule D:/a/inochi-creator/inochi-creator/pilotos/p03-abi/modulo/CMakeLists.txt
+  cabecalho_c.c
+  ivt_piloto_cabecalho_c.vcxproj -> D:\a\inochi-creator\inochi-creator\build\integracao-q03\cmake\ivt_piloto_cabecalho_c.dir\Release\ivt_piloto_cabecalho_c.lib
+  Building Custom Rule D:/a/inochi-creator/inochi-creator/pilotos/p03-abi/modulo/CMakeLists.txt
+  ivt_piloto.cpp
+     Creating library D:/a/inochi-creator/inochi-creator/build/integracao-q03/cmake/saida/ivt_piloto.lib and object D:/a/inochi-creator/inochi-creator/build/integracao-q03/cmake/saida/ivt_piloto.exp
+  ivt_piloto.vcxproj -> D:\a\inochi-creator\inochi-creator\build\integracao-q03\cmake\saida\ivt_piloto.dll
+  Building Custom Rule D:/a/inochi-creator/inochi-creator/pilotos/p03-abi/modulo/CMakeLists.txt
+  ivt_piloto.cpp
+  ivt_piloto_estatico.vcxproj -> D:\a\inochi-creator\inochi-creator\build\integracao-q03\cmake\saida\ivt_piloto_estatico.lib
+  Building Custom Rule D:/a/inochi-creator/inochi-creator/pilotos/p03-abi/modulo/CMakeLists.txt
+  ivt_piloto.cpp
+     Creating library D:/a/inochi-creator/inochi-creator/build/integracao-q03/cmake/saida/ivt_piloto_incompleto.lib and object D:/a/inochi-creator/inochi-creator/build/integracao-q03/cmake/saida/ivt_piloto_incompleto.exp
+  ivt_piloto_incompleto.vcxproj -> D:\a\inochi-creator\inochi-creator\build\integracao-q03\cmake\saida\ivt_piloto_incompleto.dll
+  Building Custom Rule D:/a/inochi-creator/inochi-creator/pilotos/p03-abi/modulo/CMakeLists.txt
+  ivt_piloto.cpp
+     Creating library D:/a/inochi-creator/inochi-creator/build/integracao-q03/cmake/saida/ivt_piloto_v2.lib and object D:/a/inochi-creator/inochi-creator/build/integracao-q03/cmake/saida/ivt_piloto_v2.exp
+  ivt_piloto_v2.vcxproj -> D:\a\inochi-creator\inochi-creator\build\integracao-q03\cmake\saida\ivt_piloto_v2.dll
+  Building Custom Rule D:/a/inochi-creator/inochi-creator/pilotos/p03-abi/modulo/CMakeLists.txt
+
+[exit 0]
