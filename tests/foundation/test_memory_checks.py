@@ -49,5 +49,15 @@ class MemoryChecks(unittest.TestCase):
         self.assertFalse(memory.classify("ISO-10", ["SEGV"], "isolados.d:144", policy)[0]["known"])
 
 
-if __name__ == "__main__":
-    unittest.main()
+
+
+    def test_windows_asan_disables_only_use_after_return_instrumentation(self):
+        # Q08-WIN-ASAN-EH-01 / llvm-project 215376: rethrow fora do catch cai no modo UAR runtime.
+        windows = memory.d_sanitizer_flags(True)
+        self.assertIn("-fsanitize=address", windows)
+        self.assertIn("--fsanitize-address-use-after-return=never", windows)
+        self.assertNotIn("--frame-pointer=all", windows)
+        linux = memory.d_sanitizer_flags(False)
+        self.assertNotIn("--fsanitize-address-use-after-return=never", linux)
+        self.assertIn("--frame-pointer=all", linux)
+        self.assertIn("stack-use-after-return is therefore not checked on windows", memory.WINDOWS_UAR_LIMIT.lower())

@@ -61,6 +61,21 @@ def classify(case: str, kinds: list[str], log: str, policy: dict) -> list[dict]:
     return rows
 
 
+UAR_NEVER = "--fsanitize-address-use-after-return=never"
+WINDOWS_UAR_LIMIT = (
+    "Windows D ASan uses " + UAR_NEVER + ": in LLVM's default runtime mode, rethrowing out of a catch "
+    "handler crashes under ASan on Windows (llvm-project issue 215376; Q08-WIN-ASAN-EH-01). "
+    "Stack-use-after-return is therefore not checked on Windows; heap overflow and use-after-free "
+    "still are, with positive controls.")
+
+
+def d_sanitizer_flags(windows: bool) -> tuple[str, ...]:
+    """Flags D com ASan. Windows: layout de frame padrão do SEH e UAR desligado (ver limite)."""
+    if windows:
+        return ("-g", "-fsanitize=address", UAR_NEVER)
+    return ("-g", "--frame-pointer=all", "-fsanitize=address")
+
+
 def outcome(code: int | None) -> str:
     return "concluiu" if code == 0 else "recusou" if code == 3 else "derrubou"
 
@@ -161,16 +176,19 @@ def run_campaign(args: argparse.Namespace) -> dict:
         return report
 
     d_control = work / ("d-controls" + suffix)
-    # Keep Windows SEH's default frame layout; compare explicit frame pointers below.
-    frame_flags = () if WINDOWS else ("--frame-pointer=all",)
-    sanitizer_flags = ("-g", *frame_flags, "-fsanitize=address")
+    sanitizer_flags = d_sanitizer_flags(WINDOWS)
     report["sanitizer_d_flags"] = list(sanitizer_flags)
+    if WINDOWS:
+        report["limits"].append(WINDOWS_UAR_LIMIT)
     built, _ = campaign.run("d-address-build", ["ldc2", "-release", "-O", *sanitizer_flags,
         str(CONTROLS / "controles.d"), f"-of={d_control}"])
     if WINDOWS:
         report["exception_flag_comparison"] = {}
+        # Q08-WIN-ASAN-EH-01: o mesmo controle com o modo UAR padrão (runtime) e com "never".
         for label, flags in (("plain-default", ("-g",)), ("plain-frame-all", ("-g", "--frame-pointer=all")),
-                             ("asan-frame-all", ("-g", "--frame-pointer=all", "-fsanitize=address"))):
+                             ("asan-frame-all", ("-g", "--frame-pointer=all", "-fsanitize=address")),
+                             ("asan-uar-runtime", ("-g", "-fsanitize=address")),
+                             ("asan-uar-never", ("-g", "-fsanitize=address", UAR_NEVER))):
             probe = work / ("probe-" + label + suffix)
             compiled, _ = campaign.run(f"{label}-build", ["ldc2", "-release", "-O", *flags,
                 str(CONTROLS / "controles.d"), f"-of={probe}"])
