@@ -161,8 +161,22 @@ def run_campaign(args: argparse.Namespace) -> dict:
         return report
 
     d_control = work / ("d-controls" + suffix)
-    built, _ = campaign.run("d-address-build", ["ldc2", "-release", "-O", "-g", "--frame-pointer=all",
-        "-fsanitize=address", str(CONTROLS / "controles.d"), f"-of={d_control}"])
+    # Keep Windows SEH's default frame layout; compare explicit frame pointers below.
+    frame_flags = () if WINDOWS else ("--frame-pointer=all",)
+    sanitizer_flags = ("-g", *frame_flags, "-fsanitize=address")
+    report["sanitizer_d_flags"] = list(sanitizer_flags)
+    built, _ = campaign.run("d-address-build", ["ldc2", "-release", "-O", *sanitizer_flags,
+        str(CONTROLS / "controles.d"), f"-of={d_control}"])
+    if WINDOWS:
+        report["exception_flag_comparison"] = {}
+        for label, flags in (("plain-default", ("-g",)), ("plain-frame-all", ("-g", "--frame-pointer=all")),
+                             ("asan-frame-all", ("-g", "--frame-pointer=all", "-fsanitize=address"))):
+            probe = work / ("probe-" + label + suffix)
+            compiled, _ = campaign.run(f"{label}-build", ["ldc2", "-release", "-O", *flags,
+                str(CONTROLS / "controles.d"), f"-of={probe}"])
+            if compiled["exit"] == 0:
+                step, _ = campaign.run(f"{label}-rethrow", [str(probe), "exception-rethrow"], env=env)
+                report["exception_flag_comparison"][label] = {"flags": list(flags), "exit": step["exit"], "diagnostics": step["diagnostics"]}
     report["capabilities"]["d_address_compiles"] = built["exit"] == 0
     if built["exit"] != 0:
         (incomplete if WINDOWS else failures).append("LDC ASan unavailable; inspect d-address-build/output.log")
@@ -195,7 +209,7 @@ def run_campaign(args: argparse.Namespace) -> dict:
 
         asan_exe = work / ("unidade-asan" + suffix)
         built, _ = campaign.run("sdk-address-build", unit.build_command(asan_exe, deps_dir, False,
-            extra_flags=("-g", "--frame-pointer=all", "-fsanitize=address")), timeout=900)
+            extra_flags=sanitizer_flags), timeout=900)
         if built["exit"] != 0:
             failures.append("SDK ASan build")
         else:
