@@ -483,7 +483,25 @@
           "file": "LICENSE",
           "sha256": "f79f6e26fa823e5c1881490bfee86627de43fc461ddeab4d80dc7af87cfc1743"
         }
-      ]
+      ],
+      "patches": [
+        {
+          "file": "patches/inochi2d/0001-q02-ser-modo.patch",
+          "sha256": "d2442317d2b61d2b0c5e1d1967676f8a1d3b7fd39862f2363ac09eee248907a9",
+          "finding": "Q02-SER-MODO"
+        },
+        {
+          "file": "patches/inochi2d/0002-q02-ser-limites.patch",
+          "sha256": "4741149321d5b1d0375445e089558d522f375a02ecf9b3b79c82a74bef9840c7",
+          "finding": "Q02-SER-LIMITES"
+        },
+        {
+          "file": "patches/inochi2d/0003-q02-ser-tipo.patch",
+          "sha256": "c445687ee91305aa8d22fbe7acb3c74effaf2395533ec9409b9e1271a1b7a9b4",
+          "finding": "Q02-SER-TIPO"
+        }
+      ],
+      "patch_decision": "docs/decisoes/ADR-007-correcoes-no-sdk.md"
     },
     {
       "name": "kra-d",

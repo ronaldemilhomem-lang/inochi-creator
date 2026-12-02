@@ -7,6 +7,11 @@ native submodules are initialised and verified, license files are compared with
 the recorded hashes, and dub.selections.json is written with path entries.
 Build tools invoked by dependencies (gitver/semver) are registered in an
 isolated DUB_HOME. Nothing here approves a build.
+
+A dependency may declare "patches" (files in this repository with their SHA-256,
+ADR-007). They are applied after the pristine checkout has been verified; the pinned
+commit/tree stay those of upstream, and `checkout_matches` accepts the checkout only
+when its tracked content equals the pinned tree plus exactly those patches.
 """
 from __future__ import annotations
 
@@ -52,7 +57,25 @@ def load_lock(path: Path) -> dict:
                 raise LockError(f"{dep['name']}: SHA inválido {value}")
         if not dep["repository"].startswith("https://"):
             raise LockError(f"{dep['name']}: repositório precisa ser https")
+        if dep.get("patches") and not dep.get("commit"):
+            raise LockError(f"{dep['name']}: patches exigem commit fixado")
+        patch_paths(dep, path.resolve().parent)
     return lock
+
+
+def patch_paths(dep: dict, root: Path = ROOT) -> list[Path]:
+    """Declared patches of a dependency, checked against their recorded SHA-256."""
+    paths = []
+    for item in dep.get("patches", []):
+        if not isinstance(item, dict) or not item.get("file") or not item.get("sha256"):
+            raise LockError(f"{dep['name']}: patch sem arquivo ou hash")
+        path = (root / item["file"]).resolve()
+        if not path.is_relative_to(root.resolve()) or not path.is_file():
+            raise LockError(f"{dep['name']}: patch ausente {item['file']}")
+        if sha256(path) != item["sha256"]:
+            raise LockError(f"{dep['name']}: patch com hash divergente {item['file']}")
+        paths.append(path)
+    return paths
 
 
 def apply_alternatives(lock: dict, requested: list[str]) -> list[dict]:
@@ -90,9 +113,10 @@ def selections_document(deps: list[dict], deps_dir: Path, selections_path: Path)
     return json.dumps({"fileVersion": 1, "versions": versions}, indent="\t") + "\n"
 
 
-def git(directory: Path, *args: str, check: bool = True) -> str:
+def git(directory: Path, *args: str, check: bool = True, env: dict | None = None) -> str:
     result = subprocess.run(["git", *GIT_SAFE, "-C", str(directory), *args],
-                            capture_output=True, text=True, errors="replace")
+                            capture_output=True, text=True, errors="replace",
+                            env=dict(os.environ, **env) if env else None)
     if check and result.returncode != 0:
         raise RuntimeError(f"git {' '.join(args)} em {directory} falhou: {result.stderr.strip()[-2000:]}")
     return result.stdout.strip()
@@ -131,11 +155,56 @@ def reusable(dest: Path, dep: dict) -> bool:
     return True
 
 
-def fetch_one(dep: dict, dest: Path, allow_unpinned: bool) -> dict:
+def _tree_with_index(dest: Path, index: Path, *steps: tuple[str, ...]) -> str:
+    env = {"GIT_INDEX_FILE": str(index)}
+    try:
+        git(dest, "read-tree", "HEAD", env=env)
+        for step in steps:
+            git(dest, *step, env=env)
+        return git(dest, "write-tree", env=env)
+    finally:
+        index.unlink(missing_ok=True)
+
+
+def expected_tree(dest: Path, dep: dict, root: Path = ROOT) -> str:
+    """Tree of the pinned commit with the declared patches applied (computed, not checked out)."""
+    steps = [("apply", "--cached", "--whitespace=nowarn", str(path)) for path in patch_paths(dep, root)]
+    return _tree_with_index(dest, dest / ".git" / "ivt-expected.index", *steps)
+
+
+def worktree_tree(dest: Path) -> str:
+    """Tree of the tracked files as they are in the working directory."""
+    return _tree_with_index(dest, dest / ".git" / "ivt-worktree.index", ("add", "-u"))
+
+
+def checkout_matches(dest: Path, dep: dict, root: Path = ROOT) -> bool:
+    """Pinned commit/tree, plus exactly the declared patches and nothing else in tracked files."""
+    try:
+        return (git(dest, "rev-parse", "HEAD") == dep["commit"]
+                and git(dest, "rev-parse", "HEAD^{tree}") == dep["tree"]
+                and worktree_tree(dest) == expected_tree(dest, dep, root))
+    except RuntimeError:
+        return False
+
+
+def apply_patches(dest: Path, dep: dict, root: Path = ROOT) -> list[dict]:
+    applied = []
+    for item, path in zip(dep.get("patches", []), patch_paths(dep, root)):
+        git(dest, "apply", "--whitespace=nowarn", str(path))
+        applied.append({"file": item["file"], "sha256": item["sha256"]})
+    if applied and not checkout_matches(dest, dep, root):
+        raise LockError(f"{dep['name']}: checkout não corresponde ao commit fixado com os patches declarados")
+    return applied
+
+
+def fetch_one(dep: dict, dest: Path, allow_unpinned: bool, root: Path = ROOT) -> dict:
     entry = {"name": dep["name"], "version": dep["version"], "role": dep["role"],
              "expected_commit": dep.get("commit"), "expected_tree": dep.get("tree")}
     if not dep.get("commit") and not allow_unpinned:
         raise LockError(f"{dep['name']} sem commit fixado; use --allow-unpinned apenas para diagnóstico")
+    if dep.get("patches") and (dest / ".git").exists() and checkout_matches(dest, dep, root):
+        # Patched checkout from an earlier fetch: return it to the pristine commit, verify, re-apply.
+        git(dest, "reset", "-q", "--hard", "HEAD")
     if reusable(dest, dep):
         entry["action"] = "reused"
     else:
@@ -202,6 +271,9 @@ def fetch_one(dep: dict, dest: Path, allow_unpinned: bool) -> dict:
             if (dest / name).is_file():
                 entry["manifest_sha256"] = {name: sha256(dest / name)}
                 break
+    if dep.get("patches"):
+        entry["patches"] = apply_patches(dest, dep, root)
+        entry["patched_tree"] = worktree_tree(dest)
     return entry
 
 

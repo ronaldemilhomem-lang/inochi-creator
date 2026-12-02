@@ -871,7 +871,7 @@
     }
    ],
    "status": "aprovado",
-   "nota": "Papel no BASE.lock: linked_windows."
+   "nota": "Papel no BASE.lock: linked_windows. Distribuído com modificações do InochiVTuber: três patches versionados em patches/inochi2d/ sobre o commit fixado (achados S1 da Q02, ADR-007); o aviso BSD-2-Clause do upstream é mantido."
   },
   {
    "id": "dub:kra-d",

@@ -1,0 +1,57 @@
+InochiVTuber patch for inochi2d v0.8.7 (e2235f6f29688d4013a0eec116a37ec8af8f1fb5)
+
+Q02-SER-MODO: refuse interpolation modes parameter bindings do not implement
+
+Stepped and Bezier were accepted when loading a binding and hit assert(0) when applied;
+in release builds that is an illegal instruction. They are now refused on load and by the
+setter, so the assert(0) branch is no longer reachable.
+Tests: SER-06, ISO-01, ISO-02 (tests/unidade).
+Decision: docs/decisoes/ADR-007-correcoes-no-sdk.md. License: BSD-2-Clause, as the SDK.
+
+diff --git a/source/inochi2d/core/param/binding.d b/source/inochi2d/core/param/binding.d
+index 2ac3b166abe1f9a984ad473fcf34008a1b5bebe4..2ad9ce31eb7a40a30da7bff32bd7341b31449c89 100644
+--- a/source/inochi2d/core/param/binding.d
++++ b/source/inochi2d/core/param/binding.d
+@@ -16,6 +16,14 @@ import std.array;
+ import std.algorithm.mutation;
+ import std.stdio;
+ 
++/**
++    Interpolation modes implemented by parameter bindings (InochiVTuber, ADR-007).
++    Stepped and Bezier exist for animations only.
++*/
++bool inIsBindingInterpolateMode(InterpolateMode mode) {
++    return mode == InterpolateMode.Nearest || mode == InterpolateMode.Linear || mode == InterpolateMode.Cubic;
++}
++
+ /**
+     A target to bind to
+ */
+@@ -310,6 +318,10 @@ public:
+         } else {
+             this.interpolateMode_ = InterpolateMode.Linear;
+         }
++        // InochiVTuber (ADR-007, Q02-SER-MODO): refuse modes bindings do not implement,
++        // instead of failing later when the binding is applied.
++        enforce(inIsBindingInterpolateMode(this.interpolateMode_),
++            "Unsupported interpolation mode for a parameter binding");
+ 
+         uint xCount = parameter.axisPointCount(0);
+         uint yCount = parameter.axisPointCount(1);
+@@ -731,7 +743,7 @@ public:
+                 return interpolateLinear(leftKeypoint, offset);
+             case InterpolateMode.Cubic:
+                 return interpolateCubic(leftKeypoint, offset);
+-            default: assert(0);
++            default: assert(0); // Unreachable: the mode is checked on load and by the setter (ADR-007).
+         }
+     }
+ 
+@@ -955,6 +967,7 @@ public:
+         Set the interpolation mode
+     */
+     override void interpolateMode(InterpolateMode mode) {
++        enforce(inIsBindingInterpolateMode(mode), "Unsupported interpolation mode for a parameter binding");
+         interpolateMode_ = mode;
+     }
+ 

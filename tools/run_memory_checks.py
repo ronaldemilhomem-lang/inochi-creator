@@ -154,10 +154,10 @@ def run_campaign(args: argparse.Namespace) -> dict:
             unit.pinned_deps.fetch_one(deps[name], deps_dir / name, False)
         actual = unit.pinned_deps.git(deps_dir / name, "rev-parse", "HEAD")
         tree = unit.pinned_deps.git(deps_dir / name, "rev-parse", "HEAD^{tree}")
-        dirty = unit.pinned_deps.git(deps_dir / name, "diff", "--name-only", "HEAD")
-        if actual != deps[name]["commit"] or tree != deps[name]["tree"] or dirty:
+        if not unit.pinned_deps.checkout_matches(deps_dir / name, deps[name]):
             raise ValueError(f"Dependency differs from BASE.lock: {name}")
-        report["dependencies"][name] = {"commit": actual, "tree": tree}
+        report["dependencies"][name] = {"commit": actual, "tree": tree,
+                                        "patches": [p["sha256"] for p in deps[name].get("patches", [])]}
     report["sdk_commit"] = deps["inochi2d"]["commit"]
     campaign.run("ldc-version", ["ldc2", "--version"])
     if not WINDOWS:

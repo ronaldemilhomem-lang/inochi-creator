@@ -3,7 +3,7 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "InochiVTuber-base-windows-x64",
-  "documentNamespace": "https://github.com/ronaldemilhomem-lang/inochi-creator/spdx/windows-x64/89ad52b45539eb6876f3eb15198870a679f6747b-13c23eb9338b8319",
+  "documentNamespace": "https://github.com/ronaldemilhomem-lang/inochi-creator/spdx/windows-x64/89ad52b45539eb6876f3eb15198870a679f6747b-10d726a00f4e537a",
   "creationInfo": {
     "created": "2026-12-01T00:00:00Z",
     "creators": [
@@ -284,7 +284,7 @@
       "licenseConcluded": "BSD-2-Clause",
       "licenseDeclared": "BSD-2-Clause",
       "copyrightText": "NOASSERTION",
-      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Papel no BASE.lock: linked_windows.",
+      "comment": "status=aprovado; distribuido=sim; vinculo=estatico. Papel no BASE.lock: linked_windows. Distribuído com modificações do InochiVTuber: três patches versionados em patches/inochi2d/ sobre o commit fixado (achados S1 da Q02, ADR-007); o aviso BSD-2-Clause do upstream é mantido.",
       "versionInfo": "0.8.7"
     },
     {

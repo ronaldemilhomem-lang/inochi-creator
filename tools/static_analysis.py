@@ -226,7 +226,7 @@ def main(argv: list[str] | None = None) -> int:
     for dependency in selected:
         base = deps / dependency["name"]
         commit = pinned_deps.git(base, "rev-parse", "HEAD")
-        if commit != dependency["commit"] or pinned_deps.git(base, "diff", "--name-only", "HEAD"):
+        if not pinned_deps.checkout_matches(base, dependency):
             raise ValueError(f"Dependency differs from BASE.lock: {dependency['name']}")
         report["dependencies"][dependency["name"]] = commit
 

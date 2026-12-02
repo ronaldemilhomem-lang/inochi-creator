@@ -1,0 +1,27 @@
+InochiVTuber patch for inochi2d v0.8.7 (e2235f6f29688d4013a0eec116a37ec8af8f1fb5)
+
+Q02-SER-TIPO: refuse unknown node types instead of dropping them
+
+A node of unknown type was skipped silently together with its whole subtree, so saving
+the model again lost that data. Loading now fails with an error that names the type.
+Tests: SER-09 (tests/unidade).
+Decision: docs/decisoes/ADR-007-correcoes-no-sdk.md. License: BSD-2-Clause, as the SDK.
+
+diff --git a/source/inochi2d/core/nodes/package.d b/source/inochi2d/core/nodes/package.d
+index 85141f7712e9a8b4c8406f40c12e1fef3c45dada..1562b3209a9700ed23e3ee07fdb916d048865855 100644
+--- a/source/inochi2d/core/nodes/package.d
++++ b/source/inochi2d/core/nodes/package.d
+@@ -819,9 +819,10 @@ public:
+             string type;
+             if (auto exc = child["type"].deserializeValue(type)) return exc;
+             
+-            // Skips unknown node types
+-            // TODO: A logging system that shows a warning for this?
+-            if (!inHasNodeType(type)) continue;
++            // InochiVTuber (ADR-007, Q02-SER-TIPO): an unknown node type used to be skipped
++            // with its whole subtree, and saving again lost that data. Refuse the file instead.
++            if (!inHasNodeType(type))
++                return new SerdeException("Unknown node type \"" ~ type ~ "\"; refusing to load to avoid losing data when saving");
+ 
+             // instantiate it
+             Node n = inInstantiateNode(type, this);

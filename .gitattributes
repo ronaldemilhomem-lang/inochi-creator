@@ -17,3 +17,5 @@ docs/evidencias/etapas/dados/q08/** -text -whitespace
 docs/evidencias/etapas/dados/q03/** -text -whitespace
 docs/evidencias/etapas/dados/p02/** -text -whitespace
 docs/evidencias/etapas/dados/q07/** -text -whitespace
+# ADR-007: patches do SDK aplicados byte a byte; o hash fica no BASE.lock.
+patches/** -text -whitespace

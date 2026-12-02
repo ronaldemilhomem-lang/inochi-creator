@@ -6,6 +6,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "docs/evidencias/etapas/dados/q08"
+LATER = {c["arquivo"]: c for c in json.loads((DATA / "fontes-posteriores.json").read_text(encoding="utf-8"))["alteracoes"]}
 
 
 class MemoryEvidence(unittest.TestCase):
@@ -30,7 +31,12 @@ class MemoryEvidence(unittest.TestCase):
             self.assertFalse(report["leak_absence_proven"])
             self.assertEqual({finding["finding"] for finding in report["findings"]}, {"Q02-GEO-QUAD", "Q02-SER-LIMITES"})
             for source, expected in report["source_sha256"].items():
-                self.assertEqual(hashlib.sha256((ROOT / source).read_bytes()).hexdigest(), expected)
+                actual = hashlib.sha256((ROOT / source).read_bytes()).hexdigest()
+                if actual == expected:
+                    continue
+                change = LATER.get(source)
+                self.assertIsNotNone(change, f"{source} mudou depois da Q08 sem registro em fontes-posteriores.json")
+                self.assertEqual((change["sha256_evidencia"], change["sha256_atual"]), (expected, actual), source)
 
 
 if __name__ == "__main__":

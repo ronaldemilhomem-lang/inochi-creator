@@ -1,0 +1,113 @@
+InochiVTuber patch for inochi2d v0.8.7 (e2235f6f29688d4013a0eec116a37ec8af8f1fb5)
+
+Q02-SER-LIMITES: check every declared INP size against the file
+
+The INP/INX reader trusted the lengths stored in the file. A JSON length past the end of
+the file crashed the process, and a truncated texture was read past the end of the buffer.
+Every read now goes through take(), which refuses sizes that do not fit.
+Tests: ISO-09, ISO-11 (corpus Q01: invalid-json-length, invalid-texture-truncated).
+Decision: docs/decisoes/ADR-007-correcoes-no-sdk.md. License: BSD-2-Clause, as the SDK.
+
+diff --git a/source/inochi2d/fmt/package.d b/source/inochi2d/fmt/package.d
+index a786776073bf5cc7636da151e8770c7567d12b5d..44c3ea1ec58e436a628435418f1f24684f7b87ba 100644
+--- a/source/inochi2d/fmt/package.d
++++ b/source/inochi2d/fmt/package.d
+@@ -79,13 +79,22 @@ T inLoadINPPuppet(T = Puppet)(ubyte[] buffer) if (is(T : Puppet)) {
+     enforce(inVerifyMagicBytes(buffer), "Invalid data format for INP puppet");
+     bufferOffset += 8; // Magic bytes are 8 bytes
+ 
++    // InochiVTuber (ADR-007, Q02-SER-LIMITES): every declared size is checked against the
++    // file, so a corrupted length is refused instead of reading past the end of the buffer.
++    ubyte[] take(size_t length) {
++        enforce(length <= buffer.length - bufferOffset, "Corrupted INP file: data goes past the end of the file");
++        ubyte[] slice = buffer[bufferOffset..bufferOffset+length];
++        bufferOffset += length;
++        return slice;
++    }
++
+     // Find the puppet data
+     uint puppetDataLength;
+-    inInterpretDataFromBuffer(buffer[bufferOffset..bufferOffset+=4], puppetDataLength);
++    inInterpretDataFromBuffer(take(4), puppetDataLength);
+ 
+-    string puppetData = cast(string)buffer[bufferOffset..bufferOffset+=puppetDataLength];
++    string puppetData = cast(string)take(puppetDataLength);
+ 
+-    enforce(inVerifySection(buffer[bufferOffset..bufferOffset+=8], TEX_SECTION), "Expected Texture Blob section, got nothing!");
++    enforce(inVerifySection(take(8), TEX_SECTION), "Expected Texture Blob section, got nothing!");
+ 
+     // Load textures in to memory
+     version (InDoesRender) {
+@@ -93,18 +102,18 @@ T inLoadINPPuppet(T = Puppet)(ubyte[] buffer) if (is(T : Puppet)) {
+ 
+         // Get amount of slots
+         uint slotCount;
+-        inInterpretDataFromBuffer(buffer[bufferOffset..bufferOffset+=4], slotCount);
++        inInterpretDataFromBuffer(take(4), slotCount);
+ 
+         Texture[] slots;
+         foreach(i; 0..slotCount) {
+             
+             uint textureLength;
+-            inInterpretDataFromBuffer(buffer[bufferOffset..bufferOffset+=4], textureLength);
++            inInterpretDataFromBuffer(take(4), textureLength);
+ 
+-            ubyte textureType = buffer[bufferOffset++];
++            ubyte textureType = take(1)[0];
+             if (textureLength == 0) {
+                 inAddTextureBinary(ShallowTexture([], 0, 0, 4));
+-            } else inAddTextureBinary(ShallowTexture(buffer[bufferOffset..bufferOffset+=textureLength]));
++            } else inAddTextureBinary(ShallowTexture(take(textureLength)));
+         
+             // Readd to puppet so that stuff doesn't break if we re-save the puppet
+             slots ~= inGetLatestTexture();
+@@ -119,39 +128,39 @@ T inLoadINPPuppet(T = Puppet)(ubyte[] buffer) if (is(T : Puppet)) {
+ 
+         // Get amount of slots
+         uint slotCount;
+-        inInterpretDataFromBuffer(buffer[bufferOffset..bufferOffset+=4], slotCount);
++        inInterpretDataFromBuffer(take(4), slotCount);
+         foreach(i; 0..slotCount) {
+             
+             uint textureLength;
+-            inInterpretDataFromBuffer(buffer[bufferOffset..bufferOffset+=4], textureLength);
++            inInterpretDataFromBuffer(take(4), textureLength);
+ 
+-            ubyte textureType = buffer[bufferOffset++];
++            ubyte textureType = take(1)[0];
+             if (textureLength == 0) {
+                 continue;
+-            } else inCurrentPuppetTextureSlots ~= TextureBlob(textureType, buffer[bufferOffset..bufferOffset+=textureLength]);
++            } else inCurrentPuppetTextureSlots ~= TextureBlob(textureType, take(textureLength));
+         }
+ 
+         T puppet = inLoadJsonDataFromMemory!T(puppetData);
+     }
+ 
+-    if (buffer.length >= bufferOffset + 8 && inVerifySection(buffer[bufferOffset..bufferOffset+=8], EXT_SECTION)) {
++    if (buffer.length >= bufferOffset + 8 && inVerifySection(take(8), EXT_SECTION)) {
+         uint sectionCount;
+-        inInterpretDataFromBuffer(buffer[bufferOffset..bufferOffset+=4], sectionCount);
++        inInterpretDataFromBuffer(take(4), sectionCount);
+ 
+         foreach(section; 0..sectionCount) {
+             import std.json : parseJSON;
+ 
+             // Get name of payload/vendor extended data
+             uint sectionNameLength;
+-            inInterpretDataFromBuffer(buffer[bufferOffset..bufferOffset+=4], sectionNameLength);            
+-            string sectionName = cast(string)buffer[bufferOffset..bufferOffset+=sectionNameLength];
++            inInterpretDataFromBuffer(take(4), sectionNameLength);            
++            string sectionName = cast(string)take(sectionNameLength);
+ 
+             // Get length of data
+             uint payloadLength;
+-            inInterpretDataFromBuffer(buffer[bufferOffset..bufferOffset+=4], payloadLength);
++            inInterpretDataFromBuffer(take(4), payloadLength);
+ 
+             // Load the vendor JSON data in to the extData section of the puppet
+-            ubyte[] payload = buffer[bufferOffset..bufferOffset+=payloadLength];
++            ubyte[] payload = take(payloadLength);
+             puppet.extData[sectionName] = payload;
+         }
+     }

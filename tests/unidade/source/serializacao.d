@@ -134,24 +134,43 @@ void camposDesconhecidosEOpcionais() {
 }
 
 /// Achado Q02-SER-MODO (parte 1): o carregamento aceita modos que a interpolação não implementa.
-void aceitaModoSemInterpolacao() {
+void recusaModoSemInterpolacao() {
     auto json = inToJson(puppetDeTeste());
     exige(json.canFind("\"interpolate_mode\":\"Cubic\""), "modo serializado pelo nome");
-    auto r = inLoadJSONPuppet(json.replace("\"interpolate_mode\":\"Cubic\"", "\"interpolate_mode\":\"Stepped\""));
+    foreach (modo; ["Stepped", "Bezier"]) {
+        string erro;
+        try
+            inLoadJSONPuppet(json.replace("\"interpolate_mode\":\"Cubic\"", "\"interpolate_mode\":\"" ~ modo ~ "\""));
+        catch (Exception e)
+            erro = e.msg;
+        exige(erro.canFind("Unsupported interpolation mode"), modo ~ " recusado com erro no carregamento (ADR-007)");
+    }
+    auto r = inLoadJSONPuppet(json);
     auto vx = cast(ValueParameterBinding) r.parameters[0].bindings[0];
-    exigeIgual(vx.interpolateMode, InterpolateMode.Stepped, "Stepped aceito sem validação (comportamento atual)");
+    exigeIgual(vx.interpolateMode, InterpolateMode.Cubic, "modo implementado continua carregando");
+    bool recusado;
+    try
+        vx.interpolateMode = InterpolateMode.Stepped;
+    catch (Exception e)
+        recusado = true;
+    exige(recusado, "atribuir Stepped a um vínculo é recusado");
+    exigeIgual(vx.interpolateMode, InterpolateMode.Cubic, "o modo anterior é mantido após a recusa");
 }
 
 /// Achado Q02-SER-TIPO: nó de tipo desconhecido é descartado em silêncio, com a subárvore.
-void tipoDeNoDesconhecido() {
+void recusaTipoDeNoDesconhecido() {
     auto p = puppetDeTeste();
     auto filhoDaFisica = new Node(p.find!SimplePhysics("Cabelo"));
     filhoDaFisica.name = "Mecha";
-    auto json = inToJson(p).replace("\"type\":\"SimplePhysics\"", "\"type\":\"NoDoFuturo\"");
-    auto r = inLoadJSONPuppet(json);
-    exige(r.find!Node("Cabelo") is null && r.find!Node("Mecha") is null,
-            "nó desconhecido e filhos somem no carregamento (comportamento atual)");
-    exige(!inToJson(r).canFind("NoDoFuturo"), "salvar de novo perde os dados do nó desconhecido");
+    auto original = inToJson(p);
+    string erro;
+    try
+        inLoadJSONPuppet(original.replace("\"type\":\"SimplePhysics\"", "\"type\":\"NoDoFuturo\""));
+    catch (Exception e)
+        erro = e.msg;
+    exige(erro.canFind("NoDoFuturo"), "nó desconhecido recusado com erro que o nomeia, em vez de sumir (ADR-007)");
+    auto r = inLoadJSONPuppet(original);
+    exige(r.find!Node("Cabelo") !is null && r.find!Node("Mecha") !is null, "com tipos conhecidos, o nó e o filho carregam");
     exigeIgual(r.parameters.length, 2, "o resto do modelo carrega");
 }
 
@@ -249,10 +268,10 @@ Caso[] casos() {
         Caso("SER-04", "serializacao", "puppet_inp_ida_e_volta", Tipo.comportamento, false, &puppetInpIdaEVolta),
         Caso("SER-05", "serializacao", "campos_desconhecidos_e_opcionais", Tipo.comportamento, false,
                 &camposDesconhecidosEOpcionais),
-        Caso("SER-06", "serializacao", "aceita_modo_sem_interpolacao", Tipo.achado, false, &aceitaModoSemInterpolacao,
-                "Q02-SER-MODO: Stepped/Bezier são aceitos no carregamento e derrubam o processo ao aplicar (ISO-01/02)"),
-        Caso("SER-09", "serializacao", "tipo_de_no_desconhecido", Tipo.achado, false, &tipoDeNoDesconhecido,
-                "Q02-SER-TIPO: nó de tipo desconhecido some em silêncio com a subárvore; salvar de novo perde dados"),
+        Caso("SER-06", "serializacao", "recusa_modo_sem_interpolacao", Tipo.comportamento, false, &recusaModoSemInterpolacao,
+                "Q02-SER-MODO corrigido (ADR-007): Stepped/Bezier recusados no carregamento e no setter (ISO-01/02)"),
+        Caso("SER-09", "serializacao", "recusa_tipo_de_no_desconhecido", Tipo.comportamento, false, &recusaTipoDeNoDesconhecido,
+                "Q02-SER-TIPO corrigido (ADR-007): nó de tipo desconhecido é recusado com erro, em vez de sumir com a subárvore"),
         Caso("SER-07", "serializacao", "formato_binario", Tipo.comportamento, false, &formatoBinario),
         Caso("SER-08", "serializacao", "carregar_da_memoria_e_json", Tipo.comportamento, false, &carregarDaMemoriaEJson),
         Caso("SER-10", "serializacao", "extensoes_em_arquivo", Tipo.comportamento, false, &extensoesEmArquivo),

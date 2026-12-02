@@ -197,5 +197,69 @@ class FetchTests(unittest.TestCase):
         self.assertEqual(entry["submodules"][0]["status"], "verified")
 
 
+    def patched_dep(self, text=b'name "fixture-patched"\n'):
+        root = self.temp / "repo"
+        (root / "patches").mkdir(parents=True, exist_ok=True)
+        patch_file = root / "patches" / "fix.patch"
+        patch_file.write_bytes(b"Fixture patch (ADR-007 mechanism).\n\n"
+                               b"diff --git a/dub.sdl b/dub.sdl\n--- a/dub.sdl\n+++ b/dub.sdl\n"
+                               b"@@ -1 +1 @@\n-name \"fixture\"\n+" + text)
+        return root, dict(self.dep, patches=[{"file": "patches/fix.patch",
+                                              "sha256": pinned_deps.sha256(patch_file)}])
+
+    def test_declared_patches_are_applied_verified_and_reapplied(self):
+        root, dep = self.patched_dep()
+        dest = self.temp / "deps" / "fixture"
+        first = pinned_deps.fetch_one(dep, dest, allow_unpinned=False, root=root)
+        self.assertEqual((first["action"], first["status"]), ("fetched", "verified"))
+        self.assertEqual(first["patches"], [{"file": "patches/fix.patch", "sha256": dep["patches"][0]["sha256"]}])
+        self.assertEqual((dest / "dub.sdl").read_bytes(), b'name "fixture-patched"\n')
+        self.assertTrue(pinned_deps.checkout_matches(dest, dep, root))
+        self.assertFalse(pinned_deps.checkout_matches(dest, self.dep, root), "sem patches declarados, o checkout diverge")
+        second = pinned_deps.fetch_one(dep, dest, allow_unpinned=False, root=root)
+        self.assertEqual(second["action"], "reused")
+        self.assertEqual(second["patched_tree"], first["patched_tree"])
+        (dest / "dub.sdl").write_bytes(b"tampered\n")
+        self.assertFalse(pinned_deps.checkout_matches(dest, dep, root))
+        third = pinned_deps.fetch_one(dep, dest, allow_unpinned=False, root=root)
+        self.assertEqual(third["action"], "fetched")
+        self.assertTrue(pinned_deps.checkout_matches(dest, dep, root))
+        pinned_deps.clean_outputs([dep], self.temp / "deps", self.temp / "src", None)
+        self.assertEqual((dest / "dub.sdl").read_bytes(), b'name "fixture"\n')
+        fourth = pinned_deps.fetch_one(dep, dest, allow_unpinned=False, root=root)
+        self.assertEqual(fourth["action"], "reused")
+        self.assertTrue(pinned_deps.checkout_matches(dest, dep, root))
+
+    def test_patch_with_wrong_hash_or_missing_file_is_rejected(self):
+        root, dep = self.patched_dep()
+        for change in ({"sha256": "0" * 64}, {"file": "patches/missing.patch"}, {"file": "../outside.patch"}):
+            bad = dict(dep, patches=[dict(dep["patches"][0], **change)])
+            with self.subTest(change), self.assertRaises(pinned_deps.LockError):
+                pinned_deps.fetch_one(bad, self.temp / "bad", allow_unpinned=False, root=root)
+
+    def test_lock_validates_patches(self):
+        root, dep = self.patched_dep()
+        dep["repository"] = "https://example.invalid/fixture"
+        lock = root / "BASE.lock"
+        lock.write_text(json.dumps({"dub_dependencies": [dep]}), encoding="utf-8")
+        self.assertEqual(pinned_deps.load_lock(lock)["dub_dependencies"][0]["patches"], dep["patches"])
+        for bad in (dict(dep, commit=None, tree=None, pin_status="tag_only_pending_ci"),
+                    dict(dep, patches=[{"file": "patches/fix.patch", "sha256": "1" * 64}])):
+            lock.write_text(json.dumps({"dub_dependencies": [bad]}), encoding="utf-8")
+            with self.assertRaises(pinned_deps.LockError):
+                pinned_deps.load_lock(lock)
+
+
+class RepositoryPatchTests(unittest.TestCase):
+    def test_sdk_patches_cover_the_three_q02_s1_findings(self):
+        lock = pinned_deps.load_lock(ROOT / "BASE.lock")
+        sdk = next(d for d in lock["dub_dependencies"] if d["name"] == "inochi2d")
+        self.assertEqual([p["finding"] for p in sdk["patches"]], ["Q02-SER-MODO", "Q02-SER-LIMITES", "Q02-SER-TIPO"])
+        self.assertTrue((ROOT / sdk["patch_decision"]).is_file())
+        for item, path in zip(sdk["patches"], pinned_deps.patch_paths(sdk)):
+            text = path.read_text(encoding="utf-8")
+            self.assertIn(item["finding"], text)
+            self.assertIn(sdk["commit"], text.splitlines()[0])
+
 if __name__ == "__main__":
     unittest.main()

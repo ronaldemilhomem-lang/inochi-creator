@@ -56,11 +56,11 @@ void aplicaModo(string modo) {
 
 Isolado[] casos() {
     return [
-        Isolado("ISO-01", "parametros", "aplicar_modo_stepped", Tipo.achado, false, false, "derrubou",
-            "Q02-SER-MODO: InterpolateMode.Stepped cai em assert(0) ao aplicar",
+        Isolado("ISO-01", "parametros", "aplicar_modo_stepped", Tipo.comportamento, false, false, "recusou",
+            "Q02-SER-MODO corrigido (ADR-007): Stepped é recusado ao carregar; antes caía em assert(0) ao aplicar",
             (string) { aplicaModo("Stepped"); }),
-        Isolado("ISO-02", "parametros", "aplicar_modo_bezier", Tipo.achado, false, false, "derrubou",
-            "Q02-SER-MODO: InterpolateMode.Bezier cai em assert(0) ao aplicar",
+        Isolado("ISO-02", "parametros", "aplicar_modo_bezier", Tipo.comportamento, false, false, "recusou",
+            "Q02-SER-MODO corrigido (ADR-007): Bezier é recusado ao carregar; antes caía em assert(0) ao aplicar",
             (string) { aplicaModo("Bezier"); }),
         Isolado("ISO-03", "geometria", "create_quad_mesh", Tipo.achado, false, false, "derrubou",
             "Q02-GEO-QUAD: createQuadMesh escreve em gridAxes vazio (sem uso no Creator)",
@@ -112,14 +112,14 @@ private Isolado[] casosDoCorpus() {
         string nota;
     }
 
-    enum limites = "Q02-SER-LIMITES: o leitor INP não confere tamanhos contra o arquivo";
+    enum limites = "Q02-SER-LIMITES corrigido (ADR-007): tamanho declarado além do fim do arquivo é recusado";
     enum valida = "Q02-SER-VALIDA: o SDK não valida índices de malha nem referências de textura";
     Entrada[] entradas = [
         Entrada("invalid-empty", "recusou", Tipo.comportamento, false, ""),
         Entrada("invalid-magic", "recusou", Tipo.comportamento, false, ""),
-        Entrada("invalid-json-length", "derrubou", Tipo.achado, false, limites),
+        Entrada("invalid-json-length", "recusou", Tipo.comportamento, false, limites ~ " (antes derrubava)"),
         Entrada("invalid-json", "recusou", Tipo.comportamento, false, ""),
-        Entrada("invalid-texture-truncated", "concluiu", Tipo.achado, true, limites ~ " (lê além do fim)"),
+        Entrada("invalid-texture-truncated", "recusou", Tipo.comportamento, true, limites ~ " (antes lia além do fim)"),
         Entrada("invalid-mesh-index", "concluiu", Tipo.achado, true, valida),
         Entrada("invalid-texture-reference", "concluiu", Tipo.achado, true, valida),
     ];

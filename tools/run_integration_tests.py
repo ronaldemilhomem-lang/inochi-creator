@@ -66,10 +66,10 @@ def main(argv: list[str] | None = None) -> int:
             unit.pinned_deps.fetch_one(selected[name], deps / name, False)
         commit = unit.pinned_deps.git(deps / name, "rev-parse", "HEAD")
         tree = unit.pinned_deps.git(deps / name, "rev-parse", "HEAD^{tree}")
-        dirty = unit.pinned_deps.git(deps / name, "diff", "--name-only", "HEAD")
-        if commit != selected[name]["commit"] or tree != selected[name]["tree"] or dirty:
+        if not unit.pinned_deps.checkout_matches(deps / name, selected[name]):
             raise ValueError(f"Dependency differs from BASE.lock: {name}")
-        report["dependencies"][name] = {"commit": commit, "tree": tree}
+        report["dependencies"][name] = {"commit": commit, "tree": tree,
+                                        "patches": [p["sha256"] for p in selected[name].get("patches", [])]}
     report["source_sha256"] = {path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
                                for path in ("tests/integracao/source/contratos.d", "BASE.lock")}
     logs = work / "logs"

@@ -1,0 +1,18 @@
+{
+ "schema_version": 1,
+ "nota": "Fontes da suíte Q02 alteradas depois das execuções da Q08 (commit 16e0c823050d39d2b4e75270a28c324189a709ef). A evidência da Q08 continua valendo para aquele commit; cada nova alteração destas fontes precisa ser registrada aqui.",
+ "alteracoes": [
+  {
+   "arquivo": "tests/unidade/source/isolados.d",
+   "sha256_evidencia": "e48ca031ab716549e3074b2b64a18abc248719382762d57740108b6ec4647016",
+   "sha256_atual": "86835ddceb37c0307f8f4e750c589beacd8442aac514a3399c70a29136a8a2b2",
+   "motivo": "ADR-007: os casos dos achados S1 corrigidos no SDK (SER-06, SER-09, ISO-01, ISO-02, ISO-09, ISO-11) passaram a exigir a recusa; IDs dos casos mantidos"
+  },
+  {
+   "arquivo": "tests/unidade/source/serializacao.d",
+   "sha256_evidencia": "54158f29a072ff519e2dc01f55da149688bffe0468a42e4ae0cc5288c72812a0",
+   "sha256_atual": "05eee864db600c0230df32821d4f93e24f0878d1a57394803c22f2d7088fbf80",
+   "motivo": "ADR-007: os casos dos achados S1 corrigidos no SDK (SER-06, SER-09, ISO-01, ISO-02, ISO-09, ISO-11) passaram a exigir a recusa; IDs dos casos mantidos"
+  }
+ ]
+}

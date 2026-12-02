@@ -41,12 +41,14 @@ class MemoryChecks(unittest.TestCase):
 
     def test_known_case_does_not_allow_other_signatures_or_frames(self):
         policy = json.loads(memory.POLICY.read_text(encoding="utf-8"))
-        rows = memory.classify("ISO-09", ["SEGV"], "isolados.d:144", policy)
+        rows = memory.classify("ISO-03", ["SEGV"], "isolados.d:68", policy)
         self.assertTrue(rows[0]["known"])
-        self.assertEqual(rows[0]["finding"], "Q02-SER-LIMITES")
-        self.assertFalse(memory.classify("ISO-09", ["heap-buffer-overflow"], "isolados.d:144", policy)[0]["known"])
-        self.assertFalse(memory.classify("ISO-09", ["SEGV"], "outro.d:100", policy)[0]["known"])
-        self.assertFalse(memory.classify("ISO-10", ["SEGV"], "isolados.d:144", policy)[0]["known"])
+        self.assertEqual(rows[0]["finding"], "Q02-GEO-QUAD")
+        self.assertFalse(memory.classify("ISO-03", ["heap-buffer-overflow"], "isolados.d:68", policy)[0]["known"])
+        self.assertFalse(memory.classify("ISO-03", ["SEGV"], "outro.d:100", policy)[0]["known"])
+        self.assertFalse(memory.classify("ISO-04", ["SEGV"], "isolados.d:68", policy)[0]["known"])
+        # Q02-SER-LIMITES corrigido no SDK (ADR-007): o SEGV do ISO-09 voltou a ser inesperado.
+        self.assertFalse(memory.classify("ISO-09", ["SEGV"], "isolados.d:144", policy)[0]["known"])
 
 
 
