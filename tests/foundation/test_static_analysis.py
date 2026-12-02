@@ -121,6 +121,12 @@ class DubMetadata(unittest.TestCase):
         self.assertEqual((summary["targets"], summary["d_sources"]), (1, {"unit": 1}))
         self.assertEqual(sa.describe_summary({"targets": []})["targets"], 0)
 
+    def test_describe_json_is_separated_from_trailing_dub_warnings(self):
+        description, messages = sa.parse_describe('\n{"targets": [1]}\nWarning: copy failed\n\n')
+        self.assertEqual((description, messages), ({"targets": [1]}, ["Warning: copy failed"]))
+        with self.assertRaises(ValueError):
+            sa.parse_describe("Error before JSON {}")
+
     def test_missing_copy_files_point_to_the_package_prebuild(self):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp)

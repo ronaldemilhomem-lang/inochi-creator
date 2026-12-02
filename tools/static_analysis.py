@@ -143,6 +143,13 @@ def dub_commands(description: dict) -> list[tuple[str, list[str], list[str]]]:
     return commands
 
 
+def parse_describe(text: str) -> tuple[dict, list[str]]:
+    """JSON do describe (stdout) seguido de eventuais avisos do DUB (stderr), que ficam no relatório."""
+    stripped = text.lstrip()
+    description, end = json.JSONDecoder().raw_decode(stripped)
+    return description, [line.strip() for line in stripped[end:].splitlines() if line.strip()]
+
+
 def missing_copy_files(description: dict) -> list[dict]:
     """Pacotes ativos com copyFiles literais ausentes e os preBuildCommands que os produzem.
 
@@ -280,7 +287,7 @@ def main(argv: list[str] | None = None) -> int:
         step, text = run(f"describe-{index}", describe)
         if step["codigo_saida"] != 0:
             failures.append("DUB describe " + config); continue
-        description = json.loads(text)
+        description, messages = parse_describe(text)
         commands = dub_commands(description)
         pending = missing_copy_files(description) if not commands else []
         if pending:
@@ -296,12 +303,12 @@ def main(argv: list[str] | None = None) -> int:
                         failures.append(f"preBuild {package['name']}")
                         break
             step, text = run(f"describe-{index}-retry", describe)
-            description = json.loads(text) if step["codigo_saida"] == 0 else {"targets": []}
+            description, messages = parse_describe(text) if step["codigo_saida"] == 0 else ({"targets": []}, [])
             commands = dub_commands(description)
             report["copy_files_prerequisites"][config + "_still_missing"] = [
                 m for p in missing_copy_files(description) for m in p["missing"]]
         (work / f"describe-{index}.json").write_text(json.dumps(description, indent=2) + "\n", encoding="utf-8")
-        report.setdefault("describe_summary", {})[config] = describe_summary(description)
+        report.setdefault("describe_summary", {})[config] = {**describe_summary(description), "dub_messages": messages[:20]}
         if not commands:
             # Saída 0 sem targets não é aprovação. O DUB 1.39 não mostra o motivo nem com -v:
             # o comando describe limita o log a avisos enquanto gera a descrição.
