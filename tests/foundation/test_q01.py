@@ -83,9 +83,12 @@ class QualityGateTests(unittest.TestCase):
         path.write_text(json.dumps(metas), encoding="utf-8")
 
     def qualifying(self, role: str) -> dict:
+        cores, gib = (6, 16) if role == "recomendado" else (4, 8)
         return {"role": role, "windows": {"caption": "Microsoft Windows 11 Home"}, "virtual_machine": False,
-                "cpu": [{"name": "CPU", "cores": 6, "logical": 12}], "memory": {"total_bytes": 16 * 1024**3},
-                "gpus": [{"name": "GPU", "driver_version": "31.0.15.5222"}], "disks": [{"model": "SSD"}],
+                "cpu": [{"name": f"CPU {cores}C", "cores": cores, "logical": cores * 2}],
+                "memory": {"total_bytes": gib * 1024**3},
+                "gpus": [{"name": "GPU", "driver_version": "31.0.15.5222"}],
+                "disks": [{"model": "SSD", "media": "SSD", "bus": "NVMe", "size_bytes": 512 * 10**9}],
                 "cameras": [], "power_plan": "Balanced",
                 "graphics_api": {"opengl_version": "4.6.0 - Build 31.0", "renderer": "Intel(R) UHD Graphics"},
                 "workload": {"backend": "SDL2/OpenGL 3.2", "resolution": [1280, 720], "capture_mode": "nenhuma"}}
@@ -137,6 +140,23 @@ class QualityGateTests(unittest.TestCase):
         report = quality.check(self.root)
         self.assertEqual(report["hardware_blockers"], [])
         self.assertTrue(report["q01_ready"])
+
+    def test_same_pc_cannot_be_minimum_and_recommended(self):
+        # Mesmo notebook coletado duas vezes; na segunda havia um pen drive ligado e a memória
+        # visível variou alguns MB. Continua sendo o mesmo hardware.
+        minimo = self.qualifying("minimo")
+        minimo["memory"]["total_bytes"] = 8258064384
+        recomendado = json.loads(json.dumps(minimo))
+        recomendado["role"] = "recomendado"
+        recomendado["memory"]["total_bytes"] -= 4 * 1024**2
+        recomendado["disks"].append({"model": "Pen drive USB 3.0", "media": "Unspecified", "bus": "USB",
+                                     "size_bytes": 128 * 10**9})
+        self.set_records({"minimo": self.write_record("m.json", minimo),
+                          "recomendado": self.write_record("r.json", recomendado)})
+        report = quality.check(self.root)
+        self.assertFalse(report["q01_ready"])
+        self.assertEqual(len(report["hardware_blockers"]), 1)
+        self.assertIn("mesmo hardware", report["hardware_blockers"][0])
 
     def test_relaxed_release_gate_is_refused(self):
         path = self.root / "docs/qualidade/metas.json"

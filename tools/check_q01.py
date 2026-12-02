@@ -64,6 +64,23 @@ def profile_blockers(profile: dict, record: dict, rules: dict) -> list[str]:
     return blockers
 
 
+def hardware_fingerprint(record: dict) -> tuple:
+    """Hardware without identifiers: CPU, GPUs, memory rounded to GiB and internal disks.
+
+    USB disks (pen drives) are left out, so plugging one in does not make the same PC look
+    like another machine."""
+    cpus = record.get("cpu") or []
+    cpus = [cpus] if isinstance(cpus, dict) else cpus
+    cpu = tuple(sorted((str(c.get("name")), str(c.get("cores")), str(c.get("logical")))
+                       for c in cpus if isinstance(c, dict)))
+    gpus = tuple(sorted(str(g.get("name")) for g in record.get("gpus") or []
+                        if isinstance(g, dict) and "error" not in g))
+    memory = round(((record.get("memory") or {}).get("total_bytes") or 0) / 2**30)
+    disks = tuple(sorted((str(d.get("model")), str(d.get("size_bytes"))) for d in record.get("disks") or []
+                         if isinstance(d, dict) and d.get("bus") != "USB"))
+    return cpu, gpus, memory, disks
+
+
 def check(root: Path) -> dict:
     metas = json.loads((root / METAS).read_text(encoding="utf-8"))
     if metas.get("liberacao_estavel") != STABLE_RELEASE:
@@ -77,7 +94,7 @@ def check(root: Path) -> dict:
     profiles, rules = metas["perfis_hardware"], metas["regras_hardware"]
     if {p["id"] for p in profiles} != {"minimo", "recomendado"}:
         raise ValueError("perfis mínimo e recomendado não definidos")
-    blockers = []
+    blockers, records = [], {}
     for profile in profiles:
         if not profile.get("registro"):
             blockers.append(f"{profile['id']}: máquina real ainda não registrada")
@@ -86,7 +103,11 @@ def check(root: Path) -> dict:
         if not path.is_relative_to(root.resolve()) or not path.is_file():
             raise ValueError(f"registro inexistente ou fora do repositório: {profile['registro']}")
         record = json.loads(path.read_text(encoding="utf-8-sig"))  # PowerShell 5.1 grava com BOM
+        records[profile["id"]] = record
         blockers += profile_blockers(profile, record, rules)
+    if len(records) == 2 and hardware_fingerprint(records["minimo"]) == hardware_fingerprint(records["recomendado"]):
+        blockers.append("recomendado: mesmo hardware do perfil mínimo (CPU, GPU, memória e discos internos); "
+                        "o recomendado precisa ser outro PC")
     with (root / "docs/dependencias.csv").open(encoding="utf-8", newline="") as stream:
         q01 = next(row for row in csv.DictReader(stream) if row["etapa"] == "Q01")
     ready = not blockers
