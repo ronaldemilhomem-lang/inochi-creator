@@ -6,12 +6,12 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from run_integration_tests import suite_failures
+from run_integration_tests import CASE_IDS, suite_failures
 
 
 def valid():
-    return {"result": "aprovado", "passed": 9, "failed": 0,
-            "cases": [{"id": f"IN{i:02}", "passed": True, "native_live_after": 0} for i in range(1, 10)]}
+    return {"result": "aprovado", "passed": len(CASE_IDS), "failed": 0,
+            "cases": [{"id": case, "passed": True, "native_live_after": 0} for case in CASE_IDS]}
 
 
 class IntegrationReport(unittest.TestCase):

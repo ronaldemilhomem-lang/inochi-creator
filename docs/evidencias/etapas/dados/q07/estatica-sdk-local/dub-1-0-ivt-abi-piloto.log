@@ -1,0 +1,3 @@
+$ ldc2 -c -o- -wi -dw -release -link-defaultlib-shared=false -march=x86-64 -I/workspace/scratch/4d010efdaf56/inochi-q07/pilotos/p03-abi/d/source/ -d-version=IvtPilotoEstatico -d-version=Have_ivt_abi_piloto /workspace/scratch/4d010efdaf56/inochi-q07/pilotos/p03-abi/d/source/app.d /workspace/scratch/4d010efdaf56/inochi-q07/pilotos/p03-abi/d/source/ivt/piloto/c.d /workspace/scratch/4d010efdaf56/inochi-q07/pilotos/p03-abi/d/source/ivt/piloto/package.d /workspace/scratch/4d010efdaf56/inochi-q07/pilotos/p03-abi/d/source/ivt/piloto/prototypes.d /workspace/scratch/4d010efdaf56/inochi-q07/pilotos/p03-abi/d/source/ivt/piloto/types.d /workspace/scratch/4d010efdaf56/inochi-q07/pilotos/p03-abi/d/source/tests.d
+
+[exit 0]

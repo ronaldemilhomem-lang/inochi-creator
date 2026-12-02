@@ -67,3 +67,5 @@ O job `repeat-build` (A05) compila duas vezes do zero e reprova se o Windows nã
 - [Q08](evidencias/etapas/Q08.md): campanha de memória em andamento, antes da Q03; mesma suíte Q02 e nenhum componente distribuído novo.
 
 - [Q03](evidencias/etapas/Q03.md): primeiro incremento de integração SDK/ABI/serialização, sem novas dependências; Q03 continua em andamento.
+
+- [Q07](evidencias/etapas/Q07.md): diagnósticos D e analisadores C/C++, com controles positivos/negativos e baseline restrito de terceiros.

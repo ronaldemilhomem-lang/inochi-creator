@@ -11,3 +11,4 @@ docs/licencas/textos/** -text -whitespace
 # Preserve raw sanitizer output bytes and their SHA-256 manifests on both platforms.
 docs/evidencias/etapas/dados/q08/** -text -whitespace
 docs/evidencias/etapas/dados/q03/** -text -whitespace
+docs/evidencias/etapas/dados/q07/** -text -whitespace

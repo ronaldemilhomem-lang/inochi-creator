@@ -96,6 +96,8 @@ struct Pilot {
     }
 
     void transform(scope const(float)[] input, ref const float[6] matrix, scope float[] output) {
+        if (input.length % 2 != 0 || output.length % 2 != 0)
+            throw new IvtError(IVT_ERR_INVALID_ARGUMENT, "coordenadas XY exigem pares completos na entrada e na saída");
         check(ivt_piloto_transform(handle_, input.ptr, input.length / 2, matrix.ptr,
                 output.ptr, output.length / 2));
     }
@@ -103,6 +105,8 @@ struct Pilot {
     /// O resultado é memória D; o buffer do módulo é liberado antes de retornar.
     float[] subdivide(scope const(float)[] polygon, uint iterations,
             bool delegate(ulong done, ulong total) progress = null) {
+        if (polygon.length % 2 != 0)
+            throw new IvtError(IVT_ERR_INVALID_ARGUMENT, "coordenadas XY do polígono exigem pares completos");
         ProgressContext context = ProgressContext(progress);
         ivt_piloto_buffer* buffer;
         const status = ivt_piloto_subdivide(handle_, polygon.ptr, polygon.length / 2, iterations,

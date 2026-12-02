@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "stage": "Q07",
+  "d_known": [
+    {"file": ".deps/fghj/source/fghj/fghj.d", "line": 168, "kind": "Deprecation", "message": "cannot throw object of qualified type `immutable(EmptyFghjException)`", "sha256": "0f6a11e83380a57ff481dd6c7130f8b89a9af7eab618ea8712f8344f2f8666fa", "max_per_target": 1, "finding": "Q07-FGHJ-01", "reason": "Pinned third-party code; review required before upgrading the compiler; messages stay visible."},
+    {"file": ".deps/fghj/source/fghj/fghj.d", "line": 244, "kind": "Deprecation", "message": "cannot throw object of qualified type `immutable(EmptyFghjException)`", "sha256": "0f6a11e83380a57ff481dd6c7130f8b89a9af7eab618ea8712f8344f2f8666fa", "max_per_target": 1, "finding": "Q07-FGHJ-01", "reason": "Pinned third-party code; same narrow review, no blanket disabling of deprecations."}
+  ],
+  "limits": [
+    "Compiler diagnostics and static analyzers do not prove program correctness or clear known S1/S2 findings.",
+    "LDC checks declarations and instantiated templates; unused template bodies are not claimed as validated.",
+    "DUB metadata is consumed without running build hooks, writing object files or linking the application.",
+    "C++ analyzer scope is the project's existing ABI pilot and C public-header check, not third-party native engines.",
+    "Clang/MSVC static path exploration can have false negatives and false positives; review is required.",
+    "GCC 14 documents its analyzer as suitable only for C; it is not credited as C++ flow analysis.",
+    "Intentional unsafe calibration controls are never executed or linked into the editor.",
+    "ASan Windows rethrow, real hardware, IPC/runtime integration, clean installation and 24-hour stress remain separate gates."
+  ]
+}

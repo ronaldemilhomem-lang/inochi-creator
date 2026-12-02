@@ -1,0 +1,339 @@
+$ dub describe --root /workspace/scratch/4d010efdaf56/inochi-q07/pilotos/p03-abi/d --skip-registry=all --compiler=ldc2 --arch=x86_64 --build=release --config=dinamico
+{
+	"rootPackage": "ivt-abi-piloto",
+	"configuration": "dinamico",
+	"buildType": "release",
+	"compiler": "ldc",
+	"architecture": [
+		"x86_64"
+	],
+	"platform": [
+		"linux",
+		"posix"
+	],
+	"packages": [
+		{
+			"path": "/workspace/scratch/4d010efdaf56/inochi-q07/pilotos/p03-abi/d/",
+			"name": "ivt-abi-piloto",
+			"version": "~master",
+			"description": "P03: testes de ida e volta da ABI C D/C++ (piloto; não é distribuído)",
+			"homepage": "",
+			"authors": [
+				"InochiVTuber contributors"
+			],
+			"copyright": "Copyright © 2026, InochiVTuber contributors",
+			"license": "BSD 2-clause",
+			"dependencies": [
+				"bindbc-loader"
+			],
+			"active": true,
+			"configuration": "dinamico",
+			"targetType": "executable",
+			"targetPath": "../build/d",
+			"targetName": "ivt-abi-teste-dinamico",
+			"targetFileName": "ivt-abi-teste-dinamico",
+			"workingDirectory": "",
+			"mainSourceFile": "",
+			"dflags": [
+				"-link-defaultlib-shared=false"
+			],
+			"lflags": [
+				"-rpath=$$ORIGIN"
+			],
+			"libs": [],
+			"injectSourceFiles": [],
+			"copyFiles": [],
+			"extraDependencyFiles": [],
+			"versions": [
+				"IvtPilotoDinamico"
+			],
+			"debugVersions": [],
+			"importPaths": [
+				"source/"
+			],
+			"cImportPaths": [],
+			"stringImportPaths": [],
+			"preGenerateCommands": [],
+			"postGenerateCommands": [],
+			"preBuildCommands": [],
+			"postBuildCommands": [],
+			"preRunCommands": [],
+			"postRunCommands": [],
+			"environments": {},
+			"buildEnvironments": {},
+			"runEnvironments": {},
+			"preGenerateEnvironments": {},
+			"postGenerateEnvironments": {},
+			"preBuildEnvironments": {},
+			"postBuildEnvironments": {},
+			"preRunEnvironments": {},
+			"postRunEnvironments": {},
+			"buildRequirements": [],
+			"options": [],
+			"files": [
+				{
+					"role": "unusedSource",
+					"path": "$PACKAGE_DIR/../build/cmake/saida/libivt_piloto_estatico.a"
+				},
+				{
+					"role": "source",
+					"path": "source/app.d"
+				},
+				{
+					"role": "source",
+					"path": "source/ivt/piloto/c.d"
+				},
+				{
+					"role": "source",
+					"path": "source/ivt/piloto/loader.d"
+				},
+				{
+					"role": "source",
+					"path": "source/ivt/piloto/package.d"
+				},
+				{
+					"role": "source",
+					"path": "source/ivt/piloto/prototypes.d"
+				},
+				{
+					"role": "source",
+					"path": "source/ivt/piloto/types.d"
+				},
+				{
+					"role": "source",
+					"path": "source/tests.d"
+				}
+			]
+		},
+		{
+			"path": "/workspace/scratch/4d010efdaf56/inochi-q07/.deps/bindbc-loader/",
+			"name": "bindbc-loader",
+			"version": "1.0.3",
+			"description": "Cross-platform shared library loader usable with BetterC.",
+			"homepage": "",
+			"authors": [
+				"Aya Partridge",
+				"Mike Parker"
+			],
+			"copyright": "",
+			"license": "Boost",
+			"dependencies": [],
+			"active": true,
+			"configuration": "noBC",
+			"targetType": "staticLibrary",
+			"targetPath": "lib",
+			"targetName": "BindBC_Loader",
+			"targetFileName": "libBindBC_Loader.a",
+			"workingDirectory": "",
+			"mainSourceFile": "",
+			"dflags": [],
+			"lflags": [],
+			"libs": [
+				"dl"
+			],
+			"injectSourceFiles": [],
+			"copyFiles": [],
+			"extraDependencyFiles": [],
+			"versions": [],
+			"debugVersions": [],
+			"importPaths": [
+				"source/"
+			],
+			"cImportPaths": [],
+			"stringImportPaths": [],
+			"preGenerateCommands": [],
+			"postGenerateCommands": [],
+			"preBuildCommands": [],
+			"postBuildCommands": [],
+			"preRunCommands": [],
+			"postRunCommands": [],
+			"environments": {},
+			"buildEnvironments": {},
+			"runEnvironments": {},
+			"preGenerateEnvironments": {},
+			"postGenerateEnvironments": {},
+			"preBuildEnvironments": {},
+			"postBuildEnvironments": {},
+			"preRunEnvironments": {},
+			"postRunEnvironments": {},
+			"buildRequirements": [],
+			"options": [],
+			"files": [
+				{
+					"role": "source",
+					"path": "source/bindbc/loader/codegen.d"
+				},
+				{
+					"role": "source",
+					"path": "source/bindbc/loader/package.d"
+				},
+				{
+					"role": "source",
+					"path": "source/bindbc/loader/sharedlib.d"
+				},
+				{
+					"role": "source",
+					"path": "source/bindbc/loader/system.d"
+				}
+			]
+		}
+	],
+	"targets": [
+		{
+			"rootPackage": "ivt-abi-piloto",
+			"packages": [
+				"ivt-abi-piloto"
+			],
+			"rootConfiguration": "dinamico",
+			"buildSettings": {
+				"targetType": 2,
+				"targetPath": "/workspace/scratch/4d010efdaf56/inochi-q07/pilotos/p03-abi/build/d",
+				"targetName": "ivt-abi-teste-dinamico",
+				"workingDirectory": "",
+				"mainSourceFile": "",
+				"dflags": [
+					"-link-defaultlib-shared=false",
+					"-march=x86-64"
+				],
+				"lflags": [
+					"-rpath=$ORIGIN"
+				],
+				"libs": [
+					"dl"
+				],
+				"linkerFiles": [
+					"/workspace/scratch/4d010efdaf56/inochi-q07/.deps/bindbc-loader/lib/libBindBC_Loader.a"
+				],
+				"sourceFiles": [
+					"/workspace/scratch/4d010efdaf56/inochi-q07/pilotos/p03-abi/d/source/app.d",
+					"/workspace/scratch/4d010efdaf56/inochi-q07/pilotos/p03-abi/d/source/ivt/piloto/c.d",
+					"/workspace/scratch/4d010efdaf56/inochi-q07/pilotos/p03-abi/d/source/ivt/piloto/loader.d",
+					"/workspace/scratch/4d010efdaf56/inochi-q07/pilotos/p03-abi/d/source/ivt/piloto/package.d",
+					"/workspace/scratch/4d010efdaf56/inochi-q07/pilotos/p03-abi/d/source/ivt/piloto/prototypes.d",
+					"/workspace/scratch/4d010efdaf56/inochi-q07/pilotos/p03-abi/d/source/ivt/piloto/types.d",
+					"/workspace/scratch/4d010efdaf56/inochi-q07/pilotos/p03-abi/d/source/tests.d"
+				],
+				"injectSourceFiles": [],
+				"copyFiles": [],
+				"extraDependencyFiles": [],
+				"versions": [
+					"IvtPilotoDinamico",
+					"Have_ivt_abi_piloto",
+					"Have_bindbc_loader"
+				],
+				"debugVersions": [],
+				"versionFilters": [],
+				"debugVersionFilters": [],
+				"importPaths": [
+					"/workspace/scratch/4d010efdaf56/inochi-q07/pilotos/p03-abi/d/source/",
+					"/workspace/scratch/4d010efdaf56/inochi-q07/.deps/bindbc-loader/source/"
+				],
+				"cImportPaths": [],
+				"stringImportPaths": [],
+				"importFiles": [],
+				"stringImportFiles": [],
+				"preGenerateCommands": [],
+				"postGenerateCommands": [],
+				"preBuildCommands": [],
+				"postBuildCommands": [],
+				"preRunCommands": [],
+				"postRunCommands": [],
+				"environments": {},
+				"buildEnvironments": {},
+				"runEnvironments": {},
+				"preGenerateEnvironments": {},
+				"postGenerateEnvironments": {},
+				"preBuildEnvironments": {},
+				"postBuildEnvironments": {},
+				"preRunEnvironments": {},
+				"postRunEnvironments": {},
+				"requirements": [],
+				"options": [
+					"releaseMode",
+					"inline",
+					"optimize",
+					"warningsAsErrors"
+				]
+			},
+			"cacheArtifactPath": "/workspace/scratch/4d010efdaf56/inochi-q07/build/q07-sdk-02/dub-home/cache/ivt-abi-piloto/~master/build/dinamico-release-lfPLmbe9X3caXfr0k-QKsQ/ivt-abi-teste-dinamico",
+			"dependencies": [
+				"bindbc-loader"
+			],
+			"linkDependencies": [
+				"bindbc-loader"
+			]
+		},
+		{
+			"rootPackage": "bindbc-loader",
+			"packages": [
+				"bindbc-loader"
+			],
+			"rootConfiguration": "noBC",
+			"buildSettings": {
+				"targetType": 6,
+				"targetPath": "/workspace/scratch/4d010efdaf56/inochi-q07/.deps/bindbc-loader/lib",
+				"targetName": "BindBC_Loader",
+				"workingDirectory": "",
+				"mainSourceFile": "",
+				"dflags": [
+					"-march=x86-64"
+				],
+				"lflags": [],
+				"libs": [
+					"dl"
+				],
+				"linkerFiles": [],
+				"sourceFiles": [
+					"/workspace/scratch/4d010efdaf56/inochi-q07/.deps/bindbc-loader/source/bindbc/loader/codegen.d",
+					"/workspace/scratch/4d010efdaf56/inochi-q07/.deps/bindbc-loader/source/bindbc/loader/package.d",
+					"/workspace/scratch/4d010efdaf56/inochi-q07/.deps/bindbc-loader/source/bindbc/loader/sharedlib.d",
+					"/workspace/scratch/4d010efdaf56/inochi-q07/.deps/bindbc-loader/source/bindbc/loader/system.d"
+				],
+				"injectSourceFiles": [],
+				"copyFiles": [],
+				"extraDependencyFiles": [],
+				"versions": [
+					"IvtPilotoDinamico",
+					"Have_bindbc_loader"
+				],
+				"debugVersions": [],
+				"versionFilters": [],
+				"debugVersionFilters": [],
+				"importPaths": [
+					"/workspace/scratch/4d010efdaf56/inochi-q07/.deps/bindbc-loader/source/"
+				],
+				"cImportPaths": [],
+				"stringImportPaths": [],
+				"importFiles": [],
+				"stringImportFiles": [],
+				"preGenerateCommands": [],
+				"postGenerateCommands": [],
+				"preBuildCommands": [],
+				"postBuildCommands": [],
+				"preRunCommands": [],
+				"postRunCommands": [],
+				"environments": {},
+				"buildEnvironments": {},
+				"runEnvironments": {},
+				"preGenerateEnvironments": {},
+				"postGenerateEnvironments": {},
+				"preBuildEnvironments": {},
+				"postBuildEnvironments": {},
+				"preRunEnvironments": {},
+				"postRunEnvironments": {},
+				"requirements": [],
+				"options": [
+					"releaseMode",
+					"inline",
+					"optimize",
+					"warningsAsErrors"
+				]
+			},
+			"cacheArtifactPath": "/workspace/scratch/4d010efdaf56/inochi-q07/build/q07-sdk-02/dub-home/cache/bindbc-loader/1.0.3/build/noBC-release-1hZymt4oerlQXBvL34EiXQ/libBindBC_Loader.a",
+			"dependencies": [],
+			"linkDependencies": []
+		}
+	]
+}
+
+[exit 0]
