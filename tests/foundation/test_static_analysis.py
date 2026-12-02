@@ -89,6 +89,9 @@ class DubMetadata(unittest.TestCase):
         log = "Generating using build\n  Skipping targets description: MOTIVO\n{\"targets\": []}\n"
         self.assertEqual(sa.skipped_target_reasons(log), ["Skipping targets description: MOTIVO"])
         self.assertEqual(sa.skipped_target_reasons("nada relevante"), [])
+        summary = sa.describe_summary(self.description())
+        self.assertEqual((summary["targets"], summary["d_sources"]), (1, {"unit": 1}))
+        self.assertEqual(sa.describe_summary({"targets": []})["targets"], 0)
 
     def test_unexpected_output_flags_fail_closed(self):
         description = self.description()

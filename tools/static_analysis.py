@@ -128,6 +128,15 @@ def skipped_target_reasons(verbose_log: str) -> list[str]:
             if "Skipping targets description" in line][:5]
 
 
+def describe_summary(description: dict) -> dict:
+    """Resumo do describe para o relatório: quantos targets e quantas fontes D cada um tem."""
+    targets = description.get("targets") or []
+    return {"root": description.get("rootPackage"), "configuration": description.get("configuration"),
+            "packages": len(description.get("packages") or []), "targets": len(targets),
+            "d_sources": {t.get("rootPackage", "?"): sum(1 for p in t.get("buildSettings", {}).get("sourceFiles", [])
+                                                         if p.endswith(".d")) for t in targets}}
+
+
 def native_command(compiler: str, source: Path, result: Path, *, positive: bool = False,
                    defines: tuple[str, ...] = (), language: str = "c++", strict: bool = True) -> list[str]:
     include = (ROOT / "native/include", ROOT / "pilotos/p03-abi/modulo/include")
@@ -239,10 +248,13 @@ def main(argv: list[str] | None = None) -> int:
         description = json.loads(text)
         (work / f"describe-{index}.json").write_text(json.dumps(description, indent=2) + "\n", encoding="utf-8")
         commands = dub_commands(description)
+        report.setdefault("describe_summary", {})[config] = describe_summary(description)
         if not commands:
             # Saída 0 sem targets não é aprovação: registrar o motivo que o DUB omitiu.
             _, verbose = run(f"describe-{index}-verbose", describe + ["-v"])
-            report.setdefault("describe_without_targets", {})[config] = skipped_target_reasons(verbose)
+            report.setdefault("describe_without_targets", {})[config] = {
+                "reasons": skipped_target_reasons(verbose),
+                "verbose_tail": [l.strip() for l in verbose.splitlines() if l.strip()][-15:]}
             failures.append("DUB describe without D targets " + config)
         for target_index, (name, cmd, sources) in enumerate(commands):
             check_d(f"dub-{index}-{target_index}-{name.replace(':', '_')}", cmd, sources)
@@ -298,10 +310,13 @@ def main(argv: list[str] | None = None) -> int:
             ("missing", pilot / "src/ivt_piloto.cpp", ("IVT_BUILDING_SHARED", "IVT_PILOTO_OMIT_CANCEL"), "c++"),
             ("header-c", pilot / "src/cabecalho_c.c", (), "c")):
             target = work / ("cpp-" + name + extension)
-            step, _ = run("cpp-" + name, native_command(compiler, source, target, defines=macros, language=language))
+            step, output = run("cpp-" + name, native_command(compiler, source, target, defines=macros, language=language))
             rows = parse(target) if target.is_file() else None
-            report["cpp_targets"].append({"id": name, "source": normalize_path(str(source)), "sha256": sha(source), "diagnostics": rows})
+            entry = {"id": name, "source": normalize_path(str(source)), "sha256": sha(source), "diagnostics": rows}
+            report["cpp_targets"].append(entry)
             if step["codigo_saida"] != 0 or rows is None or rows:
+                # Saída do compilador no relatório: distingue "warning" de "error" sem baixar artefatos.
+                entry["output_tail"] = [l.strip() for l in output.splitlines() if l.strip()][-12:]
                 failures.append("C++ analysis " + name)
 
     report["result"] = "reprovado" if failures else "incompleto" if incomplete else "aprovado_no_escopo"

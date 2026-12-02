@@ -58,9 +58,13 @@ private:
     throw Failure(status, message);
 }
 
-void require(bool condition, const char* message) {
-    if (!condition) fail(IVT_ERR_INVALID_ARGUMENT, message);
-}
+/* Q07-ABI-REQ-01: macro, não função. O MSVC /analyze examina cada função isoladamente e
+   não sabia que require(p != nullptr, ...) não retorna com p nulo (C6011). Expandido no
+   local, o desvio para fail() [[noreturn]] fica visível. Só para uso como instrução. */
+#define require(condition, message) \
+    if (condition) {                \
+    } else                          \
+        fail(IVT_ERR_INVALID_ARGUMENT, (message))
 
 /* Nunca lança: se faltar memória para a mensagem, fica só o código. */
 void set_error(const char* prefix, const char* detail) noexcept {
