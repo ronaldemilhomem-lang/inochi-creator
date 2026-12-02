@@ -65,17 +65,22 @@ def classify(case: str, kinds: list[str], log: str, policy: dict) -> list[dict]:
 # CI 46970703063: com "never" o controle ainda cai (0xC0000409) e mais casos ISO falham,
 # então o modo não foi adotado; a sonda continua na comparação como evidência.
 UAR_NEVER = "--fsanitize-address-use-after-return=never"
-# O ASan do LLVM, por padrão, representa as variáveis locais de cada função instrumentada com
-# um alloca dinâmico. No Windows x64 o catch roda como funclet que acessa o frame pai; o
-# relançamento a partir dele cai sob ASan (Q08-WIN-ASAN-EH-01). Frame estático mantém as
-# redzones de pilha (stack-buffer-overflow) e só deixa de usar o alloca dinâmico.
 NO_DYNAMIC_ALLOCA = "--asan-stack-dynamic-alloca=false"
+NO_STACK = "--asan-stack=false"
+# Q08-WIN-ASAN-EH-01. Controle de relançamento no Windows (CI 46970703063 e 46978656693):
+# cai com ASan em todas as formas de instrumentar a pilha (padrão, UAR=never, frame estático,
+# frame estático com alinhamento 16); passa só sem instrumentação de pilha. No Windows o ASan
+# fica com heap, use-after-free e globais; estouro de pilha é verificado no Linux.
+WINDOWS_STACK_LIMIT = (
+    "Windows D ASan runs with " + NO_STACK + ": with any stack instrumentation, rethrowing a D exception "
+    "from a catch handler crashes under LDC 1.40.0 ASan on Windows (Q08-WIN-ASAN-EH-01). Heap overflow, "
+    "use-after-free and globals stay checked on Windows; stack-buffer-overflow is checked on Linux only.")
 
 
 def d_sanitizer_flags(windows: bool) -> tuple[str, ...]:
-    """Flags D com ASan. Windows: layout de frame padrão do SEH e locais em frame estático."""
+    """Flags D com ASan. Windows: layout de frame padrão do SEH e pilha não instrumentada (ver limite)."""
     if windows:
-        return ("-g", "-fsanitize=address", NO_DYNAMIC_ALLOCA)
+        return ("-g", "-fsanitize=address", NO_STACK)
     return ("-g", "--frame-pointer=all", "-fsanitize=address")
 
 
@@ -181,6 +186,8 @@ def run_campaign(args: argparse.Namespace) -> dict:
     d_control = work / ("d-controls" + suffix)
     sanitizer_flags = d_sanitizer_flags(WINDOWS)
     report["sanitizer_d_flags"] = list(sanitizer_flags)
+    if WINDOWS:
+        report["limits"].append(WINDOWS_STACK_LIMIT)
     built, _ = campaign.run("d-address-build", ["ldc2", "-release", "-O", *sanitizer_flags,
         str(CONTROLS / "controles.d"), f"-of={d_control}"])
     if WINDOWS:
@@ -205,8 +212,10 @@ def run_campaign(args: argparse.Namespace) -> dict:
     if built["exit"] != 0:
         (incomplete if WINDOWS else failures).append("LDC ASan unavailable; inspect d-address-build/output.log")
     else:
+        # Sem instrumentação de pilha (Windows), o estouro de pilha vira lacuna medida, como o gc-boundary.
+        stack_expected = None if NO_STACK in sanitizer_flags else "stack-buffer-overflow"
         for mode, expected in (("clean", None), ("overflow", "heap-buffer-overflow"),
-                               ("uaf", "heap-use-after-free"), ("stack-overflow", "stack-buffer-overflow"),
+                               ("uaf", "heap-use-after-free"), ("stack-overflow", stack_expected),
                                ("gc-boundary", None)):
             step, _ = campaign.run(f"d-address-{mode}", [str(d_control), mode], env=env)
             if mode == "clean" and (step["exit"] != 0 or step["diagnostics"]):
@@ -215,6 +224,8 @@ def run_campaign(args: argparse.Namespace) -> dict:
                 failures.append(f"D ASan positive control {mode}")
             elif mode == "gc-boundary":
                 report["capabilities"]["gc_suballocation_overflow_detected"] = bool(step["diagnostics"])
+            elif mode == "stack-overflow":
+                report["capabilities"]["stack_buffer_overflow_detected"] = "stack-buffer-overflow" in step["diagnostics"]
         for mode in ("exception", "exception-rethrow"):
             eh, _ = campaign.run(f"d-address-{mode}", [str(d_control), mode], env=env)
             valid = eh["exit"] == 0 and not eh["diagnostics"]

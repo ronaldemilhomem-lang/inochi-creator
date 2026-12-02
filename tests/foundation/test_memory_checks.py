@@ -51,9 +51,12 @@ class MemoryChecks(unittest.TestCase):
 
 
 
-    def test_asan_flags_keep_platform_frame_layout(self):
+    def test_windows_asan_drops_only_stack_instrumentation(self):
+        # Q08-WIN-ASAN-EH-01: só sem instrumentação de pilha o relançamento passa (CI 46978656693).
         windows = memory.d_sanitizer_flags(True)
-        self.assertEqual(windows, ("-g", "-fsanitize=address", "--asan-stack-dynamic-alloca=false"))
-        # UAR=never foi testado (CI 46970703063) e piorou o Windows; não pode voltar sem nova evidência.
+        self.assertEqual(windows, ("-g", "-fsanitize=address", "--asan-stack=false"))
         self.assertNotIn(memory.UAR_NEVER, windows)
+        self.assertIn("stack-buffer-overflow is checked on Linux only", memory.WINDOWS_STACK_LIMIT)
+        # Linux continua com a pilha instrumentada e o controle positivo de estouro de pilha.
         self.assertEqual(memory.d_sanitizer_flags(False), ("-g", "--frame-pointer=all", "-fsanitize=address"))
+        self.assertNotIn(memory.NO_STACK, memory.d_sanitizer_flags(False))
