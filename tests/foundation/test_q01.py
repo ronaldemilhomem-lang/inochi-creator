@@ -70,10 +70,28 @@ class QualityGateTests(unittest.TestCase):
         self.root = Path(temp.name)
         for name in ("docs/qualidade/metas.json", "docs/dependencias.csv",
                      "tests/fixtures/q01/manifest.json", "tests/fixtures/q01/LICENSE",
-                     "docs/evidencias/etapas/dados/q01/hardware-profile-ci-runner.json"):
+                     "docs/evidencias/etapas/dados/q01/hardware-profile-ci-runner.json",
+                     "docs/decisoes/ADR-006-perfil-recomendado-adiado.md"):
             target = self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, target)
+
+    def set_stage_status(self, stage: str, status: str):
+        path = self.root / "docs/dependencias.csv"
+        with path.open(encoding="utf-8", newline="") as stream:
+            reader = csv.DictReader(stream)
+            fields, rows = reader.fieldnames, list(reader)
+        next(r for r in rows if r["etapa"] == stage)["status"] = status
+        with path.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+
+    def edit_profiles(self, change):
+        path = self.root / "docs/qualidade/metas.json"
+        metas = json.loads(path.read_text(encoding="utf-8"))
+        change({p["id"]: p for p in metas["perfis_hardware"]})
+        path.write_text(json.dumps(metas), encoding="utf-8")
 
     def set_records(self, records: dict):
         path = self.root / "docs/qualidade/metas.json"
@@ -101,21 +119,42 @@ class QualityGateTests(unittest.TestCase):
     def test_definitions_pass_but_missing_hardware_blocks(self):
         report = quality.check(self.root)
         self.assertFalse(report["q01_ready"])
-        self.assertEqual(len(report["hardware_blockers"]), 2)
+        self.assertEqual(report["hardware_blockers"], ["minimo: máquina real ainda não registrada"])
+        self.assertEqual([d["prazo_etapa"] for d in report["deferred_profiles"]], ["P19"])
         self.assertEqual((report["synthetic_models"], report["invalid_inputs"]), (3, 7))
 
     def test_cannot_mark_q01_complete_with_missing_hardware(self):
-        path = self.root / "docs/dependencias.csv"
-        with path.open(encoding="utf-8", newline="") as stream:
-            reader = csv.DictReader(stream)
-            fields, rows = reader.fieldnames, list(reader)
-        next(r for r in rows if r["etapa"] == "Q01")["status"] = "concluido"
-        with path.open("w", encoding="utf-8", newline="") as stream:
-            writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
-            writer.writeheader()
-            writer.writerows(rows)
+        self.set_stage_status("Q01", "concluido")
         with self.assertRaisesRegex(ValueError, "sem perfis de referência"):
             quality.check(self.root)
+
+    def test_real_minimum_and_deferred_recommended_make_q01_ready(self):
+        self.edit_profiles(lambda p: p["minimo"].update(registro=self.write_record("m.json", self.qualifying("minimo"))))
+        self.set_stage_status("Q01", "concluido")
+        report = quality.check(self.root)
+        self.assertTrue(report["q01_ready"])
+        self.assertEqual(report["deferred_profiles"][0]["id"], "recomendado")
+
+    def test_deferral_deadline_stage_cannot_finish_without_recommended(self):
+        self.edit_profiles(lambda p: p["minimo"].update(registro=self.write_record("m.json", self.qualifying("minimo"))))
+        self.set_stage_status("P19", "concluido")
+        with self.assertRaisesRegex(ValueError, "P19 marcada como concluída sem o perfil recomendado"):
+            quality.check(self.root)
+
+    def test_invalid_deferrals_are_refused(self):
+        adiado = {"decisao": "docs/decisoes/ADR-006-perfil-recomendado-adiado.md", "prazo_etapa": "P19"}
+        cases = {
+            "não pode ser adiado": lambda p: p["minimo"].update(adiado=dict(adiado)),
+            "sem decisão registrada": lambda p: p["recomendado"]["adiado"].update(decisao="docs/nao-existe.md"),
+            "etapa-prazo inválida": lambda p: p["recomendado"]["adiado"].update(prazo_etapa="Z99"),
+        }
+        original = (self.root / "docs/qualidade/metas.json").read_text(encoding="utf-8")
+        for message, change in cases.items():
+            with self.subTest(message):
+                (self.root / "docs/qualidade/metas.json").write_text(original, encoding="utf-8")
+                self.edit_profiles(change)
+                with self.assertRaisesRegex(ValueError, message):
+                    quality.check(self.root)
 
     def test_real_ci_runner_profile_does_not_qualify(self):
         ci = "docs/evidencias/etapas/dados/q01/hardware-profile-ci-runner.json"

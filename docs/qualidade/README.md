@@ -24,7 +24,7 @@ powershell -ExecutionPolicy Bypass -File tools\hardware_profile.ps1 -Output perf
 
 Os dois coletores só leem informações e não acessa a rede. Registra Windows, CPU, RAM, GPU com driver e VRAM, versão e renderizador do OpenGL, monitores, discos, câmeras, plano de energia e as condições de ensaio previstas (1280×720, sem captura). Não coleta nome da máquina, usuário, números de série, MAC, IPs nem IDs de dispositivo; recusa gravar se o nome da máquina ou do usuário aparecer na saída. Os requisitos publicados saem desses perfis, depois que as metas forem medidas neles.
 
-`tools/check_q01.py` confere os registros apontados em `metas.json` → `perfis_hardware`. Não qualificam: runner de CI, Windows Server, máquina virtual, OpenGL abaixo de 3.2, renderizador por software (llvmpipe, GDI Generic etc.) ou o mesmo PC nos dois perfis. A Q01 não pode ser marcada concluída enquanto houver bloqueio.
+`tools/check_q01.py` confere os registros apontados em `metas.json` → `perfis_hardware`. Não qualificam: runner de CI, Windows Server, máquina virtual, OpenGL abaixo de 3.2, renderizador por software (llvmpipe, GDI Generic etc.) ou o mesmo PC nos dois perfis. A Q01 não pode ser marcada concluída enquanto houver bloqueio. O recomendado está adiado até a P19 ([ADR-006](../decisoes/ADR-006-perfil-recomendado-adiado.md)); a P19 não conclui sem ele.
 
 ## Fixtures
 

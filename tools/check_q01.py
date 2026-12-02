@@ -6,6 +6,10 @@ docs/qualidade/metas.json (profiles, hardware rules, stable release), the proced
 manifest and profiles written by tools/hardware_profile.py or tools/hardware_profile.ps1 (same JSON). Passing verifies records; it
 never approves the application. Q01 cannot be marked complete while a profile is missing
 or does not qualify.
+
+Only the recommended profile may be deferred, by an owner decision recorded in an ADR
+(metas.json -> perfis_hardware -> "adiado"). The deferral names the stage that needs the
+record ("prazo_etapa"); that stage cannot be marked complete while the record is missing.
 SPDX-License-Identifier: BSD-2-Clause
 """
 from __future__ import annotations
@@ -81,6 +85,22 @@ def hardware_fingerprint(record: dict) -> tuple:
     return cpu, gpus, memory, disks
 
 
+def deferral(root: Path, profile: dict, stages: dict) -> dict:
+    """Validate an owner-approved deferral of the recommended profile."""
+    name, info = profile["id"], profile["adiado"] or {}
+    if name != "recomendado":
+        raise ValueError(f"o perfil {name} não pode ser adiado; só o recomendado")
+    decision, stage = info.get("decisao") or "", info.get("prazo_etapa") or ""
+    path = (root / decision).resolve()
+    if not decision or not path.is_relative_to(root.resolve()) or not path.is_file():
+        raise ValueError(f"adiamento do {name} sem decisão registrada no repositório: {decision!r}")
+    if stage not in stages or stage == "Q01":
+        raise ValueError(f"adiamento do {name} com etapa-prazo inválida: {stage!r}")
+    if stages[stage]["status"] == "concluido":
+        raise ValueError(f"{stage} marcada como concluída sem o perfil {name} registrado")
+    return {"id": name, "prazo_etapa": stage, "decisao": decision}
+
+
 def check(root: Path) -> dict:
     metas = json.loads((root / METAS).read_text(encoding="utf-8"))
     if metas.get("liberacao_estavel") != STABLE_RELEASE:
@@ -94,10 +114,15 @@ def check(root: Path) -> dict:
     profiles, rules = metas["perfis_hardware"], metas["regras_hardware"]
     if {p["id"] for p in profiles} != {"minimo", "recomendado"}:
         raise ValueError("perfis mínimo e recomendado não definidos")
-    blockers, records = [], {}
+    with (root / "docs/dependencias.csv").open(encoding="utf-8", newline="") as stream:
+        stages = {row["etapa"]: row for row in csv.DictReader(stream)}
+    blockers, records, deferred = [], {}, []
     for profile in profiles:
         if not profile.get("registro"):
-            blockers.append(f"{profile['id']}: máquina real ainda não registrada")
+            if "adiado" in profile:
+                deferred.append(deferral(root, profile, stages))
+            else:
+                blockers.append(f"{profile['id']}: máquina real ainda não registrada")
             continue
         path = (root / profile["registro"]).resolve()
         if not path.is_relative_to(root.resolve()) or not path.is_file():
@@ -108,13 +133,13 @@ def check(root: Path) -> dict:
     if len(records) == 2 and hardware_fingerprint(records["minimo"]) == hardware_fingerprint(records["recomendado"]):
         blockers.append("recomendado: mesmo hardware do perfil mínimo (CPU, GPU, memória e discos internos); "
                         "o recomendado precisa ser outro PC")
-    with (root / "docs/dependencias.csv").open(encoding="utf-8", newline="") as stream:
-        q01 = next(row for row in csv.DictReader(stream) if row["etapa"] == "Q01")
+    q01 = stages["Q01"]
     ready = not blockers
     if q01["status"] == "concluido" and not ready:
         raise ValueError("Q01 marcada como concluída sem perfis de referência válidos")
     return {"schema_version": 1, "stage": "Q01", "synthetic_models": len(valid),
             "invalid_inputs": len(manifest["files"]) - len(valid), "hardware_blockers": blockers,
+            "deferred_profiles": deferred,
             "q01_ready": ready, "q01_status": q01["status"], "application_validated": False}
 
 

@@ -14,7 +14,7 @@ Q01, P01/P02 e análise de CI podem avançar sem adicionar recursos dependentes 
 
 P03 concluída: contrato da ABI C v1, ADR-005 e piloto verificado em Windows x64 e Linux. Ela é pré-requisito de Q03 (liberada com a Q02), P06 (falta P05), P10 e P17 (faltam A06).
 
-Bloqueio da A06: Q01 precisa das máquinas reais mínima e recomendada, registradas com `tools/hardware_profile.ps1` e aceitas por `tools/check_q01.py --require-ready`. Isso depende do dono do projeto.
+Bloqueio da A06: Q01 precisa do perfil mínimo real (notebook Galaxy Book4 do dono), registrado com `tools/hardware_profile.py` e aceito por `tools/check_q01.py --require-ready`. O recomendado foi adiado até a P19 (ADR-006).
 
 Q01 unificada: `inochivtuber/q01-unificacao` incorpora o PR #2 (corpus procedural, ciclo no SDK, sonda OpenGL e sete casos críticos). O PR #2 pode ser fechado; a origem de cada parte está no relatório da Q01.
 

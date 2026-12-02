@@ -198,7 +198,13 @@
    "sistema": "Windows 10/11 x64",
    "nucleos_propostos": 6,
    "ram_gib_proposta": 16,
-   "registro": null
+   "registro": null,
+   "adiado": {
+    "decisao": "docs/decisoes/ADR-006-perfil-recomendado-adiado.md",
+    "data": "2026-12-02",
+    "prazo_etapa": "P19",
+    "motivo": "o dono ainda não tem um segundo PC mais forte; a P19 é a primeira etapa que mede a meta do PC recomendado (M02)"
+   }
   }
  ],
  "regras_hardware": {
