@@ -11,6 +11,13 @@ pragma(inline, false) void leakNative() {
     volatileStore(p, cast(ubyte)42);
 }
 
+/// Lê além de um array local: calibra as redzones de pilha do ASan (stack-buffer-overflow).
+pragma(inline, false) ubyte stackPeek(size_t offset) {
+    ubyte[8] local;
+    volatileStore(local.ptr, cast(ubyte)42);
+    return volatileLoad(local.ptr + offset);
+}
+
 pragma(inline, false) void rethrowException() {
     try { throw new Exception("Q08 controlled rethrow"); }
     catch (Exception error) { throw error; }
@@ -29,6 +36,7 @@ int main(string[] args) {
         catch (Exception) { writeln("Q08_RETHROW_CAUGHT"); return 0; }
     }
     if (mode == "leak") { leakNative(); return 0; }
+    if (mode == "stack-overflow") { writeln(stackPeek(offset)); return 0; }
     if (mode == "gc-boundary") {
         auto data = new ubyte[](8);
         // Deliberately bypass D bounds checks: probes visibility inside a GC allocation.
