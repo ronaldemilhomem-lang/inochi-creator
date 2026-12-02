@@ -1,0 +1,81 @@
+{
+    "cases": [
+        {
+            "detail": "",
+            "id": "IN01",
+            "ms": 0.0589999999999999969,
+            "name": "sdk_abi_json",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN02",
+            "ms": 0.0459999999999999992,
+            "name": "buffer_falha_recupera",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN03",
+            "ms": 0.0140000000000000003,
+            "name": "excecao_cpp_recupera",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN04",
+            "ms": 0.0519999999999999976,
+            "name": "ownership_gc_serializacao",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN05",
+            "ms": 0.0100000000000000002,
+            "name": "cancelamento_sem_aplicar",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN06",
+            "ms": 0.0269999999999999997,
+            "name": "callback_falha_gc",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN07",
+            "ms": 0.0299999999999999989,
+            "name": "modulo_ausente_preserva_sdk",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN08",
+            "ms": 0.0680000000000000049,
+            "name": "abi_incompativel_recupera",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN09",
+            "ms": 0.0509999999999999967,
+            "name": "simbolo_ausente_recupera",
+            "native_live_after": 0,
+            "passed": true
+        }
+    ],
+    "failed": 0,
+    "passed": 9,
+    "result": "aprovado",
+    "scope": "SDK MeshData \/ P03 ABI \/ JSON; no production IPC or Session runtime",
+    "stage": "Q03"
+}

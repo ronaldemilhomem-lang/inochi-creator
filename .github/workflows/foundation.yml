@@ -422,6 +422,55 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+  integracao:
+    name: Integracao Q03 - ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+      - name: Preparar o LDC fixado
+        run: python tools/setup_ldc.py --destination "${{ runner.temp }}/ivt-ldc"
+      - name: SDK, ABI e serializacao no mesmo processo (Linux)
+        if: runner.os == 'Linux'
+        run: python tools/run_integration_tests.py --prepare-deps
+      - name: SDK e DLL por caminho Unicode (Windows x64)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          $env:PATH = (@($env:PATH -split ';' | Where-Object { $_ -notlike '*Strawberry*' })) -join ';'
+          python tools/run_integration_tests.py --prepare-deps
+          exit $LASTEXITCODE
+      - name: Exibir resultados sem concluir os cenarios ausentes
+        if: always()
+        shell: python
+        run: |
+          from pathlib import Path
+          p = Path("artifacts/integracao-q03.json")
+          print(p.read_text(encoding="utf-8") if p.exists() else "Relatorio ausente; consultar logs.")
+      - name: Guardar evidencias Q03
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: integracao-q03-${{ runner.os }}
+          path: |
+            artifacts/integracao-q03.json
+            build/integracao-q03/logs/
+            build/integracao-q03/cases.json
+          if-no-files-found: warn
+          retention-days: 30
+
   fixtures:
     name: Fixtures Q01 - oficiais, corpus procedural e SDK fixado
     runs-on: ubuntu-24.04
