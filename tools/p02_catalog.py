@@ -172,11 +172,19 @@ def fetch(cand: dict, work: Path) -> Path:
     return repo
 
 
+def iso(text: str) -> dt.datetime:
+    """Data ISO do Git. O Git 2.56 escreve UTC como 'Z'; o 2.43, como '+00:00'."""
+    text = text.strip()
+    return dt.datetime.fromisoformat(text[:-1] + "+00:00" if text.endswith("Z") else text)
+
+
 def measure(repo: Path, commit: str) -> dict:
-    date = git(repo, "log", "-1", "--format=%cI", commit).strip()
+    when = iso(git(repo, "log", "-1", "--format=%cI", commit))
     roots = git(repo, "rev-list", "--max-parents=0", commit).split()
-    first = min(git(repo, "log", "-1", "--format=%cI", r).strip() for r in roots)
-    since = (dt.datetime.fromisoformat(date) - dt.timedelta(days=365)).isoformat()
+    # Compara instantes, não texto: fusos diferentes não podem mudar a ordem.
+    first = min(iso(git(repo, "log", "-1", "--format=%cI", r)) for r in roots).isoformat()
+    date = when.isoformat()
+    since = (when - dt.timedelta(days=365)).isoformat()
     recent = git(repo, "log", f"--since={since}", "--format=%aE", commit).split()
     authors = git(repo, "log", "--format=%aE", commit).split()
     return {

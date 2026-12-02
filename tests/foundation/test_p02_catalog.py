@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from p02_catalog import CATALOG, CatalogError, check, load, measure, verify_candidate  # noqa: E402
+from p02_catalog import CATALOG, CatalogError, check, iso, load, measure, verify_candidate  # noqa: E402
 
 HAS_GIT = shutil.which("git") is not None
 
@@ -165,6 +165,14 @@ class CatalogVerifyTests(unittest.TestCase):
         self.cand["commit"] = "1" * 40
         result = verify_candidate(self.cand, self.work)
         self.assertFalse(result["ok"])
+
+    def test_dates_do_not_depend_on_git_version_or_timezone_text(self):
+        # Git 2.56 (runners do CI) escreve 'Z'; Git 2.43 escreve '+00:00'.
+        self.assertEqual(iso("2026-01-02T03:04:05Z"), iso("2026-01-02T03:04:05+00:00"))
+        self.assertEqual(iso("2026-01-02T03:04:05Z").isoformat(), "2026-01-02T03:04:05+00:00")
+        # Como texto, "03:00-05:00" viria antes; como instante, é 08:00 UTC, depois das 05:00 UTC.
+        dates = ["2026-01-02T03:00:00-05:00", "2026-01-02T05:00:00+00:00"]
+        self.assertEqual(min(dates, key=iso), "2026-01-02T05:00:00+00:00")
 
     def test_measure_counts_only_history_up_to_the_pinned_commit(self):
         (self.source / "ik.cpp").write_bytes(self.code + b"// depois\n")

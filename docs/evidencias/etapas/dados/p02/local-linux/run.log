@@ -1,5 +1,5 @@
-# P02 local Linux - 2026-12-02T16:41:25Z
-# commit base: 72cac85c83c3e33e45c72fe28c367b4e9337f877 (alterações da P02 ainda não commitadas)
+# P02 local Linux - 2026-12-02T16:47:16Z
+# commit base: f5babd9725964a255180ffa8d2c9b2786b465869 + correção de datas (ainda não commitada)
 git version 2.43.0
 Python 3.13.18
 Linux 6.18.44-fc-v1098 x86_64
@@ -36,7 +36,7 @@ saida=0
 
 $ python3 -m unittest discover -s tests/foundation
 ----------------------------------------------------------------------
-Ran 125 tests in 4.395s
+Ran 126 tests in 4.215s
 
 OK (skipped=2)
 saida=0
