@@ -17,6 +17,7 @@ import abi_pilot as abi
 import run_unit_tests as unit
 
 ROOT = unit.ROOT
+CASE_IDS = tuple(f"IN{i:02}" for i in range(1, 12))
 
 
 def suite_failures(suite: dict | None) -> list[str]:
@@ -24,11 +25,11 @@ def suite_failures(suite: dict | None) -> list[str]:
         return ["missing case report"]
     cases = suite["cases"]
     failures = []
-    if len(cases) != 9 or {c["id"] for c in cases} != {f"IN{i:02}" for i in range(1, 10)}:
+    if len(cases) != len(CASE_IDS) or {c["id"] for c in cases} != set(CASE_IDS):
         failures.append("missing or duplicate integration case")
     if any(c.get("passed") is not True or c.get("native_live_after") != 0 for c in cases):
         failures.append("case failure or retained native allocation")
-    if suite.get("result") != "aprovado" or suite.get("passed") != 9 or suite.get("failed") != 0:
+    if suite.get("result") != "aprovado" or suite.get("passed") != len(CASE_IDS) or suite.get("failed") != 0:
         failures.append("inconsistent or failing summary")
     return failures
 

@@ -68,4 +68,6 @@ O job `repeat-build` (A05) compila duas vezes do zero e reprova se o Windows nã
 
 - [Q03](evidencias/etapas/Q03.md): primeiro incremento de integração SDK/ABI/serialização, sem novas dependências; Q03 continua em andamento.
 
+- [Q07](evidencias/etapas/Q07.md): diagnósticos D e analisadores C/C++, com controles positivos/negativos e baseline restrito de terceiros.
+
 - [P02](evidencias/etapas/P02.md) e [catálogo](p02/catalogo.json): 17 editores e runtimes de rigging, 58 classes/funções fixadas por commit e SHA-256, maturidade medida no Git e riscos; nenhum código copiado. Concluída; CI 17/17 em Linux e Windows.

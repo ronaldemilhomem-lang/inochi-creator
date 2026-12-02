@@ -9,7 +9,7 @@ Cobertos por caso crítico: 39 de 89.
 | C01 | Procedimento | A04, A05 | — | BASE.lock registra SHA, tag, formato e combinação que compila e passa testes de modelos originais. |
 | C02 | Procedimento | A04, P20 | — | Build limpo repetível em Windows x64; inventário de dependências e versões completo, sem resolução aberta no build final. |
 | C03 | Adiado (fontes) | A01, P02 | — | docs/mapa-codigo.csv rastreia cada função externa integrada; rejeições justificadas por teste ou licença. |
-| C04 | Procedimento | P03, A05 | QC21 | Teste D/C++ de ida e volta, ownership, erros e chamadas concorrentes; nenhum pânico/exceção cruza a ABI; processo auxiliar pode falhar sem derrubar editor. |
+| C04 | Procedimento | P03, A05 | QC21, QC31 | Teste D/C++ de ida e volta, ownership, erros e chamadas concorrentes; nenhum pânico/exceção cruza a ABI; processo auxiliar pode falhar sem derrubar editor. |
 | C05 | Procedimento | P06, D04, D05, D06 | QC19 | Round-trip preserva dados; teste de poses combinadas, IK, física e limites. Escolha registrada antes de D04–D06. |
 | C06 | Procedimento | D06, J04 | QC06, QC19 | 10 poses e combinações extremas + animação e física; comparação visual/geométrica no Session original quando compatível e no runtime estendido para todos os recursos aprovados. |
 | C07 | Procedimento | P01, P20, Q16 | QC20 | Zero dependência distribuída com licença desconhecida ou não aprovada. Avisos, fontes correspondentes, patches e obrigações verificadas por componente. |
@@ -19,7 +19,7 @@ Cobertos por caso crítico: 39 de 89.
 | A01 | Decidido | A01, A02, A03, A04, A05, A06, P20 | — | Grafo acíclico com gates por requisito. Nenhum trabalho dependente inicia antes da aprovação; todos os 100 IDs preservados. |
 | A02 | Procedimento | A01, Q01 | — | Grafo sem ciclos; toda etapa fora da fase 0 tem pelo menos uma predecessora. |
 | A03 | Decidido | A01, B04 | — | Verificação de imports e contratos; nenhum ciclo; runtime validado. |
-| A04 | Procedimento | P03, Q03 | QC21 | Testes de versão, buffers inválidos, cancelamento e ownership; contrato por módulo. |
+| A04 | Procedimento | P03, Q03 | QC21, QC31 | Testes de versão, buffers inválidos, cancelamento e ownership; contrato por módulo. |
 | A05 | Procedimento | P03, Q08, Q12 | QC30 | Sem regressão de p95 e sem pausas perceptíveis no cenário de referência; perfil e orçamento aprovados em Q12. |
 | A06 | Procedimento | P14, I03, Q09 | QC28 | Entradas inválidas e excesso de mensagens não derrubam editor; reconexão, cancelamento e recuperação testados. |
 | A07 | Decidido | P20, A03 | — | Um registro de decisão (docs/decisoes/) por substituição, atendendo aos 3 itens. |

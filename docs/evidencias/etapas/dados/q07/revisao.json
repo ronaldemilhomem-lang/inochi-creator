@@ -1,0 +1,55 @@
+{
+  "scope": "Revisão manual dos pontos de risco selecionados; não auditoria exaustiva de todo o código",
+  "items": [
+    {
+      "file": "pilotos/p03-abi/d/source/ivt/piloto/package.d",
+      "symbols": [
+        "Pilot.transform",
+        "Pilot.subdivide"
+      ],
+      "finding": "Q07-ABI-XY-01",
+      "severity": "S3",
+      "result": "Ímpar era truncado por length/2; IN10/IN11 falham antes e passam após recusa explícita IVT_ERR_INVALID_ARGUMENT. ABI C e casos anteriores preservados.",
+      "sha256": "e21dbd7a6237bebe6224349cf4a1df3ce5c7b674979a8c46901e6c5d90229e5f"
+    },
+    {
+      "file": "pilotos/p03-abi/modulo/src/ivt_piloto.cpp",
+      "symbols": [
+        "guard",
+        "copy_out",
+        "ivt_piloto_transform",
+        "ivt_piloto_subdivide"
+      ],
+      "result": "Revisados ponteiros/tamanhos, limites antes da escrita, RAII, status e contenção de exceções. Não é prova de segurança nem revisão de toda dependência nativa.",
+      "sha256": "582cdfda48314e1e28fdd20026b4511e278ceae690b0e086c6e7086b2fabc1f8"
+    },
+    {
+      "file": "pilotos/p03-abi/d/source/ivt/piloto/loader.d",
+      "symbols": [
+        "NativeLibrary.openPath",
+        "NativeLibrary.openWide"
+      ],
+      "result": "Mantido carregamento restrito e Unicode da P03; não trocado pelo LoadLibraryA da dependência com limitação conhecida.",
+      "sha256": "2224053f2f80fb52be790b390e5c65bdf651737301c4032711fd03b4962056a7"
+    },
+    {
+      "file": "source/creator/io/save.d",
+      "symbols": [
+        "incFileSave",
+        "CloseAskHandler"
+      ],
+      "result": "Mantido fechamento condicionado ao sucesso de incFileSave, correção A02. Recuperação/Windows limpo continuam em seus gates.",
+      "sha256": "2dd6f65ff79013b351471a9ba91d7186c67105755947d696b5a3e1a88a47eb81"
+    },
+    {
+      "file": ".deps/fghj/source/fghj/fghj.d",
+      "symbols": [
+        "Fghj.kind",
+        "Fghj.toStringImpl"
+      ],
+      "finding": "Q07-FGHJ-01",
+      "result": "Lançamento de instância imutável confirmado em 168/244; depreciações revisadas por hash, mantidas visíveis; migração de compilador exige revisão.",
+      "sha256": "0f6a11e83380a57ff481dd6c7130f8b89a9af7eab618ea8712f8344f2f8666fa"
+    }
+  ]
+}

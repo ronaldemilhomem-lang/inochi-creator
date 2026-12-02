@@ -153,6 +153,35 @@ void rejectedVariant(string path, BindStatus expected) {
 void wrongVersion() { rejectedVariant(variantV2, BindStatus.versionMismatch); roundtrip(); }
 void missingSymbol() { rejectedVariant(variantIncomplete, BindStatus.missingSymbol); roundtrip(); }
 
+void oddTransformBuffers() {
+    auto m = model(); const before = inToJson(m);
+    auto pilot = Pilot.create();
+    auto input = xy(m); auto output = new float[input.length];
+    bool refused;
+    try pilot.transform(input ~ 123f, matrix, output);
+    catch (IvtError error) { refused = error.status == IVT_ERR_INVALID_ARGUMENT; }
+    exige(refused, "entrada XY ímpar precisa ser recusada, sem truncar o último valor");
+    refused = false;
+    auto oddOutput = new float[input.length + 1];
+    try pilot.transform(input, matrix, oddOutput);
+    catch (IvtError error) { refused = error.status == IVT_ERR_INVALID_ARGUMENT; }
+    exige(refused, "saída XY ímpar precisa ser recusada");
+    exigeIgual(inToJson(m), before, "buffers inválidos não alteram o SDK");
+    pilot.transform(input, matrix, output);
+    exigeIgual(output[0], 3f, "handle funciona depois da recusa local");
+}
+
+void oddSubdivision() {
+    auto m = model(); const before = inToJson(m);
+    auto pilot = Pilot.create(); bool refused;
+    try pilot.subdivide(xy(m) ~ 123f, 1);
+    catch (IvtError error) { refused = error.status == IVT_ERR_INVALID_ARGUMENT; }
+    exige(refused, "polígono XY ímpar precisa ser recusado antes da ABI");
+    exigeIgual(ivt_piloto_debug_live_objects(), 1UL, "nenhum buffer retido");
+    exigeIgual(inToJson(m), before, "polígono inválido não altera modelo");
+    exigeIgual(pilot.subdivide(xy(m), 1).length, 12UL, "operação válida posterior funciona");
+}
+
 int main(string[] args) {
     string reportPath;
     getopt(args, "module", &modulePath, "v2", &variantV2, "incomplete", &variantIncomplete, "report", &reportPath);
@@ -169,7 +198,9 @@ int main(string[] args) {
         Caso("IN06", "integracao", "callback_falha_gc", Tipo.comportamento, false, &callbackFailure),
         Caso("IN07", "integracao", "modulo_ausente_preserva_sdk", Tipo.comportamento, false, &missingModule),
         Caso("IN08", "integracao", "abi_incompativel_recupera", Tipo.comportamento, false, &wrongVersion),
-        Caso("IN09", "integracao", "simbolo_ausente_recupera", Tipo.comportamento, false, &missingSymbol)
+        Caso("IN09", "integracao", "simbolo_ausente_recupera", Tipo.comportamento, false, &missingSymbol),
+        Caso("IN10", "integracao", "xy_impar_transformacao", Tipo.comportamento, false, &oddTransformBuffers),
+        Caso("IN11", "integracao", "xy_impar_subdivisao", Tipo.comportamento, false, &oddSubdivision)
     ];
     JSONValue[] rows; size_t failed;
     foreach (test; cases) {
