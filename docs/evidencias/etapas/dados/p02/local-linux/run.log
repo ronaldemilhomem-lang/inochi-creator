@@ -1,0 +1,63 @@
+# P02 local Linux - 2026-12-02T16:41:25Z
+# commit base: 72cac85c83c3e33e45c72fe28c367b4e9337f877 (alterações da P02 ainda não commitadas)
+git version 2.43.0
+Python 3.13.18
+Linux 6.18.44-fc-v1098 x86_64
+
+$ python3 tools/p02_catalog.py check
+{
+  "candidatos": 17,
+  "simbolos": 58,
+  "eixos": [
+    "autorig",
+    "deformacao",
+    "fisica",
+    "formato",
+    "ik",
+    "importacao",
+    "malha",
+    "ossos",
+    "parametros",
+    "pesos"
+  ],
+  "decisoes": {
+    "reaproveitar": 0,
+    "adaptar": 4,
+    "referencia": 10,
+    "rejeitar": 3
+  },
+  "arquivos_externos_no_repositorio": 0
+}
+saida=0
+
+$ python3 tools/p02_catalog.py verify --work <nova> --output verify.json
+{"candidatos": 17, "simbolos_conferidos": 58, "aprovados": 17, "reprovados": []}
+saida=0
+
+$ python3 -m unittest discover -s tests/foundation
+----------------------------------------------------------------------
+Ran 125 tests in 4.395s
+
+OK (skipped=2)
+saida=0
+
+$ python3 tools/validate_plan.py
+{
+  "etapas": 100,
+  "pendencias": 89,
+  "grafo_aciclico": true,
+  "status": {
+    "concluido": 8,
+    "pendente": 88,
+    "em_andamento": 4
+  },
+  "liberadas": [
+    "Q01",
+    "P02",
+    "Q03",
+    "Q07",
+    "Q08"
+  ],
+  "pontos_integracao": 32
+}
+saida=0

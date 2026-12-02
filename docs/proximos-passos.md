@@ -35,3 +35,5 @@ Ordem solicitada: prosseguir com **Q08 antes da Q03**. A instrumentação, contr
 Q08: campanha Linux executada, bloqueio Q08-WIN-ASAN-EH-01 reproduzido sem SDK (LDC/ASan/Windows, rethrow). Continua em andamento. A orientação posterior de avançar ao próximo trabalho permite iniciar Q03, liberada por Q02/P03, preservando esse bloqueio.
 
 Q03 iniciada em `inochivtuber/q03-integracao`: nove fluxos SDK MeshData ↔ ABI P03 ↔ serialização, com falhas e recuperação. Integrações de IPC e runtime continuam pendentes de contratos reais; o primeiro incremento não conclui a etapa.
+
+P02 iniciada em `inochivtuber/p02-rigging`: catálogo de 17 projetos (Rigby2D, os dois OpenBone e LibreToon citados na R03/R04, além de nijigenerate/nijilive, OpenToonz, Godot e outros), conferido por `tools/p02_catalog.py`. Quatro candidatos a adaptar em pilotos (nijilive e OpenToonz na P05, Godot na P06, autorig do nijigenerate na H02); C03, R03 e R04 continuam pendentes. Depois do CI, segue a **Q07**.

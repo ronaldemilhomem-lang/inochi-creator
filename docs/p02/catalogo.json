@@ -1,0 +1,1249 @@
+{
+  "schema_version": 1,
+  "etapa": "P02",
+  "descricao": "Catálogo de editores e runtimes de rigging 2D comparados na P02. Decisões seguem a C03 (reaproveitar, adaptar, referencia, rejeitar) e a política de licenças C07/ADR-004. Nenhum código destes projetos foi copiado; 'adaptar' significa candidato a piloto na etapa indicada, não aprovação.",
+  "data_consulta": "2026-12-02",
+  "nao_verificados": [
+    {
+      "nome": "Ayatsuri2D",
+      "fonte": "https://gitlab.com/explore/projects/topics/Live2D-alternative",
+      "motivo": "Hospedado no gitlab.com, que a rede deste ambiente bloqueou (CONNECT 403). Sem commit, licença nem código conferidos; a descrição pública fala em leitura e escrita de moc3, formato proprietário do Live2D."
+    }
+  ],
+  "candidatos": [
+    {
+      "id": "nijigenerate",
+      "nome": "nijigenerate",
+      "tipo": "editor",
+      "linguagem": "D",
+      "repositorio": "https://github.com/nijigenerate/nijigenerate",
+      "commit": "4fcb5e1c87f920c13bdc8dec6fe5774c3c9fccce",
+      "licenca": {
+        "spdx": "BSD-2-Clause",
+        "categoria": "permissiva",
+        "arquivo": "LICENSE",
+        "sha256": "4422ee04c2a3a124dbf46d8c8bc0441585baebf8c64f5fa676436aa999723b84"
+      },
+      "decisao": "adaptar",
+      "resumo": "Fork do Inochi Creator 0.8 mantido pelo projeto nijigenerate. Mesma linguagem (D), mesma interface (i2d-imgui 0.8.0) e mesma licença; acrescenta autorig determinístico, auto-malha e ossos de profundidade sobre o runtime nijilive.",
+      "maturidade": {
+        "commits": 2322,
+        "autores_total": 35,
+        "primeiro_commit": "2020-11-19T23:31:09+01:00",
+        "data_commit": "2026-10-13T01:05:32+09:00",
+        "commits_365d": 383,
+        "autores_365d": 4
+      },
+      "simbolos": [
+        {
+          "eixo": "autorig",
+          "arquivo": "source/nijigenerate/autorig/deterministic/pipeline.d",
+          "simbolo": "ngRigModelWorkflow",
+          "linha": 48,
+          "decisao": "adaptar",
+          "etapa": "H02",
+          "nota": "Fluxo observar, compilar, malha, bake, controles e verificação; determinístico, sem serviço online. Alinha-se a R03/R04 e precisa de fixtures próprias antes de qualquer adaptação.",
+          "sha256": "8c81ca8e50cab8dc06519daa400907f4f88b673768834ccdbb351a3e741b34ad"
+        },
+        {
+          "eixo": "malha",
+          "arquivo": "source/nijigenerate/commands/automesh/dynamic.d",
+          "simbolo": "AutoMeshKey",
+          "linha": 129,
+          "decisao": "referencia",
+          "etapa": "P04",
+          "nota": "Registro dinâmico dos geradores de malha; o algoritmo vencedor é decidido na P04.",
+          "sha256": "05a095913a62a99a6f26c0841075777170ef75da3872acdf6d9d1a7b72e26133"
+        },
+        {
+          "eixo": "ossos",
+          "arquivo": "source/nijigenerate/actions/depthbone.d",
+          "simbolo": "DepthBoneConstraintChangeAction",
+          "linha": 195,
+          "decisao": "referencia",
+          "etapa": "P06",
+          "nota": "Ação com desfazer para restrições de ossos de profundidade; depende dos nós ExDepthBone do nijilive.",
+          "sha256": "f6e8dee06dcbbc898ca0b3115a4ad1778379d21605ee8b6d2c08cda95deca366"
+        },
+        {
+          "eixo": "fisica",
+          "arquivo": "source/nijigenerate/autorig/deterministic/physics.d",
+          "simbolo": "ngRigPhysicsPolicy",
+          "linha": 39,
+          "decisao": "referencia",
+          "etapa": "P09",
+          "nota": "Política de física do autorig lida de JSON embutido no executável.",
+          "sha256": "adafaafc936f8e777259f439cb629dcd7e454842eeb1d40ce64524c43e06531d"
+        }
+      ],
+      "riscos": [
+        {
+          "id": "NIJI-FMT",
+          "severidade": "alto",
+          "descricao": "Os nós novos vivem no runtime nijilive, cujo formato diverge do Inochi2D 0.8.7 fixado no BASE.lock. Adotar recursos exige conversão ou extensão do SDK, decidida em D06/H01."
+        },
+        {
+          "id": "NIJI-DEP",
+          "severidade": "medio",
+          "descricao": "O dub.sdl acrescenta vibe-d:http, mcp, dportals e um psd-d próprio em vendor/. Cada dependência precisaria passar pela P01 e pela P20."
+        },
+        {
+          "id": "NIJI-HIST",
+          "severidade": "baixo",
+          "descricao": "O histórico inclui os commits herdados do Inochi Creator; as contagens de maturidade não medem só o trabalho do fork."
+        }
+      ]
+    },
+    {
+      "id": "nijilive",
+      "nome": "nijilive",
+      "tipo": "runtime",
+      "linguagem": "D",
+      "repositorio": "https://github.com/nijigenerate/nijilive",
+      "commit": "0d9589a0e53343f158925adfbd5218d5014aaee0",
+      "licenca": {
+        "spdx": "BSD-2-Clause",
+        "categoria": "permissiva",
+        "arquivo": "LICENSE",
+        "sha256": "67b9e131c694cb3af3dc7d055b951c11ff71a9273d668431e7d2600b7764767c"
+      },
+      "decisao": "adaptar",
+      "resumo": "Runtime derivado do Inochi2D 0.8 usado pelo nijigenerate. Traz deformadores em grade e em curva, física com integrador próprio e o mesmo modelo de bindings de parâmetros.",
+      "maturidade": {
+        "commits": 1016,
+        "autores_total": 16,
+        "primeiro_commit": "2020-10-09T00:14:09+02:00",
+        "data_commit": "2026-10-22T01:38:14+09:00",
+        "commits_365d": 239,
+        "autores_365d": 2
+      },
+      "simbolos": [
+        {
+          "eixo": "deformacao",
+          "arquivo": "source/nijilive/core/nodes/deformer/grid.d",
+          "simbolo": "GridDeformer",
+          "linha": 38,
+          "decisao": "adaptar",
+          "etapa": "P05",
+          "nota": "Deformador em grade com cache por célula. Comparar com o original e com libigl na P05.",
+          "sha256": "7e0445c83bff1753bba07e5f3b0a4143d920819a93fb4f6caf388425bddfa799"
+        },
+        {
+          "eixo": "deformacao",
+          "arquivo": "source/nijilive/core/nodes/deformer/path.d",
+          "simbolo": "PathDeformer",
+          "linha": 48,
+          "decisao": "adaptar",
+          "etapa": "P05",
+          "nota": "Deformação ao longo de curva (cabelo, cauda, mangas).",
+          "sha256": "1faf853344995bfe224e98f0f774ab3596f210c27eab8815d6db21e0616a2a4e"
+        },
+        {
+          "eixo": "fisica",
+          "arquivo": "source/nijilive/core/nodes/drivers/simplephysics.d",
+          "simbolo": "SpringPendulum",
+          "linha": 210,
+          "decisao": "adaptar",
+          "etapa": "P09",
+          "nota": "Pêndulo com mola. Medir estabilidade em FPS diferentes contra o original na P09.",
+          "sha256": "e810dda5d06f966d1d1c1daae872b36642f8130cf5ac8a0ff258648aec44fb0c"
+        },
+        {
+          "eixo": "fisica",
+          "arquivo": "source/nijilive/phys/system.d",
+          "simbolo": "PhysicsSystem",
+          "linha": 12,
+          "decisao": "referencia",
+          "etapa": "P09",
+          "nota": "Integrador base (tick) compartilhado pelos sistemas de física.",
+          "sha256": "52bd27656c5672c482d3811cda8e6fb36e2b644abb626c62be9d70546f42b6c1"
+        },
+        {
+          "eixo": "parametros",
+          "arquivo": "source/nijilive/core/param/binding.d",
+          "simbolo": "ParameterBinding",
+          "linha": 50,
+          "decisao": "referencia",
+          "etapa": "H01",
+          "nota": "Mesmo modelo de bindings do Inochi2D, com modo de interpolação por binding; útil para manter compatibilidade.",
+          "sha256": "86fbc840802ff83a6996f74aeccd2b073066a15ca6479501ac4b03a7fbbafd50"
+        }
+      ],
+      "riscos": [
+        {
+          "id": "NIJILIVE-FMT",
+          "severidade": "alto",
+          "descricao": "Formato e nós próprios; misturar com o Inochi2D 0.8.7 quebra a leitura dos arquivos pelo Session e por outros consumidores do INP."
+        },
+        {
+          "id": "NIJILIVE-RENDER",
+          "severidade": "medio",
+          "descricao": "Backends OpenGL e DirectX 12 próprios. Adaptar deformadores não pode trazer o renderizador junto."
+        }
+      ]
+    },
+    {
+      "id": "rigby2d",
+      "nome": "Rigby2D",
+      "tipo": "editor",
+      "linguagem": "JavaScript (Tauri 2)",
+      "repositorio": "https://github.com/jaisurya-dev-art/rigby2d",
+      "commit": "f8878d11bbf5cff1cb38b4ec3c030d57e8e0ff49",
+      "licenca": {
+        "spdx": "MIT OR Apache-2.0",
+        "categoria": "permissiva",
+        "arquivo": "LICENSE-MIT",
+        "sha256": "2c3f5813600926e1aa318a3b90f7efdbbcd6f45f9092647c86c1f367ab034bc6"
+      },
+      "decisao": "referencia",
+      "resumo": "Editor de animação esquelética 2D (ossos, malhas com pesos, IK, física) com AutoRig de PSD em camadas. Citado no plano (R03/R04).",
+      "maturidade": {
+        "commits": 528,
+        "autores_total": 6,
+        "primeiro_commit": "2026-10-13T13:51:21+05:30",
+        "data_commit": "2026-12-01T21:57:45+00:00",
+        "commits_365d": 528,
+        "autores_365d": 6
+      },
+      "simbolos": [
+        {
+          "eixo": "autorig",
+          "arquivo": "src/core/autorig.js",
+          "simbolo": "autoRig",
+          "linha": 193,
+          "decisao": "referencia",
+          "etapa": "H02",
+          "nota": "AutoRig por papéis de partes (cabeça, pescoço, tronco, membros). Comparar com o nijigenerate na R03.",
+          "sha256": "b54345bd5c6b8550541c0f9d4c36ba659bd724f47c86d4214f1ea03eadc48522"
+        },
+        {
+          "eixo": "malha",
+          "arquivo": "src/core/meshgen.js",
+          "simbolo": "generateMesh",
+          "linha": 31,
+          "decisao": "referencia",
+          "etapa": "P04",
+          "nota": "Contorno por alfa com pontos, limiar, expansão e suavização configuráveis.",
+          "sha256": "bc72120e1dd2c463a79e4c68f8f7595bfb827f9bf305c1e5bf912feaeb470f6f"
+        },
+        {
+          "eixo": "ik",
+          "arquivo": "src/core/constraints.js",
+          "simbolo": "compileConstraints",
+          "linha": 20,
+          "decisao": "referencia",
+          "etapa": "P06",
+          "nota": "Compila e ordena as restrições (IK, transformação, física) do esqueleto.",
+          "sha256": "b4ae3bacb6c8c58e65cc1daad171aadd41e24136fe419d3f59501d6c70141976"
+        },
+        {
+          "eixo": "ossos",
+          "arquivo": "src/core/pose.js",
+          "simbolo": "Pose",
+          "linha": 36,
+          "decisao": "referencia",
+          "etapa": "P06",
+          "nota": "Pose mundial de ossos e slots.",
+          "sha256": "0a4fc383d9ce2c406c22d970c98c52cf28887b281683fa5838d7d7dd7919249d"
+        }
+      ],
+      "riscos": [
+        {
+          "id": "RIGBY-NOVO",
+          "severidade": "medio",
+          "descricao": "Projeto de 2026 em beta pública; um autor responde por 445 dos 528 commits (dois e-mails). API e formato podem mudar."
+        },
+        {
+          "id": "RIGBY-STACK",
+          "severidade": "medio",
+          "descricao": "JavaScript sobre Tauri; aproveitar exige reescrever em D, sem ganho de código direto."
+        },
+        {
+          "id": "RIGBY-PY",
+          "severidade": "baixo",
+          "descricao": "O editor distribui Pyodide e CPython para scripts, com licenças próprias (README)."
+        }
+      ]
+    },
+    {
+      "id": "openbone-uxcentury",
+      "nome": "OpenBone (UXCentury)",
+      "tipo": "editor",
+      "linguagem": "TypeScript",
+      "repositorio": "https://github.com/UXCentury/open-bone",
+      "commit": "4f9cd63270c9962bb6f1b10992d1afc8b84cca0a",
+      "licenca": {
+        "spdx": "MIT",
+        "categoria": "permissiva",
+        "arquivo": "LICENSE",
+        "sha256": "a83569bba06edfd3570a19bf88ae76c018dd0ffbea8515ca12875117e197a662"
+      },
+      "decisao": "referencia",
+      "resumo": "Editor e runtimes de animação esquelética 2D no estilo Spine, com IK, física, pesos e importação de PSD. Um dos dois projetos chamados OpenBone.",
+      "maturidade": {
+        "commits": 233,
+        "autores_total": 4,
+        "primeiro_commit": "2026-11-08T18:38:05+04:00",
+        "data_commit": "2026-12-02T18:44:39+04:00",
+        "commits_365d": 233,
+        "autores_365d": 4
+      },
+      "simbolos": [
+        {
+          "eixo": "ik",
+          "arquivo": "packages/runtime/src/skeleton.ts",
+          "simbolo": "applyIk",
+          "linha": 698,
+          "decisao": "referencia",
+          "etapa": "P06",
+          "nota": "IK de um e de dois ossos no runtime.",
+          "sha256": "90b3affdeb2cc7386a30657cb556c74d198afd44f30a21afb89d0ea55dd29f39"
+        },
+        {
+          "eixo": "fisica",
+          "arquivo": "packages/runtime/src/skeleton.ts",
+          "simbolo": "applyPhysics",
+          "linha": 1066,
+          "decisao": "referencia",
+          "etapa": "P09",
+          "nota": "Restrição de física por osso com passo de tempo explícito.",
+          "sha256": "90b3affdeb2cc7386a30657cb556c74d198afd44f30a21afb89d0ea55dd29f39"
+        },
+        {
+          "eixo": "pesos",
+          "arquivo": "packages/core/src/weights.ts",
+          "simbolo": "renormalizeAround",
+          "linha": 17,
+          "decisao": "adaptar",
+          "etapa": "D06",
+          "nota": "Renormaliza influências preservando ossos travados. Regra pequena e testável; adaptar com aviso MIT.",
+          "sha256": "f953dcbefd4386226f44eee25c209a4d2e003491ad12693026909109482c732c"
+        },
+        {
+          "eixo": "malha",
+          "arquivo": "packages/core/src/trace.ts",
+          "simbolo": "traceMesh",
+          "linha": 89,
+          "decisao": "referencia",
+          "etapa": "P04",
+          "nota": "Traça a malha a partir do canal alfa.",
+          "sha256": "836b80384d8e3e834e69888eacdac8d2a87139d5e77b59a11f0ae42117c76f33"
+        },
+        {
+          "eixo": "importacao",
+          "arquivo": "apps/editor/src/psd-import.ts",
+          "simbolo": "importPsd",
+          "linha": 68,
+          "decisao": "referencia",
+          "etapa": "P17",
+          "nota": "Importação de PSD no navegador.",
+          "sha256": "63cc69ac5e9b1f602317a4cbc41b092417ee62432b251b9900091b07b5691622"
+        }
+      ],
+      "riscos": [
+        {
+          "id": "OPENBONE-NOME",
+          "severidade": "medio",
+          "descricao": "Existem dois projetos chamados OpenBone (UXCentury e Samlinb) e o plano não diz qual. Os dois foram catalogados separadamente."
+        },
+        {
+          "id": "OPENBONE-NOVO",
+          "severidade": "medio",
+          "descricao": "Projeto de 2026 com um autor principal (224 dos 233 commits no commit fixado)."
+        },
+        {
+          "id": "OPENBONE-MODELO",
+          "severidade": "baixo",
+          "descricao": "Ossos e slots no estilo Spine, sem parâmetros com keyforms como no Inochi2D: serve a D04–D06, não a H01."
+        }
+      ]
+    },
+    {
+      "id": "openbone-samlinb",
+      "nome": "OpenBone (Samlinb)",
+      "tipo": "editor",
+      "linguagem": "Java",
+      "repositorio": "https://github.com/Samlinb/openbone",
+      "commit": "c7e9a0805f178ef1caefd18d0b0de52fe88a5647",
+      "licenca": {
+        "spdx": "NOASSERTION",
+        "categoria": "ausente",
+        "arquivo": null,
+        "sha256": null
+      },
+      "decisao": "rejeitar",
+      "resumo": "Editor desktop em Java que segue o fluxo do Spine. O commit fixado não tem arquivo de licença na raiz.",
+      "maturidade": {
+        "commits": 41,
+        "autores_total": 2,
+        "primeiro_commit": "2026-10-25T12:26:38+08:00",
+        "data_commit": "2026-11-14T13:28:52+08:00",
+        "commits_365d": 41,
+        "autores_365d": 2
+      },
+      "simbolos": [
+        {
+          "eixo": "ik",
+          "arquivo": "src/main/java/io/github/samlinb/openbone/core/math/ConstraintSolver.java",
+          "simbolo": "ConstraintSolver",
+          "linha": 11,
+          "decisao": "rejeitar",
+          "etapa": "P06",
+          "nota": "Localizado apenas para registro; sem licença, o código não pode ser usado.",
+          "sha256": "757c3963465877eaa6cad6032988bb185b0462931ea46467c901f3f989278834"
+        },
+        {
+          "eixo": "fisica",
+          "arquivo": "src/main/java/io/github/samlinb/openbone/core/math/PhysicsSolver.java",
+          "simbolo": "PhysicsSolver",
+          "linha": 10,
+          "decisao": "rejeitar",
+          "etapa": "P09",
+          "nota": "Idem.",
+          "sha256": "8f85754b83a8cc6c498a5d1870b53b4d97d5f7738a209d5b6907c8480eacd5ed"
+        }
+      ],
+      "riscos": [
+        {
+          "id": "SAMLINB-LIC",
+          "severidade": "alto",
+          "descricao": "Nenhum arquivo de licença na raiz do commit fixado: todos os direitos reservados."
+        },
+        {
+          "id": "SAMLINB-SPINE",
+          "severidade": "alto",
+          "descricao": "O README descreve integração com o runtime oficial Spine WebGL sob a licença do Spine e conversão de .spine por CLI licenciado."
+        }
+      ]
+    },
+    {
+      "id": "libretoon",
+      "nome": "LibreToon",
+      "tipo": "editor",
+      "linguagem": "Rust",
+      "repositorio": "https://github.com/alvillafm/LibreToon",
+      "commit": "764ccfaa2781e603b238ccfd8b188ed121bfd7a4",
+      "licenca": {
+        "spdx": "MIT",
+        "categoria": "permissiva",
+        "arquivo": "LICENSE",
+        "sha256": "deec6aaabac0124680fe92aa681f8c53b744bf1d45d8098fd9b52e27ffa5b9f7"
+      },
+      "decisao": "referencia",
+      "resumo": "Software de animação 2D em Rust inspirado no Adobe Animate, com um rig de ossos sobre recortes. Citado no plano (R03/R04).",
+      "maturidade": {
+        "commits": 99,
+        "autores_total": 2,
+        "primeiro_commit": "2026-10-29T22:07:46+01:00",
+        "data_commit": "2026-11-29T08:56:57+01:00",
+        "commits_365d": 99,
+        "autores_365d": 2
+      },
+      "simbolos": [
+        {
+          "eixo": "ossos",
+          "arquivo": "src/rig.rs",
+          "simbolo": "pub struct Rig",
+          "linha": 53,
+          "decisao": "referencia",
+          "etapa": "D04",
+          "nota": "Estrutura do rig, regras de IK e viradas de personagem.",
+          "sha256": "3d65e82fe2453800173d51fd108305352695befdf864a3bb4d6306da2514087e"
+        },
+        {
+          "eixo": "ossos",
+          "arquivo": "src/rig.rs",
+          "simbolo": "pub struct Bone",
+          "linha": 324,
+          "decisao": "referencia",
+          "etapa": "D04",
+          "nota": "Osso e chave de osso.",
+          "sha256": "3d65e82fe2453800173d51fd108305352695befdf864a3bb4d6306da2514087e"
+        },
+        {
+          "eixo": "ik",
+          "arquivo": "src/rig.rs",
+          "simbolo": "pub fn solve_ik",
+          "linha": 854,
+          "decisao": "referencia",
+          "etapa": "P06",
+          "nota": "Resolve IK para um alvo em um quadro.",
+          "sha256": "3d65e82fe2453800173d51fd108305352695befdf864a3bb4d6306da2514087e"
+        }
+      ],
+      "riscos": [
+        {
+          "id": "LIBRETOON-ESCOPO",
+          "severidade": "medio",
+          "descricao": "Animação vetorial/raster e recorte; o rig move recortes por ossos, sem malha deformável por parâmetros."
+        },
+        {
+          "id": "LIBRETOON-VIBE",
+          "severidade": "medio",
+          "descricao": "O README declara o projeto como 'vibe-coded'; qualquer uso exigiria revisão e testes próprios."
+        }
+      ]
+    },
+    {
+      "id": "animeeffects",
+      "nome": "AnimeEffects",
+      "tipo": "editor",
+      "linguagem": "C++ (Qt)",
+      "repositorio": "https://github.com/AnimeEffectsDevs/AnimeEffects",
+      "commit": "acbc7fb4ef006692300cb9f72c8dbc4b58df987d",
+      "licenca": {
+        "spdx": "GPL-3.0 (texto integral da GPLv3 na raiz; 'only' ou 'or-later' não determinado nesta etapa)",
+        "categoria": "copyleft",
+        "arquivo": "LICENSE",
+        "sha256": "e8817b4f2d754463eb84d8746eeebe9f69f4b10beb12b2cb332fae32ec3dcd5f"
+      },
+      "decisao": "referencia",
+      "resumo": "Ferramenta de animação 2D por deformação de malhas poligonais (FFD, ossos com influência por vértice), hoje mantida pela comunidade.",
+      "maturidade": {
+        "commits": 980,
+        "autores_total": 21,
+        "primeiro_commit": "2016-08-18T21:44:02+09:00",
+        "data_commit": "2026-07-11T21:20:22-04:00",
+        "commits_365d": 73,
+        "autores_365d": 4
+      },
+      "simbolos": [
+        {
+          "eixo": "pesos",
+          "arquivo": "src/core/BoneInfluenceMap.cpp",
+          "simbolo": "BoneInfluenceMap::build",
+          "linha": 145,
+          "decisao": "referencia",
+          "etapa": "D06",
+          "nota": "Mapa de influência de ossos por vértice.",
+          "sha256": "00dccf5bc75cc015d73159a6b5d3dcad0c58746ff74d30334e38402b613657d1"
+        },
+        {
+          "eixo": "malha",
+          "arquivo": "src/core/GridMesh.cpp",
+          "simbolo": "GridMesh::createFromImage",
+          "linha": 142,
+          "decisao": "referencia",
+          "etapa": "P04",
+          "nota": "Malha em grade gerada a partir da imagem.",
+          "sha256": "ca6065a2ef6f0764dfae80a5d8e02c54310216e0db4c79e0962ae1b4aad4356a"
+        },
+        {
+          "eixo": "deformacao",
+          "arquivo": "src/core/MeshTransformer.cpp",
+          "simbolo": "MeshTransformer::callGL",
+          "linha": 24,
+          "decisao": "referencia",
+          "etapa": "P05",
+          "nota": "Transformação da malha na GPU.",
+          "sha256": "c6eb07afd4931cb7192d30bac8341bf03ad4f675a8cc7802245f115fc1e9742f"
+        }
+      ],
+      "riscos": [
+        {
+          "id": "AE-GPL",
+          "severidade": "alto",
+          "descricao": "GPLv3: distribuir esse código dentro do editor BSD-2 obrigaria a mudar a licença do produto. Só estudo de comportamento, sem copiar."
+        },
+        {
+          "id": "AE-QT",
+          "severidade": "baixo",
+          "descricao": "Depende de Qt 6 e do próprio pipeline OpenGL."
+        }
+      ]
+    },
+    {
+      "id": "iki",
+      "nome": "Iki",
+      "tipo": "editor e runtime",
+      "linguagem": "TypeScript",
+      "repositorio": "https://github.com/zeikar/iki",
+      "commit": "86e0bf85399e8b0a2058526008e97185b0f90a95",
+      "licenca": {
+        "spdx": "MIT",
+        "categoria": "permissiva",
+        "arquivo": "LICENSE",
+        "sha256": "37aa85d1101b357d8140be03cccc00db752bb5e07f4f651194d30bae2ca423f0"
+      },
+      "decisao": "referencia",
+      "resumo": "Motor e editor de bonecos 2D por parâmetros para a web, escrito do zero como alternativa ao Live2D/Inochi2D.",
+      "maturidade": {
+        "commits": 858,
+        "autores_total": 4,
+        "primeiro_commit": "2026-06-04T22:58:58+09:00",
+        "data_commit": "2026-12-02T17:46:03+09:00",
+        "commits_365d": 858,
+        "autores_365d": 4
+      },
+      "simbolos": [
+        {
+          "eixo": "deformacao",
+          "arquivo": "packages/engine/src/deform.ts",
+          "simbolo": "resolveDeformers",
+          "linha": 139,
+          "decisao": "referencia",
+          "etapa": "P05",
+          "nota": "Cadeia de deformadores por parâmetro.",
+          "sha256": "6e54dbd693792dc72bc47490fa42935ab0f7db4af08bb2c81e878a0cb1aab6b0"
+        },
+        {
+          "eixo": "deformacao",
+          "arquivo": "packages/engine/src/warp-grid.ts",
+          "simbolo": "deformWarpGrid",
+          "linha": 22,
+          "decisao": "referencia",
+          "etapa": "P05",
+          "nota": "Deformação por grade (warp).",
+          "sha256": "794330ec643560c0fca540610794c18776b80ef8c37c0b2dbd2afeda649bce0e"
+        },
+        {
+          "eixo": "fisica",
+          "arquivo": "packages/engine/src/physics-motion.ts",
+          "simbolo": "PhysicsMotion",
+          "linha": 77,
+          "decisao": "referencia",
+          "etapa": "P09",
+          "nota": "Movimento físico ligado a parâmetros.",
+          "sha256": "1d6f0ee028a3e93ee944aa34039f5646b5d837dd02f3b6c3631e7dbef17a278e"
+        },
+        {
+          "eixo": "parametros",
+          "arquivo": "packages/engine/src/parameter-store.ts",
+          "simbolo": "ParameterStore",
+          "linha": 9,
+          "decisao": "referencia",
+          "etapa": "H01",
+          "nota": "Armazenamento e atualização de parâmetros.",
+          "sha256": "8656fc08d491f43cd128fc19fb526d3d7fc67d5be6759c1144ff2343fb1f1a73"
+        },
+        {
+          "eixo": "parametros",
+          "arquivo": "packages/editor/src/grid-keyform.ts",
+          "simbolo": "interpolateGridOffsets",
+          "linha": 15,
+          "decisao": "referencia",
+          "etapa": "H01",
+          "nota": "Interpolação de keyforms de grade.",
+          "sha256": "259d9542ffd8a761e3559506c26660544b3750f9d28b82708857c67fedc4702e"
+        },
+        {
+          "eixo": "autorig",
+          "arquivo": "packages/editor/src/auto-rig/generate.ts",
+          "simbolo": "generateIkiFromLayerSet",
+          "linha": 214,
+          "decisao": "referencia",
+          "etapa": "H02",
+          "nota": "Gera o boneco a partir do conjunto de camadas.",
+          "sha256": "2fa4387c32dd3dcdf3d0c460c07bf7678e7bdc230b1c94ac99f30ea677dd27ee"
+        }
+      ],
+      "riscos": [
+        {
+          "id": "IKI-NOVO",
+          "severidade": "medio",
+          "descricao": "Projeto recente, com poucos colaboradores e formato próprio."
+        },
+        {
+          "id": "IKI-WEB",
+          "severidade": "baixo",
+          "descricao": "Motor para navegador (TypeScript/WebGL): ideias e casos de teste, sem código reaproveitável em D."
+        }
+      ]
+    },
+    {
+      "id": "stretchystudio",
+      "nome": "Stretchy Studio",
+      "tipo": "editor",
+      "linguagem": "JavaScript (React)",
+      "repositorio": "https://github.com/MangoLion/stretchystudio",
+      "commit": "24a83a27ba43e43e9d2e3de5e33994594e6199c2",
+      "licenca": {
+        "spdx": "MIT",
+        "categoria": "permissiva",
+        "arquivo": "LICENSE",
+        "sha256": "c552b89193cf15f724e81dd526101944a2a8008b2af9d4e1c7b1aac2cc8dcd4e"
+      },
+      "decisao": "referencia",
+      "resumo": "Editor web que transforma camadas de PSD em personagens com malha deformável, com organização de camadas por modelo ONNX e exportação para formatos Live2D.",
+      "maturidade": {
+        "commits": 125,
+        "autores_total": 2,
+        "primeiro_commit": "2026-04-07T08:01:29-05:00",
+        "data_commit": "2026-04-27T22:53:06-05:00",
+        "commits_365d": 125,
+        "autores_365d": 2
+      },
+      "simbolos": [
+        {
+          "eixo": "malha",
+          "arquivo": "src/mesh/generate.js",
+          "simbolo": "generateMesh",
+          "linha": 60,
+          "decisao": "referencia",
+          "etapa": "P04",
+          "nota": "Geração de malha a partir do contorno.",
+          "sha256": "2f77c00739c9a0ae7a5e52e8c14b89b23ef2115acad2cf382176b5fa0537db2e"
+        },
+        {
+          "eixo": "malha",
+          "arquivo": "src/mesh/delaunay.js",
+          "simbolo": "triangulate",
+          "linha": 15,
+          "decisao": "referencia",
+          "etapa": "P04",
+          "nota": "Triangulação de Delaunay própria.",
+          "sha256": "419448f1eb55670cd79e8aaae54897626d2ecb5d11aed7f0c01ad5386de7e215"
+        },
+        {
+          "eixo": "formato",
+          "arquivo": "src/io/live2d/cmo3/bodyRig.js",
+          "simbolo": "emitNeckWarp",
+          "linha": 42,
+          "decisao": "rejeitar",
+          "etapa": "D01",
+          "nota": "Escreve o formato de projeto do Live2D (.cmo3), proprietário; fora do escopo e com risco jurídico.",
+          "sha256": "6877c399150d29df5861efb60e558b40bb28dac4ab8f0cd9d2f44cee4b67313d"
+        },
+        {
+          "eixo": "autorig",
+          "arquivo": "src/io/armatureOrganizer.js",
+          "simbolo": "_ensureOrt",
+          "linha": 16,
+          "decisao": "rejeitar",
+          "etapa": "H06",
+          "nota": "Carrega onnxruntime-web de um CDN (jsDelivr) e um .onnx escolhido pelo usuário; incompatível com instalador offline.",
+          "sha256": "74795d76b13ca7b1e3ee4516b63bdae09f1f3dcc83147e90ff887e7b750091c9"
+        }
+      ],
+      "riscos": [
+        {
+          "id": "STRETCHY-CDN",
+          "severidade": "alto",
+          "descricao": "O runtime ONNX vem do jsDelivr em tempo de execução; o plano exige funcionamento offline."
+        },
+        {
+          "id": "STRETCHY-MODELO",
+          "severidade": "alto",
+          "descricao": "O repositório não traz o modelo .onnx nem sua licença; a interface aponta para um demo no Hugging Face."
+        },
+        {
+          "id": "STRETCHY-L2D",
+          "severidade": "alto",
+          "descricao": "Escreve o projeto .cmo3 e arquivos auxiliares do Live2D (model3.json, cdi3.json); o .cmo3 é formato proprietário."
+        }
+      ]
+    },
+    {
+      "id": "umamo",
+      "nome": "Umamo",
+      "tipo": "editor",
+      "linguagem": "Kotlin Multiplatform",
+      "repositorio": "https://github.com/future2d/umamo",
+      "commit": "b5cb72d212059decbdbbef3e26bc09d0ac057f44",
+      "licenca": {
+        "spdx": "GPL-3.0 (texto integral da GPLv3 na raiz; 'only' ou 'or-later' não determinado nesta etapa)",
+        "categoria": "copyleft",
+        "arquivo": "LICENSE",
+        "sha256": "cc6429af71d99d103dd5adb2f85aa4da69f0ff5ba19e69fbc5f948c9116ce080"
+      },
+      "decisao": "referencia",
+      "resumo": "Editor multiplataforma de bonecos 2D com suporte a caneta e toque, desenhado para interoperar com o formato de projeto do Live2D Cubism.",
+      "maturidade": {
+        "commits": 433,
+        "autores_total": 2,
+        "primeiro_commit": "2026-07-13T19:50:25+09:00",
+        "data_commit": "2026-08-12T21:45:58+09:00",
+        "commits_365d": 433,
+        "autores_365d": 2
+      },
+      "simbolos": [
+        {
+          "eixo": "parametros",
+          "arquivo": "module/render/src/commonMain/kotlin/org/umamo/render/eval/KeyformBlend.kt",
+          "simbolo": "fun blend",
+          "linha": 13,
+          "decisao": "referencia",
+          "etapa": "H01",
+          "nota": "Mistura de keyforms por peso.",
+          "sha256": "dcfc3b94d15e42306388d7c7ab2b682f2a2ad1036770e2d4bf6155e2c212fee1"
+        },
+        {
+          "eixo": "deformacao",
+          "arquivo": "module/render/src/commonMain/kotlin/org/umamo/render/eval/DeformerCascade.kt",
+          "simbolo": "cascadeDeformerChannels",
+          "linha": 86,
+          "decisao": "referencia",
+          "etapa": "P05",
+          "nota": "Composição em cascata de deformadores pai e filho.",
+          "sha256": "13c257f3b709ccbdc08f024c181e7f1625be8399b3ce449d20a3f482ca6aff8a"
+        },
+        {
+          "eixo": "malha",
+          "arquivo": "module/edit/src/commonMain/kotlin/org/umamo/edit/MeshTopologyOps.kt",
+          "simbolo": "object MeshTopologyOps",
+          "linha": 41,
+          "decisao": "referencia",
+          "etapa": "C06",
+          "nota": "Operações de topologia para o editor e validador de malha.",
+          "sha256": "3931ad65631b05049dea440d636f2ef4f8981c8d1058ab05cf4963b47bbfa5f1"
+        }
+      ],
+      "riscos": [
+        {
+          "id": "UMAMO-GPL",
+          "severidade": "alto",
+          "descricao": "GPLv3: só estudo, sem copiar para o editor BSD-2."
+        },
+        {
+          "id": "UMAMO-L2D",
+          "severidade": "alto",
+          "descricao": "O README diz que CMO3, MOC3 e CLIP foram obtidos por observação de caixa-preta. Compatibilidade com formatos Live2D exige decisão do dono antes de qualquer etapa."
+        },
+        {
+          "id": "UMAMO-KRA",
+          "severidade": "baixo",
+          "descricao": "O leitor KRA foi portado do código GPLv3 do Krita (README)."
+        }
+      ]
+    },
+    {
+      "id": "dragonbones-js",
+      "nome": "DragonBonesJS",
+      "tipo": "runtime",
+      "linguagem": "TypeScript",
+      "repositorio": "https://github.com/DragonBones/DragonBonesJS",
+      "commit": "64b6c69ae35777c2404be68c9192e2c56906079e",
+      "licenca": {
+        "spdx": "MIT",
+        "categoria": "permissiva",
+        "arquivo": "LICENSE",
+        "sha256": "7d8c274718b6017272dbe5b2027712bcfbf0734e4febea83fade4e6b60e9254b"
+      },
+      "decisao": "referencia",
+      "resumo": "Runtime oficial do DragonBones para web. O editor DragonBones Pro não está neste repositório.",
+      "maturidade": {
+        "commits": 416,
+        "autores_total": 33,
+        "primeiro_commit": "2013-08-06T00:24:57-07:00",
+        "data_commit": "2025-05-24T22:08:50+08:00",
+        "commits_365d": 2,
+        "autores_365d": 1
+      },
+      "simbolos": [
+        {
+          "eixo": "ik",
+          "arquivo": "DragonBones/src/dragonBones/armature/Constraint.ts",
+          "simbolo": "export class IKConstraint",
+          "linha": 67,
+          "decisao": "referencia",
+          "etapa": "P06",
+          "nota": "IK de um e de dois ossos (_computeA/_computeB).",
+          "sha256": "9255bede104a6ddc5455c0058f54bbbb7a431428c0829efa77ee1ea62ef6a78b"
+        },
+        {
+          "eixo": "deformacao",
+          "arquivo": "DragonBones/src/dragonBones/armature/Surface.ts",
+          "simbolo": "export class Surface",
+          "linha": 27,
+          "decisao": "referencia",
+          "etapa": "P05",
+          "nota": "Osso-superfície: transforma os filhos a partir dos vértices de uma malha.",
+          "sha256": "8fc5006967caeda093657e285ba1c9849a3d71a117a88eef845c719cbd3a95a2"
+        },
+        {
+          "eixo": "ossos",
+          "arquivo": "DragonBones/src/dragonBones/armature/Bone.ts",
+          "simbolo": "_updateGlobalTransformMatrix",
+          "linha": 109,
+          "decisao": "referencia",
+          "etapa": "P06",
+          "nota": "Matriz global do osso com herança de escala e rotação.",
+          "sha256": "6108e7f31b084385ac60175e037ef1311f4f0f6de3b84037fe95d1bbac11147a"
+        }
+      ],
+      "riscos": [
+        {
+          "id": "DB-RUNTIME",
+          "severidade": "medio",
+          "descricao": "Este repositório contém só o runtime; não há editor de rigging para comparar a interface."
+        },
+        {
+          "id": "DB-ATIVIDADE",
+          "severidade": "medio",
+          "descricao": "Último commit do ramo principal em maio de 2025 (ver maturidade)."
+        }
+      ]
+    },
+    {
+      "id": "coa-tools2",
+      "nome": "COA Tools 2",
+      "tipo": "extensão do Blender",
+      "linguagem": "Python",
+      "repositorio": "https://github.com/Aodaruma/coa_tools2",
+      "commit": "a7f26343098b78c4554f5eacb08199a9c0c23cff",
+      "licenca": {
+        "spdx": "GPL-3.0 (texto integral da GPLv3 na raiz; 'only' ou 'or-later' não determinado nesta etapa)",
+        "categoria": "copyleft",
+        "arquivo": "LICENSE",
+        "sha256": "589ed823e9a84c56feb95ac58e7cf384626b9cbf4fda2a907bc36e103de1bad2"
+      },
+      "decisao": "referencia",
+      "resumo": "Extensão do Blender para animação de recortes 2D: sprites, malha automática a partir da textura, ossos e pesos, exportação para DragonBones e Creature.",
+      "maturidade": {
+        "commits": 590,
+        "autores_total": 12,
+        "primeiro_commit": "2016-03-06T21:22:50+01:00",
+        "data_commit": "2026-06-24T03:15:01+09:00",
+        "commits_365d": 29,
+        "autores_365d": 2
+      },
+      "simbolos": [
+        {
+          "eixo": "malha",
+          "arquivo": "coa_tools2/operators/automesh.py",
+          "simbolo": "def get_contour",
+          "linha": 80,
+          "decisao": "referencia",
+          "etapa": "P04",
+          "nota": "Contorno a partir do alfa da textura.",
+          "sha256": "db2e4a237ba506c2f964ea0e878474f39a2e08224f95a7631acec19d1008f5ed"
+        },
+        {
+          "eixo": "malha",
+          "arquivo": "coa_tools2/operators/automesh.py",
+          "simbolo": "COATOOLS2_OT_AutomeshFromTexture",
+          "linha": 284,
+          "decisao": "referencia",
+          "etapa": "P04",
+          "nota": "Operador de malha automática.",
+          "sha256": "db2e4a237ba506c2f964ea0e878474f39a2e08224f95a7631acec19d1008f5ed"
+        },
+        {
+          "eixo": "pesos",
+          "arquivo": "coa_tools2/operators/edit_weights.py",
+          "simbolo": "COATOOLS2_OT_EditWeights",
+          "linha": 65,
+          "decisao": "referencia",
+          "etapa": "D06",
+          "nota": "Edição e pintura de pesos.",
+          "sha256": "d263668ccb32e2c0b8a599ad598b9b2e298f3d82f43ed71861963684c62066af"
+        }
+      ],
+      "riscos": [
+        {
+          "id": "COA-GPL",
+          "severidade": "alto",
+          "descricao": "GPLv3: só estudo, sem copiar."
+        },
+        {
+          "id": "COA-BLENDER",
+          "severidade": "medio",
+          "descricao": "Depende da API do Blender (bpy) e não roda fora dele."
+        }
+      ]
+    },
+    {
+      "id": "opentoonz",
+      "nome": "OpenToonz (Plastic)",
+      "tipo": "editor",
+      "linguagem": "C++ (Qt)",
+      "repositorio": "https://github.com/opentoonz/opentoonz",
+      "commit": "7dc554613a3a2254128cc854c61d0db152143743",
+      "licenca": {
+        "spdx": "BSD-3-Clause",
+        "categoria": "permissiva",
+        "arquivo": "LICENSE.txt",
+        "sha256": "0d25442ea242187a08fea3ef810fe702031d55f15bb81a4f4f97b148df988f59"
+      },
+      "decisao": "adaptar",
+      "resumo": "Software de animação profissional. A ferramenta Plastic constrói malhas a partir da imagem e deforma por esqueleto e alças com rigidez.",
+      "maturidade": {
+        "commits": 5362,
+        "autores_total": 159,
+        "primeiro_commit": "2016-03-19T02:57:51+09:00",
+        "data_commit": "2026-12-01T17:21:31-06:00",
+        "commits_365d": 517,
+        "autores_365d": 29
+      },
+      "simbolos": [
+        {
+          "eixo": "malha",
+          "arquivo": "toonz/sources/tnzext/meshbuilder.cpp",
+          "simbolo": "buildMesh",
+          "linha": 452,
+          "decisao": "referencia",
+          "etapa": "P04",
+          "nota": "Malha a partir do raster; comparar com CDT/Earcut na P04.",
+          "sha256": "670f898090f7a63f20130b161e0d1f3b8641b58488f423f52082833e1b5e0731"
+        },
+        {
+          "eixo": "deformacao",
+          "arquivo": "toonz/sources/tnzext/plasticdeformer.cpp",
+          "simbolo": "PlasticDeformer::compile",
+          "linha": 866,
+          "decisao": "adaptar",
+          "etapa": "P05",
+          "nota": "Pré-calcula a deformação por alças com rigidez. Candidato a módulo C++ isolado pela ABI C da P03, comparado com libigl na P05.",
+          "sha256": "0cab636cc7bc6a0027e2dc74808345d24b898b6682284ad74027b2e8e31ad51d"
+        },
+        {
+          "eixo": "deformacao",
+          "arquivo": "toonz/sources/tnzext/plasticdeformer.cpp",
+          "simbolo": "PlasticDeformer::deform",
+          "linha": 874,
+          "decisao": "adaptar",
+          "etapa": "P05",
+          "nota": "Aplica a deformação a partir das posições das alças.",
+          "sha256": "0cab636cc7bc6a0027e2dc74808345d24b898b6682284ad74027b2e8e31ad51d"
+        },
+        {
+          "eixo": "ossos",
+          "arquivo": "toonz/sources/tnzext/plasticskeletondeformation.cpp",
+          "simbolo": "PlasticSkeletonDeformation::updatePosition",
+          "linha": 888,
+          "decisao": "referencia",
+          "etapa": "P06",
+          "nota": "Atualiza o esqueleto Plastic a partir de animação.",
+          "sha256": "745844c0420b8b74c26fa11ecfd5246e34d3253c9a6e1a49092582487e19cbfe"
+        },
+        {
+          "eixo": "ik",
+          "arquivo": "toonz/sources/toonzlib/ikskeleton.cpp",
+          "simbolo": "IKSkeleton::compute",
+          "linha": 11,
+          "decisao": "referencia",
+          "etapa": "P06",
+          "nota": "IK do esqueleto da ferramenta Skeleton.",
+          "sha256": "f4bb4d934e642424352aff0658a91cf4f5d8f49e09173951a199cda2023ba9b0"
+        }
+      ],
+      "riscos": [
+        {
+          "id": "OT-DEPS",
+          "severidade": "alto",
+          "descricao": "O deformador usa tipos do núcleo OpenToonz (TTextureMesh, TPointD, tcg) e Qt nas ferramentas. Isolar exige módulo C++ pela ABI C da P03 e inventário na P01."
+        },
+        {
+          "id": "OT-MISTO",
+          "severidade": "medio",
+          "descricao": "O LICENSE.txt avisa que thirdparty/, os pincéis MyPaint e trechos vindos do Tahoma2D têm licenças próprias; conferir cada arquivo antes de adaptar."
+        }
+      ]
+    },
+    {
+      "id": "godot",
+      "nome": "Godot Engine (2D)",
+      "tipo": "motor e editor",
+      "linguagem": "C++",
+      "repositorio": "https://github.com/godotengine/godot",
+      "commit": "8bcb7986fa6b08727bac7d1db32920af445bf508",
+      "licenca": {
+        "spdx": "MIT",
+        "categoria": "permissiva",
+        "arquivo": "LICENSE.txt",
+        "sha256": "b0435e3b3e4e55238f05f4b306f30524a1b2e20147810d436eaa554fa6855c80"
+      },
+      "decisao": "adaptar",
+      "resumo": "Motor com editor de Skeleton2D, Polygon2D com pesos pintados e modificações de esqueleto 2D (FABRIK, CCDIK, dois ossos, jiggle).",
+      "maturidade": {
+        "commits": 88028,
+        "autores_total": 3962,
+        "primeiro_commit": "2014-01-04T13:08:52-03:00",
+        "data_commit": "2026-12-02T07:56:15-06:00",
+        "commits_365d": 8481,
+        "autores_365d": 651
+      },
+      "simbolos": [
+        {
+          "eixo": "ik",
+          "arquivo": "scene/resources/2d/skeleton/skeleton_modification_2d_fabrik.cpp",
+          "simbolo": "SkeletonModification2DFABRIK::chain_backwards",
+          "linha": 217,
+          "decisao": "adaptar",
+          "etapa": "P06",
+          "nota": "FABRIK, previsto na P06. Reescrever a matemática em D com testes, não copiar o arquivo.",
+          "sha256": "0d0903f9067edeffe9c59b46f8a8d5adc611c5558b9acdf1fb9a425bf529d3ee"
+        },
+        {
+          "eixo": "ik",
+          "arquivo": "scene/resources/2d/skeleton/skeleton_modification_2d_twoboneik.cpp",
+          "simbolo": "SkeletonModification2DTwoBoneIK::_execute",
+          "linha": 108,
+          "decisao": "adaptar",
+          "etapa": "P06",
+          "nota": "IK analítico de dois ossos.",
+          "sha256": "ebbbd48b48b50e7c2f83694293a145064ff6fbe0fef95d27d4f94a48ff3c1e50"
+        },
+        {
+          "eixo": "fisica",
+          "arquivo": "scene/resources/2d/skeleton/skeleton_modification_2d_jiggle.cpp",
+          "simbolo": "SkeletonModification2DJiggle::_execute_jiggle_joint",
+          "linha": 162,
+          "decisao": "referencia",
+          "etapa": "P09",
+          "nota": "Jiggle por articulação.",
+          "sha256": "6746582e5c58eab600f909e8709c998c0f77ffcef046ec3461c11575d53d1386"
+        },
+        {
+          "eixo": "ossos",
+          "arquivo": "scene/2d/skeleton_2d.cpp",
+          "simbolo": "Skeleton2D::_update_transform",
+          "linha": 590,
+          "decisao": "referencia",
+          "etapa": "D04",
+          "nota": "Atualização das transformações da hierarquia.",
+          "sha256": "9a4f9f2872279d772a8897acbb60f34ae811d41a3a3f7bf5b50034298f8fd07a"
+        },
+        {
+          "eixo": "pesos",
+          "arquivo": "scene/2d/polygon_2d.cpp",
+          "simbolo": "Polygon2D::add_bone",
+          "linha": 565,
+          "decisao": "referencia",
+          "etapa": "D06",
+          "nota": "Pesos por osso em polígono deformável.",
+          "sha256": "f49f0e6fe2a88fb32d23e94d7464d7c736d707cb87dfeb1a094c53a60882a2fe"
+        },
+        {
+          "eixo": "pesos",
+          "arquivo": "editor/scene/2d/polygon_2d_editor_plugin.cpp",
+          "simbolo": "Polygon2DEditor::_canvas_input",
+          "linha": 456,
+          "decisao": "referencia",
+          "etapa": "D06",
+          "nota": "Pintura de pesos no editor.",
+          "sha256": "8951eaa11e57f7b0202fc6807e0c69b76d9a55c92f91f049636f71883f612170"
+        }
+      ],
+      "riscos": [
+        {
+          "id": "GODOT-ACOPL",
+          "severidade": "medio",
+          "descricao": "Os algoritmos usam Node2D, Transform2D e o ciclo de cena; só a matemática é portável."
+        },
+        {
+          "id": "GODOT-TAMANHO",
+          "severidade": "baixo",
+          "descricao": "Repositório grande; o catálogo fixa apenas os arquivos citados."
+        }
+      ]
+    },
+    {
+      "id": "synfig",
+      "nome": "Synfig Studio",
+      "tipo": "editor",
+      "linguagem": "C++",
+      "repositorio": "https://github.com/synfig/synfig",
+      "commit": "ab42d3c5c11800844b9bff31b1e13b74032616eb",
+      "licenca": {
+        "spdx": "GPL-3.0 (texto integral da GPLv3 na raiz; 'only' ou 'or-later' não determinado nesta etapa)",
+        "categoria": "copyleft",
+        "arquivo": "LICENSE",
+        "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+      },
+      "decisao": "referencia",
+      "resumo": "Animação vetorial 2D com camada Skeleton Deformation e influência de ossos por vértice.",
+      "maturidade": {
+        "commits": 12557,
+        "autores_total": 163,
+        "primeiro_commit": "2005-03-21T07:08:04+00:00",
+        "data_commit": "2026-11-29T13:05:56+03:00",
+        "commits_365d": 139,
+        "autores_365d": 25
+      },
+      "simbolos": [
+        {
+          "eixo": "deformacao",
+          "arquivo": "synfig-core/src/synfig/layers/layer_skeletondeformation.cpp",
+          "simbolo": "Layer_SkeletonDeformation::prepare_mesh",
+          "linha": 226,
+          "decisao": "referencia",
+          "etapa": "P05",
+          "nota": "Prepara a malha da deformação por esqueleto.",
+          "sha256": "86a7a0e43bb8bdd01e84632d9d5816256fbe484053f59b5b2bf724a4ace61c0c"
+        },
+        {
+          "eixo": "pesos",
+          "arquivo": "synfig-core/src/synfig/valuenodes/valuenode_boneinfluence.cpp",
+          "simbolo": "ValueNode_BoneInfluence::calculate_transform",
+          "linha": 234,
+          "decisao": "referencia",
+          "etapa": "D06",
+          "nota": "Transformação ponderada por influência de ossos.",
+          "sha256": "925b31c628fabe03092afac7cc9a65e94fc221f1eb71f5a2b606c64a79e21648"
+        }
+      ],
+      "riscos": [
+        {
+          "id": "SYNFIG-GPL",
+          "severidade": "alto",
+          "descricao": "GPLv3: só estudo, sem copiar."
+        }
+      ]
+    },
+    {
+      "id": "spine-runtimes",
+      "nome": "Spine Runtimes",
+      "tipo": "runtime",
+      "linguagem": "várias",
+      "repositorio": "https://github.com/EsotericSoftware/spine-runtimes",
+      "commit": "2086ed6d2cb710e37fb30d9f5fb0539eb2065888",
+      "licenca": {
+        "spdx": "LicenseRef-Spine-Runtimes-License",
+        "categoria": "nao_livre",
+        "arquivo": "LICENSE",
+        "sha256": "b9d50158f6c23a704d123fd0200cc00633a693ccf9b0aacb15e5d5b9cf6c0d58"
+      },
+      "decisao": "rejeitar",
+      "resumo": "Runtimes do editor Spine; referência de mercado para o modelo de ossos e slots usado por Rigby2D e OpenBone.",
+      "maturidade": {
+        "commits": 11385,
+        "autores_total": 224,
+        "primeiro_commit": "2013-02-20T01:13:59+01:00",
+        "data_commit": "2026-12-01T18:08:29+01:00",
+        "commits_365d": 664,
+        "autores_365d": 10
+      },
+      "simbolos": [],
+      "riscos": [
+        {
+          "id": "SPINE-LIC",
+          "severidade": "alto",
+          "descricao": "A licença exige que cada usuário do produto tenha sua própria licença do editor Spine. Não é livre; a C07 bloqueia código nonfree."
+        }
+      ]
+    },
+    {
+      "id": "live2d-cubism-framework",
+      "nome": "Live2D Cubism Native Framework",
+      "tipo": "runtime",
+      "linguagem": "C++",
+      "repositorio": "https://github.com/Live2D/CubismNativeFramework",
+      "commit": "45de21229a9faab9675525bc59deddbe089b0e95",
+      "licenca": {
+        "spdx": "LicenseRef-Live2D-Open-Software-License",
+        "categoria": "nao_livre",
+        "arquivo": "LICENSE.md",
+        "sha256": "b367cb8009a392894796baac33dc43e4918462f457574b4a81ceb7bbf7c86803"
+      },
+      "decisao": "rejeitar",
+      "resumo": "Framework oficial do Live2D Cubism; referência de mercado para o modelo de parâmetros e deformadores.",
+      "maturidade": {
+        "commits": 115,
+        "autores_total": 17,
+        "primeiro_commit": "2018-04-25T15:44:29+09:00",
+        "data_commit": "2026-06-26T21:33:26+09:00",
+        "commits_365d": 8,
+        "autores_365d": 2
+      },
+      "simbolos": [],
+      "riscos": [
+        {
+          "id": "L2D-LIC",
+          "severidade": "alto",
+          "descricao": "Live2D Open Software License; uso comercial acima de 10 milhões de ienes exige licença de lançamento, e o Cubism Core é proprietário. A C07 bloqueia nonfree."
+        }
+      ]
+    }
+  ]
+}
