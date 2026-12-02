@@ -101,7 +101,9 @@ ivt_status copy_out(const std::string& text, char* buffer, std::uint64_t capacit
                     std::uint64_t* out_needed) noexcept {
     const std::uint64_t needed = static_cast<std::uint64_t>(text.size()) + 1u;
     if (out_needed != nullptr) *out_needed = needed;
-    if (buffer == nullptr && capacity != 0) return IVT_ERR_INVALID_ARGUMENT;
+    /* Q07-ABI-NULL-01: nulo com capacidade 0 é a consulta de tamanho (BUFFER_TOO_SMALL).
+       A decisão não depende mais de needed >= 1; o memcpy nunca recebe nulo. */
+    if (buffer == nullptr) return capacity == 0 ? IVT_ERR_BUFFER_TOO_SMALL : IVT_ERR_INVALID_ARGUMENT;
     if (capacity < needed) return IVT_ERR_BUFFER_TOO_SMALL;
     std::memcpy(buffer, text.data(), text.size());
     buffer[text.size()] = '\0';

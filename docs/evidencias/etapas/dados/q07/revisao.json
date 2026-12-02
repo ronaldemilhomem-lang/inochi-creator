@@ -50,6 +50,17 @@
       "finding": "Q07-FGHJ-01",
       "result": "Lançamento de instância imutável confirmado em 168/244; depreciações revisadas por hash, mantidas visíveis; migração de compilador exige revisão.",
       "sha256": "0f6a11e83380a57ff481dd6c7130f8b89a9af7eab618ea8712f8344f2f8666fa"
+    },
+    {
+      "file": "pilotos/p03-abi/modulo/src/ivt_piloto.cpp",
+      "symbols": [
+        "copy_out"
+      ],
+      "finding": "Q07-ABI-NULL-01",
+      "severity": "S4",
+      "result": "Clang core.NonNullParamChecker e MSVC C6387/C6011 apontaram memcpy com buffer nulo: o analisador admite needed = size + 1 voltando a 0. Inalcançável com std::string, mas o caminho nulo agora é decidido antes do tamanho (capacidade 0 -> BUFFER_TOO_SMALL, senão INVALID_ARGUMENT), com o mesmo resultado de antes. P03 local: 12/0 estático, 17/0 dinâmico, 15/15 mutações, ASan/UBSan aprovado; Clang 18 sem achados nas três variantes.",
+      "supersedes_sha256": "582cdfda48314e1e28fdd20026b4511e278ceae690b0e086c6e7086b2fabc1f8",
+      "sha256": "f4768d85ec075402687890bcae626fea741c970a4a9de1e5ea8cc8045de46867"
     }
   ]
 }

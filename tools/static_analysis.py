@@ -122,6 +122,12 @@ def dub_commands(description: dict) -> list[tuple[str, list[str], list[str]]]:
     return commands
 
 
+def skipped_target_reasons(verbose_log: str) -> list[str]:
+    """DUB 1.39 engole a exceção ao montar os targets e só a mostra com -v."""
+    return [line.strip() for line in verbose_log.splitlines()
+            if "Skipping targets description" in line][:5]
+
+
 def native_command(compiler: str, source: Path, result: Path, *, positive: bool = False,
                    defines: tuple[str, ...] = (), language: str = "c++", strict: bool = True) -> list[str]:
     include = (ROOT / "native/include", ROOT / "pilotos/p03-abi/modulo/include")
@@ -215,15 +221,33 @@ def main(argv: list[str] | None = None) -> int:
     configs = [(ROOT / "pilotos/p03-abi/d", "dinamico"), (ROOT / "pilotos/p03-abi/d", "estatico")]
     if not args.sdk_only:
         configs.insert(0, (ROOT, "win32-full" if unit.WINDOWS else "linux-full"))
+    # win32-full lista build-aux\windows\inochi-creator.res como fonte. O build A04 gera o
+    # .res com rc.exe antes do DUB; sem o arquivo, o describe sai 0 sem nenhum target.
+    resource = ROOT / "build-aux/windows/inochi-creator.res"
+    created_resource = False
+    if unit.WINDOWS and not args.sdk_only and not resource.exists():
+        step, _ = run("rc-resource", ["rc.exe", "/v", "build-aux\\windows\\inochi-creator.rc"])
+        created_resource = resource.is_file()
+        if step["codigo_saida"] != 0 or not created_resource:
+            failures.append("Windows resource (rc.exe)")
     for index, (base, config) in enumerate(configs):
-        step, text = run(f"describe-{index}", ["dub", "describe", "--root", str(base), "--skip-registry=all",
-                          "--compiler=ldc2", "--arch=x86_64", "--build=release", "--config=" + config])
+        describe = ["dub", "describe", "--root", str(base), "--skip-registry=all",
+                    "--compiler=ldc2", "--arch=x86_64", "--build=release", "--config=" + config]
+        step, text = run(f"describe-{index}", describe)
         if step["codigo_saida"] != 0:
             failures.append("DUB describe " + config); continue
         description = json.loads(text)
         (work / f"describe-{index}.json").write_text(json.dumps(description, indent=2) + "\n", encoding="utf-8")
-        for target_index, (name, cmd, sources) in enumerate(dub_commands(description)):
+        commands = dub_commands(description)
+        if not commands:
+            # Saída 0 sem targets não é aprovação: registrar o motivo que o DUB omitiu.
+            _, verbose = run(f"describe-{index}-verbose", describe + ["-v"])
+            report.setdefault("describe_without_targets", {})[config] = skipped_target_reasons(verbose)
+            failures.append("DUB describe without D targets " + config)
+        for target_index, (name, cmd, sources) in enumerate(commands):
             check_d(f"dub-{index}-{target_index}-{name.replace(':', '_')}", cmd, sources)
+    if created_resource:
+        resource.unlink()  # o .res é gerado (ignorado pelo Git); não deixar o checkout alterado
 
     def frontend(command: list[str]) -> list[str]:
         return [p for p in command if not p.startswith("-of=")] + ["-c", "-o-", "-wi", "-dw"]

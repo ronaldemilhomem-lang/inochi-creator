@@ -83,6 +83,13 @@ class DubMetadata(unittest.TestCase):
         self.assertNotIn("NEVER_EXECUTE", command)
         self.assertNotIn("missing-library", command)
 
+    def test_description_without_targets_yields_no_commands_and_reason_is_kept(self):
+        # DUB 1.39 (project.d) sai 0 com "targets": [] e só registra o motivo em -v.
+        self.assertEqual(sa.dub_commands({"targets": []}), [])
+        log = "Generating using build\n  Skipping targets description: MOTIVO\n{\"targets\": []}\n"
+        self.assertEqual(sa.skipped_target_reasons(log), ["Skipping targets description: MOTIVO"])
+        self.assertEqual(sa.skipped_target_reasons("nada relevante"), [])
+
     def test_unexpected_output_flags_fail_closed(self):
         description = self.description()
         description["targets"][0]["buildSettings"]["dflags"] = ["-of=editor"]
