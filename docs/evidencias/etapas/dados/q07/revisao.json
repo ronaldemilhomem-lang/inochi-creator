@@ -50,6 +50,18 @@
       "finding": "Q07-FGHJ-01",
       "result": "Lançamento de instância imutável confirmado em 168/244; depreciações revisadas por hash, mantidas visíveis; migração de compilador exige revisão.",
       "sha256": "0f6a11e83380a57ff481dd6c7130f8b89a9af7eab618ea8712f8344f2f8666fa"
+    },
+    {
+      "file": "pilotos/p03-abi/modulo/src/ivt_piloto.cpp",
+      "symbols": [
+        "copy_out",
+        "require"
+      ],
+      "finding": "Q07-ABI-NULL-01, Q07-ABI-REQ-01",
+      "severity": "S4",
+      "result": "Clang core.NonNullParamChecker e MSVC C6387/C6011 apontaram memcpy com buffer nulo em copy_out: o analisador admite needed = size + 1 voltando a 0. Inalcançável com std::string, mas o caminho nulo agora é decidido antes do tamanho (capacidade 0 -> BUFFER_TOO_SMALL, senão INVALID_ARGUMENT), com o mesmo resultado de antes. Depois, o MSVC apontou C6011 em *out_handle após require(out_handle != nullptr): o /analyze não via que require não retorna. require virou macro com o desvio para fail() [[noreturn]] no local; chamadas e mutações P03 inalteradas. P03 local: 12/0 estático, 17/0 dinâmico, 15/15 mutações, ASan/UBSan aprovado; Clang 18 e GCC 13 sem achados nas variantes.",
+      "supersedes_sha256": "582cdfda48314e1e28fdd20026b4511e278ceae690b0e086c6e7086b2fabc1f8",
+      "sha256": "840155881551336b6224ff821fa3f2d47b2d163ccf661580caba9dbc9b49900a"
     }
   ]
 }

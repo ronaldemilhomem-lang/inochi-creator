@@ -64,6 +64,37 @@ class NativeReports(unittest.TestCase):
             self.assertEqual(sa.sarif_diagnostics(path), [])
 
 
+class NativeExceptions(unittest.TestCase):
+    """Q07-MSVC-TLS-01: exceção C++ exata, presa ao hash da fonte e à saída 0 do compilador."""
+
+    def setUp(self):
+        self.row = {"rule": "C4505", "file": "", "line": 382, "message": "generated", "level": "warning"}
+        self.policy = {"cpp_known": [{"tool": "msvc", "source": "p/x.cpp", "rule": "C4505", "line": 382,
+                                      "message": "generated", "sha256": "a" * 64, "max_per_target": 1,
+                                      "finding": "KNOWN"}]}
+
+    def review(self, rows=None, tool="msvc", sha="a" * 64, exit_code=0):
+        return sa.review_cpp(rows or [self.row], self.policy, tool, "p/x.cpp", sha, exit_code)
+
+    def test_exact_entry_is_accepted_and_stays_visible(self):
+        result = self.review()
+        self.assertTrue(result[0]["reviewed"])
+        self.assertEqual((result[0]["finding"], result[0]["message"]), ("KNOWN", "generated"))
+
+    def test_any_difference_keeps_the_finding_open(self):
+        self.assertFalse(self.review(exit_code=2)[0]["reviewed"])        # aviso ativo sob /WX
+        self.assertFalse(self.review(sha="b" * 64)[0]["reviewed"])       # fonte alterada
+        self.assertFalse(self.review(tool="clang")[0]["reviewed"])
+        for patch in ({"line": 381}, {"message": "other"}, {"rule": "C6011"}, {"level": "error"}):
+            self.assertFalse(self.review([{**self.row, **patch}])[0]["reviewed"])
+        self.assertTrue(all(not r["reviewed"] for r in self.review([self.row, self.row])))  # contagem
+
+    def test_policy_entries_name_the_current_pilot_source(self):
+        policy = json.loads(sa.POLICY.read_text(encoding="utf-8"))
+        for entry in policy["cpp_known"]:
+            self.assertEqual(entry["sha256"], sa.sha(ROOT / entry["source"]), entry["finding"])
+
+
 class DubMetadata(unittest.TestCase):
     def description(self):
         return {"targets": [{"rootPackage": "unit", "buildSettings": {
@@ -82,6 +113,37 @@ class DubMetadata(unittest.TestCase):
         self.assertIn("-o-", command)
         self.assertNotIn("NEVER_EXECUTE", command)
         self.assertNotIn("missing-library", command)
+
+    def test_description_without_targets_yields_no_commands_and_reason_is_kept(self):
+        # DUB 1.39 (project.d) sai 0 com "targets": [] quando a geração lança exceção.
+        self.assertEqual(sa.dub_commands({"targets": []}), [])
+        summary = sa.describe_summary(self.description())
+        self.assertEqual((summary["targets"], summary["d_sources"]), (1, {"unit": 1}))
+        self.assertEqual(sa.describe_summary({"targets": []})["targets"], 0)
+
+    def test_describe_json_is_separated_from_trailing_dub_warnings(self):
+        description, messages = sa.parse_describe('\n{"targets": [1]}\nWarning: copy failed\n\n')
+        self.assertEqual((description, messages), ({"targets": [1]}, ["Warning: copy failed"]))
+        with self.assertRaises(ValueError):
+            sa.parse_describe("Error before JSON {}")
+
+    def test_missing_copy_files_point_to_the_package_prebuild(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            (base / "libs").mkdir()
+            (base / "libs/ok.dll").write_bytes(b"x")
+            package = {"name": "imgui", "path": str(base), "active": True,
+                       "copyFiles": ["libs/ok.dll", "libs/SDL2.dll", "libs/*.pdb"],
+                       "preBuildCommands": ["cmake -S deps -B deps/build", "cmake --build deps/build"]}
+            inactive = {**package, "name": "off", "active": False}
+            pending = sa.missing_copy_files({"packages": [package, inactive]})
+            self.assertEqual(pending, [{"name": "imgui", "path": str(base), "missing": ["libs/SDL2.dll"],
+                                        "preBuildCommands": package["preBuildCommands"]}])
+            package["preBuildCommands"] = ["cmake -S $PACKAGE_DIR/deps"]
+            with self.assertRaises(ValueError):
+                sa.missing_copy_files({"packages": [package]})
+            (base / "libs/SDL2.dll").write_bytes(b"x")
+            self.assertEqual(sa.missing_copy_files({"packages": [package]}), [])
 
     def test_unexpected_output_flags_fail_closed(self):
         description = self.description()
