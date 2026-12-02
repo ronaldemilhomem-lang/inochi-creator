@@ -12,18 +12,18 @@ Q01, P01/P02 e análise de CI podem avançar sem adicionar recursos dependentes 
 
 ## Próximas entregas após a P03
 
-P03 concluída: contrato da ABI C v1, ADR-005 e piloto verificado em Windows x64 e Linux. Ela é pré-requisito de Q03 (falta Q02), P06 (falta P05), P10 e P17 (faltam A06).
+P03 concluída: contrato da ABI C v1, ADR-005 e piloto verificado em Windows x64 e Linux. Ela é pré-requisito de Q03 (liberada com a Q02), P06 (falta P05), P10 e P17 (faltam A06).
 
 Bloqueio da A06: Q01 precisa das máquinas reais mínima e recomendada, registradas com `tools/hardware_profile.ps1` e aceitas por `tools/check_q01.py --require-ready`. Isso depende do dono do projeto.
 
 Q01 unificada: `inochivtuber/q01-unificacao` incorpora o PR #2 (corpus procedural, ciclo no SDK, sonda OpenGL e sete casos críticos). O PR #2 pode ser fechado; a origem de cada parte está no relatório da Q01.
 
-Trabalho liberado que não depende disso: P02, Q02 e Q07.
+Trabalho liberado que não depende disso: P02, Q03, Q07 e Q08.
 
-Q02 em andamento em `inochivtuber/q02-testes`: 77 testes unitários do SDK fixado, cobertura com linha de base e 16 mutações, aprovados localmente; falta o CI. Ela registra 16 achados no SDK (três S1 de leitura de arquivo: `Q02-SER-MODO`, `Q02-SER-LIMITES` e `Q02-SER-TIPO`), que precisam de decisão antes da A06: corrigir no SDK ou proteger no editor. Concluída, ela libera Q03 e Q08.
+Q02 concluída em `inochivtuber/q02-testes`: 77 testes unitários do SDK fixado, cobertura com linha de base e 16 mutações, aprovados no CI (Linux e Windows). Ela registra 16 achados no SDK (três S1 de leitura de arquivo: `Q02-SER-MODO`, `Q02-SER-LIMITES` e `Q02-SER-TIPO`), que precisam de decisão antes da A06: corrigir no SDK ou proteger no editor. Ela libera Q03 e Q08.
 
 1. **Dono:** rodar o coletor no PC de referência e decidir os itens da ADR-004 (licenças propostas, runtime Visual C++, identidade visual). A escolha do runtime também define a correção do `LNK4098` do editor (ADR-005, item 5).
-2. **Q02:** concluir com o CI; depois **Q03** (integração) e **Q08** (sanitizers), liberadas por ela.
+2. **Q03** (integração entre módulos, IPC e runtime) e **Q08** (sanitizers e memória), liberadas pela Q02. A Q08 pode reaproveitar a suíte da Q02 com ASan/UBSan.
 3. **P02:** comparação de editores de rigging, sem copiar código não aprovado.
 4. **Q07:** análise estática de D e C++, com avisos e regras do CI. O piloto já compila com `/W4 /WX` e `-Werror`.
 5. **A06**, após a Q01: abrir, salvar, reabrir e exportar Aka/Midori no `.exe` reproduzível (QC04–QC06, QC09), medindo nos perfis registrados.
