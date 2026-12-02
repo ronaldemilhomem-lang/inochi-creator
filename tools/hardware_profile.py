@@ -130,8 +130,10 @@ def parse_smbios_memory(raw: bytes) -> list[dict]:
 
 
 def disk_model(vendor: str, product: str) -> str:
-    """Modelo como o FriendlyName do Get-PhysicalDisk: o produto; o fornecedor só se faltar o produto."""
-    return product.strip() or vendor.strip()
+    """Modelo como o FriendlyName do Get-PhysicalDisk: fornecedor + produto (CI: "Msft Virtual Disk"),
+    sem repetir o fornecedor quando o produto já o traz."""
+    vendor, product = vendor.strip(), product.strip()
+    return product if not vendor or vendor.lower() in product.lower() else f"{vendor} {product}".strip()
 
 
 def find_identifiers(text: str, identifiers: list[str]) -> list[str]:

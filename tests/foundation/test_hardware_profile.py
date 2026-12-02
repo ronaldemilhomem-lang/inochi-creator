@@ -67,8 +67,9 @@ class PureParsers(unittest.TestCase):
         self.assertTrue(hp.is_virtual("Microsoft Corporation", "Virtual Machine"))
         self.assertTrue(hp.is_virtual("innotek GmbH", "VirtualBox"))
         self.assertFalse(hp.is_virtual("SAMSUNG ELECTRONICS CO., LTD.", "750XGJ"))
-        self.assertEqual(hp.disk_model("NVMe", "SAMSUNG MZ9L4256HCHQ-00B07"), "SAMSUNG MZ9L4256HCHQ-00B07")
-        self.assertEqual(hp.disk_model("Msft", ""), "Msft")
+        self.assertEqual(hp.disk_model("Msft", "Virtual Disk"), "Msft Virtual Disk")   # CI 46986202821
+        self.assertEqual(hp.disk_model("SAMSUNG", "SAMSUNG MZ9L4256HCHQ"), "SAMSUNG MZ9L4256HCHQ")
+        self.assertEqual(hp.disk_model("", "Virtual Disk"), "Virtual Disk")
 
     def test_identifier_guard_is_case_insensitive_and_ignores_short_values(self):
         self.assertEqual(hp.find_identifiers('{"x": "GALAXYBOOK-RONALD"}', ["galaxybook-ronald", "ab", ""]),
