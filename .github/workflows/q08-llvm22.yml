@@ -1,0 +1,110 @@
+name: Q08 - candidato LLVM 22
+
+on:
+  push:
+    branches: ['inochivtuber/q08-asan-llvm22-probe']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  candidato:
+    name: LDC 1.43.0 - ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+      - name: Candidato isolado por SHA-256 (BASE.lock preservado)
+        id: compiler
+        shell: python
+        run: |
+          import hashlib, json, os, pathlib, platform, shutil, subprocess, tarfile, urllib.request
+          windows = platform.system() == "Windows"
+          name = "ldc2-1.43.0-" + ("windows-x64.7z" if windows else "linux-x86_64.tar.xz")
+          expected = ("60ae3d5e34287aa25433c7550520060a52f9f212e3d5ff6472a9067d8d17e47e" if windows else
+                      "35805db60f47fd1a162b2035da84d96beec37e6d1e7b1edf60498a90acfaedce")
+          root = pathlib.Path(os.environ["RUNNER_TEMP"]) / "q08-ldc143"
+          root.mkdir(exist_ok=False)
+          archive = root / name
+          with urllib.request.urlopen("https://github.com/ldc-developers/ldc/releases/download/v1.43.0/" + name, timeout=60) as source, archive.open("wb") as dest:
+              shutil.copyfileobj(source, dest)
+          actual = hashlib.sha256(archive.read_bytes()).hexdigest()
+          if actual != expected:
+              raise SystemExit("Candidate compiler SHA-256 mismatch")
+          if windows:
+              subprocess.run(["7z", "x", "-y", "-o" + str(root), str(archive)], check=True)
+          else:
+              with tarfile.open(archive) as source:
+                  source.extractall(root, filter="data")
+          binary = list(root.glob("*/bin/ldc2" + (".exe" if windows else "")))
+          if len(binary) != 1:
+              raise SystemExit("Unexpected LDC archive structure")
+          home = binary[0].parent.parent
+          with open(os.environ["GITHUB_PATH"], "a", encoding="utf-8") as output:
+              output.write(str(home / "bin") + "\n")
+              if windows:
+                  output.write(str(home / "lib") + "\n")
+          print(json.dumps({"candidate": "1.43.0", "llvm": "22.1.8", "sha256": actual, "directory": str(home), "base_lock_changed": False}))
+      - name: EGL por software para a mesma suite Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libegl1 libgl1 libgl1-mesa-dri
+      - name: Excecao e controles positivos da pilha (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          $env:PATH = (@($env:PATH -split ';' | Where-Object { $_ -notlike '*Strawberry*' })) -join ';'
+          python tools/probe_q08_eh.py
+          exit $LASTEXITCODE
+      - name: Excecao e controles positivos da pilha (Linux)
+        if: runner.os == 'Linux'
+        run: python tools/probe_q08_eh.py
+      - name: Mesma Q08 completa e mesmo SDK (Windows)
+        if: always() && steps.compiler.outcome == 'success' && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          $env:PATH = (@($env:PATH -split ';' | Where-Object { $_ -notlike '*Strawberry*' })) -join ';'
+          python tools/run_memory_checks.py --prepare-deps --output artifacts/memoria-q08-candidato.json
+          exit $LASTEXITCODE
+      - name: Mesma Q08 completa e mesmo SDK (Linux)
+        if: always() && steps.compiler.outcome == 'success' && runner.os == 'Linux'
+        run: python tools/run_memory_checks.py --prepare-deps --output artifacts/memoria-q08-candidato.json
+      - name: Evidencia legivel e logs completos da candidata
+        if: always()
+        shell: python
+        run: |
+          from pathlib import Path
+          for name in ("build/q08-eh-candidate/report.json", "artifacts/memoria-q08-candidato.json"):
+              path = Path(name)
+              print(name)
+              print(path.read_text(encoding="utf-8") if path.is_file() else "Relatorio ausente; consultar erro anterior.")
+          for path in sorted(Path("build/memoria-q08").glob("**/output.log")):
+              if path.stat().st_size:
+                  print(str(path) + "\n" + path.read_text(encoding="utf-8"))
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: q08-llvm22-${{ runner.os }}
+          path: |
+            artifacts/memoria-q08-candidato.json
+            build/q08-eh-candidate/*.log
+            build/q08-eh-candidate/report.json
+            build/memoria-q08/steps.json
+            build/memoria-q08/**/output.log
+            build/memoria-q08/**/suite.json
+          retention-days: 30
