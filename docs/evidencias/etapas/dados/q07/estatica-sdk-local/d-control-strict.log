@@ -1,0 +1,4 @@
+$ ldc2 -c -o- -wi -dw -d-version=Q07Positive -de /workspace/scratch/4d010efdaf56/inochi-q07/tests/estatica/controle.d
+/workspace/scratch/4d010efdaf56/inochi-q07/tests/estatica/controle.d(6): Deprecation: function `controle.oldApi` is deprecated - Q07 controlled deprecation
+
+[exit 1]

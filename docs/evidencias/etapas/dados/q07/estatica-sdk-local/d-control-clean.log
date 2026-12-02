@@ -1,0 +1,3 @@
+$ ldc2 -c -o- -wi -dw /workspace/scratch/4d010efdaf56/inochi-q07/tests/estatica/controle.d
+
+[exit 0]

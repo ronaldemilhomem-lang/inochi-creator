@@ -35,3 +35,7 @@ Ordem solicitada: prosseguir com **Q08 antes da Q03**. A instrumentação, contr
 Q08: campanha Linux executada, bloqueio Q08-WIN-ASAN-EH-01 reproduzido sem SDK (LDC/ASan/Windows, rethrow). Continua em andamento. A orientação posterior de avançar ao próximo trabalho permite iniciar Q03, liberada por Q02/P03, preservando esse bloqueio.
 
 Q03 iniciada em `inochivtuber/q03-integracao`: nove fluxos SDK MeshData ↔ ABI P03 ↔ serialização, com falhas e recuperação. Integrações de IPC e runtime continuam pendentes de contratos reais; o primeiro incremento não conclui a etapa.
+
+Q07 iniciada em `inochivtuber/q07-estatica`, liberada desde A01: análise dos targets reais D, Clang/MSVC no piloto C/C++ e gate contra novos avisos. A Q04 depende de A06, ainda bloqueada por Q01; Q03/Q08 não são marcadas concluídas para avançar.
+
+Q07 concluída (CI 46961251711, Linux e Windows `aprovado_no_escopo`): corrigidos o `memcpy` com nulo e o `require` invisível ao MSVC no piloto P03, o describe do Windows sem targets (DUB 1.39 + `copyFiles` do i2d-imgui) e o hash das fontes C/C++ no Windows (`eol=lf`). Ver "Correções após o primeiro CI" em `evidencias/etapas/Q07.md`.

@@ -966,6 +966,39 @@
    "status": "parcial",
    "automacao": "job memoria (tools/run_memory_checks.py), job P03 (tools/abi_pilot.py)",
    "evidencia": "docs/evidencias/etapas/Q08.md"
+  },
+  {
+   "id": "QC31",
+   "titulo": "Análise estática e avisos com controles calibrados",
+   "gate": "G1",
+   "etapas": [
+    "Q07"
+   ],
+   "auditoria": [
+    "A04",
+    "C04"
+   ],
+   "fixtures": [
+    "Controles de diagnóstico D/C++ próprios, não executados"
+   ],
+   "ambiente": [
+    "linux-ci",
+    "windows-ci"
+   ],
+   "passos": [
+    "Verificar configurações reais DUB, fontes D e ausência de alteração dos bytes durante o frontend",
+    "Exigir controle D limpo, depreciação detectada mesmo com saída zero e recusa estrita",
+    "Exigir controle C++ limpo e nulo detectado em plist/SARIF",
+    "Analisar variantes do piloto ABI e cabeçalhos C e recusar novos diagnósticos",
+    "Vincular exceções de terceiros à posição, mensagem, hash e contagem; revisar pontos de risco"
+   ],
+   "criterio": "Controles calibrados e inventário completo no escopo; nenhum diagnóstico próprio ou novo de terceiros sem triagem; baseline restrito e resultados rastreáveis.",
+   "severidade_se_falhar": {
+    "analisador não calibrado ou diagnóstico escondido": "S2"
+   },
+   "status": "parcial",
+   "automacao": "job estatica (tools/static_analysis.py)",
+   "evidencia": "docs/evidencias/etapas/Q07.md"
   }
  ]
 }

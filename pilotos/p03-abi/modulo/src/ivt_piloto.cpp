@@ -58,9 +58,13 @@ private:
     throw Failure(status, message);
 }
 
-void require(bool condition, const char* message) {
-    if (!condition) fail(IVT_ERR_INVALID_ARGUMENT, message);
-}
+/* Q07-ABI-REQ-01: macro, não função. O MSVC /analyze examina cada função isoladamente e
+   não sabia que require(p != nullptr, ...) não retorna com p nulo (C6011). Expandido no
+   local, o desvio para fail() [[noreturn]] fica visível. Só para uso como instrução. */
+#define require(condition, message) \
+    if (condition) {                \
+    } else                          \
+        fail(IVT_ERR_INVALID_ARGUMENT, (message))
 
 /* Nunca lança: se faltar memória para a mensagem, fica só o código. */
 void set_error(const char* prefix, const char* detail) noexcept {
@@ -101,7 +105,9 @@ ivt_status copy_out(const std::string& text, char* buffer, std::uint64_t capacit
                     std::uint64_t* out_needed) noexcept {
     const std::uint64_t needed = static_cast<std::uint64_t>(text.size()) + 1u;
     if (out_needed != nullptr) *out_needed = needed;
-    if (buffer == nullptr && capacity != 0) return IVT_ERR_INVALID_ARGUMENT;
+    /* Q07-ABI-NULL-01: nulo com capacidade 0 é a consulta de tamanho (BUFFER_TOO_SMALL).
+       A decisão não depende mais de needed >= 1; o memcpy nunca recebe nulo. */
+    if (buffer == nullptr) return capacity == 0 ? IVT_ERR_BUFFER_TOO_SMALL : IVT_ERR_INVALID_ARGUMENT;
     if (capacity < needed) return IVT_ERR_BUFFER_TOO_SMALL;
     std::memcpy(buffer, text.data(), text.size());
     buffer[text.size()] = '\0';

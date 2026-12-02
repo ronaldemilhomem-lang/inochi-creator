@@ -52,17 +52,19 @@ S1 e S2 bloqueiam qualquer versão anunciada como aprovada. Um teste automatizad
 
 ## Casos críticos
 
-São 30 casos (`QC01`–`QC30`) ligados aos gates G0–G4, com passos, critério e severidade para cada tipo de falha.
+São 31 casos (`QC01`–`QC31`) ligados aos gates G0–G4, com passos, critério e severidade para cada tipo de falha.
 
 - O G0 cobre inicialização, build reproduzível, fixtures, abrir, salvar/reabrir, exportar para o Session, falha de gravação, arquivos inválidos e detecção de falha.
 - O QC21 (G1, P03) cobre a fronteira ABI C/C++.
 - O QC29 (G1, Q02) cobre os testes unitários do núcleo: suíte contra o SDK fixado, cobertura de linhas com linha de base (`cobertura.json`) e mutações.
 - QC22–QC28 vieram do PR #2: topologia de malha, desfazer/refazer, física em várias taxas de quadros, OBS, PSD, GPUs de fabricantes diferentes e filas/cancelamento.
 
-Cinco já são automatizados (QC01–QC03, QC21 e QC29) e seis estão parcialmente cobertos (QC05, QC07, QC09, QC10, QC20, QC30).
+Cinco já são automatizados (QC01–QC03, QC21 e QC29) e sete estão parcialmente cobertos (QC05, QC07, QC09, QC10, QC20, QC30, QC31).
 
 ## Medição
 
 Os percentis p50 e p95 usam o método nearest-rank. Cada medição descarta um aquecimento de 60 s ou 10% das amostras (o maior), usa pelo menos 30 medições ou 10 min contínuos (30 aberturas a frio para tempos de abertura), relógio monótono, e é repetida 3 vezes, com a mediana e o pior caso reportados. Sem amostras suficientes, o resultado é inconclusivo. A comparação visual segue a meta M13: ≥99% dos pixels com diferença ≤4/255 e SSIM ≥0,98, nas mesmas condições. Antes de mudar algo, mede-se o upstream fixado no mesmo hardware. As metas em `metas.json` ficam **provisórias** até a calibração nos perfis registrados; nenhuma aprovação vale só por contagem de testes ou por cobertura.
 
 O QC30 (Q08/Q12) registra sanitizers calibrados, ownership e perfil de alocação/coleta. Está parcial; a campanha com achados não certifica memória segura nem aprova o orçamento da Q12. Ver [Q08](../evidencias/etapas/Q08.md).
+
+QC31 acompanha a Q07: diagnósticos de compilador, analisadores C/C++ e controles calibrados. Avisos revisados de terceiros ficam vinculados a hashes; não há supressão genérica.

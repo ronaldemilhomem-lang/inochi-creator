@@ -1,0 +1,3 @@
+$ ldc2 -c -o- -wi -dw -release -march=x86-64 -I/workspace/scratch/4d010efdaf56/inochi-q07/.deps/bindbc-loader/source/ -d-version=IvtPilotoDinamico -d-version=Have_bindbc_loader /workspace/scratch/4d010efdaf56/inochi-q07/.deps/bindbc-loader/source/bindbc/loader/codegen.d /workspace/scratch/4d010efdaf56/inochi-q07/.deps/bindbc-loader/source/bindbc/loader/package.d /workspace/scratch/4d010efdaf56/inochi-q07/.deps/bindbc-loader/source/bindbc/loader/sharedlib.d /workspace/scratch/4d010efdaf56/inochi-q07/.deps/bindbc-loader/source/bindbc/loader/system.d
+
+[exit 0]
