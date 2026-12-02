@@ -33,3 +33,5 @@ Decisões dos PRs #471/#423/#438 ficam ligadas a B05/B02/C04–C06. O #402 reque
 Ordem solicitada: prosseguir com **Q08 antes da Q03**. A instrumentação, controles e evidências ficam na branch `inochivtuber/q08-memoria`; a etapa permanece em andamento até consolidar suporte real e resultados.
 
 Q08: campanha Linux executada, bloqueio Q08-WIN-ASAN-EH-01 reproduzido sem SDK (LDC/ASan/Windows, rethrow). Continua em andamento. A orientação posterior de avançar ao próximo trabalho permite iniciar Q03, liberada por Q02/P03, preservando esse bloqueio.
+
+Q08 concluída (CI 46979389629, Linux e Windows sem falhas nem pendências): Q08-WIN-ASAN-EH-01 corrigido. O relançamento de exceção D cai com qualquer instrumentação de pilha do ASan do LDC 1.40.0 no Windows; lá o ASan roda com `--asan-stack=false`, e o estouro de pilha é verificado no Linux.
