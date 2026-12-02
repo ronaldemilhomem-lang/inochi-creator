@@ -3,7 +3,7 @@
 
 Adapted from tools/check_q01.py of PR #2 (commit 9f6920e) to the unified Q01 records:
 docs/qualidade/metas.json (profiles, hardware rules, stable release), the procedural corpus
-manifest and profiles written by tools/hardware_profile.ps1. Passing verifies records; it
+manifest and profiles written by tools/hardware_profile.py or tools/hardware_profile.ps1 (same JSON). Passing verifies records; it
 never approves the application. Q01 cannot be marked complete while a profile is missing
 or does not qualify.
 SPDX-License-Identifier: BSD-2-Clause

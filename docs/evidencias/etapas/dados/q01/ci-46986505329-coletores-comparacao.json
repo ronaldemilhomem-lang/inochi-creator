@@ -1,0 +1,11 @@
+{
+  "run": 46986505329,
+  "job": 143841763486,
+  "commit": "4d616d3",
+  "comando": "python tools\\hardware_profile.py --role ci --compare artifacts\\hardware-profile-ci.json",
+  "resultado": {
+    "divergencias": [],
+    "informativas": []
+  },
+  "nota": "Perfil Python extraído do log do job; o portão da Q01 recusou o runner (Windows Server, VM, OpenGL 1.1.0 GDI Generic)."
+}

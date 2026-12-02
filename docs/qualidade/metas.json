@@ -202,7 +202,7 @@
   }
  ],
  "regras_hardware": {
-  "coletor": "tools/hardware_profile.ps1",
+  "coletor": "tools/hardware_profile.py (ou tools/hardware_profile.ps1, mesmo JSON)",
   "pasta_registros": "docs/evidencias/etapas/dados/q01/",
   "campos_obrigatorios": [
    "windows",

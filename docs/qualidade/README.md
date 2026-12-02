@@ -10,13 +10,19 @@ Definidos na Q01. Os dados validáveis estão em `casos-criticos.json` e `metas.
 | Recomendado | **pendente**: falta a máquina real | Windows 10/11 x64, 6 núcleos, 16 GB |
 | CI (`windows-2022`) | registrado; **não é referência** | VM Hyper-V, 4 lógicos, 16 GB, sem GPU (`dados/q01/hardware-profile-ci-runner.json`) |
 
-Para registrar uma máquina, execute no Windows, na raiz do repositório:
+Para registrar uma máquina, execute no Windows com Python 3.9+ (só biblioteca padrão):
+
+```
+python tools\hardware_profile.py --role recomendado
+```
+
+O arquivo `hardware_profile.py` funciona sozinho, fora do repositório; sem argumentos (duplo clique), pergunta se o PC é o mínimo ou o recomendado e grava `perfil-<role>.json`. A alternativa em PowerShell gera o mesmo JSON:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\hardware_profile.ps1 -Output perfil-recomendado.json -Role recomendado
 ```
 
-O script só lê informações e não acessa a rede. Registra Windows, CPU, RAM, GPU com driver e VRAM, versão e renderizador do OpenGL, monitores, discos, câmeras, plano de energia e as condições de ensaio previstas (1280×720, sem captura). Não coleta nome da máquina, usuário, números de série, MAC, IPs nem IDs de dispositivo; recusa gravar se o nome da máquina ou do usuário aparecer na saída. Os requisitos publicados saem desses perfis, depois que as metas forem medidas neles.
+Os dois coletores só leem informações e não acessa a rede. Registra Windows, CPU, RAM, GPU com driver e VRAM, versão e renderizador do OpenGL, monitores, discos, câmeras, plano de energia e as condições de ensaio previstas (1280×720, sem captura). Não coleta nome da máquina, usuário, números de série, MAC, IPs nem IDs de dispositivo; recusa gravar se o nome da máquina ou do usuário aparecer na saída. Os requisitos publicados saem desses perfis, depois que as metas forem medidas neles.
 
 `tools/check_q01.py` confere os registros apontados em `metas.json` → `perfis_hardware`. Não qualificam: runner de CI, Windows Server, máquina virtual, OpenGL abaixo de 3.2 ou renderizador por software (llvmpipe, GDI Generic etc.). A Q01 não pode ser marcada concluída enquanto houver bloqueio.
 
