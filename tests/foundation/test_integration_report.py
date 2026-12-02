@@ -1,0 +1,40 @@
+"""A zero process exit or green summary must not hide incomplete integration evidence."""
+import copy
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from run_integration_tests import suite_failures
+
+
+def valid():
+    return {"result": "aprovado", "passed": 9, "failed": 0,
+            "cases": [{"id": f"IN{i:02}", "passed": True, "native_live_after": 0} for i in range(1, 10)]}
+
+
+class IntegrationReport(unittest.TestCase):
+    def test_complete_report_is_accepted(self):
+        self.assertEqual(suite_failures(valid()), [])
+
+    def test_absent_report_is_failure_even_if_process_exits_zero(self):
+        self.assertTrue(suite_failures(None))
+
+    def test_missing_and_duplicate_case_are_rejected(self):
+        report = valid(); report["cases"].pop()
+        self.assertTrue(suite_failures(report))
+        report = valid(); report["cases"].append(copy.deepcopy(report["cases"][0]))
+        self.assertTrue(suite_failures(report))
+
+    def test_native_retention_is_failure_despite_green_summary(self):
+        report = valid(); report["cases"][3]["native_live_after"] = 1
+        self.assertTrue(suite_failures(report))
+
+    def test_failed_case_is_not_hidden_by_summary(self):
+        report = valid(); report["cases"][2]["passed"] = False
+        self.assertTrue(suite_failures(report))
+
+    def test_inconsistent_counts_are_rejected(self):
+        report = valid(); report["failed"] = 1
+        self.assertTrue(suite_failures(report))

@@ -1,0 +1,191 @@
+/* SPDX-License-Identifier: BSD-2-Clause
+   Q03: real SDK MeshData -> existing P03 ABI -> SDK serialization.
+   Test-only pilot; no editor feature, new engine or production IPC protocol. */
+module contratos;
+
+import inochi2d;
+import inmath;
+import ivt.piloto;
+import ivt.piloto.c : bindAll, unbindAll, anyBound, BindStatus;
+import ivt.piloto.loader : NativeLibrary;
+import quadro;
+import core.memory : GC;
+import std.algorithm : canFind;
+import std.file : write;
+import std.getopt : getopt;
+import std.json;
+import std.stdio : writefln;
+
+private NativeLibrary good;
+private string modulePath, variantV2, variantIncomplete;
+private immutable float[6] matrix = [1, 0, 0, 1, 5, -2];
+
+MeshData model() {
+    MeshData m;
+    m.vertices = [vec2(-2, -1), vec2(6, 0), vec2(0, 8)];
+    m.uvs = [vec2(0, 0), vec2(1, 0), vec2(0, 1)];
+    m.indices = [0, 1, 2];
+    m.origin = vec2(2, 3);
+    return m;
+}
+
+float[] xy(MeshData m) {
+    float[] values;
+    foreach (v; m.vertices) values ~= [v.x, v.y];
+    return values;
+}
+
+void roundtrip() {
+    auto m = model();
+    const before = inToJson(m);
+    auto input = xy(m);
+    auto output = new float[input.length];
+    auto pilot = Pilot.create();
+    pilot.name = "Malha ação — Q03";
+    exigeIgual(pilot.name, "Malha ação — Q03", "nome UTF-8 cruza a ABI");
+    pilot.transform(input, matrix, output);
+    exigeIgual(output, [3f, -3, 11, -2, 5, 6], "transformação da malha no módulo C++");
+    auto changed = inLoadJsonDataFromMemory!MeshData(before);
+    foreach (i; 0 .. changed.vertices.length)
+        changed.vertices[i] = vec2(output[2 * i], output[2 * i + 1]);
+    auto restored = inLoadJsonDataFromMemory!MeshData(inToJson(changed));
+    exigeIgual(restored.vertices, changed.vertices, "vértices voltam pelo SDK");
+    exigeIgual(restored.uvs, m.uvs, "UVs preservadas");
+    exigeIgual(restored.indices, m.indices, "índices preservados");
+    exigeIgual(restored.origin, m.origin, "origem preservada");
+    exigeIgual(inToJson(m), before, "modelo fonte intacto");
+}
+
+void smallBuffer() {
+    auto m = model(); const before = inToJson(m);
+    auto pilot = Pilot.create(); auto input = xy(m);
+    float[] output = [99, 98]; bool refused;
+    try pilot.transform(input, matrix, output);
+    catch (IvtError error) { refused = error.status == IVT_ERR_BUFFER_TOO_SMALL; }
+    exige(refused, "capacidade insuficiente vira erro D depois da ABI");
+    exigeIgual(output, [99f, 98], "sem escrita parcial");
+    exigeIgual(inToJson(m), before, "modelo não alterado pela falha");
+    roundtrip();
+}
+
+void nativeException() {
+    auto m = model(); const before = inToJson(m);
+    auto pilot = Pilot.create(); auto input = xy(m); auto output = new float[input.length];
+    exigeIgual(ivt_piloto_debug_fail_next(pilot.raw(), IVT_PILOTO_FAIL_STD_EXCEPTION), IVT_OK, "injetar erro C++");
+    bool refused;
+    try pilot.transform(input, matrix, output);
+    catch (IvtError error) { refused = error.status == IVT_ERR_INTERNAL; }
+    exige(refused, "exceção C++ contida vira código e exceção D");
+    exigeIgual(inToJson(m), before, "falha nativa não altera SDK");
+    pilot.transform(input, matrix, output);
+    exigeIgual(output[0], 3f, "mesmo handle funciona depois da falha");
+}
+
+void copiedBuffer() {
+    auto m = model(); auto input = xy(m); float[] copied;
+    {
+        auto pilot = Pilot.create();
+        copied = pilot.subdivide(input, 1);
+        exigeIgual(ivt_piloto_debug_live_objects(), 1UL, "buffer nativo já liberado; só handle vivo");
+    }
+    exigeIgual(ivt_piloto_debug_live_objects(), 0UL, "handle nativo liberado");
+    GC.collect(); GC.minimize();
+    exigeIgual(copied.length, 12UL, "resultado D vive depois do handle e da coleta");
+    MeshData changed;
+    foreach (i; 0 .. copied.length / 2) changed.vertices ~= vec2(copied[2 * i], copied[2 * i + 1]);
+    // Six-vertex convex fixture only; not a triangulation implementation.
+    changed.indices = [0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5];
+    auto restored = inLoadJsonDataFromMemory!MeshData(inToJson(changed));
+    exigeIgual(restored.vertices, changed.vertices, "buffer copiado integra e persiste no SDK");
+}
+
+void cancellation() {
+    auto m = model(); const before = inToJson(m);
+    auto pilot = Pilot.create(); bool cancelled;
+    try pilot.subdivide(xy(m), 3, (ulong, ulong) => false);
+    catch (IvtError error) { cancelled = error.status == IVT_ERR_CANCELLED; }
+    exige(cancelled, "cancelamento atravessa o adaptador");
+    exigeIgual(inToJson(m), before, "cancelamento não aplica resultado parcial");
+    exigeIgual(ivt_piloto_debug_live_objects(), 1UL, "nenhum buffer nativo retido");
+    auto input = xy(m); auto output = new float[input.length];
+    pilot.transform(input, matrix, output);
+    exigeIgual(output[0], 3f, "recuperação após cancelar");
+}
+
+void callbackFailure() {
+    auto m = model(); const before = inToJson(m);
+    auto pilot = Pilot.create(); bool caught;
+    try pilot.subdivide(xy(m), 3, delegate bool(ulong, ulong) {
+        GC.collect();
+        throw new Exception("Q03 callback");
+    });
+    catch (Exception error) { caught = error.msg == "Q03 callback"; }
+    exige(caught, "trampolim contém a exceção, devolve cancelar e relança só em D");
+    exigeIgual(inToJson(m), before, "modelo retido durante GC e falha do callback");
+    exigeIgual(ivt_piloto_debug_live_objects(), 1UL, "nenhum buffer nativo retido");
+}
+
+void missingModule() {
+    auto m = model(); const before = inToJson(m);
+    auto missing = NativeLibrary.openPath(modulePath ~ ".ausente");
+    exige(!missing.loaded && missing.error.length > 0, "módulo ausente tem diagnóstico");
+    scope (exit) missing.close();
+    exigeIgual(inToJson(inLoadJsonDataFromMemory!MeshData(before)), before, "SDK permanece utilizável");
+    roundtrip();
+}
+
+void rejectedVariant(string path, BindStatus expected) {
+    auto m = model(); const before = inToJson(m);
+    auto variant = NativeLibrary.openPath(path);
+    exige(variant.loaded, "variante carregada para testar o contrato");
+    scope (exit) {
+        bindAll((const(char)* name) nothrow { return good.symbol(name); });
+        variant.close();
+    }
+    auto result = bindAll((const(char)* name) nothrow { return variant.symbol(name); });
+    exigeIgual(result.status, expected, "contrato incompatível recusado");
+    exige(!anyBound(), "ponteiros inválidos nunca publicados");
+    if (expected == BindStatus.missingSymbol)
+        exige(result.missing.canFind("ivt_piloto_cancel"), "símbolo faltante identificado");
+    exigeIgual(inToJson(m), before, "recusa não altera modelo");
+}
+
+void wrongVersion() { rejectedVariant(variantV2, BindStatus.versionMismatch); roundtrip(); }
+void missingSymbol() { rejectedVariant(variantIncomplete, BindStatus.missingSymbol); roundtrip(); }
+
+int main(string[] args) {
+    string reportPath;
+    getopt(args, "module", &modulePath, "v2", &variantV2, "incomplete", &variantIncomplete, "report", &reportPath);
+    good = NativeLibrary.openPath(modulePath);
+    exige(good.loaded, "módulo piloto disponível: " ~ good.error);
+    scope (exit) { unbindAll(); good.close(); }
+    exigeIgual(bindAll((const(char)* name) nothrow { return good.symbol(name); }).status, BindStatus.ok, "ABI carregada");
+    Caso[] cases = [
+        Caso("IN01", "integracao", "sdk_abi_json", Tipo.comportamento, false, &roundtrip),
+        Caso("IN02", "integracao", "buffer_falha_recupera", Tipo.comportamento, false, &smallBuffer),
+        Caso("IN03", "integracao", "excecao_cpp_recupera", Tipo.comportamento, false, &nativeException),
+        Caso("IN04", "integracao", "ownership_gc_serializacao", Tipo.comportamento, false, &copiedBuffer),
+        Caso("IN05", "integracao", "cancelamento_sem_aplicar", Tipo.comportamento, false, &cancellation),
+        Caso("IN06", "integracao", "callback_falha_gc", Tipo.comportamento, false, &callbackFailure),
+        Caso("IN07", "integracao", "modulo_ausente_preserva_sdk", Tipo.comportamento, false, &missingModule),
+        Caso("IN08", "integracao", "abi_incompativel_recupera", Tipo.comportamento, false, &wrongVersion),
+        Caso("IN09", "integracao", "simbolo_ausente_recupera", Tipo.comportamento, false, &missingSymbol)
+    ];
+    JSONValue[] rows; size_t failed;
+    foreach (test; cases) {
+        auto result = executa(test);
+        auto live = ivt_piloto_debug_live_objects();
+        if (live != 0) { result.aprovado = false; result.detalhe ~= "; objetos nativos retidos"; }
+        failed += !result.aprovado;
+        rows ~= JSONValue(["id": JSONValue(result.id), "name": JSONValue(result.nome),
+            "passed": JSONValue(result.aprovado), "detail": JSONValue(result.detalhe),
+            "ms": JSONValue(result.ms), "native_live_after": JSONValue(live)]);
+        writefln("%s %s %s %s", result.id, result.nome, result.aprovado ? "aprovado" : "REPROVADO", result.detalhe);
+    }
+    JSONValue report = JSONValue(["stage": JSONValue("Q03"), "cases": JSONValue(rows),
+        "passed": JSONValue(cases.length - failed), "failed": JSONValue(failed),
+        "scope": JSONValue("SDK MeshData / P03 ABI / JSON; no production IPC or Session runtime"),
+        "result": JSONValue(failed ? "reprovado" : "aprovado")]);
+    if (reportPath.length) write(reportPath, report.toPrettyString ~ "\n");
+    return failed ? 1 : 0;
+}

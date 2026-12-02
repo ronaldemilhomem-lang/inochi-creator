@@ -1,0 +1,12 @@
+$ /workspace/scratch/4d010efdaf56/inochi-q03/build/q03-local-02/contratos --module /workspace/scratch/4d010efdaf56/inochi-q03/build/q03-local-02/módulos ação/libivt_piloto.so --v2 /workspace/scratch/4d010efdaf56/inochi-q03/build/q03-local-02/módulos ação/libivt_piloto_v2.so --incomplete /workspace/scratch/4d010efdaf56/inochi-q03/build/q03-local-02/módulos ação/libivt_piloto_incompleto.so --report /workspace/scratch/4d010efdaf56/inochi-q03/build/q03-local-02/cases.json
+IN01 sdk_abi_json aprovado 
+IN02 buffer_falha_recupera aprovado 
+IN03 excecao_cpp_recupera aprovado 
+IN04 ownership_gc_serializacao aprovado 
+IN05 cancelamento_sem_aplicar aprovado 
+IN06 callback_falha_gc aprovado 
+IN07 modulo_ausente_preserva_sdk aprovado 
+IN08 abi_incompativel_recupera aprovado 
+IN09 simbolo_ausente_recupera aprovado 
+
+[exit 0]
