@@ -899,6 +899,39 @@
    },
    "status": "definido",
    "origem": "PR #2 (QC-CONCURRENCY)"
+  },
+  {
+   "id": "QC29",
+   "titulo": "Núcleo do SDK coberto por testes unitários",
+   "gate": "G1",
+   "etapas": [
+    "Q02",
+    "Q08"
+   ],
+   "auditoria": [
+    "Q05"
+   ],
+   "fixtures": [
+    "Inválidas do corpus Q01 (7), lidas em processo filho"
+   ],
+   "ambiente": [
+    "linux-ci",
+    "windows-ci"
+   ],
+   "passos": [
+    "Compilar tests/unidade com LDC -release -O (e -cov no Linux) contra o inochi2d fixado no BASE.lock",
+    "Executar com OpenGL por software no Linux e sem OpenGL no Windows; casos que podem derrubar o processo rodam em processo filho",
+    "Comparar a cobertura de linhas por módulo com a linha de base de docs/qualidade/cobertura.json",
+    "Injetar as 16 mutações no SDK, numa cópia temporária"
+   ],
+   "criterio": "Todos os casos aprovados, inclusive os achados no comportamento registrado; nenhum módulo abaixo da linha de base; 16/16 mutações detectadas.",
+   "severidade_se_falhar": {
+    "regressão de comportamento em geometria, parâmetros, física ou serialização": "S2",
+    "cobertura abaixo da linha de base sem justificativa registrada": "S3"
+   },
+   "status": "automatizado",
+   "automacao": "job unidade (tools/run_unit_tests.py)",
+   "evidencia": "docs/evidencias/etapas/Q02.md"
   }
  ]
 }

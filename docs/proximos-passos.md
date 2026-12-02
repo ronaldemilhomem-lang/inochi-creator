@@ -20,8 +20,10 @@ Q01 unificada: `inochivtuber/q01-unificacao` incorpora o PR #2 (corpus procedura
 
 Trabalho liberado que não depende disso: P02, Q02 e Q07.
 
+Q02 em andamento em `inochivtuber/q02-testes`: 77 testes unitários do SDK fixado, cobertura com linha de base e 16 mutações, aprovados localmente; falta o CI. Ela registra 16 achados no SDK (três S1 de leitura de arquivo: `Q02-SER-MODO`, `Q02-SER-LIMITES` e `Q02-SER-TIPO`), que precisam de decisão antes da A06: corrigir no SDK ou proteger no editor. Concluída, ela libera Q03 e Q08.
+
 1. **Dono:** rodar o coletor no PC de referência e decidir os itens da ADR-004 (licenças propostas, runtime Visual C++, identidade visual). A escolha do runtime também define a correção do `LNK4098` do editor (ADR-005, item 5).
-2. **Q02:** testes unitários de geometria, parâmetros, física e serialização. O inspetor e os mutantes já servem para a serialização; com a Q02, a Q03 fica liberada.
+2. **Q02:** concluir com o CI; depois **Q03** (integração) e **Q08** (sanitizers), liberadas por ela.
 3. **P02:** comparação de editores de rigging, sem copiar código não aprovado.
 4. **Q07:** análise estática de D e C++, com avisos e regras do CI. O piloto já compila com `/W4 /WX` e `-Werror`.
 5. **A06**, após a Q01: abrir, salvar, reabrir e exportar Aka/Midori no `.exe` reproduzível (QC04–QC06, QC09), medindo nos perfis registrados.

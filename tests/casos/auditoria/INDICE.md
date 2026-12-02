@@ -2,7 +2,7 @@
 
 Rastreia as 89 pendências da auditoria (`docs/plano/auditoria.json`) até os casos de teste. A pendência Q06 pede um caso por ID, escrito antes de a etapa começar; esta tabela mostra quais IDs já têm caso crítico (`docs/qualidade/casos-criticos.json`) e quais ainda não têm nenhum. Os casos por etapa ficam em `tests/casos/etapas/`.
 
-Cobertos por caso crítico: 37 de 89.
+Cobertos por caso crítico: 38 de 89.
 
 | ID | Política | Etapas | Casos críticos | Critério de aceite |
 |---|---|---|---|---|
@@ -87,7 +87,7 @@ Cobertos por caso crítico: 37 de 89.
 | Q02 | Procedimento | A06, Q01 | QC03, QC09 | Fixtures licenciadas, hashes e cenários reproduzíveis. |
 | Q03 | Procedimento | P19, Q12 | QC15, QC16 | Orçamentos fixados em Q01; memória de pico e tendência de 24 h, sem vazamento confirmado. |
 | Q04 | Procedimento | — | QC27 | Comparador e revisão humana de |
-| Q05 | Procedimento | Q02 | — | regressões; mudança de tolerância documentada, não para ocultar bugs. Relatórios CI e cobertura; todos os cenários críticos executados independentemente da porcentagem; bloquear regressões sem justificativa. |
+| Q05 | Procedimento | Q02 | QC29 | regressões; mudança de tolerância documentada, não para ocultar bugs. Relatórios CI e cobertura; todos os cenários críticos executados independentemente da porcentagem; bloquear regressões sem justificativa. |
 | Q06 | Procedimento | Q01, Q02, Q03, Q04, Q05, Q06 | — | Os 89 IDs têm caso escrito. |
 | Q07 | Decidido | Q19, Q20 | QC08 | Zero S1/S2 conhecidos na 1.0; triagem, reprodução e reteste documentados. |
 | Q08 | Decidido | P20, Q16 | — | Registro trimestral em docs/dependencias-revisao.md. |

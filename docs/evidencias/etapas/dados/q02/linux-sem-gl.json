@@ -1,0 +1,726 @@
+{
+ "schema_version": 1,
+ "plataforma": "linux-x86_64",
+ "sem_gl": true,
+ "sdk_commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+ "falhas": [],
+ "compilacao": {
+  "codigo_saida": 0,
+  "segundos": 25.4,
+  "cobertura": false,
+  "flags": "-i -release -O"
+ },
+ "suite": {
+  "aprovados": 69,
+  "casos": [
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "GEO-01",
+    "ms": 0.002,
+    "nome": "ponto_no_triangulo",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "GEO-02",
+    "ms": 0.003,
+    "nome": "triangulo_que_contem",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "GEO-03",
+    "ms": 0.011,
+    "nome": "coordenadas_no_triangulo",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "GEO-04",
+    "ms": 0.001,
+    "nome": "malha_basica",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "GEO-05",
+    "ms": 0.0,
+    "nome": "corrige_sentido",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "GEO-06",
+    "ms": 0.001,
+    "nome": "copia_independente",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "GEO-07",
+    "ms": 0.001,
+    "nome": "copia_compartilha_grade",
+    "observacao": "Q02-GEO-COPIA: MeshData.copy() não duplica gridAxes",
+    "resultado": "aprovado",
+    "tipo": "achado"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "GEO-08",
+    "ms": 0.013,
+    "nome": "grade_detecta_e_reconstroi",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "GEO-09",
+    "ms": 0.022,
+    "nome": "grade_uv_trocada",
+    "observacao": "Q02-GEO-UV: regenerateGrid troca largura e altura nas UVs (ferramenta de grade do Creator) | UV do canto (100,10) = (10.00, 0.10); o correto seria (1, 1)",
+    "resultado": "aprovado",
+    "tipo": "achado"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "GEO-10",
+    "ms": 0.008,
+    "nome": "transformacao_basica",
+    "observacao": "rotação de +90° em z leva (1,0) para (0.000, 1.000)",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "GEO-11",
+    "ms": 0.0,
+    "nome": "composicao_de_transformacoes",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "GEO-12",
+    "ms": 0.005,
+    "nome": "composicao_translacao",
+    "observacao": "Q02-GEO-TRANSL: Transform * Transform grava translation = M·(1,1,1,1) | translation composta = [16, 1, 1]; a origem real é (15, 0, 0)",
+    "resultado": "aprovado",
+    "tipo": "achado"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "GEO-13",
+    "ms": 0.007,
+    "nome": "hierarquia_de_nos",
+    "observacao": "caminho: /Raiz/Rosto/Olho | transform.translation do filho = [122, 2, 1]",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "GEO-17",
+    "ms": 0.002,
+    "nome": "caminho_em_cache",
+    "observacao": "Q02-GEO-CAMINHO: getNodePath() não reflete renomeação",
+    "resultado": "aprovado",
+    "tipo": "achado"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "GEO-14",
+    "ms": 0.002,
+    "nome": "insercao_e_ordem",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "GEO-15",
+    "ms": 0.004,
+    "nome": "valores_de_transformacao",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "GEO-16",
+    "ms": 0.0,
+    "nome": "espelhamento_de_valores",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "NOS-01",
+    "ms": 0.003,
+    "nome": "eixos_de_valor",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "NOS-02",
+    "ms": 0.002,
+    "nome": "ordem_z",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "NOS-03",
+    "ms": 0.005,
+    "nome": "visibilidade_e_identidade",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "NOS-04",
+    "ms": 0.007,
+    "nome": "posicao_relativa",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "NOS-05",
+    "ms": 0.007,
+    "nome": "reparentar",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "NOS-06",
+    "ms": 0.012,
+    "nome": "trava_na_raiz",
+    "observacao": "Q02-GEO-TRANSL (consequência): travar na raiz desloca o nó em (1, 1); destravar volta | antes [110, 0]; travado [111, 1]; translação local [111, 1, 1]",
+    "resultado": "aprovado",
+    "tipo": "achado"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "NOS-07",
+    "ms": 0.006,
+    "nome": "limites_combinados",
+    "observacao": "Q02-GEO-TRANSL (consequência): limites de nós sem malha saem deslocados em (1, 1) | limites [-2, 0, 11, 21]; translação no mundo de a = [11, 6, 1]",
+    "resultado": "aprovado",
+    "tipo": "achado"
+   },
+   {
+    "area": "parametros",
+    "detalhe": "",
+    "id": "PAR-01",
+    "ms": 0.005,
+    "nome": "mapeamento",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "parametros",
+    "detalhe": "",
+    "id": "PAR-02",
+    "ms": 0.001,
+    "nome": "deslocamento_entre_pontos",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "parametros",
+    "detalhe": "",
+    "id": "PAR-03",
+    "ms": 0.018,
+    "nome": "pontos_de_eixo",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "parametros",
+    "detalhe": "",
+    "id": "PAR-04",
+    "ms": 0.004,
+    "nome": "vinculo_linear",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "parametros",
+    "detalhe": "",
+    "id": "PAR-05",
+    "ms": 0.025,
+    "nome": "modos_de_interpolacao",
+    "observacao": "cúbica em 0,25 com 3 pontos lineares (trecho de borda): 2.1875 | pico em 8: linear 4.0000, cúbica 3.8750 em 0,25",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "parametros",
+    "detalhe": "",
+    "id": "PAR-06",
+    "ms": 0.007,
+    "nome": "vinculo_2d",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "parametros",
+    "detalhe": "",
+    "id": "PAR-07",
+    "ms": 0.01,
+    "nome": "reinterpolacao",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "parametros",
+    "detalhe": "",
+    "id": "PAR-08",
+    "ms": 0.001,
+    "nome": "mesclagem",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "parametros",
+    "detalhe": "",
+    "id": "PAR-09",
+    "ms": 0.003,
+    "nome": "mesclagem_por_media",
+    "observacao": "Q02-PAR-MEDIA: multiplicativa e ponderada usam média simples | multiplicativa 2 e 3: 2.5 (produto seria 6) | ponderada (2;1) e (4;3): 7 (média ponderada seria 3,5)",
+    "resultado": "aprovado",
+    "tipo": "achado"
+   },
+   {
+    "area": "parametros",
+    "detalhe": "",
+    "id": "PAR-10",
+    "ms": 0.004,
+    "nome": "mesclagem_por_eixo",
+    "observacao": "Q02-PAR-EIXO: pushIOffsetAxis aditivo soma 1 no outro eixo | aditiva só no eixo x (+3): [3, 1]",
+    "resultado": "aprovado",
+    "tipo": "achado"
+   },
+   {
+    "area": "parametros",
+    "detalhe": "",
+    "id": "PAR-11",
+    "ms": 0.01,
+    "nome": "espelhar_e_extrapolar",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "parametros",
+    "detalhe": "",
+    "id": "PAR-12",
+    "ms": 0.007,
+    "nome": "copia_e_troca_de_keypoints",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "parametros",
+    "detalhe": "",
+    "id": "PAR-13",
+    "ms": 0.016,
+    "nome": "gestao_de_vinculos",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "parametros",
+    "detalhe": "",
+    "id": "PAR-14",
+    "ms": 0.018,
+    "nome": "deformacao_aritmetica",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "parametros",
+    "detalhe": "",
+    "id": "PAR-16",
+    "ms": 0.002,
+    "nome": "zero_em_1d",
+    "observacao": "Q02-PAR-ZERO: setZero em 1D depende do eixo y não usado | keypoint mais próximo de 0 vale [0, -1]",
+    "resultado": "aprovado",
+    "tipo": "achado"
+   },
+   {
+    "area": "parametros",
+    "detalhe": "",
+    "id": "PAR-15",
+    "ms": 0.0,
+    "nome": "deformacao_negacao",
+    "observacao": "Q02-PAR-NEG: -Deformation não compila",
+    "resultado": "aprovado",
+    "tipo": "achado"
+   },
+   {
+    "area": "fisica",
+    "detalhe": "",
+    "id": "FIS-01",
+    "ms": 0.789,
+    "nome": "repouso",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "fisica",
+    "detalhe": "",
+    "id": "FIS-02",
+    "ms": 2.204,
+    "nome": "resposta_e_amortecimento",
+    "observacao": "Pendulum: pico |x| = 0.4421, último 0,5 s = 0.00000 | SpringPendulum: pico |x| = 0.4939, último 0,5 s = 0.00000",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "fisica",
+    "detalhe": "",
+    "id": "FIS-03",
+    "ms": 1.78,
+    "nome": "determinismo",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "fisica",
+    "detalhe": "",
+    "id": "FIS-04",
+    "ms": 5.142,
+    "nome": "taxas_de_quadros",
+    "observacao": "Pendulum em t = 1/3 s: [\"15 FPS 0.068484\", \"24 FPS 0.068484\", \"30 FPS 0.068484\", \"60 FPS 0.068484\", \"120 FPS 0.068484\"]; dispersão 1.86e-07 | SpringPendulum em t = 1/3 s: [\"15 FPS 0.081782\", \"24 FPS 0.081782\", \"30 FPS 0.081782\", \"60 FPS 0.081781\", \"120 FPS 0.081781\"]; dispersão 1.94e-07",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "fisica",
+    "detalhe": "",
+    "id": "FIS-05",
+    "ms": 0.515,
+    "nome": "pausa_longa",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "fisica",
+    "detalhe": "",
+    "id": "FIS-06",
+    "ms": 3.202,
+    "nome": "entrada_extrema",
+    "observacao": "pêndulo após salto de 1e6 px: [0.001875, 1.54972e-06] em 2 s, [0.001875, 1.54972e-06] em 20 s",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "fisica",
+    "detalhe": "",
+    "id": "FIS-09",
+    "ms": 4.036,
+    "nome": "entrada_extrema_mola",
+    "observacao": "Q02-FIS-MOLA: pêndulo com mola passa segundos muito fora da faixa após entrada extrema | mola após salto de 1e6 px: [-18241.3, 9043.92] em 2 s, [-0.001875, 3.33786e-06] em 20 s (faixa do parâmetro: [-1, 1])",
+    "resultado": "aprovado",
+    "tipo": "achado"
+   },
+   {
+    "area": "fisica",
+    "detalhe": "",
+    "id": "FIS-07",
+    "ms": 0.118,
+    "nome": "modos_de_mapeamento",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "fisica",
+    "detalhe": "",
+    "id": "FIS-08",
+    "ms": 0.009,
+    "nome": "valores_da_fisica",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "serializacao",
+    "detalhe": "",
+    "id": "SER-01",
+    "ms": 0.033,
+    "nome": "malha_ida_e_volta",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "serializacao",
+    "detalhe": "",
+    "id": "SER-02",
+    "ms": 0.004,
+    "nome": "transformacao_ida_e_volta",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "serializacao",
+    "detalhe": "",
+    "id": "SER-03",
+    "ms": 0.095,
+    "nome": "puppet_json_ida_e_volta",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "serializacao",
+    "detalhe": "",
+    "id": "SER-04",
+    "ms": 0.137,
+    "nome": "puppet_inp_ida_e_volta",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "serializacao",
+    "detalhe": "",
+    "id": "SER-05",
+    "ms": 0.105,
+    "nome": "campos_desconhecidos_e_opcionais",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "serializacao",
+    "detalhe": "",
+    "id": "SER-06",
+    "ms": 0.06,
+    "nome": "aceita_modo_sem_interpolacao",
+    "observacao": "Q02-SER-MODO: Stepped/Bezier são aceitos no carregamento e derrubam o processo ao aplicar (ISO-01/02)",
+    "resultado": "aprovado",
+    "tipo": "achado"
+   },
+   {
+    "area": "serializacao",
+    "detalhe": "",
+    "id": "SER-09",
+    "ms": 0.06,
+    "nome": "tipo_de_no_desconhecido",
+    "observacao": "Q02-SER-TIPO: nó de tipo desconhecido some em silêncio com a subárvore; salvar de novo perde dados",
+    "resultado": "aprovado",
+    "tipo": "achado"
+   },
+   {
+    "area": "serializacao",
+    "detalhe": "",
+    "id": "SER-07",
+    "ms": 0.0,
+    "nome": "formato_binario",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "serializacao",
+    "detalhe": "",
+    "id": "SER-08",
+    "ms": 0.141,
+    "nome": "carregar_da_memoria_e_json",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "serializacao",
+    "detalhe": "",
+    "id": "SER-10",
+    "ms": 2.078,
+    "nome": "extensoes_em_arquivo",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "serializacao",
+    "detalhe": "",
+    "id": "SER-11",
+    "ms": 0.546,
+    "nome": "puppet_em_arquivo",
+    "observacao": "",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "parametros",
+    "detalhe": "",
+    "id": "ISO-01",
+    "ms": 2.284,
+    "nome": "aplicar_modo_stepped",
+    "observacao": "Q02-SER-MODO: InterpolateMode.Stepped cai em assert(0) ao aplicar | derrubou (código -4): carregado com Stepped",
+    "resultado": "aprovado",
+    "tipo": "achado"
+   },
+   {
+    "area": "parametros",
+    "detalhe": "",
+    "id": "ISO-02",
+    "ms": 2.024,
+    "nome": "aplicar_modo_bezier",
+    "observacao": "Q02-SER-MODO: InterpolateMode.Bezier cai em assert(0) ao aplicar | derrubou (código -4): carregado com Bezier",
+    "resultado": "aprovado",
+    "tipo": "achado"
+   },
+   {
+    "area": "geometria",
+    "detalhe": "",
+    "id": "ISO-03",
+    "ms": 2.065,
+    "nome": "create_quad_mesh",
+    "observacao": "Q02-GEO-QUAD: createQuadMesh escreve em gridAxes vazio (sem uso no Creator) | derrubou (código -11)",
+    "resultado": "aprovado",
+    "tipo": "achado"
+   },
+   {
+    "area": "parametros",
+    "detalhe": "",
+    "id": "ISO-04",
+    "ms": 1.886,
+    "nome": "mover_ponto_de_eixo",
+    "observacao": "Q02-PAR-MOVER: moveAxisPoint lê o eixo inteiro em vez do ponto e não grava o novo valor (sem uso no Creator) | concluiu (código 0): eixo após mover o ponto 1 para 0,8: [0, 0.6, 0, 1]",
+    "resultado": "aprovado",
+    "tipo": "achado"
+   },
+   {
+    "area": "serializacao",
+    "detalhe": "",
+    "id": "ISO-05",
+    "ms": 1.973,
+    "nome": "vertices_impares",
+    "observacao": "lista de vértices com quantidade ímpar de números | recusou (código 3): exceção: FGHJ value is empty",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "serializacao",
+    "detalhe": "",
+    "id": "ISO-07",
+    "ms": 1.933,
+    "nome": "inp_invalid_empty",
+    "observacao": "corpus Q01: invalid-empty.inx | recusou (código 3): exceção: Invalid data format for INP puppet",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "serializacao",
+    "detalhe": "",
+    "id": "ISO-08",
+    "ms": 1.79,
+    "nome": "inp_invalid_magic",
+    "observacao": "corpus Q01: invalid-magic.inx | recusou (código 3): exceção: Invalid data format for INP puppet",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   },
+   {
+    "area": "serializacao",
+    "detalhe": "",
+    "id": "ISO-09",
+    "ms": 1.82,
+    "nome": "inp_invalid_json_length",
+    "observacao": "Q02-SER-LIMITES: o leitor INP não confere tamanhos contra o arquivo | corpus Q01: invalid-json-length.inx | derrubou (código -11)",
+    "resultado": "aprovado",
+    "tipo": "achado"
+   },
+   {
+    "area": "serializacao",
+    "detalhe": "",
+    "id": "ISO-10",
+    "ms": 1.793,
+    "nome": "inp_invalid_json",
+    "observacao": "corpus Q01: invalid-json.inx | recusou (código 3): exceção: unexpected end of input data after '{'",
+    "resultado": "aprovado",
+    "tipo": "comportamento"
+   }
+  ],
+  "compilador": "LDC 2110",
+  "contexto_gl": "não usado (--sem-gl)",
+  "pulados": [
+   "GL-01",
+   "GL-02",
+   "GL-03",
+   "GL-04",
+   "ISO-06",
+   "ISO-11",
+   "ISO-12",
+   "ISO-13"
+  ],
+  "reprovados": 0,
+  "resultado": "aprovado",
+  "schema_version": 1,
+  "sem_gl": true
+ },
+ "resultado": "aprovado",
+ "ambiente": "contêiner de autoria: Ubuntu 24.04, LDC 1.40.0 (DMD 2.110, LLVM 19.1.3), Mesa 25.2.8 llvmpipe via EGL (OpenGL não usado: --sem-gl)"
+}

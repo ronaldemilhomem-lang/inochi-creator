@@ -1,0 +1,23 @@
+{
+ "schema_version": 1,
+ "etapa": "Q02",
+ "origem_das_metas": "Auditoria Q05: core, mesh e rig >=80%; physics, anim e export >=70%. Aplicadas por analogia aos módulos do SDK inochi2d fixado (geometria e parâmetros = core/mesh/rig; física e serialização = physics/export), porque o código próprio do InochiVTuber ainda não existe.",
+ "sdk": {"pacote": "inochi2d", "versao": "0.8.7", "commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5"},
+ "medicao": "Cobertura de linhas do ldc2 -cov (arquivos .lst) do processo principal da suíte tests/unidade, compilada -release -O; processos filhos dos casos isolados não contam.",
+ "regra_de_bloqueio": "Linux com OpenGL por software: reprova se um módulo cair abaixo de linha_de_base. A meta é informativa até o código próprio existir; linha_de_base só sobe, com a medição registrada em docs/evidencias/etapas/Q02.md.",
+ "modulos": [
+  {"arquivo": "math/triangle.d", "area": "geometria", "meta": 80, "linha_de_base": 98.3},
+  {"arquivo": "math/transform.d", "area": "geometria", "meta": 80, "linha_de_base": 85.0},
+  {"arquivo": "core/meshdata.d", "area": "geometria", "meta": 80, "linha_de_base": 82.4},
+  {"arquivo": "core/nodes/package.d", "area": "geometria", "meta": 80, "linha_de_base": 84.1},
+  {"arquivo": "core/param/package.d", "area": "parametros", "meta": 80, "linha_de_base": 84.0},
+  {"arquivo": "core/param/binding.d", "area": "parametros", "meta": 80, "linha_de_base": 85.0},
+  {"arquivo": "core/nodes/defstack.d", "area": "parametros", "meta": 80, "linha_de_base": 100.0},
+  {"arquivo": "core/nodes/drivers/simplephysics.d", "area": "fisica", "meta": 70, "linha_de_base": 82.2},
+  {"arquivo": "phys/system.d", "area": "fisica", "meta": 70, "linha_de_base": 88.9},
+  {"arquivo": "fmt/package.d", "area": "serializacao", "meta": 70, "linha_de_base": 97.6},
+  {"arquivo": "fmt/serialize.d", "area": "serializacao", "meta": 70, "linha_de_base": 70.0},
+  {"arquivo": "fmt/binfmt.d", "area": "serializacao", "meta": 70, "linha_de_base": 100.0},
+  {"arquivo": "math/serialization.d", "area": "serializacao", "meta": 70, "linha_de_base": 100.0}
+ ]
+}

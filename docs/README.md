@@ -13,6 +13,7 @@ Referência: **InochiVTuber-Plano-Mestre-Revisao-3.docx**, 30/11/2026, 18 págin
 - [Qualidade](qualidade/README.md) e [Q01](evidencias/etapas/Q01.md): 28 casos críticos, 13 metas com método, Aka/Midori e três fixtures procedurais conferidas, 18 arquivos inválidos, ciclo no SDK fixado em 5 modelos e coletor com OpenGL; unificada com o PR #2; faltam as máquinas reais de referência.
 - [P03](evidencias/etapas/P03.md), [contrato da ABI C](abi/CONTRATO.md) e [ADR-005](decisoes/ADR-005-abi-c-e-carregamento.md): módulo C++ piloto testado de ida e volta a partir do D, nos modos estático e DLL, em Windows x64 e Linux, com sanitizers e 15 mutações detectadas; carregador próprio para caminhos Unicode.
 - [Próximas entregas](proximos-passos.md).
+- [Q02](evidencias/etapas/Q02.md): 77 testes unitários contra o SDK fixado (geometria, parâmetros, física e serialização), 13 módulos acima da meta de cobertura da Q05, 16 mutações detectadas e 16 achados registrados; casos que derrubam o processo rodam isolados.
 - [Dependências e estado das 100 etapas](dependencias.csv).
 - [89 pendências e seus critérios originais](plano/auditoria.json).
 - [Mapa de código](mapa-codigo.csv) e [dependências declaradas](dependencias-diretas.csv).
