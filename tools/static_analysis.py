@@ -17,6 +17,7 @@ import plistlib
 import re
 import shutil
 import subprocess
+import time
 from urllib.parse import unquote, urlsplit
 
 import abi_pilot
@@ -70,6 +71,25 @@ def review_d(rows: list[dict], policy: dict, root: Path = ROOT) -> list[dict]:
     return reviewed
 
 
+def review_cpp(rows: list[dict], policy: dict, tool: str, source: str, source_sha256: str,
+               exit_code: int | None) -> list[dict]:
+    """Igual à D: exceção exata por ferramenta, regra, mensagem, linha, fonte, hash e contagem.
+
+    Só vale com o compilador saindo 0 sob /WX ou -Werror, ou seja, quando o diagnóstico
+    aparece no relatório estruturado sem ser um aviso ativo da compilação."""
+    keys = ("rule", "message", "line")
+    counts = Counter(tuple(r.get(k) for k in keys) for r in rows)
+    reviewed = []
+    for row in rows:
+        rule = next((r for r in policy.get("cpp_known", []) if r["tool"] == tool and r["source"] == source
+                     and all(row.get(k) == r[k] for k in keys)), None)
+        known = bool(rule and exit_code == 0 and rule["sha256"] == source_sha256
+                     and row.get("level", "warning") != "error"
+                     and counts[tuple(row.get(k) for k in keys)] <= rule["max_per_target"])
+        reviewed.append({**row, "reviewed": known, "finding": rule["finding"] if known else None})
+    return reviewed
+
+
 def plist_diagnostics(path: Path, root: Path = ROOT) -> list[dict]:
     data = plistlib.loads(path.read_bytes())
     rows = []
@@ -92,7 +112,8 @@ def sarif_diagnostics(path: Path, root: Path = ROOT) -> list[dict]:
             rows.append({"rule": item.get("ruleId", "unknown"),
                          "file": normalize_path(location.get("artifactLocation", {}).get("uri", ""), root),
                          "line": location.get("region", {}).get("startLine"),
-                         "message": item.get("message", {}).get("text", "")})
+                         "message": item.get("message", {}).get("text", ""),
+                         "level": item.get("level", "warning")})
     return rows
 
 
@@ -122,10 +143,24 @@ def dub_commands(description: dict) -> list[tuple[str, list[str], list[str]]]:
     return commands
 
 
-def skipped_target_reasons(verbose_log: str) -> list[str]:
-    """DUB 1.39 engole a exceção ao montar os targets e só a mostra com -v."""
-    return [line.strip() for line in verbose_log.splitlines()
-            if "Skipping targets description" in line][:5]
+def missing_copy_files(description: dict) -> list[dict]:
+    """Pacotes ativos com copyFiles literais ausentes e os preBuildCommands que os produzem.
+
+    Comandos com variáveis ($...) não são executados: o describe os devolve sem substituição."""
+    pending = []
+    for package in description.get("packages") or []:
+        if not package.get("active", True):
+            continue
+        base = Path(package["path"])
+        literal = [f for f in package.get("copyFiles", []) if not any(c in f for c in "*?[{")]
+        missing = [f for f in literal if not (Path(f) if Path(f).is_absolute() else base / f).exists()]
+        if missing:
+            commands = package.get("preBuildCommands", [])
+            if any("$" in c for c in commands):
+                raise ValueError(f"preBuildCommands de {package['name']} usam variáveis; não executados")
+            pending.append({"name": package["name"], "path": package["path"], "missing": missing,
+                            "preBuildCommands": commands})
+    return pending
 
 
 def describe_summary(description: dict) -> dict:
@@ -143,7 +178,7 @@ def native_command(compiler: str, source: Path, result: Path, *, positive: bool 
     macros = (*defines, *(("Q07_POSITIVE",) if positive else ()))
     if unit.WINDOWS:
         return [compiler, "/nologo", "/c", "/W4", *(["/WX"] if strict else []), "/utf-8", "/analyze", "/analyze:external-",
-                "/external:env:INCLUDE", "/analyze:log:format:sarif", "/analyze:log:compilerwarnings",
+                "/external:env:INCLUDE", "/external:W4", "/analyze:log:format:sarif", "/analyze:log:compilerwarnings",
                 "/analyze:log", str(result), f"/Fo{result.with_suffix('.obj')}",
                 *( ["/EHsc", "/std:c++17", "/permissive-", "/MT"] if language == "c++" else ["/std:c11"]),
                 *[f"/I{p}" for p in include], *[f"/D{d}" for d in macros], str(source)]
@@ -188,10 +223,19 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError(f"Dependency differs from BASE.lock: {dependency['name']}")
         report["dependencies"][dependency["name"]] = commit
 
-    def run(name: str, cmd: list[str], *, cwd: Path = ROOT) -> tuple[dict, str]:
+    def run(name: str, cmd: list[str] | str, *, cwd: Path = ROOT, shell: bool = False) -> tuple[dict, str]:
         log = work / (name + ".log")
         try:
-            item = abi_pilot.run_logged(cmd, log, cwd=cwd, env=environment, timeout=600)
+            if shell:  # comando de receita DUB, executado como o DUB faria (shell, na pasta do pacote)
+                start = time.monotonic()
+                result = subprocess.run(cmd, shell=True, capture_output=True, text=True, encoding="utf-8",
+                                        errors="replace", cwd=cwd, env=environment, timeout=1800)
+                output = result.stdout + result.stderr
+                log.write_text(f"$ {cmd}\n{output}\n[exit {result.returncode}]\n", encoding="utf-8")
+                item = {"comando": cmd, "codigo_saida": result.returncode, "segundos": round(time.monotonic() - start, 3),
+                        "log": log.as_posix(), "saida": output}
+            else:
+                item = abi_pilot.run_logged(cmd, log, cwd=cwd, env=environment, timeout=600)
         except (OSError, subprocess.TimeoutExpired) as error:
             log.write_text(str(error), encoding="utf-8")
             item = {"codigo_saida": None, "comando": cmd, "log": str(log), "saida": str(error)}
@@ -230,15 +274,6 @@ def main(argv: list[str] | None = None) -> int:
     configs = [(ROOT / "pilotos/p03-abi/d", "dinamico"), (ROOT / "pilotos/p03-abi/d", "estatico")]
     if not args.sdk_only:
         configs.insert(0, (ROOT, "win32-full" if unit.WINDOWS else "linux-full"))
-    # win32-full lista build-aux\windows\inochi-creator.res como fonte. O build A04 gera o
-    # .res com rc.exe antes do DUB; sem o arquivo, o describe sai 0 sem nenhum target.
-    resource = ROOT / "build-aux/windows/inochi-creator.res"
-    created_resource = False
-    if unit.WINDOWS and not args.sdk_only and not resource.exists():
-        step, _ = run("rc-resource", ["rc.exe", "/v", "build-aux\\windows\\inochi-creator.rc"])
-        created_resource = resource.is_file()
-        if step["codigo_saida"] != 0 or not created_resource:
-            failures.append("Windows resource (rc.exe)")
     for index, (base, config) in enumerate(configs):
         describe = ["dub", "describe", "--root", str(base), "--skip-registry=all",
                     "--compiler=ldc2", "--arch=x86_64", "--build=release", "--config=" + config]
@@ -246,20 +281,33 @@ def main(argv: list[str] | None = None) -> int:
         if step["codigo_saida"] != 0:
             failures.append("DUB describe " + config); continue
         description = json.loads(text)
-        (work / f"describe-{index}.json").write_text(json.dumps(description, indent=2) + "\n", encoding="utf-8")
         commands = dub_commands(description)
+        pending = missing_copy_files(description) if not commands else []
+        if pending:
+            # DUB 1.39: o describe também processa copyFiles e, se um arquivo não existe,
+            # descarta todos os targets em silêncio. No Windows, i2d-imgui copia DLLs que só o
+            # preBuild dele (CMake) produz; é o que o build A04 executa antes de compilar.
+            report.setdefault("copy_files_prerequisites", {})[config] = pending
+            for package_index, package in enumerate(pending):
+                for command_index, command in enumerate(package["preBuildCommands"]):
+                    prestep, _ = run(f"prebuild-{index}-{package_index}-{command_index}", command,
+                                     cwd=Path(package["path"]), shell=True)
+                    if prestep["codigo_saida"] != 0:
+                        failures.append(f"preBuild {package['name']}")
+                        break
+            step, text = run(f"describe-{index}-retry", describe)
+            description = json.loads(text) if step["codigo_saida"] == 0 else {"targets": []}
+            commands = dub_commands(description)
+            report["copy_files_prerequisites"][config + "_still_missing"] = [
+                m for p in missing_copy_files(description) for m in p["missing"]]
+        (work / f"describe-{index}.json").write_text(json.dumps(description, indent=2) + "\n", encoding="utf-8")
         report.setdefault("describe_summary", {})[config] = describe_summary(description)
         if not commands:
-            # Saída 0 sem targets não é aprovação: registrar o motivo que o DUB omitiu.
-            _, verbose = run(f"describe-{index}-verbose", describe + ["-v"])
-            report.setdefault("describe_without_targets", {})[config] = {
-                "reasons": skipped_target_reasons(verbose),
-                "verbose_tail": [l.strip() for l in verbose.splitlines() if l.strip()][-15:]}
+            # Saída 0 sem targets não é aprovação. O DUB 1.39 não mostra o motivo nem com -v:
+            # o comando describe limita o log a avisos enquanto gera a descrição.
             failures.append("DUB describe without D targets " + config)
         for target_index, (name, cmd, sources) in enumerate(commands):
             check_d(f"dub-{index}-{target_index}-{name.replace(':', '_')}", cmd, sources)
-    if created_resource:
-        resource.unlink()  # o .res é gerado (ignorado pelo Git); não deixar o checkout alterado
 
     def frontend(command: list[str]) -> list[str]:
         return [p for p in command if not p.startswith("-of=")] + ["-c", "-o-", "-wi", "-dw"]
@@ -312,9 +360,13 @@ def main(argv: list[str] | None = None) -> int:
             target = work / ("cpp-" + name + extension)
             step, output = run("cpp-" + name, native_command(compiler, source, target, defines=macros, language=language))
             rows = parse(target) if target.is_file() else None
-            entry = {"id": name, "source": normalize_path(str(source)), "sha256": sha(source), "diagnostics": rows}
+            source_rel, source_sha = normalize_path(str(source)), sha(source)
+            if rows is not None:
+                rows = review_cpp(rows, policy, "msvc" if unit.WINDOWS else "clang", source_rel, source_sha,
+                                  step["codigo_saida"])
+            entry = {"id": name, "source": source_rel, "sha256": source_sha, "diagnostics": rows}
             report["cpp_targets"].append(entry)
-            if step["codigo_saida"] != 0 or rows is None or rows:
+            if step["codigo_saida"] != 0 or rows is None or any(not r["reviewed"] for r in rows):
                 # Saída do compilador no relatório: distingue "warning" de "error" sem baixar artefatos.
                 entry["output_tail"] = [l.strip() for l in output.splitlines() if l.strip()][-12:]
                 failures.append("C++ analysis " + name)
