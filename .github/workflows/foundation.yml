@@ -289,15 +289,24 @@ jobs:
         if: matrix.label == 'windows-fork' && success()
         shell: pwsh
         run: |
-          # O zip fica fora do upload de artefatos (só artifacts/*.json|log|txt): o repositório é
-          # público e a auditoria de licenças ainda bloqueia a distribuição (ADR-004).
+          # Uso interno: a auditoria de licenças ainda bloqueia a distribuição (ADR-004). Por decisão do
+          # dono (03/12/2026), a pasta do pacote sai como artefato do CI por 7 dias, para ele testar.
           python tools/a06_package.py build --out-dir (Join-Path $env:SRC 'out') --output artifacts/a06-pacote `
             --commit $env:GITHUB_SHA --report artifacts/a06-pacote.json
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $zip = Get-ChildItem artifacts/a06-pacote/*.zip | Select-Object -First 1
           python tools/a06_package.py install-test --zip $zip.FullName --model fixtures/example-models/Aka.inx `
             --mesa --report artifacts/a06-instalacao.json
-          exit $LASTEXITCODE
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Expand-Archive -Path $zip.FullName -DestinationPath artifacts/a06-teste-do-dono
+      - name: A06 - pacote para o dono testar (artefato de 7 dias, uso interno)
+        if: matrix.label == 'windows-fork' && success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: InochiVTuber-teste-${{ github.sha }}
+          path: artifacts/a06-teste-do-dono/
+          retention-days: 7
+          if-no-files-found: error
       - name: A06 - build de automacao (win32-automacao, somente para testes)
         if: matrix.label == 'windows-fork' && success()
         shell: pwsh
