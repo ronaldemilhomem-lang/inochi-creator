@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "license_spdx": "BSD-2-Clause",
+  "encoding": "uncompressed BGRA TGA, 64x64, top-left",
+  "source": "tests/p04/corpus.json",
+  "files": {
+    "PM01.tga": {
+      "sha256": "849d4887e9a6519fdd357d5684c44326cc894ac650f0e16c2d93280fabd1484a",
+      "bytes": 16402
+    },
+    "PM02.tga": {
+      "sha256": "ee8296bdaeb17882e252d0ab5a3ef801b52959f8e54046eae62bd6cac7dc3b38",
+      "bytes": 16402
+    },
+    "PM03.tga": {
+      "sha256": "cddb80f57325c10a3f9c484bb0cf7bc1ae3abce0762be8a059047b21b52dfa24",
+      "bytes": 16402
+    },
+    "PM04.tga": {
+      "sha256": "15ec1cf9c47c1714202400742ac99607615ad4b4d8922ed3658663cb20acc122",
+      "bytes": 16402
+    },
+    "PM05.tga": {
+      "sha256": "c5a810898f4da0e56ccc4a74a5236f97a68ebd7f75a284c742f9867f21b6d3ad",
+      "bytes": 16402
+    },
+    "PM06.tga": {
+      "sha256": "5d23ef0018764039b0926135efab1dd9eccb2d2d6499f37e09b1de592daa5038",
+      "bytes": 16402
+    },
+    "PM07.tga": {
+      "sha256": "849d4887e9a6519fdd357d5684c44326cc894ac650f0e16c2d93280fabd1484a",
+      "bytes": 16402
+    },
+    "PM08.tga": {
+      "sha256": "73558785f4fe770e0440799a49cc0f9266c5e53ea0548a87fab1248bedf697e8",
+      "bytes": 16402
+    },
+    "PM09.tga": {
+      "sha256": "cddb80f57325c10a3f9c484bb0cf7bc1ae3abce0762be8a059047b21b52dfa24",
+      "bytes": 16402
+    },
+    "PM10.tga": {
+      "sha256": "6a448fd9302b2c45cf818199f8357fea948644464efa85fe303015f88c709544",
+      "bytes": 16402
+    }
+  }
+}

@@ -1,0 +1,3685 @@
+{
+  "schema_version": 1,
+  "stage": "P04",
+  "scope": "isolated CPU research; not editor qualification",
+  "source_commit": "e9e03edab4ef0ac6156814cf5820eb15a424ffc6",
+  "toolchain": {
+    "cmake": "cmake version 3.31.6",
+    "ldc2": "LDC - the LLVM D compiler (1.40.0):",
+    "dub": "DUB version 1.39.0-beta.1, built on Dec 15 2024",
+    "python": "3.12.16",
+    "sistema": "Linux 6.18.64 x86_64",
+    "cxx": "c++ (Debian 14.2.0-19) 14.2.0"
+  },
+  "catalog_sha256": "dc9300630686faecf129ec617bd0df348ae48b713ff2e889cb4191154894540e",
+  "corpus_sha256": "0bebaf91cc6f693f27e95e9153380d87dee448bbeac055df73ca1f63f1b051a0",
+  "gate": {
+    "predecessors": {
+      "A06": "em_andamento",
+      "P01": "concluido"
+    },
+    "unmet": [
+      "A06"
+    ],
+    "stage_status": "pendente",
+    "stage_complete": false,
+    "selection_made": false
+  },
+  "stage_complete": false,
+  "selection_made": false,
+  "steps": {
+    "configure": {
+      "comando": "cmake -S /workspace/scratch/4d010efdaf56/inochi-p04/pilotos/p04-malhas -B /workspace/scratch/4d010efdaf56/inochi-p04/build/p04/final-local/native -DP04_CDT_ROOT=/workspace/scratch/4d010efdaf56/inochi-p04/build/p04/deps/CDT -DP04_EARCUT_ROOT=/workspace/scratch/4d010efdaf56/inochi-p04/build/p04/deps/earcut -DCMAKE_BUILD_TYPE=Release",
+      "codigo_saida": 0,
+      "segundos": 0.332,
+      "log": "/workspace/scratch/4d010efdaf56/inochi-p04/build/p04/final-local/logs/configure.log",
+      "log_sha256": "9d2087d2e13cab5ed1e88039a5feb173b55d2063c3d86db39f6ead122bb86656"
+    },
+    "native-build": {
+      "comando": "cmake --build /workspace/scratch/4d010efdaf56/inochi-p04/build/p04/final-local/native --config Release --parallel 2",
+      "codigo_saida": 0,
+      "segundos": 4.698,
+      "log": "/workspace/scratch/4d010efdaf56/inochi-p04/build/p04/final-local/logs/native-build.log",
+      "log_sha256": "dc2a26a32eba9f82101b0138de15073d1fb0496135dece7a3fdb27620e8ce03a"
+    },
+    "original-build": {
+      "comando": "ldc2 -i -release -O -of=/workspace/scratch/4d010efdaf56/inochi-p04/build/p04/final-local/p04_original -J/workspace/scratch/4d010efdaf56/inochi-p04/.deps/inochi2d/shaders -I/workspace/scratch/4d010efdaf56/inochi-p04/tests/unidade/source -d-version=InDoesRender -d-version=GL_32 -d-version=GL_ARB_gl_spirv -d-version=GL_KHR_blend_equation_advanced -d-version=GL_ARB_texture_filter_anisotropic -I/workspace/scratch/4d010efdaf56/inochi-p04/.deps/inochi2d -I/workspace/scratch/4d010efdaf56/inochi-p04/.deps/inochi2d/source -I/workspace/scratch/4d010efdaf56/inochi-p04/.deps/imagefmt -I/workspace/scratch/4d010efdaf56/inochi-p04/.deps/inmath -I/workspace/scratch/4d010efdaf56/inochi-p04/.deps/i2d-opengl -I/workspace/scratch/4d010efdaf56/inochi-p04/.deps/i2d-opengl/source -I/workspace/scratch/4d010efdaf56/inochi-p04/.deps/fghj -I/workspace/scratch/4d010efdaf56/inochi-p04/.deps/fghj/source -I/workspace/scratch/4d010efdaf56/inochi-p04/.deps/numem -I/workspace/scratch/4d010efdaf56/inochi-p04/.deps/numem/source -I/workspace/scratch/4d010efdaf56/inochi-p04/.deps/bcaa -I/workspace/scratch/4d010efdaf56/inochi-p04/.deps/bcaa/source -I/workspace/scratch/4d010efdaf56/inochi-p04/.deps/mir-core -I/workspace/scratch/4d010efdaf56/inochi-p04/.deps/mir-core/source -I/workspace/scratch/4d010efdaf56/inochi-p04/.deps/mir-algorithm -I/workspace/scratch/4d010efdaf56/inochi-p04/.deps/mir-algorithm/source -I/workspace/scratch/4d010efdaf56/inochi-p04/.deps/bindbc-loader -I/workspace/scratch/4d010efdaf56/inochi-p04/.deps/bindbc-loader/source /workspace/scratch/4d010efdaf56/inochi-p04/build/p04/final-local/p04_original.d",
+      "codigo_saida": 0,
+      "segundos": 18.581,
+      "log": "/workspace/scratch/4d010efdaf56/inochi-p04/build/p04/final-local/logs/original-build.log",
+      "log_sha256": "4740aaef3961a463265b6344349436c077d88505c92355543148c787ae873fac"
+    }
+  },
+  "cases": [
+    {
+      "id": "PM01",
+      "name": "quadrado",
+      "variant": "original-pontos",
+      "profile": "convex_hull",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "6bf06d1bb666e59ca24ba8efbbb15f71f246f7f220ee294870ad15516e2324db": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304.0,
+            "vertices": 4,
+            "triangles": 2,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.000000000000014,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "cw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "576e4e6c2d8ef7f9948f94d6a0149efacff783ae3837a3bbf2f30ad901fed27d"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304,
+            "vertices": 4,
+            "triangles": 2,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.000000000000014,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "cw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "576e4e6c2d8ef7f9948f94d6a0149efacff783ae3837a3bbf2f30ad901fed27d"
+          }
+        }
+      },
+      "mask_sha256": "03a9b587d32bc51d6799dfe71e7d29e9b983808c4dfbfe86799663267b0759fa",
+      "solver_ns_samples": [
+        83000,
+        80700,
+        98100,
+        95800,
+        81900,
+        80600,
+        80700
+      ],
+      "process_ns_samples": [
+        2897412,
+        1612219,
+        1414275,
+        1952283,
+        1299576,
+        2082956,
+        1412102
+      ],
+      "solver_p50_ns": 81900,
+      "solver_p95_ns": 98100,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM01",
+      "name": "quadrado",
+      "variant": "cdt-pontos",
+      "profile": "convex_hull",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "1c42190950dfc7ef22e403a240775c7a78b440bda2c0d49fa0746cf87734e343": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304.0,
+            "vertices": 4,
+            "triangles": 2,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.000000000000014,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "576e4e6c2d8ef7f9948f94d6a0149efacff783ae3837a3bbf2f30ad901fed27d"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304,
+            "vertices": 4,
+            "triangles": 2,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.000000000000014,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "576e4e6c2d8ef7f9948f94d6a0149efacff783ae3837a3bbf2f30ad901fed27d"
+          }
+        }
+      },
+      "mask_sha256": "03a9b587d32bc51d6799dfe71e7d29e9b983808c4dfbfe86799663267b0759fa",
+      "solver_ns_samples": [
+        18147,
+        12829,
+        10676,
+        11737,
+        10626,
+        36374,
+        10706
+      ],
+      "process_ns_samples": [
+        1952593,
+        1817653,
+        1529937,
+        1634772,
+        1384081,
+        1348137,
+        1405543
+      ],
+      "solver_p50_ns": 11737,
+      "solver_p95_ns": 36374,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM01",
+      "name": "quadrado",
+      "variant": "cdt-contornos",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "1c42190950dfc7ef22e403a240775c7a78b440bda2c0d49fa0746cf87734e343": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304,
+            "vertices": 4,
+            "triangles": 2,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.000000000000014,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "576e4e6c2d8ef7f9948f94d6a0149efacff783ae3837a3bbf2f30ad901fed27d"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304,
+            "vertices": 4,
+            "triangles": 2,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.000000000000014,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "576e4e6c2d8ef7f9948f94d6a0149efacff783ae3837a3bbf2f30ad901fed27d"
+          }
+        }
+      },
+      "mask_sha256": "03a9b587d32bc51d6799dfe71e7d29e9b983808c4dfbfe86799663267b0759fa",
+      "solver_ns_samples": [
+        20841,
+        18928,
+        16024,
+        14992,
+        16104,
+        16164,
+        31457
+      ],
+      "process_ns_samples": [
+        1907857,
+        1734780,
+        1394666,
+        1493423,
+        1536297,
+        1460985,
+        1377561
+      ],
+      "solver_p50_ns": 16164,
+      "solver_p95_ns": 31457,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM01",
+      "name": "quadrado",
+      "variant": "earcut-contornos",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "9b94a3526659589bbdcb5858737c0b9910d7f645ac52afb2b041d8e419085589": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304,
+            "vertices": 4,
+            "triangles": 2,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.000000000000014,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "576e4e6c2d8ef7f9948f94d6a0149efacff783ae3837a3bbf2f30ad901fed27d"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304,
+            "vertices": 4,
+            "triangles": 2,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.000000000000014,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "576e4e6c2d8ef7f9948f94d6a0149efacff783ae3837a3bbf2f30ad901fed27d"
+          }
+        }
+      },
+      "mask_sha256": "03a9b587d32bc51d6799dfe71e7d29e9b983808c4dfbfe86799663267b0759fa",
+      "solver_ns_samples": [
+        3014,
+        2293,
+        2163,
+        4287,
+        3205,
+        2653,
+        2143
+      ],
+      "process_ns_samples": [
+        1632448,
+        1626209,
+        1278384,
+        1673549,
+        1255970,
+        1624997,
+        1395717
+      ],
+      "solver_p50_ns": 2653,
+      "solver_p95_ns": 4287,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM01",
+      "name": "quadrado",
+      "variant": "earcut-refine",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "9b94a3526659589bbdcb5858737c0b9910d7f645ac52afb2b041d8e419085589": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304,
+            "vertices": 4,
+            "triangles": 2,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.000000000000014,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "576e4e6c2d8ef7f9948f94d6a0149efacff783ae3837a3bbf2f30ad901fed27d"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304,
+            "vertices": 4,
+            "triangles": 2,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.000000000000014,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "576e4e6c2d8ef7f9948f94d6a0149efacff783ae3837a3bbf2f30ad901fed27d"
+          }
+        }
+      },
+      "mask_sha256": "03a9b587d32bc51d6799dfe71e7d29e9b983808c4dfbfe86799663267b0759fa",
+      "solver_ns_samples": [
+        7471,
+        5658,
+        7220,
+        5578,
+        5338,
+        5589,
+        5538
+      ],
+      "process_ns_samples": [
+        1755991,
+        1496517,
+        1738835,
+        1622213,
+        1508555,
+        1462696,
+        1541574
+      ],
+      "solver_p50_ns": 5589,
+      "solver_p95_ns": 7471,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM02",
+      "name": "concavo_em_L",
+      "variant": "original-pontos",
+      "profile": "convex_hull",
+      "valid_in_profile": true,
+      "valid_for_target_domain": false,
+      "checks": {
+        "e574cb10214cdb56e47b2b7e779f0a5914fb005cc7c6b83487272eb45b9253e9": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 1792.0,
+            "expected_area": 1792.0,
+            "vertices": 6,
+            "triangles": 5,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 26.565051177077994,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "cw": 3,
+              "ccw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "b724e50fd8d42334ce47bcda777030b28387699d89c47c6ddbef1c9213f260f9"
+          },
+          "target_domain": {
+            "valid": false,
+            "errors": [
+              "area_mismatch",
+              "pixel_coverage_mismatch"
+            ],
+            "area": 1792.0,
+            "expected_area": 1280,
+            "vertices": 6,
+            "triangles": 5,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 26.565051177077994,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "cw": 3,
+              "ccw": 2
+            },
+            "mask_mismatches": 528,
+            "overlap_samples": 0,
+            "geometry_sha256": "b724e50fd8d42334ce47bcda777030b28387699d89c47c6ddbef1c9213f260f9"
+          }
+        }
+      },
+      "mask_sha256": "b3ca68c2a6e38de9fc39c6a0397264e9a0db6794a8d20627ccdd57af3d68bd34",
+      "solver_ns_samples": [
+        175000,
+        93400,
+        120300,
+        146300,
+        96200,
+        93900,
+        147000
+      ],
+      "process_ns_samples": [
+        1967534,
+        1314998,
+        1521534,
+        1493672,
+        1460163,
+        1370460,
+        2550188
+      ],
+      "solver_p50_ns": 120300,
+      "solver_p95_ns": 175000,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM02",
+      "name": "concavo_em_L",
+      "variant": "cdt-pontos",
+      "profile": "convex_hull",
+      "valid_in_profile": true,
+      "valid_for_target_domain": false,
+      "checks": {
+        "f5f46840abfb2a0d0e312bba07bfe52145788f9828a821c82c3ea434bbe2ede2": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 1792.0,
+            "expected_area": 1792.0,
+            "vertices": 6,
+            "triangles": 5,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 26.565051177077994,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 5
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "b724e50fd8d42334ce47bcda777030b28387699d89c47c6ddbef1c9213f260f9"
+          },
+          "target_domain": {
+            "valid": false,
+            "errors": [
+              "area_mismatch",
+              "pixel_coverage_mismatch"
+            ],
+            "area": 1792.0,
+            "expected_area": 1280,
+            "vertices": 6,
+            "triangles": 5,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 26.565051177077994,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 5
+            },
+            "mask_mismatches": 528,
+            "overlap_samples": 0,
+            "geometry_sha256": "b724e50fd8d42334ce47bcda777030b28387699d89c47c6ddbef1c9213f260f9"
+          }
+        }
+      },
+      "mask_sha256": "b3ca68c2a6e38de9fc39c6a0397264e9a0db6794a8d20627ccdd57af3d68bd34",
+      "solver_ns_samples": [
+        15192,
+        17966,
+        12168,
+        12178,
+        12669,
+        12008,
+        12238
+      ],
+      "process_ns_samples": [
+        2140651,
+        2017389,
+        1453934,
+        1424430,
+        1392253,
+        1555884,
+        1351713
+      ],
+      "solver_p50_ns": 12238,
+      "solver_p95_ns": 17966,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM02",
+      "name": "concavo_em_L",
+      "variant": "cdt-contornos",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "3e4ebe0814165f38738a7c8c2afe83c7fc41d3aa1b94c69cc53c6f7c1742e258": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 1280.0,
+            "expected_area": 1280,
+            "vertices": 6,
+            "triangles": 4,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 26.565051177077994,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 4
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "25ff1ffe81a39d34ae23cfecf2674456a3e7001af612d470866f74e0711646ea"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 1280.0,
+            "expected_area": 1280,
+            "vertices": 6,
+            "triangles": 4,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 26.565051177077994,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 4
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "25ff1ffe81a39d34ae23cfecf2674456a3e7001af612d470866f74e0711646ea"
+          }
+        }
+      },
+      "mask_sha256": "b3ca68c2a6e38de9fc39c6a0397264e9a0db6794a8d20627ccdd57af3d68bd34",
+      "solver_ns_samples": [
+        21873,
+        18247,
+        18247,
+        18287,
+        17265,
+        17275,
+        17756
+      ],
+      "process_ns_samples": [
+        1748370,
+        1440724,
+        1378532,
+        1543836,
+        1361927,
+        1385843,
+        1494524
+      ],
+      "solver_p50_ns": 18247,
+      "solver_p95_ns": 21873,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM02",
+      "name": "concavo_em_L",
+      "variant": "earcut-contornos",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "5f9bb19cac4f31b69b308d9e7399921f0792fcb127354149dadea174f2fa7d68": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 1280.0,
+            "expected_area": 1280,
+            "vertices": 6,
+            "triangles": 4,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822922,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 4
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "d88a464604cbfff2126559a9bafc1a5407fd1cede4c75c8f4b6b7cfed87552f0"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 1280.0,
+            "expected_area": 1280,
+            "vertices": 6,
+            "triangles": 4,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822922,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 4
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "d88a464604cbfff2126559a9bafc1a5407fd1cede4c75c8f4b6b7cfed87552f0"
+          }
+        }
+      },
+      "mask_sha256": "b3ca68c2a6e38de9fc39c6a0397264e9a0db6794a8d20627ccdd57af3d68bd34",
+      "solver_ns_samples": [
+        2974,
+        2644,
+        2613,
+        2934,
+        2403,
+        2554,
+        2393
+      ],
+      "process_ns_samples": [
+        1563466,
+        1365242,
+        1358793,
+        1677185,
+        1493472,
+        1394685,
+        1281218
+      ],
+      "solver_p50_ns": 2613,
+      "solver_p95_ns": 2974,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM02",
+      "name": "concavo_em_L",
+      "variant": "earcut-refine",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "2fd8f267cbeae2af6e4254464d2bdcc3860bf19461438320edea4e0c98d69053": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 1280.0,
+            "expected_area": 1280,
+            "vertices": 6,
+            "triangles": 4,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 26.565051177077994,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 4
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "25ff1ffe81a39d34ae23cfecf2674456a3e7001af612d470866f74e0711646ea"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 1280.0,
+            "expected_area": 1280,
+            "vertices": 6,
+            "triangles": 4,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 26.565051177077994,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 4
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "25ff1ffe81a39d34ae23cfecf2674456a3e7001af612d470866f74e0711646ea"
+          }
+        }
+      },
+      "mask_sha256": "b3ca68c2a6e38de9fc39c6a0397264e9a0db6794a8d20627ccdd57af3d68bd34",
+      "solver_ns_samples": [
+        6219,
+        6240,
+        6009,
+        6109,
+        6169,
+        5798,
+        5808
+      ],
+      "process_ns_samples": [
+        1587272,
+        1412572,
+        1351152,
+        1445361,
+        1445621,
+        1720449,
+        1300346
+      ],
+      "solver_p50_ns": 6109,
+      "solver_p95_ns": 6240,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM03",
+      "name": "buraco",
+      "variant": "original-pontos",
+      "profile": "convex_hull",
+      "valid_in_profile": false,
+      "valid_for_target_domain": false,
+      "checks": {
+        "5d4a7843402e0686525d4bcc35bba17defff71c47c29fde269405edc0d1694a2": {
+          "geometry": {
+            "valid": false,
+            "errors": [
+              "area_mismatch",
+              "non_manifold_edges",
+              "overlapping_interiors"
+            ],
+            "area": 2688.0,
+            "expected_area": 2304.0,
+            "vertices": 8,
+            "triangles": 11,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822921974,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "cw": 8,
+              "ccw": 3
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 360,
+            "geometry_sha256": "fd2e91a58d62c4409dd2b44e8b4e572bdb8afef3afef7253d156402ab583eb2c"
+          },
+          "target_domain": {
+            "valid": false,
+            "errors": [
+              "area_mismatch",
+              "non_manifold_edges",
+              "overlapping_interiors",
+              "pixel_coverage_mismatch"
+            ],
+            "area": 2688.0,
+            "expected_area": 2048,
+            "vertices": 8,
+            "triangles": 11,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822921974,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "cw": 8,
+              "ccw": 3
+            },
+            "mask_mismatches": 256,
+            "overlap_samples": 360,
+            "geometry_sha256": "fd2e91a58d62c4409dd2b44e8b4e572bdb8afef3afef7253d156402ab583eb2c"
+          }
+        }
+      },
+      "mask_sha256": "34d96445a13c2c43a9107525c82d36cd23ad77a968ba45b638d29ebde81f3787",
+      "solver_ns_samples": [
+        133100,
+        105600,
+        153400,
+        104200,
+        106500,
+        105900,
+        174500
+      ],
+      "process_ns_samples": [
+        1495796,
+        1349249,
+        1848599,
+        1245645,
+        1669383,
+        1418902,
+        1350971
+      ],
+      "solver_p50_ns": 106500,
+      "solver_p95_ns": 174500,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM03",
+      "name": "buraco",
+      "variant": "cdt-pontos",
+      "profile": "convex_hull",
+      "valid_in_profile": true,
+      "valid_for_target_domain": false,
+      "checks": {
+        "4c434e3e50d0617ec7dd6e47c104c737f273414f2ae06dfb88dbb7facf76e648": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304.0,
+            "vertices": 8,
+            "triangles": 10,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822921974,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 10
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "aa267761d2c2acf637ef22583e3aeb55f25fe21cdba691709d7b510454a19f2a"
+          },
+          "target_domain": {
+            "valid": false,
+            "errors": [
+              "area_mismatch",
+              "pixel_coverage_mismatch"
+            ],
+            "area": 2304.0,
+            "expected_area": 2048,
+            "vertices": 8,
+            "triangles": 10,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822921974,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 10
+            },
+            "mask_mismatches": 256,
+            "overlap_samples": 0,
+            "geometry_sha256": "aa267761d2c2acf637ef22583e3aeb55f25fe21cdba691709d7b510454a19f2a"
+          }
+        }
+      },
+      "mask_sha256": "34d96445a13c2c43a9107525c82d36cd23ad77a968ba45b638d29ebde81f3787",
+      "solver_ns_samples": [
+        16284,
+        14241,
+        15113,
+        15252,
+        14502,
+        15162,
+        14671
+      ],
+      "process_ns_samples": [
+        1766878,
+        1472561,
+        1382898,
+        1359915,
+        1505109,
+        1362919,
+        1462517
+      ],
+      "solver_p50_ns": 15113,
+      "solver_p95_ns": 16284,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM03",
+      "name": "buraco",
+      "variant": "cdt-contornos",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "7b8aad9b7e7b608cb64f7e0c1c5b38651458d63e7d2d3b65202447e8dc292a52": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2048.0,
+            "expected_area": 2048,
+            "vertices": 8,
+            "triangles": 8,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822921974,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 8
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "83520b0c7b49e53e9cb092a1fc287ae86ba07d8204df2382d243d63b623937dc"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 2048.0,
+            "expected_area": 2048,
+            "vertices": 8,
+            "triangles": 8,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822921974,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 8
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "83520b0c7b49e53e9cb092a1fc287ae86ba07d8204df2382d243d63b623937dc"
+          }
+        }
+      },
+      "mask_sha256": "34d96445a13c2c43a9107525c82d36cd23ad77a968ba45b638d29ebde81f3787",
+      "solver_ns_samples": [
+        25568,
+        21672,
+        23074,
+        22574,
+        21772,
+        21852,
+        21352
+      ],
+      "process_ns_samples": [
+        1968106,
+        1541533,
+        1387555,
+        1343159,
+        1369369,
+        1422176,
+        1306636
+      ],
+      "solver_p50_ns": 21852,
+      "solver_p95_ns": 25568,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM03",
+      "name": "buraco",
+      "variant": "earcut-contornos",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "65422ef782de4b4ee165b5f4708680e666fbbd38fcf7c89beb75e2401a77d226": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2048.0,
+            "expected_area": 2048,
+            "vertices": 8,
+            "triangles": 8,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822921974,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 8
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "dffbea822385bbf5acb5ae1eb5f1bc777b794ff21b6dda76d7fc34fd53223c63"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 2048.0,
+            "expected_area": 2048,
+            "vertices": 8,
+            "triangles": 8,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822921974,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 8
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "dffbea822385bbf5acb5ae1eb5f1bc777b794ff21b6dda76d7fc34fd53223c63"
+          }
+        }
+      },
+      "mask_sha256": "34d96445a13c2c43a9107525c82d36cd23ad77a968ba45b638d29ebde81f3787",
+      "solver_ns_samples": [
+        5468,
+        5057,
+        5277,
+        4907,
+        5738,
+        5128,
+        5118
+      ],
+      "process_ns_samples": [
+        1677695,
+        1354095,
+        1454935,
+        1312084,
+        1880045,
+        1478050,
+        1324412
+      ],
+      "solver_p50_ns": 5128,
+      "solver_p95_ns": 5738,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM03",
+      "name": "buraco",
+      "variant": "earcut-refine",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "65422ef782de4b4ee165b5f4708680e666fbbd38fcf7c89beb75e2401a77d226": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2048.0,
+            "expected_area": 2048,
+            "vertices": 8,
+            "triangles": 8,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822921974,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 8
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "dffbea822385bbf5acb5ae1eb5f1bc777b794ff21b6dda76d7fc34fd53223c63"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 2048.0,
+            "expected_area": 2048,
+            "vertices": 8,
+            "triangles": 8,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822921974,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 8
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "dffbea822385bbf5acb5ae1eb5f1bc777b794ff21b6dda76d7fc34fd53223c63"
+          }
+        }
+      },
+      "mask_sha256": "34d96445a13c2c43a9107525c82d36cd23ad77a968ba45b638d29ebde81f3787",
+      "solver_ns_samples": [
+        9504,
+        7812,
+        7652,
+        8313,
+        7621,
+        7861,
+        7742
+      ],
+      "process_ns_samples": [
+        1625318,
+        1448516,
+        1450078,
+        1527583,
+        1498009,
+        1575985,
+        1423048
+      ],
+      "solver_p50_ns": 7812,
+      "solver_p95_ns": 9504,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM04",
+      "name": "duas_ilhas",
+      "variant": "original-pontos",
+      "profile": "convex_hull",
+      "valid_in_profile": true,
+      "valid_for_target_domain": false,
+      "checks": {
+        "8160ec00c8c246bc4517fe4b94090b1f9178d10b421066c55d502ed5f4653727": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 1680.0,
+            "expected_area": 1680.0,
+            "vertices": 8,
+            "triangles": 8,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 22.380135051959567,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "cw": 6,
+              "ccw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "8ed642e6ada3fe0c39e82eb0cb2428baf37fbb53148fcfb21127c44e9821edca"
+          },
+          "target_domain": {
+            "valid": false,
+            "errors": [
+              "area_mismatch",
+              "pixel_coverage_mismatch"
+            ],
+            "area": 1680.0,
+            "expected_area": 800,
+            "vertices": 8,
+            "triangles": 8,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 22.380135051959567,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "cw": 6,
+              "ccw": 2
+            },
+            "mask_mismatches": 884,
+            "overlap_samples": 0,
+            "geometry_sha256": "8ed642e6ada3fe0c39e82eb0cb2428baf37fbb53148fcfb21127c44e9821edca"
+          }
+        }
+      },
+      "mask_sha256": "86e7f7eaa129ab19a69198a32838fd8fccae761658777c6b4dacf6b31ff6b89b",
+      "solver_ns_samples": [
+        172300,
+        109400,
+        109900,
+        108600,
+        111500,
+        109300,
+        109100
+      ],
+      "process_ns_samples": [
+        1555625,
+        1250262,
+        1251314,
+        1302089,
+        1277904,
+        1451951,
+        1473733
+      ],
+      "solver_p50_ns": 109400,
+      "solver_p95_ns": 172300,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM04",
+      "name": "duas_ilhas",
+      "variant": "cdt-pontos",
+      "profile": "convex_hull",
+      "valid_in_profile": true,
+      "valid_for_target_domain": false,
+      "checks": {
+        "20441a11309b761d768f2bddb69ca65e9245a4691068cba53c03a3f78d323d47": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 1680.0,
+            "expected_area": 1680.0,
+            "vertices": 8,
+            "triangles": 8,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 22.380135051959567,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 8
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "8ed642e6ada3fe0c39e82eb0cb2428baf37fbb53148fcfb21127c44e9821edca"
+          },
+          "target_domain": {
+            "valid": false,
+            "errors": [
+              "area_mismatch",
+              "pixel_coverage_mismatch"
+            ],
+            "area": 1680.0,
+            "expected_area": 800,
+            "vertices": 8,
+            "triangles": 8,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 22.380135051959567,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 8
+            },
+            "mask_mismatches": 884,
+            "overlap_samples": 0,
+            "geometry_sha256": "8ed642e6ada3fe0c39e82eb0cb2428baf37fbb53148fcfb21127c44e9821edca"
+          }
+        }
+      },
+      "mask_sha256": "86e7f7eaa129ab19a69198a32838fd8fccae761658777c6b4dacf6b31ff6b89b",
+      "solver_ns_samples": [
+        21251,
+        16314,
+        14642,
+        14822,
+        15113,
+        16495,
+        15373
+      ],
+      "process_ns_samples": [
+        2024579,
+        1349629,
+        1548113,
+        1340225,
+        1449127,
+        1651707,
+        1326144
+      ],
+      "solver_p50_ns": 15373,
+      "solver_p95_ns": 21251,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM04",
+      "name": "duas_ilhas",
+      "variant": "cdt-contornos",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "46b93645c32d4eea694211a7e446f926a46a801fc00fad3f23df178a82b4ebcc": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 800.0,
+            "expected_area": 800,
+            "vertices": 8,
+            "triangles": 4,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.00000000000001,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 4
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "f21317a2aea60806cc5f872a17e04144d6878f0a2a4b4a48ec97fc8c24249dce"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 800.0,
+            "expected_area": 800,
+            "vertices": 8,
+            "triangles": 4,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.00000000000001,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 4
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "f21317a2aea60806cc5f872a17e04144d6878f0a2a4b4a48ec97fc8c24249dce"
+          }
+        }
+      },
+      "mask_sha256": "86e7f7eaa129ab19a69198a32838fd8fccae761658777c6b4dacf6b31ff6b89b",
+      "solver_ns_samples": [
+        26018,
+        20661,
+        20750,
+        21152,
+        19870,
+        20481,
+        20650
+      ],
+      "process_ns_samples": [
+        1736362,
+        1448075,
+        1382127,
+        1419793,
+        1305443,
+        1409227,
+        1692532
+      ],
+      "solver_p50_ns": 20661,
+      "solver_p95_ns": 26018,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM04",
+      "name": "duas_ilhas",
+      "variant": "earcut-contornos",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "880cf6e1c93b8f41f3ec89a7547b09d66b804e064b3aabc9c897a9a046073b79": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 800.0,
+            "expected_area": 800,
+            "vertices": 8,
+            "triangles": 4,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.00000000000001,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 4
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "f21317a2aea60806cc5f872a17e04144d6878f0a2a4b4a48ec97fc8c24249dce"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 800.0,
+            "expected_area": 800,
+            "vertices": 8,
+            "triangles": 4,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.00000000000001,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 4
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "f21317a2aea60806cc5f872a17e04144d6878f0a2a4b4a48ec97fc8c24249dce"
+          }
+        }
+      },
+      "mask_sha256": "86e7f7eaa129ab19a69198a32838fd8fccae761658777c6b4dacf6b31ff6b89b",
+      "solver_ns_samples": [
+        5649,
+        4126,
+        3526,
+        3675,
+        3275,
+        3866,
+        3895
+      ],
+      "process_ns_samples": [
+        1714680,
+        1617886,
+        1461395,
+        1459582,
+        1681030,
+        1446012,
+        1393525
+      ],
+      "solver_p50_ns": 3866,
+      "solver_p95_ns": 5649,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM04",
+      "name": "duas_ilhas",
+      "variant": "earcut-refine",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "880cf6e1c93b8f41f3ec89a7547b09d66b804e064b3aabc9c897a9a046073b79": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 800.0,
+            "expected_area": 800,
+            "vertices": 8,
+            "triangles": 4,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.00000000000001,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 4
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "f21317a2aea60806cc5f872a17e04144d6878f0a2a4b4a48ec97fc8c24249dce"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 800.0,
+            "expected_area": 800,
+            "vertices": 8,
+            "triangles": 4,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.00000000000001,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 4
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "f21317a2aea60806cc5f872a17e04144d6878f0a2a4b4a48ec97fc8c24249dce"
+          }
+        }
+      },
+      "mask_sha256": "86e7f7eaa129ab19a69198a32838fd8fccae761658777c6b4dacf6b31ff6b89b",
+      "solver_ns_samples": [
+        8833,
+        8482,
+        6961,
+        7181,
+        6800,
+        7661,
+        6680
+      ],
+      "process_ns_samples": [
+        2263804,
+        1341477,
+        2392264,
+        1551659,
+        1395837,
+        1520061,
+        1545188
+      ],
+      "solver_p50_ns": 7181,
+      "solver_p95_ns": 8833,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM05",
+      "name": "dois_buracos",
+      "variant": "original-pontos",
+      "profile": "convex_hull",
+      "valid_in_profile": true,
+      "valid_for_target_domain": false,
+      "checks": {
+        "5afe19e25614bdde3705483757374c055a085d5f88c5b4514acfe9296bb4e558": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 3136.0,
+            "expected_area": 3136.0,
+            "vertices": 12,
+            "triangles": 18,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 12.528807709151522,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "cw": 11,
+              "ccw": 7
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "1d80f4bba79a64e4273290bc8fbb2dbed4917443602a0ea4a3f7865db4dd59da"
+          },
+          "target_domain": {
+            "valid": false,
+            "errors": [
+              "area_mismatch",
+              "pixel_coverage_mismatch"
+            ],
+            "area": 3136.0,
+            "expected_area": 2736,
+            "vertices": 12,
+            "triangles": 18,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 12.528807709151522,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "cw": 11,
+              "ccw": 7
+            },
+            "mask_mismatches": 400,
+            "overlap_samples": 0,
+            "geometry_sha256": "1d80f4bba79a64e4273290bc8fbb2dbed4917443602a0ea4a3f7865db4dd59da"
+          }
+        }
+      },
+      "mask_sha256": "0a867499f3242879fe17e637d4790e271efcc3629998f255a9ac6136a7e1ad2f",
+      "solver_ns_samples": [
+        141000,
+        169500,
+        165900,
+        147700,
+        135400,
+        251500,
+        133800
+      ],
+      "process_ns_samples": [
+        1785085,
+        1403850,
+        1355207,
+        2093271,
+        1332764,
+        1463048,
+        1743492
+      ],
+      "solver_p50_ns": 147700,
+      "solver_p95_ns": 251500,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM05",
+      "name": "dois_buracos",
+      "variant": "cdt-pontos",
+      "profile": "convex_hull",
+      "valid_in_profile": true,
+      "valid_for_target_domain": false,
+      "checks": {
+        "627299dc612adcd9fbc02c9d7e862559f8405f6310c80259c384662dc5a4694d": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 3136.0,
+            "expected_area": 3136.0,
+            "vertices": 12,
+            "triangles": 18,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 12.528807709151522,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 18
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "1d80f4bba79a64e4273290bc8fbb2dbed4917443602a0ea4a3f7865db4dd59da"
+          },
+          "target_domain": {
+            "valid": false,
+            "errors": [
+              "area_mismatch",
+              "pixel_coverage_mismatch"
+            ],
+            "area": 3136.0,
+            "expected_area": 2736,
+            "vertices": 12,
+            "triangles": 18,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 12.528807709151522,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 18
+            },
+            "mask_mismatches": 400,
+            "overlap_samples": 0,
+            "geometry_sha256": "1d80f4bba79a64e4273290bc8fbb2dbed4917443602a0ea4a3f7865db4dd59da"
+          }
+        }
+      },
+      "mask_sha256": "0a867499f3242879fe17e637d4790e271efcc3629998f255a9ac6136a7e1ad2f",
+      "solver_ns_samples": [
+        21512,
+        18157,
+        17486,
+        18508,
+        18297,
+        17987,
+        17406
+      ],
+      "process_ns_samples": [
+        1848228,
+        1336991,
+        1365192,
+        1428647,
+        2291014,
+        1635338,
+        1571448
+      ],
+      "solver_p50_ns": 18157,
+      "solver_p95_ns": 21512,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM05",
+      "name": "dois_buracos",
+      "variant": "cdt-contornos",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "298c0476459cbed5ba011319df9f6de70c4b69f383b37a7535b44a34b096ab8e": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2736.0,
+            "expected_area": 2736,
+            "vertices": 12,
+            "triangles": 14,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 12.528807709151522,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 14
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "0032c537fd19835835f65796802e1519b6462962c57031a5b68f0bce70347668"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 2736.0,
+            "expected_area": 2736,
+            "vertices": 12,
+            "triangles": 14,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 12.528807709151522,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 14
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "0032c537fd19835835f65796802e1519b6462962c57031a5b68f0bce70347668"
+          }
+        }
+      },
+      "mask_sha256": "0a867499f3242879fe17e637d4790e271efcc3629998f255a9ac6136a7e1ad2f",
+      "solver_ns_samples": [
+        38236,
+        46829,
+        28042,
+        28542,
+        27711,
+        28563,
+        26839
+      ],
+      "process_ns_samples": [
+        2441066,
+        1917591,
+        1381907,
+        1739968,
+        1541473,
+        1416188,
+        1666659
+      ],
+      "solver_p50_ns": 28542,
+      "solver_p95_ns": 46829,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM05",
+      "name": "dois_buracos",
+      "variant": "earcut-contornos",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "dea20e487accdbcf0f7e6f0a08bb1d4e5970558e5b7e295bd6741fe42fe31279": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2736.0,
+            "expected_area": 2736,
+            "vertices": 12,
+            "triangles": 14,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 3.066485501125938,
+            "angles_below_5_degrees": 2,
+            "winding": {
+              "ccw": 14
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "0c143f2568ad8e65b452b1263e5b6a383bd2ae494b8676e761e7f9c7fbae4357"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 2736.0,
+            "expected_area": 2736,
+            "vertices": 12,
+            "triangles": 14,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 3.066485501125938,
+            "angles_below_5_degrees": 2,
+            "winding": {
+              "ccw": 14
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "0c143f2568ad8e65b452b1263e5b6a383bd2ae494b8676e761e7f9c7fbae4357"
+          }
+        }
+      },
+      "mask_sha256": "0a867499f3242879fe17e637d4790e271efcc3629998f255a9ac6136a7e1ad2f",
+      "solver_ns_samples": [
+        9054,
+        10135,
+        7681,
+        7942,
+        8082,
+        7652,
+        7521
+      ],
+      "process_ns_samples": [
+        1912423,
+        2070567,
+        1395427,
+        1427765,
+        1420023,
+        1527723,
+        1278284
+      ],
+      "solver_p50_ns": 7942,
+      "solver_p95_ns": 10135,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM05",
+      "name": "dois_buracos",
+      "variant": "earcut-refine",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "1cfe4a417c7fb3d1a7c751e5db3093c8ad8bab5d8c5b208304fdfb6acf8de51c": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2736.0,
+            "expected_area": 2736,
+            "vertices": 12,
+            "triangles": 14,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 12.528807709151522,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 14
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "717843433cb3634ca18fd47126a53e7aa1dee4d4ce19819ad219c110e4ac4868"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 2736.0,
+            "expected_area": 2736,
+            "vertices": 12,
+            "triangles": 14,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 12.528807709151522,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 14
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "717843433cb3634ca18fd47126a53e7aa1dee4d4ce19819ad219c110e4ac4868"
+          }
+        }
+      },
+      "mask_sha256": "0a867499f3242879fe17e637d4790e271efcc3629998f255a9ac6136a7e1ad2f",
+      "solver_ns_samples": [
+        14481,
+        16033,
+        11947,
+        11497,
+        13320,
+        11908,
+        12138
+      ],
+      "process_ns_samples": [
+        1851202,
+        2047514,
+        1415547,
+        1421976,
+        2084108,
+        1588494,
+        1451721
+      ],
+      "solver_p50_ns": 12138,
+      "solver_p95_ns": 16033,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM06",
+      "name": "ponte_estreita",
+      "variant": "original-pontos",
+      "profile": "convex_hull",
+      "valid_in_profile": true,
+      "valid_for_target_domain": false,
+      "checks": {
+        "6898d9ca89670e41578d31ae247e8b9312915679bf129fd22615328093e6cc81": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304.0,
+            "vertices": 12,
+            "triangles": 14,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 9.462322208025613,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "cw": 6,
+              "ccw": 8
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "34f018886bcd746338075c126a6f36d6e081da9b0fe17a8e65a2a70eeabf3433"
+          },
+          "target_domain": {
+            "valid": false,
+            "errors": [
+              "area_mismatch",
+              "pixel_coverage_mismatch"
+            ],
+            "area": 2304.0,
+            "expected_area": 1984,
+            "vertices": 12,
+            "triangles": 14,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 9.462322208025613,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "cw": 6,
+              "ccw": 8
+            },
+            "mask_mismatches": 320,
+            "overlap_samples": 0,
+            "geometry_sha256": "34f018886bcd746338075c126a6f36d6e081da9b0fe17a8e65a2a70eeabf3433"
+          }
+        }
+      },
+      "mask_sha256": "b95468bb8739cab59a1eb818ffc799e5696968e44e30e3528d3594c315aab45e",
+      "solver_ns_samples": [
+        147200,
+        140000,
+        145300,
+        138400,
+        138200,
+        137700,
+        160100
+      ],
+      "process_ns_samples": [
+        1693318,
+        1358137,
+        2078649,
+        1411231,
+        1364651,
+        1260227,
+        1356810
+      ],
+      "solver_p50_ns": 140000,
+      "solver_p95_ns": 160100,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM06",
+      "name": "ponte_estreita",
+      "variant": "cdt-pontos",
+      "profile": "convex_hull",
+      "valid_in_profile": true,
+      "valid_for_target_domain": false,
+      "checks": {
+        "8d84626e102d0bb6aa1c6d8a4364aabfb44c8399c8f2568a3c8b53b3120295d6": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304.0,
+            "vertices": 12,
+            "triangles": 14,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 9.462322208025613,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 14
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "34f018886bcd746338075c126a6f36d6e081da9b0fe17a8e65a2a70eeabf3433"
+          },
+          "target_domain": {
+            "valid": false,
+            "errors": [
+              "area_mismatch",
+              "pixel_coverage_mismatch"
+            ],
+            "area": 2304.0,
+            "expected_area": 1984,
+            "vertices": 12,
+            "triangles": 14,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 9.462322208025613,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 14
+            },
+            "mask_mismatches": 320,
+            "overlap_samples": 0,
+            "geometry_sha256": "34f018886bcd746338075c126a6f36d6e081da9b0fe17a8e65a2a70eeabf3433"
+          }
+        }
+      },
+      "mask_sha256": "b95468bb8739cab59a1eb818ffc799e5696968e44e30e3528d3594c315aab45e",
+      "solver_ns_samples": [
+        25297,
+        30866,
+        19309,
+        19019,
+        19048,
+        17967,
+        19469
+      ],
+      "process_ns_samples": [
+        3457020,
+        2639380,
+        1985621,
+        1373224,
+        1870702,
+        1315048,
+        1627280
+      ],
+      "solver_p50_ns": 19309,
+      "solver_p95_ns": 30866,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM06",
+      "name": "ponte_estreita",
+      "variant": "cdt-contornos",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "97a7ffb262bd3515296bacbdc77cc88e5d7f547e5e943c29d977abfb1dbfca45": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 1984.0,
+            "expected_area": 1984,
+            "vertices": 12,
+            "triangles": 10,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 9.462322208025613,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 10
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "aa950acc21094f7ab3ecfa6e8c0caaa4cb894ea453b4b8ddb1d8d5a349e11085"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 1984.0,
+            "expected_area": 1984,
+            "vertices": 12,
+            "triangles": 10,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 9.462322208025613,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 10
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "aa950acc21094f7ab3ecfa6e8c0caaa4cb894ea453b4b8ddb1d8d5a349e11085"
+          }
+        }
+      },
+      "mask_sha256": "b95468bb8739cab59a1eb818ffc799e5696968e44e30e3528d3594c315aab45e",
+      "solver_ns_samples": [
+        31236,
+        51376,
+        27211,
+        28172,
+        27892,
+        27371,
+        27400
+      ],
+      "process_ns_samples": [
+        1834147,
+        2156585,
+        1503056,
+        1418170,
+        1436418,
+        1657114,
+        1499801
+      ],
+      "solver_p50_ns": 27892,
+      "solver_p95_ns": 51376,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM06",
+      "name": "ponte_estreita",
+      "variant": "earcut-contornos",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "4bd6e581ec91368bc05258771a8bd93a80d77bbf154cc774d60fa630356cb195": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 1984.0,
+            "expected_area": 1984,
+            "vertices": 12,
+            "triangles": 10,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 9.462322208025613,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 10
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "edd1b682f8b5eb268e7b5e5f64864edc46bb3d81baca45793c06c25bc017fa8f"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 1984.0,
+            "expected_area": 1984,
+            "vertices": 12,
+            "triangles": 10,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 9.462322208025613,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 10
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "edd1b682f8b5eb268e7b5e5f64864edc46bb3d81baca45793c06c25bc017fa8f"
+          }
+        }
+      },
+      "mask_sha256": "b95468bb8739cab59a1eb818ffc799e5696968e44e30e3528d3594c315aab45e",
+      "solver_ns_samples": [
+        4106,
+        3085,
+        3245,
+        3816,
+        3205,
+        5098,
+        3114
+      ],
+      "process_ns_samples": [
+        1958512,
+        1475666,
+        1668872,
+        1421296,
+        1424500,
+        1653509,
+        1293406
+      ],
+      "solver_p50_ns": 3245,
+      "solver_p95_ns": 5098,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM06",
+      "name": "ponte_estreita",
+      "variant": "earcut-refine",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "0dd936d4f534277002b0ad0746d745605b50397a3ecfd1460a31382a6292de52": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 1984.0,
+            "expected_area": 1984,
+            "vertices": 12,
+            "triangles": 10,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 9.462322208025613,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 10
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "2b6c58e5ced825aef38c76a2a7cc26d882364d836350cc00bae276f4e8b12c86"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 1984.0,
+            "expected_area": 1984,
+            "vertices": 12,
+            "triangles": 10,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 9.462322208025613,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 10
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "2b6c58e5ced825aef38c76a2a7cc26d882364d836350cc00bae276f4e8b12c86"
+          }
+        }
+      },
+      "mask_sha256": "b95468bb8739cab59a1eb818ffc799e5696968e44e30e3528d3594c315aab45e",
+      "solver_ns_samples": [
+        8873,
+        7031,
+        6931,
+        10856,
+        6790,
+        6850,
+        7110
+      ],
+      "process_ns_samples": [
+        1855208,
+        1358543,
+        1309179,
+        2026473,
+        1432432,
+        1402668,
+        1349479
+      ],
+      "solver_p50_ns": 7031,
+      "solver_p95_ns": 10856,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM07",
+      "name": "borda_colinear",
+      "variant": "original-pontos",
+      "profile": "convex_hull",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "7c4b283c46c8f5a6b6ea03e3ed4c59e9eb69f8bae9dd916ae66ebd3bd4129f4f": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304.0,
+            "vertices": 8,
+            "triangles": 6,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.0,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "cw": 4,
+              "ccw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "55d0819367abfabc389202a474bebf1edaa2df9f396d0c6b77f7ad0d546759d6"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304,
+            "vertices": 8,
+            "triangles": 6,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.0,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "cw": 4,
+              "ccw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "55d0819367abfabc389202a474bebf1edaa2df9f396d0c6b77f7ad0d546759d6"
+          }
+        }
+      },
+      "mask_sha256": "03a9b587d32bc51d6799dfe71e7d29e9b983808c4dfbfe86799663267b0759fa",
+      "solver_ns_samples": [
+        111800,
+        120200,
+        144700,
+        106300,
+        171700,
+        107300,
+        110000
+      ],
+      "process_ns_samples": [
+        1636143,
+        2012011,
+        1545009,
+        1283462,
+        1730463,
+        1224745,
+        1631046
+      ],
+      "solver_p50_ns": 111800,
+      "solver_p95_ns": 171700,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM07",
+      "name": "borda_colinear",
+      "variant": "cdt-pontos",
+      "profile": "convex_hull",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "ecd97d20b100483e533a8768ff8977daeb461a5f91a8ce7c8ac66b46e7107849": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304.0,
+            "vertices": 8,
+            "triangles": 6,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.0,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 6
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "55d0819367abfabc389202a474bebf1edaa2df9f396d0c6b77f7ad0d546759d6"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304,
+            "vertices": 8,
+            "triangles": 6,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.0,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 6
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "55d0819367abfabc389202a474bebf1edaa2df9f396d0c6b77f7ad0d546759d6"
+          }
+        }
+      },
+      "mask_sha256": "03a9b587d32bc51d6799dfe71e7d29e9b983808c4dfbfe86799663267b0759fa",
+      "solver_ns_samples": [
+        18247,
+        15923,
+        13400,
+        13790,
+        13961,
+        19950,
+        14762
+      ],
+      "process_ns_samples": [
+        1819034,
+        1354857,
+        1538439,
+        1385162,
+        1357942,
+        5181146,
+        1424130
+      ],
+      "solver_p50_ns": 14762,
+      "solver_p95_ns": 19950,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM07",
+      "name": "borda_colinear",
+      "variant": "cdt-contornos",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "ecd97d20b100483e533a8768ff8977daeb461a5f91a8ce7c8ac66b46e7107849": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304,
+            "vertices": 8,
+            "triangles": 6,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.0,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 6
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "55d0819367abfabc389202a474bebf1edaa2df9f396d0c6b77f7ad0d546759d6"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304,
+            "vertices": 8,
+            "triangles": 6,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.0,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 6
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "55d0819367abfabc389202a474bebf1edaa2df9f396d0c6b77f7ad0d546759d6"
+          }
+        }
+      },
+      "mask_sha256": "03a9b587d32bc51d6799dfe71e7d29e9b983808c4dfbfe86799663267b0759fa",
+      "solver_ns_samples": [
+        25608,
+        20681,
+        19829,
+        20420,
+        20931,
+        19909,
+        20400
+      ],
+      "process_ns_samples": [
+        1725827,
+        1344392,
+        1394596,
+        1430699,
+        1341337,
+        1383839,
+        1312144
+      ],
+      "solver_p50_ns": 20420,
+      "solver_p95_ns": 25608,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM07",
+      "name": "borda_colinear",
+      "variant": "earcut-contornos",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "3515d58178dc84fbbc0fde9708690f9a733e4e88141c6b6456946725670bd44f": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304,
+            "vertices": 8,
+            "triangles": 6,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822922017,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 6
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "a5463e47419ff9154d6cd91acbca56440cc3493fecde19a96108dd3c58bddcdf"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304,
+            "vertices": 8,
+            "triangles": 6,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822922017,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 6
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "a5463e47419ff9154d6cd91acbca56440cc3493fecde19a96108dd3c58bddcdf"
+          }
+        }
+      },
+      "mask_sha256": "03a9b587d32bc51d6799dfe71e7d29e9b983808c4dfbfe86799663267b0759fa",
+      "solver_ns_samples": [
+        3485,
+        2684,
+        2835,
+        2754,
+        2724,
+        3665,
+        2794
+      ],
+      "process_ns_samples": [
+        1902408,
+        1298463,
+        1362097,
+        1435176,
+        1245545,
+        1379574,
+        1422477
+      ],
+      "solver_p50_ns": 2794,
+      "solver_p95_ns": 3665,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM07",
+      "name": "borda_colinear",
+      "variant": "earcut-refine",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "963efdcc1bd05c5064b7b5dfa3b0ede2711938eb0e8044ef7b82200fb096eaf6": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304,
+            "vertices": 8,
+            "triangles": 6,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.0,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 6
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "aa35a9b0764ccf556160194e4fa2056435c184a9742deee507f6840c90535892"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304,
+            "vertices": 8,
+            "triangles": 6,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 45.0,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 6
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "aa35a9b0764ccf556160194e4fa2056435c184a9742deee507f6840c90535892"
+          }
+        }
+      },
+      "mask_sha256": "03a9b587d32bc51d6799dfe71e7d29e9b983808c4dfbfe86799663267b0759fa",
+      "solver_ns_samples": [
+        8302,
+        5999,
+        9675,
+        6119,
+        6590,
+        5969,
+        6380
+      ],
+      "process_ns_samples": [
+        1838864,
+        1323661,
+        2118478,
+        1474455,
+        1314126,
+        1223692,
+        1385463
+      ],
+      "solver_p50_ns": 6380,
+      "solver_p95_ns": 9675,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM08",
+      "name": "faixa_fina",
+      "variant": "original-pontos",
+      "profile": "convex_hull",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "e0d6a7fa08265626c7be2eab575ca3a3f0b4e26a24da5460a3cd27e897d2dcc2": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 96.0,
+            "expected_area": 96.0,
+            "vertices": 4,
+            "triangles": 2,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 2.3869788479640794,
+            "angles_below_5_degrees": 2,
+            "winding": {
+              "cw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "5b0569e8272b21fc6b7f06f558e6d51aa72646fdda41a84122579bba39fcf4f2"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 96.0,
+            "expected_area": 96,
+            "vertices": 4,
+            "triangles": 2,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 2.3869788479640794,
+            "angles_below_5_degrees": 2,
+            "winding": {
+              "cw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "5b0569e8272b21fc6b7f06f558e6d51aa72646fdda41a84122579bba39fcf4f2"
+          }
+        }
+      },
+      "mask_sha256": "def7d8a089c8195a72e11129cafc94628e203a8afdf872073b91789d95904cd8",
+      "solver_ns_samples": [
+        81400,
+        114300,
+        82900,
+        82400,
+        100900,
+        81200,
+        80500
+      ],
+      "process_ns_samples": [
+        1478240,
+        2162153,
+        1623204,
+        1453664,
+        1270181,
+        1515736,
+        1182692
+      ],
+      "solver_p50_ns": 82400,
+      "solver_p95_ns": 114300,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM08",
+      "name": "faixa_fina",
+      "variant": "cdt-pontos",
+      "profile": "convex_hull",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "13e1e324b1549ed6deb96027567d6a6520e71e50112c3ab0c9c014eec7fb0e1a": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 96.0,
+            "expected_area": 96.0,
+            "vertices": 4,
+            "triangles": 2,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 2.3869788479640794,
+            "angles_below_5_degrees": 2,
+            "winding": {
+              "ccw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "5b0569e8272b21fc6b7f06f558e6d51aa72646fdda41a84122579bba39fcf4f2"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 96.0,
+            "expected_area": 96,
+            "vertices": 4,
+            "triangles": 2,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 2.3869788479640794,
+            "angles_below_5_degrees": 2,
+            "winding": {
+              "ccw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "5b0569e8272b21fc6b7f06f558e6d51aa72646fdda41a84122579bba39fcf4f2"
+          }
+        }
+      },
+      "mask_sha256": "def7d8a089c8195a72e11129cafc94628e203a8afdf872073b91789d95904cd8",
+      "solver_ns_samples": [
+        15684,
+        12058,
+        11687,
+        10085,
+        10786,
+        10736,
+        10045
+      ],
+      "process_ns_samples": [
+        1995937,
+        1543837,
+        1572810,
+        1360715,
+        1318303,
+        1303361,
+        1347897
+      ],
+      "solver_p50_ns": 10786,
+      "solver_p95_ns": 15684,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM08",
+      "name": "faixa_fina",
+      "variant": "cdt-contornos",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "13e1e324b1549ed6deb96027567d6a6520e71e50112c3ab0c9c014eec7fb0e1a": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 96.0,
+            "expected_area": 96,
+            "vertices": 4,
+            "triangles": 2,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 2.3869788479640794,
+            "angles_below_5_degrees": 2,
+            "winding": {
+              "ccw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "5b0569e8272b21fc6b7f06f558e6d51aa72646fdda41a84122579bba39fcf4f2"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 96.0,
+            "expected_area": 96,
+            "vertices": 4,
+            "triangles": 2,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 2.3869788479640794,
+            "angles_below_5_degrees": 2,
+            "winding": {
+              "ccw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "5b0569e8272b21fc6b7f06f558e6d51aa72646fdda41a84122579bba39fcf4f2"
+          }
+        }
+      },
+      "mask_sha256": "def7d8a089c8195a72e11129cafc94628e203a8afdf872073b91789d95904cd8",
+      "solver_ns_samples": [
+        23905,
+        19739,
+        15753,
+        15072,
+        14852,
+        15343,
+        15163
+      ],
+      "process_ns_samples": [
+        1993593,
+        1680930,
+        1646669,
+        1468195,
+        1354026,
+        1476127,
+        1355628
+      ],
+      "solver_p50_ns": 15343,
+      "solver_p95_ns": 23905,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM08",
+      "name": "faixa_fina",
+      "variant": "earcut-contornos",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "14cfa0de5c78aadb275f5f336b8e22943192ff3bbfcc464f8e685dc15dc02a95": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 96.0,
+            "expected_area": 96,
+            "vertices": 4,
+            "triangles": 2,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 2.382844951015332,
+            "angles_below_5_degrees": 2,
+            "winding": {
+              "ccw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "06bcd0f1ebad8e57a2feca7239e9553723553f0ecdf7cf97d61dbbd294f03da6"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 96.0,
+            "expected_area": 96,
+            "vertices": 4,
+            "triangles": 2,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 2.382844951015332,
+            "angles_below_5_degrees": 2,
+            "winding": {
+              "ccw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "06bcd0f1ebad8e57a2feca7239e9553723553f0ecdf7cf97d61dbbd294f03da6"
+          }
+        }
+      },
+      "mask_sha256": "def7d8a089c8195a72e11129cafc94628e203a8afdf872073b91789d95904cd8",
+      "solver_ns_samples": [
+        2444,
+        4306,
+        2724,
+        2244,
+        2524,
+        2333,
+        287686
+      ],
+      "process_ns_samples": [
+        1595824,
+        1480904,
+        1614201,
+        1373835,
+        1312955,
+        1466512,
+        1735622
+      ],
+      "solver_p50_ns": 2524,
+      "solver_p95_ns": 287686,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM08",
+      "name": "faixa_fina",
+      "variant": "earcut-refine",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "ac835b96fd858ea991bfc4b91b250b0252070e79abb51cf7480c8e5facee0693": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 96.0,
+            "expected_area": 96,
+            "vertices": 4,
+            "triangles": 2,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 2.3869788479640794,
+            "angles_below_5_degrees": 2,
+            "winding": {
+              "ccw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "5b0569e8272b21fc6b7f06f558e6d51aa72646fdda41a84122579bba39fcf4f2"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 96.0,
+            "expected_area": 96,
+            "vertices": 4,
+            "triangles": 2,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 2.3869788479640794,
+            "angles_below_5_degrees": 2,
+            "winding": {
+              "ccw": 2
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "5b0569e8272b21fc6b7f06f558e6d51aa72646fdda41a84122579bba39fcf4f2"
+          }
+        }
+      },
+      "mask_sha256": "def7d8a089c8195a72e11129cafc94628e203a8afdf872073b91789d95904cd8",
+      "solver_ns_samples": [
+        5869,
+        5698,
+        5408,
+        5698,
+        8723,
+        5528,
+        5238
+      ],
+      "process_ns_samples": [
+        1482936,
+        1434455,
+        1349830,
+        2509257,
+        1954225,
+        1362048,
+        1375137
+      ],
+      "solver_p50_ns": 5698,
+      "solver_p95_ns": 8723,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM09",
+      "name": "buraco_orientacao_invertida",
+      "variant": "original-pontos",
+      "profile": "convex_hull",
+      "valid_in_profile": false,
+      "valid_for_target_domain": false,
+      "checks": {
+        "5cc37554f542ebad0c5b60e11debf8ae85ea20defde9bdc53181279350d3f857": {
+          "geometry": {
+            "valid": false,
+            "errors": [
+              "area_mismatch",
+              "non_manifold_edges",
+              "overlapping_interiors"
+            ],
+            "area": 2688.0,
+            "expected_area": 2304.0,
+            "vertices": 8,
+            "triangles": 11,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822921974,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "cw": 4,
+              "ccw": 7
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 360,
+            "geometry_sha256": "e640a35f50daee6ef06437026f01e498dae8d32d0021bd1512547e0f65371d9d"
+          },
+          "target_domain": {
+            "valid": false,
+            "errors": [
+              "area_mismatch",
+              "non_manifold_edges",
+              "overlapping_interiors",
+              "pixel_coverage_mismatch"
+            ],
+            "area": 2688.0,
+            "expected_area": 2048,
+            "vertices": 8,
+            "triangles": 11,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822921974,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "cw": 4,
+              "ccw": 7
+            },
+            "mask_mismatches": 256,
+            "overlap_samples": 360,
+            "geometry_sha256": "e640a35f50daee6ef06437026f01e498dae8d32d0021bd1512547e0f65371d9d"
+          }
+        }
+      },
+      "mask_sha256": "34d96445a13c2c43a9107525c82d36cd23ad77a968ba45b638d29ebde81f3787",
+      "solver_ns_samples": [
+        110100,
+        107600,
+        104800,
+        106900,
+        104700,
+        105900,
+        171500
+      ],
+      "process_ns_samples": [
+        1622664,
+        1293647,
+        1278794,
+        1535684,
+        1219677,
+        1265905,
+        1915828
+      ],
+      "solver_p50_ns": 106900,
+      "solver_p95_ns": 171500,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM09",
+      "name": "buraco_orientacao_invertida",
+      "variant": "cdt-pontos",
+      "profile": "convex_hull",
+      "valid_in_profile": true,
+      "valid_for_target_domain": false,
+      "checks": {
+        "6b8e1646f40b740b601971f8ae526357ea751c0f034a212ad74c7a5bab4883e2": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2304.0,
+            "expected_area": 2304.0,
+            "vertices": 8,
+            "triangles": 10,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822921974,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 10
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "17fc3d260dc56fd6eec9b263a91690fcfb4eae14eaf70e406d1e4c2607885aed"
+          },
+          "target_domain": {
+            "valid": false,
+            "errors": [
+              "area_mismatch",
+              "pixel_coverage_mismatch"
+            ],
+            "area": 2304.0,
+            "expected_area": 2048,
+            "vertices": 8,
+            "triangles": 10,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822921974,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 10
+            },
+            "mask_mismatches": 256,
+            "overlap_samples": 0,
+            "geometry_sha256": "17fc3d260dc56fd6eec9b263a91690fcfb4eae14eaf70e406d1e4c2607885aed"
+          }
+        }
+      },
+      "mask_sha256": "34d96445a13c2c43a9107525c82d36cd23ad77a968ba45b638d29ebde81f3787",
+      "solver_ns_samples": [
+        17817,
+        21462,
+        15242,
+        15143,
+        14962,
+        14351,
+        14221
+      ],
+      "process_ns_samples": [
+        1676884,
+        1864452,
+        1372453,
+        1322879,
+        1470639,
+        1516887,
+        1356610
+      ],
+      "solver_p50_ns": 15143,
+      "solver_p95_ns": 21462,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM09",
+      "name": "buraco_orientacao_invertida",
+      "variant": "cdt-contornos",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "1511cd35578efbddcb8a3897abe9576c80fa4d6ef30eaab1d3cf11ad2179ffa4": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2048.0,
+            "expected_area": 2048,
+            "vertices": 8,
+            "triangles": 8,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822921974,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 8
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "a503cb19577e4b1fbfc3a18de543abf31aa8b15ce1caf9cd5113c2ce9e2777dd"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 2048.0,
+            "expected_area": 2048,
+            "vertices": 8,
+            "triangles": 8,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822921974,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 8
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "a503cb19577e4b1fbfc3a18de543abf31aa8b15ce1caf9cd5113c2ce9e2777dd"
+          }
+        }
+      },
+      "mask_sha256": "34d96445a13c2c43a9107525c82d36cd23ad77a968ba45b638d29ebde81f3787",
+      "solver_ns_samples": [
+        26930,
+        21722,
+        22083,
+        21041,
+        38316,
+        30626,
+        21081
+      ],
+      "process_ns_samples": [
+        1921977,
+        1522385,
+        1360395,
+        1518400,
+        1357090,
+        1968886,
+        1483708
+      ],
+      "solver_p50_ns": 22083,
+      "solver_p95_ns": 38316,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM09",
+      "name": "buraco_orientacao_invertida",
+      "variant": "earcut-contornos",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "ed85d625159893814801c5d6ee6cb4f8349dc0619dce0ec8b37b092ce2a92431": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2048.0,
+            "expected_area": 2048,
+            "vertices": 8,
+            "triangles": 8,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822921974,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 8
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "dffbea822385bbf5acb5ae1eb5f1bc777b794ff21b6dda76d7fc34fd53223c63"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 2048.0,
+            "expected_area": 2048,
+            "vertices": 8,
+            "triangles": 8,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822921974,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 8
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "dffbea822385bbf5acb5ae1eb5f1bc777b794ff21b6dda76d7fc34fd53223c63"
+          }
+        }
+      },
+      "mask_sha256": "34d96445a13c2c43a9107525c82d36cd23ad77a968ba45b638d29ebde81f3787",
+      "solver_ns_samples": [
+        6670,
+        5317,
+        5198,
+        5178,
+        5358,
+        8182,
+        5348
+      ],
+      "process_ns_samples": [
+        1739166,
+        1338262,
+        1573952,
+        1471119,
+        1345513,
+        2068033,
+        1818334
+      ],
+      "solver_p50_ns": 5348,
+      "solver_p95_ns": 8182,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM09",
+      "name": "buraco_orientacao_invertida",
+      "variant": "earcut-refine",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "ed85d625159893814801c5d6ee6cb4f8349dc0619dce0ec8b37b092ce2a92431": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 2048.0,
+            "expected_area": 2048,
+            "vertices": 8,
+            "triangles": 8,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822921974,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 8
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "dffbea822385bbf5acb5ae1eb5f1bc777b794ff21b6dda76d7fc34fd53223c63"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 2048.0,
+            "expected_area": 2048,
+            "vertices": 8,
+            "triangles": 8,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 18.434948822921974,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 8
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "dffbea822385bbf5acb5ae1eb5f1bc777b794ff21b6dda76d7fc34fd53223c63"
+          }
+        }
+      },
+      "mask_sha256": "34d96445a13c2c43a9107525c82d36cd23ad77a968ba45b638d29ebde81f3787",
+      "solver_ns_samples": [
+        10185,
+        7491,
+        7581,
+        7531,
+        7240,
+        7641,
+        7511
+      ],
+      "process_ns_samples": [
+        1685237,
+        1349399,
+        1382098,
+        1409427,
+        1261889,
+        1631577,
+        1381667
+      ],
+      "solver_p50_ns": 7531,
+      "solver_p95_ns": 10185,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM10",
+      "name": "vertice_interno_obrigatorio",
+      "variant": "original-pontos",
+      "profile": "convex_hull",
+      "valid_in_profile": false,
+      "valid_for_target_domain": false,
+      "checks": {
+        "bee238d39690f3d8c9cea702127c03d479a09431a3b7eb7f15f7b5290853eff1": {
+          "geometry": {
+            "valid": false,
+            "errors": [
+              "area_mismatch",
+              "overlapping_interiors"
+            ],
+            "area": 2304.0,
+            "expected_area": 1152.0,
+            "vertices": 4,
+            "triangles": 4,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 26.56505117707798,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "cw": 1,
+              "ccw": 3
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 1152,
+            "geometry_sha256": "f463bbefd566bce19486b1cf44bcaa15fe18913302b275d9afaf10be6445f29a"
+          },
+          "target_domain": {
+            "valid": false,
+            "errors": [
+              "area_mismatch",
+              "overlapping_interiors"
+            ],
+            "area": 2304.0,
+            "expected_area": 1152,
+            "vertices": 4,
+            "triangles": 4,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 26.56505117707798,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "cw": 1,
+              "ccw": 3
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 1152,
+            "geometry_sha256": "f463bbefd566bce19486b1cf44bcaa15fe18913302b275d9afaf10be6445f29a"
+          }
+        }
+      },
+      "mask_sha256": "96e8ead4e2986b07e6f5e95cb68c7d837aeeedf387a811da8b74ecc1ce4f64ac",
+      "solver_ns_samples": [
+        113900,
+        85200,
+        81500,
+        81900,
+        80300,
+        80100,
+        82100
+      ],
+      "process_ns_samples": [
+        1390099,
+        1974294,
+        1435707,
+        1233167,
+        1498509,
+        1836710,
+        1209311
+      ],
+      "solver_p50_ns": 81900,
+      "solver_p95_ns": 113900,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM10",
+      "name": "vertice_interno_obrigatorio",
+      "variant": "cdt-pontos",
+      "profile": "convex_hull",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "b2744e763727dba47521c48be8f96921a8d135fb87a96d7aca0526d359631bd1": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 1152.0,
+            "expected_area": 1152.0,
+            "vertices": 4,
+            "triangles": 3,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 26.56505117707798,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 3
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "78b38f3b72abb8bb6b604a006adc3b0ed8309ee7da9ceb84187b00ea4f91eae9"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 1152.0,
+            "expected_area": 1152,
+            "vertices": 4,
+            "triangles": 3,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 26.56505117707798,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 3
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "78b38f3b72abb8bb6b604a006adc3b0ed8309ee7da9ceb84187b00ea4f91eae9"
+          }
+        }
+      },
+      "mask_sha256": "96e8ead4e2986b07e6f5e95cb68c7d837aeeedf387a811da8b74ecc1ce4f64ac",
+      "solver_ns_samples": [
+        11367,
+        11147,
+        11187,
+        15753,
+        11907,
+        10245,
+        10225
+      ],
+      "process_ns_samples": [
+        1620510,
+        1455847,
+        1439893,
+        1964120,
+        1605608,
+        1413264,
+        1422858
+      ],
+      "solver_p50_ns": 11187,
+      "solver_p95_ns": 15753,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM10",
+      "name": "vertice_interno_obrigatorio",
+      "variant": "cdt-contornos",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "b2744e763727dba47521c48be8f96921a8d135fb87a96d7aca0526d359631bd1": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 1152.0,
+            "expected_area": 1152,
+            "vertices": 4,
+            "triangles": 3,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 26.56505117707798,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 3
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "78b38f3b72abb8bb6b604a006adc3b0ed8309ee7da9ceb84187b00ea4f91eae9"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 1152.0,
+            "expected_area": 1152,
+            "vertices": 4,
+            "triangles": 3,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 26.56505117707798,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 3
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "78b38f3b72abb8bb6b604a006adc3b0ed8309ee7da9ceb84187b00ea4f91eae9"
+          }
+        }
+      },
+      "mask_sha256": "96e8ead4e2986b07e6f5e95cb68c7d837aeeedf387a811da8b74ecc1ce4f64ac",
+      "solver_ns_samples": [
+        18277,
+        15332,
+        15052,
+        15323,
+        17065,
+        14662,
+        15103
+      ],
+      "process_ns_samples": [
+        1583386,
+        1473673,
+        1552309,
+        1288959,
+        1441606,
+        1476547,
+        1493793
+      ],
+      "solver_p50_ns": 15323,
+      "solver_p95_ns": 18277,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM10",
+      "name": "vertice_interno_obrigatorio",
+      "variant": "earcut-contornos",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "64f388064ba1a63c81378bf4bbf5a1eb3073eec0b0a979ded1a95caae3b6b0eb": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 1152.0,
+            "expected_area": 1152,
+            "vertices": 4,
+            "triangles": 3,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 26.56505117707798,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 3
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "78b38f3b72abb8bb6b604a006adc3b0ed8309ee7da9ceb84187b00ea4f91eae9"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 1152.0,
+            "expected_area": 1152,
+            "vertices": 4,
+            "triangles": 3,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 26.56505117707798,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 3
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "78b38f3b72abb8bb6b604a006adc3b0ed8309ee7da9ceb84187b00ea4f91eae9"
+          }
+        }
+      },
+      "mask_sha256": "96e8ead4e2986b07e6f5e95cb68c7d837aeeedf387a811da8b74ecc1ce4f64ac",
+      "solver_ns_samples": [
+        6089,
+        4907,
+        4607,
+        4987,
+        4607,
+        4527,
+        5498
+      ],
+      "process_ns_samples": [
+        1912523,
+        1493362,
+        1275520,
+        1441816,
+        1375487,
+        1483016,
+        1421766
+      ],
+      "solver_p50_ns": 4907,
+      "solver_p95_ns": 6089,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    },
+    {
+      "id": "PM10",
+      "name": "vertice_interno_obrigatorio",
+      "variant": "earcut-refine",
+      "profile": "constrained_domain",
+      "valid_in_profile": true,
+      "valid_for_target_domain": true,
+      "checks": {
+        "64f388064ba1a63c81378bf4bbf5a1eb3073eec0b0a979ded1a95caae3b6b0eb": {
+          "geometry": {
+            "valid": true,
+            "errors": [],
+            "area": 1152.0,
+            "expected_area": 1152,
+            "vertices": 4,
+            "triangles": 3,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 26.56505117707798,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 3
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "78b38f3b72abb8bb6b604a006adc3b0ed8309ee7da9ceb84187b00ea4f91eae9"
+          },
+          "target_domain": {
+            "valid": true,
+            "errors": [],
+            "area": 1152.0,
+            "expected_area": 1152,
+            "vertices": 4,
+            "triangles": 3,
+            "unused_vertices": 0,
+            "minimum_angle_degrees": 26.56505117707798,
+            "angles_below_5_degrees": 0,
+            "winding": {
+              "ccw": 3
+            },
+            "mask_mismatches": 0,
+            "overlap_samples": 0,
+            "geometry_sha256": "78b38f3b72abb8bb6b604a006adc3b0ed8309ee7da9ceb84187b00ea4f91eae9"
+          }
+        }
+      },
+      "mask_sha256": "96e8ead4e2986b07e6f5e95cb68c7d837aeeedf387a811da8b74ecc1ce4f64ac",
+      "solver_ns_samples": [
+        8492,
+        7261,
+        7541,
+        6680,
+        7421,
+        6880,
+        10156
+      ],
+      "process_ns_samples": [
+        1940294,
+        1805224,
+        1569906,
+        1299375,
+        1373665,
+        1339434,
+        2053913
+      ],
+      "solver_p50_ns": 7421,
+      "solver_p95_ns": 10156,
+      "unique_geometry_count": 1,
+      "warmup_runs_discarded": 1
+    }
+  ],
+  "failures": [],
+  "limits": [
+    "A06/P01 gate is preserved; no production selection or integration.",
+    "Original uses float32 and unordered point-cloud semantics; C++ candidates use double precision.",
+    "Original host executes exact CPU method bodies, excluding UI/OpenGL and alpha-contour extraction.",
+    "Raster oracle checks 64x64 pixel centres plus area/indices/degeneracy/manifoldness; not a complete geometric proof.",
+    "Timing is exploratory CPU call/result assembly with subprocess startup/IO excluded; not Q12/P19 hardware qualification."
+  ],
+  "production_dependencies_approved": false,
+  "source_sha256": {
+    "tools/p04_geometry.py": "8be71345ba7ca6779dd0d1bd53589ed37048d532a4e07da441fd3fd315bdee79",
+    "tools/p04_meshes.py": "0f2e9a0f849f4096e397922bf417ac97adca66a595ca29aa802854561d0a67fd",
+    "pilotos/p04-malhas/driver.cpp": "7dfeb699ab0122f8d15f95fc8854b78f5d0b404fe458713b94313fd5d2d9289d",
+    "pilotos/p04-malhas/CMakeLists.txt": "4b04f31a0a6303e8595e21883a071fd3b6bf359a6c9afc3970720354ebe82d0a",
+    "pilotos/p04-malhas/original_host.d.in": "272af23057eafd6f2c97e4e65c8de07437a57cf4ee1e59d15aedd01fe65d1f15",
+    "BASE.lock": "88ce7c0785d6341d1558b0d3e2e70985aa285eb9f78cb15dcbb126a908feb0d1"
+  },
+  "original_dependencies": {
+    "inochi2d": {
+      "commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+      "tree": "927985bfed8a7c438fc0c7fdbab67a1dfcee9bd4",
+      "patches": [
+        "d2442317d2b61d2b0c5e1d1967676f8a1d3b7fd39862f2363ac09eee248907a9",
+        "4741149321d5b1d0375445e089558d522f375a02ecf9b3b79c82a74bef9840c7",
+        "c445687ee91305aa8d22fbe7acb3c74effaf2395533ec9409b9e1271a1b7a9b4"
+      ]
+    },
+    "imagefmt": {
+      "commit": "6a3a974031843bb99048ab02f216435ceafec03d",
+      "tree": "c619ee4cda644c31ea3c856366375fc07404a65b",
+      "patches": []
+    },
+    "inmath": {
+      "commit": "c126d978e2034675dbd58eb110e735ba91b805ab",
+      "tree": "e7aee84fb8bf157ee47d99eeb87ecc60f655f402",
+      "patches": []
+    },
+    "i2d-opengl": {
+      "commit": "985ab89dd82aafc7f0733e855096a38b4a612762",
+      "tree": "a204d330f5140c504dd225e30bad3ca25990cf19",
+      "patches": []
+    },
+    "fghj": {
+      "commit": "cb73df65e289c820e801c62401c8048c03c806bf",
+      "tree": "f4db6e2e646db186faee9351c153d2522685e4dd",
+      "patches": []
+    },
+    "numem": {
+      "commit": "eec2a935d8cdcae32efce08f8e0023c69b2c38f7",
+      "tree": "3eda895830c8a3986a19177d8c386831d51832e8",
+      "patches": []
+    },
+    "bcaa": {
+      "commit": "88c9ca896e584ce4c25abc1a3b55d198df73daea",
+      "tree": "db10534853220acef8d917d71b8986ca39c43d1c",
+      "patches": []
+    },
+    "mir-core": {
+      "commit": "4397b03a804b0368100e99252016c7b32aa562d1",
+      "tree": "ba93f5ffaa80777aaf5afaa6faceafd754471d3d",
+      "patches": []
+    },
+    "mir-algorithm": {
+      "commit": "ba6d483de5024101d15e3609bd5f3461e4aa1d3a",
+      "tree": "777d1511e9ece4a1cdccc18a378f5faa1e723c30",
+      "patches": []
+    },
+    "bindbc-loader": {
+      "commit": "7a909f39681616399197511d0f002c405c386b5e",
+      "tree": "f92e3ded27762d6f674ec20f6100e31e52bf9495",
+      "patches": []
+    }
+  },
+  "dependencies": {
+    "CDT": {
+      "commit": "2a67cbd0493f6162534f321599689a95a7b91461",
+      "tree": "2cbfe1acba5b9c89e10aeb5bca4a914c929eeb7a",
+      "license": "MPL-2.0 AND BSD-3-Clause AND Apache-2.0 WITH LLVM-exception"
+    },
+    "earcut": {
+      "commit": "2fbafada15dbe5350c606426e17111b91a964e55",
+      "tree": "32f38b680ee9993498a6e27e1238272fa6d7b8af",
+      "license": "ISC"
+    }
+  },
+  "original_method_sha256": {
+    "mImport": "aa157cd0b3ec40bade57168065131e3ef10426e1bcf066d993c56a3e037b7a52",
+    "mExport": "bc683008cb79d1f617b3313029d51b72dc9c481ed06c3332dad7f7db77a5aa1e",
+    "regen": "e801dbd901614ea257e3de1aadce524e763e8b4021bda747e93b390d51f206ba",
+    "regenConnections": "75aa907b941c14dfcf4abd630fdd64c628f5e513bf452a765a95309c5b2a5e5a",
+    "this": "10ce7afb7e7f725260ca2e29bf827d6d3d50f6721592f51f39e34c8116e95b9b",
+    "import_": "e073424f43d59176e84b32e78ea5554991721551ce95265dd38e519c07c65e0d",
+    "export_": "05255374a0b8068ccc293de9acca9438fa0bdc6041e99f8d76d39c01daefb032",
+    "reset": "41e34b2a65e738b02b66783ef65abff2b66da686580f34dcee909cb8a092fc80",
+    "refresh": "332e5c516f0dbcc756d188e0ce9a750086014131253fd8946b5d7a970450ff09",
+    "remove": "4ae3bf295dfbb3584d248b086c5c15c48e9cabef0ed15a3b0f6703b52a287c7e",
+    "getBounds": "23315901c685267d8a6f06b285b892392c4ae6eb53c1d5f9195dee9c75fb9954",
+    "autoTriangulate": "b8ca9121bc82cefc71a97cede838c05b0d73a611265111428b86b140611c362f"
+  },
+  "original_host_sha256": "9779e1cce61b4fb970ac6a81d2c226d0400da4aaf81128d26b624a8c6d2f9fc6",
+  "binary_sha256": {
+    "original-pontos": "798a3dcbfa5a770c5b8f8c3e73bc7499d86e3951e7f4aebf305178360db9ec30",
+    "cdt-pontos": "3ce5cdd30311f67be2711624f69e637f3c1323b05a5af5c5d7d1f3bad324be5a",
+    "cdt-contornos": "3ce5cdd30311f67be2711624f69e637f3c1323b05a5af5c5d7d1f3bad324be5a",
+    "earcut-contornos": "ebc34e089643f9bf3df9e9b5318c0e39a6ffc2010fb03597e5d95d07dcf62361",
+    "earcut-refine": "ebc34e089643f9bf3df9e9b5318c0e39a6ffc2010fb03597e5d95d07dcf62361"
+  },
+  "invalid_in_profile": 3,
+  "target_domain_gaps": 13,
+  "result": "research_executed_with_findings"
+}

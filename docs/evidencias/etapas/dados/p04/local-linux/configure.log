@@ -1,0 +1,12 @@
+$ cmake -S /workspace/scratch/4d010efdaf56/inochi-p04/pilotos/p04-malhas -B /workspace/scratch/4d010efdaf56/inochi-p04/build/p04/final-local/native -DP04_CDT_ROOT=/workspace/scratch/4d010efdaf56/inochi-p04/build/p04/deps/CDT -DP04_EARCUT_ROOT=/workspace/scratch/4d010efdaf56/inochi-p04/build/p04/deps/earcut -DCMAKE_BUILD_TYPE=Release
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/scratch/4d010efdaf56/inochi-p04/build/p04/final-local/native
+
+[exit 0]

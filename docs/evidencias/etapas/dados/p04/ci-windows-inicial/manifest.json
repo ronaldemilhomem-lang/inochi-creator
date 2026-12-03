@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "stage": "P04",
+  "scope": "preparation_only",
+  "stage_complete": false,
+  "selection_made": false,
+  "run_id": 47156123823,
+  "job_id": 144430506818,
+  "job_conclusion": "failure",
+  "source_commit": "2ca9946e873a4c3a0a6da7ad7e2a0e48b05785a3",
+  "log_note": "Log integral decodificado pelo conector GitHub, normalizado para LF; relatório JSON extraído da exibição.",
+  "files": {
+    "job.log": {
+      "sha256": "4e9fe5b16041228f4bf2a24dbc6e7556677755232bc71efc5173bd864cdfffb5",
+      "bytes": 26775
+    }
+  }
+}
