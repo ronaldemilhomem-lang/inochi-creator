@@ -182,6 +182,89 @@ void oddSubdivision() {
     exigeIgual(pilot.subdivide(xy(m), 1).length, 12UL, "operação válida posterior funciona");
 }
 
+void nativePoseAsDeformation() {
+    auto source = model();
+    const before = inToJson(source);
+    float[] output = new float[source.vertices.length * 2];
+    {
+        auto pilot = Pilot.create();
+        const float[6] pose = [0, 1, -1, 0, 3, 2];
+        pilot.transform(xy(source), pose, output);
+    }
+    GC.collect();
+    exigeIgual(output, [4f, 0, 3, 8, -5, 2], "pose nativa sobrevive à liberação do handle");
+    vec2[] offsets;
+    foreach (i, vertex; source.vertices)
+        offsets ~= vec2(output[2 * i], output[2 * i + 1]) - vertex;
+    auto deformation = inLoadJsonDataFromMemory!Deformation(inToJson(Deformation(offsets)));
+    exigeIgual(deformation.vertexOffsets[0], vec2(6, 1), "offset do primeiro vértice");
+    exigeIgual(deformation.vertexOffsets[1], vec2(-3, 8), "offset do segundo vértice");
+    exigeIgual(deformation.vertexOffsets[2], vec2(-5, -6), "offset do terceiro vértice");
+    auto half = deformation * 0.5f;
+    auto preview = inLoadJsonDataFromMemory!MeshData(before);
+    foreach (i; 0 .. preview.vertices.length)
+        preview.vertices[i] += half.vertexOffsets[i];
+    auto restored = inLoadJsonDataFromMemory!MeshData(inToJson(preview));
+    exigeIgual(restored.vertices, [vec2(1, -0.5), vec2(4.5, 4), vec2(-2.5, 5)],
+        "meia pose combina deslocamentos, sem substituir a geometria base");
+    exigeIgual(restored.uvs, source.uvs, "deformação preserva UVs");
+    exigeIgual(restored.indices, source.indices, "deformação preserva topologia");
+    exigeIgual(restored.origin, source.origin, "deformação preserva origem");
+    exigeIgual(inToJson(source), before, "pose base não é alterada");
+}
+
+void nativeValuesAsParameter() {
+    // As in Q02's headless host, register only the SDK contracts used here.
+    // Full inInit() requires an OpenGL context and belongs to A06/Q04.
+    import fghj : deserializeValue;
+    inRegisterNodeType!Node;
+    inParameterSetFactory((data) {
+        auto parameter = new Parameter;
+        data.deserializeValue(parameter);
+        return parameter;
+    });
+    float[] output = new float[6];
+    {
+        auto pilot = Pilot.create();
+        const float[6] pose = [0, 1, -1, 0, 3, 2];
+        pilot.transform(xy(model()), pose, output);
+    }
+    auto puppet = new Puppet();
+    auto target = new Node(puppet.root);
+    target.name = "Q03 — vínculo nativo";
+    auto parameter = new Parameter("Q03 — posições", false);
+    parameter.min = vec2(0, 0);
+    parameter.max = vec2(1, 1);
+    parameter.insertAxisPoint(0, 0.5);
+    auto bx = cast(ValueParameterBinding) parameter.getOrAddBinding(target, "transform.t.x");
+    auto by = cast(ValueParameterBinding) parameter.getOrAddBinding(target, "transform.t.y");
+    foreach (uint i; 0 .. 3) {
+        bx.setValue(vec2u(i, 0), output[2 * i]);
+        by.setValue(vec2u(i, 0), output[2 * i + 1]);
+    }
+    puppet.parameters ~= parameter;
+    puppet.rescanNodes();
+    const before = inToJson(puppet);
+    auto restored = inLoadJSONPuppet(before);
+    GC.collect();
+    auto restoredTarget = restored.find!Node(target.uuid);
+    auto restoredParameter = restored.findParameter(parameter.uuid);
+    exige(restoredTarget !is null && restoredParameter !is null, "nó e parâmetro recuperados por UUID");
+    exigeIgual(restoredParameter.bindings.length, 2UL, "dois vínculos persistidos");
+    foreach (binding; restoredParameter.bindings)
+        exige(binding.getNode() is restoredTarget, "vínculo resolve o nó recarregado, sem referência ao original");
+    const float[2] positions = [0.25, 0.75];
+    const vec2[2] expected = [vec2(3.5, 4), vec2(-1, 5)];
+    foreach (i, position; positions) {
+        restoredTarget.beginUpdate();
+        restoredParameter.value = vec2(position, 0);
+        restoredParameter.update();
+        exigePerto(restoredTarget.getValue("transform.t.x"), expected[i].x, 1e-6, "interpolação X após recarregar");
+        exigePerto(restoredTarget.getValue("transform.t.y"), expected[i].y, 1e-6, "interpolação Y após recarregar");
+    }
+    exigeIgual(inToJson(puppet), before, "avaliação recarregada não altera o puppet original");
+}
+
 int main(string[] args) {
     string reportPath;
     getopt(args, "module", &modulePath, "v2", &variantV2, "incomplete", &variantIncomplete, "report", &reportPath);
@@ -200,7 +283,9 @@ int main(string[] args) {
         Caso("IN08", "integracao", "abi_incompativel_recupera", Tipo.comportamento, false, &wrongVersion),
         Caso("IN09", "integracao", "simbolo_ausente_recupera", Tipo.comportamento, false, &missingSymbol),
         Caso("IN10", "integracao", "xy_impar_transformacao", Tipo.comportamento, false, &oddTransformBuffers),
-        Caso("IN11", "integracao", "xy_impar_subdivisao", Tipo.comportamento, false, &oddSubdivision)
+        Caso("IN11", "integracao", "xy_impar_subdivisao", Tipo.comportamento, false, &oddSubdivision),
+        Caso("IN12", "integracao", "pose_nativa_deformacao_sdk", Tipo.comportamento, false, &nativePoseAsDeformation),
+        Caso("IN13", "integracao", "valores_nativos_parametro_recarregado", Tipo.comportamento, false, &nativeValuesAsParameter)
     ];
     JSONValue[] rows; size_t failed;
     foreach (test; cases) {
@@ -215,7 +300,7 @@ int main(string[] args) {
     }
     JSONValue report = JSONValue(["stage": JSONValue("Q03"), "cases": JSONValue(rows),
         "passed": JSONValue(cases.length - failed), "failed": JSONValue(failed),
-        "scope": JSONValue("SDK MeshData / P03 ABI / JSON; no production IPC or Session runtime"),
+        "scope": JSONValue("SDK MeshData / Deformation / Parameter / P03 ABI / JSON; no production IPC or Session runtime"),
         "result": JSONValue(failed ? "reprovado" : "aprovado")]);
     if (reportPath.length) write(reportPath, report.toPrettyString ~ "\n");
     return failed ? 1 : 0;

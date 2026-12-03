@@ -17,7 +17,7 @@ import abi_pilot as abi
 import run_unit_tests as unit
 
 ROOT = unit.ROOT
-CASE_IDS = tuple(f"IN{i:02}" for i in range(1, 12))
+CASE_IDS = tuple(f"IN{i:02}" for i in range(1, 14))
 
 
 def suite_failures(suite: dict | None) -> list[str]:
