@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "run_id": 47221740907,
+  "job_id": 144665479206,
+  "code_commit": "d2b0ea119762eef00b8d3105856318fb2d37af20",
+  "result": "incomplete: new host std::max call conflicts with Win32 macro; no geometry executed",
+  "artifact_id": 15780613709,
+  "archive_sha256": "c83a1c01ee780b7a8309b97c104677ac2f3d3e539e398421f87dbad240455954",
+  "representation": "job log decoded and normalized to LF; report extracted from it; native-build.log original bytes from verified artifact ZIP",
+  "files": [
+    {
+      "file": "job.log",
+      "bytes": 45703,
+      "sha256": "d61c5252051a05233a3a87af595641881d4c66842887496864cdec1347832857"
+    },
+    {
+      "file": "relatorio.json",
+      "bytes": 5880,
+      "sha256": "5dec07e9e41c77a7bbdc114f56619965df9f98e9a45371870527e4b1a3e5eab7"
+    },
+    {
+      "file": "native-build.log",
+      "bytes": 1286,
+      "sha256": "b695fc2c693f9d20ca734ef84b1b04f6671afb554f705b8133f3440ecc37f5ab"
+    }
+  ]
+}

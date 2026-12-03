@@ -5,7 +5,8 @@ from __future__ import annotations
 import math
 
 MAX_VERTICES, MAX_FACES, MAX_HANDLES, MAX_IO = 1024, 4096, 16, 1048576
-VARIANTS = ("sdk-offsets", "libigl-manual", "libigl-idw4", "libigl-harmonic")
+POLICY_VARIANTS = ("libigl-idw4-component", "libigl-harmonic4-component")
+VARIANTS = ("sdk-offsets", "libigl-manual", "libigl-idw4", "libigl-harmonic") + POLICY_VARIANTS
 
 
 def number(x):
@@ -81,13 +82,20 @@ def reference_pose(case, weights):
     return result
 
 
-def inverse_distance(case):
+def inverse_distance(case, *, components_only=False):
     """Reference, inverse squared Euclidean distance; deterministic top-four."""
     out = []
-    for x,y in case["vertices"]:
-        distances = [(math.hypot(x-case["vertices"][b][0],y-case["vertices"][b][1]),i) for i,b in enumerate(case["handles"])]
+    membership = {}
+    if components_only:
+        for comp in components(len(case["vertices"]),case["faces"]):
+            allowed = [i for i,b in enumerate(case["handles"]) if b in comp]
+            if not allowed: raise ValueError("component_without_anchor")
+            for i in comp: membership[i]=allowed
+    for vertex,(x,y) in enumerate(case["vertices"]):
+        allowed = membership[vertex] if components_only else range(len(case["handles"]))
+        distances = [(math.hypot(x-case["vertices"][case["handles"][i]][0],y-case["vertices"][case["handles"][i]][1]),i) for i in allowed]
         chosen = sorted(distances)[:4]
-        row = [0.] * len(distances)
+        row = [0.] * len(case["handles"])
         if chosen[0][0] == 0:
             row[chosen[0][1]] = 1.
         else:
@@ -98,6 +106,26 @@ def inverse_distance(case):
                 row[i] = w/total
         out.append(row)
     return out
+
+
+def project_four(case, raw):
+    """Reference policy; retain top four local weights, audit all removed mass."""
+    n,h=len(case["vertices"]),len(case["handles"])
+    if not weights_check(raw,n,h)["valid"]: raise ValueError("invalid raw weights")
+    allowed={}
+    for comp in components(n,case["faces"]):
+        local=[j for j,b in enumerate(case["handles"]) if b in comp]
+        if not local: raise ValueError("component_without_anchor")
+        for i in comp: allowed[i]=local
+    result=[]; removed=[]; roundoff=0
+    for i,row in enumerate(raw):
+        roundoff += sum(w<0 for w in row)
+        selected=sorted(allowed[i],key=lambda j:(-max(0,row[j]),j))[:4]
+        total=sum(max(0,row[j]) for j in selected)
+        if total<=1e-15: raise ValueError("vertex_without_influence")
+        result.append([max(0,w)/total if j in selected else 0. for j,w in enumerate(row)])
+        removed.append(sum(max(0,w) for j,w in enumerate(row) if j not in selected))
+    return result,{"maximum_removed_positive_mass":max(removed),"negative_roundoff_values_clipped":roundoff}
 
 
 def max_error(a, b):
@@ -177,6 +205,18 @@ def encode_case(case, variant):
     encoded = ("\n".join(rows)+"\n").encode("ascii")
     if len(encoded) > MAX_IO: raise ValueError("input byte limit")
     return encoded
+
+
+def encode_sdk_pose(case, native_result):
+    """Send actual posed C++ coordinates as SDK offsets, with no second blend."""
+    geometry(case,native_result["vertices"])
+    request=dict(case,alpha=1,manual_weights=native_result["weights"])
+    prefix=encode_case(request,"libigl-manual")
+    offsets="".join(" ".join(format(x-y,'.17g') for x,y in zip(p,v))+"\n"
+                    for p,v in zip(native_result["vertices"],case["vertices"]))
+    data=prefix+offsets.encode("ascii")
+    if len(data)>MAX_IO: raise ValueError("input byte limit")
+    return data
 
 
 def decode_result(data):

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "run_id": 47222420840,
+  "code_commit": "fb3de6ce4c8b83df1daf2759705a5644acf42e66",
+  "archives_downloaded_and_sha256_verified": true,
+  "artifacts": [
+    {
+      "id": 15781944762,
+      "name": "p05-pesquisa-Linux",
+      "bytes": 175038,
+      "digest": "sha256:0a9c80dce1b4bf8d264bd44b2d5005bc18400d5dc10076b7c1f337f2b5a50c49",
+      "expired": false,
+      "expires_at": "2027-01-02T22:57:07Z"
+    },
+    {
+      "id": 15781138963,
+      "name": "p05-pesquisa-Windows",
+      "bytes": 174917,
+      "digest": "sha256:9fb807c7911afbca1391535e2714d983ad032a7143ab122bcb5affc5b182dd93",
+      "expired": false,
+      "expires_at": "2027-01-02T22:59:02Z"
+    }
+  ]
+}

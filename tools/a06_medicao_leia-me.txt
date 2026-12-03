@@ -1,0 +1,22 @@
+InochiVTuber - medição no seu PC (etapa A06)
+
+USO INTERNO, SÓ PARA TESTES. NÃO DISTRIBUA ESTA PASTA.
+
+O que fazer:
+1. Extraia esta pasta para qualquer lugar.
+2. Dê dois cliques em medir.py. Precisa do Python 3, o mesmo que você usou no hardware_profile.py.
+   Pelo terminal, nesta pasta: python medir.py
+3. Não use o PC enquanto as janelas do editor abrem e fecham. Leva alguns minutos.
+4. No fim, o script grava resultado-medicao.json nesta pasta. Cole o conteúdo dele no chat.
+   No PowerShell, nesta pasta: Get-Content resultado-medicao.json -Raw | Set-Clipboard
+
+O script baixa o Aka e a Midori do repositório oficial do Inochi2D e confere o SHA-256 de cada
+um. Ele não envia nada pela internet e não grava nome do PC, usuário, número de série, MAC nem
+IP. Para remover, apague a pasta.
+
+Conteúdo:
+- programa/: o editor de referência e o editor de automação de testes, que só serve para o
+  passo de salvar e reabrir;
+- modelos/: três modelos de teste gerados pelo projeto;
+- tools/ e docs/: as ferramentas de medição;
+- LICENSE e THIRD-PARTY-NOTICES.txt: as licenças.

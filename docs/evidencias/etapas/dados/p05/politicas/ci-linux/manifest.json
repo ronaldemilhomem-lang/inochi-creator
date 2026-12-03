@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "run_id": 47222420840,
+  "job_id": 144667851937,
+  "code_commit": "fb3de6ce4c8b83df1daf2759705a5644acf42e66",
+  "code_tree": "d7b664f63d73ec5581510e35b881bf8cf0803bd7",
+  "artifact_id": 15781944762,
+  "archive_sha256": "0a9c80dce1b4bf8d264bd44b2d5005bc18400d5dc10076b7c1f337f2b5a50c49",
+  "representation": "Original report, compiler inventory and build log bytes from SHA-256 verified GitHub artifact ZIP; job.log is decoded MCP text normalized to LF",
+  "files": [
+    {
+      "file": "relatorio.json",
+      "bytes": 230393,
+      "sha256": "1f4c3def89f9d53d69bc738be86ca1095fa442a56dafbd1afd47d296051a305e"
+    },
+    {
+      "file": "configure.log",
+      "bytes": 794,
+      "sha256": "c13cd5d827cc5ec6be57c0cf9a0d575d1b205d29d86f7c5002c82cbed746ee0c"
+    },
+    {
+      "file": "native-build.log",
+      "bytes": 268,
+      "sha256": "cff4717972a160fa516a771d3b5a484d274c51fdfbfdd1a81ff656131f8e1826"
+    },
+    {
+      "file": "original-build.log",
+      "bytes": 2063,
+      "sha256": "0b9c12614d60c06cfa44110d31855253eb514c251a80791c91f44eeba8169d92"
+    },
+    {
+      "file": "included-headers.json",
+      "bytes": 59777,
+      "sha256": "6b3a92fa266b4c4d70bb646ceba2d6b79402fed14f40a65dde28fa397d512fa7"
+    },
+    {
+      "file": "job.log",
+      "bytes": 554850,
+      "sha256": "3ec1f5ff984a56ff4a46f293db9b0d8e123957c5f2f792d310b6c76e0cc67ab7"
+    }
+  ],
+  "stage_complete": false,
+  "selection_made": false
+}

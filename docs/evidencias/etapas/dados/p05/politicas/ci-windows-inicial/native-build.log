@@ -1,0 +1,14 @@
+$ cmake --build D:\a\inochi-creator\inochi-creator\build\p05\campaign\native --config Release --parallel 2
+MSBuild version 17.14.60+43b635718 for .NET Framework
+
+  1>Checking Build System
+  Building Custom Rule D:/a/inochi-creator/inochi-creator/pilotos/p05-deformacoes/CMakeLists.txt
+  driver.cpp
+D:\a\inochi-creator\inochi-creator\pilotos\p05-deformacoes\driver.cpp(156,37): error C2589: '(': illegal token on right side of '::' [D:\a\inochi-creator\inochi-creator\build\p05\campaign\native\p05_libigl.vcxproj]
+D:\a\inochi-creator\inochi-creator\pilotos\p05-deformacoes\driver.cpp(156,18): error C2672: 'std::vector<std::pair<double,int>,std::allocator<std::pair<double,int>>>::emplace_back': no matching overloaded function found [D:\a\inochi-creator\inochi-creator\build\p05\campaign\native\p05_libigl.vcxproj]
+      C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\vector(922,44):
+      could be 'std::pair<double,int> &std::vector<std::pair<double,int>,std::allocator<std::pair<double,int>>>::emplace_back(_Valty ...)'
+  
+D:\a\inochi-creator\inochi-creator\pilotos\p05-deformacoes\driver.cpp(156,53): error C2059: syntax error: ')' [D:\a\inochi-creator\inochi-creator\build\p05\campaign\native\p05_libigl.vcxproj]
+
+[exit 1]

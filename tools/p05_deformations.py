@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import csv
 import hashlib
 import json
@@ -18,9 +19,9 @@ import abi_pilot as abi
 import pinned_deps as pinned
 import run_unit_tests as unit
 from p04_meshes import ensure_candidate, safe_path, sha
-from p05_geometry import (MAX_IO, VARIANTS, components, decode_result, encode_case,
+from p05_geometry import (MAX_IO, POLICY_VARIANTS, VARIANTS, components, decode_result, encode_case, encode_sdk_pose,
                          geometry, harmonic_residual, inverse_distance, max_error, proposal_check,
-                         reference_pose, validate_case, weights_check)
+                         project_four, reference_pose, validate_case, weights_check)
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "docs/p05/candidatos.json"
@@ -69,14 +70,21 @@ def gate():
 
 
 def expected_rejection(case, variant):
-    return variant=="libigl-harmonic" and any(not set(case["handles"]) & c for c in components(len(case["vertices"]),case["faces"]))
+    return variant in ("libigl-harmonic",)+POLICY_VARIANTS and any(not set(case["handles"]) & c for c in components(len(case["vertices"]),case["faces"]))
 
 
-def evaluate(case, variant, result):
+def evaluate(case, variant, result, raw_result=None):
     n,h=len(case["vertices"]),len(case["handles"])
     wc=weights_check(result["weights"],n,h)
     if len(result["vertices"]) != n: raise ValueError("vertex count changed")
-    expected_weights=inverse_distance(case) if variant=="libigl-idw4" else case["manual_weights"]
+    expected_weights=case["manual_weights"]
+    policy_audit={}
+    if variant in ("libigl-idw4","libigl-idw4-component"):
+        expected_weights=inverse_distance(case,components_only=variant.endswith("-component"))
+    if variant in POLICY_VARIANTS:
+        if raw_result is None: raise ValueError("unrestricted baseline required for policy audit")
+        if variant=="libigl-harmonic4-component":
+            expected_weights,policy_audit=project_four(case,raw_result["weights"])
     # Harmonic output is checked against its own boundary conditions and graph
     # Laplace residual, not assumed equal to manually painted/IDW weights.
     out={"weights":wc,"geometry":geometry(case,result["vertices"]),"contract_valid":wc["valid"]}
@@ -97,6 +105,18 @@ def evaluate(case, variant, result):
         foreign=[j for j,b in enumerate(case["handles"]) if b not in comp]
         if foreign: leakage=max(leakage,max(sum(abs(result["weights"][i][j]) for j in foreign) for i in comp))
     out["cross_component_weight_leakage"]=leakage
+    if variant in POLICY_VARIANTS:
+        out["contract_valid"] &= leakage<=1e-9 and wc["within_four_influences"]
+        out["policy_audit"]={**policy_audit,
+                "raw_variant":"libigl-idw4" if variant=="libigl-idw4-component" else "libigl-harmonic",
+                "raw_max_influences":weights_check(raw_result["weights"],n,h)["max_influences"],
+                "maximum_weight_delta":max_error(result["weights"],raw_result["weights"]),
+                "maximum_pose_coordinate_delta":max_error(result["vertices"],raw_result["vertices"]),
+                "projected_cotangent_laplace_residual":harmonic_residual(case,result["weights"]) if variant=="libigl-harmonic4-component" else None,
+                "automatic_application_approved":False}
+        boundary=max(abs(result["weights"][b][j]-(i==j)) for i,b in enumerate(case["handles"]) for j in range(h))
+        out["dirichlet_boundary_max_error"]=boundary
+        out["contract_valid"] &= boundary<=1e-9
     if result["proposal"]:
         out["smoothing_proposal"]=proposal_check(case,result["vertices"],result["proposal"])
     # Geometry findings and research policies are distinct from implementation correctness.
@@ -184,7 +204,7 @@ def main(argv=None):
         sources={str(p) for p in unit.SOURCES.glob("*.d")}
         step("original-build",[x for x in command if x not in sources]+[str(ROOT/"pilotos/p05-deformacoes/original_host.d")])
         exe=native/"Release/p05_libigl.exe" if unit.WINDOWS else native/"p05_libigl"
-        variants={"sdk-offsets":[str(original)],**{"libigl-"+mode:[str(exe),mode] for mode in ("manual","idw4","harmonic")}}
+        variants={"sdk-offsets":[str(original)],**{"libigl-"+mode:[str(exe),mode] for mode in ("manual","idw4","harmonic","idw4-component","harmonic4-component")}}
         report["binary_sha256"]={name:sha(Path(cmd[0])) for name,cmd in variants.items()}
         # Real host negative controls followed by a successful call: no retry on failure.
         for variant,cmd in variants.items():
@@ -204,8 +224,15 @@ def main(argv=None):
                 ok=r.returncode==2 and not r.stdout and bool(r.stderr) and len(r.stderr)<=1024
                 report["controls"].append({"variant":variant,"id":control,"passed":ok,"exit":r.returncode,"diagnostic":r.stderr[:512].decode(errors="replace")})
                 if not ok: raise RuntimeError("negative host control failed: "+variant+" "+control)
+            if variant in ("libigl-harmonic",)+POLICY_VARIANTS:
+                orphan=copy.deepcopy(cases[0]); orphan["vertices"].append([99.,99.]); orphan["manual_weights"].append([1.,0.])
+                r=subprocess.run(cmd,input=encode_case(orphan,variant),capture_output=True,timeout=10)
+                ok=r.returncode==2 and not r.stdout and b"component_without_anchor" in r.stderr and len(r.stderr)<=1024
+                report["controls"].append({"variant":variant,"id":"isolated_vertex_without_anchor","passed":ok,"exit":r.returncode,"diagnostic":r.stderr[:512].decode(errors="replace")})
+                if not ok: raise RuntimeError("isolated vertex control failed: "+variant)
             decode_result(subprocess.run(cmd,input=good,capture_output=True,timeout=10,check=True).stdout)
         for case in cases:
+            baselines={}
             for variant,cmd in variants.items():
                 encoded=encode_case(case,variant); timings={k:[] for k in ("setup_ns","evaluation_ns","smooth_ns","serde_ns","process_ns")}
                 results={}; hashes=[]; rejected=expected_rejection(case,variant)
@@ -218,25 +245,41 @@ def main(argv=None):
                         continue
                     if r.returncode: raise RuntimeError(f"{case['id']} {variant}: exit {r.returncode}: {r.stderr[:512]!r}")
                     result=decode_result(r.stdout)
+                    raw_variant="libigl-idw4" if variant=="libigl-idw4-component" else "libigl-harmonic"
+                    raw_result=baselines.get(raw_variant)
                     raw=hashlib.sha256(json.dumps([result["weights"],result["vertices"],result["proposal"]]).encode()).hexdigest()
                     if raw not in results:
-                        results[raw]=evaluate(case,variant,result)
+                        results[raw]=evaluate(case,variant,result,raw_result)
                         (work/(case["id"]+"-"+variant+"-"+raw[:12]+".json")).write_text(json.dumps(result,indent=2)+"\n")
                     if sample:
                         hashes.append(raw)
                         for key in timings: timings[key].append(wall if key=="process_ns" else result[key])
                 row={"id":case["id"],"name":case["name"],"variant":variant,"expected_rejection":rejected,"samples":args.repeat,"warmup_runs_discarded":1,"results":results,"unique_geometry_count":len(set(hashes))}
                 if not rejected:
+                    baselines[variant]=result
                     row["contract_valid"]=all(results[x]["contract_valid"] for x in hashes)
                     row["quality_findings"]=any(results[x]["has_quality_findings"] for x in hashes)
                     row["timings"]={key:{"samples":values,"p50":statistics.median(values),"p95":sorted(values)[math.ceil(.95*len(values))-1]} for key,values in timings.items()}
                     if not row["contract_valid"]: raise RuntimeError("deformation contract failure: "+case["id"]+" "+variant)
+                    if variant in POLICY_VARIANTS:
+                        replay=subprocess.run(variants["sdk-offsets"],input=encode_sdk_pose(case,result),capture_output=True,timeout=10)
+                        if replay.returncode or len(replay.stdout)>MAX_IO or len(replay.stderr)>1024:
+                            raise RuntimeError("SDK offset replay failed: "+case["id"]+" "+variant)
+                        restored=decode_result(replay.stdout)
+                        error=max_error(restored["vertices"],result["vertices"])
+                        replay_ok=error<=2e-5 and max_error(restored["weights"],result["weights"])<=1e-9
+                        row["sdk_offset_roundtrip"]={"passed":replay_ok,"maximum_coordinate_error":error,
+                            "source":"actual C++ posed coordinates -> float32 SDK offsets -> MeshData/Deformation JSON; alpha=1 avoids double blending",
+                            "stage_or_session_approval":False}
+                        (work/(case["id"]+"-"+variant+"-sdk-replay.json")).write_text(json.dumps(restored,indent=2)+"\n")
+                        if not replay_ok: raise RuntimeError("SDK offset replay mismatch: "+case["id"]+" "+variant)
                 report["cases"].append(row)
                 print(case["id"],variant,"expected_rejection" if rejected else "quality_findings" if row["quality_findings"] else "checked",flush=True)
     except (OSError,ValueError,RuntimeError,subprocess.SubprocessError) as error:
         report["failures"].append(str(error))
     report["quality_findings"]=sum(bool(r.get("quality_findings")) for r in report["cases"])
     report["expected_rejections"]=sum(r["expected_rejection"] for r in report["cases"])
+    report["sdk_offset_roundtrips"]=sum(bool(r.get("sdk_offset_roundtrip",{}).get("passed")) for r in report["cases"])
     report["result"]="incomplete" if report["failures"] or len(report["cases"])!=len(cases)*len(VARIANTS) else "research_executed_with_findings" if report["quality_findings"] else "research_executed"
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

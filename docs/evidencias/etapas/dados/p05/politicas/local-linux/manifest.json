@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "kind": "local Linux campaign; original files",
+  "local_code_commit": "8a7ec7b875a33872da4b8f4e18fc6caa73b7741b",
+  "published_code_commit": "fb3de6ce4c8b83df1daf2759705a5644acf42e66",
+  "code_tree": "d7b664f63d73ec5581510e35b881bf8cf0803bd7",
+  "local_merge_commit": "b9a1828206b71631da550948d340aa76fa677c26",
+  "published_merge_commit": "c144844ceda07454491bd7f97c4ff4c30f07bc2e",
+  "merge_tree": "912601de6c5783ccb77fd9b5e21501221ef7ac9e",
+  "merge_a06_parent": "952a5589174125fd7998c32b2c593fe20d38cd07",
+  "tree_equivalence": "Local/API code and merge trees match; only commit metadata differ",
+  "files": [
+    {
+      "file": "relatorio.json",
+      "bytes": 231423,
+      "sha256": "dc9e4ca1adf1b0f0e611d2e9dc097d93c1a3748ccb65feff25a8c2d850a5e994"
+    },
+    {
+      "file": "configure.log",
+      "bytes": 823,
+      "sha256": "62434e5fdaa4c6d132e23b37ef3ac835547caa96cb76cdc2fa48426eb115c866"
+    },
+    {
+      "file": "native-build.log",
+      "bytes": 287,
+      "sha256": "83112a584658541a702b6c0970cff348a0f8261f49d83b45cfe8b7dc1a0b99ee"
+    },
+    {
+      "file": "original-build.log",
+      "bytes": 2105,
+      "sha256": "d9402aa1c2ef40a3081e784b9513dc5d818a9363e0502a523a938041335b1371"
+    },
+    {
+      "file": "included-headers.json",
+      "bytes": 59777,
+      "sha256": "6b3a92fa266b4c4d70bb646ceba2d6b79402fed14f40a65dde28fa397d512fa7"
+    },
+    {
+      "file": "PD08-libigl-idw4-component-64b6c668695d.json",
+      "bytes": 3095,
+      "sha256": "6f12729140b05e714f4be1192f1c28cbcacb71ff55cb208ab879cd0fef116245"
+    },
+    {
+      "file": "PD08-libigl-idw4-component-sdk-replay.json",
+      "bytes": 2127,
+      "sha256": "5aab068da004376245c9f5f7a31bf0f6ecabb6553c032b82de76c79550500b77"
+    },
+    {
+      "file": "PD10-libigl-harmonic4-component-fce6690aa934.json",
+      "bytes": 5330,
+      "sha256": "3070a244cf3fa20f4d955b0893e6a6d42cb45705421eaa04d29fa7a9f6f288a8"
+    },
+    {
+      "file": "PD10-libigl-harmonic4-component-sdk-replay.json",
+      "bytes": 3889,
+      "sha256": "c4dcd1cb7356539a005c5b2d9d8b51f0a8c9884a9275834e8a28f67ecccdb8e1"
+    },
+    {
+      "file": "regressao-44.json",
+      "bytes": 319,
+      "sha256": "0165bc901a6f140c7c5bb6210f7bf0107af6940743aebcdd1f72855d3b557b6b"
+    }
+  ],
+  "stage_complete": false,
+  "selection_made": false
+}

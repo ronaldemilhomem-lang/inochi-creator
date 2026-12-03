@@ -49,6 +49,8 @@ jobs:
           $env:PATH = (@($env:PATH -split ';' | Where-Object { $_ -notlike '*Strawberry*' })) -join ';'
           python tools/p05_deformations.py run --prepare-deps --repeat 7
           exit $LASTEXITCODE
+      - name: Conferir suite existente com SDK preparado
+        run: python -m unittest discover -s tests/foundation -v
       - name: Exibir pesquisa sem aprovar P05 nem dependencias
         if: always()
         shell: python

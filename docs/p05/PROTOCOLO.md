@@ -14,7 +14,7 @@ P05_INPUT_V1 <vertices> <faces> <handles> <alpha>
 
 O SDK recebe offsets calculados por referência escalar a partir de V/W/T para
 alpha=1 e aplica a mistura pelo `Deformation` real. O host C++ recebe o modo
-`manual`, `idw4` ou `harmonic` no argumento único. Todos conferem os pesos de
+`manual`, `idw4`, `harmonic`, `idw4-component` ou `harmonic4-component` no argumento único. Todos conferem os pesos de
 entrada, mesmo os modos que depois calculam outros pesos.
 
 ```text
@@ -42,3 +42,10 @@ descendente. Interrupção cancela a chamada e não conclui a campanha. Repetiç
 exige pasta nova. Os controles de erro são seguidos de uma chamada válida para
 conferir recuperação do caminho de execução, sempre em processos novos; isso não
 prova recuperação de um serviço persistente ou liberação de memória de produção.
+
+Os modos com `-component` exigem âncora na própria componente conectada, inclusive
+para vértices isolados. A mensagem de recusa é `component_without_anchor`. O modo
+harmonic4 registra a projeção contra harmonic bruto no relatório do orquestrador;
+os pesos brutos continuam na variante anterior, sem alteração da versão do wire.
+Ao conferir um resultado C++ pelo SDK, a entrada D recebe os offsets das coordenadas
+C++ reais e alpha=1; isso evita aplicar novamente a interpolação já realizada.
