@@ -262,11 +262,34 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: ./tools/windows_smoke.ps1 -OutDir (Join-Path $env:SRC 'out') -Report artifacts/windows-smoke.json -Seconds 25
+      - name: A06 - obter Aka e Midori na revisao fixada (LFS)
+        if: matrix.label == 'windows-fork' && success()
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Inochi2D/example-models
+          ref: cd95dd00ddff63b1f7d2b84a19914c3c70d05945
+          path: fixtures/example-models
+          lfs: true
+          persist-credentials: false
+      - name: A06 QC04 - abrir os 5 modelos no editor (5 vezes cada)
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          python tools/fixtures.py fixtures/example-models --protect | Set-Content -Encoding utf8 artifacts/a06-fixtures-verify.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/q01_fixtures.py generate
+          python tools/q01_fixtures.py check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/a06_open_models.py --out-dir (Join-Path $env:SRC 'out') --mesa --repeat 5 `
+            --fixture fixtures/example-models/Aka.inx --fixture fixtures/example-models/Midori.inx `
+            --fixture artifacts/q01-fixtures/chibi-30.inx --fixture artifacts/q01-fixtures/anime-150.inx `
+            --fixture artifacts/q01-fixtures/assimetrico-400.inx --output artifacts/a06-qc04.json
+          exit $LASTEXITCODE
       - name: Exibir log integral do build (evidencia legivel no log do job)
         if: always()
         shell: bash
         run: |
-          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json; do
+          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json; do
             if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
           done
       - name: Guardar relatorios, log e saida do build
