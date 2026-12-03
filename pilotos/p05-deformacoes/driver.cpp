@@ -153,7 +153,7 @@ int main(int argc, char** argv) {
           throw std::runtime_error("invalid raw weights");
         std::vector<std::pair<double,int>> ranked;
         for (int j=0;j<h;++j) if (component[i]==component[handles(j)])
-          ranked.emplace_back(-std::max(0.,W(i,j)),j);
+          ranked.emplace_back(-(std::max)(0.,W(i,j)),j); // Protect against Win32 max macro.
         std::sort(ranked.begin(),ranked.end());
         Matrix row=Matrix::Zero(1,h); double sum=0;
         for (std::size_t j=0;j<std::min<std::size_t>(4,ranked.size());++j) {
