@@ -55,9 +55,12 @@ void emit(const Matrix& m) {
 
 int main(int argc, char** argv) {
   try {
-    if (argc != 2 || (std::string(argv[1]) != "manual" && std::string(argv[1]) != "idw4" && std::string(argv[1]) != "harmonic"))
-      throw std::runtime_error("mode must be manual/idw4/harmonic");
+    if (argc != 2 || (std::string(argv[1]) != "manual" && std::string(argv[1]) != "idw4" && std::string(argv[1]) != "harmonic" &&
+        std::string(argv[1]) != "idw4-component" && std::string(argv[1]) != "harmonic4-component"))
+      throw std::runtime_error("mode must be manual/idw4/harmonic/idw4-component/harmonic4-component");
     const std::string mode(argv[1]);
+    const bool local_idw=mode=="idw4-component", local_harmonic=mode=="harmonic4-component";
+    const bool harmonic=mode=="harmonic" || local_harmonic;
     std::string bytes;
     std::array<char,4096> chunk{};
     while (std::cin.read(chunk.data(),chunk.size()) || std::cin.gcount()) {
@@ -104,28 +107,31 @@ int main(int argc, char** argv) {
     const auto setup=Clock::now();
     Eigen::SparseMatrix<double> adjacency;
     igl::adjacency_matrix(F,adjacency);
+    adjacency.conservativeResize(n,n); // Include isolated vertices after the last face index.
     const Eigen::SparseMatrix<double,Eigen::RowMajor> A=adjacency;
-    if (mode=="harmonic") {
-      // One Dirichlet anchor in every connected component, before factorization.
-      std::vector<bool> seen(static_cast<std::size_t>(n),false);
-      for (int root=0;root<n;++root) if (!seen[root]) {
+    std::vector<int> component(static_cast<std::size_t>(n),-1);
+    int component_id=0;
+    for (int root=0;root<n;++root) if (component[root]<0) {
         std::vector<int> queue{root}; bool has_anchor=false;
         while (!queue.empty()) {
           const int i=queue.back(); queue.pop_back();
-          if (seen[i]) continue;
-          seen[i]=true; has_anchor=has_anchor||anchored[i];
+          if (component[i]>=0) continue;
+          component[i]=component_id; has_anchor=has_anchor||anchored[i];
           for (Eigen::SparseMatrix<double,Eigen::RowMajor>::InnerIterator it(A,i);it;++it)
-            if (!seen[it.col()]) queue.push_back(static_cast<int>(it.col()));
+            if (component[it.col()]<0) queue.push_back(static_cast<int>(it.col()));
         }
-        if (!has_anchor) throw std::runtime_error("component_without_anchor");
-      }
+        if ((harmonic || local_idw) && !has_anchor) throw std::runtime_error("component_without_anchor");
+        ++component_id;
+    }
+    if (harmonic) {
       const Matrix bc=Matrix::Identity(h,h);
       if (!igl::harmonic(V,F,handles,bc,1,W)) throw std::runtime_error("harmonic solve failed");
-    } else if (mode=="idw4") {
+    } else if (mode=="idw4" || local_idw) {
       W.setZero();
       for (int i=0;i<n;++i) {
         std::vector<std::pair<double,int>> ds;
-        for (int j=0;j<h;++j) ds.emplace_back((V.row(i)-V.row(handles(j))).squaredNorm(),j);
+        for (int j=0;j<h;++j) if (!local_idw || component[i]==component[handles(j)])
+          ds.emplace_back((V.row(i)-V.row(handles(j))).squaredNorm(),j);
         std::sort(ds.begin(),ds.end());
         if (ds.front().first==0) W(i,ds.front().second)=1;
         else {
@@ -139,6 +145,24 @@ int main(int argc, char** argv) {
       }
     }
     if (!W.allFinite()) throw std::runtime_error("nonfinite generated weights");
+    if (local_harmonic) {
+      // Research projection only. The runner retains raw harmonic weights and
+      // records removed mass, numeric roundoff and pose error independently.
+      for (int i=0;i<n;++i) {
+        if (W.row(i).minCoeff() < -1e-9 || std::abs(W.row(i).sum()-1)>.001)
+          throw std::runtime_error("invalid raw weights");
+        std::vector<std::pair<double,int>> ranked;
+        for (int j=0;j<h;++j) if (component[i]==component[handles(j)])
+          ranked.emplace_back(-std::max(0.,W(i,j)),j);
+        std::sort(ranked.begin(),ranked.end());
+        Matrix row=Matrix::Zero(1,h); double sum=0;
+        for (std::size_t j=0;j<std::min<std::size_t>(4,ranked.size());++j) {
+          row(0,ranked[j].second)=-ranked[j].first; sum-=ranked[j].first;
+        }
+        if (sum<=1e-15) throw std::runtime_error("vertex_without_influence");
+        W.row(i)=row/sum;
+      }
+    }
     Matrix M;
     igl::lbs_matrix(V,W,M);
     const auto setup_ns=nanos(setup);

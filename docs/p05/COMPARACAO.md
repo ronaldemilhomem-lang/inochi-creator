@@ -70,13 +70,42 @@ Os critérios R06/R08 inteiros ainda incluem comparação visual/poses represent
 interação e referências acima. BBW/ARAP, ossos/FK/IK, bake e Session não foram
 validados aqui. P06/D03/D06/H05 mantêm as predecessoras reais.
 
+## Políticas optativas por componente (incremento seguinte)
+
+A A06 foi concluída na branch de referência em
+`952a5589174125fd7998c32b2c593fe20d38cd07`, incorporada sem modificar sua branch.
+P05 passa a `em_andamento`; todas as dependências e critérios são preservados.
+As quatro variantes anteriores continuam executadas sobre as mesmas onze fixtures.
+
+- `libigl-idw4-component`: usa o mesmo IDW4, mas somente com handles na componente
+  conectada do vértice. Componentes incluem vértices isolados; se não houver
+  âncora local, a operação é recusada. Não se toma um osso de outra ilha como fallback.
+- `libigl-harmonic4-component`: calcula harmonic bruto, mantém os quatro maiores
+  pesos locais (desempate por índice) e renormaliza. Pesos materialmente negativos,
+  não finitos ou sem influência são recusados. Resíduos negativos até 1e-9 são
+  zerados com contagem explícita; a matriz bruta continua registrada.
+
+A segunda política não produz a solução harmônica original. São medidos massa
+positiva removida, resíduos negativos numéricos, desvio de pesos/pose e residual
+cotangente depois da projeção. Não há aprovação para aplicação automática. O
+mesmo protocolo textual continua válido: os dois modos são novos argumentos do
+host, sem mudar a forma da mensagem nem as quatro operações anteriores.
+
+Para cada resultado novo válido, **as coordenadas calculadas pelo C++** tornam-se
+offsets em uma chamada ao host D existente. Alpha=1 evita misturar duas vezes a
+pose que já foi interpolada. O SDK conserva UVs/índices e a origem de teste (3,-2),
+serializa/recarrega `MeshData` e `Deformation`; as coordenadas devem concordar em
+até 2e-5 unidade. São vinte idas e voltas por campanha. Isso valida esse caminho
+CPU de offsets, não a animação exportada, render ou reprodução no Session.
+
 ## Medições e interpretação
 
 Onze fixtures próprias incluem identidade, movimento rígido, meia pose, dobra,
 reflexão, colapso, ilhas, componente sem âncora, cinco handles e grade 17×17.
-São quatro variantes, uma execução de aquecimento descartada e sete amostras por
-combinação. Uma recusa de harmonic por componente sem âncora é esperada e precisa
-ter diagnóstico e saída vazia; não é uma deformação aprovada.
+Na primeira campanha foram quatro variantes. Com as duas políticas, são seis:
+66 combinações, uma execução de aquecimento descartada e sete amostras por
+combinação. Três recusas por componente sem âncora são esperadas e precisam
+ter diagnóstico e saída vazia; não são deformações aprovadas.
 
 Área assinada/absoluta, colapsos, inversões, alongamento e desvios são calculados
 independentemente. Reflexão/colapso pedidos pelo corpus são achados de qualidade

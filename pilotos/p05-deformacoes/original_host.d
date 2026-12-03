@@ -43,6 +43,7 @@ int main() {
         auto alpha=number();
         if (n<3 || f<1 || h<1 || alpha<0 || alpha>1) throw new Exception("input counts/blend");
         MeshData data;
+        data.origin=vec2(3,-2); // Nonzero sentinel; coordinates are mesh-local.
         foreach (i;0..n) {
             auto x=number(), y=number();
             data.vertices ~= vec2(cast(float)x,cast(float)y);
@@ -90,7 +91,7 @@ int main() {
         auto restored=inLoadJsonDataFromMemory!MeshData(inToJson(posed));
         auto savedDeformation=inLoadJsonDataFromMemory!Deformation(inToJson(scaled));
         if (inToJson(savedDeformation)!=inToJson(scaled) || inToJson(data)!=sourceJson ||
-            restored.vertices != posed.vertices || restored.uvs != data.uvs || restored.indices != data.indices)
+            restored.vertices != posed.vertices || restored.uvs != data.uvs || restored.indices != data.indices || restored.origin != data.origin)
             throw new Exception("SDK JSON/source invariant");
         auto serdeNs=serde.peek.total!"nsecs";
         writefln("P05_RESULT_V1 %s %s 0 %s %s 0 %s",n,h,setupNs,evaluationNs,serdeNs);
