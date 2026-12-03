@@ -1,0 +1,82 @@
+// Copyright (c) 2026, InochiVTuber contributors. SPDX-License-Identifier: BSD-2-Clause
+// Generated research host. Original copyright/notices and method bodies follow.
+@@NOTICE@@
+module p04_original;
+import inochi2d;
+import inmath;
+import std.algorithm;
+import std.algorithm.mutation;
+import std.conv : to;
+import std.datetime.stopwatch : AutoStart, StopWatch;
+import std.math : isFinite;
+import std.stdio;
+import std.string : split;
+@@HELPERS@@
+class IncMesh {
+    MeshData* data;
+    vec2 eOrigin;
+    vec3[] points, lines, wlines;
+    MeshVertex*[] vertices;
+    float[][] axes;
+    bool changed;
+@@METHODS@@
+}
+string[] tokens;
+size_t cursor;
+string token() {
+    if (cursor == tokens.length) throw new Exception("truncated input");
+    return tokens[cursor++];
+}
+uint readCount(uint limit) {
+    auto n = token().to!ulong;
+    if (n > limit) throw new Exception("count limit");
+    return cast(uint)n;
+}
+void readPoint(ref MeshData data) {
+    auto x = token().to!double, y = token().to!double;
+    if (!isFinite(x) || !isFinite(y) ||
+        x < -1e6 || x > 1e6 || y < -1e6 || y > 1e6) throw new Exception("invalid point");
+    if (data.vertices.length >= 4096) throw new Exception("vertex limit");
+    data.vertices ~= vec2(cast(float)x, cast(float)y);
+}
+int main() {
+    try {
+        ubyte[] input;
+        ubyte[4096] chunk;
+        while (true) {
+            auto got = stdin.rawRead(chunk[]);
+            if (!got.length) break;
+            if (input.length + got.length > 1048576) throw new Exception("input byte limit");
+            input ~= got;
+        }
+        tokens = (cast(string)input).split();
+        if (token() != "P04_INPUT_V1") throw new Exception("protocol version");
+        MeshData data;
+        auto components = readCount(64);
+        if (!components) throw new Exception("empty input");
+        foreach (c; 0 .. components) {
+            auto rings = readCount(128), interior = readCount(4096);
+            if (!rings) throw new Exception("missing outer ring");
+            foreach (r; 0 .. rings) {
+                auto n = readCount(4096);
+                if (n < 3) throw new Exception("ring size");
+                foreach (i; 0 .. n) readPoint(data);
+            }
+            foreach (i; 0 .. interior) readPoint(data);
+        }
+        if (cursor != tokens.length) throw new Exception("trailing input");
+        auto clock = StopWatch(AutoStart.yes);
+        auto mesh = new IncMesh(data);
+        auto generated = mesh.autoTriangulate();
+        auto result = generated.export_();
+        auto elapsed = clock.peek.total!"nsecs";
+        if (result.vertices.length > 4096 || result.indices.length % 3 || result.indices.length / 3 > 16384) throw new Exception("output limit");
+        writefln("P04_RESULT_V1 %s %s %s", result.vertices.length, result.indices.length / 3, elapsed);
+        foreach (p; result.vertices) writefln("%.17g %.17g", cast(double)p.x, cast(double)p.y);
+        foreach (i; 0 .. result.indices.length / 3) writefln("%s %s %s", result.indices[3*i], result.indices[3*i+1], result.indices[3*i+2]);
+        return 0;
+    } catch (Throwable error) {
+        stderr.writeln(error.msg[0 .. (error.msg.length < 512 ? error.msg.length : 512)]);
+        return 2;
+    }
+}
