@@ -419,7 +419,15 @@
           ],
           "build_use": "obtido; não referenciado por deps/CMakeLists.txt"
         }
-      ]
+      ],
+      "patches": [
+        {
+          "file": "patches/i2d-imgui/0001-static-staticcrt-libcmt-0.8.1.patch",
+          "sha256": "c87c60eee6c6d5d6e3a2f23b726d1cb10ec0b8ce68967fb20b95cfc4799f34a9",
+          "finding": "A04-CRT-01"
+        }
+      ],
+      "patch_decision": "docs/decisoes/ADR-004-licencas-e-ativos.md"
     },
     {
       "name": "i2d-opengl",
@@ -886,7 +894,15 @@
           "build_use": "obtido; não referenciado por deps/CMakeLists.txt"
         }
       ],
-      "decision": "comparação: compila no Linux; embute SDL 2.23.0 (v0.8.1 embute 2.28.2); não selecionada salvo falha da v0.8.1 no Windows"
+      "decision": "comparação: compila no Linux; embute SDL 2.23.0 (v0.8.1 embute 2.28.2); não selecionada salvo falha da v0.8.1 no Windows",
+      "patches": [
+        {
+          "file": "patches/i2d-imgui/0001-static-staticcrt-libcmt-0.8.0.patch",
+          "sha256": "38efe7d37a4fb7751722957410a67ba9b5f5100a9fb398ec316d3b8405aea87e",
+          "finding": "A04-CRT-01"
+        }
+      ],
+      "patch_decision": "docs/decisoes/ADR-004-licencas-e-ativos.md"
     }
   ],
   "approved_combination": null,

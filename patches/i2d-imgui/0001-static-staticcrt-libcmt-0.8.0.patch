@@ -1,0 +1,22 @@
+InochiVTuber patch for i2d-imgui v0.8.0 (d943c318ab8f1a915d5387deb005a8961e2b1d2c)
+
+static_staticCRT: link the D code with the static CRT (-mscrtlib=libcmt)
+
+The configuration builds cimgui, SDL2 and freetype with the static CRT, but asked LDC
+for msvcrt. The editor linked both CRTs (LNK4098) and imported VCRUNTIME140 and the
+UCRT. Owner decision: static CRT in the .exe (ADR-004 option c, ADR-005 item 5).
+Decision: docs/decisoes/ADR-004-licencas-e-ativos.md. License: BSL-1.0, as the package.
+
+diff --git a/dub.sdl b/dub.sdl
+index de7d5e886eb516d00852c9772b50aa5f9dc549ff..25888aea61016339d4d93a9ec11739f7dc969222 100644
+--- a/dub.sdl
++++ b/dub.sdl
+@@ -65,7 +65,7 @@ configuration "static_dynamicCRT" {
+ configuration "static_staticCRT" {
+     versions "BindImGui_Static_StaticCRT" "BindImGui_Static"
+     excludedSourceFiles "source/bindbc/imgui/binddynamic.d"
+-    dflags "-mscrtlib=msvcrt" platform="windows-ldc"
++    dflags "-mscrtlib=libcmt" platform="windows-ldc"
+     // dflags "-flto=full" platform="windows-ldc"
+     // dflags "-defaultlib=phobos2-ldc-lto,druntime-ldc-lto" platform="windows-ldc"
+ 
