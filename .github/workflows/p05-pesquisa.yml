@@ -30,10 +30,15 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13.17'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6, verified tag
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
       - name: Conferir plano, catalogo e oraculos independentes
         run: |
           python tools/validate_plan.py
           python tools/p05_deformations.py check
+          python tools/p05_references.py check
           python -m unittest discover -s tests/p05 -v
           python -m unittest discover -s tests/p04 -v
       - name: Preparar LDC existente, conferido por SHA-256
@@ -49,6 +54,8 @@ jobs:
           $env:PATH = (@($env:PATH -split ';' | Where-Object { $_ -notlike '*Strawberry*' })) -join ';'
           python tools/p05_deformations.py run --prepare-deps --repeat 7
           exit $LASTEXITCODE
+      - name: Executar funcoes originais Rigby2D e OpenBone
+        run: python tools/p05_references.py run --prepare-deps --repeat 7
       - name: Conferir suite existente com SDK preparado
         run: python -m unittest discover -s tests/foundation -v
       - name: Exibir pesquisa sem aprovar P05 nem dependencias
@@ -56,8 +63,9 @@ jobs:
         shell: python
         run: |
           from pathlib import Path
-          p = Path('artifacts/p05.json')
-          print(p.read_text(encoding='utf-8') if p.exists() else 'Pesquisa incompleta; consultar logs.')
+          for name in ('p05.json', 'p05-references.json'):
+              p = Path('artifacts') / name
+              print(p.read_text(encoding='utf-8') if p.exists() else name + ': pesquisa incompleta; consultar logs.')
       - name: Guardar resultados e proveniencia
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -68,6 +76,10 @@ jobs:
             docs/p05/candidatos.json
             tests/p05/corpus.json
             artifacts/p05.json
+            artifacts/p05-references.json
+            docs/p05/referencias.json
+            tests/p05/reference_cases.json
+            build/p05/references/campaign/
             build/p05/campaign/logs/
             build/p05/campaign/included-headers.json
             build/p05/campaign/PD*.json

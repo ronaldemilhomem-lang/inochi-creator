@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "stage": "P05",
+  "stage_complete": false,
+  "selection_made": false,
+  "production_dependencies_approved": false,
+  "node_version": "v24.22.3",
+  "node_scope": "research tool only, built-in TypeScript stripping; no npm packages, no application runtime",
+  "base_commit": "a633fc45a54b9dd0e6b06e09acc27e6478b05e56",
+  "references": [
+    {
+      "name": "rigby2d",
+      "repository": "https://github.com/jaisurya-dev-art/rigby2d",
+      "commit": "f8878d11bbf5cff1cb38b4ec3c030d57e8e0ff49",
+      "tree": "b0c45b181c681121a25236574f8ae1b8ffd9b3e1",
+      "module": "src/core/meshgeom.js",
+      "use": "isolated_research_only",
+      "license_spdx": "MIT OR Apache-2.0",
+      "license_files": [
+        {
+          "file": "LICENSE-MIT",
+          "sha256": "2c3f5813600926e1aa318a3b90f7efdbbcd6f45f9092647c86c1f367ab034bc6"
+        },
+        {
+          "file": "LICENSE-APACHE",
+          "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+        }
+      ],
+      "header_files": [
+        {
+          "file": "src/core/meshgeom.js",
+          "sha256": "0cb74872728b51eb60478527113935bac83e744b45e881edd8f538ea6a63d40c"
+        },
+        {
+          "file": "package.json",
+          "sha256": "3b201951caa77784cc1bd1e5a3397377e760a938b792d201129eb404656cced9"
+        }
+      ]
+    },
+    {
+      "name": "openbone",
+      "repository": "https://github.com/UXCentury/open-bone",
+      "commit": "4f9cd63270c9962bb6f1b10992d1afc8b84cca0a",
+      "tree": "f84e2c149e8bfc27fc867dc4a64db6849012704f",
+      "module": "packages/core/src/weights.ts",
+      "use": "isolated_research_only",
+      "license_spdx": "MIT",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "a83569bba06edfd3570a19bf88ae76c018dd0ffbea8515ca12875117e197a662"
+        }
+      ],
+      "header_files": [
+        {
+          "file": "packages/core/src/weights.ts",
+          "sha256": "f953dcbefd4386226f44eee25c209a4d2e003491ad12693026909109482c732c"
+        },
+        {
+          "file": "package.json",
+          "sha256": "96fe8c58dccf9362527e06f805c63b0758d19fd35b77a1a9aa485b78dfcc3a24"
+        },
+        {
+          "file": "packages/core/package.json",
+          "sha256": "ba1883b907b5c1f67dd4b711881a37d63448c41a3d29b3a08a009132643d8c26"
+        }
+      ]
+    }
+  ]
+}

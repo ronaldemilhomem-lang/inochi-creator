@@ -1,0 +1,630 @@
+{
+  "schema_version": 1,
+  "license": "BSD-2-Clause",
+  "note": "Hand-calculated numeric cases; expected source behavior is distinct from approval for adoption.",
+  "cases": [
+    {
+      "id": "PR01",
+      "library": "rigby2d",
+      "op": "normalize",
+      "handles": 5,
+      "rows": [
+        [
+          [
+            0,
+            0.2
+          ],
+          [
+            1,
+            0.2
+          ],
+          [
+            2,
+            0.2
+          ],
+          [
+            3,
+            0.2
+          ],
+          [
+            4,
+            0.2
+          ]
+        ]
+      ],
+      "expected_weights": [
+        [
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0
+        ]
+      ],
+      "expected_orders": [
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "PR02",
+      "library": "openbone",
+      "op": "normalize",
+      "handles": 5,
+      "rows": [
+        [
+          [
+            0,
+            0.2
+          ],
+          [
+            1,
+            0.2
+          ],
+          [
+            2,
+            0.2
+          ],
+          [
+            3,
+            0.2
+          ],
+          [
+            4,
+            0.2
+          ]
+        ]
+      ],
+      "expected_weights": [
+        [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ]
+      ],
+      "expected_orders": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "PR03",
+      "library": "rigby2d",
+      "op": "normalize",
+      "handles": 2,
+      "rows": [
+        [
+          [
+            0,
+            0.0005
+          ],
+          [
+            1,
+            0.9995
+          ]
+        ]
+      ],
+      "expected_weights": [
+        [
+          0,
+          1
+        ]
+      ],
+      "expected_orders": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "id": "PR04",
+      "library": "openbone",
+      "op": "normalize",
+      "handles": 2,
+      "rows": [
+        [
+          [
+            0,
+            0.0005
+          ],
+          [
+            1,
+            0.9995
+          ]
+        ]
+      ],
+      "expected_weights": [
+        [
+          0.0005,
+          0.9995
+        ]
+      ],
+      "expected_orders": [
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "PR05",
+      "library": "rigby2d",
+      "op": "normalize",
+      "handles": 2,
+      "rows": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      ],
+      "expected_weights": [
+        [
+          1,
+          0
+        ]
+      ],
+      "expected_orders": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "id": "PR06",
+      "library": "openbone",
+      "op": "normalize",
+      "handles": 2,
+      "rows": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      ],
+      "expected_weights": [
+        [
+          0,
+          0
+        ]
+      ],
+      "expected_orders": [
+        []
+      ]
+    },
+    {
+      "id": "PR07",
+      "library": "rigby2d",
+      "op": "normalize",
+      "handles": 2,
+      "rows": [
+        []
+      ],
+      "expected_weights": [
+        [
+          0,
+          0
+        ]
+      ],
+      "expected_orders": [
+        []
+      ]
+    },
+    {
+      "id": "PR08",
+      "library": "openbone",
+      "op": "normalize",
+      "handles": 2,
+      "rows": [
+        []
+      ],
+      "expected_weights": [
+        [
+          0,
+          0
+        ]
+      ],
+      "expected_orders": [
+        []
+      ]
+    },
+    {
+      "id": "PR09",
+      "library": "openbone",
+      "op": "set",
+      "handles": 3,
+      "rows": [
+        [
+          [
+            0,
+            0.2
+          ],
+          [
+            1,
+            0.3
+          ],
+          [
+            2,
+            0.5
+          ]
+        ]
+      ],
+      "expected_weights": [
+        [
+          0.6,
+          0.3,
+          0.1
+        ]
+      ],
+      "expected_orders": [
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "locked": [
+        1
+      ],
+      "bone": 0,
+      "value": 0.6,
+      "expected_returns": [
+        true
+      ]
+    },
+    {
+      "id": "PR10",
+      "library": "openbone",
+      "op": "set",
+      "handles": 3,
+      "rows": [
+        [
+          [
+            0,
+            0.2
+          ],
+          [
+            1,
+            0.3
+          ],
+          [
+            2,
+            0.5
+          ]
+        ]
+      ],
+      "expected_weights": [
+        [
+          0.2,
+          0.3,
+          0.5
+        ]
+      ],
+      "expected_orders": [
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "locked": [
+        0
+      ],
+      "bone": 0,
+      "value": 0.8,
+      "expected_returns": [
+        false
+      ]
+    },
+    {
+      "id": "PR11",
+      "library": "openbone",
+      "op": "normalize",
+      "handles": 2,
+      "rows": [
+        [
+          [
+            0,
+            0.4
+          ]
+        ]
+      ],
+      "expected_weights": [
+        [
+          1,
+          0
+        ]
+      ],
+      "expected_orders": [
+        [
+          0
+        ]
+      ],
+      "locked": [
+        0
+      ]
+    },
+    {
+      "id": "PR12",
+      "library": "openbone",
+      "op": "set",
+      "handles": 2,
+      "rows": [
+        [
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "expected_weights": [
+        [
+          1,
+          0
+        ]
+      ],
+      "expected_orders": [
+        [
+          0
+        ]
+      ],
+      "bone": 0,
+      "value": 0.5,
+      "expected_returns": [
+        false
+      ]
+    },
+    {
+      "id": "PR13",
+      "library": "openbone",
+      "op": "restore",
+      "handles": 2,
+      "rows": [
+        [
+          [
+            0,
+            0.5
+          ],
+          [
+            1,
+            0.5
+          ]
+        ]
+      ],
+      "expected_weights": [
+        [
+          0.25,
+          0.75
+        ]
+      ],
+      "expected_orders": [
+        [
+          0,
+          1
+        ]
+      ],
+      "locked": [
+        0
+      ],
+      "before_rows": [
+        [
+          [
+            0,
+            0.25
+          ],
+          [
+            1,
+            0.75
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "PR14",
+      "library": "openbone",
+      "op": "restore",
+      "handles": 2,
+      "rows": [
+        [
+          [
+            0,
+            0.9
+          ]
+        ]
+      ],
+      "expected_weights": [
+        [
+          0.4,
+          0.6
+        ]
+      ],
+      "expected_orders": [
+        [
+          0,
+          1
+        ]
+      ],
+      "locked": [
+        0
+      ],
+      "before_rows": [
+        [
+          [
+            0,
+            0.4
+          ],
+          [
+            1,
+            0.6
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "PR15",
+      "library": "rigby2d",
+      "op": "paint",
+      "handles": 2,
+      "rows": [
+        [
+          [
+            0,
+            0.8
+          ],
+          [
+            1,
+            0.2
+          ]
+        ],
+        [
+          [
+            0,
+            0.4
+          ],
+          [
+            1,
+            0.6
+          ]
+        ]
+      ],
+      "expected_weights": [
+        [
+          0.2,
+          0.8
+        ],
+        [
+          0.4,
+          0.6
+        ]
+      ],
+      "expected_orders": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ]
+      ],
+      "center": [
+        0,
+        0
+      ],
+      "radius": 1,
+      "strength": 0.75,
+      "bone": 1,
+      "expected_changed": [
+        0
+      ]
+    },
+    {
+      "id": "PR16",
+      "library": "rigby2d",
+      "op": "paint",
+      "handles": 2,
+      "rows": [
+        [
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected_weights": [
+        [
+          0,
+          1
+        ]
+      ],
+      "expected_orders": [
+        [
+          1
+        ]
+      ],
+      "points": [
+        [
+          0,
+          0
+        ]
+      ],
+      "center": [
+        0,
+        0
+      ],
+      "radius": 1,
+      "strength": 0.5,
+      "bone": 1,
+      "subtract": true,
+      "expected_changed": []
+    },
+    {
+      "id": "PR17",
+      "library": "rigby2d",
+      "op": "normalize",
+      "handles": 3,
+      "rows": [
+        [
+          [
+            2,
+            0.4
+          ],
+          [
+            0,
+            0.1
+          ],
+          [
+            1,
+            0.5
+          ]
+        ]
+      ],
+      "expected_weights": [
+        [
+          0,
+          0.5555555555555556,
+          0.4444444444444444
+        ]
+      ],
+      "expected_orders": [
+        [
+          2,
+          1
+        ]
+      ],
+      "max_influences": 2,
+      "keep_order": true
+    }
+  ]
+}
