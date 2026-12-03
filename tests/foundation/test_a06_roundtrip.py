@@ -36,6 +36,13 @@ class RoundtripTests(unittest.TestCase):
         self.assertTrue(rt.meta_normalized_by_sdk(before, after))
         self.assertFalse(rt.meta_normalized_by_sdk(before, dict(after, artist="y")))
         self.assertFalse(rt.meta_normalized_by_sdk(before, dict(after, preservePixels=True)))
+        empty = {"name": "", "version": "v0.7.2", "reference": ""}
+        self.assertTrue(rt.meta_normalized_by_sdk(empty, {"name": None, "version": "v0.8.7", "reference": None,
+                                                          "contact": None, "preservePixels": False}))
+        self.assertFalse(rt.meta_normalized_by_sdk({"name": "Midori"}, {"name": None, "version": "v0.8.7",
+                                                                         "contact": None, "reference": None,
+                                                                         "preservePixels": False}))
+        self.assertEqual(rt.used([5, 4294967295, -1, "x", 2], 6), [5, 2])
         allowed = [{"campo": "meta", "passo": "original_para_salvo_1", "fixtures": ["a.inx"],
                     "regra": "meta_normalizada_pelo_sdk", "justificativa": "j"}]
         diff = [{"campo": "meta", "antes": before, "depois": after}]

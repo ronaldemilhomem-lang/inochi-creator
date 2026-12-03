@@ -169,19 +169,32 @@ def texture_contents(path: Path) -> tuple[dict, list[str | None]]:
     return refs, hashes
 
 
+def used(refs: list, count: int) -> list[int]:
+    """Texture references that point to a slot; unused entries (e.g. 4294967295) are left out."""
+    return [i for i in refs if isinstance(i, int) and 0 <= i < count]
+
+
 def texture_check(before: Path, after: Path) -> dict:
-    """Each node must reference textures with the same decoded pixels (slots may be reordered)."""
+    """Each node must reference textures with the same decoded pixels (slots may be reordered).
+
+    Lists that only differ in unused entries (the SDK writes albedo, emissive and bump, with
+    4294967295 for the unused ones) are counted apart, as a format normalization."""
     refs_a, hashes_a = texture_contents(before)
     refs_b, hashes_b = texture_contents(after)
     if None in hashes_a or None in hashes_b:
         return {"comparavel": False, "motivo": "textura em formato não decodificado (só TGA)", "aprovado": False}
-    pick = lambda refs, hashes, uuid: [hashes[i] if 0 <= i < len(hashes) else None for i in refs.get(uuid, [])]  # noqa: E731
-    differing = sorted(u for u in set(refs_a) | set(refs_b) if pick(refs_a, hashes_a, u) != pick(refs_b, hashes_b, u))
+    pick = lambda refs, hashes, uuid: [hashes[i] for i in used(refs.get(uuid, []), len(hashes))]  # noqa: E731
+    nodes = set(refs_a) | set(refs_b)
+    differing = sorted(u for u in nodes if pick(refs_a, hashes_a, u) != pick(refs_b, hashes_b, u))
+    normalized = [u for u in nodes if u not in differing and refs_a.get(u) != refs_b.get(u)]
     result = {"comparavel": True, "nos_com_textura": len(refs_a), "slots": [len(hashes_a), len(hashes_b)],
               "mesma_ordem_de_slots": hashes_a == hashes_b, "nos_com_pixels_diferentes": len(differing),
+              "nos_com_lista_normalizada": len(normalized),
+              "exemplo_lista_normalizada": [refs_a.get(normalized[0]), refs_b.get(normalized[0])] if normalized else None,
               "aprovado": not differing and sorted(hashes_a) == sorted(hashes_b)}
     if differing:
-        pairs = sorted({(i, j) for u in differing for i, j in zip(refs_a.get(u, []), refs_b.get(u, []))})
+        pairs = sorted({(i, j) for u in differing
+                        for i, j in zip(used(refs_a.get(u, []), len(hashes_a)), used(refs_b.get(u, []), len(hashes_b)))})
         pixels_a, pixels_b = decoded_textures(before), decoded_textures(after)
         totals: dict = {}
         for i, j in pairs:
@@ -197,7 +210,7 @@ def meta_normalized_by_sdk(before: dict, after: dict) -> bool:
     """Saving rewrites meta.version with the SDK version and writes the optional fields with defaults."""
     if not isinstance(before, dict) or not isinstance(after, dict):
         return False
-    expected = dict(before)
+    expected = {key: (None if value == "" else value) for key, value in before.items()}  # "" vira null
     expected["version"] = after.get("version")
     for key, default in (("contact", None), ("reference", None), ("preservePixels", False)):
         expected.setdefault(key, default)
