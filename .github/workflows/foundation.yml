@@ -335,11 +335,39 @@ jobs:
           foreach ($f in 'fixtures/example-models/Aka.inx', 'fixtures/example-models/Midori.inx') { $cmd += @('--export', $f) }
           python @cmd
           exit $LASTEXITCODE
+      - name: A06 - pasta de medicao para o PC do dono (validada aqui com o Mesa)
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          $b = 'artifacts/a06-medicao/InochiVTuber-medicao'
+          foreach ($d in 'programa', 'modelos', 'tools', 'docs/qualidade') { New-Item -ItemType Directory -Force "$b/$d" | Out-Null }
+          $out = Join-Path $env:SRC 'out'
+          Copy-Item "$out/*.dll", "$out/inochi-creator.exe", "$out/inochi-creator-automacao.exe" "$b/programa/"
+          foreach ($m in 'chibi-30', 'anime-150', 'assimetrico-400') { Copy-Item "artifacts/q01-fixtures/$m.inx" "$b/modelos/" }
+          foreach ($t in 'a06_open_models', 'a06_roundtrip', 'inx_inspect', 'hardware_profile') { Copy-Item "tools/$t.py" "$b/tools/" }
+          Copy-Item docs/qualidade/a06-diferencas.json "$b/docs/qualidade/"
+          Copy-Item tools/a06_medicao_dono.py "$b/medir.py"
+          Copy-Item tools/a06_medicao_leia-me.txt "$b/LEIA-ME.txt"
+          Copy-Item LICENSE, THIRD-PARTY-NOTICES.txt "$b/"
+          $hashes = @{}
+          foreach ($e in 'inochi-creator.exe', 'inochi-creator-automacao.exe') { $hashes[$e] = (Get-FileHash "$b/programa/$e" -Algorithm SHA256).Hash.ToLower() }
+          @{ commit = $env:GITHUB_SHA; executaveis_sha256 = $hashes } | ConvertTo-Json | Set-Content -Encoding utf8 "$b/pacote-medicao.json"
+          python "$b/medir.py" --mesa --sem-pausa --modelo-oficial fixtures/example-models/Aka.inx --modelo-oficial fixtures/example-models/Midori.inx
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Move-Item "$b/resultado-medicao.json" artifacts/a06-medicao-ci.json
+      - name: A06 - pasta de medicao para o dono (artefato de 7 dias, uso interno)
+        if: matrix.label == 'windows-fork' && success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: InochiVTuber-medicao-${{ github.sha }}
+          path: artifacts/a06-medicao/
+          retention-days: 7
+          if-no-files-found: error
       - name: Exibir log integral do build (evidencia legivel no log do job)
         if: always()
         shell: bash
         run: |
-          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json; do
+          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json; do
             if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
           done
       - name: Guardar relatorios, log e saida do build
