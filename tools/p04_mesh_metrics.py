@@ -193,7 +193,9 @@ def main(argv: list[str] | None = None) -> int:
     errors = sorted({r["erro"] for r in rows if r.get("erro")})
     print("::notice title=p04_original::" + json.dumps({"execucoes": len(rows), "ok": sum(r["ok"] for r in rows),
                                                         "processos_com_falha": failed, "erros": errors[:5]}, ensure_ascii=False))
-    return 0
+    # Todo gerador precisa rodar em toda imagem; um passo que falha reprova (o CI 47225235199
+    # ficou verde com 0/24 passos ok).
+    return 0 if rows and all(r["ok"] for r in rows) and not failed else 1
 
 
 if __name__ == "__main__":
