@@ -91,6 +91,21 @@ class RoundtripTests(unittest.TestCase):
         self.assertEqual((accepted["comportamento"], accepted["aprovado"]), ("aceitou", False))
         self.assertEqual(rt.qc09_verdict([open_ok], "/p")["comportamento"], "incompleto")
 
+    def test_qc06_poses_cover_neutral_limits_and_combination(self):
+        params = [{"name": "X", "is_vec2": False, "min": [-1, -1], "max": [1, 1], "defaults": [0, 0]},
+                  {"name": "XY", "is_vec2": True, "min": [-1, -2], "max": [1, 2], "defaults": [0, 0]}]
+        found = rt.poses(params)
+        self.assertEqual([p["pose"] for p in found], ["neutra", "X=min", "X=max", "XY=min", "XY=max", "combinacao_max"])
+        self.assertEqual(found[1]["valores"], {"X": [-1.0, 0.0]}, "parâmetro 1D mantém o eixo Y no padrão")
+        self.assertEqual(found[4]["valores"], {"XY": [1.0, 2.0]})
+        self.assertEqual(found[5]["valores"], {"X": [1.0, 0.0], "XY": [1.0, 2.0]})
+        self.assertEqual(len(rt.poses(params * 10, limit=12)), 1 + 2 * 12 + 1)
+        steps = rt.pose_steps(found[:2], Path("/c"), "original")
+        self.assertEqual([s["acao"] for s in steps],
+                         ["esperar", "capturar", "parametro", "esperar", "capturar", "parametro"])
+        self.assertEqual(steps[-1], {"acao": "parametro", "nome": "X", "valor": "neutro"})
+        self.assertTrue(all(isinstance(v, float) for v in found[1]["valores"]["X"]), "JSON com float para o D")
+
     def test_dump_split_and_exit_code(self):
         crash, reports = rt.split_dumps({"inochi-creator-crashdump-1.txt", "inochi-creator-runtime-error-2.txt"})
         self.assertEqual((crash, reports), (["inochi-creator-crashdump-1.txt"], ["inochi-creator-runtime-error-2.txt"]))
@@ -99,6 +114,8 @@ class RoundtripTests(unittest.TestCase):
         self.assertEqual(rt.exit_code({"qc05_aprovado": True, "qc09": [dict(ok, comportamento="caiu")]}), 1)
         self.assertEqual(rt.exit_code({"qc05_aprovado": True, "qc09": [dict(ok, arquivos_inalterados=False)]}), 1)
         self.assertEqual(rt.exit_code({"qc05_aprovado": False, "qc09": []}), 1)
+        self.assertEqual(rt.exit_code({"qc05_aprovado": True, "qc09": [], "qc06": [{"abre_e_responde": False}]}), 1)
+        self.assertEqual(rt.exit_code({"qc05_aprovado": True, "qc09": [], "qc06": [{"abre_e_responde": True}]}), 0)
 
 
 if __name__ == "__main__":

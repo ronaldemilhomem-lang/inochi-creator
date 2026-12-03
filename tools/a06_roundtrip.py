@@ -13,6 +13,12 @@ tolerance. Differences must be listed in docs/qualidade/a06-diferencas.json to b
 QC09 (per invalid file): one process opens a disposable project (a copy of chibi-30), then the
 invalid file. Expected: the second open refused with a dialog, the disposable project still active,
 no crash dump, a normal exit and no file changed.
+
+QC06, first part (per fixture): process A opens the model, exports INP with the export window's
+defaults and captures a set of poses (neutral, each parameter at its minimum and maximum, and all of
+them at the maximum together); process B imports the exported INP and captures the same poses. Poses
+are compared with the M13 tolerance; what the INP loses (inspector measurements) is listed. Opening
+it in Inochi Session is a later step.
 SPDX-License-Identifier: BSD-2-Clause
 """
 from __future__ import annotations
@@ -40,6 +46,7 @@ COMPARED = ("nodes", "node_types", "drawables", "masked_drawables", "max_depth",
             "max_vertices_per_mesh", "grid_meshes", "parameters", "parameters_2d", "bindings", "automation",
             "animations", "physics", "textures", "texture_max_width", "texture_max_height", "texture_encodings",
             "extension_names", "meta", "malformed_meshes", "invalid_texture_refs", "trailing_bytes")
+MAX_POSE_PARAMETERS = 12
 M13_PIXEL_TOLERANCE = 4
 M13_PIXEL_FRACTION = 0.99
 M13_SSIM = 0.98
@@ -271,6 +278,40 @@ def compare_rgba(a: bytes, b: bytes, width: int, height: int, block: int = 8) ->
             "aprovado": fraction >= M13_PIXEL_FRACTION and ssim >= M13_SSIM and nonblank > 0}
 
 
+def puppet_json(path: Path) -> dict:
+    reader = inx_inspect.Reader(path.read_bytes())
+    reader.take(8, "magic")
+    return json.loads(reader.take(reader.u32("json"), "json"))
+
+
+def poses(params: list[dict], limit: int = MAX_POSE_PARAMETERS) -> list[dict]:
+    """Neutral pose, each of the first `limit` parameters at min and max, and all of them at max."""
+    chosen = [p for p in params if p.get("name")][:limit]
+    result = [{"pose": "neutra", "valores": {}}]
+    for param in chosen:
+        defaults = [float(v) for v in param.get("defaults", [0, 0])]
+        for end in ("min", "max"):
+            value = [float(v) for v in param[end]]
+            if not param.get("is_vec2"):
+                value[1] = defaults[1]
+            result.append({"pose": f"{param['name']}={end}", "valores": {param["name"]: value}})
+    if len(chosen) > 1:
+        result.append({"pose": "combinacao_max", "valores": {
+            p["name"]: [float(p["max"][0]), float(p["max"][1]) if p.get("is_vec2") else float(p.get("defaults", [0, 0])[1])]
+            for p in chosen}})
+    return result
+
+
+def pose_steps(pose_list: list[dict], folder: Path, prefix: str) -> list[dict]:
+    steps = []
+    for index, pose in enumerate(pose_list):
+        steps += [{"acao": "parametro", "nome": n, "valor": v} for n, v in pose["valores"].items()]
+        steps += [{"acao": "esperar", "quadros": 10},
+                  {"acao": "capturar", "arquivo": str(folder / f"{prefix}-{index:02d}.rgba")}]
+        steps += [{"acao": "parametro", "nome": n, "valor": "neutro"} for n in pose["valores"]]
+    return steps
+
+
 def qc09_verdict(steps: list[dict], disposable: str) -> dict:
     by_action = [s for s in steps if s["acao"] == "abrir"]
     states = [s for s in steps if s["acao"] == "estado"]
@@ -413,13 +454,60 @@ def qc09(app: Path, exe: str, invalid: Path, disposable: Path, work: Path, timeo
             "achados": findings, "aprovado": verdict["aprovado"] and normal_exit and unchanged, "execucao": run}
 
 
+def qc06(app: Path, exe: str, fixture: Path, work: Path, timeout: float, xvfb: bool) -> dict:
+    copy = work / "original" / fixture.name
+    copy.parent.mkdir(parents=True)
+    shutil.copy2(fixture, copy)
+    exported = work / "exportado" / (fixture.stem + ".inp")
+    exported.parent.mkdir()
+    shots = work / "capturas"
+    shots.mkdir()
+    pose_list = poses(puppet_json(fixture).get("param") or [])
+    run_a = run_script(app, exe, work / "processo-a", [
+        {"acao": "abrir", "arquivo": str(copy)}, {"acao": "esperar", "quadros": SETTLE_FRAMES},
+        {"acao": "exportar_inp", "arquivo": str(exported)}] + pose_steps(pose_list, shots, "original"), timeout, xvfb)
+    run_b = run_script(app, exe, work / "processo-b", [
+        {"acao": "importar_inp", "arquivo": str(exported)}, {"acao": "esperar", "quadros": SETTLE_FRAMES},
+        {"acao": "estado"}] + pose_steps(pose_list, shots, "exportado"), timeout, xvfb) if exported.is_file() else None
+    result = {"fixture": fixture.name, "poses": len(pose_list), "processo_a": run_a, "processo_b": run_b}
+    export_step = next((s for s in run_a["passos"] if s["acao"] == "exportar_inp"), {})
+    result["exportou"] = bool(export_step.get("ok")) and exported.is_file()
+    result["escala_exportacao"] = export_step.get("escala")
+    import_step = next((s for s in run_b["passos"] if s["acao"] == "importar_inp"), {}) if run_b else {}
+    result["abriu_exportado"] = bool(import_step.get("ok"))
+    problems = [f"{name}: saída {run['exit_code']}, timeout {run['timeout']}, concluído {run['concluido']}"
+                for name, run in (("processo_a", run_a), ("processo_b", run_b))
+                if run and (run["timeout"] or run["exit_code"] != 0 or not run["concluido"] or run["crashdumps"])]
+    bad_params = [s["nome"] for run in (run_a, run_b) if run for s in run["passos"]
+                  if s["acao"] == "parametro" and not s.get("ok")]
+    if bad_params:
+        problems.append(f"parâmetros não encontrados: {sorted(set(bad_params))[:10]}")
+    comparisons = []
+    if result["exportou"] and result["abriu_exportado"] and not problems:
+        shot = next(s for s in run_a["passos"] if s["acao"] == "capturar")
+        for index, pose in enumerate(pose_list):
+            a = (shots / f"original-{index:02d}.rgba").read_bytes()
+            b = (shots / f"exportado-{index:02d}.rgba").read_bytes()
+            visual = compare_rgba(a, b, shot["largura"], shot["altura"])
+            comparisons.append({"pose": pose["pose"], **{k: visual.get(k) for k in
+                                ("pixels_dentro_4", "ssim_blocos_8", "identico", "aprovado")}})
+        result["perdas"] = differences(measurements(fixture), measurements(exported))
+    result["comparacoes"] = comparisons
+    result["poses_dentro_m13"] = sum(1 for c in comparisons if c["aprovado"])
+    result["problemas"] = problems
+    result["abre_e_responde"] = result["exportou"] and result["abriu_exportado"] and not problems
+    result["aprovado"] = result["abre_e_responde"] and comparisons and all(c["aprovado"] for c in comparisons)
+    return result
+
+
 def exit_code(report: dict) -> int:
     """1 for S1-level problems: QC05 failing, or an invalid file that hangs, crashes or changes files.
 
     Invalid files the editor accepts and misleading messages are findings in the report (QC09)."""
     broken = [r for r in report["qc09"] if r["comportamento"] in ("travou", "caiu", "incompleto")
               or not r["arquivos_inalterados"] or (r["comportamento"].startswith("recusou") and not r["projeto_preservado"])]
-    return 0 if report["qc05_aprovado"] and not broken else 1
+    exports_broken = [r for r in report.get("qc06", []) if not r["abre_e_responde"]]  # S2: não abre
+    return 0 if report["qc05_aprovado"] and not broken and not exports_broken else 1
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -429,6 +517,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fixture", type=Path, action="append", default=[], help="QC05")
     parser.add_argument("--invalid", type=Path, action="append", default=[], help="QC09")
     parser.add_argument("--disposable", type=Path, help="QC09: projeto aberto antes de cada inválido")
+    parser.add_argument("--export", type=Path, action="append", default=[], help="QC06: exportar INP e comparar poses")
     parser.add_argument("--mesa", action="store_true", help="Windows sem GPU: Mesa llvmpipe")
     parser.add_argument("--xvfb", action="store_true", help="Linux: executar sob xvfb-run")
     parser.add_argument("--timeout", type=float, default=240)
@@ -451,13 +540,14 @@ def main(argv: list[str] | None = None) -> int:
                       for f in args.fixture]
         invalids = [qc09(app, args.exe, f, args.disposable, work / "qc09" / f.stem, args.timeout, args.xvfb)
                     for f in args.invalid]
+        exports = [qc06(app, args.exe, f, work / "qc06" / f.stem, args.timeout, args.xvfb) for f in args.export]
         if args.keep:
             shutil.copytree(work, args.keep, dirs_exist_ok=True, ignore=shutil.ignore_patterns("app", "*.7z"))
     report = {"schema_version": 1, "stage": "A06", "app": app_info,
               "m13": {"pixel": M13_PIXEL_TOLERANCE, "fracao": M13_PIXEL_FRACTION, "ssim": M13_SSIM,
                       "ssim_metodo": "média em janelas 8x8 sem sobreposição, sobre a luminância",
                       "quadros_antes_da_captura": SETTLE_FRAMES},
-              "qc05": roundtrips, "qc09": invalids,
+              "qc05": roundtrips, "qc09": invalids, "qc06": exports,
               "qc05_aprovado": all(r["aprovado"] for r in roundtrips),
               "qc09_resumo": {r["arquivo"]: r["comportamento"] for r in invalids},
               "qc09_aprovados": sum(r["aprovado"] for r in invalids), "qc09_total": len(invalids),
@@ -465,7 +555,9 @@ def main(argv: list[str] | None = None) -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     summary = {"qc05": {r["fixture"]: ("aprovado" if r["aprovado"] else r["failures"][:3]) for r in roundtrips},
-               "qc09": report["qc09_resumo"], "qc09_aprovados": f"{report['qc09_aprovados']}/{report['qc09_total']}"}
+               "qc09": report["qc09_resumo"], "qc09_aprovados": f"{report['qc09_aprovados']}/{report['qc09_total']}",
+               "qc06": {r["fixture"]: {"abre_e_responde": r["abre_e_responde"], "poses_m13": f"{r['poses_dentro_m13']}/{r['poses']}",
+                                        "perdas": [d["campo"] for d in r.get("perdas", [])]} for r in exports}}
     print("::notice title=a06_qc05_qc09::" + json.dumps(summary, ensure_ascii=False))
     return exit_code(report)
 

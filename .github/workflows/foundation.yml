@@ -296,7 +296,7 @@ jobs:
           $code = $LASTEXITCODE
           Get-Content artifacts/a06-automacao-build.log -Tail 15
           exit $code
-      - name: A06 QC05 e QC09 - salvar, reabrir e abrir invalidos no editor
+      - name: A06 QC05, QC09 e QC06 - salvar, reabrir, invalidos e exportar INP no editor
         if: matrix.label == 'windows-fork' && success()
         shell: pwsh
         run: |
@@ -310,6 +310,7 @@ jobs:
           foreach ($f in @(Get-ChildItem artifacts/q01-fixtures/invalid-*.inx) + @(Get-ChildItem artifacts/a06-mutantes/*.inx)) {
             $cmd += @('--invalid', $f.FullName)
           }
+          foreach ($f in 'fixtures/example-models/Aka.inx', 'fixtures/example-models/Midori.inx') { $cmd += @('--export', $f) }
           python @cmd
           exit $LASTEXITCODE
       - name: Exibir log integral do build (evidencia legivel no log do job)

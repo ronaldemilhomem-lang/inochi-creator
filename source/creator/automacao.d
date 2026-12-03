@@ -14,6 +14,10 @@
       {"acao": "capturar", "arquivo": "..."}     inDumpViewport (RGBA cru da cena do Inochi2D)
       {"acao": "estado"}                         projeto ativo, nós, parâmetros e texturas
       {"acao": "esperar", "quadros": N}
+      {"acao": "exportar_inp", "arquivo": "..."} incINPExport com as opções padrão da janela
+                                                  de exportação (inclusive a escala forçada)
+      {"acao": "importar_inp", "arquivo": "..."} incImportINP (menu Arquivo > Importar > INP)
+      {"acao": "parametro", "nome": "...", "valor": [x, y]}  ou  "valor": "neutro"
     O relatório é regravado a cada passo, para sobrar evidência se o editor cair. Os diálogos
     abertos pelo editor (erro ao abrir, por exemplo) entram em cada passo.
 
@@ -27,6 +31,7 @@ version (InAutomation):
 
 import creator;
 import creator.core : incExit;
+import creator.io.inpexport : IncINPExportSettings, IncINPPreviewInfo, incINPExport, incINPExportGenPreview;
 import creator.widgets.dialog : incDialogTextosAutomacao;
 import inochi2d;
 import std.datetime.stopwatch : AutoStart, StopWatch;
@@ -123,6 +128,41 @@ void incAutomacaoPasso() {
             case "esperar":
                 espera = cast(int) passo["quadros"].integer;
                 r["ok"] = true;
+                break;
+            case "exportar_inp":
+                // Mesmo caminho do botão Export da janela: opções padrão e, se uma textura
+                // não couber no atlas, a escala que a prévia calcula (ExportWindow.regenPreview).
+                IncINPExportSettings opcoes;
+                IncINPPreviewInfo previa = incINPExportGenPreview(incActivePuppet(), opcoes);
+                if (previa.outputScale != 1) opcoes.scale = previa.outputScale;
+                incINPExport(incActivePuppet(), opcoes, passo["arquivo"].str);
+                r["arquivo"] = passo["arquivo"].str;
+                r["escala"] = opcoes.scale;
+                r["atlas"] = opcoes.atlasResolution;
+                r["ok"] = true;
+                break;
+            case "importar_inp":
+                size_t antes = incDialogTextosAutomacao().length;
+                incImportINP(passo["arquivo"].str);
+                r["arquivo"] = passo["arquivo"].str;
+                r["ok"] = incDialogTextosAutomacao().length == antes;
+                break;
+            case "parametro":
+                string nome = passo["nome"].str;
+                r["nome"] = nome;
+                r["ok"] = false;
+                foreach (param; incActivePuppet().parameters) {
+                    if (param.name != nome) continue;
+                    if (passo["valor"].type == JSONType.string) {
+                        param.value = param.defaults;
+                    } else {
+                        auto v = passo["valor"].array;
+                        param.value = vec2(cast(float) v[0].get!double, cast(float) v[1].get!double);
+                    }
+                    r["valor"] = [param.value.x, param.value.y];
+                    r["ok"] = true;
+                    break;
+                }
                 break;
             default:
                 r["ok"] = false;
