@@ -86,6 +86,63 @@ def decode_tga(blob: bytes) -> bytes | None:
     return struct.pack("<HHB", width, height, size) + pixels
 
 
+def pixel_changes(before: bytes, after: bytes) -> dict:
+    """How two decoded textures differ, by alpha class (alpha 0 is invisible with premultiplied alpha)."""
+    if before[:5] != after[:5]:
+        return {"dimensoes_diferentes": True}
+    width, _height, size = struct.unpack("<HHB", before[:5])
+    a, b = before[5:], after[5:]
+    stats = {"pixels_diferentes": 0, "alfa_mudou": 0, "rgb_sob_alfa_zero": 0, "rgb_sob_alfa_parcial": 0,
+             "rgb_opaco": 0, "max_delta_parcial": 0, "max_delta_opaco": 0, "parcial_fora_do_arredondamento": 0}
+    row = width * size
+    for start in range(0, len(a), row):
+        if a[start:start + row] == b[start:start + row]:
+            continue
+        for i in range(start, start + row, size):
+            if a[i:i + size] == b[i:i + size]:
+                continue
+            stats["pixels_diferentes"] += 1
+            alpha_a = a[i + 3] if size == 4 else 255
+            alpha_b = b[i + 3] if size == 4 else 255
+            if alpha_a != alpha_b:
+                stats["alfa_mudou"] += 1
+                continue
+            delta = max(abs(a[i + c] - b[i + c]) for c in range(3))
+            if alpha_a == 0:
+                stats["rgb_sob_alfa_zero"] += 1
+            elif alpha_a == 255:
+                stats["rgb_opaco"] += 1
+                stats["max_delta_opaco"] = max(stats["max_delta_opaco"], delta)
+            else:
+                stats["rgb_sob_alfa_parcial"] += 1
+                stats["max_delta_parcial"] = max(stats["max_delta_parcial"], delta)
+                if delta > math.ceil(255 / alpha_a):
+                    stats["parcial_fora_do_arredondamento"] += 1
+    return stats
+
+
+def invisible_texture_change(stats: dict) -> bool:
+    """Alpha unchanged, opaque pixels unchanged, RGB changed only under alpha 0 or within the
+    rounding of premultiplying and un-premultiplying (at most ceil(255/alpha) per channel)."""
+    return (not stats.get("dimensoes_diferentes") and stats["alfa_mudou"] == 0 and stats["rgb_opaco"] == 0
+            and stats["parcial_fora_do_arredondamento"] == 0)
+
+
+@functools.lru_cache(maxsize=4)
+def decoded_textures(path: Path) -> list[bytes | None]:
+    data = path.read_bytes()
+    reader = inx_inspect.Reader(data)
+    reader.take(8, "magic")
+    reader.take(reader.u32("json"), "json")
+    reader.take(8, "tex")
+    pixels = []
+    for _ in range(reader.u32("slots")):
+        length = reader.u32("len")
+        reader.take(1, "enc")
+        pixels.append(decode_tga(reader.take(length, "blob")))
+    return pixels
+
+
 @functools.lru_cache(maxsize=16)
 def texture_contents(path: Path) -> tuple[dict, list[str | None]]:
     """Texture references per node uuid and the SHA-256 of each slot's decoded pixels."""
@@ -120,9 +177,20 @@ def texture_check(before: Path, after: Path) -> dict:
         return {"comparavel": False, "motivo": "textura em formato não decodificado (só TGA)", "aprovado": False}
     pick = lambda refs, hashes, uuid: [hashes[i] if 0 <= i < len(hashes) else None for i in refs.get(uuid, [])]  # noqa: E731
     differing = sorted(u for u in set(refs_a) | set(refs_b) if pick(refs_a, hashes_a, u) != pick(refs_b, hashes_b, u))
-    return {"comparavel": True, "nos_com_textura": len(refs_a), "slots": [len(hashes_a), len(hashes_b)],
-            "mesma_ordem_de_slots": hashes_a == hashes_b, "nos_com_pixels_diferentes": differing[:20],
-            "aprovado": not differing and sorted(hashes_a) == sorted(hashes_b)}
+    result = {"comparavel": True, "nos_com_textura": len(refs_a), "slots": [len(hashes_a), len(hashes_b)],
+              "mesma_ordem_de_slots": hashes_a == hashes_b, "nos_com_pixels_diferentes": len(differing),
+              "aprovado": not differing and sorted(hashes_a) == sorted(hashes_b)}
+    if differing:
+        pairs = sorted({(i, j) for u in differing for i, j in zip(refs_a.get(u, []), refs_b.get(u, []))})
+        pixels_a, pixels_b = decoded_textures(before), decoded_textures(after)
+        totals: dict = {}
+        for i, j in pairs:
+            for key, value in pixel_changes(pixels_a[i], pixels_b[j]).items():
+                totals[key] = max(totals.get(key, 0), value) if key.startswith("max") else totals.get(key, 0) + value
+        result["texturas_diferentes"] = len(pairs)
+        result["mudancas_de_pixel"] = totals
+        result["mudanca_invisivel"] = invisible_texture_change(totals)
+    return result
 
 
 def meta_normalized_by_sdk(before: dict, after: dict) -> bool:
@@ -284,9 +352,16 @@ def qc05(app: Path, exe: str, fixture: Path, work: Path, timeout: float, xvfb: b
         result["salvo_1_igual_salvo_2_em_bytes"] = saved1.read_bytes() == saved2.read_bytes()
         for step, (a, b) in {"texturas_original_para_salvo_1": (fixture, saved1),
                              "texturas_salvo_1_para_salvo_2": (saved1, saved2)}.items():
-            result[step] = texture_check(a, b)
-            if not result[step]["aprovado"]:
-                failures.append(f"{step}: {result[step]}")
+            result[step] = check = texture_check(a, b)
+            if check["aprovado"]:
+                continue
+            rule = next((r for r in allowed if r["campo"] == "texturas" and r["passo"] == step
+                         and fixture.name in r["fixtures"] and r.get("regra") == "texturas_rgb_invisivel"
+                         and check.get("mudanca_invisivel")), None)
+            if rule:
+                check["documentada"] = rule["justificativa"]
+            else:
+                failures.append(f"{step}: {check}")
         shot1 = next(s for s in run1["passos"] if s["acao"] == "capturar")
         visual = compare_rgba(cap1.read_bytes(), cap2.read_bytes(), shot1["largura"], shot1["altura"])
         result["m13"] = visual

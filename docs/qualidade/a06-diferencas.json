@@ -5,9 +5,24 @@
   {
    "campo": "meta",
    "passo": "original_para_salvo_1",
-   "fixtures": ["chibi-30.inx", "anime-150.inx", "assimetrico-400.inx"],
+   "fixtures": [
+    "Aka.inx",
+    "Midori.inx",
+    "chibi-30.inx",
+    "anime-150.inx",
+    "assimetrico-400.inx"
+   ],
    "regra": "meta_normalizada_pelo_sdk",
-   "justificativa": "As fixtures procedurais da Q01 gravam meta.version '0.8.7' e omitem os campos opcionais. Ao salvar, o SDK grava a própria versão ('v0.8.7') e os campos contact, reference (null) e preservePixels (false). Os demais campos de meta ficam iguais; a regra confere exatamente isso."
+   "justificativa": "Ao salvar, o SDK grava a própria versão em meta.version ('v0.8.7'; o Aka trazia 'v0.7.1-39-g59837f6', o Midori 'v0.7.2-120-g7989a2c', as fixtures procedurais '0.8.7') e os campos opcionais ausentes com padrão (contact e reference null, preservePixels false). A regra confere que o resto de meta fica igual."
+  },
+  {
+   "campo": "texturas",
+   "passo": "texturas_original_para_salvo_1",
+   "fixtures": [
+    "Aka.inx"
+   ],
+   "regra": "texturas_rgb_invisivel",
+   "justificativa": "Na primeira gravação do Aka (CI 47023062599), 20 ou mais nós passam a apontar para texturas com pixels diferentes, mas o render reaberto é idêntico. A regra só aceita isto: alfa igual em todos os pixels, pixels opacos iguais, cor mudada só sob alfa 0 (invisível com alfa pré-multiplicado) ou, sob alfa parcial, dentro do arredondamento de pré-multiplicar e desfazer (no máximo ceil(255/alfa) por canal). A segunda gravação não muda mais nada. As contagens ficam no relatório do caso."
   }
  ]
 }

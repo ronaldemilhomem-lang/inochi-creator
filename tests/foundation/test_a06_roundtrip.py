@@ -43,6 +43,22 @@ class RoundtripTests(unittest.TestCase):
         self.assertEqual(len(rt.accepted(diff, allowed, "b.inx", "original_para_salvo_1")[1]), 1)
         self.assertEqual(len(rt.accepted(diff, allowed, "a.inx", "salvo_1_para_salvo_2")[1]), 1)
 
+    def test_texture_changes_are_classified_by_alpha(self):
+        header = struct.pack("<HHB", 2, 1, 4)
+        hidden = rt.pixel_changes(header + bytes([10, 20, 30, 0, 100, 100, 100, 128]),
+                                  header + bytes([0, 0, 0, 0, 101, 99, 100, 128]))
+        self.assertEqual((hidden["rgb_sob_alfa_zero"], hidden["rgb_sob_alfa_parcial"]), (1, 1))
+        self.assertTrue(rt.invisible_texture_change(hidden))
+        opaque = rt.pixel_changes(header + bytes([0, 0, 0, 0, 110, 100, 100, 255]),
+                                  header + bytes([0, 0, 0, 0, 100, 100, 100, 255]))
+        self.assertFalse(rt.invisible_texture_change(opaque))
+        alpha = rt.pixel_changes(header + bytes([0, 0, 0, 0, 1, 1, 1, 128]), header + bytes([0, 0, 0, 0, 1, 1, 1, 129]))
+        self.assertFalse(rt.invisible_texture_change(alpha))
+        far = rt.pixel_changes(header + bytes([0, 0, 0, 0, 100, 100, 100, 200]),
+                               header + bytes([0, 0, 0, 0, 110, 100, 100, 200]))
+        self.assertEqual(far["parcial_fora_do_arredondamento"], 1)
+        self.assertTrue(rt.pixel_changes(header + bytes(8), struct.pack("<HHB", 1, 2, 4) + bytes(8))["dimensoes_diferentes"])
+
     def test_m13_comparison(self):
         a = bytes([10, 10, 10, 255]) * 256
         self.assertTrue(rt.compare_rgba(a, a, 16, 16)["aprovado"])
