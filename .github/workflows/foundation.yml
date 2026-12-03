@@ -285,6 +285,19 @@ jobs:
             --fixture artifacts/q01-fixtures/chibi-30.inx --fixture artifacts/q01-fixtures/anime-150.inx `
             --fixture artifacts/q01-fixtures/assimetrico-400.inx --output artifacts/a06-qc04.json
           exit $LASTEXITCODE
+      - name: A06 - pacote de referencia e teste de instalacao (pasta com acento)
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          # O zip fica fora do upload de artefatos (só artifacts/*.json|log|txt): o repositório é
+          # público e a auditoria de licenças ainda bloqueia a distribuição (ADR-004).
+          python tools/a06_package.py build --out-dir (Join-Path $env:SRC 'out') --output artifacts/a06-pacote `
+            --commit $env:GITHUB_SHA --report artifacts/a06-pacote.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $zip = Get-ChildItem artifacts/a06-pacote/*.zip | Select-Object -First 1
+          python tools/a06_package.py install-test --zip $zip.FullName --model fixtures/example-models/Aka.inx `
+            --mesa --report artifacts/a06-instalacao.json
+          exit $LASTEXITCODE
       - name: A06 - build de automacao (win32-automacao, somente para testes)
         if: matrix.label == 'windows-fork' && success()
         shell: pwsh
@@ -317,7 +330,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-qc05-qc09.json; do
+          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json; do
             if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
           done
       - name: Guardar relatorios, log e saida do build
