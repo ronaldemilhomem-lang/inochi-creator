@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -66,6 +67,27 @@ def profile_blockers(profile: dict, record: dict, rules: dict) -> list[str]:
     if any(not workload.get(key) for key in ("backend", "resolution", "capture_mode")):
         blockers.append(f"{name}: condições de ensaio ausentes")
     return blockers
+
+
+def relabel_blockers(root: Path, name: str, record: dict) -> list[str]:
+    """A record whose role was corrected must point to the untouched original and differ only in role."""
+    fix = record.get("correcao_de_papel")
+    if fix is None:
+        return []
+    if not isinstance(fix, dict) or not fix.get("autorizacao") or not fix.get("papel_original"):
+        return [f"{name}: correção de papel sem autorização ou papel original"]
+    path = (root / (fix.get("arquivo_original") or "")).resolve()
+    if not fix.get("arquivo_original") or not path.is_relative_to(root.resolve()) or not path.is_file():
+        return [f"{name}: correção de papel sem o arquivo original no repositório"]
+    if hashlib.sha256(path.read_bytes()).hexdigest() != fix.get("sha256_original"):
+        return [f"{name}: arquivo original da correção de papel com hash divergente"]
+    original = json.loads(path.read_text(encoding="utf-8-sig"))
+    if original.get("role") != fix["papel_original"]:
+        return [f"{name}: papel original declarado não confere com o arquivo"]
+    if ({k: v for k, v in record.items() if k not in ("role", "correcao_de_papel")}
+            != {k: v for k, v in original.items() if k != "role"}):
+        return [f"{name}: registro difere do original além do papel"]
+    return []
 
 
 def hardware_fingerprint(record: dict) -> tuple:
@@ -130,6 +152,7 @@ def check(root: Path) -> dict:
         record = json.loads(path.read_text(encoding="utf-8-sig"))  # PowerShell 5.1 grava com BOM
         records[profile["id"]] = record
         blockers += profile_blockers(profile, record, rules)
+        blockers += relabel_blockers(root, profile["id"], record)
     if len(records) == 2 and hardware_fingerprint(records["minimo"]) == hardware_fingerprint(records["recomendado"]):
         blockers.append("recomendado: mesmo hardware do perfil mínimo (CPU, GPU, memória e discos internos); "
                         "o recomendado precisa ser outro PC")

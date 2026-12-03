@@ -79,7 +79,7 @@ J03,Exportar PSD,B06;P17,"PhotoshopAPI/alternativas comparadas; camadas, nomes, 
 J04,Compatibilidade e desempenho,D06;E06;F06;G06;H06;I06;J01;J02;J03,"Modelos antigos, render e benchmarks.",pendente,
 J05,Auditoria de segurança,J04,"Entradas, dependências, permissões e isolamento.",pendente,
 J06,Preparar instalador offline,J05,"Instalador offline inclui runtimes, modelos e FFmpeg redistribuível; VM limpa.",pendente,
-Q01,Fixar critérios de qualidade,A01,"Definir hardware, modelos e casos críticos.",em_andamento,docs/evidencias/etapas/Q01.md
+Q01,Fixar critérios de qualidade,A01,"Definir hardware, modelos e casos críticos.",concluido,docs/evidencias/etapas/Q01.md
 Q02,Testes unitários,A05,"Cobrir geometria, parâmetros, física e serialização.",concluido,docs/evidencias/etapas/Q02.md
 Q03,Testes integração,Q02;P03,"Contratos entre módulos, IPC e runtime.",em_andamento,docs/evidencias/etapas/Q03.md
 Q04,Regressão upstream,A06,Comparar funcionalidades existentes e modelos antigos.,pendente,

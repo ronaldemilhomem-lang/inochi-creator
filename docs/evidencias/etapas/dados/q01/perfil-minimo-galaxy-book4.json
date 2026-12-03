@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "tool": "tools/hardware_profile.py",
+  "role": "minimo",
+  "note": "",
+  "collected_on": "2026-12-02",
+  "windows": {
+    "caption": "Microsoft Windows 11 Home Single Language",
+    "version": "10.0.26200",
+    "build": "26200",
+    "ubr": 9974,
+    "display_version": "25H2",
+    "architecture": "64-bit"
+  },
+  "cpu": [
+    {
+      "name": "Intel(R) Processor U300",
+      "cores": 5,
+      "logical": 6,
+      "max_mhz": 2496,
+      "packages": 1
+    }
+  ],
+  "memory": {
+    "total_bytes": 8258064384,
+    "modules": [
+      {
+        "capacity_bytes": 1073741824,
+        "configured_mhz": 4267
+      },
+      {
+        "capacity_bytes": 1073741824,
+        "configured_mhz": 4267
+      },
+      {
+        "capacity_bytes": 1073741824,
+        "configured_mhz": 4267
+      },
+      {
+        "capacity_bytes": 1073741824,
+        "configured_mhz": 4267
+      },
+      {
+        "capacity_bytes": 1073741824,
+        "configured_mhz": 4267
+      },
+      {
+        "capacity_bytes": 1073741824,
+        "configured_mhz": 4267
+      },
+      {
+        "capacity_bytes": 1073741824,
+        "configured_mhz": 4267
+      },
+      {
+        "capacity_bytes": 1073741824,
+        "configured_mhz": 4267
+      }
+    ]
+  },
+  "gpus": [
+    {
+      "name": "Intel(R) UHD Graphics",
+      "driver_version": "31.0.101.4953",
+      "driver_date": "2023-11-11",
+      "vram_bytes": 1073741824,
+      "video_processor": "Intel(R) UHD Graphics Family",
+      "current_resolution": "1920x1080",
+      "refresh_hz": 60
+    }
+  ],
+  "displays": [
+    {
+      "primary": true,
+      "width": 1920,
+      "height": 1080,
+      "bits": 32
+    }
+  ],
+  "disks": [
+    {
+      "model": "HFS256GEJ9X110N",
+      "media": "SSD",
+      "bus": "NVMe",
+      "size_bytes": 256060514304
+    },
+    {
+      "model": "Exbom USB 3.0",
+      "media": "Unspecified",
+      "bus": "USB",
+      "size_bytes": 128035676160
+    }
+  ],
+  "cameras": [
+    {
+      "name": "720p HD Camera",
+      "class": "Camera",
+      "status": "OK"
+    }
+  ],
+  "power_plan": "Samsung Mode",
+  "graphics_api": {
+    "opengl_version": "4.6.0 - Build 31.0.101.4953",
+    "renderer": "Intel(R) UHD Graphics",
+    "vendor": "Intel",
+    "status": "native_wgl_observation_not_editor_acceptance",
+    "error": null
+  },
+  "workload": {
+    "backend": "SDL2/OpenGL 3.2 (carga prevista para a aceitação)",
+    "resolution": [
+      1280,
+      720
+    ],
+    "capture_mode": "nenhuma (baseline do editor; rastreamento em cenário próprio)",
+    "fixture_sha256": null,
+    "status": "protocolo definido, não executado"
+  },
+  "virtual_machine": false,
+  "not_collected": [
+    "nome da máquina",
+    "usuário",
+    "números de série",
+    "MAC",
+    "IPs",
+    "IDs de dispositivo"
+  ],
+  "correcao_de_papel": {
+    "papel_original": "recomendado",
+    "arquivo_original": "docs/evidencias/etapas/dados/q01/perfil-galaxy-book4-colado-role-recomendado.json",
+    "sha256_original": "e15349651223bceb98b75305c5e50b4747d76117e24d4e159b09dd9bded58cc5",
+    "autorizacao": "dono do projeto, no chat, em 02/12/2026: \"então coloque o meu perfil como requisito mínimo\"",
+    "motivo": "o coletor rodou no mesmo notebook também com a opção 2 (recomendado); o conteúdo colado no chat é desse notebook, e só o campo role foi trocado"
+  }
+}

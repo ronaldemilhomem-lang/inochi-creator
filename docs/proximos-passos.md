@@ -6,7 +6,7 @@
 | A03 | Concluída: 35 commits inventariados; quatro patches de PRs e três forks avaliados no escopo documentado | CSV por commit, snapshots com hashes, ADR-001 e relatório A03; aprovação de build permanece pendente. |
 | A04 | Concluída: 38 dependências fixadas por SHA sem registro DUB; original e fork compilados em Windows x64 (CI) e Linux; ADR-002 | BASE.lock schema 2, `dub.selections.json` versionado, relatório A04 e anotações do CI; combinação selecionada, não aprovada. |
 | A05 | Concluída: dois builds limpos por execução; Windows idêntico bit a bit com `/Brepro` (ADR-003); `.exe` executado no runner com Mesa llvmpipe; logs integrais retidos | Relatório A05, `dados/a05/`, runs 46561867987 e 46563899349. |
-| A06 | Depende de A05 (concluída), Q01 e P01. Executar casos de abrir/salvar/exportar e recuperação; empacotar referência | Fixtures autorizadas, comparação de arquivos/render e pacote de referência; instalação testada. |
+| A06 | Liberada em 02/12/2026: A05, Q01 e P01 concluídas. Executar casos de abrir/salvar/exportar e recuperação; empacotar referência | Fixtures autorizadas, comparação de arquivos/render e pacote de referência; instalação testada. |
 
 Q01, P01/P02 e análise de CI podem avançar sem adicionar recursos dependentes ao aplicativo. Não tratar a versão escolhida automaticamente pelo resolvedor DUB como aprovada. A escolha de runtime para ossos/física permanece em P06 antes de D04–D06.
 
@@ -14,7 +14,7 @@ Q01, P01/P02 e análise de CI podem avançar sem adicionar recursos dependentes 
 
 P03 concluída: contrato da ABI C v1, ADR-005 e piloto verificado em Windows x64 e Linux. Ela é pré-requisito de Q03 (liberada com a Q02), P06 (falta P05), P10 e P17 (faltam A06).
 
-Bloqueio da A06: Q01 precisa do perfil mínimo real (notebook Galaxy Book4 do dono), registrado com `tools/hardware_profile.py` e aceito por `tools/check_q01.py --require-ready`. O recomendado foi adiado até a P19 (ADR-006).
+A06 liberada: Q01 concluída em 02/12/2026 com o perfil mínimo real (notebook Galaxy Book4 do dono, `dados/q01/perfil-minimo-galaxy-book4.json`), aceito por `tools/check_q01.py --require-ready`. O recomendado foi adiado até a P19 (ADR-006).
 
 Q01 unificada: `inochivtuber/q01-unificacao` incorpora o PR #2 (corpus procedural, ciclo no SDK, sonda OpenGL e sete casos críticos). O PR #2 pode ser fechado; a origem de cada parte está no relatório da Q01.
 
@@ -22,7 +22,7 @@ Trabalho liberado que não depende disso: P02, Q03, Q07 e Q08.
 
 Q02 concluída em `inochivtuber/q02-testes`: 77 testes unitários do SDK fixado, cobertura com linha de base e 16 mutações, aprovados no CI (Linux e Windows). Ela registra 16 achados no SDK (três S1 de leitura de arquivo: `Q02-SER-MODO`, `Q02-SER-LIMITES` e `Q02-SER-TIPO`), que precisam de decisão antes da A06: corrigir no SDK ou proteger no editor. Decidido em 02/12/2026: corrigir no SDK (ADR-007). Ela libera Q03 e Q08.
 
-1. **Dono:** enviar o perfil mínimo do notebook (Q01). Já decididos em 02/12/2026: licenças propostas aprovadas, CRT estático (ADR-004 e ADR-005, item 5) e correção dos três S1 no SDK (ADR-007). Falta a identidade visual (B01).
+1. **Dono:** perfil mínimo registrado (Q01 concluída). Já decididos em 02/12/2026: licenças propostas aprovadas, CRT estático (ADR-004 e ADR-005, item 5) e correção dos três S1 no SDK (ADR-007). Falta a identidade visual (B01).
    Feito antes da A06:
    - patches da ADR-007 aplicados e casos da Q02 convertidos em regressão (`inochivtuber/adr007-sdk`, CI 46998890926);
    - CRT estático no `.exe`, sem `VCRUNTIME140` nem `LNK4098` (`inochivtuber/crt-estatico`, CI 47002373352).

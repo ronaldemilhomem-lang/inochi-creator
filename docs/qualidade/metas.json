@@ -191,7 +191,8 @@
    "sistema": "Windows 10/11 x64",
    "nucleos_propostos": 4,
    "ram_gib_proposta": 8,
-   "registro": null
+   "registro": "docs/evidencias/etapas/dados/q01/perfil-minimo-galaxy-book4.json",
+   "maquina": "notebook do dono, Samsung Galaxy Book4: Intel Processor U300 (5 núcleos, 6 threads), 8 GB, Intel UHD Graphics (driver 31.0.101.4953, OpenGL 4.6), Windows 11 Home 25H2"
   },
   {
    "id": "recomendado",

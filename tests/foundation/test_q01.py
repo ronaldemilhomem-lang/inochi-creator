@@ -71,10 +71,15 @@ class QualityGateTests(unittest.TestCase):
         for name in ("docs/qualidade/metas.json", "docs/dependencias.csv",
                      "tests/fixtures/q01/manifest.json", "tests/fixtures/q01/LICENSE",
                      "docs/evidencias/etapas/dados/q01/hardware-profile-ci-runner.json",
+                     "docs/evidencias/etapas/dados/q01/perfil-minimo-galaxy-book4.json",
+                     "docs/evidencias/etapas/dados/q01/perfil-galaxy-book4-colado-role-recomendado.json",
                      "docs/decisoes/ADR-006-perfil-recomendado-adiado.md"):
             target = self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, target)
+        # Estado de partida dos cenários: Q01 em andamento e sem máquina registrada.
+        self.set_stage_status("Q01", "em_andamento")
+        self.edit_profiles(lambda p: p["minimo"].update(registro=None))
 
     def set_stage_status(self, stage: str, status: str):
         path = self.root / "docs/dependencias.csv"
@@ -196,6 +201,38 @@ class QualityGateTests(unittest.TestCase):
         self.assertFalse(report["q01_ready"])
         self.assertEqual(len(report["hardware_blockers"]), 1)
         self.assertIn("mesmo hardware", report["hardware_blockers"][0])
+
+    def test_repository_registers_owner_notebook_as_minimum(self):
+        report = quality.check(ROOT)
+        self.assertEqual((report["q01_ready"], report["q01_status"], report["hardware_blockers"]), (True, "concluido", []))
+        self.assertEqual([d["id"] for d in report["deferred_profiles"]], ["recomendado"])
+        metas = json.loads((ROOT / "docs/qualidade/metas.json").read_text(encoding="utf-8"))
+        minimo = next(p for p in metas["perfis_hardware"] if p["id"] == "minimo")
+        record = json.loads((ROOT / minimo["registro"]).read_text(encoding="utf-8"))
+        self.assertEqual((record["role"], record["cpu"][0]["name"], record["virtual_machine"]),
+                         ("minimo", "Intel(R) Processor U300", False))
+        self.assertEqual(record["correcao_de_papel"]["papel_original"], "recomendado")
+
+    def test_role_correction_must_match_untouched_original(self):
+        record_path = "docs/evidencias/etapas/dados/q01/perfil-minimo-galaxy-book4.json"
+        self.edit_profiles(lambda p: p["minimo"].update(registro=record_path))
+        self.assertEqual(quality.check(self.root)["hardware_blockers"], [])
+        good = (self.root / record_path).read_text(encoding="utf-8")
+        original = self.root / "docs/evidencias/etapas/dados/q01/perfil-galaxy-book4-colado-role-recomendado.json"
+        changes = {
+            "difere do original": lambda r: r["cpu"][0].update(cores=8),
+            "sem autorização": lambda r: r["correcao_de_papel"].pop("autorizacao"),
+            "papel original declarado": lambda r: r["correcao_de_papel"].update(papel_original="ci"),
+        }
+        for message, change in changes.items():
+            with self.subTest(message):
+                record = json.loads(good)
+                change(record)
+                (self.root / record_path).write_text(json.dumps(record), encoding="utf-8")
+                self.assertIn(message, " | ".join(quality.check(self.root)["hardware_blockers"]))
+        (self.root / record_path).write_text(good, encoding="utf-8")
+        original.write_bytes(original.read_bytes() + b" ")
+        self.assertIn("hash divergente", " | ".join(quality.check(self.root)["hardware_blockers"]))
 
     def test_relaxed_release_gate_is_refused(self):
         path = self.root / "docs/qualidade/metas.json"
