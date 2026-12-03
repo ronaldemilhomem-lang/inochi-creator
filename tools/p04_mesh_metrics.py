@@ -174,7 +174,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     import a06_open_models as opener
-    images = sorted(args.corpus.glob("*.png"))
+    # Caminhos absolutos: o editor roda com a pasta do programa como diretório atual (CI 47225235199).
+    images = sorted(p.resolve() for p in args.corpus.glob("*.png"))
     with tempfile.TemporaryDirectory(prefix="ivt-p04-") as temp:
         work = Path(temp)
         if os.name == "nt":
