@@ -4,7 +4,7 @@ A02,Investigar bugs,A01,Issues e regressões reproduzíveis.,concluido,docs/evid
 A03,Avaliar forks e PRs,A02,Selecionar correções justificadas sem duplicar código.,concluido,docs/evidencias/etapas/A03.md
 A04,Fixar base e dependências,A01;A03,"Lockfile, hashes e toolchain Windows x64.",concluido,docs/evidencias/etapas/A04.md
 A05,Compilar original e CI,A04,Workflow reproduzível e logs com código de saída.,concluido,docs/evidencias/etapas/A05.md
-A06,Testar e empacotar baseline,A05;Q01;P01,Modelos de teste autorizados; instalador de referência.,em_andamento,docs/evidencias/etapas/A06.md
+A06,Testar e empacotar baseline,A05;Q01;P01,Modelos de teste autorizados; instalador de referência.,concluido,docs/evidencias/etapas/A06.md
 P01,Auditar licenças e ativos,A01,"Inventário SPDX, dependências transitivas, modelos e avisos por revisão.",concluido,docs/evidencias/etapas/P01.md
 P02,Comparar editores de rigging,A01,"Mapa de classes/funções, maturidade e riscos; sem copiar código não aprovado.",concluido,docs/evidencias/etapas/P02.md
 P03,Testar ABI D/C++,A05;P01,"API C versionada, erros e propriedade da memória; teste de ida e volta.",concluido,docs/evidencias/etapas/P03.md

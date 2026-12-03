@@ -137,7 +137,7 @@
    },
    "status": "parcial",
    "complementado_por": "PR #2 (QC-OPEN)",
-   "automacao": "tools/a06_open_models.py (passo A06 QC04 do job windows-fork, Mesa llvmpipe); falta a medição no perfil mínimo registrado",
+   "automacao": "tools/a06_open_models.py (passo A06 QC04 do job windows-fork, Mesa llvmpipe), 25/25 aberturas; pasta de medição para o perfil mínimo entregue; calibração no perfil registrado transferida para a P19",
    "evidencia": "docs/evidencias/etapas/A06.md"
   },
   {
@@ -215,7 +215,7 @@
    },
    "status": "parcial",
    "complementado_por": "PR #2 (QC-INP)",
-   "automacao": "tools/a06_roundtrip.py --export (CI 47092714420): Aka exporta com as opções padrão, 26/26 poses idênticas; Midori só exporta com atlas 4096, 25/26 poses na M13; achados A06-QC06-ATLAS, -MIDORI-PADRAO e -MIDORI-POSE; falta abrir no Inochi Session",
+   "automacao": "tools/a06_roundtrip.py --export (CI 47092714420): Aka exporta com as opções padrão, 26/26 poses idênticas; Midori só exporta com atlas 4096, 25/26 poses na M13; achados A06-QC06-ATLAS, -MIDORI-PADRAO e -MIDORI-POSE; falta abrir no Inochi Session; a abertura no Inochi Session foi transferida para a P06 (decisão do dono, 03/12/2026)",
    "evidencia": "docs/evidencias/etapas/A06.md"
   },
   {

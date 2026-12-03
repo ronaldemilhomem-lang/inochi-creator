@@ -1,0 +1,35 @@
+{
+ "caminho_de_instalacao": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-inst-ipjh3ida\\Instalação de Teste\\Programas Áudio e Vídeo\\InochiVTuber-referencia",
+ "arquivos_conferidos": 7,
+ "problemas_de_extracao": [],
+ "gl_backend": "Mesa llvmpipe 26.3.1 (software), somente teste",
+ "abrir_vazio": {
+  "state": "opened",
+  "seconds_to_window": 0.638,
+  "titles_seen": [
+   "Inochi Creator v0.8.6"
+  ],
+  "crashdumps": []
+ },
+ "abrir_modelo": {
+  "state": "opened",
+  "seconds_to_title": 1.232,
+  "titles_seen": [
+   "Inochi Creator v0.8.6",
+   "Inochi Creator - Aka.inx"
+  ],
+  "peak_working_set_mib": 610.1,
+  "private_mib": 581.1,
+  "crashdumps": [],
+  "files_created": [],
+  "copy_unchanged": true
+ },
+ "pasta_do_programa_inalterada": true,
+ "arquivos_novos_na_pasta": [],
+ "arquivos_alterados_na_pasta": [],
+ "desinstalado": true,
+ "failures": [],
+ "result": "aprovado",
+ "clean_windows_validated": false,
+ "gpu_validated": false
+}
