@@ -265,6 +265,59 @@ void nativeValuesAsParameter() {
     exigeIgual(inToJson(puppet), before, "avaliação recarregada não altera o puppet original");
 }
 
+void overflowLeavesCallerBuffer() {
+    auto pilot = Pilot.create();
+    float[6] input = [0, 0, 2, 0, 0, 2];
+    const float[6][2] extremes = [[float.max, 0, 0, 1, 0, 0], [1, 0, 0, float.max, 0, 0]];
+    float[6] output;
+    foreach (ref extreme; extremes) {
+        output[] = [99f, 98, 97, 96, 95, 94];
+        const expected = output;
+        const status = ivt_piloto_transform(pilot.raw(), input.ptr, 3, extreme.ptr, output.ptr, 3);
+        exigeIgual(status, IVT_ERR_LIMIT_EXCEEDED, "resultado infinito X ou Y deve ser recusado pela ABI");
+        exigeIgual(output, expected, "nem o primeiro vértice válido pode ser escrito antes da recusa");
+        exige(lastErrorMessage().length > 0, "limite numérico tem diagnóstico");
+    }
+    pilot.transform(input[], matrix, output[]);
+    exigeIgual(output[], [5f, -2, 7, -2, 5, 0], "mesmo handle recupera após overflow");
+    exigeIgual(lastErrorMessage(), "", "sucesso posterior limpa o erro numérico");
+}
+
+void overflowLeavesInPlaceInput() {
+    auto pilot = Pilot.create();
+    float[6] input = [0, 0, 2, 0, 0, 2];
+    const before = input;
+    const float[6] extreme = [-float.max, 0, 0, 1, 0, 0];
+    bool refused;
+    try pilot.transform(input[], extreme, input[]);
+    catch (IvtError error) { refused = error.status == IVT_ERR_LIMIT_EXCEEDED; }
+    exige(refused, "overflow negativo retorna exceção D após sair do módulo C++");
+    exigeIgual(input, before, "transformação no lugar preserva a entrada inteira ao falhar");
+    pilot.transform(input[], matrix, input[]);
+    exigeIgual(input[], [5f, -2, 7, -2, 5, 0], "transformação no lugar recupera após recusa");
+}
+
+void finiteFloatBoundaryRoundtrip() {
+    auto source = model();
+    source.vertices = [vec2(float.max, 0), vec2(-float.max, 0), vec2(0, 2)];
+    const before = inToJson(source);
+    auto pilot = Pilot.create();
+    auto input = xy(source);
+    auto output = new float[input.length];
+    const float[6] half = [0.5, 0, 0, 0.5, 0, 0];
+    pilot.transform(input, half, output);
+    exigeIgual(output, [float.max * 0.5f, 0f, -float.max * 0.5f, 0f, 0f, 1f],
+        "valores extremos finitos continuam aceitos sem clamp");
+    auto changed = inLoadJsonDataFromMemory!MeshData(before);
+    foreach (i; 0 .. changed.vertices.length)
+        changed.vertices[i] = vec2(output[2 * i], output[2 * i + 1]);
+    auto restored = inLoadJsonDataFromMemory!MeshData(inToJson(changed));
+    exigeIgual(restored.vertices, changed.vertices, "limite finito sobrevive ao JSON do SDK");
+    exigeIgual(restored.uvs, source.uvs, "UVs preservadas no limite finito");
+    exigeIgual(restored.indices, source.indices, "índices preservados no limite finito");
+    exigeIgual(inToJson(source), before, "modelo base extremo preservado");
+}
+
 int main(string[] args) {
     string reportPath;
     getopt(args, "module", &modulePath, "v2", &variantV2, "incomplete", &variantIncomplete, "report", &reportPath);
@@ -285,7 +338,10 @@ int main(string[] args) {
         Caso("IN10", "integracao", "xy_impar_transformacao", Tipo.comportamento, false, &oddTransformBuffers),
         Caso("IN11", "integracao", "xy_impar_subdivisao", Tipo.comportamento, false, &oddSubdivision),
         Caso("IN12", "integracao", "pose_nativa_deformacao_sdk", Tipo.comportamento, false, &nativePoseAsDeformation),
-        Caso("IN13", "integracao", "valores_nativos_parametro_recarregado", Tipo.comportamento, false, &nativeValuesAsParameter)
+        Caso("IN13", "integracao", "valores_nativos_parametro_recarregado", Tipo.comportamento, false, &nativeValuesAsParameter),
+        Caso("IN14", "integracao", "overflow_preserva_buffer", Tipo.comportamento, false, &overflowLeavesCallerBuffer),
+        Caso("IN15", "integracao", "overflow_preserva_entrada_no_lugar", Tipo.comportamento, false, &overflowLeavesInPlaceInput),
+        Caso("IN16", "integracao", "limite_float_finito_json", Tipo.comportamento, false, &finiteFloatBoundaryRoundtrip)
     ];
     JSONValue[] rows; size_t failed;
     foreach (test; cases) {

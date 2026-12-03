@@ -62,6 +62,17 @@
       "result": "Clang core.NonNullParamChecker e MSVC C6387/C6011 apontaram memcpy com buffer nulo em copy_out: o analisador admite needed = size + 1 voltando a 0. Inalcançável com std::string, mas o caminho nulo agora é decidido antes do tamanho (capacidade 0 -> BUFFER_TOO_SMALL, senão INVALID_ARGUMENT), com o mesmo resultado de antes. Depois, o MSVC apontou C6011 em *out_handle após require(out_handle != nullptr): o /analyze não via que require não retorna. require virou macro com o desvio para fail() [[noreturn]] no local; chamadas e mutações P03 inalteradas. P03 local: 12/0 estático, 17/0 dinâmico, 15/15 mutações, ASan/UBSan aprovado; Clang 18 e GCC 13 sem achados nas variantes.",
       "supersedes_sha256": "582cdfda48314e1e28fdd20026b4511e278ceae690b0e086c6e7086b2fabc1f8",
       "sha256": "840155881551336b6224ff821fa3f2d47b2d163ccf661580caba9dbc9b49900a"
+    },
+    {
+      "file": "pilotos/p03-abi/modulo/src/ivt_piloto.cpp",
+      "symbols": [
+        "ivt_piloto_transform"
+      ],
+      "finding": "Q03-ABI-FINITO-01",
+      "severity": "S3 (piloto)",
+      "result": "Entradas finitas podiam produzir infinito com IVT_OK. Revisada validação do resultado float32 antes de qualquer escrita, inclusive no lugar; LIMIT_EXCEEDED, sem clamp nem buffer adicional. IN14/IN15 falharam antes e passam depois; IN16 preserva domínio finito. M16/M17 detectadas por T05, sem aborto. TLS e guard não foram alterados; a exceção MSVC continua limitada a hash, linha, mensagem, contagem e saída 0, a confirmar no CI.",
+      "supersedes_sha256": "840155881551336b6224ff821fa3f2d47b2d163ccf661580caba9dbc9b49900a",
+      "sha256": "e9f08782a3ec96aae5474271ff47ca53b0514409cc2d1937377b0759cd2a22e7"
     }
   ]
 }

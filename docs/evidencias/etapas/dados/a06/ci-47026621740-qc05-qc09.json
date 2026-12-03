@@ -1,0 +1,2636 @@
+{
+ "schema_version": 1,
+ "stage": "A06",
+ "app": {
+  "executable": "inochi-creator-automacao.exe",
+  "executable_sha256": "49a199bf7c488d0b400b533a2618e8b7982864458354ff654e39c2d07d1641ff",
+  "gl_backend": "Mesa llvmpipe 26.3.1 (software), somente teste",
+  "mesa_sha256": "64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1"
+ },
+ "m13": {
+  "pixel": 4,
+  "fracao": 0.99,
+  "ssim": 0.98,
+  "ssim_metodo": "média em janelas 8x8 sem sobreposição, sobre a luminância",
+  "quadros_antes_da_captura": 60
+ },
+ "qc05": [
+  {
+   "fixture": "Aka.inx",
+   "processo_1": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\Aka\\original\\Aka.inx",
+      "dialogos": [],
+      "duracao_ms": 382.968,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 805
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.008,
+      "indice": 2,
+      "nos": 100,
+      "ok": true,
+      "parametros": 34,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\Aka\\original\\Aka.inx",
+      "t_ms": 2700,
+      "texturas": 76
+     },
+     {
+      "acao": "esperar",
+      "dialogos": [],
+      "duracao_ms": 0.0,
+      "indice": 3,
+      "ok": true,
+      "t_ms": 3192
+     },
+     {
+      "acao": "capturar",
+      "altura": 689,
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\Aka\\captura-1.rgba",
+      "dialogos": [],
+      "duracao_ms": 3.494,
+      "indice": 4,
+      "largura": 917,
+      "ok": true,
+      "t_ms": 6576
+     },
+     {
+      "acao": "salvar_como",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\Aka\\salvo-1\\Aka.inx",
+      "dialogos": [],
+      "duracao_ms": 283.176,
+      "indice": 5,
+      "ok": true,
+      "t_ms": 6890
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.008,
+      "indice": 6,
+      "nos": 100,
+      "ok": true,
+      "parametros": 34,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\Aka\\salvo-1\\Aka.inx",
+      "t_ms": 7480,
+      "texturas": 76
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": []
+   },
+   "processo_2": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\Aka\\salvo-1\\Aka.inx",
+      "dialogos": [],
+      "duracao_ms": 389.113,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 800
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.007,
+      "indice": 2,
+      "nos": 100,
+      "ok": true,
+      "parametros": 34,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\Aka\\salvo-1\\Aka.inx",
+      "t_ms": 2708,
+      "texturas": 76
+     },
+     {
+      "acao": "esperar",
+      "dialogos": [],
+      "duracao_ms": 0.0,
+      "indice": 3,
+      "ok": true,
+      "t_ms": 3205
+     },
+     {
+      "acao": "capturar",
+      "altura": 689,
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\Aka\\captura-2.rgba",
+      "dialogos": [],
+      "duracao_ms": 1.593,
+      "indice": 4,
+      "largura": 917,
+      "ok": true,
+      "t_ms": 6553
+     },
+     {
+      "acao": "salvar_como",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\Aka\\salvo-2\\Aka.inx",
+      "dialogos": [],
+      "duracao_ms": 266.118,
+      "indice": 5,
+      "ok": true,
+      "t_ms": 6858
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.012,
+      "indice": 6,
+      "nos": 100,
+      "ok": true,
+      "parametros": 34,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\Aka\\salvo-2\\Aka.inx",
+      "t_ms": 7431,
+      "texturas": 76
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": []
+   },
+   "failures": [],
+   "medicoes_original": {
+    "nodes": 100,
+    "node_types": {
+     "Composite": 3,
+     "Node": 2,
+     "Part": 76,
+     "SimplePhysics": 19
+    },
+    "drawables": 76,
+    "masked_drawables": 22,
+    "max_depth": 7,
+    "vertices": 3427,
+    "triangles": 5353,
+    "max_vertices_per_mesh": 239,
+    "grid_meshes": 0,
+    "parameters": 34,
+    "parameters_2d": 22,
+    "bindings": 259,
+    "automation": 0,
+    "animations": 0,
+    "physics": {
+     "pixelsPerMeter": 1000.0,
+     "gravity": 9.8
+    },
+    "textures": 76,
+    "texture_max_width": 1731,
+    "texture_max_height": 2785,
+    "texture_encodings": [
+     "TGA"
+    ],
+    "extension_names": [],
+    "meta": {
+     "name": null,
+     "version": "v0.7.1-39-g59837f6",
+     "rigger": "seagetch",
+     "artist": "seagetch",
+     "copyright": "seaetch",
+     "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+     "contact": "https://twitter.com/seagetch",
+     "reference": null,
+     "preservePixels": false
+    },
+    "malformed_meshes": [],
+    "invalid_texture_refs": [],
+    "trailing_bytes": 0
+   },
+   "original_para_salvo_1": {
+    "diferencas_documentadas": [
+     {
+      "campo": "meta",
+      "antes": {
+       "name": null,
+       "version": "v0.7.1-39-g59837f6",
+       "rigger": "seagetch",
+       "artist": "seagetch",
+       "copyright": "seaetch",
+       "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+       "contact": "https://twitter.com/seagetch",
+       "reference": null,
+       "preservePixels": false
+      },
+      "depois": {
+       "name": null,
+       "version": "v0.8.7",
+       "rigger": "seagetch",
+       "artist": "seagetch",
+       "copyright": "seaetch",
+       "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+       "contact": "https://twitter.com/seagetch",
+       "reference": null,
+       "preservePixels": false
+      },
+      "justificativa": "Ao salvar, o SDK grava a própria versão em meta.version ('v0.8.7'; o Aka trazia 'v0.7.1-39-g59837f6', o Midori 'v0.7.2-120-g7989a2c', as fixtures procedurais '0.8.7'), grava como null os campos de texto vazios (o Midori tinha name e reference '') e grava os campos opcionais ausentes com padrão (contact e reference null, preservePixels false). A regra confere que o resto de meta fica igual."
+     }
+    ],
+    "diferencas_nao_documentadas": []
+   },
+   "salvo_1_para_salvo_2": {
+    "diferencas_documentadas": [],
+    "diferencas_nao_documentadas": []
+   },
+   "salvo_1_igual_salvo_2_em_bytes": true,
+   "texturas_original_para_salvo_1": {
+    "comparavel": true,
+    "nos_com_textura": 76,
+    "slots": [
+     76,
+     76
+    ],
+    "mesma_ordem_de_slots": true,
+    "nos_com_pixels_diferentes": 0,
+    "nos_com_referencias_reescritas": 76,
+    "exemplo_referencias_reescritas": [
+     [
+      64
+     ],
+     [
+      64,
+      4294967295,
+      4294967295
+     ]
+    ],
+    "aprovado": true
+   },
+   "texturas_salvo_1_para_salvo_2": {
+    "comparavel": true,
+    "nos_com_textura": 76,
+    "slots": [
+     76,
+     76
+    ],
+    "mesma_ordem_de_slots": true,
+    "nos_com_pixels_diferentes": 0,
+    "nos_com_referencias_reescritas": 0,
+    "exemplo_referencias_reescritas": null,
+    "aprovado": true
+   },
+   "m13": {
+    "comparavel": true,
+    "largura": 917,
+    "altura": 689,
+    "pixels_dentro_4": 1.0,
+    "ssim_blocos_8": 1.0,
+    "fracao_nao_transparente": 0.1361,
+    "identico": true,
+    "aprovado": true
+   },
+   "original_preservado": true,
+   "aprovado": true
+  },
+  {
+   "fixture": "Midori.inx",
+   "processo_1": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\Midori\\original\\Midori.inx",
+      "dialogos": [],
+      "duracao_ms": 399.302,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 799
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.007,
+      "indice": 2,
+      "nos": 126,
+      "ok": true,
+      "parametros": 35,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\Midori\\original\\Midori.inx",
+      "t_ms": 3220,
+      "texturas": 81
+     },
+     {
+      "acao": "esperar",
+      "dialogos": [],
+      "duracao_ms": 0.0,
+      "indice": 3,
+      "ok": true,
+      "t_ms": 3727
+     },
+     {
+      "acao": "capturar",
+      "altura": 689,
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\Midori\\captura-1.rgba",
+      "dialogos": [],
+      "duracao_ms": 3.525,
+      "indice": 4,
+      "largura": 917,
+      "ok": true,
+      "t_ms": 7358
+     },
+     {
+      "acao": "salvar_como",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\Midori\\salvo-1\\Midori.inx",
+      "dialogos": [],
+      "duracao_ms": 326.809,
+      "indice": 5,
+      "ok": true,
+      "t_ms": 7697
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.008,
+      "indice": 6,
+      "nos": 126,
+      "ok": true,
+      "parametros": 35,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\Midori\\salvo-1\\Midori.inx",
+      "t_ms": 8360,
+      "texturas": 81
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": []
+   },
+   "processo_2": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\Midori\\salvo-1\\Midori.inx",
+      "dialogos": [],
+      "duracao_ms": 399.494,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 801
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.011,
+      "indice": 2,
+      "nos": 126,
+      "ok": true,
+      "parametros": 35,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\Midori\\salvo-1\\Midori.inx",
+      "t_ms": 3231,
+      "texturas": 81
+     },
+     {
+      "acao": "esperar",
+      "dialogos": [],
+      "duracao_ms": 0.0,
+      "indice": 3,
+      "ok": true,
+      "t_ms": 3750
+     },
+     {
+      "acao": "capturar",
+      "altura": 689,
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\Midori\\captura-2.rgba",
+      "dialogos": [],
+      "duracao_ms": 1.636,
+      "indice": 4,
+      "largura": 917,
+      "ok": true,
+      "t_ms": 7415
+     },
+     {
+      "acao": "salvar_como",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\Midori\\salvo-2\\Midori.inx",
+      "dialogos": [],
+      "duracao_ms": 318.579,
+      "indice": 5,
+      "ok": true,
+      "t_ms": 7755
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.007,
+      "indice": 6,
+      "nos": 126,
+      "ok": true,
+      "parametros": 35,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\Midori\\salvo-2\\Midori.inx",
+      "t_ms": 8414,
+      "texturas": 81
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": []
+   },
+   "failures": [],
+   "medicoes_original": {
+    "nodes": 126,
+    "node_types": {
+     "Composite": 3,
+     "MeshGroup": 8,
+     "Node": 14,
+     "Part": 81,
+     "SimplePhysics": 20
+    },
+    "drawables": 89,
+    "masked_drawables": 23,
+    "max_depth": 13,
+    "vertices": 6038,
+    "triangles": 9800,
+    "max_vertices_per_mesh": 583,
+    "grid_meshes": 3,
+    "parameters": 35,
+    "parameters_2d": 21,
+    "bindings": 416,
+    "automation": 0,
+    "animations": 0,
+    "physics": {
+     "pixelsPerMeter": 1000.0,
+     "gravity": 9.8
+    },
+    "textures": 81,
+    "texture_max_width": 1647,
+    "texture_max_height": 2785,
+    "texture_encodings": [
+     "TGA"
+    ],
+    "extension_names": [
+     "com.inochi2d.creator.FlipConfig",
+     "com.inochi2d.inochi-session.bindings"
+    ],
+    "meta": {
+     "name": "",
+     "version": "v0.7.2-120-g7989a2c",
+     "rigger": "seagetch",
+     "artist": "seagetch",
+     "copyright": "seaetch",
+     "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+     "contact": "https://twitter.com/seagetch",
+     "reference": "",
+     "preservePixels": false
+    },
+    "malformed_meshes": [],
+    "invalid_texture_refs": [],
+    "trailing_bytes": 0
+   },
+   "original_para_salvo_1": {
+    "diferencas_documentadas": [
+     {
+      "campo": "meta",
+      "antes": {
+       "name": "",
+       "version": "v0.7.2-120-g7989a2c",
+       "rigger": "seagetch",
+       "artist": "seagetch",
+       "copyright": "seaetch",
+       "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+       "contact": "https://twitter.com/seagetch",
+       "reference": "",
+       "preservePixels": false
+      },
+      "depois": {
+       "name": null,
+       "version": "v0.8.7",
+       "rigger": "seagetch",
+       "artist": "seagetch",
+       "copyright": "seaetch",
+       "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+       "contact": "https://twitter.com/seagetch",
+       "reference": null,
+       "preservePixels": false
+      },
+      "justificativa": "Ao salvar, o SDK grava a própria versão em meta.version ('v0.8.7'; o Aka trazia 'v0.7.1-39-g59837f6', o Midori 'v0.7.2-120-g7989a2c', as fixtures procedurais '0.8.7'), grava como null os campos de texto vazios (o Midori tinha name e reference '') e grava os campos opcionais ausentes com padrão (contact e reference null, preservePixels false). A regra confere que o resto de meta fica igual."
+     }
+    ],
+    "diferencas_nao_documentadas": []
+   },
+   "salvo_1_para_salvo_2": {
+    "diferencas_documentadas": [],
+    "diferencas_nao_documentadas": []
+   },
+   "salvo_1_igual_salvo_2_em_bytes": true,
+   "texturas_original_para_salvo_1": {
+    "comparavel": true,
+    "nos_com_textura": 81,
+    "slots": [
+     81,
+     81
+    ],
+    "mesma_ordem_de_slots": true,
+    "nos_com_pixels_diferentes": 0,
+    "nos_com_referencias_reescritas": 0,
+    "exemplo_referencias_reescritas": null,
+    "aprovado": true
+   },
+   "texturas_salvo_1_para_salvo_2": {
+    "comparavel": true,
+    "nos_com_textura": 81,
+    "slots": [
+     81,
+     81
+    ],
+    "mesma_ordem_de_slots": true,
+    "nos_com_pixels_diferentes": 0,
+    "nos_com_referencias_reescritas": 0,
+    "exemplo_referencias_reescritas": null,
+    "aprovado": true
+   },
+   "m13": {
+    "comparavel": true,
+    "largura": 917,
+    "altura": 689,
+    "pixels_dentro_4": 1.0,
+    "ssim_blocos_8": 1.0,
+    "fracao_nao_transparente": 0.1302,
+    "identico": true,
+    "aprovado": true
+   },
+   "original_preservado": true,
+   "aprovado": true
+  },
+  {
+   "fixture": "chibi-30.inx",
+   "processo_1": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\chibi-30\\original\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 18.248,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 806
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.003,
+      "indice": 2,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\chibi-30\\original\\chibi-30.inx",
+      "t_ms": 1038,
+      "texturas": 30
+     },
+     {
+      "acao": "esperar",
+      "dialogos": [],
+      "duracao_ms": 0.001,
+      "indice": 3,
+      "ok": true,
+      "t_ms": 1135
+     },
+     {
+      "acao": "capturar",
+      "altura": 689,
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\chibi-30\\captura-1.rgba",
+      "dialogos": [],
+      "duracao_ms": 3.745,
+      "indice": 4,
+      "largura": 917,
+      "ok": true,
+      "t_ms": 2113
+     },
+     {
+      "acao": "salvar_como",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\chibi-30\\salvo-1\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 3.353,
+      "indice": 5,
+      "ok": true,
+      "t_ms": 2214
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.004,
+      "indice": 6,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\chibi-30\\salvo-1\\chibi-30.inx",
+      "t_ms": 2314,
+      "texturas": 30
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": []
+   },
+   "processo_2": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\chibi-30\\salvo-1\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 19.589,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 792
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.005,
+      "indice": 2,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\chibi-30\\salvo-1\\chibi-30.inx",
+      "t_ms": 1022,
+      "texturas": 30
+     },
+     {
+      "acao": "esperar",
+      "dialogos": [],
+      "duracao_ms": 0.001,
+      "indice": 3,
+      "ok": true,
+      "t_ms": 1118
+     },
+     {
+      "acao": "capturar",
+      "altura": 689,
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\chibi-30\\captura-2.rgba",
+      "dialogos": [],
+      "duracao_ms": 1.928,
+      "indice": 4,
+      "largura": 917,
+      "ok": true,
+      "t_ms": 2100
+     },
+     {
+      "acao": "salvar_como",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\chibi-30\\salvo-2\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 3.25,
+      "indice": 5,
+      "ok": true,
+      "t_ms": 2197
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.004,
+      "indice": 6,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\chibi-30\\salvo-2\\chibi-30.inx",
+      "t_ms": 2297,
+      "texturas": 30
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": []
+   },
+   "failures": [],
+   "medicoes_original": {
+    "nodes": 35,
+    "node_types": {
+     "Node": 5,
+     "Part": 30
+    },
+    "drawables": 30,
+    "masked_drawables": 0,
+    "max_depth": 2,
+    "vertices": 128,
+    "triangles": 68,
+    "max_vertices_per_mesh": 8,
+    "grid_meshes": 0,
+    "parameters": 3,
+    "parameters_2d": 0,
+    "bindings": 3,
+    "automation": 0,
+    "animations": 0,
+    "physics": {
+     "gravity": 9.8,
+     "pixelsPerMeter": 1000
+    },
+    "textures": 30,
+    "texture_max_width": 64,
+    "texture_max_height": 64,
+    "texture_encodings": [
+     "TGA"
+    ],
+    "extension_names": [],
+    "meta": {
+     "name": "Q01 chibi-30",
+     "version": "0.8.7",
+     "rigger": "Gerador procedural Q01",
+     "artist": "InochiVTuber contributors",
+     "copyright": "Copyright (c) 2026, InochiVTuber contributors",
+     "licenseURL": "https://opensource.org/license/bsd-2-clause"
+    },
+    "malformed_meshes": [],
+    "invalid_texture_refs": [],
+    "trailing_bytes": 0
+   },
+   "original_para_salvo_1": {
+    "diferencas_documentadas": [
+     {
+      "campo": "meta",
+      "antes": {
+       "name": "Q01 chibi-30",
+       "version": "0.8.7",
+       "rigger": "Gerador procedural Q01",
+       "artist": "InochiVTuber contributors",
+       "copyright": "Copyright (c) 2026, InochiVTuber contributors",
+       "licenseURL": "https://opensource.org/license/bsd-2-clause"
+      },
+      "depois": {
+       "name": "Q01 chibi-30",
+       "version": "v0.8.7",
+       "rigger": "Gerador procedural Q01",
+       "artist": "InochiVTuber contributors",
+       "copyright": "Copyright (c) 2026, InochiVTuber contributors",
+       "licenseURL": "https://opensource.org/license/bsd-2-clause",
+       "contact": null,
+       "reference": null,
+       "preservePixels": false
+      },
+      "justificativa": "Ao salvar, o SDK grava a própria versão em meta.version ('v0.8.7'; o Aka trazia 'v0.7.1-39-g59837f6', o Midori 'v0.7.2-120-g7989a2c', as fixtures procedurais '0.8.7'), grava como null os campos de texto vazios (o Midori tinha name e reference '') e grava os campos opcionais ausentes com padrão (contact e reference null, preservePixels false). A regra confere que o resto de meta fica igual."
+     }
+    ],
+    "diferencas_nao_documentadas": []
+   },
+   "salvo_1_para_salvo_2": {
+    "diferencas_documentadas": [],
+    "diferencas_nao_documentadas": []
+   },
+   "salvo_1_igual_salvo_2_em_bytes": true,
+   "texturas_original_para_salvo_1": {
+    "comparavel": true,
+    "nos_com_textura": 30,
+    "slots": [
+     30,
+     30
+    ],
+    "mesma_ordem_de_slots": false,
+    "nos_com_pixels_diferentes": 0,
+    "nos_com_referencias_reescritas": 29,
+    "exemplo_referencias_reescritas": [
+     [
+      24,
+      4294967295,
+      4294967295
+     ],
+     [
+      6,
+      4294967295,
+      4294967295
+     ]
+    ],
+    "aprovado": true
+   },
+   "texturas_salvo_1_para_salvo_2": {
+    "comparavel": true,
+    "nos_com_textura": 30,
+    "slots": [
+     30,
+     30
+    ],
+    "mesma_ordem_de_slots": true,
+    "nos_com_pixels_diferentes": 0,
+    "nos_com_referencias_reescritas": 0,
+    "exemplo_referencias_reescritas": null,
+    "aprovado": true
+   },
+   "m13": {
+    "comparavel": true,
+    "largura": 917,
+    "altura": 689,
+    "pixels_dentro_4": 1.0,
+    "ssim_blocos_8": 1.0,
+    "fracao_nao_transparente": 0.1343,
+    "identico": true,
+    "aprovado": true
+   },
+   "original_preservado": true,
+   "aprovado": true
+  },
+  {
+   "fixture": "anime-150.inx",
+   "processo_1": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\anime-150\\original\\anime-150.inx",
+      "dialogos": [],
+      "duracao_ms": 84.81,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 802
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.006,
+      "indice": 2,
+      "nos": 155,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\anime-150\\original\\anime-150.inx",
+      "t_ms": 1145,
+      "texturas": 150
+     },
+     {
+      "acao": "esperar",
+      "dialogos": [],
+      "duracao_ms": 0.0,
+      "indice": 3,
+      "ok": true,
+      "t_ms": 1280
+     },
+     {
+      "acao": "capturar",
+      "altura": 689,
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\anime-150\\captura-1.rgba",
+      "dialogos": [],
+      "duracao_ms": 3.628,
+      "indice": 4,
+      "largura": 917,
+      "ok": true,
+      "t_ms": 2629
+     },
+     {
+      "acao": "salvar_como",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\anime-150\\salvo-1\\anime-150.inx",
+      "dialogos": [],
+      "duracao_ms": 8.71,
+      "indice": 5,
+      "ok": true,
+      "t_ms": 2758
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.004,
+      "indice": 6,
+      "nos": 155,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\anime-150\\salvo-1\\anime-150.inx",
+      "t_ms": 2891,
+      "texturas": 150
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": []
+   },
+   "processo_2": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\anime-150\\salvo-1\\anime-150.inx",
+      "dialogos": [],
+      "duracao_ms": 87.606,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 797
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.005,
+      "indice": 2,
+      "nos": 155,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\anime-150\\salvo-1\\anime-150.inx",
+      "t_ms": 1129,
+      "texturas": 150
+     },
+     {
+      "acao": "esperar",
+      "dialogos": [],
+      "duracao_ms": 0.0,
+      "indice": 3,
+      "ok": true,
+      "t_ms": 1256
+     },
+     {
+      "acao": "capturar",
+      "altura": 689,
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\anime-150\\captura-2.rgba",
+      "dialogos": [],
+      "duracao_ms": 1.537,
+      "indice": 4,
+      "largura": 917,
+      "ok": true,
+      "t_ms": 2544
+     },
+     {
+      "acao": "salvar_como",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\anime-150\\salvo-2\\anime-150.inx",
+      "dialogos": [],
+      "duracao_ms": 8.127,
+      "indice": 5,
+      "ok": true,
+      "t_ms": 2671
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.005,
+      "indice": 6,
+      "nos": 155,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\anime-150\\salvo-2\\anime-150.inx",
+      "t_ms": 2801,
+      "texturas": 150
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": []
+   },
+   "failures": [],
+   "medicoes_original": {
+    "nodes": 155,
+    "node_types": {
+     "Node": 5,
+     "Part": 150
+    },
+    "drawables": 150,
+    "masked_drawables": 0,
+    "max_depth": 2,
+    "vertices": 608,
+    "triangles": 308,
+    "max_vertices_per_mesh": 8,
+    "grid_meshes": 0,
+    "parameters": 3,
+    "parameters_2d": 0,
+    "bindings": 3,
+    "automation": 0,
+    "animations": 0,
+    "physics": {
+     "gravity": 9.8,
+     "pixelsPerMeter": 1000
+    },
+    "textures": 150,
+    "texture_max_width": 64,
+    "texture_max_height": 64,
+    "texture_encodings": [
+     "TGA"
+    ],
+    "extension_names": [],
+    "meta": {
+     "name": "Q01 anime-150",
+     "version": "0.8.7",
+     "rigger": "Gerador procedural Q01",
+     "artist": "InochiVTuber contributors",
+     "copyright": "Copyright (c) 2026, InochiVTuber contributors",
+     "licenseURL": "https://opensource.org/license/bsd-2-clause"
+    },
+    "malformed_meshes": [],
+    "invalid_texture_refs": [],
+    "trailing_bytes": 0
+   },
+   "original_para_salvo_1": {
+    "diferencas_documentadas": [
+     {
+      "campo": "meta",
+      "antes": {
+       "name": "Q01 anime-150",
+       "version": "0.8.7",
+       "rigger": "Gerador procedural Q01",
+       "artist": "InochiVTuber contributors",
+       "copyright": "Copyright (c) 2026, InochiVTuber contributors",
+       "licenseURL": "https://opensource.org/license/bsd-2-clause"
+      },
+      "depois": {
+       "name": "Q01 anime-150",
+       "version": "v0.8.7",
+       "rigger": "Gerador procedural Q01",
+       "artist": "InochiVTuber contributors",
+       "copyright": "Copyright (c) 2026, InochiVTuber contributors",
+       "licenseURL": "https://opensource.org/license/bsd-2-clause",
+       "contact": null,
+       "reference": null,
+       "preservePixels": false
+      },
+      "justificativa": "Ao salvar, o SDK grava a própria versão em meta.version ('v0.8.7'; o Aka trazia 'v0.7.1-39-g59837f6', o Midori 'v0.7.2-120-g7989a2c', as fixtures procedurais '0.8.7'), grava como null os campos de texto vazios (o Midori tinha name e reference '') e grava os campos opcionais ausentes com padrão (contact e reference null, preservePixels false). A regra confere que o resto de meta fica igual."
+     }
+    ],
+    "diferencas_nao_documentadas": []
+   },
+   "salvo_1_para_salvo_2": {
+    "diferencas_documentadas": [],
+    "diferencas_nao_documentadas": []
+   },
+   "salvo_1_igual_salvo_2_em_bytes": true,
+   "texturas_original_para_salvo_1": {
+    "comparavel": true,
+    "nos_com_textura": 150,
+    "slots": [
+     150,
+     150
+    ],
+    "mesma_ordem_de_slots": false,
+    "nos_com_pixels_diferentes": 0,
+    "nos_com_referencias_reescritas": 149,
+    "exemplo_referencias_reescritas": [
+     [
+      24,
+      4294967295,
+      4294967295
+     ],
+     [
+      6,
+      4294967295,
+      4294967295
+     ]
+    ],
+    "aprovado": true
+   },
+   "texturas_salvo_1_para_salvo_2": {
+    "comparavel": true,
+    "nos_com_textura": 150,
+    "slots": [
+     150,
+     150
+    ],
+    "mesma_ordem_de_slots": true,
+    "nos_com_pixels_diferentes": 0,
+    "nos_com_referencias_reescritas": 0,
+    "exemplo_referencias_reescritas": null,
+    "aprovado": true
+   },
+   "m13": {
+    "comparavel": true,
+    "largura": 917,
+    "altura": 689,
+    "pixels_dentro_4": 1.0,
+    "ssim_blocos_8": 1.0,
+    "fracao_nao_transparente": 0.2139,
+    "identico": true,
+    "aprovado": true
+   },
+   "original_preservado": true,
+   "aprovado": true
+  },
+  {
+   "fixture": "assimetrico-400.inx",
+   "processo_1": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\assimetrico-400\\original\\assimetrico-400.inx",
+      "dialogos": [],
+      "duracao_ms": 229.828,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 799
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.01,
+      "indice": 2,
+      "nos": 405,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\assimetrico-400\\original\\assimetrico-400.inx",
+      "t_ms": 1362,
+      "texturas": 400
+     },
+     {
+      "acao": "esperar",
+      "dialogos": [],
+      "duracao_ms": 0.001,
+      "indice": 3,
+      "ok": true,
+      "t_ms": 1574
+     },
+     {
+      "acao": "capturar",
+      "altura": 689,
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\assimetrico-400\\captura-1.rgba",
+      "dialogos": [],
+      "duracao_ms": 3.439,
+      "indice": 4,
+      "largura": 917,
+      "ok": true,
+      "t_ms": 3677
+     },
+     {
+      "acao": "salvar_como",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\assimetrico-400\\salvo-1\\assimetrico-400.inx",
+      "dialogos": [],
+      "duracao_ms": 19.778,
+      "indice": 5,
+      "ok": true,
+      "t_ms": 3879
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.005,
+      "indice": 6,
+      "nos": 405,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\assimetrico-400\\salvo-1\\assimetrico-400.inx",
+      "t_ms": 4100,
+      "texturas": 400
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": []
+   },
+   "processo_2": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\assimetrico-400\\salvo-1\\assimetrico-400.inx",
+      "dialogos": [],
+      "duracao_ms": 236.691,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 816
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.008,
+      "indice": 2,
+      "nos": 405,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\assimetrico-400\\salvo-1\\assimetrico-400.inx",
+      "t_ms": 1374,
+      "texturas": 400
+     },
+     {
+      "acao": "esperar",
+      "dialogos": [],
+      "duracao_ms": 0.001,
+      "indice": 3,
+      "ok": true,
+      "t_ms": 1580
+     },
+     {
+      "acao": "capturar",
+      "altura": 689,
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\assimetrico-400\\captura-2.rgba",
+      "dialogos": [],
+      "duracao_ms": 1.561,
+      "indice": 4,
+      "largura": 917,
+      "ok": true,
+      "t_ms": 3658
+     },
+     {
+      "acao": "salvar_como",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\assimetrico-400\\salvo-2\\assimetrico-400.inx",
+      "dialogos": [],
+      "duracao_ms": 19.409,
+      "indice": 5,
+      "ok": true,
+      "t_ms": 3864
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.01,
+      "indice": 6,
+      "nos": 405,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc05\\assimetrico-400\\salvo-2\\assimetrico-400.inx",
+      "t_ms": 4089,
+      "texturas": 400
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": []
+   },
+   "failures": [],
+   "medicoes_original": {
+    "nodes": 405,
+    "node_types": {
+     "Node": 5,
+     "Part": 400
+    },
+    "drawables": 400,
+    "masked_drawables": 0,
+    "max_depth": 2,
+    "vertices": 1608,
+    "triangles": 808,
+    "max_vertices_per_mesh": 8,
+    "grid_meshes": 0,
+    "parameters": 3,
+    "parameters_2d": 0,
+    "bindings": 3,
+    "automation": 0,
+    "animations": 0,
+    "physics": {
+     "gravity": 9.8,
+     "pixelsPerMeter": 1000
+    },
+    "textures": 400,
+    "texture_max_width": 64,
+    "texture_max_height": 64,
+    "texture_encodings": [
+     "TGA"
+    ],
+    "extension_names": [],
+    "meta": {
+     "name": "Q01 assimetrico-400",
+     "version": "0.8.7",
+     "rigger": "Gerador procedural Q01",
+     "artist": "InochiVTuber contributors",
+     "copyright": "Copyright (c) 2026, InochiVTuber contributors",
+     "licenseURL": "https://opensource.org/license/bsd-2-clause"
+    },
+    "malformed_meshes": [],
+    "invalid_texture_refs": [],
+    "trailing_bytes": 0
+   },
+   "original_para_salvo_1": {
+    "diferencas_documentadas": [
+     {
+      "campo": "meta",
+      "antes": {
+       "name": "Q01 assimetrico-400",
+       "version": "0.8.7",
+       "rigger": "Gerador procedural Q01",
+       "artist": "InochiVTuber contributors",
+       "copyright": "Copyright (c) 2026, InochiVTuber contributors",
+       "licenseURL": "https://opensource.org/license/bsd-2-clause"
+      },
+      "depois": {
+       "name": "Q01 assimetrico-400",
+       "version": "v0.8.7",
+       "rigger": "Gerador procedural Q01",
+       "artist": "InochiVTuber contributors",
+       "copyright": "Copyright (c) 2026, InochiVTuber contributors",
+       "licenseURL": "https://opensource.org/license/bsd-2-clause",
+       "contact": null,
+       "reference": null,
+       "preservePixels": false
+      },
+      "justificativa": "Ao salvar, o SDK grava a própria versão em meta.version ('v0.8.7'; o Aka trazia 'v0.7.1-39-g59837f6', o Midori 'v0.7.2-120-g7989a2c', as fixtures procedurais '0.8.7'), grava como null os campos de texto vazios (o Midori tinha name e reference '') e grava os campos opcionais ausentes com padrão (contact e reference null, preservePixels false). A regra confere que o resto de meta fica igual."
+     }
+    ],
+    "diferencas_nao_documentadas": []
+   },
+   "salvo_1_para_salvo_2": {
+    "diferencas_documentadas": [],
+    "diferencas_nao_documentadas": []
+   },
+   "salvo_1_igual_salvo_2_em_bytes": true,
+   "texturas_original_para_salvo_1": {
+    "comparavel": true,
+    "nos_com_textura": 400,
+    "slots": [
+     400,
+     400
+    ],
+    "mesma_ordem_de_slots": false,
+    "nos_com_pixels_diferentes": 0,
+    "nos_com_referencias_reescritas": 396,
+    "exemplo_referencias_reescritas": [
+     [
+      1,
+      4294967295,
+      4294967295
+     ],
+     [
+      100,
+      4294967295,
+      4294967295
+     ]
+    ],
+    "aprovado": true
+   },
+   "texturas_salvo_1_para_salvo_2": {
+    "comparavel": true,
+    "nos_com_textura": 400,
+    "slots": [
+     400,
+     400
+    ],
+    "mesma_ordem_de_slots": true,
+    "nos_com_pixels_diferentes": 0,
+    "nos_com_referencias_reescritas": 0,
+    "exemplo_referencias_reescritas": null,
+    "aprovado": true
+   },
+   "m13": {
+    "comparavel": true,
+    "largura": 917,
+    "altura": 689,
+    "pixels_dentro_4": 1.0,
+    "ssim_blocos_8": 1.0,
+    "fracao_nao_transparente": 0.3176,
+    "identico": true,
+    "aprovado": true
+   },
+   "original_preservado": true,
+   "aprovado": true
+  }
+ ],
+ "qc09": [
+  {
+   "arquivo": "invalid-empty.inx",
+   "comportamento": "recusou_com_mensagem",
+   "descartavel_aberto": true,
+   "projeto_preservado": true,
+   "mensagem": "Invalid data format for Inochi Creator INX\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033055.1593611.txt",
+   "aprovado": true,
+   "saida_normal": true,
+   "arquivos_inalterados": true,
+   "achados": [
+    "A06-QC09-RELATORIO: arquivo inválido gera relatório de erro do programa e a mensagem pede para enviá-lo aos desenvolvedores (mensagem enganosa para arquivo do usuário)"
+   ],
+   "execucao": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-empty\\projeto\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 19.338,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 808
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.003,
+      "indice": 2,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-empty\\projeto\\chibi-30.inx",
+      "t_ms": 1040,
+      "texturas": 30
+     },
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-empty\\invalido\\invalid-empty.inx",
+      "dialogos": [
+       "Invalid data format for Inochi Creator INX\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033055.1593611.txt"
+      ],
+      "duracao_ms": 55.546,
+      "indice": 3,
+      "ok": false,
+      "t_ms": 1135
+     },
+     {
+      "acao": "estado",
+      "dialogos": [
+       "Invalid data format for Inochi Creator INX\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033055.1593611.txt"
+      ],
+      "duracao_ms": 0.005,
+      "indice": 4,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-empty\\projeto\\chibi-30.inx",
+      "t_ms": 1308,
+      "texturas": 30
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": [
+     "inochi-creator-runtime-error-20261203T033055.1593611.txt"
+    ]
+   }
+  },
+  {
+   "arquivo": "invalid-json-length.inx",
+   "comportamento": "recusou_com_mensagem",
+   "descartavel_aberto": true,
+   "projeto_preservado": true,
+   "mensagem": "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033057.8362083.txt",
+   "aprovado": true,
+   "saida_normal": true,
+   "arquivos_inalterados": true,
+   "achados": [
+    "A06-QC09-RELATORIO: arquivo inválido gera relatório de erro do programa e a mensagem pede para enviá-lo aos desenvolvedores (mensagem enganosa para arquivo do usuário)"
+   ],
+   "execucao": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-json-length\\projeto\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 19.444,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 799
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.003,
+      "indice": 2,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-json-length\\projeto\\chibi-30.inx",
+      "t_ms": 1034,
+      "texturas": 30
+     },
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-json-length\\invalido\\invalid-json-length.inx",
+      "dialogos": [
+       "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033057.8362083.txt"
+      ],
+      "duracao_ms": 10.753,
+      "indice": 3,
+      "ok": false,
+      "t_ms": 1130
+     },
+     {
+      "acao": "estado",
+      "dialogos": [
+       "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033057.8362083.txt"
+      ],
+      "duracao_ms": 0.005,
+      "indice": 4,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-json-length\\projeto\\chibi-30.inx",
+      "t_ms": 1256,
+      "texturas": 30
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": [
+     "inochi-creator-runtime-error-20261203T033057.8362083.txt"
+    ]
+   }
+  },
+  {
+   "arquivo": "invalid-json.inx",
+   "comportamento": "recusou_com_mensagem",
+   "descartavel_aberto": true,
+   "projeto_preservado": true,
+   "mensagem": "unexpected end of input data after '{'\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033100.4389864.txt",
+   "aprovado": true,
+   "saida_normal": true,
+   "arquivos_inalterados": true,
+   "achados": [
+    "A06-QC09-RELATORIO: arquivo inválido gera relatório de erro do programa e a mensagem pede para enviá-lo aos desenvolvedores (mensagem enganosa para arquivo do usuário)"
+   ],
+   "execucao": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-json\\projeto\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 18.461,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 795
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.003,
+      "indice": 2,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-json\\projeto\\chibi-30.inx",
+      "t_ms": 1027,
+      "texturas": 30
+     },
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-json\\invalido\\invalid-json.inx",
+      "dialogos": [
+       "unexpected end of input data after '{'\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033100.4389864.txt"
+      ],
+      "duracao_ms": 8.659,
+      "indice": 3,
+      "ok": false,
+      "t_ms": 1123
+     },
+     {
+      "acao": "estado",
+      "dialogos": [
+       "unexpected end of input data after '{'\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033100.4389864.txt"
+      ],
+      "duracao_ms": 0.003,
+      "indice": 4,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-json\\projeto\\chibi-30.inx",
+      "t_ms": 1244,
+      "texturas": 30
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": [
+     "inochi-creator-runtime-error-20261203T033100.4389864.txt"
+    ]
+   }
+  },
+  {
+   "arquivo": "invalid-magic.inx",
+   "comportamento": "recusou_com_mensagem",
+   "descartavel_aberto": true,
+   "projeto_preservado": true,
+   "mensagem": "Invalid data format for Inochi Creator INX\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033103.0409262.txt",
+   "aprovado": true,
+   "saida_normal": true,
+   "arquivos_inalterados": true,
+   "achados": [
+    "A06-QC09-RELATORIO: arquivo inválido gera relatório de erro do programa e a mensagem pede para enviá-lo aos desenvolvedores (mensagem enganosa para arquivo do usuário)"
+   ],
+   "execucao": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-magic\\projeto\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 19.302,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 796
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.005,
+      "indice": 2,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-magic\\projeto\\chibi-30.inx",
+      "t_ms": 1031,
+      "texturas": 30
+     },
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-magic\\invalido\\invalid-magic.inx",
+      "dialogos": [
+       "Invalid data format for Inochi Creator INX\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033103.0409262.txt"
+      ],
+      "duracao_ms": 8.816,
+      "indice": 3,
+      "ok": false,
+      "t_ms": 1128
+     },
+     {
+      "acao": "estado",
+      "dialogos": [
+       "Invalid data format for Inochi Creator INX\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033103.0409262.txt"
+      ],
+      "duracao_ms": 0.005,
+      "indice": 4,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-magic\\projeto\\chibi-30.inx",
+      "t_ms": 1253,
+      "texturas": 30
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": [
+     "inochi-creator-runtime-error-20261203T033103.0409262.txt"
+    ]
+   }
+  },
+  {
+   "arquivo": "invalid-mesh-index.inx",
+   "comportamento": "aceitou",
+   "descartavel_aberto": true,
+   "projeto_preservado": false,
+   "mensagem": null,
+   "aprovado": false,
+   "saida_normal": true,
+   "arquivos_inalterados": true,
+   "achados": [
+    "arquivo inválido aceito pelo editor"
+   ],
+   "execucao": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-mesh-index\\projeto\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 18.555,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 796
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.004,
+      "indice": 2,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-mesh-index\\projeto\\chibi-30.inx",
+      "t_ms": 1023,
+      "texturas": 30
+     },
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-mesh-index\\invalido\\invalid-mesh-index.inx",
+      "dialogos": [],
+      "duracao_ms": 18.348,
+      "indice": 3,
+      "ok": true,
+      "t_ms": 1119
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.004,
+      "indice": 4,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-mesh-index\\invalido\\invalid-mesh-index.inx",
+      "t_ms": 1234,
+      "texturas": 30
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": []
+   }
+  },
+  {
+   "arquivo": "invalid-texture-reference.inx",
+   "comportamento": "aceitou",
+   "descartavel_aberto": true,
+   "projeto_preservado": false,
+   "mensagem": null,
+   "aprovado": false,
+   "saida_normal": true,
+   "arquivos_inalterados": true,
+   "achados": [
+    "arquivo inválido aceito pelo editor"
+   ],
+   "execucao": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-texture-reference\\projeto\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 18.365,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 795
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.003,
+      "indice": 2,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-texture-reference\\projeto\\chibi-30.inx",
+      "t_ms": 1027,
+      "texturas": 30
+     },
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-texture-reference\\invalido\\invalid-texture-reference.inx",
+      "dialogos": [],
+      "duracao_ms": 17.328,
+      "indice": 3,
+      "ok": true,
+      "t_ms": 1124
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.004,
+      "indice": 4,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-texture-reference\\invalido\\invalid-texture-reference.inx",
+      "t_ms": 1237,
+      "texturas": 30
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": []
+   }
+  },
+  {
+   "arquivo": "invalid-texture-truncated.inx",
+   "comportamento": "recusou_com_mensagem",
+   "descartavel_aberto": true,
+   "projeto_preservado": true,
+   "mensagem": "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033110.8265378.txt",
+   "aprovado": true,
+   "saida_normal": true,
+   "arquivos_inalterados": true,
+   "achados": [
+    "A06-QC09-RELATORIO: arquivo inválido gera relatório de erro do programa e a mensagem pede para enviá-lo aos desenvolvedores (mensagem enganosa para arquivo do usuário)"
+   ],
+   "execucao": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-texture-truncated\\projeto\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 18.688,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 799
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.003,
+      "indice": 2,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-texture-truncated\\projeto\\chibi-30.inx",
+      "t_ms": 1030,
+      "texturas": 30
+     },
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-texture-truncated\\invalido\\invalid-texture-truncated.inx",
+      "dialogos": [
+       "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033110.8265378.txt"
+      ],
+      "duracao_ms": 24.107,
+      "indice": 3,
+      "ok": false,
+      "t_ms": 1127
+     },
+     {
+      "acao": "estado",
+      "dialogos": [
+       "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033110.8265378.txt"
+      ],
+      "duracao_ms": 0.003,
+      "indice": 4,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\invalid-texture-truncated\\projeto\\chibi-30.inx",
+      "t_ms": 1262,
+      "texturas": 30
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": [
+     "inochi-creator-runtime-error-20261203T033110.8265378.txt"
+    ]
+   }
+  },
+  {
+   "arquivo": "Aka-json-corrompido.inx",
+   "comportamento": "recusou_com_mensagem",
+   "descartavel_aberto": true,
+   "projeto_preservado": true,
+   "mensagem": "expected ',' or `]` when parsing array\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033113.798975.txt",
+   "aprovado": true,
+   "saida_normal": true,
+   "arquivos_inalterados": true,
+   "achados": [
+    "A06-QC09-RELATORIO: arquivo inválido gera relatório de erro do programa e a mensagem pede para enviá-lo aos desenvolvedores (mensagem enganosa para arquivo do usuário)"
+   ],
+   "execucao": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-json-corrompido\\projeto\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 18.22,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 801
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.004,
+      "indice": 2,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-json-corrompido\\projeto\\chibi-30.inx",
+      "t_ms": 1032,
+      "texturas": 30
+     },
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-json-corrompido\\invalido\\Aka-json-corrompido.inx",
+      "dialogos": [
+       "expected ',' or `]` when parsing array\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033113.798975.txt"
+      ],
+      "duracao_ms": 367.007,
+      "indice": 3,
+      "ok": false,
+      "t_ms": 1126
+     },
+     {
+      "acao": "estado",
+      "dialogos": [
+       "expected ',' or `]` when parsing array\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033113.798975.txt"
+      ],
+      "duracao_ms": 0.004,
+      "indice": 4,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-json-corrompido\\projeto\\chibi-30.inx",
+      "t_ms": 1605,
+      "texturas": 30
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": [
+     "inochi-creator-runtime-error-20261203T033113.798975.txt"
+    ]
+   }
+  },
+  {
+   "arquivo": "Aka-json-tamanho-enorme.inx",
+   "comportamento": "recusou_com_mensagem",
+   "descartavel_aberto": true,
+   "projeto_preservado": true,
+   "mensagem": "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033116.4406968.txt",
+   "aprovado": true,
+   "saida_normal": true,
+   "arquivos_inalterados": true,
+   "achados": [
+    "A06-QC09-RELATORIO: arquivo inválido gera relatório de erro do programa e a mensagem pede para enviá-lo aos desenvolvedores (mensagem enganosa para arquivo do usuário)"
+   ],
+   "execucao": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-json-tamanho-enorme\\projeto\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 18.631,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 797
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.003,
+      "indice": 2,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-json-tamanho-enorme\\projeto\\chibi-30.inx",
+      "t_ms": 1029,
+      "texturas": 30
+     },
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-json-tamanho-enorme\\invalido\\Aka-json-tamanho-enorme.inx",
+      "dialogos": [
+       "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033116.4406968.txt"
+      ],
+      "duracao_ms": 12.673,
+      "indice": 3,
+      "ok": false,
+      "t_ms": 1124
+     },
+     {
+      "acao": "estado",
+      "dialogos": [
+       "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033116.4406968.txt"
+      ],
+      "duracao_ms": 0.003,
+      "indice": 4,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-json-tamanho-enorme\\projeto\\chibi-30.inx",
+      "t_ms": 1249,
+      "texturas": 30
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": [
+     "inochi-creator-runtime-error-20261203T033116.4406968.txt"
+    ]
+   }
+  },
+  {
+   "arquivo": "Aka-json-truncado.inx",
+   "comportamento": "recusou_com_mensagem",
+   "descartavel_aberto": true,
+   "projeto_preservado": true,
+   "mensagem": "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033119.0615083.txt",
+   "aprovado": true,
+   "saida_normal": true,
+   "arquivos_inalterados": true,
+   "achados": [
+    "A06-QC09-RELATORIO: arquivo inválido gera relatório de erro do programa e a mensagem pede para enviá-lo aos desenvolvedores (mensagem enganosa para arquivo do usuário)"
+   ],
+   "execucao": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-json-truncado\\projeto\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 19.873,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 795
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.003,
+      "indice": 2,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-json-truncado\\projeto\\chibi-30.inx",
+      "t_ms": 1030,
+      "texturas": 30
+     },
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-json-truncado\\invalido\\Aka-json-truncado.inx",
+      "dialogos": [
+       "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033119.0615083.txt"
+      ],
+      "duracao_ms": 8.285,
+      "indice": 3,
+      "ok": false,
+      "t_ms": 1127
+     },
+     {
+      "acao": "estado",
+      "dialogos": [
+       "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033119.0615083.txt"
+      ],
+      "duracao_ms": 0.004,
+      "indice": 4,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-json-truncado\\projeto\\chibi-30.inx",
+      "t_ms": 1250,
+      "texturas": 30
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": [
+     "inochi-creator-runtime-error-20261203T033119.0615083.txt"
+    ]
+   }
+  },
+  {
+   "arquivo": "Aka-magico-invalido.inx",
+   "comportamento": "recusou_com_mensagem",
+   "descartavel_aberto": true,
+   "projeto_preservado": true,
+   "mensagem": "Invalid data format for Inochi Creator INX\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033121.6952706.txt",
+   "aprovado": true,
+   "saida_normal": true,
+   "arquivos_inalterados": true,
+   "achados": [
+    "A06-QC09-RELATORIO: arquivo inválido gera relatório de erro do programa e a mensagem pede para enviá-lo aos desenvolvedores (mensagem enganosa para arquivo do usuário)"
+   ],
+   "execucao": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-magico-invalido\\projeto\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 19.921,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 797
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.003,
+      "indice": 2,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-magico-invalido\\projeto\\chibi-30.inx",
+      "t_ms": 1025,
+      "texturas": 30
+     },
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-magico-invalido\\invalido\\Aka-magico-invalido.inx",
+      "dialogos": [
+       "Invalid data format for Inochi Creator INX\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033121.6952706.txt"
+      ],
+      "duracao_ms": 13.139,
+      "indice": 3,
+      "ok": false,
+      "t_ms": 1122
+     },
+     {
+      "acao": "estado",
+      "dialogos": [
+       "Invalid data format for Inochi Creator INX\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033121.6952706.txt"
+      ],
+      "duracao_ms": 0.003,
+      "indice": 4,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-magico-invalido\\projeto\\chibi-30.inx",
+      "t_ms": 1247,
+      "texturas": 30
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": [
+     "inochi-creator-runtime-error-20261203T033121.6952706.txt"
+    ]
+   }
+  },
+  {
+   "arquivo": "Aka-secao-texturas-errada.inx",
+   "comportamento": "recusou_com_mensagem",
+   "descartavel_aberto": true,
+   "projeto_preservado": true,
+   "mensagem": "Expected Texture Blob section, got nothing!\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033124.3592006.txt",
+   "aprovado": true,
+   "saida_normal": true,
+   "arquivos_inalterados": true,
+   "achados": [
+    "A06-QC09-RELATORIO: arquivo inválido gera relatório de erro do programa e a mensagem pede para enviá-lo aos desenvolvedores (mensagem enganosa para arquivo do usuário)"
+   ],
+   "execucao": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-secao-texturas-errada\\projeto\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 24.083,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 798
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.004,
+      "indice": 2,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-secao-texturas-errada\\projeto\\chibi-30.inx",
+      "t_ms": 1038,
+      "texturas": 30
+     },
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-secao-texturas-errada\\invalido\\Aka-secao-texturas-errada.inx",
+      "dialogos": [
+       "Expected Texture Blob section, got nothing!\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033124.3592006.txt"
+      ],
+      "duracao_ms": 12.827,
+      "indice": 3,
+      "ok": false,
+      "t_ms": 1137
+     },
+     {
+      "acao": "estado",
+      "dialogos": [
+       "Expected Texture Blob section, got nothing!\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033124.3592006.txt"
+      ],
+      "duracao_ms": 0.004,
+      "indice": 4,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-secao-texturas-errada\\projeto\\chibi-30.inx",
+      "t_ms": 1262,
+      "texturas": 30
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": [
+     "inochi-creator-runtime-error-20261203T033124.3592006.txt"
+    ]
+   }
+  },
+  {
+   "arquivo": "Aka-sem-secao-texturas.inx",
+   "comportamento": "recusou_com_mensagem",
+   "descartavel_aberto": true,
+   "projeto_preservado": true,
+   "mensagem": "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033127.0475005.txt",
+   "aprovado": true,
+   "saida_normal": true,
+   "arquivos_inalterados": true,
+   "achados": [
+    "A06-QC09-RELATORIO: arquivo inválido gera relatório de erro do programa e a mensagem pede para enviá-lo aos desenvolvedores (mensagem enganosa para arquivo do usuário)"
+   ],
+   "execucao": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-sem-secao-texturas\\projeto\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 19.488,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 855
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.003,
+      "indice": 2,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-sem-secao-texturas\\projeto\\chibi-30.inx",
+      "t_ms": 1086,
+      "texturas": 30
+     },
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-sem-secao-texturas\\invalido\\Aka-sem-secao-texturas.inx",
+      "dialogos": [
+       "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033127.0475005.txt"
+      ],
+      "duracao_ms": 9.19,
+      "indice": 3,
+      "ok": false,
+      "t_ms": 1183
+     },
+     {
+      "acao": "estado",
+      "dialogos": [
+       "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033127.0475005.txt"
+      ],
+      "duracao_ms": 0.003,
+      "indice": 4,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-sem-secao-texturas\\projeto\\chibi-30.inx",
+      "t_ms": 1304,
+      "texturas": 30
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": [
+     "inochi-creator-runtime-error-20261203T033127.0475005.txt"
+    ]
+   }
+  },
+  {
+   "arquivo": "Aka-so-magico.inx",
+   "comportamento": "recusou_com_mensagem",
+   "descartavel_aberto": true,
+   "projeto_preservado": true,
+   "mensagem": "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033129.6375796.txt",
+   "aprovado": true,
+   "saida_normal": true,
+   "arquivos_inalterados": true,
+   "achados": [
+    "A06-QC09-RELATORIO: arquivo inválido gera relatório de erro do programa e a mensagem pede para enviá-lo aos desenvolvedores (mensagem enganosa para arquivo do usuário)"
+   ],
+   "execucao": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-so-magico\\projeto\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 18.66,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 793
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.003,
+      "indice": 2,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-so-magico\\projeto\\chibi-30.inx",
+      "t_ms": 1022,
+      "texturas": 30
+     },
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-so-magico\\invalido\\Aka-so-magico.inx",
+      "dialogos": [
+       "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033129.6375796.txt"
+      ],
+      "duracao_ms": 8.689,
+      "indice": 3,
+      "ok": false,
+      "t_ms": 1119
+     },
+     {
+      "acao": "estado",
+      "dialogos": [
+       "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033129.6375796.txt"
+      ],
+      "duracao_ms": 0.004,
+      "indice": 4,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-so-magico\\projeto\\chibi-30.inx",
+      "t_ms": 1243,
+      "texturas": 30
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": [
+     "inochi-creator-runtime-error-20261203T033129.6375796.txt"
+    ]
+   }
+  },
+  {
+   "arquivo": "Aka-textura-tamanho-enorme.inx",
+   "comportamento": "recusou_com_mensagem",
+   "descartavel_aberto": true,
+   "projeto_preservado": true,
+   "mensagem": "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033132.2762263.txt",
+   "aprovado": true,
+   "saida_normal": true,
+   "arquivos_inalterados": true,
+   "achados": [
+    "A06-QC09-RELATORIO: arquivo inválido gera relatório de erro do programa e a mensagem pede para enviá-lo aos desenvolvedores (mensagem enganosa para arquivo do usuário)"
+   ],
+   "execucao": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-textura-tamanho-enorme\\projeto\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 19.653,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 798
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.002,
+      "indice": 2,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-textura-tamanho-enorme\\projeto\\chibi-30.inx",
+      "t_ms": 1031,
+      "texturas": 30
+     },
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-textura-tamanho-enorme\\invalido\\Aka-textura-tamanho-enorme.inx",
+      "dialogos": [
+       "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033132.2762263.txt"
+      ],
+      "duracao_ms": 14.505,
+      "indice": 3,
+      "ok": false,
+      "t_ms": 1128
+     },
+     {
+      "acao": "estado",
+      "dialogos": [
+       "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033132.2762263.txt"
+      ],
+      "duracao_ms": 0.003,
+      "indice": 4,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-textura-tamanho-enorme\\projeto\\chibi-30.inx",
+      "t_ms": 1256,
+      "texturas": 30
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": [
+     "inochi-creator-runtime-error-20261203T033132.2762263.txt"
+    ]
+   }
+  },
+  {
+   "arquivo": "Aka-textura-truncada.inx",
+   "comportamento": "recusou_com_mensagem",
+   "descartavel_aberto": true,
+   "projeto_preservado": true,
+   "mensagem": "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033134.9972269.txt",
+   "aprovado": true,
+   "saida_normal": true,
+   "arquivos_inalterados": true,
+   "achados": [
+    "A06-QC09-RELATORIO: arquivo inválido gera relatório de erro do programa e a mensagem pede para enviá-lo aos desenvolvedores (mensagem enganosa para arquivo do usuário)"
+   ],
+   "execucao": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-textura-truncada\\projeto\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 18.435,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 794
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.003,
+      "indice": 2,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-textura-truncada\\projeto\\chibi-30.inx",
+      "t_ms": 1024,
+      "texturas": 30
+     },
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-textura-truncada\\invalido\\Aka-textura-truncada.inx",
+      "dialogos": [
+       "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033134.9972269.txt"
+      ],
+      "duracao_ms": 8.922,
+      "indice": 3,
+      "ok": false,
+      "t_ms": 1122
+     },
+     {
+      "acao": "estado",
+      "dialogos": [
+       "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033134.9972269.txt"
+      ],
+      "duracao_ms": 0.002,
+      "indice": 4,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-textura-truncada\\projeto\\chibi-30.inx",
+      "t_ms": 1242,
+      "texturas": 30
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": [
+     "inochi-creator-runtime-error-20261203T033134.9972269.txt"
+    ]
+   }
+  },
+  {
+   "arquivo": "Aka-ultimo-byte-removido.inx",
+   "comportamento": "recusou_com_mensagem",
+   "descartavel_aberto": true,
+   "projeto_preservado": true,
+   "mensagem": "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033138.1111802.txt",
+   "aprovado": true,
+   "saida_normal": true,
+   "arquivos_inalterados": true,
+   "achados": [
+    "A06-QC09-RELATORIO: arquivo inválido gera relatório de erro do programa e a mensagem pede para enviá-lo aos desenvolvedores (mensagem enganosa para arquivo do usuário)"
+   ],
+   "execucao": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-ultimo-byte-removido\\projeto\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 19.249,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 792
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.003,
+      "indice": 2,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-ultimo-byte-removido\\projeto\\chibi-30.inx",
+      "t_ms": 1023,
+      "texturas": 30
+     },
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-ultimo-byte-removido\\invalido\\Aka-ultimo-byte-removido.inx",
+      "dialogos": [
+       "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033138.1111802.txt"
+      ],
+      "duracao_ms": 361.365,
+      "indice": 3,
+      "ok": false,
+      "t_ms": 1120
+     },
+     {
+      "acao": "estado",
+      "dialogos": [
+       "Corrupted INP file: data goes past the end of the file\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033138.1111802.txt"
+      ],
+      "duracao_ms": 0.004,
+      "indice": 4,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-ultimo-byte-removido\\projeto\\chibi-30.inx",
+      "t_ms": 1594,
+      "texturas": 30
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": [
+     "inochi-creator-runtime-error-20261203T033138.1111802.txt"
+    ]
+   }
+  },
+  {
+   "arquivo": "Aka-vazio.inx",
+   "comportamento": "recusou_com_mensagem",
+   "descartavel_aberto": true,
+   "projeto_preservado": true,
+   "mensagem": "Invalid data format for Inochi Creator INX\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033140.7581909.txt",
+   "aprovado": true,
+   "saida_normal": true,
+   "arquivos_inalterados": true,
+   "achados": [
+    "A06-QC09-RELATORIO: arquivo inválido gera relatório de erro do programa e a mensagem pede para enviá-lo aos desenvolvedores (mensagem enganosa para arquivo do usuário)"
+   ],
+   "execucao": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true,
+    "passos": [
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-vazio\\projeto\\chibi-30.inx",
+      "dialogos": [],
+      "duracao_ms": 19.135,
+      "indice": 1,
+      "ok": true,
+      "t_ms": 795
+     },
+     {
+      "acao": "estado",
+      "dialogos": [],
+      "duracao_ms": 0.003,
+      "indice": 2,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-vazio\\projeto\\chibi-30.inx",
+      "t_ms": 1025,
+      "texturas": 30
+     },
+     {
+      "acao": "abrir",
+      "arquivo": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-vazio\\invalido\\Aka-vazio.inx",
+      "dialogos": [
+       "Invalid data format for Inochi Creator INX\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033140.7581909.txt"
+      ],
+      "duracao_ms": 8.725,
+      "indice": 3,
+      "ok": false,
+      "t_ms": 1121
+     },
+     {
+      "acao": "estado",
+      "dialogos": [
+       "Invalid data format for Inochi Creator INX\n\nPlease report this file to the developers:\n\nC:\\Users\\runneradmin\\Desktop\\inochi-creator-runtime-error-20261203T033140.7581909.txt"
+      ],
+      "duracao_ms": 0.003,
+      "indice": 4,
+      "nos": 35,
+      "ok": true,
+      "parametros": 3,
+      "projeto": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\ivt-a06-rt-nxxvu7jo\\qc09\\Aka-vazio\\projeto\\chibi-30.inx",
+      "t_ms": 1243,
+      "texturas": 30
+     }
+    ],
+    "crashdumps": [],
+    "relatorios_de_erro": [
+     "inochi-creator-runtime-error-20261203T033140.7581909.txt"
+    ]
+   }
+  }
+ ],
+ "qc05_aprovado": true,
+ "qc09_resumo": {
+  "invalid-empty.inx": "recusou_com_mensagem",
+  "invalid-json-length.inx": "recusou_com_mensagem",
+  "invalid-json.inx": "recusou_com_mensagem",
+  "invalid-magic.inx": "recusou_com_mensagem",
+  "invalid-mesh-index.inx": "aceitou",
+  "invalid-texture-reference.inx": "aceitou",
+  "invalid-texture-truncated.inx": "recusou_com_mensagem",
+  "Aka-json-corrompido.inx": "recusou_com_mensagem",
+  "Aka-json-tamanho-enorme.inx": "recusou_com_mensagem",
+  "Aka-json-truncado.inx": "recusou_com_mensagem",
+  "Aka-magico-invalido.inx": "recusou_com_mensagem",
+  "Aka-secao-texturas-errada.inx": "recusou_com_mensagem",
+  "Aka-sem-secao-texturas.inx": "recusou_com_mensagem",
+  "Aka-so-magico.inx": "recusou_com_mensagem",
+  "Aka-textura-tamanho-enorme.inx": "recusou_com_mensagem",
+  "Aka-textura-truncada.inx": "recusou_com_mensagem",
+  "Aka-ultimo-byte-removido.inx": "recusou_com_mensagem",
+  "Aka-vazio.inx": "recusou_com_mensagem"
+ },
+ "qc09_aprovados": 16,
+ "qc09_total": 18,
+ "clean_windows_validated": false,
+ "gpu_validated": false
+}

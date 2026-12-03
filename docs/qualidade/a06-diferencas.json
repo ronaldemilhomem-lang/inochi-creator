@@ -5,9 +5,15 @@
   {
    "campo": "meta",
    "passo": "original_para_salvo_1",
-   "fixtures": ["chibi-30.inx", "anime-150.inx", "assimetrico-400.inx"],
+   "fixtures": [
+    "Aka.inx",
+    "Midori.inx",
+    "chibi-30.inx",
+    "anime-150.inx",
+    "assimetrico-400.inx"
+   ],
    "regra": "meta_normalizada_pelo_sdk",
-   "justificativa": "As fixtures procedurais da Q01 gravam meta.version '0.8.7' e omitem os campos opcionais. Ao salvar, o SDK grava a própria versão ('v0.8.7') e os campos contact, reference (null) e preservePixels (false). Os demais campos de meta ficam iguais; a regra confere exatamente isso."
+   "justificativa": "Ao salvar, o SDK grava a própria versão em meta.version ('v0.8.7'; o Aka trazia 'v0.7.1-39-g59837f6', o Midori 'v0.7.2-120-g7989a2c', as fixtures procedurais '0.8.7'), grava como null os campos de texto vazios (o Midori tinha name e reference '') e grava os campos opcionais ausentes com padrão (contact e reference null, preservePixels false). A regra confere que o resto de meta fica igual."
   }
  ]
 }

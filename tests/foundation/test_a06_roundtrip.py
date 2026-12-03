@@ -36,12 +36,35 @@ class RoundtripTests(unittest.TestCase):
         self.assertTrue(rt.meta_normalized_by_sdk(before, after))
         self.assertFalse(rt.meta_normalized_by_sdk(before, dict(after, artist="y")))
         self.assertFalse(rt.meta_normalized_by_sdk(before, dict(after, preservePixels=True)))
+        empty = {"name": "", "version": "v0.7.2", "reference": ""}
+        self.assertTrue(rt.meta_normalized_by_sdk(empty, {"name": None, "version": "v0.8.7", "reference": None,
+                                                          "contact": None, "preservePixels": False}))
+        self.assertFalse(rt.meta_normalized_by_sdk({"name": "Midori"}, {"name": None, "version": "v0.8.7",
+                                                                         "contact": None, "reference": None,
+                                                                         "preservePixels": False}))
+        self.assertEqual(rt.used([5, 4294967295, -1, "x", 2], 6), [5, 2])
         allowed = [{"campo": "meta", "passo": "original_para_salvo_1", "fixtures": ["a.inx"],
                     "regra": "meta_normalizada_pelo_sdk", "justificativa": "j"}]
         diff = [{"campo": "meta", "antes": before, "depois": after}]
         self.assertEqual(len(rt.accepted(diff, allowed, "a.inx", "original_para_salvo_1")[0]), 1)
         self.assertEqual(len(rt.accepted(diff, allowed, "b.inx", "original_para_salvo_1")[1]), 1)
         self.assertEqual(len(rt.accepted(diff, allowed, "a.inx", "salvo_1_para_salvo_2")[1]), 1)
+
+    def test_texture_changes_are_classified_by_alpha(self):
+        header = struct.pack("<HHB", 2, 1, 4)
+        hidden = rt.pixel_changes(header + bytes([10, 20, 30, 0, 100, 100, 100, 128]),
+                                  header + bytes([0, 0, 0, 0, 101, 99, 100, 128]))
+        self.assertEqual((hidden["rgb_sob_alfa_zero"], hidden["rgb_sob_alfa_parcial"]), (1, 1))
+        self.assertTrue(rt.invisible_texture_change(hidden))
+        opaque = rt.pixel_changes(header + bytes([0, 0, 0, 0, 110, 100, 100, 255]),
+                                  header + bytes([0, 0, 0, 0, 100, 100, 100, 255]))
+        self.assertFalse(rt.invisible_texture_change(opaque))
+        alpha = rt.pixel_changes(header + bytes([0, 0, 0, 0, 1, 1, 1, 128]), header + bytes([0, 0, 0, 0, 1, 1, 1, 129]))
+        self.assertFalse(rt.invisible_texture_change(alpha))
+        far = rt.pixel_changes(header + bytes([0, 0, 0, 0, 100, 100, 100, 200]),
+                               header + bytes([0, 0, 0, 0, 110, 100, 100, 200]))
+        self.assertEqual(far["parcial_fora_do_arredondamento"], 1)
+        self.assertTrue(rt.pixel_changes(header + bytes(8), struct.pack("<HHB", 1, 2, 4) + bytes(8))["dimensoes_diferentes"])
 
     def test_m13_comparison(self):
         a = bytes([10, 10, 10, 255]) * 256
@@ -68,6 +91,21 @@ class RoundtripTests(unittest.TestCase):
         self.assertEqual((accepted["comportamento"], accepted["aprovado"]), ("aceitou", False))
         self.assertEqual(rt.qc09_verdict([open_ok], "/p")["comportamento"], "incompleto")
 
+    def test_qc06_poses_cover_neutral_limits_and_combination(self):
+        params = [{"name": "X", "is_vec2": False, "min": [-1, -1], "max": [1, 1], "defaults": [0, 0]},
+                  {"name": "XY", "is_vec2": True, "min": [-1, -2], "max": [1, 2], "defaults": [0, 0]}]
+        found = rt.poses(params)
+        self.assertEqual([p["pose"] for p in found], ["neutra", "X=min", "X=max", "XY=min", "XY=max", "combinacao_max"])
+        self.assertEqual(found[1]["valores"], {"X": [-1.0, 0.0]}, "parâmetro 1D mantém o eixo Y no padrão")
+        self.assertEqual(found[4]["valores"], {"XY": [1.0, 2.0]})
+        self.assertEqual(found[5]["valores"], {"X": [1.0, 0.0], "XY": [1.0, 2.0]})
+        self.assertEqual(len(rt.poses(params * 10, limit=12)), 1 + 2 * 12 + 1)
+        steps = rt.pose_steps(found[:2], Path("/c"), "original")
+        self.assertEqual([s["acao"] for s in steps],
+                         ["esperar", "capturar", "parametro", "esperar", "capturar", "parametro"])
+        self.assertEqual(steps[-1], {"acao": "parametro", "nome": "X", "valor": "neutro"})
+        self.assertTrue(all(isinstance(v, float) for v in found[1]["valores"]["X"]), "JSON com float para o D")
+
     def test_dump_split_and_exit_code(self):
         crash, reports = rt.split_dumps({"inochi-creator-crashdump-1.txt", "inochi-creator-runtime-error-2.txt"})
         self.assertEqual((crash, reports), (["inochi-creator-crashdump-1.txt"], ["inochi-creator-runtime-error-2.txt"]))
@@ -76,6 +114,8 @@ class RoundtripTests(unittest.TestCase):
         self.assertEqual(rt.exit_code({"qc05_aprovado": True, "qc09": [dict(ok, comportamento="caiu")]}), 1)
         self.assertEqual(rt.exit_code({"qc05_aprovado": True, "qc09": [dict(ok, arquivos_inalterados=False)]}), 1)
         self.assertEqual(rt.exit_code({"qc05_aprovado": False, "qc09": []}), 1)
+        self.assertEqual(rt.exit_code({"qc05_aprovado": True, "qc09": [], "qc06": [{"abre_e_responde": False}]}), 1)
+        self.assertEqual(rt.exit_code({"qc05_aprovado": True, "qc09": [], "qc06": [{"abre_e_responde": True}]}), 0)
 
 
 if __name__ == "__main__":

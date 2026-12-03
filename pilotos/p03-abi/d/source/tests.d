@@ -366,6 +366,25 @@ void testTransformRoundTrip() {
     expectStatus(ivt_piloto_transform(handle, original.ptr, count, infinite.ptr, forward.ptr, count),
             IVT_ERR_INVALID_ARGUMENT, "infinito na matriz");
 
+    float[6] extremeInput = [0, 0, 2, 0, 0, 2];
+    const inputBefore = extremeInput;
+    const float[6] overflowMatrix = [float.max, 0, 0, 1, 0, 0];
+    float[6] untouched = [99, 98, 97, 96, 95, 94];
+    const untouchedBefore = untouched;
+    expectStatus(ivt_piloto_transform(handle, extremeInput.ptr, 3, overflowMatrix.ptr, untouched.ptr, 3),
+            IVT_ERR_LIMIT_EXCEEDED, "overflow de saída com entradas finitas");
+    expect(untouched == untouchedBefore, "overflow escreveu resultado parcial no buffer");
+    const float[6] overflowY = [1, 0, 0, float.max, 0, 0];
+    expectStatus(ivt_piloto_transform(handle, extremeInput.ptr, 3, overflowY.ptr, untouched.ptr, 3),
+            IVT_ERR_LIMIT_EXCEEDED, "overflow apenas no eixo Y");
+    expect(untouched == untouchedBefore, "overflow Y escreveu resultado parcial no buffer");
+    expectStatus(ivt_piloto_transform(handle, extremeInput.ptr, 3, overflowMatrix.ptr, extremeInput.ptr, 3),
+            IVT_ERR_LIMIT_EXCEEDED, "overflow no lugar");
+    expect(extremeInput == inputBefore, "overflow no lugar corrompeu entrada");
+    expectStatus(ivt_piloto_transform(handle, extremeInput.ptr, 3, identity.ptr, untouched.ptr, 3),
+            IVT_OK, "recuperação após limite numérico");
+    expect(untouched == inputBefore, "recuperação após overflow alterou os vértices");
+
     auto limited = newHandle(100);
     scope (exit)
         ivt_piloto_destroy(limited);
