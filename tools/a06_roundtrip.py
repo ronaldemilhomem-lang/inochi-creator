@@ -47,6 +47,8 @@ COMPARED = ("nodes", "node_types", "drawables", "masked_drawables", "max_depth",
             "animations", "physics", "textures", "texture_max_width", "texture_max_height", "texture_encodings",
             "extension_names", "meta", "malformed_meshes", "invalid_texture_refs", "trailing_bytes")
 MAX_POSE_PARAMETERS = 12
+# Exportação: primeiro as opções padrão da janela; se falhar, o que o usuário tentaria na própria janela.
+EXPORT_ATTEMPTS = ({}, {"atlas": 4096}, {"atlas": 4096, "nao_linear": True})
 M13_PIXEL_TOLERANCE = 4
 M13_PIXEL_FRACTION = 0.99
 M13_SSIM = 0.98
@@ -458,21 +460,29 @@ def qc06(app: Path, exe: str, fixture: Path, work: Path, timeout: float, xvfb: b
     copy = work / "original" / fixture.name
     copy.parent.mkdir(parents=True)
     shutil.copy2(fixture, copy)
-    exported = work / "exportado" / (fixture.stem + ".inp")
-    exported.parent.mkdir()
+    (work / "exportado").mkdir()
+    targets = [work / "exportado" / f"{fixture.stem}-{i}.inp" for i in range(len(EXPORT_ATTEMPTS))]
     shots = work / "capturas"
     shots.mkdir()
     pose_list = poses(puppet_json(fixture).get("param") or [])
+    exports = [dict({"acao": "exportar_inp", "arquivo": str(t)}, **opts) for t, opts in zip(targets, EXPORT_ATTEMPTS)]
     run_a = run_script(app, exe, work / "processo-a", [
-        {"acao": "abrir", "arquivo": str(copy)}, {"acao": "esperar", "quadros": SETTLE_FRAMES},
-        {"acao": "exportar_inp", "arquivo": str(exported)}] + pose_steps(pose_list, shots, "original"), timeout, xvfb)
+        {"acao": "abrir", "arquivo": str(copy)}, {"acao": "esperar", "quadros": SETTLE_FRAMES}]
+        + exports + pose_steps(pose_list, shots, "original"), timeout, xvfb)
+    attempts = [{"opcoes": opts or "padrão", "ok": bool(s.get("ok")), "escala": s.get("escala"), "erro": s.get("excecao")}
+                for opts, s in zip(EXPORT_ATTEMPTS, [s for s in run_a["passos"] if s["acao"] == "exportar_inp"])]
+    chosen = next((i for i, a in enumerate(attempts) if a["ok"] and targets[i].is_file()), None)
+    exported = targets[chosen] if chosen is not None else targets[0]
+    # Mesmo número de passos antes das poses nos dois processos (o tempo avança por quadro).
     run_b = run_script(app, exe, work / "processo-b", [
-        {"acao": "importar_inp", "arquivo": str(exported)}, {"acao": "esperar", "quadros": SETTLE_FRAMES},
-        {"acao": "estado"}] + pose_steps(pose_list, shots, "exportado"), timeout, xvfb) if exported.is_file() else None
-    result = {"fixture": fixture.name, "poses": len(pose_list), "processo_a": run_a, "processo_b": run_b}
-    export_step = next((s for s in run_a["passos"] if s["acao"] == "exportar_inp"), {})
-    result["exportou"] = bool(export_step.get("ok")) and exported.is_file()
-    result["escala_exportacao"] = export_step.get("escala")
+        {"acao": "importar_inp", "arquivo": str(exported)}, {"acao": "esperar", "quadros": SETTLE_FRAMES}]
+        + [{"acao": "estado"}] * len(EXPORT_ATTEMPTS) + pose_steps(pose_list, shots, "exportado"), timeout, xvfb) \
+        if chosen is not None else None
+    result = {"fixture": fixture.name, "poses": len(pose_list), "processo_a": run_a, "processo_b": run_b,
+              "tentativas_de_exportacao": attempts, "opcoes_usadas": attempts[chosen]["opcoes"] if chosen is not None else None}
+    result["exportou"] = chosen is not None
+    result["exportou_com_opcoes_padrao"] = bool(attempts and attempts[0]["ok"])
+    result["escala_exportacao"] = attempts[chosen]["escala"] if chosen is not None else None
     import_step = next((s for s in run_b["passos"] if s["acao"] == "importar_inp"), {}) if run_b else {}
     result["abriu_exportado"] = bool(import_step.get("ok"))
     problems = [f"{name}: saída {run['exit_code']}, timeout {run['timeout']}, concluído {run['concluido']}"
@@ -496,7 +506,8 @@ def qc06(app: Path, exe: str, fixture: Path, work: Path, timeout: float, xvfb: b
     result["poses_dentro_m13"] = sum(1 for c in comparisons if c["aprovado"])
     result["problemas"] = problems
     result["abre_e_responde"] = result["exportou"] and result["abriu_exportado"] and not problems
-    result["aprovado"] = result["abre_e_responde"] and comparisons and all(c["aprovado"] for c in comparisons)
+    result["aprovado"] = (result["abre_e_responde"] and result["exportou_com_opcoes_padrao"]
+                          and bool(comparisons) and all(c["aprovado"] for c in comparisons))
     return result
 
 
@@ -556,7 +567,8 @@ def main(argv: list[str] | None = None) -> int:
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     summary = {"qc05": {r["fixture"]: ("aprovado" if r["aprovado"] else r["failures"][:3]) for r in roundtrips},
                "qc09": report["qc09_resumo"], "qc09_aprovados": f"{report['qc09_aprovados']}/{report['qc09_total']}",
-               "qc06": {r["fixture"]: {"abre_e_responde": r["abre_e_responde"], "poses_m13": f"{r['poses_dentro_m13']}/{r['poses']}",
+               "qc06": {r["fixture"]: {"abre_e_responde": r["abre_e_responde"], "opcoes": r["opcoes_usadas"],
+                                        "poses_m13": f"{r['poses_dentro_m13']}/{r['poses']}",
                                         "perdas": [d["campo"] for d in r.get("perdas", [])]} for r in exports}}
     print("::notice title=a06_qc05_qc09::" + json.dumps(summary, ensure_ascii=False))
     return exit_code(report)

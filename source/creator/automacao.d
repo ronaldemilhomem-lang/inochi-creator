@@ -15,7 +15,9 @@
       {"acao": "estado"}                         projeto ativo, nós, parâmetros e texturas
       {"acao": "esperar", "quadros": N}
       {"acao": "exportar_inp", "arquivo": "..."} incINPExport com as opções padrão da janela
-                                                  de exportação (inclusive a escala forçada)
+                                                  de exportação (inclusive a escala forçada);
+                                                  "atlas": N e "nao_linear": true mudam as opções
+                                                  como o usuário faria na janela
       {"acao": "importar_inp", "arquivo": "..."} incImportINP (menu Arquivo > Importar > INP)
       {"acao": "parametro", "nome": "...", "valor": [x, y]}  ou  "valor": "neutro"
     O relatório é regravado a cada passo, para sobrar evidência se o editor cair. Os diálogos
@@ -133,6 +135,8 @@ void incAutomacaoPasso() {
                 // Mesmo caminho do botão Export da janela: opções padrão e, se uma textura
                 // não couber no atlas, a escala que a prévia calcula (ExportWindow.regenPreview).
                 IncINPExportSettings opcoes;
+                if ("atlas" in passo) opcoes.atlasResolution = cast(size_t) passo["atlas"].integer;
+                if ("nao_linear" in passo) opcoes.nonLinearScaling = passo["nao_linear"].boolean;
                 IncINPPreviewInfo previa = incINPExportGenPreview(incActivePuppet(), opcoes);
                 if (previa.outputScale != 1) opcoes.scale = previa.outputScale;
                 incINPExport(incActivePuppet(), opcoes, passo["arquivo"].str);
