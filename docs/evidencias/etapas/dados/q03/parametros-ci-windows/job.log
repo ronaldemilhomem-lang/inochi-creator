@@ -1,0 +1,478 @@
+﻿2026-12-03T03:10:22.1041975Z Current runner version: '2.338.2'
+2026-12-03T03:10:22.1067338Z ##[group]Runner Image Provisioner
+2026-12-03T03:10:22.1068169Z Hosted Compute Agent
+2026-12-03T03:10:22.1068763Z Version: 20261111.635
+2026-12-03T03:10:22.1069385Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T03:10:22.1070081Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T03:10:22.1070739Z Worker ID: {12b80acc-ff98-432c-b0e5-b60775c7d8a3}
+2026-12-03T03:10:22.1071412Z Region: eastus
+2026-12-03T03:10:22.1071920Z Cloud: Azure
+2026-12-03T03:10:22.1072395Z ##[endgroup]
+2026-12-03T03:10:22.1073734Z ##[group]Operating System
+2026-12-03T03:10:22.1074370Z Microsoft Windows Server 2022
+2026-12-03T03:10:22.1074945Z 10.0.20348
+2026-12-03T03:10:22.1075421Z Datacenter
+2026-12-03T03:10:22.1075922Z ##[endgroup]
+2026-12-03T03:10:22.1076419Z ##[group]Runner Image
+2026-12-03T03:10:22.1076965Z Image: windows-2022
+2026-12-03T03:10:22.1077573Z Version: 20261123.376.1
+2026-12-03T03:10:22.1079468Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-12-03T03:10:22.1081046Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-12-03T03:10:22.1082004Z ##[endgroup]
+2026-12-03T03:10:22.1083029Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T03:10:22.1084884Z Contents: read
+2026-12-03T03:10:22.1085448Z Metadata: read
+2026-12-03T03:10:22.1085976Z ##[endgroup]
+2026-12-03T03:10:22.1088095Z Secret source: Actions
+2026-12-03T03:10:22.1089019Z Cache mode: write
+2026-12-03T03:10:22.1089679Z Prepare workflow directory
+2026-12-03T03:10:22.1586167Z Prepare all required actions
+2026-12-03T03:10:22.1692521Z Getting action download info
+2026-12-03T03:10:22.4206344Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T03:10:22.5398939Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T03:10:22.6628278Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T03:10:22.9014884Z Complete job name: Integracao Q03 - windows-2022
+2026-12-03T03:10:23.1174163Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T03:10:23.1175956Z with:
+2026-12-03T03:10:23.1176739Z   persist-credentials: false
+2026-12-03T03:10:23.1178215Z   repository: ronaldemilhomem-lang/inochi-creator
+2026-12-03T03:10:23.1186954Z   token: ***
+2026-12-03T03:10:23.1187678Z   ssh-strict: true
+2026-12-03T03:10:23.1188365Z   ssh-user: git
+2026-12-03T03:10:23.1189037Z   clean: true
+2026-12-03T03:10:23.1189759Z   sparse-checkout-cone-mode: true
+2026-12-03T03:10:23.1190658Z   fetch-depth: 1
+2026-12-03T03:10:23.1191347Z   fetch-tags: false
+2026-12-03T03:10:23.1192053Z   show-progress: true
+2026-12-03T03:10:23.1192758Z   lfs: false
+2026-12-03T03:10:23.1193384Z   submodules: false
+2026-12-03T03:10:23.1194133Z   set-safe-directory: true
+2026-12-03T03:10:23.1194990Z   allow-unsafe-pr-checkout: false
+2026-12-03T03:10:23.1196209Z env:
+2026-12-03T03:10:23.1196873Z   PYTHONUTF8: 1
+2026-12-03T03:10:23.1198183Z ##[endgroup]
+2026-12-03T03:10:23.2746298Z Syncing repository: ronaldemilhomem-lang/inochi-creator
+2026-12-03T03:10:23.2748201Z ##[group]Getting Git version info
+2026-12-03T03:10:23.2748917Z Working directory is 'D:\a\inochi-creator\inochi-creator'
+2026-12-03T03:10:23.3722402Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T03:10:23.7244088Z git version 2.56.1.windows.1
+2026-12-03T03:10:23.7290770Z ##[endgroup]
+2026-12-03T03:10:23.7306653Z Temporarily overriding HOME='D:\a\_temp\05d33b0c-e6c8-48f7-a5a6-fcb28b246499' before making global git config changes
+2026-12-03T03:10:23.7309588Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T03:10:23.7316981Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\inochi-creator\inochi-creator
+2026-12-03T03:10:23.7988576Z Deleting the contents of 'D:\a\inochi-creator\inochi-creator'
+2026-12-03T03:10:23.7992653Z ##[group]Determining repository object format
+2026-12-03T03:10:23.7996211Z ##[endgroup]
+2026-12-03T03:10:23.7998566Z ##[group]Initializing the repository
+2026-12-03T03:10:23.8006954Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\inochi-creator\inochi-creator
+2026-12-03T03:10:23.8708356Z Initialized empty Git repository in D:/a/inochi-creator/inochi-creator/.git/
+2026-12-03T03:10:23.8750248Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/ronaldemilhomem-lang/inochi-creator
+2026-12-03T03:10:23.9369561Z ##[endgroup]
+2026-12-03T03:10:23.9371561Z ##[group]Disabling automatic garbage collection
+2026-12-03T03:10:23.9378128Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T03:10:23.9674980Z ##[endgroup]
+2026-12-03T03:10:23.9676712Z ##[group]Setting up auth
+2026-12-03T03:10:23.9678086Z Removing SSH command configuration
+2026-12-03T03:10:23.9685250Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T03:10:23.9980696Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T03:10:25.4033571Z Removing HTTP extra header
+2026-12-03T03:10:25.4043186Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T03:10:25.4357603Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T03:10:25.9573607Z Removing includeIf entries pointing to credentials config files
+2026-12-03T03:10:25.9584046Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T03:10:25.9950743Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T03:10:26.4905358Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-7412065c-4eb4-45b1-af2d-c81ca781b520.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T03:10:26.5248246Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/inochi-creator/inochi-creator/.git.path D:\a\_temp\git-credentials-7412065c-4eb4-45b1-af2d-c81ca781b520.config
+2026-12-03T03:10:26.5555786Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/inochi-creator/inochi-creator/.git/worktrees/*.path D:\a\_temp\git-credentials-7412065c-4eb4-45b1-af2d-c81ca781b520.config
+2026-12-03T03:10:26.5938452Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-7412065c-4eb4-45b1-af2d-c81ca781b520.config
+2026-12-03T03:10:26.6266493Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-7412065c-4eb4-45b1-af2d-c81ca781b520.config
+2026-12-03T03:10:26.6654718Z ##[endgroup]
+2026-12-03T03:10:26.6655426Z ##[group]Fetching the repository
+2026-12-03T03:10:26.6668790Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +268ca7e836f82c7ae97c002becbec4debe1287c4:refs/remotes/origin/inochivtuber/q03-parametros
+2026-12-03T03:10:28.1672869Z From https://github.com/ronaldemilhomem-lang/inochi-creator
+2026-12-03T03:10:28.1674065Z  * [new ref]         268ca7e836f82c7ae97c002becbec4debe1287c4 -> origin/inochivtuber/q03-parametros
+2026-12-03T03:10:28.1713572Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/inochivtuber/q03-parametros
+2026-12-03T03:10:28.2097589Z   origin/inochivtuber/q03-parametros
+2026-12-03T03:10:28.2133689Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/inochivtuber/q03-parametros
+2026-12-03T03:10:28.2476165Z 268ca7e836f82c7ae97c002becbec4debe1287c4
+2026-12-03T03:10:28.2502882Z ##[endgroup]
+2026-12-03T03:10:28.2503506Z ##[group]Determining the checkout info
+2026-12-03T03:10:28.2505013Z ##[endgroup]
+2026-12-03T03:10:28.2513627Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T03:10:28.2874400Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T03:10:28.3176457Z ##[group]Checking out the ref
+2026-12-03T03:10:28.3184935Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B inochivtuber/q03-parametros refs/remotes/origin/inochivtuber/q03-parametros
+2026-12-03T03:10:28.8055286Z Switched to a new branch 'inochivtuber/q03-parametros'
+2026-12-03T03:10:28.8130782Z branch 'inochivtuber/q03-parametros' set up to track 'origin/inochivtuber/q03-parametros'.
+2026-12-03T03:10:28.8190361Z ##[endgroup]
+2026-12-03T03:10:28.8657521Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T03:10:28.8937299Z 268ca7e836f82c7ae97c002becbec4debe1287c4
+2026-12-03T03:10:28.8973832Z ##[group]Removing auth
+2026-12-03T03:10:28.8974305Z Removing SSH command configuration
+2026-12-03T03:10:28.8981986Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T03:10:28.9290069Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T03:10:29.3957407Z Removing HTTP extra header
+2026-12-03T03:10:29.3966827Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T03:10:29.4277574Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T03:10:29.9315988Z Removing includeIf entries pointing to credentials config files
+2026-12-03T03:10:29.9324084Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T03:10:29.9595225Z includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git.path
+2026-12-03T03:10:29.9596132Z includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git/worktrees/*.path
+2026-12-03T03:10:29.9596891Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T03:10:29.9597474Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T03:10:29.9628720Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git.path
+2026-12-03T03:10:29.9891555Z D:\a\_temp\git-credentials-7412065c-4eb4-45b1-af2d-c81ca781b520.config
+2026-12-03T03:10:29.9928852Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git.path D\:\\a\\_temp\\git\-credentials\-7412065c\-4eb4\-45b1\-af2d\-c81ca781b520\.config
+2026-12-03T03:10:30.0245132Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git/worktrees/*.path
+2026-12-03T03:10:30.0511733Z D:\a\_temp\git-credentials-7412065c-4eb4-45b1-af2d-c81ca781b520.config
+2026-12-03T03:10:30.0550343Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-7412065c\-4eb4\-45b1\-af2d\-c81ca781b520\.config
+2026-12-03T03:10:30.0870663Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T03:10:30.1142493Z /github/runner_temp/git-credentials-7412065c-4eb4-45b1-af2d-c81ca781b520.config
+2026-12-03T03:10:30.1176302Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-7412065c\-4eb4\-45b1\-af2d\-c81ca781b520\.config
+2026-12-03T03:10:30.1484829Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T03:10:30.1749984Z /github/runner_temp/git-credentials-7412065c-4eb4-45b1-af2d-c81ca781b520.config
+2026-12-03T03:10:30.1783661Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-7412065c\-4eb4\-45b1\-af2d\-c81ca781b520\.config
+2026-12-03T03:10:30.2097848Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T03:10:30.6999105Z Removing credentials config 'D:\a\_temp\git-credentials-7412065c-4eb4-45b1-af2d-c81ca781b520.config'
+2026-12-03T03:10:30.7013338Z ##[endgroup]
+2026-12-03T03:10:30.7473207Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T03:10:30.7473701Z with:
+2026-12-03T03:10:30.7473911Z   python-version: 3.13.17
+2026-12-03T03:10:30.7474159Z   check-latest: false
+2026-12-03T03:10:30.7477445Z   token: ***
+2026-12-03T03:10:30.7477802Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T03:10:30.7478251Z   update-environment: true
+2026-12-03T03:10:30.7478498Z   allow-prereleases: false
+2026-12-03T03:10:30.7478731Z   freethreaded: false
+2026-12-03T03:10:30.7478944Z env:
+2026-12-03T03:10:30.7479119Z   PYTHONUTF8: 1
+2026-12-03T03:10:30.7479323Z ##[endgroup]
+2026-12-03T03:10:30.8905299Z ##[group]Installed versions
+2026-12-03T03:10:30.9005171Z Successfully set up CPython (3.13.17)
+2026-12-03T03:10:30.9006228Z ##[endgroup]
+2026-12-03T03:10:30.9283506Z ##[group]Run python tools/setup_ldc.py --destination "D:\a\_temp/ivt-ldc"
+2026-12-03T03:10:30.9284273Z [36;1mpython tools/setup_ldc.py --destination "D:\a\_temp/ivt-ldc"[0m
+2026-12-03T03:10:30.9480998Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T03:10:30.9481615Z env:
+2026-12-03T03:10:30.9481908Z   PYTHONUTF8: 1
+2026-12-03T03:10:30.9482405Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T03:10:30.9483270Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-03T03:10:30.9484100Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T03:10:30.9484844Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T03:10:30.9485583Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T03:10:30.9486153Z ##[endgroup]
+2026-12-03T03:10:36.5292951Z {"compiler_bin": "D:\\a\\_temp\\ivt-ldc\\ldc2-1.40.0-windows-x64\\bin", "sha256": "57acfce11e746719e23fbc0dc116782d14208edcb468793c0476134594befd9f", "version": "1.40.0", "production_approved": false}
+2026-12-03T03:10:36.7051041Z ##[group]Run . ./tools/windows_environment.ps1
+2026-12-03T03:10:36.7051564Z [36;1m. ./tools/windows_environment.ps1[0m
+2026-12-03T03:10:36.7052188Z [36;1m$env:PATH = (@($env:PATH -split ';' | Where-Object { $_ -notlike '*Strawberry*' })) -join ';'[0m
+2026-12-03T03:10:36.7052869Z [36;1mpython tools/run_integration_tests.py --prepare-deps[0m
+2026-12-03T03:10:36.7053306Z [36;1mexit $LASTEXITCODE[0m
+2026-12-03T03:10:36.7099874Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T03:10:36.7100287Z env:
+2026-12-03T03:10:36.7100487Z   PYTHONUTF8: 1
+2026-12-03T03:10:36.7100823Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T03:10:36.7101382Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-03T03:10:36.7102105Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T03:10:36.7102604Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T03:10:36.7103134Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T03:10:36.7103529Z ##[endgroup]
+2026-12-03T03:11:43.3176901Z {"result": "aprovado_no_escopo_atual", "failures": [], "cases": 13, "stage_complete": false}
+2026-12-03T03:11:43.3650776Z ##[group]Run from pathlib import Path
+2026-12-03T03:11:43.3651235Z [36;1mfrom pathlib import Path[0m
+2026-12-03T03:11:43.3651623Z [36;1mp = Path("artifacts/integracao-q03.json")[0m
+2026-12-03T03:11:43.3652260Z [36;1mprint(p.read_text(encoding="utf-8") if p.exists() else "Relatorio ausente; consultar logs.")[0m
+2026-12-03T03:11:43.3656424Z shell: C:\hostedtoolcache\windows\Python\3.13.17\x64\python.EXE {0}
+2026-12-03T03:11:43.3656889Z env:
+2026-12-03T03:11:43.3657118Z   PYTHONUTF8: 1
+2026-12-03T03:11:43.3657470Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T03:11:43.3658086Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-03T03:11:43.3658697Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T03:11:43.3659238Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T03:11:43.3659767Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T03:11:43.3660239Z ##[endgroup]
+2026-12-03T03:11:43.4090606Z {
+2026-12-03T03:11:43.4091047Z   "schema_version": 1,
+2026-12-03T03:11:43.4091403Z   "stage": "Q03",
+2026-12-03T03:11:43.4091855Z   "source_commit": "268ca7e836f82c7ae97c002becbec4debe1287c4",
+2026-12-03T03:11:43.4092466Z   "toolchain": {
+2026-12-03T03:11:43.4092778Z     "cmake": "cmake version 3.31.6",
+2026-12-03T03:11:43.4093188Z     "ldc2": "LDC - the LLVM D compiler (1.40.0):",
+2026-12-03T03:11:43.4093677Z     "dub": "DUB version 1.39.0-beta.1, built on Dec 15 2024",
+2026-12-03T03:11:43.4094208Z     "python": "3.13.17",
+2026-12-03T03:11:43.4094618Z     "sistema": "Windows 2022Server AMD64",
+2026-12-03T03:11:43.4095112Z     "cl": "19.44.35230 (x64)",
+2026-12-03T03:11:43.4095530Z     "vctools": "14.44.35207",
+2026-12-03T03:11:43.4095893Z     "windows_sdk": "10.0.26100.0"
+2026-12-03T03:11:43.4096243Z   },
+2026-12-03T03:11:43.4096501Z   "dependencies": {
+2026-12-03T03:11:43.4096799Z     "inochi2d": {
+2026-12-03T03:11:43.4097205Z       "commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+2026-12-03T03:11:43.4097628Z       "tree": "927985bfed8a7c438fc0c7fdbab67a1dfcee9bd4",
+2026-12-03T03:11:43.4097983Z       "patches": [
+2026-12-03T03:11:43.4098342Z         "d2442317d2b61d2b0c5e1d1967676f8a1d3b7fd39862f2363ac09eee248907a9",
+2026-12-03T03:11:43.4098906Z         "4741149321d5b1d0375445e089558d522f375a02ecf9b3b79c82a74bef9840c7",
+2026-12-03T03:11:43.4099479Z         "c445687ee91305aa8d22fbe7acb3c74effaf2395533ec9409b9e1271a1b7a9b4"
+2026-12-03T03:11:43.4099900Z       ]
+2026-12-03T03:11:43.4100079Z     },
+2026-12-03T03:11:43.4100274Z     "imagefmt": {
+2026-12-03T03:11:43.4100547Z       "commit": "6a3a974031843bb99048ab02f216435ceafec03d",
+2026-12-03T03:11:43.4100945Z       "tree": "c619ee4cda644c31ea3c856366375fc07404a65b",
+2026-12-03T03:11:43.4101277Z       "patches": []
+2026-12-03T03:11:43.4101492Z     },
+2026-12-03T03:11:43.4101681Z     "inmath": {
+2026-12-03T03:11:43.4101956Z       "commit": "c126d978e2034675dbd58eb110e735ba91b805ab",
+2026-12-03T03:11:43.4102361Z       "tree": "e7aee84fb8bf157ee47d99eeb87ecc60f655f402",
+2026-12-03T03:11:43.4102690Z       "patches": []
+2026-12-03T03:11:43.4102900Z     },
+2026-12-03T03:11:43.4103116Z     "i2d-opengl": {
+2026-12-03T03:11:43.4103365Z       "commit": "985ab89dd82aafc7f0733e855096a38b4a612762",
+2026-12-03T03:11:43.4103729Z       "tree": "a204d330f5140c504dd225e30bad3ca25990cf19",
+2026-12-03T03:11:43.4104027Z       "patches": []
+2026-12-03T03:11:43.4104213Z     },
+2026-12-03T03:11:43.4104377Z     "fghj": {
+2026-12-03T03:11:43.4104612Z       "commit": "cb73df65e289c820e801c62401c8048c03c806bf",
+2026-12-03T03:11:43.4106182Z       "tree": "f4db6e2e646db186faee9351c153d2522685e4dd",
+2026-12-03T03:11:43.4106494Z       "patches": []
+2026-12-03T03:11:43.4106684Z     },
+2026-12-03T03:11:43.4106854Z     "numem": {
+2026-12-03T03:11:43.4107107Z       "commit": "eec2a935d8cdcae32efce08f8e0023c69b2c38f7",
+2026-12-03T03:11:43.4109740Z       "tree": "3eda895830c8a3986a19177d8c386831d51832e8",
+2026-12-03T03:11:43.4110138Z       "patches": []
+2026-12-03T03:11:43.4110368Z     },
+2026-12-03T03:11:43.4110535Z     "bcaa": {
+2026-12-03T03:11:43.4110784Z       "commit": "88c9ca896e584ce4c25abc1a3b55d198df73daea",
+2026-12-03T03:11:43.4111161Z       "tree": "db10534853220acef8d917d71b8986ca39c43d1c",
+2026-12-03T03:11:43.4111477Z       "patches": []
+2026-12-03T03:11:43.4111676Z     },
+2026-12-03T03:11:43.4111857Z     "mir-core": {
+2026-12-03T03:11:43.4112107Z       "commit": "4397b03a804b0368100e99252016c7b32aa562d1",
+2026-12-03T03:11:43.4112481Z       "tree": "ba93f5ffaa80777aaf5afaa6faceafd754471d3d",
+2026-12-03T03:11:43.4112818Z       "patches": []
+2026-12-03T03:11:43.4113024Z     },
+2026-12-03T03:11:43.4113208Z     "mir-algorithm": {
+2026-12-03T03:11:43.4113484Z       "commit": "ba6d483de5024101d15e3609bd5f3461e4aa1d3a",
+2026-12-03T03:11:43.4113865Z       "tree": "777d1511e9ece4a1cdccc18a378f5faa1e723c30",
+2026-12-03T03:11:43.4114179Z       "patches": []
+2026-12-03T03:11:43.4114375Z     },
+2026-12-03T03:11:43.4114554Z     "bindbc-loader": {
+2026-12-03T03:11:43.4114811Z       "commit": "7a909f39681616399197511d0f002c405c386b5e",
+2026-12-03T03:11:43.4115169Z       "tree": "f92e3ded27762d6f674ec20f6100e31e52bf9495",
+2026-12-03T03:11:43.4115475Z       "patches": []
+2026-12-03T03:11:43.4115670Z     }
+2026-12-03T03:11:43.4115836Z   },
+2026-12-03T03:11:43.4116017Z   "steps": {
+2026-12-03T03:11:43.4116335Z     "configure": {
+2026-12-03T03:11:43.4117212Z       "comando": "cmake -S D:\\a\\inochi-creator\\inochi-creator\\pilotos\\p03-abi\\modulo -B D:\\a\\inochi-creator\\inochi-creator\\build\\integracao-q03\\cmake -G Visual Studio 17 2022 -A x64",
+2026-12-03T03:11:43.4118099Z       "codigo_saida": 0,
+2026-12-03T03:11:43.4118331Z       "segundos": 13.552,
+2026-12-03T03:11:43.4118740Z       "log": "D:/a/inochi-creator/inochi-creator/build/integracao-q03/logs/configure.log",
+2026-12-03T03:11:43.4119398Z       "log_sha256": "2ca20be963fa395da408f26b549698c61e75bde6190fce3ef5c9cd9cc2e1bc85"
+2026-12-03T03:11:43.4119844Z     },
+2026-12-03T03:11:43.4120026Z     "native-build": {
+2026-12-03T03:11:43.4120534Z       "comando": "cmake --build D:\\a\\inochi-creator\\inochi-creator\\build\\integracao-q03\\cmake --config Release",
+2026-12-03T03:11:43.4121115Z       "codigo_saida": 0,
+2026-12-03T03:11:43.4121337Z       "segundos": 7.799,
+2026-12-03T03:11:43.4121751Z       "log": "D:/a/inochi-creator/inochi-creator/build/integracao-q03/logs/native-build.log",
+2026-12-03T03:11:43.4122377Z       "log_sha256": "c568900933bb7348dc6166a9be835424b365872e6745f5808b3b7db5650e9c05"
+2026-12-03T03:11:43.4122811Z     },
+2026-12-03T03:11:43.4122993Z     "d-build": {
+2026-12-03T03:11:43.4130294Z       "comando": "ldc2 -i -release -O -of=D:\\a\\inochi-creator\\inochi-creator\\build\\integracao-q03\\contratos.exe -JD:\\a\\inochi-creator\\inochi-creator\\.deps\\inochi2d\\shaders -ID:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source -d-version=InDoesRender -d-version=GL_32 -d-version=GL_ARB_gl_spirv -d-version=GL_KHR_blend_equation_advanced -d-version=GL_ARB_texture_filter_anisotropic -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\inochi2d -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\inochi2d\\source -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\imagefmt -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\inmath -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\i2d-opengl -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\i2d-opengl\\source -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\fghj -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\fghj\\source -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\numem -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\numem\\source -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\bcaa -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\bcaa\\source -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\mir-core -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\mir-core\\source -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\mir-algorithm -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\mir-algorithm\\source -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\bindbc-loader -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\bindbc-loader\\source -ID:\\a\\inochi-creator\\inochi-creator\\pilotos\\p03-abi\\d\\source -d-version=IvtPilotoDinamico -mscrtlib=msvcrt D:\\a\\inochi-creator\\inochi-creator\\tests\\integracao\\source\\contratos.d",
+2026-12-03T03:11:43.4139052Z       "codigo_saida": 0,
+2026-12-03T03:11:43.4139294Z       "segundos": 27.55,
+2026-12-03T03:11:43.4139681Z       "log": "D:/a/inochi-creator/inochi-creator/build/integracao-q03/logs/d-build.log",
+2026-12-03T03:11:43.4140460Z       "log_sha256": "5e1ac7d26f083f73672e8efded46720b3998638ef5164cc8f1b9fef310ea042c"
+2026-12-03T03:11:43.4140887Z     },
+2026-12-03T03:11:43.4141058Z     "run": {
+2026-12-03T03:11:43.4143921Z       "comando": "D:\\a\\inochi-creator\\inochi-creator\\build\\integracao-q03\\contratos.exe --module D:\\a\\inochi-creator\\inochi-creator\\build\\integracao-q03\\módulos ação\\ivt_piloto.dll --v2 D:\\a\\inochi-creator\\inochi-creator\\build\\integracao-q03\\módulos ação\\ivt_piloto_v2.dll --incomplete D:\\a\\inochi-creator\\inochi-creator\\build\\integracao-q03\\módulos ação\\ivt_piloto_incompleto.dll --report D:\\a\\inochi-creator\\inochi-creator\\build\\integracao-q03\\cases.json",
+2026-12-03T03:11:43.4145878Z       "codigo_saida": 0,
+2026-12-03T03:11:43.4146100Z       "segundos": 0.02,
+2026-12-03T03:11:43.4146459Z       "log": "D:/a/inochi-creator/inochi-creator/build/integracao-q03/logs/run.log",
+2026-12-03T03:11:43.4147042Z       "log_sha256": "9eca183b46548c19b366e4f7ee199f53c1cf00b87272260bb7f338c5718d62bb"
+2026-12-03T03:11:43.4147463Z     }
+2026-12-03T03:11:43.4147624Z   },
+2026-12-03T03:11:43.4147806Z   "failures": [],
+2026-12-03T03:11:43.4148002Z   "gaps": [
+2026-12-03T03:11:43.4148270Z     "Production IPC not implemented: no IPC approval claimed.",
+2026-12-03T03:11:43.4148778Z     "Session/runtime integration awaits runtime selection and real model fixtures.",
+2026-12-03T03:11:43.4149422Z     "No UI, GPU, clean Windows or installation qualification."
+2026-12-03T03:11:43.4149859Z   ],
+2026-12-03T03:11:43.4150034Z   "source_sha256": {
+2026-12-03T03:11:43.4150518Z     "tests/integracao/source/contratos.d": "5c2d6684f7eca3ea6fe88916a9013c14e157ae8105e0dda8cfb0fa076b0f8b97",
+2026-12-03T03:11:43.4151222Z     "BASE.lock": "8dde8c16a0a45c940c2d6d697e4adf2cb2fdf3b81f23b0368fd8fee22dd09eaa"
+2026-12-03T03:11:43.4151661Z   },
+2026-12-03T03:11:43.4151832Z   "native_sha256": {
+2026-12-03T03:11:43.4152209Z     "ivt_piloto": "df5071efe6ced3e15ba0ffbbddd887e0a006e4e31e6ed58a6b65f5c8353902fd",
+2026-12-03T03:11:43.4152825Z     "ivt_piloto_v2": "2f3c5ffff5a373f716280bc998a9c5e8c3dcdd7f80fbf4c8587e71fa9d085f81",
+2026-12-03T03:11:43.4153464Z     "ivt_piloto_incompleto": "6f2a3834bb66727805585080d40900f1958eba0b9ae054aca5132bc0e91c951f"
+2026-12-03T03:11:43.4153918Z   },
+2026-12-03T03:11:43.4154079Z   "suite": {
+2026-12-03T03:11:43.4154256Z     "cases": [
+2026-12-03T03:11:43.4154435Z       {
+2026-12-03T03:11:43.4154614Z         "detail": "",
+2026-12-03T03:11:43.4154824Z         "id": "IN01",
+2026-12-03T03:11:43.4155014Z         "ms": 0.189,
+2026-12-03T03:11:43.4155218Z         "name": "sdk_abi_json",
+2026-12-03T03:11:43.4155458Z         "native_live_after": 0,
+2026-12-03T03:11:43.4155694Z         "passed": true
+2026-12-03T03:11:43.4155893Z       },
+2026-12-03T03:11:43.4156062Z       {
+2026-12-03T03:11:43.4156231Z         "detail": "",
+2026-12-03T03:11:43.4156424Z         "id": "IN02",
+2026-12-03T03:11:43.4156617Z         "ms": 1.392,
+2026-12-03T03:11:43.4156824Z         "name": "buffer_falha_recupera",
+2026-12-03T03:11:43.4157289Z         "native_live_after": 0,
+2026-12-03T03:11:43.4157516Z         "passed": true
+2026-12-03T03:11:43.4157707Z       },
+2026-12-03T03:11:43.4157870Z       {
+2026-12-03T03:11:43.4158034Z         "detail": "",
+2026-12-03T03:11:43.4158225Z         "id": "IN03",
+2026-12-03T03:11:43.4158411Z         "ms": 0.038,
+2026-12-03T03:11:43.4158712Z         "name": "excecao_cpp_recupera",
+2026-12-03T03:11:43.4158981Z         "native_live_after": 0,
+2026-12-03T03:11:43.4159212Z         "passed": true
+2026-12-03T03:11:43.4159410Z       },
+2026-12-03T03:11:43.4159577Z       {
+2026-12-03T03:11:43.4159753Z         "detail": "",
+2026-12-03T03:11:43.4159950Z         "id": "IN04",
+2026-12-03T03:11:43.4160139Z         "ms": 0.076,
+2026-12-03T03:11:43.4160356Z         "name": "ownership_gc_serializacao",
+2026-12-03T03:11:43.4160640Z         "native_live_after": 0,
+2026-12-03T03:11:43.4160872Z         "passed": true
+2026-12-03T03:11:43.4161070Z       },
+2026-12-03T03:11:43.4161237Z       {
+2026-12-03T03:11:43.4161408Z         "detail": "",
+2026-12-03T03:11:43.4161601Z         "id": "IN05",
+2026-12-03T03:11:43.4161794Z         "ms": 0.031,
+2026-12-03T03:11:43.4162024Z         "name": "cancelamento_sem_aplicar",
+2026-12-03T03:11:43.4162305Z         "native_live_after": 0,
+2026-12-03T03:11:43.4162556Z         "passed": true
+2026-12-03T03:11:43.4162758Z       },
+2026-12-03T03:11:43.4162929Z       {
+2026-12-03T03:11:43.4163112Z         "detail": "",
+2026-12-03T03:11:43.4163312Z         "id": "IN06",
+2026-12-03T03:11:43.4163510Z         "ms": 0.074,
+2026-12-03T03:11:43.4163714Z         "name": "callback_falha_gc",
+2026-12-03T03:11:43.4163974Z         "native_live_after": 0,
+2026-12-03T03:11:43.4164223Z         "passed": true
+2026-12-03T03:11:43.4164430Z       },
+2026-12-03T03:11:43.4164606Z       {
+2026-12-03T03:11:43.4164781Z         "detail": "",
+2026-12-03T03:11:43.4185627Z         "id": "IN07",
+2026-12-03T03:11:43.4185899Z         "ms": 0.084,
+2026-12-03T03:11:43.4186168Z         "name": "modulo_ausente_preserva_sdk",
+2026-12-03T03:11:43.4186490Z         "native_live_after": 0,
+2026-12-03T03:11:43.4186749Z         "passed": true
+2026-12-03T03:11:43.4186970Z       },
+2026-12-03T03:11:43.4187147Z       {
+2026-12-03T03:11:43.4187332Z         "detail": "",
+2026-12-03T03:11:43.4187554Z         "id": "IN08",
+2026-12-03T03:11:43.4187779Z         "ms": 1.273,
+2026-12-03T03:11:43.4188037Z         "name": "abi_incompativel_recupera",
+2026-12-03T03:11:43.4188338Z         "native_live_after": 0,
+2026-12-03T03:11:43.4188587Z         "passed": true
+2026-12-03T03:11:43.4188793Z       },
+2026-12-03T03:11:43.4188960Z       {
+2026-12-03T03:11:43.4189143Z         "detail": "",
+2026-12-03T03:11:43.4189353Z         "id": "IN09",
+2026-12-03T03:11:43.4189562Z         "ms": 1.161,
+2026-12-03T03:11:43.4189791Z         "name": "simbolo_ausente_recupera",
+2026-12-03T03:11:43.4190089Z         "native_live_after": 0,
+2026-12-03T03:11:43.4190354Z         "passed": true
+2026-12-03T03:11:43.4190564Z       },
+2026-12-03T03:11:43.4190739Z       {
+2026-12-03T03:11:43.4190923Z         "detail": "",
+2026-12-03T03:11:43.4191127Z         "id": "IN10",
+2026-12-03T03:11:43.4191326Z         "ms": 0.031,
+2026-12-03T03:11:43.4191550Z         "name": "xy_impar_transformacao",
+2026-12-03T03:11:43.4191852Z         "native_live_after": 0,
+2026-12-03T03:11:43.4192095Z         "passed": true
+2026-12-03T03:11:43.4192306Z       },
+2026-12-03T03:11:43.4192484Z       {
+2026-12-03T03:11:43.4192665Z         "detail": "",
+2026-12-03T03:11:43.4192888Z         "id": "IN11",
+2026-12-03T03:11:43.4193092Z         "ms": 0.022,
+2026-12-03T03:11:43.4193318Z         "name": "xy_impar_subdivisao",
+2026-12-03T03:11:43.4193603Z         "native_live_after": 0,
+2026-12-03T03:11:43.4193857Z         "passed": true
+2026-12-03T03:11:43.4194062Z       },
+2026-12-03T03:11:43.4194236Z       {
+2026-12-03T03:11:43.4194429Z         "detail": "",
+2026-12-03T03:11:43.4194643Z         "id": "IN12",
+2026-12-03T03:11:43.4195014Z         "ms": 0.074,
+2026-12-03T03:11:43.4195251Z         "name": "pose_nativa_deformacao_sdk",
+2026-12-03T03:11:43.4195560Z         "native_live_after": 0,
+2026-12-03T03:11:43.4195812Z         "passed": true
+2026-12-03T03:11:43.4196023Z       },
+2026-12-03T03:11:43.4196204Z       {
+2026-12-03T03:11:43.4196383Z         "detail": "",
+2026-12-03T03:11:43.4196590Z         "id": "IN13",
+2026-12-03T03:11:43.4196886Z         "ms": 0.252,
+2026-12-03T03:11:43.4197152Z         "name": "valores_nativos_parametro_recarregado",
+2026-12-03T03:11:43.4197488Z         "native_live_after": 0,
+2026-12-03T03:11:43.4197736Z         "passed": true
+2026-12-03T03:11:43.4197943Z       }
+2026-12-03T03:11:43.4198129Z     ],
+2026-12-03T03:11:43.4198307Z     "failed": 0,
+2026-12-03T03:11:43.4198506Z     "passed": 13,
+2026-12-03T03:11:43.4198715Z     "result": "aprovado",
+2026-12-03T03:11:43.4199219Z     "scope": "SDK MeshData / Deformation / Parameter / P03 ABI / JSON; no production IPC or Session runtime",
+2026-12-03T03:11:43.4199767Z     "stage": "Q03"
+2026-12-03T03:11:43.4199967Z   },
+2026-12-03T03:11:43.4200165Z   "result": "aprovado_no_escopo_atual",
+2026-12-03T03:11:43.4200447Z   "stage_complete": false
+2026-12-03T03:11:43.4200673Z }
+2026-12-03T03:11:43.4200773Z 
+2026-12-03T03:11:43.4366898Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T03:11:43.4367435Z with:
+2026-12-03T03:11:43.4367665Z   name: integracao-q03-Windows
+2026-12-03T03:11:43.4368230Z   path: artifacts/integracao-q03.json
+build/integracao-q03/logs/
+build/integracao-q03/cases.json
+
+2026-12-03T03:11:43.4368809Z   if-no-files-found: warn
+2026-12-03T03:11:43.4369064Z   retention-days: 30
+2026-12-03T03:11:43.4369308Z   compression-level: 6
+2026-12-03T03:11:43.4369560Z   overwrite: false
+2026-12-03T03:11:43.4369799Z   include-hidden-files: false
+2026-12-03T03:11:43.4370060Z   archive: true
+2026-12-03T03:11:43.4370266Z env:
+2026-12-03T03:11:43.4370465Z   PYTHONUTF8: 1
+2026-12-03T03:11:43.4370799Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T03:11:43.4371347Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-03T03:11:43.4371927Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T03:11:43.4372414Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T03:11:43.4372902Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T03:11:43.4373286Z ##[endgroup]
+2026-12-03T03:11:43.6208795Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T03:11:43.6212739Z The least common ancestor is D:\a\inochi-creator\inochi-creator. This will be the root directory of the artifact
+2026-12-03T03:11:43.6213856Z With the provided path, there will be 6 files uploaded
+2026-12-03T03:11:43.6218518Z Artifact name is valid!
+2026-12-03T03:11:43.6221133Z Root directory input is valid!
+2026-12-03T03:11:43.8415039Z Uploading artifact: integracao-q03-Windows.zip
+2026-12-03T03:11:43.8455202Z Beginning upload of artifact content to blob storage
+2026-12-03T03:11:43.9386863Z Uploaded bytes 5894
+2026-12-03T03:11:43.9549567Z Finished uploading artifact content to blob storage!
+2026-12-03T03:11:43.9551379Z SHA256 digest of uploaded artifact is d353aa29b913211feaca1b3fdcf196613e04a69fe80e182b2fe6022df221267b
+2026-12-03T03:11:43.9553053Z Finalizing artifact upload
+2026-12-03T03:11:44.3054150Z Artifact integracao-q03-Windows successfully finalized. Artifact ID 15679989361
+2026-12-03T03:11:44.3055923Z Artifact integracao-q03-Windows has been successfully uploaded! Final size is 5894 bytes. Artifact ID is 15679989361
+2026-12-03T03:11:44.3063916Z Artifact download URL: https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/47025558178/artifacts/15679989361
+2026-12-03T03:11:44.3430334Z Post job cleanup.
+2026-12-03T03:11:44.5079538Z Post job cleanup.
+2026-12-03T03:11:44.7532212Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T03:11:44.7974298Z git version 2.56.1.windows.1
+2026-12-03T03:11:44.8046017Z Temporarily overriding HOME='D:\a\_temp\e40c9465-11ba-43cf-82f9-62602ab8e857' before making global git config changes
+2026-12-03T03:11:44.8047406Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T03:11:44.8060732Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\inochi-creator\inochi-creator
+2026-12-03T03:11:44.8405433Z Removing SSH command configuration
+2026-12-03T03:11:44.8421367Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T03:11:44.8773045Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T03:11:45.3923277Z Removing HTTP extra header
+2026-12-03T03:11:45.3934885Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T03:11:45.4274299Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T03:11:45.9570021Z Removing includeIf entries pointing to credentials config files
+2026-12-03T03:11:45.9584888Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T03:11:45.9930420Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T03:11:46.5400643Z Cleaning up orphan processes
+2026-12-03T03:11:46.5891796Z Terminate orphan process: pid (7016) (vctip)
+

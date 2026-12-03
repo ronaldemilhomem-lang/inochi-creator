@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "stage": "Q03",
+  "increment": "IN12-IN13",
+  "stage_complete": false,
+  "base_commit": "fa99487ecf8c1a704e5555e94476f44a46d8873f",
+  "validated_local_commit": "08850121019fddf511bcdad2832633a67b73015c",
+  "published_code_commit": "268ca7e836f82c7ae97c002becbec4debe1287c4",
+  "validated_and_published_tree": "b5a21e447a2493f44a7b98015c1d8c54af06ec24",
+  "publication_note": "GitHub API publication changes commit metadata; the complete Git tree was verified identical to the locally validated tree.",
+  "files": {
+    "casos.json": {
+      "sha256": "9e8598c18376c4aafe856469969f400642fe21be72fcd5a9efb0c2d160bdc615",
+      "bytes": 3129
+    },
+    "configure.log": {
+      "sha256": "e37271f0e9fcc5f87ad418e54d508b860759d8fa08da754ed22528f3700b9ccd",
+      "bytes": 908
+    },
+    "d-build.log": {
+      "sha256": "459f42e6899211db1dd38b457d60facc71a8f2881a191829dcde70c39f0e1306",
+      "bytes": 2377
+    },
+    "native-build.log": {
+      "sha256": "74ec18779b94733402bb9d6c864ab67b1bfd293ff5df73d46b0d2f48bf8f62ef",
+      "bytes": 977
+    },
+    "relatorio.json": {
+      "sha256": "8975b340bcd67f862740ffe37313a3de8a5f9a6b0b207a6014c1d89159e9ae9e",
+      "bytes": 9845
+    },
+    "run.log": {
+      "sha256": "8e6095c70b4cdcbd24e1bc2de04c2f56e4e290cc6707aef03a6172f3d23b572f",
+      "bytes": 1119
+    }
+  },
+  "preserved_q02_sources": {
+    "tests/unidade/source/app.d": "d7183549703a8a0b8b26c82f5d78e00dd00aca2445901dfbd5b04dedf179a354",
+    "tests/unidade/source/com_gl.d": "843dfc55cecf4dabc96912f252606b1af3cdea69ab73c6c9ac87689c458788bd",
+    "tests/unidade/source/contexto_gl.d": "62f003fb95a2eb15511153460f88ba8e3b67ab4500ef230d401a1688afd56e22",
+    "tests/unidade/source/fisica.d": "f62c000abd858a043611f0af304315c7cff2c16c39e5cbc6ece4c6f08fc1fbcb",
+    "tests/unidade/source/geometria.d": "fe958156303cee438fa05e27d469e40626899a3ec59c454e6aeec1ed6b022563",
+    "tests/unidade/source/isolados.d": "86835ddceb37c0307f8f4e750c589beacd8442aac514a3399c70a29136a8a2b2",
+    "tests/unidade/source/nos.d": "9136e816ac1336c74d4e55e1deb4f3fbe11d8f3ae42919bae50a2ee248ae2dfd",
+    "tests/unidade/source/parametros.d": "e271e6755323e3cdfaaf304620a6d673b4f0d87916ab5c6f1bc754ffd7a157a5",
+    "tests/unidade/source/quadro.d": "d4fe5406f6dd20bd78e8c4761d883982cb943c4618102c15dfa3258e0fe88095",
+    "tests/unidade/source/serializacao.d": "05eee864db600c0230df32821d4f93e24f0878d1a57394803c22f2d7088fbf80"
+  }
+}
