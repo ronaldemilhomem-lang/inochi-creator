@@ -72,4 +72,4 @@ O job `repeat-build` (A05) compila duas vezes do zero e reprova se o Windows nã
 - [Q07](evidencias/etapas/Q07.md): diagnósticos D e analisadores C/C++, com controles positivos/negativos e baseline restrito de terceiros; concluída, CI aprovado no escopo em Linux e Windows.
 
 - [P02](evidencias/etapas/P02.md) e [catálogo](p02/catalogo.json): 17 editores e runtimes de rigging, 58 classes/funções fixadas por commit e SHA-256, maturidade medida no Git e riscos; nenhum código copiado. Concluída; CI 17/17 em Linux e Windows.
-- [A06](evidencias/etapas/A06.md), em andamento: QC04 (abrir Aka, Midori e as três fixtures no editor, 5 vezes cada) aprovado no CI; seguem salvar/reabrir, inválidos, exportação e pacote.
+- [A06](evidencias/etapas/A06.md), em andamento: QC04 aprovado (25/25 aberturas); QC05 com os 5 modelos salvos e reabertos sem perda; QC09 com 16/18 inválidos recusados. Seguem exportação, pacote e medição no perfil mínimo.

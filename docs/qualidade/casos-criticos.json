@@ -176,8 +176,8 @@
    },
    "status": "parcial",
    "complementado_por": "PR #2 (QC-SAVE)",
-   "automacao": "tools/verify_q01_models.py: carregar, salvar em cópia e reabrir no SDK fixado, com estado e pixels iguais, nas fixtures procedurais (job q01-corpus, Linux/Mesa); falta o editor (A06)",
-   "evidencia": "docs/evidencias/etapas/Q01.md"
+   "automacao": "tools/a06_roundtrip.py com o build win32-automacao (passo A06 QC05 e QC09 do job windows-fork): 5/5 aprovados no CI 47026621740; falta o perfil mínimo",
+   "evidencia": "docs/evidencias/etapas/A06.md"
   },
   {
    "id": "QC06",
@@ -314,8 +314,9 @@
     "mensagem ausente ou enganosa": "S3"
    },
    "status": "parcial",
-   "automacao": "tools/inx_mutants.py e tools/q01_fixtures.py + inx_inspect (jobs fixtures e q01-corpus); falta o editor (A06)",
-   "complementado_por": "PR #2 (QC-INVALID)"
+   "automacao": "tools/a06_roundtrip.py no editor (CI 47026621740): 16/18 recusados com mensagem e sem travar; aceitos invalid-mesh-index e invalid-texture-reference (Q02-SER-VALIDA); achado A06-QC09-RELATORIO (S3)",
+   "complementado_por": "PR #2 (QC-INVALID)",
+   "evidencia": "docs/evidencias/etapas/A06.md"
   },
   {
    "id": "QC10",
