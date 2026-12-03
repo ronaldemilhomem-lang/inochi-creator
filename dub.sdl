@@ -16,7 +16,9 @@ dependency "inochi2d" version="~>0.8.7"
 dependency "mir-linux-kernel" version="~>1.0.1"
 targetPath "out/"
 workingDirectory "out/"
-dflags "-mscrtlib=msvcrt" platform="windows-ldc"
+// InochiVTuber: CRT estático no .exe (ADR-004, decisão do dono de 02/12/2026; ADR-005 item 5).
+// O cimgui (static_staticCRT), o SDL2.dll e o freetype.dll já usam CRT estático.
+dflags "-mscrtlib=libcmt" platform="windows-ldc"
 dflags "-link-defaultlib-shared=false" platform="linux-ldc"
 lflags "-rpath=$$ORIGIN" platform="linux"
 versions "GL_32" "USE_SDL2" "SDL_2020" "UseUIScaling"

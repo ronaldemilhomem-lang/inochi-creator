@@ -245,6 +245,18 @@ jobs:
           }
           $lines | Set-Content -Encoding utf8 artifacts/pe-inventory.txt
           Write-Host "::notice title=pe_inventory::$($lines -join ' || ')"
+      - name: Conferir CRT estatico no executavel do fork (ADR-004/ADR-005)
+        if: runner.os == 'Windows' && matrix.source == 'fork' && success()
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          $exe = Join-Path $env:SRC 'out/inochi-creator.exe'
+          $imports = @(dumpbin /nologo /dependents $exe | Where-Object { $_ -match '^\s+\S+\.(dll|DLL)\s*$' } | ForEach-Object { $_.Trim() })
+          $crt = @($imports | Where-Object { $_ -match '^(vcruntime140(_1)?|msvcp140.*|ucrtbase|api-ms-win-crt-.*)\.dll$' })
+          $lnk = @(Select-String -Path artifacts/pinned-build.log -Pattern 'LNK4098' | ForEach-Object { $_.Line.Trim() })
+          Write-Host "::notice title=crt_estatico::$(@{imports_crt = $crt; lnk4098 = $lnk} | ConvertTo-Json -Compress)"
+          if ($crt.Count -gt 0) { Write-Host "::error::inochi-creator.exe ainda importa o runtime dinamico: $($crt -join ', ')"; exit 1 }
+          if ($lnk.Count -gt 0) { Write-Host "::error::LNK4098 no build: $($lnk -join ' | ')"; exit 1 }
       - name: Fumaca Windows com OpenGL por software (Mesa llvmpipe, somente teste)
         if: runner.os == 'Windows' && success()
         continue-on-error: true
