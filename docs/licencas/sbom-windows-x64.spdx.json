@@ -3,7 +3,7 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "InochiVTuber-base-windows-x64",
-  "documentNamespace": "https://github.com/ronaldemilhomem-lang/inochi-creator/spdx/windows-x64/89ad52b45539eb6876f3eb15198870a679f6747b-10d726a00f4e537a",
+  "documentNamespace": "https://github.com/ronaldemilhomem-lang/inochi-creator/spdx/windows-x64/89ad52b45539eb6876f3eb15198870a679f6747b-5a33ca04dd8d1bdb",
   "creationInfo": {
     "created": "2026-12-01T00:00:00Z",
     "creators": [
@@ -796,14 +796,14 @@
       "comment": "status=aprovado; distribuido=sim; vinculo=estatico. dub.sdl usa -link-defaultlib-shared=false: runtime D ligado estaticamente."
     },
     {
-      "name": "Runtime Visual C++ 2015-2022 (VCRUNTIME140, VCRUNTIME140_1 e CRT estático)",
+      "name": "Runtime Visual C++ 2015-2022 (CRT estático: libcmt, libvcruntime e libucrt)",
       "SPDXID": "SPDXRef-runtime-msvc",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "licenseConcluded": "LicenseRef-MSVC-Runtime",
       "licenseDeclared": "LicenseRef-MSVC-Runtime",
       "copyrightText": "Copyright (c) Microsoft Corporation",
-      "comment": "status=requer_decisao; distribuido=sim; vinculo=dinamico. O .exe importa VCRUNTIME140/_1 (A04-CRT-01); SDL2/freetype/cimgui levam o CRT estático. Licença proprietária com redistribuição pelos termos do Visual Studio. Opções em ADR-004."
+      "comment": "status=requer_decisao; distribuido=sim; vinculo=estatico. Desde 02/12/2026 o .exe liga o CRT estaticamente (ADR-004 opção c; dub.sdl -mscrtlib=libcmt e patch do i2d-imgui) e não importa VCRUNTIME140/_1 nem api-ms-win-crt-* (CI 47002373352). SDL2/freetype/cimgui já levavam o CRT estático. Continua requer_decisao: falta aprovar os termos do Visual Studio para código distribuível, exigido em J06/Q16."
     },
     {
       "name": "Universal C Runtime (api-ms-win-crt-*)",
@@ -1197,7 +1197,7 @@
     },
     {
       "spdxElementId": "SPDXRef-File-inochi-creator.exe",
-      "relationshipType": "DYNAMIC_LINK",
+      "relationshipType": "STATIC_LINK",
       "relatedSpdxElement": "SPDXRef-runtime-msvc"
     },
     {

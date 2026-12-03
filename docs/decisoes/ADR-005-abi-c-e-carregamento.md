@@ -55,8 +55,10 @@ e números em `docs/evidencias/etapas/P03.md`.
      Windows;
    - CRT estático: `-mscrtlib=libcmt` no editor, mantendo o cimgui estático.
 
-   Em 02/12/2026 o dono escolheu o **CRT estático** (ADR-004). A A06 aplica
-   `-mscrtlib=libcmt` e confere a ausência do `LNK4098` e dos imports `VCRUNTIME140*`.
+   Em 02/12/2026 o dono escolheu o **CRT estático** (ADR-004), aplicado antes da A06 em
+   `inochivtuber/crt-estatico`. Foram necessários `-mscrtlib=libcmt` no editor e um patch no
+   `i2d-imgui`. O CI 47002373352 confirmou que não há mais `LNK4098` e que o `.exe` não
+   importa `VCRUNTIME140*` (`dados/crt/ci-47002373352-resumo.json`).
 
    Em ambos os casos a troca exige um build com evidência. Ela não foi feita na P03,
    porque o aplicativo não foi alterado nesta etapa.

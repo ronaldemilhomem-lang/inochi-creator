@@ -1745,7 +1745,7 @@
   },
   {
    "id": "runtime:msvc",
-   "nome": "Runtime Visual C++ 2015-2022 (VCRUNTIME140, VCRUNTIME140_1 e CRT estático)",
+   "nome": "Runtime Visual C++ 2015-2022 (CRT estático: libcmt, libvcruntime e libucrt)",
    "tipo": "runtime",
    "origem": {
     "type": "toolchain",
@@ -1753,7 +1753,7 @@
    },
    "arquivos": [],
    "distribuido": "sim",
-   "vinculo": "dinamico",
+   "vinculo": "estatico",
    "artefato": "inochi-creator.exe",
    "licenca_declarada": "LicenseRef-MSVC-Runtime",
    "licenca_concluida": "LicenseRef-MSVC-Runtime",
@@ -1762,7 +1762,7 @@
    ],
    "avisos": [],
    "status": "requer_decisao",
-   "nota": "O .exe importa VCRUNTIME140/_1 (A04-CRT-01); SDL2/freetype/cimgui levam o CRT estático. Licença proprietária com redistribuição pelos termos do Visual Studio. Opções em ADR-004."
+   "nota": "Desde 02/12/2026 o .exe liga o CRT estaticamente (ADR-004 opção c; dub.sdl -mscrtlib=libcmt e patch do i2d-imgui) e não importa VCRUNTIME140/_1 nem api-ms-win-crt-* (CI 47002373352). SDL2/freetype/cimgui já levavam o CRT estático. Continua requer_decisao: falta aprovar os termos do Visual Studio para código distribuível, exigido em J06/Q16."
   },
   {
    "id": "runtime:windows-ucrt",

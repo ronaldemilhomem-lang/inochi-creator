@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "run": 47002373352,
+ "commit": "8fd16ef",
+ "branch": "inochivtuber/crt-estatico",
+ "fonte": "linhas copiadas dos logs dos jobs (artefatos do CI não são baixáveis neste ambiente)",
+ "falha_anterior": {
+  "run": 47000859961,
+  "commit": "52b33f0",
+  "motivo": "só a flag do editor: o .exe ainda importava VCRUNTIME140/VCRUNTIME140_1 e 11 DLLs api-ms-win-crt-*, com LNK4098; o i2d-imgui pedia -mscrtlib=msvcrt na configuração static_staticCRT"
+ },
+ "jobs": {
+  "Build fixado A04 - windows-fork": {
+   "job_id": 143898203468,
+   "conclusao": "success",
+   "pe_inventory": "freetype.dll: 3 subsystem (Windows CUI) | importa: KERNEL32.dll || inochi-creator.exe: 2 subsystem (Windows GUI) | importa: SDL2.dll, freetype.dll, KERNEL32.dll, USER32.dll, SHELL32.dll, ole32.dll, COMDLG32.dll, IMM32.dll, WS2_32.dll, ADVAPI32.dll || SDL2.dll: 3 subsystem (Windows CUI) | importa: KERNEL32.dll, USER32.dll, GDI32.dll, WINMM.dll, IMM32.dll, ole32.dll, OLEAUT32.dll, VERSION.dll, ADVAPI32.dll, SETUPAPI.dll, SHELL32.dll",
+   "crt_estatico": {
+    "lnk4098": [],
+    "imports_crt": []
+   },
+   "fumaca": {
+    "state": "running_after_25s",
+    "window_title": "Inochi Creator - New Project",
+    "crashdump": "false"
+   }
+  },
+  "Build fixado A04 - windows-fork-imgui080": {
+   "job_id": 143898203319,
+   "conclusao": "success",
+   "pe_inventory": "freetype.dll: 3 subsystem (Windows CUI) | importa: KERNEL32.dll || inochi-creator.exe: 2 subsystem (Windows GUI) | importa: SDL2.dll, freetype.dll, KERNEL32.dll, USER32.dll, SHELL32.dll, ole32.dll, COMDLG32.dll, IMM32.dll, WS2_32.dll, ADVAPI32.dll || SDL2.dll: 3 subsystem (Windows CUI) | importa: USER32.dll, GDI32.dll, WINMM.dll, IMM32.dll, ole32.dll, OLEAUT32.dll, VERSION.dll, ADVAPI32.dll, SETUPAPI.dll, SHELL32.dll, KERNEL32.dll",
+   "crt_estatico": {
+    "imports_crt": [],
+    "lnk4098": []
+   },
+   "fumaca": {
+    "state": "running_after_25s",
+    "window_title": "Inochi Creator - New Project",
+    "crashdump": "false"
+   }
+  },
+  "Build fixado A04 - windows-original": {
+   "job_id": 143898203166,
+   "conclusao": "success",
+   "pe_inventory": "freetype.dll: 3 subsystem (Windows CUI) | importa: KERNEL32.dll || inochi-creator.exe: 2 subsystem (Windows GUI) | importa: SDL2.dll, freetype.dll, KERNEL32.dll, USER32.dll, SHELL32.dll, ole32.dll, COMDLG32.dll, IMM32.dll, WS2_32.dll, ADVAPI32.dll || SDL2.dll: 3 subsystem (Windows CUI) | importa: KERNEL32.dll, USER32.dll, GDI32.dll, WINMM.dll, IMM32.dll, ole32.dll, OLEAUT32.dll, VERSION.dll, ADVAPI32.dll, SETUPAPI.dll, SHELL32.dll",
+   "fumaca": {
+    "state": "running_after_25s",
+    "window_title": "Inochi Creator - New Project",
+    "crashdump": "false"
+   }
+  },
+  "Dois builds limpos do mesmo commit A05 - windows-2022": {
+   "job_id": 143898203126,
+   "conclusao": "success",
+   "a05": {
+    "all_builds_compiled": true,
+    "bit_identical": true,
+    "files": {
+     "SDL2.dll": "identical",
+     "freetype.dll": "identical",
+     "inochi-creator.exe": "identical"
+    }
+   }
+  }
+ }
+}

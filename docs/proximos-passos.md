@@ -23,7 +23,9 @@ Trabalho liberado que não depende disso: P02, Q03, Q07 e Q08.
 Q02 concluída em `inochivtuber/q02-testes`: 77 testes unitários do SDK fixado, cobertura com linha de base e 16 mutações, aprovados no CI (Linux e Windows). Ela registra 16 achados no SDK (três S1 de leitura de arquivo: `Q02-SER-MODO`, `Q02-SER-LIMITES` e `Q02-SER-TIPO`), que precisam de decisão antes da A06: corrigir no SDK ou proteger no editor. Decidido em 02/12/2026: corrigir no SDK (ADR-007). Ela libera Q03 e Q08.
 
 1. **Dono:** enviar o perfil mínimo do notebook (Q01). Já decididos em 02/12/2026: licenças propostas aprovadas, CRT estático (ADR-004 e ADR-005, item 5) e correção dos três S1 no SDK (ADR-007). Falta a identidade visual (B01).
-   Feito antes da A06: patches da ADR-007 aplicados e casos da Q02 convertidos em regressão (`inochivtuber/adr007-sdk`, CI 46998890926).
+   Feito antes da A06:
+   - patches da ADR-007 aplicados e casos da Q02 convertidos em regressão (`inochivtuber/adr007-sdk`, CI 46998890926);
+   - CRT estático no `.exe`, sem `VCRUNTIME140` nem `LNK4098` (`inochivtuber/crt-estatico`, CI 47002373352).
 2. **Q03** (integração entre módulos, IPC e runtime) e **Q08** (sanitizers e memória), liberadas pela Q02. A Q08 pode reaproveitar a suíte da Q02 com ASan/UBSan.
 3. **P02:** comparação de editores de rigging, sem copiar código não aprovado.
 4. **Q07:** análise estática de D e C++, com avisos e regras do CI. O piloto já compila com `/W4 /WX` e `-Werror`.
