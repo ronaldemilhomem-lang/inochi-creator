@@ -1,0 +1,8 @@
+{
+  "comparison": "same local toolchain; output hashes exclude timing",
+  "previous_code_local": "788e045d210f05ca15bf2c58a06e0fbd48f13e4c",
+  "new_code_local": "8a7ec7b875a33872da4b8f4e18fc6caa73b7741b",
+  "previous_combinations": 44,
+  "successful_output_hashes_identical": 43,
+  "expected_rejections_preserved": 1
+}

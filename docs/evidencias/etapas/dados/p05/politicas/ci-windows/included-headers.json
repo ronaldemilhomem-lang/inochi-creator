@@ -1,0 +1,1715 @@
+{
+  "headers": [
+    {
+      "candidate": "libigl",
+      "file": "include/igl/adjacency_matrix.cpp",
+      "sha256": "d55fae229a2b1f4c9837e2ee48c6dc47504f87026990698e66fd8c244c84cc9c"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/adjacency_matrix.h",
+      "sha256": "fb7589c4c7afe1dbc8c4333e5e1ea8a76e939d6fc3ccd5aa2e88c5ecab62b0e1"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/cat.cpp",
+      "sha256": "e135c5e159732676da15525b7a03f9a8e12b49f133fb9ba577549d99591a2705"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/cat.h",
+      "sha256": "d9c6f4119012dce7ce1dc71302cbf23b0b7a85ab43dbf7e580518f96fbb6f4ff"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/centroid.cpp",
+      "sha256": "08e2587e062a7066379de78b8fc451117ae12746894ba11f2fda5247eac04533"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/centroid.h",
+      "sha256": "badc9402b6e06b155b43bc000233e4860d40d56f078bc91520524750f4c69046"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/circumradius.cpp",
+      "sha256": "0c18a71d90f118e0e780a433cdcb2c743d5ab276c3b366fb93d7bc733f7924dc"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/circumradius.h",
+      "sha256": "dc8ca49cb84a7abedc0ad7abcd6d7ce7ba136af35380a59751dfacf0efe813ae"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/colon.cpp",
+      "sha256": "5b695e6d91068c1406bbd5ea004b1d7cafc41c4bc0df7d1c6f96d4f9ebe70dbd"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/colon.h",
+      "sha256": "30ada9d5ade8f6aa1ac3a1c8f4001fbfb79331a91be2d44d096c0e26667a26ed"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/cotmatrix.cpp",
+      "sha256": "409fb18e9348be3bea653bc69b1abef69aab23d0d1cd3bb66ed6956ab652934f"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/cotmatrix.h",
+      "sha256": "9737f1bba985decaadb8d7489cfe592fc255dcf8f772072083d43741ccca6adf"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/cotmatrix_entries.cpp",
+      "sha256": "c48d613b2da73f7a59cb1fcda502321502f0bf697abaa5802f5d8e0e610c9106"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/cotmatrix_entries.h",
+      "sha256": "9c22d3315eb62417af7e25a6e2a84240d87c39b865d45b1383bad9960f7e9151"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/cross.cpp",
+      "sha256": "647da8ffd407dc51237e8761b930d11feab5193f506a82be18c62e7e80f77c4e"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/cross.h",
+      "sha256": "e06a88f90b58a36bcdc02f7a6115089a713ef9c2272c6e3aa83b52026c586438"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/default_num_threads.cpp",
+      "sha256": "7fd74236beb3cb936b213aae05417aa70d436e565d1557019103714dcf816d28"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/default_num_threads.h",
+      "sha256": "4ee7b173d186e80b2700be549e1f0cf020e5929ccd934ad163dbce0cf52617ac"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/dihedral_angles.cpp",
+      "sha256": "12440379488e0be0cd41628066219cf133038fa384d87cda2ec591a0f2384d7d"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/dihedral_angles.h",
+      "sha256": "5aef0be1d7dcf0770a0afc0891c91c681ab335f22f685ebd5840dec5a6f6f108"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/dihedral_angles_intrinsic.cpp",
+      "sha256": "2527b523f50beebeb4e0c76e8f78b64071206d19bb2cb69e08d07ed155097b79"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/dihedral_angles_intrinsic.h",
+      "sha256": "549511ddf68342dc643735d9750c95fbecf87c67b03cf5f1781b71beb61e1dc7"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/doublearea.cpp",
+      "sha256": "94e9f88b5e7a500048e49e1b5dbae6f2b9c868c13e994460388caa3cd83bad73"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/doublearea.h",
+      "sha256": "0c5de16becbd1583ccd0470c32e5a07c0717a8c076c4ba7b02f4a28eb60bd2a0"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/edge_lengths.cpp",
+      "sha256": "d964fceef9a3114460ff4d678462a7c11d02706190b209314bd8f18acef85400"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/edge_lengths.h",
+      "sha256": "c87b04f0b400a4366cf6347744fdab1f4ec6d4eadaaf63a807e6413c09d6b399"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/EPS.cpp",
+      "sha256": "e67a56080299396ebe0d6c961e2789e4fb48788865756771e62418869e15c453"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/EPS.h",
+      "sha256": "0cbbcd3f94ad7401bc257cee680d27a302c4e17c633b7dffea96c85f89e17587"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/face_areas.cpp",
+      "sha256": "eb0aeb62e0152c987893f725d231f41ca7331bfc4fe753c31866983181e49070"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/face_areas.h",
+      "sha256": "cee4c33114e15295089f269f9d6a15e6847d0cc86c27182fe3533569b98a05db"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/find.cpp",
+      "sha256": "55e4580b76f7bd738efbd1c42fe03da6042dc85653dddafa8c46540134dea5ef"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/find.h",
+      "sha256": "876ae855ceb4d9e00430281fbd4d24c40cc7d586693b1730d4fafe9773fa40f7"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/for_each.h",
+      "sha256": "da94a283a5cbf03e3124c772933b4df5b09a18403804d169361b582dfbd424f9"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/get_seconds.cpp",
+      "sha256": "bb01b65ee2304fa67ac0a9ca692c3becdfb3a50ecbe997b5801f722cc2b626ce"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/get_seconds.h",
+      "sha256": "b8ac21305f379fcaed408c9a85b22be69a81ece80acba874bcd40e6607fc7741"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/harmonic.cpp",
+      "sha256": "2980a7f7c527635bdf97edb058d34d6a3fdf9250c427d27f0f32b230dbd79f3e"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/harmonic.h",
+      "sha256": "a01d4c131dea29ea633cd31dc6eb8db592957d7e31688136d886d22a638744d8"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/igl_inline.h",
+      "sha256": "2c4dde94a1c9848c62477c88d5310d3a3c2d7d77f0210c2e55341817c5ff9673"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/IndexComparison.h",
+      "sha256": "edf9d8dbf55e9f9f73e94e6b50e60d943fee5afa510690672e444335431868e0"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/invert_diag.cpp",
+      "sha256": "19e88dcf4ce90fe5337ce2d7597455a6359fb9f54f64974884b8f9f9e3f68af8"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/invert_diag.h",
+      "sha256": "8a21998c71e2ba1c3974debadbdc75649015bffcf52e2e7a94e95e769dbf5e9c"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/is_symmetric.cpp",
+      "sha256": "5333d0253f4442c167608fa68160104c97ea59b70d763d572e9616073f3ec703"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/is_symmetric.h",
+      "sha256": "0f3340c47c115f1bd0808a90d9d0ba506816ecdac9d070006fd41b0907453f96"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/isdiag.cpp",
+      "sha256": "c719e78b771f68e715b982599daba744d588bd87004d7b6d2c7c846ff21a032f"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/isdiag.h",
+      "sha256": "d346470c6385dc9b83ca57ce251c3b7c537fb3dd200bec49a0b2b6c435eed84d"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/lbs_matrix.cpp",
+      "sha256": "5c01481cbb8542d5b259238169c142b228606daa62b26cd893e0419d88ec5b6f"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/lbs_matrix.h",
+      "sha256": "1b0699a11700fb6f7655a4bf086618057d8e9579273c2319e7eccac3822b10c5"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/LinSpaced.h",
+      "sha256": "2002a1a5e989309ef7dc62ff37b5bbd0487d03c88321dda60a9f158105e55c69"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/massmatrix.cpp",
+      "sha256": "0c2194707ee731d6f9801785bea4f2d1cb24a5a00ff372a1f18e1e6b78577219"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/massmatrix.h",
+      "sha256": "4d9eaea545e737c2518316040e5ba1cc9865886ebf98048c1b15dc7dd5c8d1f2"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/massmatrix_intrinsic.cpp",
+      "sha256": "c9a92a520086b0808a6d5ae97de5c65f161e3e4c567366cd1b24e5417956f933"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/massmatrix_intrinsic.h",
+      "sha256": "8519c2cda20acf8fa9468c284ef2ede2f90f15f229cee104631b53ef8dcb88c7"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/matlab_format.cpp",
+      "sha256": "a8591a0ce784ebb0484980418cd5352e85d8a09ae08786201857fd843d501e63"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/matlab_format.h",
+      "sha256": "7be12fc3835f10b34edb5c8e3567a4911a543f160a7eeac6c472405dc1f256d4"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/min_quad_with_fixed.h",
+      "sha256": "ac21fdc629d463ffed98d40e8f28ac85f679a1d3af4edae481f7c62fb1acea62"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/min_quad_with_fixed.impl.h",
+      "sha256": "3782b298d479942259ed1b43ba5b985a2bdaf5d79d83a7103d3d81f8fca7de72"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/parallel_for.h",
+      "sha256": "118629d1a14d9c6bb6fcaf660a90eee1ec05ec85869d3953792ebaa628230dc4"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/placeholders.h",
+      "sha256": "7e2724210986936e3a1477c7ef29ba81ecf1b63aa295b449e71a7073f9ea126e"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/redux.h",
+      "sha256": "2ba5c28944b62c0ee787824c2291f23861b753c0dbe588dec57cad78a451c5bc"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/repmat.cpp",
+      "sha256": "28cead4cad1694d68c422432e2466963b94974ea6022165fa70dde76a1af1355"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/repmat.h",
+      "sha256": "c420b615fe07197f562e80eb238f43a755001cc970be7296942e786ce76810a3"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/slice.cpp",
+      "sha256": "acaf9472ce2c0efd4cd0253d31acacd8db607da2953da9ea9e06a403ceae4ecd"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/slice.h",
+      "sha256": "11ec586b2f398dc29453fcd52d670b2ce8f605f178ede9fd6fe1ce490dfe1225"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/sort.cpp",
+      "sha256": "c8f864ccb41f1bc5652b711c504a3c05c1d48d8af4ff46c63edea9bfb77e062a"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/sort.h",
+      "sha256": "7b1b81877ec5b81c4eca9658e33d8971f0553567348d1099a367db04962e3875"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/SortableRow.h",
+      "sha256": "2e59bd6512d67f6b81bd077e05139774a53db60e326d092ab5116b55376d0542"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/sortrows.cpp",
+      "sha256": "6ce2373a4be1e176c0f8fd0634b634a9c4e648976c7acafebd697516979f90ac"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/sortrows.h",
+      "sha256": "cf3a5987873cbaa7b1df5e251c1c2ca2cc401daeb66f8d6095b9fd1d2a66ecd7"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/sparse.cpp",
+      "sha256": "ab099f2ac0521da345720a3a23bee3a90971f4307fffc82aa773810e1d05cedb"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/sparse.h",
+      "sha256": "ef5035f759729e1069421b97c69d06bf37f2521e092eab26c8e541b0f209e179"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/speye.cpp",
+      "sha256": "d68a454de10d1db19d5ee8ff962acd5f8311f0a644f04ad2d4217ae788451385"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/speye.h",
+      "sha256": "f5baa31517d819b9abab6c9be3160841837a0664828f6704edfc9d3931fb3c04"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/squared_edge_lengths.cpp",
+      "sha256": "2eb200a4e8aa4dc77261999b6003099d60fbd404745e9c289612a9ae7e5e90c3"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/squared_edge_lengths.h",
+      "sha256": "197f56b2176614521863b8704f84eeaef345a024768eeb378dd53b37c0c86503"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/STR.h",
+      "sha256": "07ffd79fa3fd1c9e45a0f0bfe912347ad1d1f86af277d14850a9f0ef69ca1d5f"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/sum.cpp",
+      "sha256": "0ade6cb788db9fa472d62e8db27c0ba2c5c72e0804f7d24d76c790be595c47b3"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/sum.h",
+      "sha256": "4c9f1b4023bfa12a789fdd17a835eca763c0f4f1e020b00fa9f4703be77cb82f"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/unique_rows.cpp",
+      "sha256": "bd6a15d39bb08b377426a6e1b93b3bfe33dbdf11b6ac63cfe657d980b1c538c5"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/unique_rows.h",
+      "sha256": "381b077b8df4cedb8382edad3d65ca272cc2aa519371d5f99a864310b1adc539"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/unique_simplices.cpp",
+      "sha256": "5f4df23c455b538b36d02495b6b30d8e38ec806f70854a51adf258b2c1b68225"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/unique_simplices.h",
+      "sha256": "2ecbaad05d09f12ddb88c6c941f955864f400c68a6598d1d923c4aa5663f03be"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/verbose.h",
+      "sha256": "d2b6e267e4ba1a61edc5d319b5f59c3d992c8d35cdac47e662ebd2032c01dc9f"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/volume.cpp",
+      "sha256": "e6c28e27eb4d4a180d62ba7388fdac882e327bc07e50754d849ebf8d30845f97"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/volume.h",
+      "sha256": "6f95cbcef7583ce0362ee4aed569d471f954d6af890165439af114a3bb1b7cf5"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/voronoi_mass.cpp",
+      "sha256": "b48de6ccbabe07e435a764bbbc5517cd54fdbe1e7e58dd8a56dc3cc6304e1d2e"
+    },
+    {
+      "candidate": "libigl",
+      "file": "include/igl/voronoi_mass.h",
+      "sha256": "0b69d97967a1f5efc98515aef42066aa7d0f35332cb3cca3ab31817a61aac756"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/Cholesky",
+      "sha256": "48c72c2d7b98fdb451675d2ee03850ecfdc97ea41bce55ed754b03da4ab09bd0"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/Core",
+      "sha256": "b8ae5f77a30d48bcaf622a56f7047baa8b2fb790f5db7361aa1d57f424fa3c1e"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/Dense",
+      "sha256": "5325c9d4d693e504ee012c5275ad4b10b135a701cbd87c14466d2ea21ea22ee5"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/Eigenvalues",
+      "sha256": "f1958a9acf3cd3e1f518d871d7dc602e8101b33ce35008b8ee8e1720845bda07"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/Geometry",
+      "sha256": "f38a145ee513d1fa75bfcfc794fbc47c9de65a3af5d9fb719e057ac63302c2f8"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/Householder",
+      "sha256": "1a18ea2659db15ce93de0f5aff135a536af9701da9af4f026710e56def23a559"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/IterativeLinearSolvers",
+      "sha256": "84ffa38ac1ef3be005bff500b78b529c1e164fc50637836ff8648fea127b74f7"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/Jacobi",
+      "sha256": "af3020c91b8e92d0734c113fb1511d96a0d6b058128911d898e0177628a358c8"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/LU",
+      "sha256": "d00fab176922cdd4a231ff33ead58fc2db21a9d93034bcf7ba0c2a351a654ba4"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/OrderingMethods",
+      "sha256": "25fac81cac3358017e4dcb20f93afd0f9ce65d6041376f2ff5d96fd9d084bd72"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/QR",
+      "sha256": "e77ae1010e9df1dcb0e5a8756048c3880ceb023711e8d1b569e01b039f130820"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/Sparse",
+      "sha256": "be351b6ee652a7a20e3953d0eae216d4d01c2c26ba7b6a464bf908db3449907b"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/SparseCholesky",
+      "sha256": "6e364a72115dea57061e136a6ec804cf21c5d3cd79aa4439fd2b352f589dea9b"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/SparseCore",
+      "sha256": "2323c1e3179dfc6abf348161b78c1bf5ecd0caa8f452c70caca9a1cdfdd6a6ae"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/SparseLU",
+      "sha256": "5e746ec763054931f16ede5c588aab2b44d755febdaf299f5ee4cca0346a85b6"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/SparseQR",
+      "sha256": "7433458ae0082f26aac3b544f08e5718a5d122c479a9314252b411ccf1d9b8fb"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Cholesky/LDLT.h",
+      "sha256": "cc6362ddcddea1403ea9ec1cbea2ca6eaf1c5874630f1b13084f51c78f339d78"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Cholesky/LLT.h",
+      "sha256": "362fe6b080c9b67d11106f821f926fa84ed24b2120fbdba2a09efb0869eef1ec"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+      "sha256": "1c3faf2e812a463d0be1c7dab3368ede6afe84d34f042c007bc5dad375e96bd9"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/arch/Default/ConjHelper.h",
+      "sha256": "fad5548a5fd3f3e4bcb16fe28549ee73c1ede5f9e29f6c9022bd4d8ad3eaa520"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/arch/Default/GenericPacketMathFunctions.h",
+      "sha256": "e3ef23672902a6a0fef39c9b6c5952ba9ed69e6a0eb32f0ecc13004fc660052d"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/arch/Default/GenericPacketMathFunctionsFwd.h",
+      "sha256": "6bd2e4d5286176d0b823708e1a699cf4694cb74ebf54f2ddb678270db5c46717"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/arch/Default/Half.h",
+      "sha256": "bcdf4205c17eddcacbc175c1a5d188db2b36c9e5029b3829076d05dfda406f4d"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/arch/Default/Settings.h",
+      "sha256": "41b87a95edc400e7545f7273c59742abc95defae6ca7cd85f962d51a7a8fb790"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/arch/Default/TypeCasting.h",
+      "sha256": "4efe3b7a0099da41b42040000a9c4b92bd48efb35b9505c453b5f3d304fb4f75"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/arch/SSE/Complex.h",
+      "sha256": "87a6f05e1122f886550a985ccb79150be09999352d7cbce86bbeed648a2157a9"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/arch/SSE/MathFunctions.h",
+      "sha256": "7007304a115b9f42b483e4e2ca836a0ec578d68a89a3f90c048ddebf074673e5"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/arch/SSE/PacketMath.h",
+      "sha256": "a5e086e96bf7876bd9da0c43117f482435d04cdcbc4cf9c104c1724429804130"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/arch/SSE/TypeCasting.h",
+      "sha256": "52ad99dd125e1b5b7b6480a8a5219344e7b30def71c08fe74d14304856842e60"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/ArithmeticSequence.h",
+      "sha256": "f2f81c23a86e2fbac5847d8348f7dd10f0fe39812834d34b54446e1bca44fbaf"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Array.h",
+      "sha256": "dfd7ca3f27664e4e391a251de4da52b457507fc942516a21ab3e8b9fa4fe8da4"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/ArrayBase.h",
+      "sha256": "87a5c07a596b5225d49b0da2585d81d146f7f23b7a0da7a20c51eb5b746afc5e"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/ArrayWrapper.h",
+      "sha256": "8bd0a78e64c08c3cbde4af3536ffe6e062a12ce9c7321c43a1469704a937cce4"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Assign.h",
+      "sha256": "74a400998f745e1897a3f29de0c1f10e6ad2e97269f72945abb259e6617f3b62"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/AssignEvaluator.h",
+      "sha256": "1395011c35047d223939e6acf3d096e83aec761286e9a109674a5b75e06d65a3"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/BandMatrix.h",
+      "sha256": "66eb0ca50b93f4dcdc083aa21f431dd9052c319911356d9025576f0cd9c6c893"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Block.h",
+      "sha256": "1092867fec68004388b0ba38d37ad603cc7cb5d034dc28b6fe3a82e92ad888ad"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/BooleanRedux.h",
+      "sha256": "51dbe1e82d3639ba7d30b794e0a9982cf8b3bf989955688970d4bcd723c70aa5"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/CommaInitializer.h",
+      "sha256": "a8027642762277db0114a8f4ef40903035484121d5b4edf9a50d5c10e11a1b20"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/ConditionEstimator.h",
+      "sha256": "b9276dfb980b45f22ede4e08eee447f5e00847400e66f267967692233e424c27"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/CoreEvaluators.h",
+      "sha256": "e89d28c6eb156cb659f58a86197fde240ac4c8611a3dd2911e41a2a70d027a33"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/CoreIterators.h",
+      "sha256": "30bc5387d90ca841e6ec85686d2125318a19d4fdaa05a87fae6ffab0848f749a"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/CwiseBinaryOp.h",
+      "sha256": "0316cc07e8eb45487ae4f2432791168e1c13407120014ebb3f41613ffc6e302c"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/CwiseNullaryOp.h",
+      "sha256": "70f5b90290fd0ddc75d0b361df6e2eff4fbbbd997f5b8932140ac581802024df"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/CwiseTernaryOp.h",
+      "sha256": "97d9e03c73e1a101352d8b00ee191013b6b6acf00e90c887dd54bea4551de7be"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/CwiseUnaryOp.h",
+      "sha256": "a6d4fe54959a3aad044a15f126688b445ba317c8cd8f60c3a4e18632e3015c90"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/CwiseUnaryView.h",
+      "sha256": "e59aa61f61a67532d4a6ba173844703c7e98e28d7b8c7e9cee0aa9d30d6b9675"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/DenseBase.h",
+      "sha256": "868ea8559aa11e574ce734a14ea56f5ce5032746b2d73f4c8c7930f89c598227"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/DenseCoeffsBase.h",
+      "sha256": "b212b3f08925bc43f7803709976f08cf4a83dadd545d558ba91599e92a009659"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/DenseStorage.h",
+      "sha256": "235e92f381291ff75dde3f5bd838dcf7e4c6c80ba83940550e26f7ee4b7c0c88"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Diagonal.h",
+      "sha256": "0e8854fc839b941abf3b09652b5fec4fa5a7cd3a44acfcb5274a7773b69b2fff"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/DiagonalMatrix.h",
+      "sha256": "2a0d43560b3cceafa37ad26cc7b44a951545e56a87d17e78b896c6d063c64718"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/DiagonalProduct.h",
+      "sha256": "ffa71f347a5914c9e9341ea82bb42bf7b6f7b8d0454bc17bc5629addb82138cb"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Dot.h",
+      "sha256": "4959d72a6f76f94171e56245e7332d555a7751d29dcbe04b3aaea2c8418e0ef5"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/EigenBase.h",
+      "sha256": "f6743198aace0229364aef3842d7a4caec4c648268112d5dc88750d139f0261a"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/functors/AssignmentFunctors.h",
+      "sha256": "d8f1b1224441face5efe4271d7354683ec16b5cbe8ec89e7c728c13ff85bf160"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/functors/BinaryFunctors.h",
+      "sha256": "0b07cd6d40cbf96561824eb80aae5af719dcfe1c4d349b011100acdb57821997"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/functors/NullaryFunctors.h",
+      "sha256": "190a630e8482bc0b94383c67b9b5d7a41f3c26cb10894d54597cfde3d73ba70b"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/functors/StlFunctors.h",
+      "sha256": "71823e6fcbe89847bb7caef19e837b1eed1c32442cdf8d104103888c4ffe4bb0"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/functors/TernaryFunctors.h",
+      "sha256": "0fc3c1aa2a5ad2f1ca9cdbcf37a633712cc0452b107ed63f6a4cf10d67111168"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+      "sha256": "905b211c94fccc6047ae262673c644ab829c8275e98b6f4b8978c73cb349462a"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Fuzzy.h",
+      "sha256": "4da4a3ce3d7a85b30d35977658415e48a4c1051ed6ba1dd4c61cbc8d350027d3"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/GeneralProduct.h",
+      "sha256": "bb7a50eea61bf87cebb8c5ff2553e3641e1e77d62f561838e1265bf42ac883a0"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/GenericPacketMath.h",
+      "sha256": "15ab400433df502dc3961993455b563c55d5fa47c5a93204d12ad2a79730afdd"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/GlobalFunctions.h",
+      "sha256": "3531619ec23b938dff23039a3f0dd892be533f63d681c7d6596659dbb0ae31a2"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/IndexedView.h",
+      "sha256": "5fa91088fba62f34cf0ab4e6cbbaba88a36b7c4b195de6d2f67c96e293f32fec"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Inverse.h",
+      "sha256": "5eef2f26e105349881eb1408cc2eb674b264c924d45ba3f6bfcebbcadfe6b10c"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/IO.h",
+      "sha256": "89a4eb492f4a4a0a9e21eff6666383152d0f45ef82d4a1879e61277dafb4ad4f"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Map.h",
+      "sha256": "37d3c3611a846089cb30a0d78dddc45d322985bb63fa4df5680f6f33c016a07b"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/MapBase.h",
+      "sha256": "eeecf78d69227844bb2914dc936d54db6acd9fa8ef8d0e29a9272b84938de1a0"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/MathFunctions.h",
+      "sha256": "b3c6cd173d4ac879e568ac5708042dd0bb160805c6ba9c55da05c8134656f758"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/MathFunctionsImpl.h",
+      "sha256": "96f735785742399ffc6109a6d8a41bf2392789b5a713c9cbfb2f089767491247"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Matrix.h",
+      "sha256": "fd84dfc1c70b042952d299f39f05694f82ca1f17ca013eb336757a3cf71e6d11"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/MatrixBase.h",
+      "sha256": "3fca778dd610923f7c089fe6f63e600005f14fedc156851591fca999a28e592b"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/NestByValue.h",
+      "sha256": "5e93bda8542a8ebfb321dc9199b110a53ae2fb8f2c20e10b6f24e4379b0a27cb"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/NoAlias.h",
+      "sha256": "229d6ce4cb8a1921cacd634f6fe64e698c54077302487c62202b845a7446618d"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/NumTraits.h",
+      "sha256": "6039578b4c17f244eb6e0b18f29b8089cb4affbd4431365e4fe8b248259199f1"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/PartialReduxEvaluator.h",
+      "sha256": "863ec1c5b7dedcb8cebda4cb9c38b6fc77dc75d2290dbff2c39a7db98ce33a38"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/PermutationMatrix.h",
+      "sha256": "c4ea371dc8fd72bc610d97b9e8e241d9765c08d8d6a93e66d851fc095cd9ce60"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/PlainObjectBase.h",
+      "sha256": "faa54cb79fd74db5fd5fb3c6f60fc252398ebc3529e9607cfde2232244162335"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Product.h",
+      "sha256": "47958609570712d8c066c8e7529fce3346f0cc794accd390f753d9703d4842cf"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/ProductEvaluators.h",
+      "sha256": "d8863af78cf309c898d34f0e8b38bb4c1b370b5622a48064211f5b3b0ad91eb0"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/products/GeneralBlockPanelKernel.h",
+      "sha256": "b1824739dc829bdd5c87d4e2035794230f5ea8e3007977e378399e19562b98f3"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/products/GeneralMatrixMatrix.h",
+      "sha256": "df7aa1bd01e45c47e71ea38ce579d81f5b79aa55ded40f21685802946564ec20"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/products/GeneralMatrixMatrixTriangular.h",
+      "sha256": "b415ab39c5c03ea6f2f3f749ba623424b9f1e0f7ea1e7df71e160f2ee391796e"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/products/GeneralMatrixVector.h",
+      "sha256": "ea08550845627bf3d7c0ad30ed7061d5eb9590b1fb548fd3d8fde906707b11f3"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/products/Parallelizer.h",
+      "sha256": "2c54b4e297c0cb187ee47aec319eead343a6fcfdb3f414d42758bfd68ff4938d"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/products/SelfadjointMatrixMatrix.h",
+      "sha256": "e204012c3add3c045207b5e4e7eeea5f83bf3da9d0c6f7e287acea1c58a4b22d"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/products/SelfadjointMatrixVector.h",
+      "sha256": "5fd54cb6290c9437875265e5b673797f4cdb6e45c791fe0247b41e098e331055"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/products/SelfadjointProduct.h",
+      "sha256": "0e47b0162e6cfd1d8dc314d7cbc105529936b03a802f546c1226d11b6a38dbe6"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/products/SelfadjointRank2Update.h",
+      "sha256": "1a3064b1b2d3521f1d4b022ba0103314065dde9366686ce0c2af72fc07b38406"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/products/TriangularMatrixMatrix.h",
+      "sha256": "8a726cee8a7523991eaf9d5a4cef2b691c318394d64f4b2f55e13588a599ed16"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/products/TriangularMatrixVector.h",
+      "sha256": "a45c7b2e4fa32c52372f9d635c6599a1844f9053edd9108774e64972b0bdc8fe"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/products/TriangularSolverMatrix.h",
+      "sha256": "7bbe79b4abbec7879feb1c84c2bf92b8e5039baa7a7bcfeee9decb3abf544550"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/products/TriangularSolverVector.h",
+      "sha256": "5febd767c379a570c5f918b07890f75c87bf9ae4d6b0f565456f275b308d10be"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Random.h",
+      "sha256": "fc95b14bef2692647c0891b25906cac988e9519e5f719db0fd9e64e0faf0a6c2"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Redux.h",
+      "sha256": "dcdb68827c7f9063af745c9a0e1e85cf53c0a69b67d3d4880134a2ef8ed1f3f6"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Ref.h",
+      "sha256": "f4a08654c367bde51b9589279956c23a1b747a78a5b94eb4c7e43f16ae262ebc"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Replicate.h",
+      "sha256": "6f77a1da5cd4bcebe1cbb90d52fd7fc23d19a46e8b1b8f2a808ed0ecbf9bdbee"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Reshaped.h",
+      "sha256": "5101b12821837460013e70adb2d542f5e623cdd6541d3604af628d2a78de7e14"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/ReturnByValue.h",
+      "sha256": "8a385498f0ba0c67466fe151af42e5537bd3c5d75b89d40b73bc103c77309665"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Reverse.h",
+      "sha256": "9660864ae4cfc85dec40d82e79a598b71e5c58f53034bdd30c74093c5ab9a154"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Select.h",
+      "sha256": "0b9bee78d59350121108778bbad203a463d81c71bfb5cd732b859c02605a1eb5"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/SelfAdjointView.h",
+      "sha256": "6b05fc31cae6f946db7fcf4439efa13eb21cd9b1903ae7910cc74a611b95f68f"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/SelfCwiseBinaryOp.h",
+      "sha256": "4d0f02140378c8fd28bb05d2f13dc50dd867bdbc2dddce223fe37b82dbf17ab5"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Solve.h",
+      "sha256": "d1411e4c37b3443d3422dffba6225a70ae186b0ed90a3f09bbec14727edf86f2"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/SolverBase.h",
+      "sha256": "339ee50a16430116e2be23b29441ec7fb90b73ff2bf6be8a39e1c74fb3e171ae"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/SolveTriangular.h",
+      "sha256": "f29b27b474efe5692bbbf1f1863f0ddb4ccf039e3eda02796f54c33889dc86a1"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/StableNorm.h",
+      "sha256": "488e4d101a3d0013b191b80c18fc1c42e988733b6109b704bfa40ccf77d3d187"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/StlIterators.h",
+      "sha256": "cae751132eb5be81f1974936f9a9041935aa8a91d7d0065b48301e4cf57b10c4"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Stride.h",
+      "sha256": "5ef8631f1222d499e9c273266ecbb8077891268b20dd11c7bf57e83b3fb7c37d"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Swap.h",
+      "sha256": "72add24f5533477f1aa3de05213be772eeea9a13d67db82d02f74fcce501ea40"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Transpose.h",
+      "sha256": "aa104b2fdf7371831d4fcee2383deca5300c49805b99a3c883e13f40b1225750"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Transpositions.h",
+      "sha256": "390f37b9c86bed1f1708c5f7786b4609665820370a437a222da320a30c7b9867"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/TriangularMatrix.h",
+      "sha256": "cc4c2090bbf9ed02b0a36129809fb2c39a32d2bd2efea05d0debb1eafe848111"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/util/BlasUtil.h",
+      "sha256": "478865886bd886a3b0f6e221ff9b811be3742274d1fa260c7fbd525a2bc55716"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/util/ConfigureVectorization.h",
+      "sha256": "3eec3fdfce850c87aca7bac45ce2bf1898804a845e29a9548c3e98e4c82ad35a"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/util/Constants.h",
+      "sha256": "b6d536a1e9b8cc1c685f7c6cf794ebe70a672099370fe57e475f6ca1739236a0"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/util/DisableStupidWarnings.h",
+      "sha256": "62dab2d7be4090aaa05e3d2c6581b249b7365726bb7506cdc910552fc8386c55"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/util/ForwardDeclarations.h",
+      "sha256": "661744e9dc5ad6fbd6325a068f188d56a7d4c53a2e577bdf02d2032e83f93541"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/util/IndexedViewHelper.h",
+      "sha256": "e88f96baa8297511a439002d23b0ae30045e9c5438a4b9b3680e4182d6e2b6d5"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/util/IntegralConstant.h",
+      "sha256": "32c1a018fdf7bd1f36e310773032566f351aff3b5a00d5f239e24d0c2809ee69"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/util/Macros.h",
+      "sha256": "8d73259b4ba482e6dbd11b31d8887fd350dfb0836700d32793446bba6ab1ae7a"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/util/Memory.h",
+      "sha256": "e25565aa6ae3e612c26b92cfe731a5df90d7edfa667be5b987c2801c70b2c95c"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/util/Meta.h",
+      "sha256": "4ee6855c8f37669b8c86483342c56f9ad06f2dfc69abfe4691298a8d2a944202"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/util/MKL_support.h",
+      "sha256": "487f0c220d40b8418876b5c7d9032d3597374cdff790d4022e8f4eea932cf620"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/util/ReenableStupidWarnings.h",
+      "sha256": "e0200d2f76f2944831e0c12973faa72fabb0445bbafd65c7ae516ab8cd67ade5"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/util/ReshapedHelper.h",
+      "sha256": "22248d610522a08d515c72596f8e69a5bd0f6930545a9846c575da55119b3512"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/util/StaticAssert.h",
+      "sha256": "16ecc74d0318e07c847799e6757a8b4ddd7769d6f07077a180a7def3eeb6d1bd"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/util/SymbolicIndex.h",
+      "sha256": "db1f06b723a94199dc28c614e4d91d25ab51612d3c1bd705627376ff1d0c9efe"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/util/XprHelper.h",
+      "sha256": "f75169c4a2ca3e51a8e6ac423ff34ad827bf73264ccbbdfa3b11ad19f8ef10de"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/VectorBlock.h",
+      "sha256": "d7f545fba1479e339e3040799ec1a0008b242cbafb456100cb95e7cd64586b49"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/VectorwiseOp.h",
+      "sha256": "b5a10c9e4ef1a0048e8bd17e514354b1e1647b1d700d59076c1fa34ecf04bc3d"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Core/Visitor.h",
+      "sha256": "d32f1b4fb0065a312bf13a2861cf3c3d2ff08d2bef4ad8b014b50061ae8802a4"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Eigenvalues/ComplexEigenSolver.h",
+      "sha256": "b250df4b92be54eaf46979f8338413d887d011c1e81fe5b71dca98a85a8a6357"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Eigenvalues/ComplexSchur.h",
+      "sha256": "6712338e5d075ddd3da52d2f28ba29b192ea479211c097161844dcd0182ea79a"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Eigenvalues/EigenSolver.h",
+      "sha256": "764e4b1848ee16fbd42450a100b8b1e965f1f92f41ba48beb2bb6010ba0b8440"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Eigenvalues/GeneralizedEigenSolver.h",
+      "sha256": "82385783f608b22cec0699df6e58e3b8e9fbce6b40933d257afbd1651cd74f87"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Eigenvalues/GeneralizedSelfAdjointEigenSolver.h",
+      "sha256": "e3fac33dfc12461ba86cbbca58bb12d9d4750bfd4eea87d63d7f3524a5d3b084"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Eigenvalues/HessenbergDecomposition.h",
+      "sha256": "3b956b75ba5931285e0ac53f6d4b2bed51ffb09528e4687c460f83d2712de95b"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Eigenvalues/MatrixBaseEigenvalues.h",
+      "sha256": "bb128af249c17734931952429fcaadd3b27f4aa183b4d7d3ededb3e30ab525e8"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Eigenvalues/RealQZ.h",
+      "sha256": "f3bd8d77d945ad3090c21b4b582c80b6765e1b59a76865a2d50eb422a556198a"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Eigenvalues/RealSchur.h",
+      "sha256": "60870a96d42c0195cfadf9169cce3895602f881e040d0f31ff564a95a3ea672f"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Eigenvalues/SelfAdjointEigenSolver.h",
+      "sha256": "0bdabc304df900248cc79eef7e1b9df57a6b2586b3b9d93d421344b806c26ee6"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Eigenvalues/Tridiagonalization.h",
+      "sha256": "9a794635df375a50699403e22410f6a6dc7ccfec85b6a6ac1fba04ca01051047"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Geometry/AlignedBox.h",
+      "sha256": "2c95fadc8549fa236d6f8aa38022badf9186d63aed12a102bb806bcf0f6d522e"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Geometry/AngleAxis.h",
+      "sha256": "856101e8feca9153a3503ca23e475567bbf53e87c3508405403560b871b27425"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Geometry/arch/Geometry_SIMD.h",
+      "sha256": "2b4a5474d7503125279f1de2bae8ef56f99ac52dfecd3218fff5d79027779a7a"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Geometry/EulerAngles.h",
+      "sha256": "32f9878596c7d0d7fd633646f01f188d7bc75d0b16cf75bc1d8f9b6c25e85fa9"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Geometry/Homogeneous.h",
+      "sha256": "1ae6f1571132c5216266218c4df967edd997c376b2ab9e48add27947ea316fdf"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Geometry/Hyperplane.h",
+      "sha256": "2f9aa22b1ec7f26869bdfdde5e13c2a5cb9dcff8f0e1727b9ef684b72f36aad7"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Geometry/OrthoMethods.h",
+      "sha256": "3d403f7f2ce47d4a06d7a4e5be2f362c2b0ed8bc7c2c044de7a09fb231956c44"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Geometry/ParametrizedLine.h",
+      "sha256": "fd7066d3470cbb61af4b173f56ad0bc37098ea03d03e62eb7ae8f7f998469121"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Geometry/Quaternion.h",
+      "sha256": "8e281fe29f4971828e790f334653fcaaafe34a7853b0eece4224a63a1ccf1fa8"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Geometry/Rotation2D.h",
+      "sha256": "649177f4b89e0f22d573cdb00818dcbfef3d5d49a38223fcfc51ad5b8961bce3"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Geometry/RotationBase.h",
+      "sha256": "122a302f2f3593ac3951e4408c7d1404360a031baa0380617ba1dd6dd64518cc"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Geometry/Scaling.h",
+      "sha256": "54fd4bf3253dfa48d7811a4944343f3286e6e05e9ce3b58142edaa17be6a6cec"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Geometry/Transform.h",
+      "sha256": "fcbc9705bef43e82d419e6aced39194400c11fc807289a74d6e8bb4662667ac3"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Geometry/Translation.h",
+      "sha256": "3107a52aa3043cc603c41c7fa3f0629f58f89e52f9690aee9f3dff4d8adc4639"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Geometry/Umeyama.h",
+      "sha256": "f1606af01abe78e0b008fa42109bc257801d1bd8bef8c60fb884337a48e5b470"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Householder/BlockHouseholder.h",
+      "sha256": "813fa52ae65ce67f45ca5437740445e52d1aecce09f77993ee847323cecaa1ae"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Householder/Householder.h",
+      "sha256": "4a6f35c282bd96fad7f18717a8b4ad66a7681f2594c4ef5594b3b313688e8b2d"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Householder/HouseholderSequence.h",
+      "sha256": "a89c7bbc9a8e7f0ba4d9b382c13fea480e2e411039b832b4ee584c3a624d4ce8"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/IterativeLinearSolvers/BasicPreconditioners.h",
+      "sha256": "60c090eb1e3ff9defd825139aee3e5cda77ace7850158d3682a574ca698676c6"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/IterativeLinearSolvers/BiCGSTAB.h",
+      "sha256": "2403309090c32abbcca5a2b8882650def8576aa6c395e32c01a7c47edf006b2d"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/IterativeLinearSolvers/ConjugateGradient.h",
+      "sha256": "6c07bb017ccea21a1e478840497312e90287b76188030bc45cdd73c1adf611d3"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/IterativeLinearSolvers/IncompleteCholesky.h",
+      "sha256": "97fa9e7bae5bfc0c85e783504c486a8909f8c29c45d043a041fae3cca33e67ea"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/IterativeLinearSolvers/IncompleteLUT.h",
+      "sha256": "f4de992f883b769435f82fc0601af68d5e11d67ad3a18820d42252b2d4fc5484"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/IterativeLinearSolvers/IterativeSolverBase.h",
+      "sha256": "455524dc3f734e24a1cd1ebca3c378aa5b2b6e7bb7c47018fb10873fbf48c6ca"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/IterativeLinearSolvers/LeastSquareConjugateGradient.h",
+      "sha256": "8714d9c87d2f7cdb46b9c16b73f2679666819ef9db630a55ea59c956b4190c1f"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/IterativeLinearSolvers/SolveWithGuess.h",
+      "sha256": "b24501200d464e6de972131a8309fe434bc496c6c12b2397a957d9e8883d829d"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/Jacobi/Jacobi.h",
+      "sha256": "7aaafa09ea25c02f6cf78c9e08594617f31d4afced1aa0ebf0e2e74fa5c3a74f"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/LU/arch/InverseSize4.h",
+      "sha256": "8c4a357bce437b540a2b9829481df051c8879ef9abe10812e184e10cd2203502"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/LU/Determinant.h",
+      "sha256": "123f081581c38e07a204cf0cb28a220a96d93051fc7c00c8d19b9a186fc2fb27"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/LU/FullPivLU.h",
+      "sha256": "702ed2ee3e70425633198292e989cf308559e64fda172284daf475519312a471"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/LU/InverseImpl.h",
+      "sha256": "61c32ebf15d645a38a24981fe98cc02fa51a9e15bbb15030832c963926a155e4"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/LU/PartialPivLU.h",
+      "sha256": "2dbea49a53a0ecc035f167804008f4cb4652e49fa1899fa4888cd7d1f6c0a64b"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/misc/Image.h",
+      "sha256": "f8f9fb664c1462056175f956d9377bedd150e8c45fb89a39ef4463b63686c4a1"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/misc/Kernel.h",
+      "sha256": "2088910ed3d2fd24df3d2f7cd3164bc8457c782a8e0058b7f4adf228a1d3eeba"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/misc/RealSvd2x2.h",
+      "sha256": "5fe0795f45cd92a09b48c02259ef743bacbbe86f890cb0c0725c0c03fb56886a"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/OrderingMethods/Amd.h",
+      "sha256": "73b83bbbfefd50d0ccc1086a2cb17e8a8e9df38dee64cef310190bf81acd319c"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/OrderingMethods/Eigen_Colamd.h",
+      "sha256": "68655daf6bae480b8e9f2c24d3a3b1e624702f15ac1e8c481ee3a9ba260980eb"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/OrderingMethods/Ordering.h",
+      "sha256": "cd068f665a798696c534a9b1450c78db323a63713db936bb75db79b4fff52c93"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/plugins/ArrayCwiseBinaryOps.h",
+      "sha256": "dc9ebce46c9243ec3d013746ff25392b6fde9e87eb3c1063858cc16875c19d49"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+      "sha256": "2f0f0334476bad09adaf5ba3eb8c2528c2b6ab3ae47210832cbd276388513f4c"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/plugins/BlockMethods.h",
+      "sha256": "54fe460d2f69168b0db431756e96b4a5467dbaaa426acdc21b87a507a7c26b0f"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/plugins/CommonCwiseBinaryOps.h",
+      "sha256": "1f8a9bec47fcd5f7f529d5956e15da2d0d32511879bdf613d39fb22fbc9b4498"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/plugins/CommonCwiseUnaryOps.h",
+      "sha256": "2a8ba7687292c6b301ccfeec51c51275210b3744218c2497b1865b5370d83256"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/plugins/IndexedViewMethods.h",
+      "sha256": "5e9583f2c6105e3bf013ddc1afe2a0685b4aba060ef6110446e9379754046548"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/plugins/MatrixCwiseBinaryOps.h",
+      "sha256": "90ea8491924c90080397fb1e3f33d0e1a842f5a3b80b99fc52a20651958c6982"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/plugins/MatrixCwiseUnaryOps.h",
+      "sha256": "8410b62cad9a1ed8be0ea7a5b1f1821b0e7330cc6a6858c8c9dfc327e49dd7b3"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/plugins/ReshapedMethods.h",
+      "sha256": "398c8eff2a19dd32fb5fc185ac85be20aceab3fd4b6ccd0cf7a1c9c990153a2f"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+      "sha256": "191a654a935f1fdbb58468fe50eff4012ac9b2a530d57f3bdf31f295ff7c32c8"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/QR/CompleteOrthogonalDecomposition.h",
+      "sha256": "2bcd1741daadb7b1ad68eeadad27bd77ee92bf017f7666244caf9a8a9d343fd6"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/QR/FullPivHouseholderQR.h",
+      "sha256": "d263bac11d8ecf82e43beeb77628b1b62e6646913094ad63e894295d38e49e1e"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/QR/HouseholderQR.h",
+      "sha256": "6ee0d450a2a447b1adb86e7d9c69a764e1cfb8f39f9d6a99fa89a162aedeeedf"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCholesky/SimplicialCholesky.h",
+      "sha256": "a09cf71c03a05bd9df970ef39e4cbdeda3ff489cfb4bdbf084e85e9567d77bf0"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCholesky/SimplicialCholesky_impl.h",
+      "sha256": "7457696be14e26568e8abc32f4c65a76c9cc8deb2feefc07a57595932e5b48f3"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/AmbiVector.h",
+      "sha256": "e6b6ce53a2e6ba872e6df9439691c95be2d5f116cb56de763f194dc000fedb84"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/CompressedStorage.h",
+      "sha256": "29bb2668e1022d7fbf742af0e25e4e1fca9262d85c365e75947114ace00495f5"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/ConservativeSparseSparseProduct.h",
+      "sha256": "3524c2d34cb5a5e3c4db2d7535a5a22a457e719ee2403bb80f4b907655f5688e"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/MappedSparseMatrix.h",
+      "sha256": "2ea4abaa6fc437a2974174c5204c6bdb0e40cc6b59dfd33bd020d9c2dd660eda"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseAssign.h",
+      "sha256": "57dfc1270120b32e37def64f69990d733ed51da52dc45b72f03ac6db2ec16f2d"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseBlock.h",
+      "sha256": "07f468bbf114d435ec9da04d6ca0b940f1fd7d63b62548c7f9d8130550b42451"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseColEtree.h",
+      "sha256": "871be15fce8853900437445ee4913bba0c9c3d6af08e6313f3deb9cb916e9344"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseCompressedBase.h",
+      "sha256": "8bf4030149985e1fe8fe8afc3a873af8e1f0ce5f3c3c52232b580ad6e4f110d7"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseCwiseBinaryOp.h",
+      "sha256": "50cf08b13aa7a8e215bdc54f34c23be25906bb44c2edcd7edce1c3e04d3453b5"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseCwiseUnaryOp.h",
+      "sha256": "1adefb0d699b143db5fb6b609b75021c3141def16a834ed9ccf3a62b5b18754f"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseDenseProduct.h",
+      "sha256": "4be488722a9e43c0aad1e4678ddc0ed16fa7253756ac9f5c0d2c94a532839f04"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseDiagonalProduct.h",
+      "sha256": "aa5d600eb466743c6ead15ca60ab77e79f15579eabc24920dfdab5ae6363519f"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseDot.h",
+      "sha256": "a8d305b52c1dc6e66b2402dfb6ec1cd54967f1d5cf1e7ecef81e876277d78767"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseFuzzy.h",
+      "sha256": "f87bcc4641b02eea1e015454cda4f124e65eacad4b2a817bcc88549edce91370"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseMap.h",
+      "sha256": "2c43629c60e0ccffb47d22f17bd202d909931a9bf0ebe5a6619a2ecbdf061fa0"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseMatrix.h",
+      "sha256": "51a85c9f28e393d7a7ab5694be59ea235779cc17874aff2b1c38d5afc04ab9fb"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseMatrixBase.h",
+      "sha256": "bcab93293b4e63a50002881a13bc9548f125bda9c10aa241e2883907b908db58"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparsePermutation.h",
+      "sha256": "30e0a30a0418db9a58b4f31086f1af91193c9285ae18ef1d93441132a4ad88cf"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseProduct.h",
+      "sha256": "5cbdbbf2c0ebb1c9b91f50a56ccc96b69f73305f8aa0cfaf79c77e7d7126659d"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseRedux.h",
+      "sha256": "f3e68290cad5fbbba0ecf8284fa238a52072108e3368c0632f8c90816b41dc91"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseRef.h",
+      "sha256": "2a9584cb3f8148342bda3905638d6aa65f35935c686ddd3d32ba097807adf740"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseSelfAdjointView.h",
+      "sha256": "a4a31af4749955fe130eb4acdd640f1e6f35fb2bd858dfd7dd06c31976610a1b"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseSolverBase.h",
+      "sha256": "fc525e230bdb66f4ba4d79d02386ea716d3b01eba5b734533a171f043a20a479"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseSparseProductWithPruning.h",
+      "sha256": "a09f7932bf0fa3106555cbb2224f37c409c0f41f014c5f122c516bf092f331c8"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseTranspose.h",
+      "sha256": "bf3180918315deb7dc433fa0d4f388d7a4209fa430783cc9d80373ab88bfd72e"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseTriangularView.h",
+      "sha256": "c0bce29b40b11481ed84f3e77fe0444e7788c43a6be68b3b58c9a6db6221a6cf"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseUtil.h",
+      "sha256": "41b25d1cb05756294f1cc611949529bb6e362185c2ca58ee45653a1a0d021f21"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseVector.h",
+      "sha256": "1574760419588cdef8fd8ec71adff12b5e2a198f7796664e2e2ec5119356e21f"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/SparseView.h",
+      "sha256": "b6ded852f6d8ab8142ee8f0e8cc44013910d300c838018c9430db77e41712982"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseCore/TriangularSolver.h",
+      "sha256": "e9caf168bfdea718fa900283448395de5791b237683df10caf0b453cf4ed314f"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseLU/SparseLU.h",
+      "sha256": "d23afc1552ea6d7958792a10149080f33f56a75814663fab33ff19cfb0dde053"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseLU/SparseLU_column_bmod.h",
+      "sha256": "504173ccf9d9a0cbe9feaee1c9a34968c41a8af9ee28681f53c38c70b918f44a"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseLU/SparseLU_column_dfs.h",
+      "sha256": "ff5ba498aa4288fc6a2c73ffb16ef0c091747f9f0b3732666f5d9d97576e3b77"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseLU/SparseLU_copy_to_ucol.h",
+      "sha256": "c6e7a3007e53f7bde5668c57adf4df64cae9e5dfc6596384533792b2a45a1639"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseLU/SparseLU_gemm_kernel.h",
+      "sha256": "134ca932dcb40ad27d8f28900256ec06b51d814dedd481e12d7a2aff6f643fa2"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseLU/SparseLU_heap_relax_snode.h",
+      "sha256": "e87e76a8d5b5f4e4c081a1800ac7154b7d2bf5966392d1d8cd2e1a108c453cb9"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseLU/SparseLU_kernel_bmod.h",
+      "sha256": "c2c4d8f589e9134eb8669fada7bf6f86c9f7d65795e2b9079955648d06955825"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseLU/SparseLU_Memory.h",
+      "sha256": "d11b69a99c2fd957a86272f513fd96e7965ff90f062417c21962a725548c34aa"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseLU/SparseLU_panel_bmod.h",
+      "sha256": "13464c3e6539f5036bc592c114341a7d9a5b5b7d3276ecf060826ec78d7d035d"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseLU/SparseLU_panel_dfs.h",
+      "sha256": "1c7c706c25786c3783570a3a3e5efb8e14e70950229c2435d26da8ce2d3fc43c"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseLU/SparseLU_pivotL.h",
+      "sha256": "5ad1a6b28183f605213c8987d9fe15dd17d57876dbc958210ec3ed0213306c5b"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseLU/SparseLU_pruneL.h",
+      "sha256": "c5b9134a43ba6361061875b2f331c355b1203942639bf6d02db1d5ece3a159bc"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseLU/SparseLU_relax_snode.h",
+      "sha256": "c665a42771eb09e631fe8d9bed5d4db53c28b2482df381739a0e4e1cee1924d6"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseLU/SparseLU_Structs.h",
+      "sha256": "8a204a6a9409586135ff5218420dc6e1389fcdae1cfe072750fd4478a8394614"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseLU/SparseLU_SupernodalMatrix.h",
+      "sha256": "5c4b0609b55b46e37b9f77eb2f0ac6ba9586f6f2a19181c1cc55666d8e957e5a"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseLU/SparseLU_Utils.h",
+      "sha256": "55f6cb16d53c850699977b228d2b3428a2753a4e1e1f4919c1f4a5003d427210"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseLU/SparseLUImpl.h",
+      "sha256": "c6a155332ca1b7894e00f3f7ea5cfe38b4ca0cb2d5e3f69b025c40137e7c0e40"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SparseQR/SparseQR.h",
+      "sha256": "6fb9085f495fb163845ec7058ef89a50e28c9227859c69cf7641cd3880b4ee6b"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SVD/BDCSVD.h",
+      "sha256": "fd6e4b1d4a5383ba44e3c8c20aaa197fa25b193b94050efac781049273fd12bf"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SVD/JacobiSVD.h",
+      "sha256": "8409c413f2193d51ea9669c2f0b7d280319da95265a35c323fabc65f8a407108"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SVD/SVDBase.h",
+      "sha256": "ec1658c7f805aac8a2621a1b1e63fa84a8fed21c7f24e176ec862a945562300a"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/src/SVD/UpperBidiagonalization.h",
+      "sha256": "e88a6624218c9b6933ce125e2c03d036df9c4a67439be51c78e9b940d0d21f5f"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "Eigen/SVD",
+      "sha256": "1155a32efd664cb43333a34fa8acbcbc26fa33adaedfee8e20eddf67436ae886"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "unsupported/Eigen/SparseExtra",
+      "sha256": "9d99339f16903526762c35895fd5fba253d0d3752b95a8cc359712b982897864"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "unsupported/Eigen/src/SparseExtra/BlockOfDynamicSparseMatrix.h",
+      "sha256": "b310e50d14cdf22c899a0c54f0349b7b1e8fabce6e559241cc5bc73cecdcd477"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "unsupported/Eigen/src/SparseExtra/DynamicSparseMatrix.h",
+      "sha256": "29bbdb7b1c80e510e137b66835de410046961319b1f1345f6b3c2bed5d223ba0"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "unsupported/Eigen/src/SparseExtra/MarketIO.h",
+      "sha256": "b42c85d232d2d7830410952e2348bc10a94d4b5f65f51f9dd951a687473340fa"
+    },
+    {
+      "candidate": "Eigen",
+      "file": "unsupported/Eigen/src/SparseExtra/RandomSetter.h",
+      "sha256": "5cd9571350b197f755b58ca771281cd647d99bcc19b42ead0d02ba7f8b67336e"
+    }
+  ],
+  "requires_license_review_before_distribution": true
+}

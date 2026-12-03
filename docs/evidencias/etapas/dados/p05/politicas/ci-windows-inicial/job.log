@@ -1,0 +1,506 @@
+﻿2026-12-03T22:51:44.8709119Z Current runner version: '2.338.2'
+2026-12-03T22:51:44.8727052Z ##[group]Runner Image Provisioner
+2026-12-03T22:51:44.8727740Z Hosted Compute Agent
+2026-12-03T22:51:44.8728165Z Version: 20261111.635
+2026-12-03T22:51:44.8728650Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T22:51:44.8729195Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T22:51:44.8729690Z Worker ID: {bf382f6e-ab30-4f1c-b3ae-87f5d59791f3}
+2026-12-03T22:51:44.8730226Z Region: westus3
+2026-12-03T22:51:44.8730618Z Cloud: Azure
+2026-12-03T22:51:44.8731022Z ##[endgroup]
+2026-12-03T22:51:44.8731959Z ##[group]Operating System
+2026-12-03T22:51:44.8732438Z Microsoft Windows Server 2022
+2026-12-03T22:51:44.8732888Z 10.0.20348
+2026-12-03T22:51:44.8733275Z Datacenter
+2026-12-03T22:51:44.8733651Z ##[endgroup]
+2026-12-03T22:51:44.8734039Z ##[group]Runner Image
+2026-12-03T22:51:44.8734445Z Image: windows-2022
+2026-12-03T22:51:44.8734874Z Version: 20261129.381.1
+2026-12-03T22:51:44.8736044Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T22:51:44.8737222Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T22:51:44.8737914Z ##[endgroup]
+2026-12-03T22:51:44.8738777Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T22:51:44.8740199Z Contents: read
+2026-12-03T22:51:44.8740643Z Metadata: read
+2026-12-03T22:51:44.8741066Z ##[endgroup]
+2026-12-03T22:51:44.8742598Z Secret source: Actions
+2026-12-03T22:51:44.8743215Z Cache mode: write
+2026-12-03T22:51:44.8743781Z Prepare workflow directory
+2026-12-03T22:51:44.9033281Z Prepare all required actions
+2026-12-03T22:51:44.9116896Z Getting action download info
+2026-12-03T22:51:45.3628255Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T22:51:45.4609859Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T22:51:45.5726238Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T22:51:45.7722311Z Complete job name: P05 isolada - windows-2022
+2026-12-03T22:51:45.9295558Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T22:51:45.9297175Z with:
+2026-12-03T22:51:45.9297629Z   persist-credentials: false
+2026-12-03T22:51:45.9298579Z   repository: ronaldemilhomem-lang/inochi-creator
+2026-12-03T22:51:45.9302457Z   token: ***
+2026-12-03T22:51:45.9302872Z   ssh-strict: true
+2026-12-03T22:51:45.9303531Z   ssh-user: git
+2026-12-03T22:51:45.9304054Z   clean: true
+2026-12-03T22:51:45.9304505Z   sparse-checkout-cone-mode: true
+2026-12-03T22:51:45.9305007Z   fetch-depth: 1
+2026-12-03T22:51:45.9305452Z   fetch-tags: false
+2026-12-03T22:51:45.9305977Z   show-progress: true
+2026-12-03T22:51:45.9306458Z   lfs: false
+2026-12-03T22:51:45.9306881Z   submodules: false
+2026-12-03T22:51:45.9307357Z   set-safe-directory: true
+2026-12-03T22:51:45.9307864Z   allow-unsafe-pr-checkout: false
+2026-12-03T22:51:45.9308684Z env:
+2026-12-03T22:51:45.9309083Z   PYTHONUTF8: 1
+2026-12-03T22:51:45.9309531Z ##[endgroup]
+2026-12-03T22:51:46.0610210Z Syncing repository: ronaldemilhomem-lang/inochi-creator
+2026-12-03T22:51:46.0611773Z ##[group]Getting Git version info
+2026-12-03T22:51:46.0612440Z Working directory is 'D:\a\inochi-creator\inochi-creator'
+2026-12-03T22:51:46.1292595Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T22:51:46.5517825Z git version 2.56.1.windows.1
+2026-12-03T22:51:46.5554033Z ##[endgroup]
+2026-12-03T22:51:46.5567422Z Temporarily overriding HOME='D:\a\_temp\6b696d2a-aaac-482f-b809-16cecc84dd2f' before making global git config changes
+2026-12-03T22:51:46.5569968Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T22:51:46.5576559Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\inochi-creator\inochi-creator
+2026-12-03T22:51:46.6237467Z Deleting the contents of 'D:\a\inochi-creator\inochi-creator'
+2026-12-03T22:51:46.6241203Z ##[group]Determining repository object format
+2026-12-03T22:51:46.6243541Z ##[endgroup]
+2026-12-03T22:51:46.6244894Z ##[group]Initializing the repository
+2026-12-03T22:51:46.6251359Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\inochi-creator\inochi-creator
+2026-12-03T22:51:46.7030344Z Initialized empty Git repository in D:/a/inochi-creator/inochi-creator/.git/
+2026-12-03T22:51:46.7064499Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/ronaldemilhomem-lang/inochi-creator
+2026-12-03T22:51:46.7739836Z ##[endgroup]
+2026-12-03T22:51:46.7741440Z ##[group]Disabling automatic garbage collection
+2026-12-03T22:51:46.7746916Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T22:51:46.7993682Z ##[endgroup]
+2026-12-03T22:51:46.7995634Z ##[group]Setting up auth
+2026-12-03T22:51:46.7997224Z Removing SSH command configuration
+2026-12-03T22:51:46.8004014Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T22:51:46.8258952Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T22:51:48.3540325Z Removing HTTP extra header
+2026-12-03T22:51:48.3550004Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T22:51:48.3806905Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T22:51:48.8174462Z Removing includeIf entries pointing to credentials config files
+2026-12-03T22:51:48.8184973Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T22:51:48.8444387Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T22:51:49.2887601Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-7da617b5-b821-47db-8357-9481b02c4757.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T22:51:49.3161225Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/inochi-creator/inochi-creator/.git.path D:\a\_temp\git-credentials-7da617b5-b821-47db-8357-9481b02c4757.config
+2026-12-03T22:51:49.3420490Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/inochi-creator/inochi-creator/.git/worktrees/*.path D:\a\_temp\git-credentials-7da617b5-b821-47db-8357-9481b02c4757.config
+2026-12-03T22:51:49.3733279Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-7da617b5-b821-47db-8357-9481b02c4757.config
+2026-12-03T22:51:49.3983353Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-7da617b5-b821-47db-8357-9481b02c4757.config
+2026-12-03T22:51:49.4235489Z ##[endgroup]
+2026-12-03T22:51:49.4236234Z ##[group]Fetching the repository
+2026-12-03T22:51:49.4245527Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +d2b0ea119762eef00b8d3105856318fb2d37af20:refs/remotes/origin/codex/p05-pesos
+2026-12-03T22:51:51.6188219Z From https://github.com/ronaldemilhomem-lang/inochi-creator
+2026-12-03T22:51:51.6189300Z  * [new ref]         d2b0ea119762eef00b8d3105856318fb2d37af20 -> origin/codex/p05-pesos
+2026-12-03T22:51:51.6226900Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/codex/p05-pesos
+2026-12-03T22:51:51.6583817Z   origin/codex/p05-pesos
+2026-12-03T22:51:51.6615905Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/codex/p05-pesos
+2026-12-03T22:51:51.6902269Z d2b0ea119762eef00b8d3105856318fb2d37af20
+2026-12-03T22:51:51.6928371Z ##[endgroup]
+2026-12-03T22:51:51.6929186Z ##[group]Determining the checkout info
+2026-12-03T22:51:51.6929940Z ##[endgroup]
+2026-12-03T22:51:51.6936451Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T22:51:51.7322418Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T22:51:51.7567317Z ##[group]Checking out the ref
+2026-12-03T22:51:51.7577988Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B codex/p05-pesos refs/remotes/origin/codex/p05-pesos
+2026-12-03T22:51:52.1790259Z Switched to a new branch 'codex/p05-pesos'
+2026-12-03T22:51:52.1801637Z branch 'codex/p05-pesos' set up to track 'origin/codex/p05-pesos'.
+2026-12-03T22:51:52.1859039Z ##[endgroup]
+2026-12-03T22:51:52.2318991Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T22:51:52.2575725Z d2b0ea119762eef00b8d3105856318fb2d37af20
+2026-12-03T22:51:52.2611576Z ##[group]Removing auth
+2026-12-03T22:51:52.2612338Z Removing SSH command configuration
+2026-12-03T22:51:52.2626640Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T22:51:52.2942079Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T22:51:52.7308700Z Removing HTTP extra header
+2026-12-03T22:51:52.7315901Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T22:51:52.7570738Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T22:51:53.1845943Z Removing includeIf entries pointing to credentials config files
+2026-12-03T22:51:53.1850526Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T22:51:53.2076340Z includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git.path
+2026-12-03T22:51:53.2077274Z includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git/worktrees/*.path
+2026-12-03T22:51:53.2077935Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T22:51:53.2078481Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T22:51:53.2109396Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git.path
+2026-12-03T22:51:53.2329346Z D:\a\_temp\git-credentials-7da617b5-b821-47db-8357-9481b02c4757.config
+2026-12-03T22:51:53.2360562Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git.path D\:\\a\\_temp\\git\-credentials\-7da617b5\-b821\-47db\-8357\-9481b02c4757\.config
+2026-12-03T22:51:53.2619708Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git/worktrees/*.path
+2026-12-03T22:51:53.2839245Z D:\a\_temp\git-credentials-7da617b5-b821-47db-8357-9481b02c4757.config
+2026-12-03T22:51:53.2873910Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-7da617b5\-b821\-47db\-8357\-9481b02c4757\.config
+2026-12-03T22:51:53.3128083Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T22:51:53.3351145Z /github/runner_temp/git-credentials-7da617b5-b821-47db-8357-9481b02c4757.config
+2026-12-03T22:51:53.3380642Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-7da617b5\-b821\-47db\-8357\-9481b02c4757\.config
+2026-12-03T22:51:53.3628761Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T22:51:53.3846007Z /github/runner_temp/git-credentials-7da617b5-b821-47db-8357-9481b02c4757.config
+2026-12-03T22:51:53.3874428Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-7da617b5\-b821\-47db\-8357\-9481b02c4757\.config
+2026-12-03T22:51:53.4122333Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T22:51:53.8561297Z Removing credentials config 'D:\a\_temp\git-credentials-7da617b5-b821-47db-8357-9481b02c4757.config'
+2026-12-03T22:51:53.8574979Z ##[endgroup]
+2026-12-03T22:51:53.8914365Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T22:51:53.8914859Z with:
+2026-12-03T22:51:53.8915134Z   python-version: 3.13.17
+2026-12-03T22:51:53.8915390Z   check-latest: false
+2026-12-03T22:51:53.8917588Z   token: ***
+2026-12-03T22:51:53.8917914Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T22:51:53.8918308Z   update-environment: true
+2026-12-03T22:51:53.8918587Z   allow-prereleases: false
+2026-12-03T22:51:53.8918836Z   freethreaded: false
+2026-12-03T22:51:53.8919141Z env:
+2026-12-03T22:51:53.8919359Z   PYTHONUTF8: 1
+2026-12-03T22:51:53.8919588Z ##[endgroup]
+2026-12-03T22:51:54.0117186Z ##[group]Installed versions
+2026-12-03T22:51:54.0206607Z Successfully set up CPython (3.13.17)
+2026-12-03T22:51:54.0207310Z ##[endgroup]
+2026-12-03T22:51:54.0407885Z ##[group]Run python tools/validate_plan.py
+2026-12-03T22:51:54.0408452Z [36;1mpython tools/validate_plan.py[0m
+2026-12-03T22:51:54.0408818Z [36;1mpython tools/p05_deformations.py check[0m
+2026-12-03T22:51:54.0409188Z [36;1mpython -m unittest discover -s tests/p05 -v[0m
+2026-12-03T22:51:54.0409539Z [36;1mpython -m unittest discover -s tests/p04 -v[0m
+2026-12-03T22:51:54.0621832Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T22:51:54.0622437Z env:
+2026-12-03T22:51:54.0622756Z   PYTHONUTF8: 1
+2026-12-03T22:51:54.0623208Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T22:51:54.0623863Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-03T22:51:54.0624437Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T22:51:54.0624981Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T22:51:54.0625574Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T22:51:54.0626000Z ##[endgroup]
+2026-12-03T22:51:55.7705821Z {
+2026-12-03T22:51:55.7706303Z   "etapas": 100,
+2026-12-03T22:51:55.7706643Z   "pendencias": 89,
+2026-12-03T22:51:55.7706924Z   "grafo_aciclico": true,
+2026-12-03T22:51:55.7707206Z   "status": {
+2026-12-03T22:51:55.7707458Z     "concluido": 13,
+2026-12-03T22:51:55.7707717Z     "pendente": 85,
+2026-12-03T22:51:55.7707952Z     "em_andamento": 2
+2026-12-03T22:51:55.7708231Z   },
+2026-12-03T22:51:55.7708450Z   "liberadas": [
+2026-12-03T22:51:55.7708666Z     "P04",
+2026-12-03T22:51:55.7708911Z     "P05",
+2026-12-03T22:51:55.7709124Z     "P07",
+2026-12-03T22:51:55.7709328Z     "P09",
+2026-12-03T22:51:55.7709563Z     "P10",
+2026-12-03T22:51:55.7709751Z     "P11",
+2026-12-03T22:51:55.7709951Z     "P14",
+2026-12-03T22:51:55.7710135Z     "P15",
+2026-12-03T22:51:55.7710344Z     "P16",
+2026-12-03T22:51:55.7710544Z     "P17",
+2026-12-03T22:51:55.7710726Z     "P18",
+2026-12-03T22:51:55.7710945Z     "P19",
+2026-12-03T22:51:55.7711140Z     "Q03",
+2026-12-03T22:51:55.7711550Z     "Q04"
+2026-12-03T22:51:55.7711783Z   ],
+2026-12-03T22:51:55.7712004Z   "pontos_integracao": 32
+2026-12-03T22:51:55.7712425Z }
+2026-12-03T22:51:56.0838607Z {"result": "catalog_and_corpus_checked", "cases": 11, "gate": {"predecessors": {"A06": "concluido", "P01": "concluido"}, "unmet": [], "stage_status": "em_andamento"}, "stage_complete": false, "selection_made": false}
+2026-12-03T22:51:56.3503649Z test_bad_case_ids_vertices_faces_weights (test_deformations.GeometryControls.test_bad_case_ids_vertices_faces_weights) ... ok
+2026-12-03T22:51:56.3528190Z test_collapse (test_deformations.GeometryControls.test_collapse) ... ok
+2026-12-03T22:51:56.3601434Z test_comparator_rejects_wrong_harmonic_boundary (test_deformations.GeometryControls.test_comparator_rejects_wrong_harmonic_boundary) ... ok
+2026-12-03T22:51:56.3626994Z test_comparator_rejects_wrong_idw_weights_even_when_pose_matches (test_deformations.GeometryControls.test_comparator_rejects_wrong_idw_weights_even_when_pose_matches) ... ok
+2026-12-03T22:51:56.3650738Z test_comparator_rejects_wrong_pose_even_with_valid_weights (test_deformations.GeometryControls.test_comparator_rejects_wrong_pose_even_with_valid_weights) ... ok
+2026-12-03T22:51:56.3689103Z test_eleven_owned_valid_cases (test_deformations.GeometryControls.test_eleven_owned_valid_cases) ... ok
+2026-12-03T22:51:56.3711275Z test_five_influences_are_reported (test_deformations.GeometryControls.test_five_influences_are_reported) ... ok
+2026-12-03T22:51:56.3733862Z test_fold_detected (test_deformations.GeometryControls.test_fold_detected) ... ok
+2026-12-03T22:51:56.3756122Z test_half_pose (test_deformations.GeometryControls.test_half_pose) ... ok
+2026-12-03T22:51:56.3780214Z test_harmonic_residual_detects_nonharmonic_weights (test_deformations.GeometryControls.test_harmonic_residual_detects_nonharmonic_weights) ... ok
+2026-12-03T22:51:56.3803691Z test_identity (test_deformations.GeometryControls.test_identity) ... ok
+2026-12-03T22:51:56.3825532Z test_idw_handle_exact (test_deformations.GeometryControls.test_idw_handle_exact) ... ok
+2026-12-03T22:51:56.3858791Z test_idw_nonnegative_unit_sum (test_deformations.GeometryControls.test_idw_nonnegative_unit_sum) ... ok
+2026-12-03T22:51:56.3883048Z test_proposal_accepts_bounded_repair_with_anchors (test_deformations.GeometryControls.test_proposal_accepts_bounded_repair_with_anchors) ... ok
+2026-12-03T22:51:56.3907126Z test_proposal_keeps_good_mesh_and_rejects_anchor_drift (test_deformations.GeometryControls.test_proposal_keeps_good_mesh_and_rejects_anchor_drift) ... ok
+2026-12-03T22:51:56.3930577Z test_proposal_rejects_large_visually_unqualified_change (test_deformations.GeometryControls.test_proposal_rejects_large_visually_unqualified_change) ... ok
+2026-12-03T22:51:56.3953769Z test_reflection_is_not_valid_rest_geometry (test_deformations.GeometryControls.test_reflection_is_not_valid_rest_geometry) ... ok
+2026-12-03T22:51:56.3977410Z test_rest_degenerate_or_duplicate_face_rejected (test_deformations.GeometryControls.test_rest_degenerate_or_duplicate_face_rejected) ... ok
+2026-12-03T22:51:56.3999567Z test_rotation_transpose_detected (test_deformations.GeometryControls.test_rotation_transpose_detected) ... ok
+2026-12-03T22:51:56.4022503Z test_translation_independent_known_vertex (test_deformations.GeometryControls.test_translation_independent_known_vertex) ... ok
+2026-12-03T22:51:56.4045115Z test_unanchored_island_requires_rejection (test_deformations.GeometryControls.test_unanchored_island_requires_rejection) ... ok
+2026-12-03T22:51:56.4068369Z test_weights_reject_zero_negative_nan (test_deformations.GeometryControls.test_weights_reject_zero_negative_nan) ... ok
+2026-12-03T22:51:56.4072657Z test_catalog_cannot_approve (test_deformations.ProtocolControls.test_catalog_cannot_approve) ... ok
+2026-12-03T22:51:56.4079685Z test_catalog_rejects_source_path_and_unfixed_revision (test_deformations.ProtocolControls.test_catalog_rejects_source_path_and_unfixed_revision) ... ok
+2026-12-03T22:51:56.4084441Z test_existing_dependency_gate_preserved (test_deformations.ProtocolControls.test_existing_dependency_gate_preserved) ... ok
+2026-12-03T22:51:56.4085846Z test_invalid_version (test_deformations.ProtocolControls.test_invalid_version) ... ok
+2026-12-03T22:51:56.4088906Z test_nan_and_byte_limit (test_deformations.ProtocolControls.test_nan_and_byte_limit) ... ok
+2026-12-03T22:51:56.4089935Z test_negative_oversized_count_or_time (test_deformations.ProtocolControls.test_negative_oversized_count_or_time) ... ok
+2026-12-03T22:51:56.4090551Z test_truncated_trailing (test_deformations.ProtocolControls.test_truncated_trailing) ... ok
+2026-12-03T22:51:56.4091099Z test_valid_protocol (test_deformations.ProtocolControls.test_valid_protocol) ... ok
+2026-12-03T22:51:56.4116137Z test_foreign_weights_cannot_supply_missing_local_influence (test_weight_policies.WeightPolicies.test_foreign_weights_cannot_supply_missing_local_influence) ... ok
+2026-12-03T22:51:56.4140751Z test_isolated_last_vertex_is_a_component_without_anchor (test_weight_policies.WeightPolicies.test_isolated_last_vertex_is_a_component_without_anchor) ... ok
+2026-12-03T22:51:56.4178529Z test_local_idw_preserves_each_anchor (test_weight_policies.WeightPolicies.test_local_idw_preserves_each_anchor) ... ok
+2026-12-03T22:51:56.4202610Z test_local_idw_removes_cross_island_weights (test_weight_policies.WeightPolicies.test_local_idw_removes_cross_island_weights) ... ok
+2026-12-03T22:51:56.4225550Z test_negative_roundoff_is_audited_without_altering_raw_matrix (test_weight_policies.WeightPolicies.test_negative_roundoff_is_audited_without_altering_raw_matrix) ... ok
+2026-12-03T22:51:56.4250657Z test_normalization_does_not_approve_reflected_geometry (test_weight_policies.WeightPolicies.test_normalization_does_not_approve_reflected_geometry) ... ok
+2026-12-03T22:51:56.4276829Z test_policy_comparator_catches_old_island_leak (test_weight_policies.WeightPolicies.test_policy_comparator_catches_old_island_leak) ... ok
+2026-12-03T22:51:56.4302139Z test_policy_evaluation_requires_unrestricted_baseline (test_weight_policies.WeightPolicies.test_policy_evaluation_requires_unrestricted_baseline) ... ok
+2026-12-03T22:51:56.4332909Z test_projected_matrix_is_not_misrepresented_as_harmonic_solution (test_weight_policies.WeightPolicies.test_projected_matrix_is_not_misrepresented_as_harmonic_solution) ... ok
+2026-12-03T22:51:56.4357195Z test_projection_caps_five_and_breaks_ties_by_handle_index (test_weight_policies.WeightPolicies.test_projection_caps_five_and_breaks_ties_by_handle_index) ... ok
+2026-12-03T22:51:56.4380042Z test_projection_filters_by_component_before_normalizing (test_weight_policies.WeightPolicies.test_projection_filters_by_component_before_normalizing) ... ok
+2026-12-03T22:51:56.4403757Z test_projection_rejects_material_negative_nonfinite_and_empty_rows (test_weight_policies.WeightPolicies.test_projection_rejects_material_negative_nonfinite_and_empty_rows) ... ok
+2026-12-03T22:51:56.4427015Z test_sdk_input_uses_native_pose_without_blending_twice (test_weight_policies.WeightPolicies.test_sdk_input_uses_native_pose_without_blending_twice) ... ok
+2026-12-03T22:51:56.4450956Z test_unanchored_component_is_explicit_for_both_policies (test_weight_policies.WeightPolicies.test_unanchored_component_is_explicit_for_both_policies) ... ok
+2026-12-03T22:51:56.4451594Z 
+2026-12-03T22:51:56.4451771Z ----------------------------------------------------------------------
+2026-12-03T22:51:56.4452122Z Ran 44 tests in 0.098s
+2026-12-03T22:51:56.4452272Z 
+2026-12-03T22:51:56.4452368Z OK
+2026-12-03T22:51:56.5910438Z test_analytic_mask_and_area_of_square (test_geometry.GeometryControls.test_analytic_mask_and_area_of_square) ... ok
+2026-12-03T22:51:56.6029442Z test_degenerate_triangle_and_bad_indices (test_geometry.GeometryControls.test_degenerate_triangle_and_bad_indices) ... ok
+2026-12-03T22:51:56.6306346Z test_enclosing_face_over_internal_faces_is_detected_even_with_same_mask (test_geometry.GeometryControls.test_enclosing_face_over_internal_faces_is_detected_even_with_same_mask) ... ok
+2026-12-03T22:51:56.6466362Z test_equal_area_does_not_hide_overlap_and_gap (test_geometry.GeometryControls.test_equal_area_does_not_hide_overlap_and_gap) ... ok
+2026-12-03T22:51:56.6803422Z test_fixture_is_uncompressed_and_deterministic (test_geometry.GeometryControls.test_fixture_is_uncompressed_and_deterministic) ... ok
+2026-12-03T22:51:56.7179617Z test_hole_is_not_filled_by_outer_square (test_geometry.GeometryControls.test_hole_is_not_filled_by_outer_square) ... ok
+2026-12-03T22:51:56.7180687Z test_hull_and_constrained_domains_are_distinct (test_geometry.GeometryControls.test_hull_and_constrained_domains_are_distinct) ... ok
+2026-12-03T22:51:56.7181871Z test_invalid_input_domains_are_rejected (test_geometry.GeometryControls.test_invalid_input_domains_are_rejected) ... ok
+2026-12-03T22:51:56.7326727Z test_missing_triangle_is_detected (test_geometry.GeometryControls.test_missing_triangle_is_detected) ... ok
+2026-12-03T22:51:56.7327724Z test_nonfinite_result_is_rejected (test_geometry.GeometryControls.test_nonfinite_result_is_rejected) ... ok
+2026-12-03T22:51:56.7451222Z test_required_interior_vertex_cannot_disappear (test_geometry.GeometryControls.test_required_interior_vertex_cannot_disappear) ... ok
+2026-12-03T22:51:56.7942876Z test_reversing_winding_keeps_domain (test_geometry.GeometryControls.test_reversing_winding_keeps_domain) ... ok
+2026-12-03T22:51:56.8360235Z test_two_islands_remain_disconnected (test_geometry.GeometryControls.test_two_islands_remain_disconnected) ... ok
+2026-12-03T22:51:56.8365118Z test_bad_or_unbounded_protocol_is_rejected (test_geometry.ProtocolAndProvenance.test_bad_or_unbounded_protocol_is_rejected) ... ok
+2026-12-03T22:51:57.4188007Z test_candidate_cache_requires_pinned_clean_files_and_notices (test_geometry.ProtocolAndProvenance.test_candidate_cache_requires_pinned_clean_files_and_notices) ... ok
+2026-12-03T22:51:57.4245839Z test_exact_original_methods_are_injected (test_geometry.ProtocolAndProvenance.test_exact_original_methods_are_injected) ... ok
+2026-12-03T22:51:57.4257543Z test_notice_line_endings_are_canonical_but_terms_are_not_ignored (test_geometry.ProtocolAndProvenance.test_notice_line_endings_are_canonical_but_terms_are_not_ignored) ... ok
+2026-12-03T22:51:57.4263930Z test_paths_cannot_escape_cache (test_geometry.ProtocolAndProvenance.test_paths_cannot_escape_cache) ... ok
+2026-12-03T22:51:57.4328496Z test_research_cannot_approve_production (test_geometry.ProtocolAndProvenance.test_research_cannot_approve_production) ... ok
+2026-12-03T22:51:57.4333228Z test_source_change_invalidates_catalog (test_geometry.ProtocolAndProvenance.test_source_change_invalidates_catalog) ... ok
+2026-12-03T22:51:57.4334290Z test_valid_native_result (test_geometry.ProtocolAndProvenance.test_valid_native_result) ... ok
+2026-12-03T22:51:57.4334695Z 
+2026-12-03T22:51:57.4334924Z ----------------------------------------------------------------------
+2026-12-03T22:51:57.4335355Z Ran 21 tests in 0.871s
+2026-12-03T22:51:57.4335519Z 
+2026-12-03T22:51:57.4335609Z OK
+2026-12-03T22:51:57.5492217Z ##[group]Run python tools/setup_ldc.py --destination "D:\a\_temp/ivt-ldc-p05"
+2026-12-03T22:51:57.5492947Z [36;1mpython tools/setup_ldc.py --destination "D:\a\_temp/ivt-ldc-p05"[0m
+2026-12-03T22:51:57.5523860Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T22:51:57.5524203Z env:
+2026-12-03T22:51:57.5524418Z   PYTHONUTF8: 1
+2026-12-03T22:51:57.5524727Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T22:51:57.5525180Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-03T22:51:57.5525624Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T22:51:57.5526027Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T22:51:57.5526417Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T22:51:57.5526954Z ##[endgroup]
+2026-12-03T22:52:01.2996017Z {"compiler_bin": "D:\\a\\_temp\\ivt-ldc-p05\\ldc2-1.40.0-windows-x64\\bin", "sha256": "57acfce11e746719e23fbc0dc116782d14208edcb468793c0476134594befd9f", "version": "1.40.0", "production_approved": false}
+2026-12-03T22:52:01.4033212Z ##[group]Run . ./tools/windows_environment.ps1
+2026-12-03T22:52:01.4033683Z [36;1m. ./tools/windows_environment.ps1[0m
+2026-12-03T22:52:01.4034130Z [36;1m$env:PATH = (@($env:PATH -split ';' | Where-Object { $_ -notlike '*Strawberry*' })) -join ';'[0m
+2026-12-03T22:52:01.4034630Z [36;1mpython tools/p05_deformations.py run --prepare-deps --repeat 7[0m
+2026-12-03T22:52:01.4034988Z [36;1mexit $LASTEXITCODE[0m
+2026-12-03T22:52:01.4066624Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T22:52:01.4066991Z env:
+2026-12-03T22:52:01.4067223Z   PYTHONUTF8: 1
+2026-12-03T22:52:01.4067523Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T22:52:01.4068001Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-03T22:52:01.4068423Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T22:52:01.4068963Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T22:52:01.4069405Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T22:52:01.4069749Z ##[endgroup]
+2026-12-03T22:52:43.3007810Z {"result": "incomplete", "failures": ["native-build failed; see D:/a/inochi-creator/inochi-creator/build/p05/campaign/logs/native-build.log"], "quality_findings": 0, "expected_rejections": 0, "stage_complete": false, "selection_made": false}
+2026-12-03T22:52:43.3308893Z ##[error]Process completed with exit code 1.
+2026-12-03T22:52:43.3440658Z ##[group]Run from pathlib import Path
+2026-12-03T22:52:43.3441129Z [36;1mfrom pathlib import Path[0m
+2026-12-03T22:52:43.3441437Z [36;1mp = Path('artifacts/p05.json')[0m
+2026-12-03T22:52:43.3441879Z [36;1mprint(p.read_text(encoding='utf-8') if p.exists() else 'Pesquisa incompleta; consultar logs.')[0m
+2026-12-03T22:52:43.3445368Z shell: C:\hostedtoolcache\windows\Python\3.13.17\x64\python.EXE {0}
+2026-12-03T22:52:43.3445753Z env:
+2026-12-03T22:52:43.3445976Z   PYTHONUTF8: 1
+2026-12-03T22:52:43.3446347Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T22:52:43.3446800Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-03T22:52:43.3447241Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T22:52:43.3447659Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T22:52:43.3448042Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T22:52:43.3448476Z ##[endgroup]
+2026-12-03T22:52:43.3749571Z {
+2026-12-03T22:52:43.3750086Z   "schema_version": 1,
+2026-12-03T22:52:43.3750543Z   "stage": "P05",
+2026-12-03T22:52:43.3751109Z   "scope": "isolated CPU preparation; not editor/Session qualification",
+2026-12-03T22:52:43.3751780Z   "source_commit": "d2b0ea119762eef00b8d3105856318fb2d37af20",
+2026-12-03T22:52:43.3752404Z   "toolchain": {
+2026-12-03T22:52:43.3752790Z     "cmake": "cmake version 3.31.6",
+2026-12-03T22:52:43.3753354Z     "ldc2": "LDC - the LLVM D compiler (1.40.0):",
+2026-12-03T22:52:43.3753956Z     "dub": "DUB version 1.39.0-beta.1, built on Dec 15 2024",
+2026-12-03T22:52:43.3754445Z     "python": "3.13.17",
+2026-12-03T22:52:43.3754797Z     "sistema": "Windows 2022Server AMD64",
+2026-12-03T22:52:43.3755177Z     "cl": "19.44.35230 (x64)",
+2026-12-03T22:52:43.3755560Z     "vctools": "14.44.35207",
+2026-12-03T22:52:43.3755937Z     "windows_sdk": "10.0.26100.0"
+2026-12-03T22:52:43.3756407Z   },
+2026-12-03T22:52:43.3756790Z   "catalog_sha256": "f8a77b28c009f0fa9df8af23cdc0fb059d5d32b36dfadb594535ec57bf395518",
+2026-12-03T22:52:43.3757313Z   "corpus_sha256": "276ebb9e7aef3b2b0a167872c1d38f7cd6b6f4d970c2fc362ac4d924f803afd8",
+2026-12-03T22:52:43.3757732Z   "gate": {
+2026-12-03T22:52:43.3757972Z     "predecessors": {
+2026-12-03T22:52:43.3758243Z       "A06": "concluido",
+2026-12-03T22:52:43.3758506Z       "P01": "concluido"
+2026-12-03T22:52:43.3758742Z     },
+2026-12-03T22:52:43.3759187Z     "unmet": [],
+2026-12-03T22:52:43.3759490Z     "stage_status": "em_andamento"
+2026-12-03T22:52:43.3759772Z   },
+2026-12-03T22:52:43.3759998Z   "stage_complete": false,
+2026-12-03T22:52:43.3760247Z   "selection_made": false,
+2026-12-03T22:52:43.3760563Z   "production_dependencies_approved": false,
+2026-12-03T22:52:43.3760866Z   "steps": {
+2026-12-03T22:52:43.3761091Z     "configure": {
+2026-12-03T22:52:43.3762138Z       "comando": "cmake -S D:\\a\\inochi-creator\\inochi-creator\\pilotos\\p05-deformacoes -B D:\\a\\inochi-creator\\inochi-creator\\build\\p05\\campaign\\native -DP05_LIBIGL_ROOT=D:\\a\\inochi-creator\\inochi-creator\\build\\p05\\deps\\libigl -DP05_EIGEN_ROOT=D:\\a\\inochi-creator\\inochi-creator\\build\\p05\\deps\\Eigen -G Visual Studio 17 2022 -A x64",
+2026-12-03T22:52:43.3763169Z       "codigo_saida": 0,
+2026-12-03T22:52:43.3763445Z       "segundos": 12.023,
+2026-12-03T22:52:43.3763829Z       "log": "D:/a/inochi-creator/inochi-creator/build/p05/campaign/logs/configure.log",
+2026-12-03T22:52:43.3764344Z       "log_sha256": "46646913e3775a43fddd3ea1534cbb8b66e751892f1c23d262b1df4a68f9fd80"
+2026-12-03T22:52:43.3764749Z     },
+2026-12-03T22:52:43.3764980Z     "native-build": {
+2026-12-03T22:52:43.3765462Z       "comando": "cmake --build D:\\a\\inochi-creator\\inochi-creator\\build\\p05\\campaign\\native --config Release --parallel 2",
+2026-12-03T22:52:43.3765961Z       "codigo_saida": 1,
+2026-12-03T22:52:43.3766239Z       "segundos": 6.048,
+2026-12-03T22:52:43.3768288Z       "log": "D:/a/inochi-creator/inochi-creator/build/p05/campaign/logs/native-build.log",
+2026-12-03T22:52:43.3768864Z       "log_sha256": "b695fc2c693f9d20ca734ef84b1b04f6671afb554f705b8133f3440ecc37f5ab"
+2026-12-03T22:52:43.3769266Z     }
+2026-12-03T22:52:43.3769487Z   },
+2026-12-03T22:52:43.3769700Z   "cases": [],
+2026-12-03T22:52:43.3769965Z   "controls": [],
+2026-12-03T22:52:43.3770347Z   "failures": [
+2026-12-03T22:52:43.3770761Z     "native-build failed; see D:/a/inochi-creator/inochi-creator/build/p05/campaign/logs/native-build.log"
+2026-12-03T22:52:43.3771308Z   ],
+2026-12-03T22:52:43.3771522Z   "limits": [
+2026-12-03T22:52:43.3771945Z     "SDK consumes offsets; laboratory reference constructs targets, not a production weight/bone solver.",
+2026-12-03T22:52:43.3772723Z     "libigl harmonic k=1 is not bounded biharmonic weights/ARAP and does not guarantee nonnegative weights on arbitrary meshes.",
+2026-12-03T22:52:43.3773365Z     "No visual/render, rig/FK/IK, Session, GPU, installer or clean Windows qualification.",
+2026-12-03T22:52:43.3773918Z     "Smoothing is a rejected/accepted numeric proposal; no preview/undo feature integrated.",
+2026-12-03T22:52:43.3774484Z     "CPU timings are phase-separated exploratory samples; not a speed winner or P19/Q12 qualification."
+2026-12-03T22:52:43.3774940Z   ],
+2026-12-03T22:52:43.3775164Z   "source_sha256": {
+2026-12-03T22:52:43.3775560Z     "tools/p05_deformations.py": "246dc31430235e0b07c2ddbd02113d6107c78b45c246ba796cd4294ebcb1d491",
+2026-12-03T22:52:43.3776203Z     "tools/p05_geometry.py": "445720649bafb0af1993976758ef2db4fb23fda9a15407a32b5fcb237fc39d21",
+2026-12-03T22:52:43.3776792Z     "pilotos/p05-deformacoes/driver.cpp": "1fe841c22635b2e4da80c44d8e7010ceef78b3389248c311fdbd504dcf81bce5",
+2026-12-03T22:52:43.3777477Z     "pilotos/p05-deformacoes/original_host.d": "7f9b6dc5d0805fb4cce35571dc2ee7ec06487502770243a754fc0d8fcdd6cd0b",
+2026-12-03T22:52:43.3778158Z     "pilotos/p05-deformacoes/CMakeLists.txt": "b228878da0fceda253b4927deeea0c09feddaba7e3824bf4ee3fe9eb22ebe48c",
+2026-12-03T22:52:43.3778767Z     "BASE.lock": "8dde8c16a0a45c940c2d6d697e4adf2cb2fdf3b81f23b0368fd8fee22dd09eaa"
+2026-12-03T22:52:43.3779177Z   },
+2026-12-03T22:52:43.3779415Z   "original_dependencies": {
+2026-12-03T22:52:43.3779729Z     "inochi2d": {
+2026-12-03T22:52:43.3780016Z       "commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+2026-12-03T22:52:43.3780437Z       "tree": "927985bfed8a7c438fc0c7fdbab67a1dfcee9bd4",
+2026-12-03T22:52:43.3781605Z       "patches": [
+2026-12-03T22:52:43.3781950Z         "d2442317d2b61d2b0c5e1d1967676f8a1d3b7fd39862f2363ac09eee248907a9",
+2026-12-03T22:52:43.3782403Z         "4741149321d5b1d0375445e089558d522f375a02ecf9b3b79c82a74bef9840c7",
+2026-12-03T22:52:43.3783116Z         "c445687ee91305aa8d22fbe7acb3c74effaf2395533ec9409b9e1271a1b7a9b4"
+2026-12-03T22:52:43.3783619Z       ]
+2026-12-03T22:52:43.3783943Z     },
+2026-12-03T22:52:43.3784425Z     "imagefmt": {
+2026-12-03T22:52:43.3784784Z       "commit": "6a3a974031843bb99048ab02f216435ceafec03d",
+2026-12-03T22:52:43.3785228Z       "tree": "c619ee4cda644c31ea3c856366375fc07404a65b",
+2026-12-03T22:52:43.3785572Z       "patches": []
+2026-12-03T22:52:43.3785822Z     },
+2026-12-03T22:52:43.3786048Z     "inmath": {
+2026-12-03T22:52:43.3786349Z       "commit": "c126d978e2034675dbd58eb110e735ba91b805ab",
+2026-12-03T22:52:43.3786727Z       "tree": "e7aee84fb8bf157ee47d99eeb87ecc60f655f402",
+2026-12-03T22:52:43.3787070Z       "patches": []
+2026-12-03T22:52:43.3787315Z     },
+2026-12-03T22:52:43.3787543Z     "i2d-opengl": {
+2026-12-03T22:52:43.3787855Z       "commit": "985ab89dd82aafc7f0733e855096a38b4a612762",
+2026-12-03T22:52:43.3788215Z       "tree": "a204d330f5140c504dd225e30bad3ca25990cf19",
+2026-12-03T22:52:43.3788534Z       "patches": []
+2026-12-03T22:52:43.3788762Z     },
+2026-12-03T22:52:43.3788968Z     "fghj": {
+2026-12-03T22:52:43.3789296Z       "commit": "cb73df65e289c820e801c62401c8048c03c806bf",
+2026-12-03T22:52:43.3789626Z       "tree": "f4db6e2e646db186faee9351c153d2522685e4dd",
+2026-12-03T22:52:43.3790368Z       "patches": []
+2026-12-03T22:52:43.3790644Z     },
+2026-12-03T22:52:43.3790856Z     "numem": {
+2026-12-03T22:52:43.3791155Z       "commit": "eec2a935d8cdcae32efce08f8e0023c69b2c38f7",
+2026-12-03T22:52:43.3791505Z       "tree": "3eda895830c8a3986a19177d8c386831d51832e8",
+2026-12-03T22:52:43.3791800Z       "patches": []
+2026-12-03T22:52:43.3792054Z     },
+2026-12-03T22:52:43.3792302Z     "bcaa": {
+2026-12-03T22:52:43.3792608Z       "commit": "88c9ca896e584ce4c25abc1a3b55d198df73daea",
+2026-12-03T22:52:43.3792962Z       "tree": "db10534853220acef8d917d71b8986ca39c43d1c",
+2026-12-03T22:52:43.3793266Z       "patches": []
+2026-12-03T22:52:43.3793512Z     },
+2026-12-03T22:52:43.3793862Z     "mir-core": {
+2026-12-03T22:52:43.3794143Z       "commit": "4397b03a804b0368100e99252016c7b32aa562d1",
+2026-12-03T22:52:43.3794495Z       "tree": "ba93f5ffaa80777aaf5afaa6faceafd754471d3d",
+2026-12-03T22:52:43.3794801Z       "patches": []
+2026-12-03T22:52:43.3795090Z     },
+2026-12-03T22:52:43.3795320Z     "mir-algorithm": {
+2026-12-03T22:52:43.3795618Z       "commit": "ba6d483de5024101d15e3609bd5f3461e4aa1d3a",
+2026-12-03T22:52:43.3796226Z       "tree": "777d1511e9ece4a1cdccc18a378f5faa1e723c30",
+2026-12-03T22:52:43.3796534Z       "patches": []
+2026-12-03T22:52:43.3796787Z     },
+2026-12-03T22:52:43.3797016Z     "bindbc-loader": {
+2026-12-03T22:52:43.3797297Z       "commit": "7a909f39681616399197511d0f002c405c386b5e",
+2026-12-03T22:52:43.3797653Z       "tree": "f92e3ded27762d6f674ec20f6100e31e52bf9495",
+2026-12-03T22:52:43.3797988Z       "patches": []
+2026-12-03T22:52:43.3798243Z     }
+2026-12-03T22:52:43.3798467Z   },
+2026-12-03T22:52:43.3798686Z   "dependencies": {
+2026-12-03T22:52:43.3798940Z     "libigl": {
+2026-12-03T22:52:43.3799215Z       "commit": "40e7900ccbd767f1f360e0eb10f0f1a6432e0993",
+2026-12-03T22:52:43.3799563Z       "tree": "1aa830097bb703a0821fc70d0d6d9e2c82ef5c5c",
+2026-12-03T22:52:43.3799924Z       "source_tree": "11e17ff0edcaa0292481826c5b840bca443584ab",
+2026-12-03T22:52:43.3800272Z       "license_spdx": "MPL-2.0"
+2026-12-03T22:52:43.3800596Z     },
+2026-12-03T22:52:43.3800822Z     "Eigen": {
+2026-12-03T22:52:43.3801112Z       "commit": "3147391d946bb4b6c68edd901f2add6ac1f31f8c",
+2026-12-03T22:52:43.3801459Z       "tree": "228ffa5204a0035e58a3e57798dcf23eda0134f2",
+2026-12-03T22:52:43.3801807Z       "source_tree": "3a87d0dab1c11e5ca0a260a372ad9e2a07759e5d",
+2026-12-03T22:52:43.3802305Z       "license_spdx": "MPL-2.0 AND BSD-3-Clause AND Apache-2.0 AND LicenseRef-Fabian-Giesen-2016"
+2026-12-03T22:52:43.3802804Z     }
+2026-12-03T22:52:43.3803034Z   },
+2026-12-03T22:52:43.3803283Z   "quality_findings": 0,
+2026-12-03T22:52:43.3803565Z   "expected_rejections": 0,
+2026-12-03T22:52:43.3803859Z   "sdk_offset_roundtrips": 0,
+2026-12-03T22:52:43.3804146Z   "result": "incomplete"
+2026-12-03T22:52:43.3804396Z }
+2026-12-03T22:52:43.3804521Z 
+2026-12-03T22:52:43.3941234Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T22:52:43.3941695Z with:
+2026-12-03T22:52:43.3941963Z   name: p05-pesquisa-Windows
+2026-12-03T22:52:43.3942634Z   path: LICENSE
+docs/p05/candidatos.json
+tests/p05/corpus.json
+artifacts/p05.json
+build/p05/campaign/logs/
+build/p05/campaign/included-headers.json
+build/p05/campaign/PD*.json
+
+2026-12-03T22:52:43.3943316Z   if-no-files-found: warn
+2026-12-03T22:52:43.3943584Z   retention-days: 30
+2026-12-03T22:52:43.3943829Z   compression-level: 6
+2026-12-03T22:52:43.3944104Z   overwrite: false
+2026-12-03T22:52:43.3944363Z   include-hidden-files: false
+2026-12-03T22:52:43.3944637Z   archive: true
+2026-12-03T22:52:43.3944869Z env:
+2026-12-03T22:52:43.3945077Z   PYTHONUTF8: 1
+2026-12-03T22:52:43.3945402Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T22:52:43.3945855Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-03T22:52:43.3946399Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T22:52:43.3946847Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T22:52:43.3947251Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T22:52:43.3947584Z ##[endgroup]
+2026-12-03T22:52:43.5487904Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T22:52:43.5491046Z The least common ancestor is D:\a\inochi-creator\inochi-creator. This will be the root directory of the artifact
+2026-12-03T22:52:43.5492598Z With the provided path, there will be 6 files uploaded
+2026-12-03T22:52:43.5496493Z Artifact name is valid!
+2026-12-03T22:52:43.5497862Z Root directory input is valid!
+2026-12-03T22:52:43.9098225Z Uploading artifact: p05-pesquisa-Windows.zip
+2026-12-03T22:52:43.9131018Z Beginning upload of artifact content to blob storage
+2026-12-03T22:52:44.1705942Z Uploaded bytes 12720
+2026-12-03T22:52:44.2273984Z Finished uploading artifact content to blob storage!
+2026-12-03T22:52:44.2274934Z SHA256 digest of uploaded artifact is c83a1c01ee780b7a8309b97c104677ac2f3d3e539e398421f87dbad240455954
+2026-12-03T22:52:44.2275641Z Finalizing artifact upload
+2026-12-03T22:52:44.7348583Z Artifact p05-pesquisa-Windows successfully finalized. Artifact ID 15780613709
+2026-12-03T22:52:44.7349465Z Artifact p05-pesquisa-Windows has been successfully uploaded! Final size is 12720 bytes. Artifact ID is 15780613709
+2026-12-03T22:52:44.7355204Z Artifact download URL: https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/47221740907/artifacts/15780613709
+2026-12-03T22:52:44.7653541Z Post job cleanup.
+2026-12-03T22:52:44.9190682Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T22:52:44.9431494Z git version 2.56.1.windows.1
+2026-12-03T22:52:44.9478321Z Temporarily overriding HOME='D:\a\_temp\974cf954-021e-42ce-b007-debf10bce1ed' before making global git config changes
+2026-12-03T22:52:44.9479456Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T22:52:44.9487234Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\inochi-creator\inochi-creator
+2026-12-03T22:52:44.9740606Z Removing SSH command configuration
+2026-12-03T22:52:44.9750327Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T22:52:45.0007605Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T22:52:45.4067330Z Removing HTTP extra header
+2026-12-03T22:52:45.4076537Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T22:52:45.4343839Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T22:52:45.8754390Z Removing includeIf entries pointing to credentials config files
+2026-12-03T22:52:45.8764777Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T22:52:45.9027727Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T22:52:46.3619095Z Cleaning up orphan processes
+2026-12-03T22:52:46.4107425Z Terminate orphan process: pid (968) (vctip)
