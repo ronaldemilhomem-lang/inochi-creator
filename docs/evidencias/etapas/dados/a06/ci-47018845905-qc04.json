@@ -1,0 +1,527 @@
+{
+ "schema_version": 1,
+ "stage": "A06",
+ "case": "QC04",
+ "app": {
+  "executable_sha256": "5bf6d6db124b9af2d125080ada6d3e7d6176fcf8d1245322a3f4ca3ce7bdad14",
+  "gl_backend": "Mesa llvmpipe 26.3.1 (software), somente teste",
+  "mesa_sha256": "64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1"
+ },
+ "repeat": 5,
+ "settle_s": 5,
+ "originals_sha256": {
+  "Aka.inx": "dbf82ffb86d1c761bca883ad37ec1c47487a447f8104290b459ce60aaee81e0f",
+  "Midori.inx": "bfa33997dad3b7b94bca3a0dc61241fd5f2464ed9e3d28381bafc8ad5fcc870a",
+  "chibi-30.inx": "cbfa345e07ccc4ecec0509656037f9f4232dedbcbb98bd200dad27c8e566d503",
+  "anime-150.inx": "1d6b200075df7240f137f349ed6bc2d27722fa7dda49b8f35bfebbad676d4174",
+  "assimetrico-400.inx": "14da1ed1e88ef5ee31fbb68cb2b281d881add8c21c0a10fa2c506db6963c708e"
+ },
+ "originals_preserved": true,
+ "fixtures": [
+  {
+   "fixture": "Aka.inx",
+   "repeticoes": 5,
+   "abertas": 5,
+   "aprovado": true,
+   "tempo_ate_janela_s": {
+    "n": 5,
+    "p50": 1.285,
+    "p95": 1.832,
+    "min": 1.231,
+    "max": 1.832
+   },
+   "pico_working_set_mib": {
+    "n": 5,
+    "p50": 611.7,
+    "p95": 636.4,
+    "min": 611.0,
+    "max": 636.4
+   },
+   "memoria_privada_mib": {
+    "n": 5,
+    "p50": 581.5,
+    "p95": 609.9,
+    "min": 581.1,
+    "max": 609.9
+   },
+   "execucoes": [
+    {
+     "state": "opened",
+     "seconds_to_title": 1.832,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - Aka.inx"
+     ],
+     "peak_working_set_mib": 611.7,
+     "private_mib": 581.5,
+     "crashdumps": [],
+     "files_created": [
+      "config/imgui.ini"
+     ],
+     "copy_unchanged": true
+    },
+    {
+     "state": "opened",
+     "seconds_to_title": 1.284,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - Aka.inx"
+     ],
+     "peak_working_set_mib": 611.0,
+     "private_mib": 581.4,
+     "crashdumps": [],
+     "files_created": [],
+     "copy_unchanged": true
+    },
+    {
+     "state": "opened",
+     "seconds_to_title": 1.231,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - Aka.inx"
+     ],
+     "peak_working_set_mib": 636.4,
+     "private_mib": 609.9,
+     "crashdumps": [],
+     "files_created": [],
+     "copy_unchanged": true
+    },
+    {
+     "state": "opened",
+     "seconds_to_title": 1.288,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - Aka.inx"
+     ],
+     "peak_working_set_mib": 617.7,
+     "private_mib": 594.7,
+     "crashdumps": [],
+     "files_created": [],
+     "copy_unchanged": true
+    },
+    {
+     "state": "opened",
+     "seconds_to_title": 1.285,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - Aka.inx"
+     ],
+     "peak_working_set_mib": 611.1,
+     "private_mib": 581.1,
+     "crashdumps": [],
+     "files_created": [
+      "config/imgui.ini"
+     ],
+     "copy_unchanged": true
+    }
+   ]
+  },
+  {
+   "fixture": "Midori.inx",
+   "repeticoes": 5,
+   "abertas": 5,
+   "aprovado": true,
+   "tempo_ate_janela_s": {
+    "n": 5,
+    "p50": 1.284,
+    "p95": 1.379,
+    "min": 1.231,
+    "max": 1.379
+   },
+   "pico_working_set_mib": {
+    "n": 5,
+    "p50": 637.1,
+    "p95": 653.4,
+    "min": 632.1,
+    "max": 653.4
+   },
+   "memoria_privada_mib": {
+    "n": 5,
+    "p50": 617.8,
+    "p95": 638.4,
+    "min": 604.2,
+    "max": 638.4
+   },
+   "execucoes": [
+    {
+     "state": "opened",
+     "seconds_to_title": 1.379,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - Midori.inx"
+     ],
+     "peak_working_set_mib": 637.3,
+     "private_mib": 617.8,
+     "crashdumps": [],
+     "files_created": [
+      "config/imgui.ini"
+     ],
+     "copy_unchanged": true
+    },
+    {
+     "state": "opened",
+     "seconds_to_title": 1.284,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - Midori.inx"
+     ],
+     "peak_working_set_mib": 637.1,
+     "private_mib": 617.8,
+     "crashdumps": [],
+     "files_created": [],
+     "copy_unchanged": true
+    },
+    {
+     "state": "opened",
+     "seconds_to_title": 1.231,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - Midori.inx"
+     ],
+     "peak_working_set_mib": 632.1,
+     "private_mib": 604.2,
+     "crashdumps": [],
+     "files_created": [],
+     "copy_unchanged": true
+    },
+    {
+     "state": "opened",
+     "seconds_to_title": 1.233,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - Midori.inx"
+     ],
+     "peak_working_set_mib": 653.4,
+     "private_mib": 638.4,
+     "crashdumps": [],
+     "files_created": [],
+     "copy_unchanged": true
+    },
+    {
+     "state": "opened",
+     "seconds_to_title": 1.284,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - Midori.inx"
+     ],
+     "peak_working_set_mib": 636.9,
+     "private_mib": 617.7,
+     "crashdumps": [],
+     "files_created": [
+      "config/imgui.ini"
+     ],
+     "copy_unchanged": true
+    }
+   ]
+  },
+  {
+   "fixture": "chibi-30.inx",
+   "repeticoes": 5,
+   "abertas": 5,
+   "aprovado": true,
+   "tempo_ate_janela_s": {
+    "n": 5,
+    "p50": 0.825,
+    "p95": 0.971,
+    "min": 0.82,
+    "max": 0.971
+   },
+   "pico_working_set_mib": {
+    "n": 5,
+    "p50": 480.0,
+    "p95": 481.4,
+    "min": 478.6,
+    "max": 481.4
+   },
+   "memoria_privada_mib": {
+    "n": 5,
+    "p50": 447.4,
+    "p95": 448.5,
+    "min": 447.4,
+    "max": 448.5
+   },
+   "execucoes": [
+    {
+     "state": "opened",
+     "seconds_to_title": 0.82,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - chibi-30.inx"
+     ],
+     "peak_working_set_mib": 480.2,
+     "private_mib": 447.4,
+     "crashdumps": [],
+     "files_created": [
+      "config/imgui.ini"
+     ],
+     "copy_unchanged": true
+    },
+    {
+     "state": "opened",
+     "seconds_to_title": 0.823,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - chibi-30.inx"
+     ],
+     "peak_working_set_mib": 479.8,
+     "private_mib": 447.4,
+     "crashdumps": [],
+     "files_created": [
+      "config/imgui.ini"
+     ],
+     "copy_unchanged": true
+    },
+    {
+     "state": "opened",
+     "seconds_to_title": 0.922,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - chibi-30.inx"
+     ],
+     "peak_working_set_mib": 480.0,
+     "private_mib": 447.4,
+     "crashdumps": [],
+     "files_created": [
+      "config/imgui.ini"
+     ],
+     "copy_unchanged": true
+    },
+    {
+     "state": "opened",
+     "seconds_to_title": 0.971,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - chibi-30.inx"
+     ],
+     "peak_working_set_mib": 478.6,
+     "private_mib": 447.4,
+     "crashdumps": [],
+     "files_created": [
+      "config/imgui.ini"
+     ],
+     "copy_unchanged": true
+    },
+    {
+     "state": "opened",
+     "seconds_to_title": 0.825,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - chibi-30.inx"
+     ],
+     "peak_working_set_mib": 481.4,
+     "private_mib": 448.5,
+     "crashdumps": [],
+     "files_created": [
+      "config/imgui.ini"
+     ],
+     "copy_unchanged": true
+    }
+   ]
+  },
+  {
+   "fixture": "anime-150.inx",
+   "repeticoes": 5,
+   "abertas": 5,
+   "aprovado": true,
+   "tempo_ate_janela_s": {
+    "n": 5,
+    "p50": 0.875,
+    "p95": 0.972,
+    "min": 0.871,
+    "max": 0.972
+   },
+   "pico_working_set_mib": {
+    "n": 5,
+    "p50": 489.4,
+    "p95": 489.8,
+    "min": 485.6,
+    "max": 489.8
+   },
+   "memoria_privada_mib": {
+    "n": 5,
+    "p50": 456.1,
+    "p95": 457.0,
+    "min": 448.8,
+    "max": 457.0
+   },
+   "execucoes": [
+    {
+     "state": "opened",
+     "seconds_to_title": 0.874,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - anime-150.inx"
+     ],
+     "peak_working_set_mib": 489.8,
+     "private_mib": 448.8,
+     "crashdumps": [],
+     "files_created": [],
+     "copy_unchanged": true
+    },
+    {
+     "state": "opened",
+     "seconds_to_title": 0.972,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - anime-150.inx"
+     ],
+     "peak_working_set_mib": 489.4,
+     "private_mib": 457.0,
+     "crashdumps": [],
+     "files_created": [
+      "config/imgui.ini"
+     ],
+     "copy_unchanged": true
+    },
+    {
+     "state": "opened",
+     "seconds_to_title": 0.875,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - anime-150.inx"
+     ],
+     "peak_working_set_mib": 485.6,
+     "private_mib": 456.4,
+     "crashdumps": [],
+     "files_created": [
+      "config/imgui.ini"
+     ],
+     "copy_unchanged": true
+    },
+    {
+     "state": "opened",
+     "seconds_to_title": 0.877,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - anime-150.inx"
+     ],
+     "peak_working_set_mib": 485.7,
+     "private_mib": 455.2,
+     "crashdumps": [],
+     "files_created": [
+      "config/imgui.ini"
+     ],
+     "copy_unchanged": true
+    },
+    {
+     "state": "opened",
+     "seconds_to_title": 0.871,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - anime-150.inx"
+     ],
+     "peak_working_set_mib": 489.8,
+     "private_mib": 456.1,
+     "crashdumps": [],
+     "files_created": [
+      "config/imgui.ini"
+     ],
+     "copy_unchanged": true
+    }
+   ]
+  },
+  {
+   "fixture": "assimetrico-400.inx",
+   "repeticoes": 5,
+   "abertas": 5,
+   "aprovado": true,
+   "tempo_ate_janela_s": {
+    "n": 5,
+    "p50": 1.033,
+    "p95": 1.076,
+    "min": 0.978,
+    "max": 1.076
+   },
+   "pico_working_set_mib": {
+    "n": 5,
+    "p50": 509.5,
+    "p95": 509.6,
+    "min": 509.1,
+    "max": 509.6
+   },
+   "memoria_privada_mib": {
+    "n": 5,
+    "p50": 487.1,
+    "p95": 488.2,
+    "min": 464.4,
+    "max": 488.2
+   },
+   "execucoes": [
+    {
+     "state": "opened",
+     "seconds_to_title": 1.076,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - assimetrico-400.inx"
+     ],
+     "peak_working_set_mib": 509.5,
+     "private_mib": 488.2,
+     "crashdumps": [],
+     "files_created": [
+      "config/imgui.ini"
+     ],
+     "copy_unchanged": true
+    },
+    {
+     "state": "opened",
+     "seconds_to_title": 1.075,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - assimetrico-400.inx"
+     ],
+     "peak_working_set_mib": 509.6,
+     "private_mib": 464.4,
+     "crashdumps": [],
+     "files_created": [],
+     "copy_unchanged": true
+    },
+    {
+     "state": "opened",
+     "seconds_to_title": 1.026,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - assimetrico-400.inx"
+     ],
+     "peak_working_set_mib": 509.1,
+     "private_mib": 487.8,
+     "crashdumps": [],
+     "files_created": [],
+     "copy_unchanged": true
+    },
+    {
+     "state": "opened",
+     "seconds_to_title": 0.978,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - assimetrico-400.inx"
+     ],
+     "peak_working_set_mib": 509.5,
+     "private_mib": 479.7,
+     "crashdumps": [],
+     "files_created": [
+      "config/imgui.ini"
+     ],
+     "copy_unchanged": true
+    },
+    {
+     "state": "opened",
+     "seconds_to_title": 1.033,
+     "titles_seen": [
+      "Inochi Creator v0.8.6",
+      "Inochi Creator - assimetrico-400.inx"
+     ],
+     "peak_working_set_mib": 509.3,
+     "private_mib": 487.1,
+     "crashdumps": [],
+     "files_created": [],
+     "copy_unchanged": true
+    }
+   ]
+  }
+ ],
+ "failures": [],
+ "result": "aprovado",
+ "calibracao": "Inconclusivo para calibração: a meta exige >= 30 aberturas a frio no perfil de hardware registrado; estes tempos são do runner de CI com OpenGL por software.",
+ "clean_windows_validated": false,
+ "gpu_validated": false
+}

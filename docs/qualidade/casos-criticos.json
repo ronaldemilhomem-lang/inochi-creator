@@ -135,8 +135,10 @@
     "trava, corrompe ou não abre": "S1",
     "lentidão acima da meta calibrada": "S3"
    },
-   "status": "definido",
-   "complementado_por": "PR #2 (QC-OPEN)"
+   "status": "parcial",
+   "complementado_por": "PR #2 (QC-OPEN)",
+   "automacao": "tools/a06_open_models.py (passo A06 QC04 do job windows-fork, Mesa llvmpipe); falta a medição no perfil mínimo registrado",
+   "evidencia": "docs/evidencias/etapas/A06.md"
   },
   {
    "id": "QC05",
