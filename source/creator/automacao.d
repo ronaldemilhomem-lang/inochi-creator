@@ -20,6 +20,10 @@
                                                   como o usuário faria na janela
       {"acao": "importar_inp", "arquivo": "..."} incImportINP (menu Arquivo > Importar > INP)
       {"acao": "parametro", "nome": "...", "valor": [x, y]}  ou  "valor": "neutro"
+      {"acao": "automalha", "imagem": "...png", "processador": "contorno"|"grade", "saida": "...json"}
+                                                  P04: cria uma Part com a imagem e roda o gerador
+                                                  automático de malha do editor (configuração
+                                                  padrão); grava vértices (pixels), índices e tempo
     O relatório é regravado a cada passo, para sobrar evidência se o editor cair. Os diálogos
     abertos pelo editor (erro ao abrir, por exemplo) entram em cada passo.
 
@@ -34,6 +38,8 @@ version (InAutomation):
 import creator;
 import creator.core : incExit;
 import creator.io.inpexport : IncINPExportSettings, IncINPPreviewInfo, incINPExport, incINPExportGenPreview;
+import creator.viewport.common.automesh : AutoMeshProcessor, ContourAutoMeshProcessor, GridAutoMeshProcessor;
+import creator.viewport.common.mesh : IncMesh;
 import creator.widgets.dialog : incDialogTextosAutomacao;
 import inochi2d;
 import std.datetime.stopwatch : AutoStart, StopWatch;
@@ -150,6 +156,42 @@ void incAutomacaoPasso() {
                 incImportINP(passo["arquivo"].str);
                 r["arquivo"] = passo["arquivo"].str;
                 r["ok"] = incDialogTextosAutomacao().length == antes;
+                break;
+            case "automalha":
+                string imagem = passo["imagem"].str;
+                string tipo = passo["processador"].str;
+                Texture textura = new Texture(ShallowTexture(imagem, 4));
+                Part parte = inCreateSimplePart(textura, null, "p04");
+                MeshData base = parte.getMesh();
+                AutoMeshProcessor gerador;
+                if (tipo == "grade") gerador = new GridAutoMeshProcessor();
+                else gerador = new ContourAutoMeshProcessor();
+                auto cronometro = StopWatch(AutoStart.yes);
+                IncMesh resultado = gerador.autoMesh(parte, new IncMesh(base));
+                double ms = cronometro.peek.total!"usecs" / 1000.0;
+                MeshData dados = resultado.export_();
+                // Vértices ficam centrados na imagem; o relatório usa pixels (origem no canto).
+                JSONValue[] verts;
+                foreach (v; dados.vertices)
+                    verts ~= JSONValue([v.x + textura.width / 2.0, v.y + textura.height / 2.0]);
+                JSONValue[] idx;
+                foreach (i; dados.indices)
+                    idx ~= JSONValue(cast(long) i);
+                JSONValue malha = JSONValue(string[string].init);
+                malha["imagem"] = imagem;
+                malha["processador"] = tipo;
+                malha["largura"] = textura.width;
+                malha["altura"] = textura.height;
+                malha["tempo_ms"] = ms;
+                malha["vertices"] = JSONValue(verts);
+                malha["indices"] = JSONValue(idx);
+                write(passo["saida"].str, malha.toString());
+                r["imagem"] = imagem;
+                r["processador"] = tipo;
+                r["vertices"] = dados.vertices.length;
+                r["triangulos"] = dados.indices.length / 3;
+                r["tempo_ms"] = ms;
+                r["ok"] = true;
                 break;
             case "parametro":
                 string nome = passo["nome"].str;

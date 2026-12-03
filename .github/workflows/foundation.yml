@@ -355,6 +355,15 @@ jobs:
           python "$b/medir.py" --mesa --sem-pausa --modelo-oficial fixtures/example-models/Aka.inx --modelo-oficial fixtures/example-models/Midori.inx
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Move-Item "$b/resultado-medicao.json" artifacts/a06-medicao-ci.json
+      - name: P04 - geradores de malha originais do editor no corpus
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          python tools/p04_corpus.py check --output artifacts/p04-corpus
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/p04_mesh_metrics.py original --out-dir (Join-Path $env:SRC 'out') --mesa `
+            --corpus artifacts/p04-corpus --output artifacts/p04-original.json
+          exit $LASTEXITCODE
       - name: A06 - pasta de medicao para o dono (artefato de 7 dias, uso interno)
         if: matrix.label == 'windows-fork' && success()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -367,7 +376,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json; do
+          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json artifacts/p04-original.json; do
             if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
           done
       - name: Guardar relatorios, log e saida do build

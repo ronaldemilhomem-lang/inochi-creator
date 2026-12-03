@@ -1,0 +1,90 @@
+{
+ "schema_version": 1,
+ "gerador": "tools/p04_corpus.py",
+ "files": {
+  "convexo.png": {
+   "descricao": "Disco (r = 180): caso fácil, contorno convexo.",
+   "largura": 512,
+   "altura": 512,
+   "bytes": 2812,
+   "sha256": "34c6c1969fda966e1f9284c6b17d1acb42263c76e33c75dcb2fa56e61c69b0ea"
+  },
+  "concavo.png": {
+   "descricao": "Estrela de 5 pontas: concavidades fundas.",
+   "largura": 512,
+   "altura": 512,
+   "bytes": 3270,
+   "sha256": "7fbaadcb36c6568d69553d6711b15563b9b6029abb62630234beb98844c77172"
+  },
+  "anel.png": {
+   "descricao": "Anel (r 200 com buraco r 90): a malha não pode cobrir o buraco.",
+   "largura": 512,
+   "altura": 512,
+   "bytes": 3448,
+   "sha256": "d60081877062b24a5cd88c768cdde01f4ed936767efc29b005034c8607aabb84"
+  },
+  "ilhas.png": {
+   "descricao": "Três discos separados: componentes desconexos.",
+   "largura": 512,
+   "altura": 512,
+   "bytes": 2930,
+   "sha256": "0eb6670e3c65b78ecf9456022764002c619c190d8f32c6787aadc18dad622135"
+  },
+  "buraco_com_ilha.png": {
+   "descricao": "Anel com um disco dentro do buraco.",
+   "largura": 512,
+   "altura": 512,
+   "bytes": 3946,
+   "sha256": "f0b32f08688fcee1a3cc6a9f0e71d57a8c280313b06f041e83903576ece6df51"
+  },
+  "borda_fina.png": {
+   "descricao": "Moldura de 3 px e diagonal de 2 px: bordas finas.",
+   "largura": 512,
+   "altura": 512,
+   "bytes": 3309,
+   "sha256": "cf1e255dda1137a41e893a3edf18dfbe651900f67d4cbe79ca6c7e766f5b7541"
+  },
+  "alfa_suave.png": {
+   "descricao": "Disco com alfa caindo de 255 a 0 até r = 230: transparência parcial.",
+   "largura": 512,
+   "altura": 512,
+   "bytes": 36251,
+   "sha256": "4efd8a1b1fcde3b44fe0d78883bcbba467e8c4f0c8607ff62b9eb03b4fbda784"
+  },
+  "ruido.png": {
+   "descricao": "Disco com 2% de pixels opacos isolados ao redor: ruído.",
+   "largura": 512,
+   "altura": 512,
+   "bytes": 8489,
+   "sha256": "4a63cf1202c8a78c3659b3a8c719f518c2495ebea2e5ac02c738646dce02d35f"
+  },
+  "cheio.png": {
+   "descricao": "Imagem toda opaca.",
+   "largura": 512,
+   "altura": 512,
+   "bytes": 1820,
+   "sha256": "f073b4db153eb0adf6a784f8338cfb6cfb7ff9cde825db05e102044b950735c9"
+  },
+  "vazio.png": {
+   "descricao": "Imagem toda transparente: caso extremo.",
+   "largura": 512,
+   "altura": 512,
+   "bytes": 1812,
+   "sha256": "b1a0ee575d0b9e548306ac41621db254dbfe7146497dcd861ff9d9eaa5f01968"
+  },
+  "minusculo.png": {
+   "descricao": "8x8 com um quadrado opaco 4x4.",
+   "largura": 8,
+   "altura": 8,
+   "bytes": 83,
+   "sha256": "7073ca90766516368b2363db2a4f4f21e4f19ee3a6ae572bda2c669a47ee9ff0"
+  },
+  "grande.png": {
+   "descricao": "Estrela em 2048x2048: tempo.",
+   "largura": 2048,
+   "altura": 2048,
+   "bytes": 26707,
+   "sha256": "30a28a2c7de87c47d27b6f3abf41ba8e23b6c23035044fb68c774f2bc9f28dab"
+  }
+ }
+}
