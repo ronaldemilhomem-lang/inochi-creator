@@ -1,6 +1,5 @@
 """Independent controls for the P04 research oracle and bounded protocol."""
 import copy
-import hashlib
 import json
 from pathlib import Path
 import sys
@@ -143,6 +142,17 @@ class ProtocolAndProvenance(unittest.TestCase):
     def test_source_change_invalidates_catalog(self):
         catalog=json.loads(campaign.CATALOG.read_text());catalog['original']['sha256']='0'*64
         with self.assertRaises(ValueError):campaign.catalog_check(catalog)
+
+    def test_notice_line_endings_are_canonical_but_terms_are_not_ignored(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            p=Path(temporary)/'LICENSE'
+            p.write_bytes(b'Copyright A\nTerms apply.\n')
+            expected=campaign.notice_sha(p,'lf')
+            p.write_bytes(b'Copyright A\r\nTerms apply.\r\n')
+            self.assertEqual(campaign.notice_sha(p,'lf'),expected)
+            p.write_bytes(b'Copyright B\r\nTerms apply.\r\n')
+            self.assertNotEqual(campaign.notice_sha(p,'lf'),expected)
+            with self.assertRaises(ValueError):campaign.notice_sha(p,'ignore-content')
 
     def test_paths_cannot_escape_cache(self):
         for path in ['../outside','/etc/passwd']:

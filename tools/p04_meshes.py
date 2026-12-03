@@ -33,6 +33,14 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def notice_sha(path, normalization):
+    if normalization != "lf":
+        raise ValueError("unsupported notice normalization")
+    # Root LICENSE may be checked out as CRLF. Only line-ending representation
+    # changes; copyright, terms and every other byte remain checked.
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def safe_path(base, relative):
     path = (base / relative).resolve()
     if not path.is_relative_to(base.resolve()) or Path(relative).is_absolute():
@@ -51,7 +59,7 @@ def catalog_check(catalog):
     if not original.get("license_files"):
         raise ValueError("original notices missing")
     for entry in original["license_files"]:
-        if sha(safe_path(ROOT, entry["file"])) != entry["sha256"]:
+        if notice_sha(safe_path(ROOT, entry["file"]), entry["hash_normalization"]) != entry["sha256"]:
             raise ValueError("original license/notice changed")
     for candidate in catalog["candidates"]:
         if not re.fullmatch(r"https://github.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", candidate["repository"]):

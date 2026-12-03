@@ -17,11 +17,13 @@
     "license_files": [
       {
         "file": "LICENSE",
-        "sha256": "ffeefbd12382fe6a9a9087f03365351b96364f42e50187a8af87e71038e6e948"
+        "sha256": "ffeefbd12382fe6a9a9087f03365351b96364f42e50187a8af87e71038e6e948",
+        "hash_normalization": "lf"
       },
       {
         "file": "docs/licencas/textos/poly2tri-LICENSE.txt",
-        "sha256": "578790e1377a270831ede8c64d7c92d411b6e5a55ce32fbb84a35b376af25ee0"
+        "sha256": "578790e1377a270831ede8c64d7c92d411b6e5a55ce32fbb84a35b376af25ee0",
+        "hash_normalization": "lf"
       }
     ]
   },

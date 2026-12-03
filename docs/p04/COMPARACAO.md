@@ -14,6 +14,9 @@ A política C07 admite essas licenças como candidatas, conforme suas obrigaçõ
 O inventário/SBOM de produção e BASE.lock não foram alterados. Nenhuma licença foi
 reinterpretada como aprovação automática de distribuição; os avisos originais ficam
 nos checkouts e são conferidos por hash. Só o código próprio do host é versionado.
+Os dois avisos do projeto original usam SHA-256 canônico LF, explicitado no catálogo,
+para permitir checkout CRLF no Windows; nenhum outro byte é ignorado. Os headers e
+licenças dos candidatos em cache continuam com SHA-256 de bytes exatos.
 
 ## Recursos existentes antes de implementar o piloto
 
