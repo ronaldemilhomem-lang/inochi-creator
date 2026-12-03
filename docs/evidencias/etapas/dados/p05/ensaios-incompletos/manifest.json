@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "kind": "exploratory uncommitted lab development; failures kept, not qualified builds",
+  "base_commit": "a65d977028fe8fb16fc41e78f14a2e76963c20b9",
+  "note": "01 CMake launcher environment error; 02 host API misuse; 03 host sum accumulator caught by zero-weight control; 04 complete before expanding PD10/negative controls. Individual source hashes are in each report.",
+  "stage_complete": false,
+  "files": [
+    {
+      "file": "01-relatorio.json",
+      "bytes": 5443,
+      "sha256": "dea34fc337ddfb464f9b0dc085ad4fd8fa13441de24acbc28d0c0b15864b9aba"
+    },
+    {
+      "file": "01-configure.log",
+      "bytes": 556,
+      "sha256": "9b84a7a2fc07cdb44128bd9c612e842be9ad26347498b560c447eef8c1a59de7"
+    },
+    {
+      "file": "02-relatorio.json",
+      "bytes": 5847,
+      "sha256": "0a98bb79757027c4adb6c07994d4b301fe7cdfa75246a099d935af453637bb26"
+    },
+    {
+      "file": "02-native-build.log",
+      "bytes": 2275,
+      "sha256": "c29d9c7267c38f4a78abb5b9494ee5696a94f3f7c73b76e4d8c1f3f829d37e04"
+    },
+    {
+      "file": "03-relatorio.json",
+      "bytes": 8649,
+      "sha256": "9a421f56b9a00170ebd2ff0ddee01a86a446233e746c8408be02b76b20a49bcd"
+    },
+    {
+      "file": "04-primeira-campanha-completa.json",
+      "bytes": 119826,
+      "sha256": "4e0becb7115c5de5ead35e14b00b5c3d1d948aa4804c2ac145b07f46e4d8307a"
+    }
+  ]
+}

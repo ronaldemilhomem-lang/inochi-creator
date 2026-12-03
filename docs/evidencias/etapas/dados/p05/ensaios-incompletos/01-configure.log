@@ -1,0 +1,7 @@
+$ cmake -S /workspace/scratch/4d010efdaf56/inochi-p05/pilotos/p05-deformacoes -B /workspace/scratch/4d010efdaf56/inochi-p05/build/p05/exploratorio-01/native -DP05_LIBIGL_ROOT=/workspace/scratch/4d010efdaf56/inochi-p05/build/p05/deps/libigl -DP05_EIGEN_ROOT=/workspace/scratch/4d010efdaf56/inochi-p05/build/p05/deps/Eigen -DCMAKE_BUILD_TYPE=Release
+Traceback (most recent call last):
+  File "/workspace/scratch/4d010efdaf56/toolchains/native/bin/cmake", line 3, in <module>
+    from cmake import cmake
+ModuleNotFoundError: No module named 'cmake'
+
+[exit 1]

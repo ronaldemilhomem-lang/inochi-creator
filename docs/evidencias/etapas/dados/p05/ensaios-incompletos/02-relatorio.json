@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "stage": "P05",
+  "scope": "isolated CPU preparation; not editor/Session qualification",
+  "source_commit": "a65d977028fe8fb16fc41e78f14a2e76963c20b9",
+  "toolchain": {
+    "cmake": "cmake version 3.31.6",
+    "ldc2": "LDC - the LLVM D compiler (1.40.0):",
+    "dub": "DUB version 1.39.0-beta.1, built on Dec 15 2024",
+    "python": "3.12.16",
+    "sistema": "Linux 6.18.64 x86_64",
+    "cxx": "c++ (Debian 14.2.0-19) 14.2.0"
+  },
+  "catalog_sha256": "439f1b26d3cf8cdfb72a1e7aab1bb362e8c60d00f2b663dc6f5599b6680c75b6",
+  "corpus_sha256": "93322629bedb0481cc0fbc8d7abd507147f0d4cdfa353752c350f05511d83659",
+  "gate": {
+    "predecessors": {
+      "A06": "em_andamento",
+      "P01": "concluido"
+    },
+    "unmet": [
+      "A06"
+    ],
+    "stage_status": "pendente"
+  },
+  "stage_complete": false,
+  "selection_made": false,
+  "production_dependencies_approved": false,
+  "steps": {
+    "configure": {
+      "comando": "cmake -S /workspace/scratch/4d010efdaf56/inochi-p05/pilotos/p05-deformacoes -B /workspace/scratch/4d010efdaf56/inochi-p05/build/p05/exploratorio-02/native -DP05_LIBIGL_ROOT=/workspace/scratch/4d010efdaf56/inochi-p05/build/p05/deps/libigl -DP05_EIGEN_ROOT=/workspace/scratch/4d010efdaf56/inochi-p05/build/p05/deps/Eigen -DCMAKE_BUILD_TYPE=Release",
+      "codigo_saida": 0,
+      "segundos": 0.193,
+      "log": "/workspace/scratch/4d010efdaf56/inochi-p05/build/p05/exploratorio-02/logs/configure.log",
+      "log_sha256": "4ffdd57ec9f0a804ce19c0c4fabd0b3dfeea205c27ee5e18d8a4a1beabdc5497"
+    },
+    "native-build": {
+      "comando": "cmake --build /workspace/scratch/4d010efdaf56/inochi-p05/build/p05/exploratorio-02/native --config Release --parallel 2",
+      "codigo_saida": 2,
+      "segundos": 10.4,
+      "log": "/workspace/scratch/4d010efdaf56/inochi-p05/build/p05/exploratorio-02/logs/native-build.log",
+      "log_sha256": "c29d9c7267c38f4a78abb5b9494ee5696a94f3f7c73b76e4d8c1f3f829d37e04"
+    }
+  },
+  "cases": [],
+  "controls": [],
+  "failures": [
+    "native-build failed; see /workspace/scratch/4d010efdaf56/inochi-p05/build/p05/exploratorio-02/logs/native-build.log"
+  ],
+  "limits": [
+    "SDK consumes offsets; laboratory reference constructs targets, not a production weight/bone solver.",
+    "libigl harmonic k=1 is not bounded biharmonic weights/ARAP and does not guarantee nonnegative weights on arbitrary meshes.",
+    "No visual/render, rig/FK/IK, Session, GPU, installer or clean Windows qualification.",
+    "Smoothing is a rejected/accepted numeric proposal; no preview/undo feature integrated.",
+    "CPU timings are phase-separated exploratory samples; not a speed winner or P19/Q12 qualification."
+  ],
+  "source_sha256": {
+    "tools/p05_deformations.py": "3e2b442a7f5c194163173a3b4860389381cec35cf100537a0af72447a34e5bca",
+    "tools/p05_geometry.py": "998c7cd93ffb05a7997d04ed64709159fa1829fd531522d165faa78aa2f39ee0",
+    "pilotos/p05-deformacoes/driver.cpp": "11ff3f4a6e2c5468f8213f7ad17c37a48cebb9df31cb9b60a6dc55a48faf3030",
+    "pilotos/p05-deformacoes/original_host.d": "befa3370dad994d170690f2e8af7e0b57ab44e2d8234205aa633f7e9b9977243",
+    "pilotos/p05-deformacoes/CMakeLists.txt": "5e13eacff1457d199d03700de8fa2753a8e5ca41ac1ea4690925e5dc04842623",
+    "BASE.lock": "88ce7c0785d6341d1558b0d3e2e70985aa285eb9f78cb15dcbb126a908feb0d1"
+  },
+  "original_dependencies": {
+    "inochi2d": {
+      "commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+      "tree": "927985bfed8a7c438fc0c7fdbab67a1dfcee9bd4",
+      "patches": [
+        "d2442317d2b61d2b0c5e1d1967676f8a1d3b7fd39862f2363ac09eee248907a9",
+        "4741149321d5b1d0375445e089558d522f375a02ecf9b3b79c82a74bef9840c7",
+        "c445687ee91305aa8d22fbe7acb3c74effaf2395533ec9409b9e1271a1b7a9b4"
+      ]
+    },
+    "imagefmt": {
+      "commit": "6a3a974031843bb99048ab02f216435ceafec03d",
+      "tree": "c619ee4cda644c31ea3c856366375fc07404a65b",
+      "patches": []
+    },
+    "inmath": {
+      "commit": "c126d978e2034675dbd58eb110e735ba91b805ab",
+      "tree": "e7aee84fb8bf157ee47d99eeb87ecc60f655f402",
+      "patches": []
+    },
+    "i2d-opengl": {
+      "commit": "985ab89dd82aafc7f0733e855096a38b4a612762",
+      "tree": "a204d330f5140c504dd225e30bad3ca25990cf19",
+      "patches": []
+    },
+    "fghj": {
+      "commit": "cb73df65e289c820e801c62401c8048c03c806bf",
+      "tree": "f4db6e2e646db186faee9351c153d2522685e4dd",
+      "patches": []
+    },
+    "numem": {
+      "commit": "eec2a935d8cdcae32efce08f8e0023c69b2c38f7",
+      "tree": "3eda895830c8a3986a19177d8c386831d51832e8",
+      "patches": []
+    },
+    "bcaa": {
+      "commit": "88c9ca896e584ce4c25abc1a3b55d198df73daea",
+      "tree": "db10534853220acef8d917d71b8986ca39c43d1c",
+      "patches": []
+    },
+    "mir-core": {
+      "commit": "4397b03a804b0368100e99252016c7b32aa562d1",
+      "tree": "ba93f5ffaa80777aaf5afaa6faceafd754471d3d",
+      "patches": []
+    },
+    "mir-algorithm": {
+      "commit": "ba6d483de5024101d15e3609bd5f3461e4aa1d3a",
+      "tree": "777d1511e9ece4a1cdccc18a378f5faa1e723c30",
+      "patches": []
+    },
+    "bindbc-loader": {
+      "commit": "7a909f39681616399197511d0f002c405c386b5e",
+      "tree": "f92e3ded27762d6f674ec20f6100e31e52bf9495",
+      "patches": []
+    }
+  },
+  "dependencies": {
+    "libigl": {
+      "commit": "40e7900ccbd767f1f360e0eb10f0f1a6432e0993",
+      "tree": "1aa830097bb703a0821fc70d0d6d9e2c82ef5c5c",
+      "source_tree": "11e17ff0edcaa0292481826c5b840bca443584ab",
+      "license_spdx": "MPL-2.0"
+    },
+    "Eigen": {
+      "commit": "3147391d946bb4b6c68edd901f2add6ac1f31f8c",
+      "tree": "228ffa5204a0035e58a3e57798dcf23eda0134f2",
+      "source_tree": "3a87d0dab1c11e5ca0a260a372ad9e2a07759e5d",
+      "license_spdx": "MPL-2.0 AND BSD-3-Clause AND Apache-2.0 AND Minpack"
+    }
+  },
+  "quality_findings": 0,
+  "expected_rejections": 0,
+  "result": "incomplete"
+}

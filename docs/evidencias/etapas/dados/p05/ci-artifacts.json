@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "run_id": 47214745434,
+  "code_commit": "5a5f3670dfbb5d94a0acfff6b5d12d1f00b77ff8",
+  "source": "GitHub Actions artifact API metadata; archive hashes are supplied by GitHub, not hashes of local decoded logs",
+  "artifacts": [
+    {
+      "id": 15779592635,
+      "name": "p05-pesquisa-Linux",
+      "size_in_bytes": 102650,
+      "digest": "sha256:8da4df222a1e3d83dbaff1d4218a36e9432d6da08ce3fd17fe9d048eb0cd06be",
+      "expired": false,
+      "created_at": "2026-12-03T22:13:06Z",
+      "expires_at": "2027-01-02T22:13:05Z"
+    },
+    {
+      "id": 15777338091,
+      "name": "p05-pesquisa-Windows",
+      "size_in_bytes": 102120,
+      "digest": "sha256:e39411311016ddd464da0e5a697490d6db0060a9747175dff0569b46166d38ba",
+      "expired": false,
+      "created_at": "2026-12-03T22:14:04Z",
+      "expires_at": "2027-01-02T22:14:03Z"
+    }
+  ]
+}

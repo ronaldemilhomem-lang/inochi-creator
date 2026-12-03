@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "kind": "GitHub decoded job log normalized to LF; JSON report extracted from timestamped log, not original ZIP bytes",
+  "run_id": 47214745434,
+  "job_id": 144641168916,
+  "code_commit": "5a5f3670dfbb5d94a0acfff6b5d12d1f00b77ff8",
+  "code_tree": "cc074522870d58f955b3cfb64c1003f56cbdb5dc",
+  "files": [
+    {
+      "file": "job.log",
+      "bytes": 346714,
+      "sha256": "5b7d236db1d6e274be67618e7018dcb3198a025135275f18a75920641e575791"
+    },
+    {
+      "file": "relatorio.json",
+      "bytes": 145361,
+      "sha256": "a24baa706a04cfecb646daaa12cd951a6c0efb4b22fdb5434fd32266f983d5d9"
+    }
+  ],
+  "stage_complete": false,
+  "selection_made": false
+}

@@ -1,0 +1,24 @@
+$ cmake --build /workspace/scratch/4d010efdaf56/inochi-p05/build/p05/exploratorio-02/native --config Release --parallel 2
+[ 50%] Building CXX object CMakeFiles/p05_libigl.dir/driver.cpp.o
+/workspace/scratch/4d010efdaf56/inochi-p05/pilotos/p05-deformacoes/driver.cpp: In function ‘int main(int, char**)’:
+/workspace/scratch/4d010efdaf56/inochi-p05/pilotos/p05-deformacoes/driver.cpp:106:26: error: no matching function for call to ‘adjacency_matrix(Eigen::MatrixXi&, Eigen::SparseMatrix<double, 1>&)’
+  106 |     igl::adjacency_matrix(F,A);
+      |     ~~~~~~~~~~~~~~~~~~~~~^~~~~
+In file included from /workspace/scratch/4d010efdaf56/inochi-p05/build/p05/deps/libigl/include/igl/adjacency_matrix.h:64,
+                 from /workspace/scratch/4d010efdaf56/inochi-p05/pilotos/p05-deformacoes/driver.cpp:3:
+/workspace/scratch/4d010efdaf56/inochi-p05/build/p05/deps/libigl/include/igl/adjacency_matrix.cpp:15:17: note: candidate: ‘template<class DerivedF, class T> void igl::adjacency_matrix(const Eigen::MatrixBase<Derived>&, Eigen::SparseMatrix<T>&)’
+   15 | IGL_INLINE void igl::adjacency_matrix(
+      |                 ^~~
+/workspace/scratch/4d010efdaf56/inochi-p05/build/p05/deps/libigl/include/igl/adjacency_matrix.cpp:15:17: note:   template argument deduction/substitution failed:
+/workspace/scratch/4d010efdaf56/inochi-p05/pilotos/p05-deformacoes/driver.cpp:106:26: note:   template argument ‘1’ does not match ‘0’
+  106 |     igl::adjacency_matrix(F,A);
+      |     ~~~~~~~~~~~~~~~~~~~~~^~~~~
+/workspace/scratch/4d010efdaf56/inochi-p05/build/p05/deps/libigl/include/igl/adjacency_matrix.cpp:69:17: note: candidate: ‘template<class DerivedI, class DerivedC, class T> void igl::adjacency_matrix(const Eigen::MatrixBase<Derived>&, const Eigen::MatrixBase<U>&, Eigen::SparseMatrix<T>&)’
+   69 | IGL_INLINE void igl::adjacency_matrix(
+      |                 ^~~
+/workspace/scratch/4d010efdaf56/inochi-p05/build/p05/deps/libigl/include/igl/adjacency_matrix.cpp:69:17: note:   candidate expects 3 arguments, 2 provided
+gmake[2]: *** [CMakeFiles/p05_libigl.dir/build.make:79: CMakeFiles/p05_libigl.dir/driver.cpp.o] Error 1
+gmake[1]: *** [CMakeFiles/Makefile2:87: CMakeFiles/p05_libigl.dir/all] Error 2
+gmake: *** [Makefile:91: all] Error 2
+
+[exit 2]
