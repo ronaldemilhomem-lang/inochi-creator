@@ -1,6 +1,6 @@
 funcao,etapa,arquivo,simbolo,linha,sha256,decisao
-Entrada e laço principal,A01,source/app.d,main,50,9d55337687ffc1f94f9ac0ae518534f0ef54dce63f1f8802473b06b44c34a6ef,preservar e avaliar extensao
-Atualização de animação e física,A01,source/app.d,incUpdate,131,9d55337687ffc1f94f9ac0ae518534f0ef54dce63f1f8802473b06b44c34a6ef,preservar e avaliar extensao
+Entrada e laço principal,A01,source/app.d,main,51,9f816fac5f26fdf50cd99c452898523798fc102fb3ab3bd414f5d7f95dc27df7,preservar e avaliar extensao
+Atualização de animação e física,A01,source/app.d,incUpdate,135,9f816fac5f26fdf50cd99c452898523798fc102fb3ab3bd414f5d7f95dc27df7,preservar e avaliar extensao
 Janela SDL2 e contexto OpenGL,B04,source/creator/core/package.d,incOpenWindow,196,8857708cf7765916cd3b68ac6897e9934498b86f24e7715026d7fbaadc834a61,preservar e avaliar extensao
 Docking e layout original,B03,source/creator/core/package.d,incSetDefaultLayout,660,8857708cf7765916cd3b68ac6897e9934498b86f24e7715026d7fbaadc834a61,preservar e avaliar extensao
 Desfazer/refazer,B05,source/creator/core/actionstack.d,incActionPush,39,0046faf9726442e9e40d2e53eff34b6d9d051c52ea7325f45fecb3dacb934d6f,preservar e avaliar extensao

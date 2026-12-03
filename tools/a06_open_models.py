@@ -143,10 +143,10 @@ def _dumps() -> set[str]:
     return {p.name for p in folder.glob("inochi-creator*")} if folder.is_dir() else set()
 
 
-def prepare_app(out_dir: Path, work: Path, mesa: bool) -> dict:
+def prepare_app(out_dir: Path, work: Path, mesa: bool, exe: str = "inochi-creator.exe") -> dict:
     app = work / "app"
     shutil.copytree(out_dir, app)
-    info = {"executable_sha256": sha256(app / "inochi-creator.exe"), "gl_backend": "GPU do sistema"}
+    info = {"executable": exe, "executable_sha256": sha256(app / exe), "gl_backend": "GPU do sistema"}
     if mesa:
         archive = work / "mesa.7z"
         urllib.request.urlretrieve(MESA_URL, archive)

@@ -285,11 +285,38 @@ jobs:
             --fixture artifacts/q01-fixtures/chibi-30.inx --fixture artifacts/q01-fixtures/anime-150.inx `
             --fixture artifacts/q01-fixtures/assimetrico-400.inx --output artifacts/a06-qc04.json
           exit $LASTEXITCODE
+      - name: A06 - build de automacao (win32-automacao, somente para testes)
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          $env:PATH = (@($env:PATH -split ';' | Where-Object { $_ -notlike '*Strawberry*' })) -join ';'
+          $env:DUB_HOME = "${{ runner.temp }}/ivt-dub"
+          dub build --skip-registry=all --compiler=ldc2 --arch=x86_64 --build=release --config=win32-automacao *> artifacts/a06-automacao-build.log
+          $code = $LASTEXITCODE
+          Get-Content artifacts/a06-automacao-build.log -Tail 15
+          exit $code
+      - name: A06 QC05 e QC09 - salvar, reabrir e abrir invalidos no editor
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          python tools/inx_mutants.py fixtures/example-models/Aka.inx artifacts/a06-mutantes
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $cmd = @('tools/a06_roundtrip.py', '--out-dir', (Join-Path $env:SRC 'out'), '--mesa',
+                   '--disposable', 'artifacts/q01-fixtures/chibi-30.inx', '--output', 'artifacts/a06-qc05-qc09.json')
+          foreach ($f in 'fixtures/example-models/Aka.inx', 'fixtures/example-models/Midori.inx',
+                         'artifacts/q01-fixtures/chibi-30.inx', 'artifacts/q01-fixtures/anime-150.inx',
+                         'artifacts/q01-fixtures/assimetrico-400.inx') { $cmd += @('--fixture', $f) }
+          foreach ($f in @(Get-ChildItem artifacts/q01-fixtures/invalid-*.inx) + @(Get-ChildItem artifacts/a06-mutantes/*.inx)) {
+            $cmd += @('--invalid', $f.FullName)
+          }
+          python @cmd
+          exit $LASTEXITCODE
       - name: Exibir log integral do build (evidencia legivel no log do job)
         if: always()
         shell: bash
         run: |
-          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json; do
+          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-qc05-qc09.json; do
             if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
           done
       - name: Guardar relatorios, log e saida do build

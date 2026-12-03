@@ -192,6 +192,16 @@ void incDialog(const(char)* tag, const(char)* title, string body_, DialogLevel l
     );
 }
 
+version (InAutomation) {
+    /// A06: textos dos diálogos na fila, lidos pelo roteiro de automação (creator.automacao).
+    string[] incDialogTextosAutomacao() {
+        string[] textos;
+        foreach (entry; entries)
+            textos ~= entry.text;
+        return textos;
+    }
+}
+
 /**
     Gets which button the user selected in the last dialog box with the selected tag.
     Returns NONE if the last dialog was *not* the looked for tag or if there's no dialogs open

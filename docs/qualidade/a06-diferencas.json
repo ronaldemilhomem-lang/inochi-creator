@@ -1,0 +1,13 @@
+{
+ "schema_version": 1,
+ "nota": "Diferenças aceitas no QC05 (salvar e reabrir no editor). Cada entrada foi revisada; o a06_roundtrip.py reprova qualquer diferença que não esteja aqui. Não alargar para esconder perda de dados.",
+ "diferencas": [
+  {
+   "campo": "meta",
+   "passo": "original_para_salvo_1",
+   "fixtures": ["chibi-30.inx", "anime-150.inx", "assimetrico-400.inx"],
+   "regra": "meta_normalizada_pelo_sdk",
+   "justificativa": "As fixtures procedurais da Q01 gravam meta.version '0.8.7' e omitem os campos opcionais. Ao salvar, o SDK grava a própria versão ('v0.8.7') e os campos contact, reference (null) e preservePixels (false). Os demais campos de meta ficam iguais; a regra confere exatamente isso."
+  }
+ ]
+}

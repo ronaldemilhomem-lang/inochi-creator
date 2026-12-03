@@ -22,6 +22,7 @@ import creator.windows.flipconfig;
 import inochi2d;
 import creator;
 import i18n;
+version (InAutomation) import creator.automacao;
 
 version(D_X32) {
     pragma(msg, "Inochi Creator does not support compilation on 32 bit platforms");
@@ -105,9 +106,12 @@ int main(string[] args)
                 10
             )
         );
+        version (InAutomation) incAutomacaoIniciar();
+
         // Update loop
         while(!incIsCloseRequested()) {
             incUpdate();
+            version (InAutomation) incAutomacaoPasso();
         }
         incSettingsSave();
         incFinalize();

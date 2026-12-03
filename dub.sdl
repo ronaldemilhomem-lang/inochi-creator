@@ -66,6 +66,27 @@ configuration "win32-demo" {
 }
 
 // Linux build
+// InochiVTuber A06: mesmo build do linux-full/win32-full com o roteiro de automação de testes
+// (source/creator/automacao.d, version InAutomation). Só para testes; não é distribuído.
+configuration "linux-automacao" {
+	platforms "linux"
+	dependency "dportals" version="~>0.1.0"
+	targetType "executable"
+	targetName "inochi-creator-automacao"
+	subConfiguration "i2d-imgui" "static_dynamicCRT"
+	versions "InBranding" "InAutomation"
+}
+
+configuration "win32-automacao" {
+	platforms "windows"
+	targetType "executable"
+	targetName "inochi-creator-automacao"
+	subConfiguration "i2d-imgui" "static_staticCRT"
+	lflags "/SUBSYSTEM:windows" "/ENTRY:mainCRTStartup" platform="windows-dmd"
+	sourceFiles "build-aux\\windows\\inochi-creator.res"
+	versions "InBranding" "InAutomation"
+}
+
 configuration "linux-full" {
 
 	platforms "linux"
