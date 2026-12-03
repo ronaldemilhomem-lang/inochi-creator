@@ -37,3 +37,11 @@ As demais versões são as que o resolvedor DUB escolheu no diagnóstico A05 (`d
 ## Revisão desta decisão
 
 Rever se o build Windows da v0.8.1 falhar, se P01 rejeitar uma licença, se uma dependência precisar de correção própria (fork com SHA registrado) ou se P06 escolher um runtime derivado do Session.
+
+## Complemento (02/12/2026): patches declarados
+
+Uma dependência pode declarar `patches` no `BASE.lock` (ADR-007). O commit e o tree do
+upstream continuam fixados e verificados antes de qualquer patch. Os patches ficam em
+`patches/<pacote>/`, com SHA-256 no lock, e `pinned_deps.checkout_matches` só aceita o
+checkout igual ao commit fixado com exatamente esses patches. Hoje só o `inochi2d` tem
+patches: três, para os achados S1 da Q02.

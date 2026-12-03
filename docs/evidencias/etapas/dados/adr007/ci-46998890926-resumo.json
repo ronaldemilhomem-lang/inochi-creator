@@ -1,0 +1,89 @@
+{
+ "schema_version": 1,
+ "run": 46998890926,
+ "commit": "cb2390a",
+ "branch": "inochivtuber/adr007-sdk",
+ "fonte": "linhas de resumo copiadas dos logs dos jobs (artefatos do CI não são baixáveis neste ambiente)",
+ "jobs": {
+  "Testes unitarios Q02 - ubuntu-24.04": {
+   "job_id": 143885741553,
+   "conclusao": "success",
+   "resumo": [
+    "{\"resultado\": \"aprovado\", \"plataforma\": \"linux-x86_64\", \"sem_gl\": false, \"casos\": \"77/0\", \"achados\": 16, \"cobertura\": {\"math/triangle.d\": 98.3, \"math/transform.d\": 85.0, \"core/meshdata.d\": 82.4, \"core/nodes/package.d\": 84.1, \"core/param/package.d\": 84.0, \"core/param/binding.d\": 85.2, \"core/nodes/defstack.d\": 100.0, \"core/nodes/drivers/simplephysics.d\": 82.2, \"phys/system.d\": 88.9, \"fmt/package.d\": 97.7, \"fmt/serialize.d\": 70.0, \"fmt/binfmt.d\": 100.0, \"math/serialization.d\": 100.0}, \"mutacoes\": null, \"falhas\": []}",
+    "{\"resultado\": \"aprovado\", \"plataforma\": \"linux-x86_64\", \"sem_gl\": false, \"casos\": \"77/0\", \"achados\": 16, \"cobertura\": {}, \"mutacoes\": \"16/16\", \"falhas\": []}"
+   ]
+  },
+  "Testes unitarios Q02 - windows-2022": {
+   "job_id": 143885741363,
+   "conclusao": "success",
+   "resumo": [
+    "{\"resultado\": \"aprovado\", \"plataforma\": \"windows-x86_64\", \"sem_gl\": true, \"casos\": \"69/0\", \"achados\": 13, \"cobertura\": {}, \"mutacoes\": null, \"falhas\": []}"
+   ]
+  },
+  "Build fixado A04 - linux-fork": {
+   "job_id": 143885741496,
+   "conclusao": "success",
+   "resumo": [
+    "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+   ]
+  },
+  "Build fixado A04 - windows-fork": {
+   "job_id": 143885741293,
+   "conclusao": "success",
+   "resumo": [
+    "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+   ]
+  },
+  "Build fixado A04 - windows-original": {
+   "job_id": 143885741246,
+   "conclusao": "success",
+   "resumo": [
+    "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+   ]
+  },
+  "Build fixado A04 - windows-fork-imgui080": {
+   "job_id": 143885741284,
+   "conclusao": "success",
+   "resumo": [
+    "{\"result\": \"verified\", \"packages\": 38, \"unpinned\": [], \"skipped\": [], \"error\": null}"
+   ]
+  },
+  "Dois builds limpos do mesmo commit A05 - windows-2022": {
+   "job_id": 143885741212,
+   "conclusao": "success",
+   "resumo": [
+    "{\"all_builds_compiled\": true, \"bit_identical\": true, \"files\": {\"SDL2.dll\": \"identical\", \"freetype.dll\": \"identical\", \"inochi-creator.exe\": \"identical\"}}"
+   ]
+  },
+  "Dois builds limpos do mesmo commit A05 - ubuntu-24.04": {
+   "job_id": 143885741300,
+   "conclusao": "success",
+   "resumo": [
+    "{\"all_builds_compiled\": true, \"bit_identical\": false, \"files\": {\"inochi-creator\": \"different\"}}"
+   ]
+  },
+  "Memoria Q08 - ubuntu-24.04": {
+   "job_id": 143885741228,
+   "conclusao": "success",
+   "resumo": [
+    "\"findings\": [{\"case\": \"ISO-03\", \"kind\": \"SEGV\", \"known\": true, \"finding\": \"Q02-GEO-QUAD\"}]",
+    "\"findings\": [\n2026-12-02T23:57:40.2776483Z     {\n2026-12-02T23:57:40.2777021Z       \"case\": \"ISO-03\",\n2026-12-02T23:57:40.2777316Z       \"kind\": \"SEGV\",\n2026-12-02T23:57:40.2777583Z       \"known\": true,\n2026-12-02T23:57:40.2777873Z       \"finding\": \"Q02-GEO-QUAD\"\n2026-12-02T23:57:40.2778165Z     }\n2026-12-02T23:57:40.2778458Z   ]"
+   ]
+  },
+  "Memoria Q08 - windows-2022": {
+   "job_id": 143885741391,
+   "conclusao": "success",
+   "resumo": [
+    "\"findings\": [{\"case\": \"ISO-03\", \"kind\": \"access-violation\", \"known\": true, \"finding\": \"Q02-GEO-QUAD\"}]",
+    "\"findings\": [\n2026-12-02T23:58:53.8878105Z     {\n2026-12-02T23:58:53.8878389Z       \"case\": \"ISO-03\",\n2026-12-02T23:58:53.8878730Z       \"kind\": \"access-violation\",\n2026-12-02T23:58:53.8879119Z       \"known\": true,\n2026-12-02T23:58:53.8879448Z       \"finding\": \"Q02-GEO-QUAD\"\n2026-12-02T23:58:53.8879814Z     }\n2026-12-02T23:58:53.8880070Z   ]"
+   ]
+  },
+  "Fixtures Q01 - oficiais, corpus procedural e SDK fixado": {
+   "job_id": 143885741359,
+   "conclusao": "success",
+   "resumo": [
+    "{\"result\": \"passed_sdk_roundtrip_on_software_opengl\", \"models\": 5, \"report\": \"/home/runner/work/inochi-creator/inochi-creator/artifacts/q01-native.json\", \"error\": null}"
+   ]
+  }
+ }
+}
