@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "stage": "P04",
+  "scope": "preparation_only",
+  "stage_complete": false,
+  "selection_made": false,
+  "source_commit_local": "e9e03edab4ef0ac6156814cf5820eb15a424ffc6",
+  "source_commit_published": "2ca9946e873a4c3a0a6da7ad7e2a0e48b05785a3",
+  "source_tree": "56da8756f1cc5477ba7f4b74ec331e307a760ae1",
+  "note": "Local e9e03ed and published 2ca9946 have the same validated Git tree. Later notice-only CRLF fix is tracked separately by the final CI.",
+  "files": {
+    "PM03-original-pontos-5d4a7843402e.json": {
+      "sha256": "c75532538219fd6f677b458cd4b89d27231d232e8b0f14cfffbce87c9c4f9cd2",
+      "bytes": 780
+    },
+    "PM09-original-pontos-5cc37554f542.json": {
+      "sha256": "e6dec20285eddd9b048c17d41bf08c55ab08e511f67c03c6a60fec718fbeb6c9",
+      "bytes": 780
+    },
+    "PM10-original-pontos-bee238d39690.json": {
+      "sha256": "b127d0846c38001a400fbd51881e5633f31e36ac0c8ecff3aadd97bf6757ba47",
+      "bytes": 364
+    },
+    "configure.log": {
+      "sha256": "9d2087d2e13cab5ed1e88039a5feb173b55d2063c3d86db39f6ead122bb86656",
+      "bytes": 766
+    },
+    "native-build.log": {
+      "sha256": "dc2a26a32eba9f82101b0138de15073d1fb0496135dece7a3fdb27620e8ce03a",
+      "bytes": 395
+    },
+    "original-build.log": {
+      "sha256": "4740aaef3961a463265b6344349436c077d88505c92355543148c787ae873fac",
+      "bytes": 1943
+    },
+    "relatorio.json": {
+      "sha256": "461d4c69f5246c6d84a6bd50631672296914172ec5749d45db16173d7dd9d5c6",
+      "bytes": 109844
+    },
+    "fixtures-manifest.json": {
+      "sha256": "a29cd526dbc09b5b656bf222e0b917ee5d34a2a602f60765c0c51d2a293bc4ca",
+      "bytes": 1470
+    }
+  }
+}

@@ -1,0 +1,9 @@
+$ cmake --build /workspace/scratch/4d010efdaf56/inochi-p04/build/p04/final-local/native --config Release --parallel 2
+[ 25%] Building CXX object CMakeFiles/p04_cdt.dir/driver.cpp.o
+[ 50%] Building CXX object CMakeFiles/p04_earcut.dir/driver.cpp.o
+[ 75%] Linking CXX executable p04_earcut
+[ 75%] Built target p04_earcut
+[100%] Linking CXX executable p04_cdt
+[100%] Built target p04_cdt
+
+[exit 0]

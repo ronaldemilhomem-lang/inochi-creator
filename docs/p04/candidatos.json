@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "stage": "P04",
+  "stage_complete": false,
+  "status": "preparacao",
+  "base_creator_commit": "09e645dc1f93442a86caad2d829eb6faf1766207",
+  "requires": [
+    "A06",
+    "P01"
+  ],
+  "production_dependencies_approved": false,
+  "original": {
+    "file": "source/creator/viewport/common/mesh.d",
+    "sha256": "2a1cfbc7599e41e25568e92045f8652f1116f7e313a32a09594848def728cee7",
+    "license_spdx": "BSD-2-Clause AND BSD-3-Clause",
+    "scope": "CPU methods of IncMesh extracted verbatim; no editor, rendering or alpha contour extraction",
+    "license_files": [
+      {
+        "file": "LICENSE",
+        "sha256": "ffeefbd12382fe6a9a9087f03365351b96364f42e50187a8af87e71038e6e948",
+        "hash_normalization": "lf"
+      },
+      {
+        "file": "docs/licencas/textos/poly2tri-LICENSE.txt",
+        "sha256": "578790e1377a270831ede8c64d7c92d411b6e5a55ce32fbb84a35b376af25ee0",
+        "hash_normalization": "lf"
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "name": "CDT",
+      "repository": "https://github.com/artem-ogre/CDT",
+      "commit": "2a67cbd0493f6162534f321599689a95a7b91461",
+      "tree": "2cbfe1acba5b9c89e10aeb5bca4a914c929eeb7a",
+      "revision_kind": "immutable_commit_snapshot",
+      "license_spdx": "MPL-2.0 AND BSD-3-Clause AND Apache-2.0 WITH LLVM-exception",
+      "use": "isolated_research_only",
+      "include_directory": "CDT/include",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+          "spdx": "MPL-2.0"
+        },
+        {
+          "file": "CDT/LICENSE",
+          "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+          "spdx": "MPL-2.0"
+        },
+        {
+          "file": "CDT/LICENSE-predicates.txt",
+          "sha256": "3dd54af7e7efb401f43223277c8abdc77046cb70d50af814b93fb0c3a65f4a85",
+          "spdx": "BSD-3-Clause"
+        },
+        {
+          "file": "CDT/LICENSE-LLVM.txt",
+          "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+          "spdx": "Apache-2.0 WITH LLVM-exception"
+        }
+      ],
+      "header_files": [
+        {
+          "file": "CDT/include/CDT.h",
+          "sha256": "6041e6daa665b8a7dff63ec19403b31c48f4b28028687f0678eb9e1acf98b967"
+        },
+        {
+          "file": "CDT/include/CDT.hpp",
+          "sha256": "0ebf62422d24f72a939d6a8c1a350a837ca0a936b0037c02bc621d721c18b440"
+        },
+        {
+          "file": "CDT/include/CDTUtils.h",
+          "sha256": "f4f93a4aff571c8cc4111ec89edf313aac2c1b337397995ceece569f74e5f5ee"
+        },
+        {
+          "file": "CDT/include/CDTUtils.hpp",
+          "sha256": "9a39de0ab6af89e54510b638de03d34e41398652dbc8d5c2f3149d5c42ae393c"
+        },
+        {
+          "file": "CDT/include/KDTree.h",
+          "sha256": "f63fba08504451ddba36dd89cdef6dc96d5a1198cef4ff35daacf978ee908d99"
+        },
+        {
+          "file": "CDT/include/LocatorKDTree.h",
+          "sha256": "e4bd046501dd339265ffb4541dfcb1b59771bf746d309864e606cf995e95ab8c"
+        },
+        {
+          "file": "CDT/include/Triangulation.h",
+          "sha256": "fb94e54d806f248f62dcd1c5a16952ef840b03db332f3b15cca7833c70201d46"
+        },
+        {
+          "file": "CDT/include/Triangulation.hpp",
+          "sha256": "265e2b37e352f9faca2747317168eb7f645f822fb6b8b6829f696e641852ae77"
+        },
+        {
+          "file": "CDT/include/portable_nth_element.hpp",
+          "sha256": "fab9ccbd4cf6ec078d5ffca43277b7c5d4403e31716a4ec0e39b0857d4d4119e"
+        },
+        {
+          "file": "CDT/include/predicates.h",
+          "sha256": "d9f8ac6a0fa510f88a9dff844e0ff371bc80abffd598b9f00a58e93ce7799863"
+        },
+        {
+          "file": "CDT/include/remove_at.hpp",
+          "sha256": "9f7cf7d2a87a64f74dc924c2c8b8e3ec4ecb13b9b0e4452706da3efe2f5e485c"
+        }
+      ],
+      "dependencies": {
+        "default_external_libraries": [],
+        "toolchain": "C++17 and the standard C++ library/runtime; versions recorded per campaign",
+        "production_integration": "not_approved"
+      }
+    },
+    {
+      "name": "earcut",
+      "repository": "https://github.com/mapbox/earcut.hpp",
+      "commit": "2fbafada15dbe5350c606426e17111b91a964e55",
+      "tree": "32f38b680ee9993498a6e27e1238272fa6d7b8af",
+      "revision_kind": "immutable_commit_snapshot",
+      "license_spdx": "ISC",
+      "use": "isolated_research_only",
+      "include_directory": "include",
+      "license_files": [
+        {
+          "file": "LICENSE",
+          "sha256": "828f2aed51b6526881a236758ec9b08cd69928fbfc70346d9d44a0b3a3444fe1",
+          "spdx": "ISC"
+        }
+      ],
+      "header_files": [
+        {
+          "file": "include/mapbox/earcut.hpp",
+          "sha256": "29091c0d7af22a2f985f5ebd9aedb1f1b056fe099d1d31395c393c5f1ecb8c52"
+        }
+      ],
+      "dependencies": {
+        "default_external_libraries": [],
+        "toolchain": "C++17 and the standard C++ library/runtime; versions recorded per campaign",
+        "production_integration": "not_approved"
+      }
+    }
+  ]
+}

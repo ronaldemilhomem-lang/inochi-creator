@@ -1,0 +1,295 @@
+﻿2026-12-03T16:54:17.8296561Z Current runner version: '2.338.2'
+2026-12-03T16:54:17.8320503Z ##[group]Runner Image Provisioner
+2026-12-03T16:54:17.8321289Z Hosted Compute Agent
+2026-12-03T16:54:17.8321799Z Version: 20261111.635
+2026-12-03T16:54:17.8322412Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T16:54:17.8323080Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T16:54:17.8323683Z Worker ID: {dc4786a5-5e8e-4538-b634-b40d304585a7}
+2026-12-03T16:54:17.8324323Z Region: eastus
+2026-12-03T16:54:17.8324780Z Cloud: Azure
+2026-12-03T16:54:17.8325238Z ##[endgroup]
+2026-12-03T16:54:17.8326550Z ##[group]Operating System
+2026-12-03T16:54:17.8327131Z Microsoft Windows Server 2022
+2026-12-03T16:54:17.8327702Z 10.0.20348
+2026-12-03T16:54:17.8328184Z Datacenter
+2026-12-03T16:54:17.8328640Z ##[endgroup]
+2026-12-03T16:54:17.8329101Z ##[group]Runner Image
+2026-12-03T16:54:17.8329613Z Image: windows-2022
+2026-12-03T16:54:17.8330106Z Version: 20261129.381.1
+2026-12-03T16:54:17.8331376Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T16:54:17.8332846Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T16:54:17.8333699Z ##[endgroup]
+2026-12-03T16:54:17.8334693Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T16:54:17.8336832Z Contents: read
+2026-12-03T16:54:17.8337655Z Metadata: read
+2026-12-03T16:54:17.8338143Z ##[endgroup]
+2026-12-03T16:54:17.8340091Z Secret source: Actions
+2026-12-03T16:54:17.8340926Z Cache mode: write
+2026-12-03T16:54:17.8341554Z Prepare workflow directory
+2026-12-03T16:54:17.8817553Z Prepare all required actions
+2026-12-03T16:54:17.8885665Z Getting action download info
+2026-12-03T16:54:18.1849349Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T16:54:18.3701238Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T16:54:18.6781347Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T16:54:19.0035551Z Complete job name: P04 isolada - windows-2022
+2026-12-03T16:54:19.2702875Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T16:54:19.2704410Z with:
+2026-12-03T16:54:19.2704958Z   persist-credentials: false
+2026-12-03T16:54:19.2705691Z   repository: ronaldemilhomem-lang/inochi-creator
+2026-12-03T16:54:19.2711143Z   token: ***
+2026-12-03T16:54:19.2711675Z   ssh-strict: true
+2026-12-03T16:54:19.2712103Z   ssh-user: git
+2026-12-03T16:54:19.2712514Z   clean: true
+2026-12-03T16:54:19.2712947Z   sparse-checkout-cone-mode: true
+2026-12-03T16:54:19.2713461Z   fetch-depth: 1
+2026-12-03T16:54:19.2713883Z   fetch-tags: false
+2026-12-03T16:54:19.2714323Z   show-progress: true
+2026-12-03T16:54:19.2714773Z   lfs: false
+2026-12-03T16:54:19.2715187Z   submodules: false
+2026-12-03T16:54:19.2715663Z   set-safe-directory: true
+2026-12-03T16:54:19.2716169Z   allow-unsafe-pr-checkout: false
+2026-12-03T16:54:19.2716898Z env:
+2026-12-03T16:54:19.2717298Z   PYTHONUTF8: 1
+2026-12-03T16:54:19.2717726Z ##[endgroup]
+2026-12-03T16:54:19.4212395Z Syncing repository: ronaldemilhomem-lang/inochi-creator
+2026-12-03T16:54:19.4214309Z ##[group]Getting Git version info
+2026-12-03T16:54:19.4215072Z Working directory is 'D:\a\inochi-creator\inochi-creator'
+2026-12-03T16:54:19.5268539Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T16:54:20.4297300Z git version 2.56.1.windows.1
+2026-12-03T16:54:20.4334359Z ##[endgroup]
+2026-12-03T16:54:20.4348082Z Temporarily overriding HOME='D:\a\_temp\dfdecbc1-3bc4-4a17-95b2-93bfee9771b7' before making global git config changes
+2026-12-03T16:54:20.4349403Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T16:54:20.4358199Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\inochi-creator\inochi-creator
+2026-12-03T16:54:20.5706760Z Deleting the contents of 'D:\a\inochi-creator\inochi-creator'
+2026-12-03T16:54:20.5710592Z ##[group]Determining repository object format
+2026-12-03T16:54:20.5712527Z ##[endgroup]
+2026-12-03T16:54:20.5721481Z ##[group]Initializing the repository
+2026-12-03T16:54:20.5722021Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\inochi-creator\inochi-creator
+2026-12-03T16:54:20.7511024Z Initialized empty Git repository in D:/a/inochi-creator/inochi-creator/.git/
+2026-12-03T16:54:20.7551139Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/ronaldemilhomem-lang/inochi-creator
+2026-12-03T16:54:20.8687353Z ##[endgroup]
+2026-12-03T16:54:20.8687858Z ##[group]Disabling automatic garbage collection
+2026-12-03T16:54:20.8696307Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T16:54:20.8985849Z ##[endgroup]
+2026-12-03T16:54:20.8986328Z ##[group]Setting up auth
+2026-12-03T16:54:20.8986755Z Removing SSH command configuration
+2026-12-03T16:54:20.8996246Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T16:54:20.9282857Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T16:54:24.1919861Z Removing HTTP extra header
+2026-12-03T16:54:24.1930283Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T16:54:24.2221631Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T16:54:24.6867352Z Removing includeIf entries pointing to credentials config files
+2026-12-03T16:54:24.6877761Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T16:54:24.7167023Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T16:54:25.1732894Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-512c6574-ed35-4fc6-9f19-596b9258a4fe.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T16:54:25.2016655Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/inochi-creator/inochi-creator/.git.path D:\a\_temp\git-credentials-512c6574-ed35-4fc6-9f19-596b9258a4fe.config
+2026-12-03T16:54:25.2294416Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/inochi-creator/inochi-creator/.git/worktrees/*.path D:\a\_temp\git-credentials-512c6574-ed35-4fc6-9f19-596b9258a4fe.config
+2026-12-03T16:54:25.2698821Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-512c6574-ed35-4fc6-9f19-596b9258a4fe.config
+2026-12-03T16:54:25.2991819Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-512c6574-ed35-4fc6-9f19-596b9258a4fe.config
+2026-12-03T16:54:25.3276884Z ##[endgroup]
+2026-12-03T16:54:25.3277283Z ##[group]Fetching the repository
+2026-12-03T16:54:25.3288365Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +2ca9946e873a4c3a0a6da7ad7e2a0e48b05785a3:refs/remotes/origin/codex/p04-preparacao
+2026-12-03T16:54:27.7007666Z From https://github.com/ronaldemilhomem-lang/inochi-creator
+2026-12-03T16:54:27.7008835Z  * [new ref]         2ca9946e873a4c3a0a6da7ad7e2a0e48b05785a3 -> origin/codex/p04-preparacao
+2026-12-03T16:54:27.7048244Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/codex/p04-preparacao
+2026-12-03T16:54:27.7594544Z   origin/codex/p04-preparacao
+2026-12-03T16:54:27.7624292Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/codex/p04-preparacao
+2026-12-03T16:54:27.8030531Z 2ca9946e873a4c3a0a6da7ad7e2a0e48b05785a3
+2026-12-03T16:54:27.8052704Z ##[endgroup]
+2026-12-03T16:54:27.8053098Z ##[group]Determining the checkout info
+2026-12-03T16:54:27.8054437Z ##[endgroup]
+2026-12-03T16:54:27.8062302Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T16:54:27.8626404Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T16:54:27.8900058Z ##[group]Checking out the ref
+2026-12-03T16:54:27.8907762Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B codex/p04-preparacao refs/remotes/origin/codex/p04-preparacao
+2026-12-03T16:54:28.3496191Z Switched to a new branch 'codex/p04-preparacao'
+2026-12-03T16:54:28.3670268Z branch 'codex/p04-preparacao' set up to track 'origin/codex/p04-preparacao'.
+2026-12-03T16:54:28.3726018Z ##[endgroup]
+2026-12-03T16:54:28.4329200Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T16:54:28.4606689Z 2ca9946e873a4c3a0a6da7ad7e2a0e48b05785a3
+2026-12-03T16:54:28.4635869Z ##[group]Removing auth
+2026-12-03T16:54:28.4636170Z Removing SSH command configuration
+2026-12-03T16:54:28.4643945Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T16:54:28.4930270Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T16:54:28.9384555Z Removing HTTP extra header
+2026-12-03T16:54:28.9392519Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T16:54:28.9679775Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T16:54:29.3935735Z Removing includeIf entries pointing to credentials config files
+2026-12-03T16:54:29.3942321Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T16:54:29.4196301Z includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git.path
+2026-12-03T16:54:29.4197815Z includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git/worktrees/*.path
+2026-12-03T16:54:29.4198767Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T16:54:29.4199398Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T16:54:29.4231318Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git.path
+2026-12-03T16:54:29.4483372Z D:\a\_temp\git-credentials-512c6574-ed35-4fc6-9f19-596b9258a4fe.config
+2026-12-03T16:54:29.4517757Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git.path D\:\\a\\_temp\\git\-credentials\-512c6574\-ed35\-4fc6\-9f19\-596b9258a4fe\.config
+2026-12-03T16:54:29.4812312Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git/worktrees/*.path
+2026-12-03T16:54:29.5060329Z D:\a\_temp\git-credentials-512c6574-ed35-4fc6-9f19-596b9258a4fe.config
+2026-12-03T16:54:29.5092983Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/inochi-creator/inochi-creator/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-512c6574\-ed35\-4fc6\-9f19\-596b9258a4fe\.config
+2026-12-03T16:54:29.5376310Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T16:54:29.5628669Z /github/runner_temp/git-credentials-512c6574-ed35-4fc6-9f19-596b9258a4fe.config
+2026-12-03T16:54:29.5658216Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-512c6574\-ed35\-4fc6\-9f19\-596b9258a4fe\.config
+2026-12-03T16:54:29.5939906Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T16:54:29.6184533Z /github/runner_temp/git-credentials-512c6574-ed35-4fc6-9f19-596b9258a4fe.config
+2026-12-03T16:54:29.6213885Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-512c6574\-ed35\-4fc6\-9f19\-596b9258a4fe\.config
+2026-12-03T16:54:29.6491938Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T16:54:30.1199772Z Removing credentials config 'D:\a\_temp\git-credentials-512c6574-ed35-4fc6-9f19-596b9258a4fe.config'
+2026-12-03T16:54:30.1211600Z ##[endgroup]
+2026-12-03T16:54:30.1632496Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T16:54:30.1632933Z with:
+2026-12-03T16:54:30.1633130Z   python-version: 3.13.17
+2026-12-03T16:54:30.1633354Z   check-latest: false
+2026-12-03T16:54:30.1636081Z   token: ***
+2026-12-03T16:54:30.1636397Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T16:54:30.1636787Z   update-environment: true
+2026-12-03T16:54:30.1637010Z   allow-prereleases: false
+2026-12-03T16:54:30.1637218Z   freethreaded: false
+2026-12-03T16:54:30.1637406Z env:
+2026-12-03T16:54:30.1637566Z   PYTHONUTF8: 1
+2026-12-03T16:54:30.1637739Z ##[endgroup]
+2026-12-03T16:54:30.2996579Z ##[group]Installed versions
+2026-12-03T16:54:30.3175062Z Successfully set up CPython (3.13.17)
+2026-12-03T16:54:30.3175814Z ##[endgroup]
+2026-12-03T16:54:30.3404215Z ##[group]Run python tools/validate_plan.py
+2026-12-03T16:54:30.3404618Z [36;1mpython tools/validate_plan.py[0m
+2026-12-03T16:54:30.3404906Z [36;1mpython tools/p04_meshes.py check[0m
+2026-12-03T16:54:30.3405220Z [36;1mpython -m unittest discover -s tests/p04 -v[0m
+2026-12-03T16:54:30.3743711Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T16:54:30.3744110Z env:
+2026-12-03T16:54:30.3744306Z   PYTHONUTF8: 1
+2026-12-03T16:54:30.3744633Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T16:54:30.3745189Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-03T16:54:30.3745741Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T16:54:30.3746220Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T16:54:30.3746694Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T16:54:30.3747079Z ##[endgroup]
+2026-12-03T16:54:34.7321551Z {
+2026-12-03T16:54:34.7321909Z   "etapas": 100,
+2026-12-03T16:54:34.7322213Z   "pendencias": 89,
+2026-12-03T16:54:34.7322543Z   "grafo_aciclico": true,
+2026-12-03T16:54:34.7322875Z   "status": {
+2026-12-03T16:54:34.7323135Z     "concluido": 12,
+2026-12-03T16:54:34.7323424Z     "em_andamento": 2,
+2026-12-03T16:54:34.7323715Z     "pendente": 86
+2026-12-03T16:54:34.7323978Z   },
+2026-12-03T16:54:34.7324220Z   "liberadas": [
+2026-12-03T16:54:34.7324486Z     "A06",
+2026-12-03T16:54:34.7324724Z     "Q03"
+2026-12-03T16:54:34.7324946Z   ],
+2026-12-03T16:54:34.7325187Z   "pontos_integracao": 32
+2026-12-03T16:54:34.7325561Z }
+2026-12-03T16:54:35.3488303Z Traceback (most recent call last):
+2026-12-03T16:54:35.3650476Z   File "D:\a\inochi-creator\inochi-creator\tools\p04_meshes.py", line 293, in <module>
+2026-12-03T16:54:35.3651236Z     raise SystemExit(main())
+2026-12-03T16:54:35.3651579Z                      ~~~~^^
+2026-12-03T16:54:35.3652258Z   File "D:\a\inochi-creator\inochi-creator\tools\p04_meshes.py", line 188, in main
+2026-12-03T16:54:35.3653175Z     catalog_check(catalog)
+2026-12-03T16:54:35.3653488Z     ~~~~~~~~~~~~~^^^^^^^^^
+2026-12-03T16:54:35.3654120Z   File "D:\a\inochi-creator\inochi-creator\tools\p04_meshes.py", line 55, in catalog_check
+2026-12-03T16:54:35.3654891Z     raise ValueError("original license/notice changed")
+2026-12-03T16:54:35.3655389Z ValueError: original license/notice changed
+2026-12-03T16:54:35.8214743Z test_analytic_mask_and_area_of_square (test_geometry.GeometryControls.test_analytic_mask_and_area_of_square) ... ok
+2026-12-03T16:54:35.8380893Z test_degenerate_triangle_and_bad_indices (test_geometry.GeometryControls.test_degenerate_triangle_and_bad_indices) ... ok
+2026-12-03T16:54:35.8775591Z test_enclosing_face_over_internal_faces_is_detected_even_with_same_mask (test_geometry.GeometryControls.test_enclosing_face_over_internal_faces_is_detected_even_with_same_mask) ... ok
+2026-12-03T16:54:35.9002414Z test_equal_area_does_not_hide_overlap_and_gap (test_geometry.GeometryControls.test_equal_area_does_not_hide_overlap_and_gap) ... ok
+2026-12-03T16:54:35.9483302Z test_fixture_is_uncompressed_and_deterministic (test_geometry.GeometryControls.test_fixture_is_uncompressed_and_deterministic) ... ok
+2026-12-03T16:54:35.9997971Z test_hole_is_not_filled_by_outer_square (test_geometry.GeometryControls.test_hole_is_not_filled_by_outer_square) ... ok
+2026-12-03T16:54:35.9999965Z test_hull_and_constrained_domains_are_distinct (test_geometry.GeometryControls.test_hull_and_constrained_domains_are_distinct) ... ok
+2026-12-03T16:54:36.0004201Z test_invalid_input_domains_are_rejected (test_geometry.GeometryControls.test_invalid_input_domains_are_rejected) ... ok
+2026-12-03T16:54:36.0199978Z test_missing_triangle_is_detected (test_geometry.GeometryControls.test_missing_triangle_is_detected) ... ok
+2026-12-03T16:54:36.0201414Z test_nonfinite_result_is_rejected (test_geometry.GeometryControls.test_nonfinite_result_is_rejected) ... ok
+2026-12-03T16:54:36.0375916Z test_required_interior_vertex_cannot_disappear (test_geometry.GeometryControls.test_required_interior_vertex_cannot_disappear) ... ok
+2026-12-03T16:54:36.1058640Z test_reversing_winding_keeps_domain (test_geometry.GeometryControls.test_reversing_winding_keeps_domain) ... ok
+2026-12-03T16:54:36.1638810Z test_two_islands_remain_disconnected (test_geometry.GeometryControls.test_two_islands_remain_disconnected) ... ok
+2026-12-03T16:54:36.1642928Z test_bad_or_unbounded_protocol_is_rejected (test_geometry.ProtocolAndProvenance.test_bad_or_unbounded_protocol_is_rejected) ... ok
+2026-12-03T16:54:36.8646963Z test_candidate_cache_requires_pinned_clean_files_and_notices (test_geometry.ProtocolAndProvenance.test_candidate_cache_requires_pinned_clean_files_and_notices) ... ok
+2026-12-03T16:54:36.8720558Z test_exact_original_methods_are_injected (test_geometry.ProtocolAndProvenance.test_exact_original_methods_are_injected) ... ok
+2026-12-03T16:54:36.8733478Z test_paths_cannot_escape_cache (test_geometry.ProtocolAndProvenance.test_paths_cannot_escape_cache) ... ok
+2026-12-03T16:54:36.8751633Z test_research_cannot_approve_production (test_geometry.ProtocolAndProvenance.test_research_cannot_approve_production) ... ERROR
+2026-12-03T16:54:36.8757967Z test_source_change_invalidates_catalog (test_geometry.ProtocolAndProvenance.test_source_change_invalidates_catalog) ... ok
+2026-12-03T16:54:36.8759691Z test_valid_native_result (test_geometry.ProtocolAndProvenance.test_valid_native_result) ... ok
+2026-12-03T16:54:36.8760429Z 
+2026-12-03T16:54:36.8760628Z ======================================================================
+2026-12-03T16:54:36.8761707Z ERROR: test_research_cannot_approve_production (test_geometry.ProtocolAndProvenance.test_research_cannot_approve_production)
+2026-12-03T16:54:36.8762757Z ----------------------------------------------------------------------
+2026-12-03T16:54:36.8763299Z Traceback (most recent call last):
+2026-12-03T16:54:36.8764516Z   File "D:\a\inochi-creator\inochi-creator\tests\p04\test_geometry.py", line 138, in test_research_cannot_approve_production
+2026-12-03T16:54:36.8766634Z     campaign.catalog_check(catalog)
+2026-12-03T16:54:36.8767010Z     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+2026-12-03T16:54:36.8767852Z   File "D:\a\inochi-creator\inochi-creator\tools\p04_meshes.py", line 55, in catalog_check
+2026-12-03T16:54:36.8768633Z     raise ValueError("original license/notice changed")
+2026-12-03T16:54:36.8769115Z ValueError: original license/notice changed
+2026-12-03T16:54:36.8769408Z 
+2026-12-03T16:54:36.8769618Z ----------------------------------------------------------------------
+2026-12-03T16:54:36.8770113Z Ran 20 tests in 1.095s
+2026-12-03T16:54:36.8770309Z 
+2026-12-03T16:54:36.8770413Z FAILED (errors=1)
+2026-12-03T16:54:37.0023886Z ##[error]Process completed with exit code 1.
+2026-12-03T16:54:37.0176407Z ##[group]Run from pathlib import Path
+2026-12-03T16:54:37.0176775Z [36;1mfrom pathlib import Path[0m
+2026-12-03T16:54:37.0177049Z [36;1mp = Path('artifacts/p04.json')[0m
+2026-12-03T16:54:37.0177537Z [36;1mprint(p.read_text(encoding='utf-8') if p.exists() else 'Pesquisa incompleta; consultar logs.')[0m
+2026-12-03T16:54:37.0182498Z shell: C:\hostedtoolcache\windows\Python\3.13.17\x64\python.EXE {0}
+2026-12-03T16:54:37.0182840Z env:
+2026-12-03T16:54:37.0183006Z   PYTHONUTF8: 1
+2026-12-03T16:54:37.0183274Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T16:54:37.0183711Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-03T16:54:37.0184164Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T16:54:37.0184575Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T16:54:37.0184978Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T16:54:37.0185328Z ##[endgroup]
+2026-12-03T16:54:37.0544278Z Pesquisa incompleta; consultar logs.
+2026-12-03T16:54:37.0750313Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T16:54:37.0750798Z with:
+2026-12-03T16:54:37.0750989Z   name: p04-pesquisa-Windows
+2026-12-03T16:54:37.0751534Z   path: LICENSE
+artifacts/p04.json
+build/p04/campaign/logs/
+build/p04/campaign/fixtures/
+build/p04/campaign/PM*.json
+
+2026-12-03T16:54:37.0752071Z   if-no-files-found: warn
+2026-12-03T16:54:37.0752277Z   retention-days: 30
+2026-12-03T16:54:37.0752472Z   compression-level: 6
+2026-12-03T16:54:37.0752661Z   overwrite: false
+2026-12-03T16:54:37.0752847Z   include-hidden-files: false
+2026-12-03T16:54:37.0753059Z   archive: true
+2026-12-03T16:54:37.0753223Z env:
+2026-12-03T16:54:37.0753380Z   PYTHONUTF8: 1
+2026-12-03T16:54:37.0753652Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T16:54:37.0754123Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-03T16:54:37.0754600Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T16:54:37.0755012Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T16:54:37.0755409Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-03T16:54:37.0755714Z ##[endgroup]
+2026-12-03T16:54:37.2479731Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T16:54:37.2483703Z The least common ancestor is D:\a\inochi-creator\inochi-creator. This will be the root directory of the artifact
+2026-12-03T16:54:37.2484718Z With the provided path, there will be 1 file uploaded
+2026-12-03T16:54:37.2489561Z Artifact name is valid!
+2026-12-03T16:54:37.2491382Z Root directory input is valid!
+2026-12-03T16:54:37.4486439Z Uploading artifact: p04-pesquisa-Windows.zip
+2026-12-03T16:54:37.4526297Z Beginning upload of artifact content to blob storage
+2026-12-03T16:54:37.5165188Z Uploaded bytes 859
+2026-12-03T16:54:37.5348997Z Finished uploading artifact content to blob storage!
+2026-12-03T16:54:37.5350995Z SHA256 digest of uploaded artifact is 47d51a5cfc0f12eb50c038b7cec0e5ef4cfd79473f66ba3932aecfa0225124aa
+2026-12-03T16:54:37.5352439Z Finalizing artifact upload
+2026-12-03T16:54:37.8939060Z Artifact p04-pesquisa-Windows successfully finalized. Artifact ID 15749094458
+2026-12-03T16:54:37.8940065Z Artifact p04-pesquisa-Windows has been successfully uploaded! Final size is 859 bytes. Artifact ID is 15749094458
+2026-12-03T16:54:37.8945218Z Artifact download URL: https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/47156123823/artifacts/15749094458
+2026-12-03T16:54:37.9234398Z Post job cleanup.
+2026-12-03T16:54:38.1084023Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T16:54:38.1356175Z git version 2.56.1.windows.1
+2026-12-03T16:54:38.1415171Z Temporarily overriding HOME='D:\a\_temp\619b7710-8d4e-4936-bd90-27f8bab3d703' before making global git config changes
+2026-12-03T16:54:38.1416145Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T16:54:38.1426298Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\inochi-creator\inochi-creator
+2026-12-03T16:54:38.1703172Z Removing SSH command configuration
+2026-12-03T16:54:38.1712775Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T16:54:38.1998086Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T16:54:38.6815410Z Removing HTTP extra header
+2026-12-03T16:54:38.6825043Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T16:54:38.7115485Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T16:54:39.1806631Z Removing includeIf entries pointing to credentials config files
+2026-12-03T16:54:39.1817484Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T16:54:39.2107540Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T16:54:39.6851969Z Cleaning up orphan processes
+
