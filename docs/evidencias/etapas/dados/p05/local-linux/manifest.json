@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "kind": "local Linux campaign; original decoded files",
+  "local_code_commit": "788e045d210f05ca15bf2c58a06e0fbd48f13e4c",
+  "published_code_commit": "5a5f3670dfbb5d94a0acfff6b5d12d1f00b77ff8",
+  "code_tree": "cc074522870d58f955b3cfb64c1003f56cbdb5dc",
+  "tree_equivalence": "API publication changes commit metadata only; trees identical",
+  "selection_made": false,
+  "stage_complete": false,
+  "files": [
+    {
+      "file": "relatorio.json",
+      "bytes": 145673,
+      "sha256": "93829da8b5fbaa09b1ead8d9a6f8f2cf0c670c786b83be1086b37e3282009ba4"
+    },
+    {
+      "file": "configure.log",
+      "bytes": 775,
+      "sha256": "1797b5b4d1ba533afaa5793396938b77d52c35ae88a83ac725c1aa577cb87ada"
+    },
+    {
+      "file": "native-build.log",
+      "bytes": 266,
+      "sha256": "a79d0ccd7e843c40b2e77a54e1ae2482d604d96eabf5b5297a3cc76eec3680bf"
+    },
+    {
+      "file": "original-build.log",
+      "bytes": 1946,
+      "sha256": "2db62f75a863799dc118b6476421a70784531cfd1300b310a0477a8375162819"
+    },
+    {
+      "file": "included-headers.json",
+      "bytes": 59777,
+      "sha256": "6b3a92fa266b4c4d70bb646ceba2d6b79402fed14f40a65dde28fa397d512fa7"
+    },
+    {
+      "file": "PD07-libigl-manual-801b07d781a2.json",
+      "bytes": 1269,
+      "sha256": "d817f594c2828d6dfae033d3b57b5d0c380dd78ba0f04384b4646cfd76d93f4f"
+    },
+    {
+      "file": "PD08-libigl-idw4-25017697995e.json",
+      "bytes": 3928,
+      "sha256": "552f6c32cea3e2b4fed1c9413db7b75e169a29cd839eb85a1802c1eca4ae5c80"
+    },
+    {
+      "file": "PD10-libigl-harmonic-dfd17a687ca5.json",
+      "bytes": 5942,
+      "sha256": "b56bb076091cf2199e3a8c842b597931e1ce6992bd014f66000d2a6ec67c8552"
+    }
+  ]
+}

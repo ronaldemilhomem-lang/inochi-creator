@@ -1,0 +1,4234 @@
+{
+  "schema_version": 1,
+  "stage": "P05",
+  "scope": "isolated CPU preparation; not editor/Session qualification",
+  "source_commit": "a65d977028fe8fb16fc41e78f14a2e76963c20b9",
+  "toolchain": {
+    "cmake": "cmake version 3.31.6",
+    "ldc2": "LDC - the LLVM D compiler (1.40.0):",
+    "dub": "DUB version 1.39.0-beta.1, built on Dec 15 2024",
+    "python": "3.12.16",
+    "sistema": "Linux 6.18.64 x86_64",
+    "cxx": "c++ (Debian 14.2.0-19) 14.2.0"
+  },
+  "catalog_sha256": "439f1b26d3cf8cdfb72a1e7aab1bb362e8c60d00f2b663dc6f5599b6680c75b6",
+  "corpus_sha256": "93322629bedb0481cc0fbc8d7abd507147f0d4cdfa353752c350f05511d83659",
+  "gate": {
+    "predecessors": {
+      "A06": "em_andamento",
+      "P01": "concluido"
+    },
+    "unmet": [
+      "A06"
+    ],
+    "stage_status": "pendente"
+  },
+  "stage_complete": false,
+  "selection_made": false,
+  "production_dependencies_approved": false,
+  "steps": {
+    "configure": {
+      "comando": "cmake -S /workspace/scratch/4d010efdaf56/inochi-p05/pilotos/p05-deformacoes -B /workspace/scratch/4d010efdaf56/inochi-p05/build/p05/exploratorio-04/native -DP05_LIBIGL_ROOT=/workspace/scratch/4d010efdaf56/inochi-p05/build/p05/deps/libigl -DP05_EIGEN_ROOT=/workspace/scratch/4d010efdaf56/inochi-p05/build/p05/deps/Eigen -DCMAKE_BUILD_TYPE=Release",
+      "codigo_saida": 0,
+      "segundos": 0.203,
+      "log": "/workspace/scratch/4d010efdaf56/inochi-p05/build/p05/exploratorio-04/logs/configure.log",
+      "log_sha256": "f3fd9f51c57e52f361077fff525a5fc33f52d29e76cf8dbdc9b34bf15906df8b"
+    },
+    "native-build": {
+      "comando": "cmake --build /workspace/scratch/4d010efdaf56/inochi-p05/build/p05/exploratorio-04/native --config Release --parallel 2",
+      "codigo_saida": 0,
+      "segundos": 25.33,
+      "log": "/workspace/scratch/4d010efdaf56/inochi-p05/build/p05/exploratorio-04/logs/native-build.log",
+      "log_sha256": "1dcf9c01119813d234d62c022a1d867b92fc4f7f5fc1671cb587fe2133024f9c"
+    },
+    "original-build": {
+      "comando": "ldc2 -i -release -O -of=/workspace/scratch/4d010efdaf56/inochi-p05/build/p05/exploratorio-04/p05_original -J/workspace/scratch/4d010efdaf56/inochi-p05/.deps/inochi2d/shaders -I/workspace/scratch/4d010efdaf56/inochi-p05/tests/unidade/source -d-version=InDoesRender -d-version=GL_32 -d-version=GL_ARB_gl_spirv -d-version=GL_KHR_blend_equation_advanced -d-version=GL_ARB_texture_filter_anisotropic -I/workspace/scratch/4d010efdaf56/inochi-p05/.deps/inochi2d -I/workspace/scratch/4d010efdaf56/inochi-p05/.deps/inochi2d/source -I/workspace/scratch/4d010efdaf56/inochi-p05/.deps/imagefmt -I/workspace/scratch/4d010efdaf56/inochi-p05/.deps/inmath -I/workspace/scratch/4d010efdaf56/inochi-p05/.deps/i2d-opengl -I/workspace/scratch/4d010efdaf56/inochi-p05/.deps/i2d-opengl/source -I/workspace/scratch/4d010efdaf56/inochi-p05/.deps/fghj -I/workspace/scratch/4d010efdaf56/inochi-p05/.deps/fghj/source -I/workspace/scratch/4d010efdaf56/inochi-p05/.deps/numem -I/workspace/scratch/4d010efdaf56/inochi-p05/.deps/numem/source -I/workspace/scratch/4d010efdaf56/inochi-p05/.deps/bcaa -I/workspace/scratch/4d010efdaf56/inochi-p05/.deps/bcaa/source -I/workspace/scratch/4d010efdaf56/inochi-p05/.deps/mir-core -I/workspace/scratch/4d010efdaf56/inochi-p05/.deps/mir-core/source -I/workspace/scratch/4d010efdaf56/inochi-p05/.deps/mir-algorithm -I/workspace/scratch/4d010efdaf56/inochi-p05/.deps/mir-algorithm/source -I/workspace/scratch/4d010efdaf56/inochi-p05/.deps/bindbc-loader -I/workspace/scratch/4d010efdaf56/inochi-p05/.deps/bindbc-loader/source /workspace/scratch/4d010efdaf56/inochi-p05/pilotos/p05-deformacoes/original_host.d",
+      "codigo_saida": 0,
+      "segundos": 18.286,
+      "log": "/workspace/scratch/4d010efdaf56/inochi-p05/build/p05/exploratorio-04/logs/original-build.log",
+      "log_sha256": "6b51e7369f432624e7c49a94f2d61fcbbf15149534cc32772f67127af5a6d8bb"
+    }
+  },
+  "cases": [
+    {
+      "id": "PD01",
+      "name": "identidade",
+      "variant": "sdk-offsets",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "11b04aa4d87f4059b51b0bef750aee55c8db8c9033d2b550bfeac18b44df63ef": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.0,
+            "minimum_signed_area_ratio": 1.0,
+            "max_edge_stretch": 1.0
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            3400
+          ],
+          "p50": 3400,
+          "p95": 3400
+        },
+        "evaluation_ns": {
+          "samples": [
+            700
+          ],
+          "p50": 700,
+          "p95": 700
+        },
+        "smooth_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "serde_ns": {
+          "samples": [
+            26600
+          ],
+          "p50": 26600,
+          "p95": 26600
+        },
+        "process_ns": {
+          "samples": [
+            1870265
+          ],
+          "p50": 1870265,
+          "p95": 1870265
+        }
+      }
+    },
+    {
+      "id": "PD01",
+      "name": "identidade",
+      "variant": "libigl-manual",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "1b2b1eaaa676ece8e494eb579728d0334920604935e448e8a9653fba93b5e570": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.0,
+            "minimum_signed_area_ratio": 1.0,
+            "max_edge_stretch": 1.0
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.5366186148350796,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 1.0,
+              "minimum_signed_area_ratio": 1.0,
+              "max_edge_stretch": 1.0
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.16071657354799426,
+              "minimum_signed_area_ratio": 0.03130440697159233,
+              "max_edge_stretch": 1.0992019632764518
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            8193
+          ],
+          "p50": 8193,
+          "p95": 8193
+        },
+        "evaluation_ns": {
+          "samples": [
+            390
+          ],
+          "p50": 390,
+          "p95": 390
+        },
+        "smooth_ns": {
+          "samples": [
+            771
+          ],
+          "p50": 771,
+          "p95": 771
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1395486
+          ],
+          "p50": 1395486,
+          "p95": 1395486
+        }
+      }
+    },
+    {
+      "id": "PD01",
+      "name": "identidade",
+      "variant": "libigl-idw4",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "30a3cae184b0f50dc7ff63cd9e96a2d7130776b8bb27fb54d78ff85321fb921a": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.0,
+            "minimum_signed_area_ratio": 1.0,
+            "max_edge_stretch": 1.0
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 5.551115123125783e-17,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.5366186148350796,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 1.0,
+              "minimum_signed_area_ratio": 1.0,
+              "max_edge_stretch": 1.0
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.16071657354799426,
+              "minimum_signed_area_ratio": 0.03130440697159233,
+              "max_edge_stretch": 1.0992019632764518
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            11838
+          ],
+          "p50": 11838,
+          "p95": 11838
+        },
+        "evaluation_ns": {
+          "samples": [
+            370
+          ],
+          "p50": 370,
+          "p95": 370
+        },
+        "smooth_ns": {
+          "samples": [
+            792
+          ],
+          "p50": 792,
+          "p95": 792
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1559910
+          ],
+          "p50": 1559910,
+          "p95": 1559910
+        }
+      }
+    },
+    {
+      "id": "PD01",
+      "name": "identidade",
+      "variant": "libigl-harmonic",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "8b2561ecfa348e91739bffdc386103dbf4f252219d3663360f9836a51b170fc8": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 8.881784197001252e-16,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 0.9999999999999988,
+            "minimum_signed_area_ratio": 0.9999999999999981,
+            "max_edge_stretch": 1.0000000000000004
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "dirichlet_boundary_max_error": 0.0,
+          "cotangent_laplace_residual": 1.1102230246251565e-16,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.5366186148350787,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.9999999999999988,
+              "minimum_signed_area_ratio": 0.9999999999999981,
+              "max_edge_stretch": 1.0000000000000004
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.16071657354799415,
+              "minimum_signed_area_ratio": 0.03130440697159233,
+              "max_edge_stretch": 1.0992019632764514
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            151845
+          ],
+          "p50": 151845,
+          "p95": 151845
+        },
+        "evaluation_ns": {
+          "samples": [
+            321
+          ],
+          "p50": 321,
+          "p95": 321
+        },
+        "smooth_ns": {
+          "samples": [
+            771
+          ],
+          "p50": 771,
+          "p95": 771
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            2460593
+          ],
+          "p50": 2460593,
+          "p95": 2460593
+        }
+      }
+    },
+    {
+      "id": "PD02",
+      "name": "translacao_comum",
+      "variant": "sdk-offsets",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "a538b3d82f1fc3048677d9aed9e3921397ee4fd02dfb3b2174ada1fd00375d68": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.0,
+            "minimum_signed_area_ratio": 1.0,
+            "max_edge_stretch": 1.0
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            3300
+          ],
+          "p50": 3300,
+          "p95": 3300
+        },
+        "evaluation_ns": {
+          "samples": [
+            800
+          ],
+          "p50": 800,
+          "p95": 800
+        },
+        "smooth_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "serde_ns": {
+          "samples": [
+            36400
+          ],
+          "p50": 36400,
+          "p95": 36400
+        },
+        "process_ns": {
+          "samples": [
+            1392251
+          ],
+          "p50": 1392251,
+          "p95": 1392251
+        }
+      }
+    },
+    {
+      "id": "PD02",
+      "name": "translacao_comum",
+      "variant": "libigl-manual",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "62ac000354bd2b17a7ce7bc722693a063d1a4bb8ce3c33954245eb6cb589848b": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.0,
+            "minimum_signed_area_ratio": 1.0,
+            "max_edge_stretch": 1.0
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.5366186148350796,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 1.0,
+              "minimum_signed_area_ratio": 1.0,
+              "max_edge_stretch": 1.0
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.1607165735479943,
+              "minimum_signed_area_ratio": 0.03130440697159231,
+              "max_edge_stretch": 1.0992019632764518
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            8132
+          ],
+          "p50": 8132,
+          "p95": 8132
+        },
+        "evaluation_ns": {
+          "samples": [
+            390
+          ],
+          "p50": 390,
+          "p95": 390
+        },
+        "smooth_ns": {
+          "samples": [
+            802
+          ],
+          "p50": 802,
+          "p95": 802
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1372663
+          ],
+          "p50": 1372663,
+          "p95": 1372663
+        }
+      }
+    },
+    {
+      "id": "PD02",
+      "name": "translacao_comum",
+      "variant": "libigl-idw4",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "84b7db197c6e66c70ba69464ee83eedb4cbf796ad76dd89e5c66ff6d4f8e45d7": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.0,
+            "minimum_signed_area_ratio": 0.9999999999999996,
+            "max_edge_stretch": 1.0000000000000004
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 4.440892098500626e-16,
+          "weight_reference_max_error": 5.551115123125783e-17,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.5366186148350793,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 1.0,
+              "minimum_signed_area_ratio": 0.9999999999999996,
+              "max_edge_stretch": 1.0000000000000004
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.1607165735479943,
+              "minimum_signed_area_ratio": 0.03130440697159231,
+              "max_edge_stretch": 1.0992019632764518
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            9784
+          ],
+          "p50": 9784,
+          "p95": 9784
+        },
+        "evaluation_ns": {
+          "samples": [
+            401
+          ],
+          "p50": 401,
+          "p95": 401
+        },
+        "smooth_ns": {
+          "samples": [
+            771
+          ],
+          "p50": 771,
+          "p95": 771
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1373504
+          ],
+          "p50": 1373504,
+          "p95": 1373504
+        }
+      }
+    },
+    {
+      "id": "PD02",
+      "name": "translacao_comum",
+      "variant": "libigl-harmonic",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "4c4c8418e62a7ab2da33536c1f44e7fb3e14e03ee382a065ee98249983d087a7": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 8.881784197001252e-16,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 0.9999999999999989,
+            "minimum_signed_area_ratio": 0.9999999999999981,
+            "max_edge_stretch": 1.0000000000000004
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 2.220446049250313e-16,
+          "dirichlet_boundary_max_error": 0.0,
+          "cotangent_laplace_residual": 1.1102230246251565e-16,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.5366186148350787,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.9999999999999989,
+              "minimum_signed_area_ratio": 0.9999999999999981,
+              "max_edge_stretch": 1.0000000000000004
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.16071657354799418,
+              "minimum_signed_area_ratio": 0.031304406971592286,
+              "max_edge_stretch": 1.0992019632764514
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            62102
+          ],
+          "p50": 62102,
+          "p95": 62102
+        },
+        "evaluation_ns": {
+          "samples": [
+            331
+          ],
+          "p50": 331,
+          "p95": 331
+        },
+        "smooth_ns": {
+          "samples": [
+            791
+          ],
+          "p50": 791,
+          "p95": 791
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1490687
+          ],
+          "p50": 1490687,
+          "p95": 1490687
+        }
+      }
+    },
+    {
+      "id": "PD03",
+      "name": "rotacao_comum_90",
+      "variant": "sdk-offsets",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "050cdaeee124f86fa389f29b641954a8c2511d7ab0a38c558aa6b675ceb05ac3": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.0,
+            "minimum_signed_area_ratio": 1.0,
+            "max_edge_stretch": 1.0
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            2800
+          ],
+          "p50": 2800,
+          "p95": 2800
+        },
+        "evaluation_ns": {
+          "samples": [
+            800
+          ],
+          "p50": 800,
+          "p95": 800
+        },
+        "smooth_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "serde_ns": {
+          "samples": [
+            31000
+          ],
+          "p50": 31000,
+          "p95": 31000
+        },
+        "process_ns": {
+          "samples": [
+            1473221
+          ],
+          "p50": 1473221,
+          "p95": 1473221
+        }
+      }
+    },
+    {
+      "id": "PD03",
+      "name": "rotacao_comum_90",
+      "variant": "libigl-manual",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "eb7ce8e9a8e57f130ab0e0b5709de49254d8aad59eae02474d474f4c3c2376eb": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.0,
+            "minimum_signed_area_ratio": 1.0,
+            "max_edge_stretch": 1.0
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.5366186148350796,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 1.0,
+              "minimum_signed_area_ratio": 1.0,
+              "max_edge_stretch": 1.0
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.16071657354799426,
+              "minimum_signed_area_ratio": 0.03130440697159233,
+              "max_edge_stretch": 1.0992019632764518
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            7652
+          ],
+          "p50": 7652,
+          "p95": 7652
+        },
+        "evaluation_ns": {
+          "samples": [
+            390
+          ],
+          "p50": 390,
+          "p95": 390
+        },
+        "smooth_ns": {
+          "samples": [
+            801
+          ],
+          "p50": 801,
+          "p95": 801
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1505259
+          ],
+          "p50": 1505259,
+          "p95": 1505259
+        }
+      }
+    },
+    {
+      "id": "PD03",
+      "name": "rotacao_comum_90",
+      "variant": "libigl-idw4",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "c8bc5e764e40d65c98d0ef7892f540b40ded698c1cdb902f840ca8e3a5992cf7": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.0,
+            "minimum_signed_area_ratio": 1.0,
+            "max_edge_stretch": 1.0
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 5.551115123125783e-17,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.5366186148350796,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 1.0,
+              "minimum_signed_area_ratio": 1.0,
+              "max_edge_stretch": 1.0
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.16071657354799426,
+              "minimum_signed_area_ratio": 0.03130440697159233,
+              "max_edge_stretch": 1.0992019632764518
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            10385
+          ],
+          "p50": 10385,
+          "p95": 10385
+        },
+        "evaluation_ns": {
+          "samples": [
+            370
+          ],
+          "p50": 370,
+          "p95": 370
+        },
+        "smooth_ns": {
+          "samples": [
+            791
+          ],
+          "p50": 791,
+          "p95": 791
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            2000182
+          ],
+          "p50": 2000182,
+          "p95": 2000182
+        }
+      }
+    },
+    {
+      "id": "PD03",
+      "name": "rotacao_comum_90",
+      "variant": "libigl-harmonic",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "7fb77b877ed34342b7e2ce33c4a4cccee91b23c997eb4039e91e87bf61641b61": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 8.881784197001252e-16,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 0.9999999999999988,
+            "minimum_signed_area_ratio": 0.9999999999999981,
+            "max_edge_stretch": 1.0000000000000004
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "dirichlet_boundary_max_error": 0.0,
+          "cotangent_laplace_residual": 1.1102230246251565e-16,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.5366186148350787,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.9999999999999988,
+              "minimum_signed_area_ratio": 0.9999999999999981,
+              "max_edge_stretch": 1.0000000000000004
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.16071657354799415,
+              "minimum_signed_area_ratio": 0.03130440697159233,
+              "max_edge_stretch": 1.0992019632764514
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            59989
+          ],
+          "p50": 59989,
+          "p95": 59989
+        },
+        "evaluation_ns": {
+          "samples": [
+            340
+          ],
+          "p50": 340,
+          "p95": 340
+        },
+        "smooth_ns": {
+          "samples": [
+            791
+          ],
+          "p50": 791,
+          "p95": 791
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1469326
+          ],
+          "p50": 1469326,
+          "p95": 1469326
+        }
+      }
+    },
+    {
+      "id": "PD04",
+      "name": "meia_pose_combinada",
+      "variant": "sdk-offsets",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "0cc2010c78f0fbe9e2e6e25256aaab18457ec756a2ea6462e5747d510e277313": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 0.5625,
+            "minimum_signed_area_ratio": 0.125,
+            "max_edge_stretch": 1.2747548783981961
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            2600
+          ],
+          "p50": 2600,
+          "p95": 2600
+        },
+        "evaluation_ns": {
+          "samples": [
+            800
+          ],
+          "p50": 800,
+          "p95": 800
+        },
+        "smooth_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "serde_ns": {
+          "samples": [
+            31300
+          ],
+          "p50": 31300,
+          "p95": 31300
+        },
+        "process_ns": {
+          "samples": [
+            1374055
+          ],
+          "p50": 1374055,
+          "p95": 1374055
+        }
+      }
+    },
+    {
+      "id": "PD04",
+      "name": "meia_pose_combinada",
+      "variant": "libigl-manual",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "ab64db3b213252338fba86ee8512bd95c0889c01e9bcc79becdcf53e712813b8": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 0.5625,
+            "minimum_signed_area_ratio": 0.125,
+            "max_edge_stretch": 1.2747548783981961
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.4031918103137062,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.5625,
+              "minimum_signed_area_ratio": 0.125,
+              "max_edge_stretch": 1.2747548783981961
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.10561429818199196,
+              "minimum_signed_area_ratio": 0.02189866399481704,
+              "max_edge_stretch": 1.042104439884543
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            7762
+          ],
+          "p50": 7762,
+          "p95": 7762
+        },
+        "evaluation_ns": {
+          "samples": [
+            370
+          ],
+          "p50": 370,
+          "p95": 370
+        },
+        "smooth_ns": {
+          "samples": [
+            812
+          ],
+          "p50": 812,
+          "p95": 812
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1600730
+          ],
+          "p50": 1600730,
+          "p95": 1600730
+        }
+      }
+    },
+    {
+      "id": "PD04",
+      "name": "meia_pose_combinada",
+      "variant": "libigl-idw4",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "9c6ef0440866f7aa46c9a9a0e501841f83b71f0a4f5f0ebb3078c97f7751245c": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 0.5694444444444444,
+            "minimum_signed_area_ratio": 0.4305555555555555,
+            "max_edge_stretch": 1.2747548783981961
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 2.220446049250313e-16,
+          "weight_reference_max_error": 5.551115123125783e-17,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 0.9332429740404314,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.5694444444444444,
+              "minimum_signed_area_ratio": 0.4305555555555555,
+              "max_edge_stretch": 1.2747548783981961
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.09853182991640676,
+              "minimum_signed_area_ratio": 0.019031741652818946,
+              "max_edge_stretch": 1.022259977304261
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            8442
+          ],
+          "p50": 8442,
+          "p95": 8442
+        },
+        "evaluation_ns": {
+          "samples": [
+            371
+          ],
+          "p50": 371,
+          "p95": 371
+        },
+        "smooth_ns": {
+          "samples": [
+            771
+          ],
+          "p50": 771,
+          "p95": 771
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1407744
+          ],
+          "p50": 1407744,
+          "p95": 1407744
+        }
+      }
+    },
+    {
+      "id": "PD04",
+      "name": "meia_pose_combinada",
+      "variant": "libigl-harmonic",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "71c61854388dbc87088dd5e0a3a802d54a5e36e65af657f484964b10d28f30de": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 8.881784197001252e-16,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 0.5816326530612244,
+            "minimum_signed_area_ratio": 0.375,
+            "max_edge_stretch": 1.274754878398196
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "dirichlet_boundary_max_error": 0.0,
+          "cotangent_laplace_residual": 1.1102230246251565e-16,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.0666136628528624,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.5816326530612244,
+              "minimum_signed_area_ratio": 0.375,
+              "max_edge_stretch": 1.274754878398196
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.09294352854260242,
+              "minimum_signed_area_ratio": 0.01697603532535092,
+              "max_edge_stretch": 1.0292505398633573
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            71225
+          ],
+          "p50": 71225,
+          "p95": 71225
+        },
+        "evaluation_ns": {
+          "samples": [
+            321
+          ],
+          "p50": 321,
+          "p95": 321
+        },
+        "smooth_ns": {
+          "samples": [
+            791
+          ],
+          "p50": 791,
+          "p95": 791
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1487593
+          ],
+          "p50": 1487593,
+          "p95": 1487593
+        }
+      }
+    },
+    {
+      "id": "PD05",
+      "name": "colapso_uniforme",
+      "variant": "sdk-offsets",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "4fd7d4a4091f26e3c1c353c37ca92d055118a25310f417e803d5fd4931e5c572": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 8,
+            "bad_faces": 8,
+            "unsigned_area_ratio": 0.0,
+            "minimum_signed_area_ratio": 0.0,
+            "max_edge_stretch": 0.0
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "has_quality_findings": true
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": true,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            2900
+          ],
+          "p50": 2900,
+          "p95": 2900
+        },
+        "evaluation_ns": {
+          "samples": [
+            800
+          ],
+          "p50": 800,
+          "p95": 800
+        },
+        "smooth_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "serde_ns": {
+          "samples": [
+            31900
+          ],
+          "p50": 31900,
+          "p95": 31900
+        },
+        "process_ns": {
+          "samples": [
+            1226527
+          ],
+          "p50": 1226527,
+          "p95": 1226527
+        }
+      }
+    },
+    {
+      "id": "PD05",
+      "name": "colapso_uniforme",
+      "variant": "libigl-manual",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "25082a04278f410a39923e5b5653fe3bd2af2e1f10cc43e3bd938b186096dd25": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 8,
+            "bad_faces": 8,
+            "unsigned_area_ratio": 0.0,
+            "minimum_signed_area_ratio": 0.0,
+            "max_edge_stretch": 0.0
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "no_strict_reduction_of_bad_faces"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 0.0,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 8,
+              "bad_faces": 8,
+              "unsigned_area_ratio": 0.0,
+              "minimum_signed_area_ratio": 0.0,
+              "max_edge_stretch": 0.0
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 8,
+              "bad_faces": 8,
+              "unsigned_area_ratio": 0.0,
+              "minimum_signed_area_ratio": 0.0,
+              "max_edge_stretch": 0.0
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": true
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": true,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            8212
+          ],
+          "p50": 8212,
+          "p95": 8212
+        },
+        "evaluation_ns": {
+          "samples": [
+            381
+          ],
+          "p50": 381,
+          "p95": 381
+        },
+        "smooth_ns": {
+          "samples": [
+            801
+          ],
+          "p50": 801,
+          "p95": 801
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            2074282
+          ],
+          "p50": 2074282,
+          "p95": 2074282
+        }
+      }
+    },
+    {
+      "id": "PD05",
+      "name": "colapso_uniforme",
+      "variant": "libigl-idw4",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "e0008841ec77313ac8ecaac7bba76643512ba9c9650f08b10fff20253e0293c4": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 8,
+            "bad_faces": 8,
+            "unsigned_area_ratio": 0.0,
+            "minimum_signed_area_ratio": 0.0,
+            "max_edge_stretch": 0.0
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 5.551115123125783e-17,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "no_strict_reduction_of_bad_faces"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 0.0,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 8,
+              "bad_faces": 8,
+              "unsigned_area_ratio": 0.0,
+              "minimum_signed_area_ratio": 0.0,
+              "max_edge_stretch": 0.0
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 8,
+              "bad_faces": 8,
+              "unsigned_area_ratio": 0.0,
+              "minimum_signed_area_ratio": 0.0,
+              "max_edge_stretch": 0.0
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": true
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": true,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            8783
+          ],
+          "p50": 8783,
+          "p95": 8783
+        },
+        "evaluation_ns": {
+          "samples": [
+            410
+          ],
+          "p50": 410,
+          "p95": 410
+        },
+        "smooth_ns": {
+          "samples": [
+            812
+          ],
+          "p50": 812,
+          "p95": 812
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1361796
+          ],
+          "p50": 1361796,
+          "p95": 1361796
+        }
+      }
+    },
+    {
+      "id": "PD05",
+      "name": "colapso_uniforme",
+      "variant": "libigl-harmonic",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "e21ac7c11a176d643bd06e71e5dac683128e706177f7af4d79a0ddd7a4f4ee91": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 8.881784197001252e-16,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 8,
+            "bad_faces": 8,
+            "unsigned_area_ratio": 4.622231866529366e-33,
+            "minimum_signed_area_ratio": 0.0,
+            "max_edge_stretch": 7.850462293418876e-16
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "dirichlet_boundary_max_error": 0.0,
+          "cotangent_laplace_residual": 1.1102230246251565e-16,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "no_strict_reduction_of_bad_faces"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 3.1401849173675503e-16,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 8,
+              "bad_faces": 8,
+              "unsigned_area_ratio": 4.622231866529366e-33,
+              "minimum_signed_area_ratio": 0.0,
+              "max_edge_stretch": 7.850462293418876e-16
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 8,
+              "bad_faces": 8,
+              "unsigned_area_ratio": 0.0,
+              "minimum_signed_area_ratio": 0.0,
+              "max_edge_stretch": 6.280369834735101e-16
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": true
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": true,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            189731
+          ],
+          "p50": 189731,
+          "p95": 189731
+        },
+        "evaluation_ns": {
+          "samples": [
+            320
+          ],
+          "p50": 320,
+          "p95": 320
+        },
+        "smooth_ns": {
+          "samples": [
+            762
+          ],
+          "p50": 762,
+          "p95": 762
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1692066
+          ],
+          "p50": 1692066,
+          "p95": 1692066
+        }
+      }
+    },
+    {
+      "id": "PD06",
+      "name": "reflexao_uniforme",
+      "variant": "sdk-offsets",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "da4e640468c53d8cbdbde279b040ed2f33eb7883730cf1eba2b4bf3f7e55996f": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 8,
+            "collapsed_faces": 0,
+            "bad_faces": 8,
+            "unsigned_area_ratio": 1.0,
+            "minimum_signed_area_ratio": -1.0,
+            "max_edge_stretch": 1.0
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "has_quality_findings": true
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": true,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            2700
+          ],
+          "p50": 2700,
+          "p95": 2700
+        },
+        "evaluation_ns": {
+          "samples": [
+            800
+          ],
+          "p50": 800,
+          "p95": 800
+        },
+        "smooth_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "serde_ns": {
+          "samples": [
+            28100
+          ],
+          "p50": 28100,
+          "p95": 28100
+        },
+        "process_ns": {
+          "samples": [
+            1194469
+          ],
+          "p50": 1194469,
+          "p95": 1194469
+        }
+      }
+    },
+    {
+      "id": "PD06",
+      "name": "reflexao_uniforme",
+      "variant": "libigl-manual",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "13f1bdfe6a1dda392a62bf06ff2ea64acc6dce9b08ef6fcf2466de1cb124cb6f": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 8,
+            "collapsed_faces": 0,
+            "bad_faces": 8,
+            "unsigned_area_ratio": 1.0,
+            "minimum_signed_area_ratio": -1.0,
+            "max_edge_stretch": 1.0
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.5366186148350796,
+            "before": {
+              "inverted_faces": 8,
+              "collapsed_faces": 0,
+              "bad_faces": 8,
+              "unsigned_area_ratio": 1.0,
+              "minimum_signed_area_ratio": -1.0,
+              "max_edge_stretch": 1.0
+            },
+            "after": {
+              "inverted_faces": 8,
+              "collapsed_faces": 0,
+              "bad_faces": 8,
+              "unsigned_area_ratio": 0.16071657354799426,
+              "minimum_signed_area_ratio": -0.41756619274,
+              "max_edge_stretch": 1.0992019632764518
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": true
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": true,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            8492
+          ],
+          "p50": 8492,
+          "p95": 8492
+        },
+        "evaluation_ns": {
+          "samples": [
+            371
+          ],
+          "p50": 371,
+          "p95": 371
+        },
+        "smooth_ns": {
+          "samples": [
+            801
+          ],
+          "p50": 801,
+          "p95": 801
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1414554
+          ],
+          "p50": 1414554,
+          "p95": 1414554
+        }
+      }
+    },
+    {
+      "id": "PD06",
+      "name": "reflexao_uniforme",
+      "variant": "libigl-idw4",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "e937038084b5a0dc225a5144a0d393b2732c091a5031721023d091f1cd722b4d": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 8,
+            "collapsed_faces": 0,
+            "bad_faces": 8,
+            "unsigned_area_ratio": 1.0,
+            "minimum_signed_area_ratio": -1.0,
+            "max_edge_stretch": 1.0
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 5.551115123125783e-17,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.5366186148350796,
+            "before": {
+              "inverted_faces": 8,
+              "collapsed_faces": 0,
+              "bad_faces": 8,
+              "unsigned_area_ratio": 1.0,
+              "minimum_signed_area_ratio": -1.0,
+              "max_edge_stretch": 1.0
+            },
+            "after": {
+              "inverted_faces": 8,
+              "collapsed_faces": 0,
+              "bad_faces": 8,
+              "unsigned_area_ratio": 0.16071657354799426,
+              "minimum_signed_area_ratio": -0.41756619274,
+              "max_edge_stretch": 1.0992019632764518
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": true
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": true,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            8773
+          ],
+          "p50": 8773,
+          "p95": 8773
+        },
+        "evaluation_ns": {
+          "samples": [
+            381
+          ],
+          "p50": 381,
+          "p95": 381
+        },
+        "smooth_ns": {
+          "samples": [
+            791
+          ],
+          "p50": 791,
+          "p95": 791
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1647560
+          ],
+          "p50": 1647560,
+          "p95": 1647560
+        }
+      }
+    },
+    {
+      "id": "PD06",
+      "name": "reflexao_uniforme",
+      "variant": "libigl-harmonic",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "b9e43327a32e022318b84b01ff91e257b7d789b4edcbb02b1a326e42e301e58f": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 8.881784197001252e-16,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 8,
+            "collapsed_faces": 0,
+            "bad_faces": 8,
+            "unsigned_area_ratio": 0.9999999999999988,
+            "minimum_signed_area_ratio": -1.0,
+            "max_edge_stretch": 1.0000000000000004
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "dirichlet_boundary_max_error": 0.0,
+          "cotangent_laplace_residual": 1.1102230246251565e-16,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.5366186148350787,
+            "before": {
+              "inverted_faces": 8,
+              "collapsed_faces": 0,
+              "bad_faces": 8,
+              "unsigned_area_ratio": 0.9999999999999988,
+              "minimum_signed_area_ratio": -1.0,
+              "max_edge_stretch": 1.0000000000000004
+            },
+            "after": {
+              "inverted_faces": 8,
+              "collapsed_faces": 0,
+              "bad_faces": 8,
+              "unsigned_area_ratio": 0.16071657354799415,
+              "minimum_signed_area_ratio": -0.41756619273999973,
+              "max_edge_stretch": 1.0992019632764514
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": true
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": true,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            63384
+          ],
+          "p50": 63384,
+          "p95": 63384
+        },
+        "evaluation_ns": {
+          "samples": [
+            311
+          ],
+          "p50": 311,
+          "p95": 311
+        },
+        "smooth_ns": {
+          "samples": [
+            791
+          ],
+          "p50": 791,
+          "p95": 791
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1507262
+          ],
+          "p50": 1507262,
+          "p95": 1507262
+        }
+      }
+    },
+    {
+      "id": "PD07",
+      "name": "dobra_localizada",
+      "variant": "sdk-offsets",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "69dcdebcae52b02af05ea059703f8dfcdc359a08c80ad7c477aa52e36dbb3de7": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 1,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 2,
+            "collapsed_faces": 0,
+            "bad_faces": 2,
+            "unsigned_area_ratio": 2.0,
+            "minimum_signed_area_ratio": -2.0,
+            "max_edge_stretch": 4.0
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "has_quality_findings": true
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": true,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            2900
+          ],
+          "p50": 2900,
+          "p95": 2900
+        },
+        "evaluation_ns": {
+          "samples": [
+            700
+          ],
+          "p50": 700,
+          "p95": 700
+        },
+        "smooth_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "serde_ns": {
+          "samples": [
+            25900
+          ],
+          "p50": 25900,
+          "p95": 25900
+        },
+        "process_ns": {
+          "samples": [
+            1331551
+          ],
+          "p50": 1331551,
+          "p95": 1331551
+        }
+      }
+    },
+    {
+      "id": "PD07",
+      "name": "dobra_localizada",
+      "variant": "libigl-manual",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "801b07d781a27da600d1a1a683b9deede36683c4b5a7236af4d333ebecc3eeb9": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 1,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 2,
+            "collapsed_faces": 0,
+            "bad_faces": 2,
+            "unsigned_area_ratio": 2.0,
+            "minimum_signed_area_ratio": -2.0,
+            "max_edge_stretch": 4.0
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "inverted_faces_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 2.2108828385894177,
+            "before": {
+              "inverted_faces": 2,
+              "collapsed_faces": 0,
+              "bad_faces": 2,
+              "unsigned_area_ratio": 2.0,
+              "minimum_signed_area_ratio": -2.0,
+              "max_edge_stretch": 4.0
+            },
+            "after": {
+              "inverted_faces": 5,
+              "collapsed_faces": 0,
+              "bad_faces": 5,
+              "unsigned_area_ratio": 0.31651922692349593,
+              "minimum_signed_area_ratio": -0.26526729928122617,
+              "max_edge_stretch": 2.91547594742265
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": true
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": true,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            8082
+          ],
+          "p50": 8082,
+          "p95": 8082
+        },
+        "evaluation_ns": {
+          "samples": [
+            381
+          ],
+          "p50": 381,
+          "p95": 381
+        },
+        "smooth_ns": {
+          "samples": [
+            771
+          ],
+          "p50": 771,
+          "p95": 771
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1332543
+          ],
+          "p50": 1332543,
+          "p95": 1332543
+        }
+      }
+    },
+    {
+      "id": "PD07",
+      "name": "dobra_localizada",
+      "variant": "libigl-idw4",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "f887adab259114091776c717bcd651f82433f08f95d1f1d75a1f1c0605029582": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.55,
+            "minimum_signed_area_ratio": 0.5,
+            "max_edge_stretch": 2.91547594742265
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 4.440892098500626e-16,
+          "weight_reference_max_error": 1.1102230246251565e-16,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "inverted_faces_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.2943254758167062,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 1.55,
+              "minimum_signed_area_ratio": 0.5,
+              "max_edge_stretch": 2.91547594742265
+            },
+            "after": {
+              "inverted_faces": 2,
+              "collapsed_faces": 0,
+              "bad_faces": 2,
+              "unsigned_area_ratio": 0.19500722470374032,
+              "minimum_signed_area_ratio": -0.0752727859960363,
+              "max_edge_stretch": 2.91547594742265
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            9263
+          ],
+          "p50": 9263,
+          "p95": 9263
+        },
+        "evaluation_ns": {
+          "samples": [
+            380
+          ],
+          "p50": 380,
+          "p95": 380
+        },
+        "smooth_ns": {
+          "samples": [
+            761
+          ],
+          "p50": 761,
+          "p95": 761
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1648380
+          ],
+          "p50": 1648380,
+          "p95": 1648380
+        }
+      }
+    },
+    {
+      "id": "PD07",
+      "name": "dobra_localizada",
+      "variant": "libigl-harmonic",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "cf31e8ca607420b86904a8afe897bad8bacce12668e6993e984c74a9c5fdcbd8": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 3.3306690738754696e-16,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.5294117647058816,
+            "minimum_signed_area_ratio": 0.8235294117647044,
+            "max_edge_stretch": 3.117647058823529
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 4.440892098500626e-16,
+          "dirichlet_boundary_max_error": 0.0,
+          "cotangent_laplace_residual": 1.6653345369377348e-16,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "inverted_faces_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.4995487873372204,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 1.5294117647058816,
+              "minimum_signed_area_ratio": 0.8235294117647044,
+              "max_edge_stretch": 3.117647058823529
+            },
+            "after": {
+              "inverted_faces": 2,
+              "collapsed_faces": 0,
+              "bad_faces": 2,
+              "unsigned_area_ratio": 0.19278384822502653,
+              "minimum_signed_area_ratio": -0.05259087003985698,
+              "max_edge_stretch": 2.91547594742265
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            63124
+          ],
+          "p50": 63124,
+          "p95": 63124
+        },
+        "evaluation_ns": {
+          "samples": [
+            330
+          ],
+          "p50": 330,
+          "p95": 330
+        },
+        "smooth_ns": {
+          "samples": [
+            772
+          ],
+          "p50": 772,
+          "p95": 772
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1417109
+          ],
+          "p50": 1417109,
+          "p95": 1417109
+        }
+      }
+    },
+    {
+      "id": "PD08",
+      "name": "ilhas_ancoradas",
+      "variant": "sdk-offsets",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "91576b7bf545b05ddcfa636aacebd0ca5d98ad56cd5240ded3851b15956740d6": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.000000011175871,
+            "minimum_signed_area_ratio": 0.9999999701976776,
+            "max_edge_stretch": 1.104536127621211
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 9.536743172944284e-08,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            3300
+          ],
+          "p50": 3300,
+          "p95": 3300
+        },
+        "evaluation_ns": {
+          "samples": [
+            900
+          ],
+          "p50": 900,
+          "p95": 900
+        },
+        "smooth_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "serde_ns": {
+          "samples": [
+            47200
+          ],
+          "p50": 47200,
+          "p95": 47200
+        },
+        "process_ns": {
+          "samples": [
+            1539810
+          ],
+          "p50": 1539810,
+          "p95": 1539810
+        }
+      }
+    },
+    {
+      "id": "PD08",
+      "name": "ilhas_ancoradas",
+      "variant": "libigl-manual",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "9a068c7b84140a462b36cb1a32179c86a9914ae13ddd23d2bb2d53de3c0a9724": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.0,
+            "minimum_signed_area_ratio": 1.0,
+            "max_edge_stretch": 1.104536101718726
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.6937616948136778,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 1.0,
+              "minimum_signed_area_ratio": 1.0,
+              "max_edge_stretch": 1.104536101718726
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.16071657354799423,
+              "minimum_signed_area_ratio": 0.03130440697159235,
+              "max_edge_stretch": 1.1811677319157448
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            9094
+          ],
+          "p50": 9094,
+          "p95": 9094
+        },
+        "evaluation_ns": {
+          "samples": [
+            21211
+          ],
+          "p50": 21211,
+          "p95": 21211
+        },
+        "smooth_ns": {
+          "samples": [
+            1202
+          ],
+          "p50": 1202,
+          "p95": 1202
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1375607
+          ],
+          "p50": 1375607,
+          "p95": 1375607
+        }
+      }
+    },
+    {
+      "id": "PD08",
+      "name": "ilhas_ancoradas",
+      "variant": "libigl-idw4",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "25017697995ec604a7270548db327eeef2927087a68aee615bea48d100d41063": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 1.1102230246251565e-16,
+            "max_influences": 4,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.0030159192833652,
+            "minimum_signed_area_ratio": 0.8741935483870971,
+            "max_edge_stretch": 1.0913783244996793
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 8.881784197001252e-16,
+          "weight_reference_max_error": 5.551115123125783e-17,
+          "cross_component_weight_leakage": 0.3181818181818182,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.548790065508495,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 1.0030159192833652,
+              "minimum_signed_area_ratio": 0.8741935483870971,
+              "max_edge_stretch": 1.0913783244996793
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.16190126209704722,
+              "minimum_signed_area_ratio": 0.03167357908715589,
+              "max_edge_stretch": 1.1742566110440271
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": true
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": true,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            10746
+          ],
+          "p50": 10746,
+          "p95": 10746
+        },
+        "evaluation_ns": {
+          "samples": [
+            20150
+          ],
+          "p50": 20150,
+          "p95": 20150
+        },
+        "smooth_ns": {
+          "samples": [
+            1182
+          ],
+          "p50": 1182,
+          "p95": 1182
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1451589
+          ],
+          "p50": 1451589,
+          "p95": 1451589
+        }
+      }
+    },
+    {
+      "id": "PD08",
+      "name": "ilhas_ancoradas",
+      "variant": "libigl-harmonic",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "a3c8be12e2e13f44df96694fd39ccfbb45dc1cb81927792b086fd0819e8a0a83": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 2.220446049250313e-16,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.0,
+            "minimum_signed_area_ratio": 0.8571428571428572,
+            "max_edge_stretch": 1.142857142857143
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 4.440892098500626e-16,
+          "dirichlet_boundary_max_error": 0.0,
+          "cotangent_laplace_residual": 1.6653345369377348e-16,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.563690965397005,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 1.0,
+              "minimum_signed_area_ratio": 0.8571428571428572,
+              "max_edge_stretch": 1.142857142857143
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.16144052237923592,
+              "minimum_signed_area_ratio": 0.031304406971592424,
+              "max_edge_stretch": 1.1781736119533315
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            74650
+          ],
+          "p50": 74650,
+          "p95": 74650
+        },
+        "evaluation_ns": {
+          "samples": [
+            19319
+          ],
+          "p50": 19319,
+          "p95": 19319
+        },
+        "smooth_ns": {
+          "samples": [
+            1192
+          ],
+          "p50": 1192,
+          "p95": 1192
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1544116
+          ],
+          "p50": 1544116,
+          "p95": 1544116
+        }
+      }
+    },
+    {
+      "id": "PD09",
+      "name": "ilha_sem_ancora",
+      "variant": "sdk-offsets",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "c3770f0ea9a410e6699662d036a7573e3c84b5ba767a70a1abe02864c14fe113": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.000000011175871,
+            "minimum_signed_area_ratio": 0.9999999701976776,
+            "max_edge_stretch": 1.104536127621211
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 9.536743172944284e-08,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 1.0,
+          "has_quality_findings": true
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": true,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            2800
+          ],
+          "p50": 2800,
+          "p95": 2800
+        },
+        "evaluation_ns": {
+          "samples": [
+            900
+          ],
+          "p50": 900,
+          "p95": 900
+        },
+        "smooth_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "serde_ns": {
+          "samples": [
+            46800
+          ],
+          "p50": 46800,
+          "p95": 46800
+        },
+        "process_ns": {
+          "samples": [
+            1370569
+          ],
+          "p50": 1370569,
+          "p95": 1370569
+        }
+      }
+    },
+    {
+      "id": "PD09",
+      "name": "ilha_sem_ancora",
+      "variant": "libigl-manual",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "9a1efd724bc2466bde91d4eb71e74e5f20894733364dae2d43a1e45afa0fff2b": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.0,
+            "minimum_signed_area_ratio": 1.0,
+            "max_edge_stretch": 1.104536101718726
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 1.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.6937616948136778,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 1.0,
+              "minimum_signed_area_ratio": 1.0,
+              "max_edge_stretch": 1.104536101718726
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.08359177704862455,
+              "minimum_signed_area_ratio": 0.0038546270239827015,
+              "max_edge_stretch": 1.1811677319157448
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": true
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": true,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            8533
+          ],
+          "p50": 8533,
+          "p95": 8533
+        },
+        "evaluation_ns": {
+          "samples": [
+            21482
+          ],
+          "p50": 21482,
+          "p95": 21482
+        },
+        "smooth_ns": {
+          "samples": [
+            2243
+          ],
+          "p50": 2243,
+          "p95": 2243
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1377990
+          ],
+          "p50": 1377990,
+          "p95": 1377990
+        }
+      }
+    },
+    {
+      "id": "PD09",
+      "name": "ilha_sem_ancora",
+      "variant": "libigl-idw4",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "f5a2b649bbdd51b204e006b7e1b49b94912bd1327c6717886c15d3d777bdcc2f": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 0.9949752208575736,
+            "minimum_signed_area_ratio": 0.9333333333333331,
+            "max_edge_stretch": 1.104536101718726
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 2.220446049250313e-16,
+          "weight_reference_max_error": 1.1102230246251565e-16,
+          "cross_component_weight_leakage": 1.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 1.5920974500102107,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.9949752208575736,
+              "minimum_signed_area_ratio": 0.9333333333333331,
+              "max_edge_stretch": 1.104536101718726
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.08388920472145699,
+              "minimum_signed_area_ratio": 0.003814373963473181,
+              "max_edge_stretch": 1.1791729221826799
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": true
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": true,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            9984
+          ],
+          "p50": 9984,
+          "p95": 9984
+        },
+        "evaluation_ns": {
+          "samples": [
+            22313
+          ],
+          "p50": 22313,
+          "p95": 22313
+        },
+        "smooth_ns": {
+          "samples": [
+            2304
+          ],
+          "p50": 2304,
+          "p95": 2304
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            2496196
+          ],
+          "p50": 2496196,
+          "p95": 2496196
+        }
+      }
+    },
+    {
+      "id": "PD09",
+      "name": "ilha_sem_ancora",
+      "variant": "libigl-harmonic",
+      "expected_rejection": true,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {},
+      "unique_geometry_count": 0
+    },
+    {
+      "id": "PD10",
+      "name": "cinco_handles_limite_de_influencias",
+      "variant": "sdk-offsets",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "4e16826bd8ccbae4d95e7dcf8bbef596869783678b52ce5933708ef0e0ce04c0": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 4,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.0375000052154064,
+            "minimum_signed_area_ratio": 0.9249999523162842,
+            "max_edge_stretch": 1.2249999046325684
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 4.768371586472142e-08,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            2800
+          ],
+          "p50": 2800,
+          "p95": 2800
+        },
+        "evaluation_ns": {
+          "samples": [
+            700
+          ],
+          "p50": 700,
+          "p95": 700
+        },
+        "smooth_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "serde_ns": {
+          "samples": [
+            28700
+          ],
+          "p50": 28700,
+          "p95": 28700
+        },
+        "process_ns": {
+          "samples": [
+            1332253
+          ],
+          "p50": 1332253,
+          "p95": 1332253
+        }
+      }
+    },
+    {
+      "id": "PD10",
+      "name": "cinco_handles_limite_de_influencias",
+      "variant": "libigl-manual",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "9c18928d83937a0a7f26deede45ec9c5094091e5821d1d24c8322ffc408058be": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 4,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.0375,
+            "minimum_signed_area_ratio": 0.925,
+            "max_edge_stretch": 1.2249999999999999
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 0.48100061105669134,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 1.0375,
+              "minimum_signed_area_ratio": 0.925,
+              "max_edge_stretch": 1.2249999999999999
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.577616336196661,
+              "minimum_signed_area_ratio": 0.2699095417876498,
+              "max_edge_stretch": 1.433257034828552
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            6810
+          ],
+          "p50": 6810,
+          "p95": 6810
+        },
+        "evaluation_ns": {
+          "samples": [
+            20390
+          ],
+          "p50": 20390,
+          "p95": 20390
+        },
+        "smooth_ns": {
+          "samples": [
+            601
+          ],
+          "p50": 601,
+          "p95": 601
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1605997
+          ],
+          "p50": 1605997,
+          "p95": 1605997
+        }
+      }
+    },
+    {
+      "id": "PD10",
+      "name": "cinco_handles_limite_de_influencias",
+      "variant": "libigl-idw4",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "94dfeb10afdb7ece67f4dd7fe5c63497af787e8a543ba28a55f79f2328dde8c2": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 4,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.0609375,
+            "minimum_signed_area_ratio": 1.0,
+            "max_edge_stretch": 1.2062499999999998
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "weight_reference_max_error": 6.938893903907228e-18,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 0.5016852205911692,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 1.0609375,
+              "minimum_signed_area_ratio": 1.0,
+              "max_edge_stretch": 1.2062499999999998
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.577625501807779,
+              "minimum_signed_area_ratio": 0.2701839929961234,
+              "max_edge_stretch": 1.4338594785807064
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            8793
+          ],
+          "p50": 8793,
+          "p95": 8793
+        },
+        "evaluation_ns": {
+          "samples": [
+            20240
+          ],
+          "p50": 20240,
+          "p95": 20240
+        },
+        "smooth_ns": {
+          "samples": [
+            611
+          ],
+          "p50": 611,
+          "p95": 611
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1609844
+          ],
+          "p50": 1609844,
+          "p95": 1609844
+        }
+      }
+    },
+    {
+      "id": "PD10",
+      "name": "cinco_handles_limite_de_influencias",
+      "variant": "libigl-harmonic",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "f4c51229fb11fa1e532fa7e33fcae7d193e7fceee6a81842afeff54c78e4232b": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 3,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.05625,
+            "minimum_signed_area_ratio": 1.0,
+            "max_edge_stretch": 1.2249999999999999
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 0.0,
+          "dirichlet_boundary_max_error": 0.0,
+          "cotangent_laplace_residual": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "displacement_budget_exceeded",
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 0.5014787803738038,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 1.05625,
+              "minimum_signed_area_ratio": 1.0,
+              "max_edge_stretch": 1.2249999999999999
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.5776236686855554,
+              "minimum_signed_area_ratio": 0.27026888308757024,
+              "max_edge_stretch": 1.434069553559286
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            58757
+          ],
+          "p50": 58757,
+          "p95": 58757
+        },
+        "evaluation_ns": {
+          "samples": [
+            19269
+          ],
+          "p50": 19269,
+          "p95": 19269
+        },
+        "smooth_ns": {
+          "samples": [
+            631
+          ],
+          "p50": 631,
+          "p95": 631
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            1508258
+          ],
+          "p50": 1508258,
+          "p95": 1508258
+        }
+      }
+    },
+    {
+      "id": "PD11",
+      "name": "grade_17x17",
+      "variant": "sdk-offsets",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "b61d8a1aaeeca0431d472e272e681f27af1043e76e1d8642d15c4c61aafad47b": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.1000000232015728,
+            "minimum_signed_area_ratio": 1.0999983787542078,
+            "max_edge_stretch": 1.125278709644272
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 9.536743172944284e-08,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            4500
+          ],
+          "p50": 4500,
+          "p95": 4500
+        },
+        "evaluation_ns": {
+          "samples": [
+            6700
+          ],
+          "p50": 6700,
+          "p95": 6700
+        },
+        "smooth_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "serde_ns": {
+          "samples": [
+            913800
+          ],
+          "p50": 913800,
+          "p95": 913800
+        },
+        "process_ns": {
+          "samples": [
+            2915767
+          ],
+          "p50": 2915767,
+          "p95": 2915767
+        }
+      }
+    },
+    {
+      "id": "PD11",
+      "name": "grade_17x17",
+      "variant": "libigl-manual",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "4d21dff94412fcd95e7d1c899243eee3bc9471bf63cd491502973fc69de49122": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 0.0,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.1000000000000105,
+            "minimum_signed_area_ratio": 1.0999999999999976,
+            "max_edge_stretch": 1.125277743492691
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 4.440892098500626e-16,
+          "weight_reference_max_error": 0.0,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 0.2654932423027063,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 1.1000000000000105,
+              "minimum_signed_area_ratio": 1.0999999999999976,
+              "max_edge_stretch": 1.125277743492691
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.8239723127800214,
+              "minimum_signed_area_ratio": 0.0398739075605052,
+              "max_edge_stretch": 1.9066603158009299
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            106899
+          ],
+          "p50": 106899,
+          "p95": 106899
+        },
+        "evaluation_ns": {
+          "samples": [
+            22864
+          ],
+          "p50": 22864,
+          "p95": 22864
+        },
+        "smooth_ns": {
+          "samples": [
+            13780
+          ],
+          "p50": 13780,
+          "p95": 13780
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            2327397
+          ],
+          "p50": 2327397,
+          "p95": 2327397
+        }
+      }
+    },
+    {
+      "id": "PD11",
+      "name": "grade_17x17",
+      "variant": "libigl-idw4",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "aca32521a5a19b4171622faed1b33d0ac71ecc5a3b0b9ace1787e24ea1083a31": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 1.1102230246251565e-16,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.0675366208073287,
+            "minimum_signed_area_ratio": 0.9511483413637796,
+            "max_edge_stretch": 1.247125926650183
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 4.440892098500626e-16,
+          "weight_reference_max_error": 2.220446049250313e-16,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 0.2368732433489604,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 1.0675366208073287,
+              "minimum_signed_area_ratio": 0.9511483413637796,
+              "max_edge_stretch": 1.247125926650183
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.8040027092995898,
+              "minimum_signed_area_ratio": 0.03870531069655878,
+              "max_edge_stretch": 1.7560720494470294
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            68431
+          ],
+          "p50": 68431,
+          "p95": 68431
+        },
+        "evaluation_ns": {
+          "samples": [
+            24887
+          ],
+          "p50": 24887,
+          "p95": 24887
+        },
+        "smooth_ns": {
+          "samples": [
+            13861
+          ],
+          "p50": 13861,
+          "p95": 13861
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            2662092
+          ],
+          "p50": 2662092,
+          "p95": 2662092
+        }
+      }
+    },
+    {
+      "id": "PD11",
+      "name": "grade_17x17",
+      "variant": "libigl-harmonic",
+      "expected_rejection": false,
+      "samples": 1,
+      "warmup_runs_discarded": 1,
+      "results": {
+        "dde8c20a99333109e2965ff88e690cfb8159e5e899176442741f18600c6f4638": {
+          "weights": {
+            "valid": true,
+            "minimum": 0.0,
+            "max_sum_error": 8.881784197001252e-14,
+            "max_influences": 2,
+            "within_four_influences": true
+          },
+          "geometry": {
+            "inverted_faces": 0,
+            "collapsed_faces": 0,
+            "bad_faces": 0,
+            "unsigned_area_ratio": 1.01990863097226,
+            "minimum_signed_area_ratio": 0.8424413465144968,
+            "max_edge_stretch": 1.510600202693609
+          },
+          "contract_valid": true,
+          "pose_reference_max_error": 4.440892098500626e-16,
+          "dirichlet_boundary_max_error": 0.0,
+          "cotangent_laplace_residual": 3.608224830031759e-16,
+          "cross_component_weight_leakage": 0.0,
+          "smoothing_proposal": {
+            "accepted": false,
+            "reasons": [
+              "no_strict_reduction_of_bad_faces",
+              "max_edge_stretch_worsened"
+            ],
+            "anchor_error": 0.0,
+            "maximum_displacement": 0.23595078732332259,
+            "before": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 1.01990863097226,
+              "minimum_signed_area_ratio": 0.8424413465144968,
+              "max_edge_stretch": 1.510600202693609
+            },
+            "after": {
+              "inverted_faces": 0,
+              "collapsed_faces": 0,
+              "bad_faces": 0,
+              "unsigned_area_ratio": 0.7655105471381254,
+              "minimum_signed_area_ratio": 0.03646719264527458,
+              "max_edge_stretch": 2.2566755370324727
+            },
+            "rollback_keeps_original": true
+          },
+          "has_quality_findings": false
+        }
+      },
+      "unique_geometry_count": 1,
+      "contract_valid": true,
+      "quality_findings": false,
+      "timings": {
+        "setup_ns": {
+          "samples": [
+            429606
+          ],
+          "p50": 429606,
+          "p95": 429606
+        },
+        "evaluation_ns": {
+          "samples": [
+            23154
+          ],
+          "p50": 23154,
+          "p95": 23154
+        },
+        "smooth_ns": {
+          "samples": [
+            13981
+          ],
+          "p50": 13981,
+          "p95": 13981
+        },
+        "serde_ns": {
+          "samples": [
+            0
+          ],
+          "p50": 0,
+          "p95": 0
+        },
+        "process_ns": {
+          "samples": [
+            2745565
+          ],
+          "p50": 2745565,
+          "p95": 2745565
+        }
+      }
+    }
+  ],
+  "controls": [
+    {
+      "variant": "sdk-offsets",
+      "id": "version",
+      "passed": true,
+      "exit": 2,
+      "diagnostic": "protocol version\n"
+    },
+    {
+      "variant": "sdk-offsets",
+      "id": "trailing",
+      "passed": true,
+      "exit": 2,
+      "diagnostic": "trailing input\n"
+    },
+    {
+      "variant": "sdk-offsets",
+      "id": "zero_weights",
+      "passed": true,
+      "exit": 2,
+      "diagnostic": "manual weights do not sum to one\n"
+    },
+    {
+      "variant": "sdk-offsets",
+      "id": "negative_weight",
+      "passed": true,
+      "exit": 2,
+      "diagnostic": "invalid manual weight\n"
+    },
+    {
+      "variant": "libigl-manual",
+      "id": "version",
+      "passed": true,
+      "exit": 2,
+      "diagnostic": "protocol version\n"
+    },
+    {
+      "variant": "libigl-manual",
+      "id": "trailing",
+      "passed": true,
+      "exit": 2,
+      "diagnostic": "trailing input\n"
+    },
+    {
+      "variant": "libigl-manual",
+      "id": "zero_weights",
+      "passed": true,
+      "exit": 2,
+      "diagnostic": "manual weights do not sum to one\n"
+    },
+    {
+      "variant": "libigl-manual",
+      "id": "negative_weight",
+      "passed": true,
+      "exit": 2,
+      "diagnostic": "negative/out-of-range manual weight\n"
+    },
+    {
+      "variant": "libigl-idw4",
+      "id": "version",
+      "passed": true,
+      "exit": 2,
+      "diagnostic": "protocol version\n"
+    },
+    {
+      "variant": "libigl-idw4",
+      "id": "trailing",
+      "passed": true,
+      "exit": 2,
+      "diagnostic": "trailing input\n"
+    },
+    {
+      "variant": "libigl-idw4",
+      "id": "zero_weights",
+      "passed": true,
+      "exit": 2,
+      "diagnostic": "manual weights do not sum to one\n"
+    },
+    {
+      "variant": "libigl-idw4",
+      "id": "negative_weight",
+      "passed": true,
+      "exit": 2,
+      "diagnostic": "negative/out-of-range manual weight\n"
+    },
+    {
+      "variant": "libigl-harmonic",
+      "id": "version",
+      "passed": true,
+      "exit": 2,
+      "diagnostic": "protocol version\n"
+    },
+    {
+      "variant": "libigl-harmonic",
+      "id": "trailing",
+      "passed": true,
+      "exit": 2,
+      "diagnostic": "trailing input\n"
+    },
+    {
+      "variant": "libigl-harmonic",
+      "id": "zero_weights",
+      "passed": true,
+      "exit": 2,
+      "diagnostic": "manual weights do not sum to one\n"
+    },
+    {
+      "variant": "libigl-harmonic",
+      "id": "negative_weight",
+      "passed": true,
+      "exit": 2,
+      "diagnostic": "negative/out-of-range manual weight\n"
+    }
+  ],
+  "failures": [],
+  "limits": [
+    "SDK consumes offsets; laboratory reference constructs targets, not a production weight/bone solver.",
+    "libigl harmonic k=1 is not bounded biharmonic weights/ARAP and does not guarantee nonnegative weights on arbitrary meshes.",
+    "No visual/render, rig/FK/IK, Session, GPU, installer or clean Windows qualification.",
+    "Smoothing is a rejected/accepted numeric proposal; no preview/undo feature integrated.",
+    "CPU timings are phase-separated exploratory samples; not a speed winner or P19/Q12 qualification."
+  ],
+  "source_sha256": {
+    "tools/p05_deformations.py": "3e2b442a7f5c194163173a3b4860389381cec35cf100537a0af72447a34e5bca",
+    "tools/p05_geometry.py": "998c7cd93ffb05a7997d04ed64709159fa1829fd531522d165faa78aa2f39ee0",
+    "pilotos/p05-deformacoes/driver.cpp": "a8e7fbdd279d47997aeada64a4be7481f1e4d7dea895eb532d4fd080786da4b0",
+    "pilotos/p05-deformacoes/original_host.d": "1ddd59b9b0e8db0429ee8ac69c63c75c38c06f7bbb0d6ab369d54283263bfeb0",
+    "pilotos/p05-deformacoes/CMakeLists.txt": "5e13eacff1457d199d03700de8fa2753a8e5ca41ac1ea4690925e5dc04842623",
+    "BASE.lock": "88ce7c0785d6341d1558b0d3e2e70985aa285eb9f78cb15dcbb126a908feb0d1"
+  },
+  "original_dependencies": {
+    "inochi2d": {
+      "commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+      "tree": "927985bfed8a7c438fc0c7fdbab67a1dfcee9bd4",
+      "patches": [
+        "d2442317d2b61d2b0c5e1d1967676f8a1d3b7fd39862f2363ac09eee248907a9",
+        "4741149321d5b1d0375445e089558d522f375a02ecf9b3b79c82a74bef9840c7",
+        "c445687ee91305aa8d22fbe7acb3c74effaf2395533ec9409b9e1271a1b7a9b4"
+      ]
+    },
+    "imagefmt": {
+      "commit": "6a3a974031843bb99048ab02f216435ceafec03d",
+      "tree": "c619ee4cda644c31ea3c856366375fc07404a65b",
+      "patches": []
+    },
+    "inmath": {
+      "commit": "c126d978e2034675dbd58eb110e735ba91b805ab",
+      "tree": "e7aee84fb8bf157ee47d99eeb87ecc60f655f402",
+      "patches": []
+    },
+    "i2d-opengl": {
+      "commit": "985ab89dd82aafc7f0733e855096a38b4a612762",
+      "tree": "a204d330f5140c504dd225e30bad3ca25990cf19",
+      "patches": []
+    },
+    "fghj": {
+      "commit": "cb73df65e289c820e801c62401c8048c03c806bf",
+      "tree": "f4db6e2e646db186faee9351c153d2522685e4dd",
+      "patches": []
+    },
+    "numem": {
+      "commit": "eec2a935d8cdcae32efce08f8e0023c69b2c38f7",
+      "tree": "3eda895830c8a3986a19177d8c386831d51832e8",
+      "patches": []
+    },
+    "bcaa": {
+      "commit": "88c9ca896e584ce4c25abc1a3b55d198df73daea",
+      "tree": "db10534853220acef8d917d71b8986ca39c43d1c",
+      "patches": []
+    },
+    "mir-core": {
+      "commit": "4397b03a804b0368100e99252016c7b32aa562d1",
+      "tree": "ba93f5ffaa80777aaf5afaa6faceafd754471d3d",
+      "patches": []
+    },
+    "mir-algorithm": {
+      "commit": "ba6d483de5024101d15e3609bd5f3461e4aa1d3a",
+      "tree": "777d1511e9ece4a1cdccc18a378f5faa1e723c30",
+      "patches": []
+    },
+    "bindbc-loader": {
+      "commit": "7a909f39681616399197511d0f002c405c386b5e",
+      "tree": "f92e3ded27762d6f674ec20f6100e31e52bf9495",
+      "patches": []
+    }
+  },
+  "dependencies": {
+    "libigl": {
+      "commit": "40e7900ccbd767f1f360e0eb10f0f1a6432e0993",
+      "tree": "1aa830097bb703a0821fc70d0d6d9e2c82ef5c5c",
+      "source_tree": "11e17ff0edcaa0292481826c5b840bca443584ab",
+      "license_spdx": "MPL-2.0"
+    },
+    "Eigen": {
+      "commit": "3147391d946bb4b6c68edd901f2add6ac1f31f8c",
+      "tree": "228ffa5204a0035e58a3e57798dcf23eda0134f2",
+      "source_tree": "3a87d0dab1c11e5ca0a260a372ad9e2a07759e5d",
+      "license_spdx": "MPL-2.0 AND BSD-3-Clause AND Apache-2.0 AND Minpack"
+    }
+  },
+  "compiler_included_headers": {
+    "count": 343,
+    "sha256": "6b3a92fa266b4c4d70bb646ceba2d6b79402fed14f40a65dde28fa397d512fa7"
+  },
+  "binary_sha256": {
+    "sdk-offsets": "d5b99059efb41386821ce0e58995eac8bc0900387164a359e085d500ad7a2e33",
+    "libigl-manual": "21bc2d7789f2a244e9bd8c02abc227633c28ab1f5272f1f80e123a7f71d37dec",
+    "libigl-idw4": "21bc2d7789f2a244e9bd8c02abc227633c28ab1f5272f1f80e123a7f71d37dec",
+    "libigl-harmonic": "21bc2d7789f2a244e9bd8c02abc227633c28ab1f5272f1f80e123a7f71d37dec"
+  },
+  "quality_findings": 14,
+  "expected_rejections": 1,
+  "result": "research_executed_with_findings"
+}

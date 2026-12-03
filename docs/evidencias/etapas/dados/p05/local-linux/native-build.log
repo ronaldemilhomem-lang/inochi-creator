@@ -1,0 +1,6 @@
+$ cmake --build /workspace/scratch/4d010efdaf56/inochi-p05/build/p05/local-final/native --config Release --parallel 2
+[ 50%] Building CXX object CMakeFiles/p05_libigl.dir/driver.cpp.o
+[100%] Linking CXX executable p05_libigl
+[100%] Built target p05_libigl
+
+[exit 0]
