@@ -213,8 +213,10 @@
     "não abre": "S2",
     "diferença visual não documentada": "S3"
    },
-   "status": "definido",
-   "complementado_por": "PR #2 (QC-INP)"
+   "status": "parcial",
+   "complementado_por": "PR #2 (QC-INP)",
+   "automacao": "tools/a06_roundtrip.py --export (CI 47092714420): Aka exporta com as opções padrão, 26/26 poses idênticas; Midori só exporta com atlas 4096, 25/26 poses na M13; achados A06-QC06-ATLAS, -MIDORI-PADRAO e -MIDORI-POSE; falta abrir no Inochi Session",
+   "evidencia": "docs/evidencias/etapas/A06.md"
   },
   {
    "id": "QC07",

@@ -6,7 +6,7 @@
 | A03 | Concluída: 35 commits inventariados; quatro patches de PRs e três forks avaliados no escopo documentado | CSV por commit, snapshots com hashes, ADR-001 e relatório A03; aprovação de build permanece pendente. |
 | A04 | Concluída: 38 dependências fixadas por SHA sem registro DUB; original e fork compilados em Windows x64 (CI) e Linux; ADR-002 | BASE.lock schema 2, `dub.selections.json` versionado, relatório A04 e anotações do CI; combinação selecionada, não aprovada. |
 | A05 | Concluída: dois builds limpos por execução; Windows idêntico bit a bit com `/Brepro` (ADR-003); `.exe` executado no runner com Mesa llvmpipe; logs integrais retidos | Relatório A05, `dados/a05/`, runs 46561867987 e 46563899349. |
-| A06 | Em andamento desde 02/12/2026 (`inochivtuber/a06-baseline`): QC04 aprovado (25/25 aberturas); QC05 com 5/5 modelos; QC09 com 16/18 inválidos recusados (CI 47026621740). Executar casos de abrir/salvar/exportar e recuperação; empacotar referência | Fixtures autorizadas, comparação de arquivos/render e pacote de referência; instalação testada. |
+| A06 | Em andamento desde 02/12/2026 (`inochivtuber/a06-baseline`): QC04 aprovado (25/25 aberturas); QC05 com 5/5 modelos; QC09 com 16/18 inválidos recusados (CI 47026621740); QC06 sem o Session: Aka 26/26 poses, Midori só com atlas 4096 e 25/26 (CI 47092714420). Executar casos de abrir/salvar/exportar e recuperação; empacotar referência | Fixtures autorizadas, comparação de arquivos/render e pacote de referência; instalação testada. |
 
 Q01, P01/P02 e análise de CI podem avançar sem adicionar recursos dependentes ao aplicativo. Não tratar a versão escolhida automaticamente pelo resolvedor DUB como aprovada. A escolha de runtime para ossos/física permanece em P06 antes de D04–D06.
 
