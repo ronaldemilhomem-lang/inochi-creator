@@ -42,6 +42,16 @@ class PackageTests(unittest.TestCase):
         self.assertIn("NÃO DISTRIBUA", readme)
         self.assertIn("marca-inochi2d", readme)
 
+    def test_blockers_match_the_license_audit(self):
+        import subprocess
+        inventory = json.loads((ROOT / "docs/licencas/inventario.json").read_text(encoding="utf-8"))
+        mine = package.distribution_blockers(inventory)
+        audit = json.loads(subprocess.run([sys.executable, str(ROOT / "tools/license_audit.py"), "check"],
+                                          capture_output=True, text=True).stdout)
+        self.assertEqual(mine["blocked_assets"], audit["blocked_assets"])
+        self.assertEqual(mine["distributed_not_approved"], audit["distributed_not_approved"])
+        self.assertFalse(mine["distribution_approved"])
+
     def test_missing_executable_is_refused(self):
         (self.out / "inochi-creator.exe").unlink()
         with self.assertRaises(ValueError):

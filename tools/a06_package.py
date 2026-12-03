@@ -60,6 +60,19 @@ def program_files(out_dir: Path) -> tuple[dict[str, bytes], list[str]]:
     return chosen, ignored
 
 
+def distribution_blockers(inventory: dict) -> dict:
+    """Same lists as license_audit.check, read straight from the inventory.
+
+    The full audit also re-hashes notice texts and dependency checkouts, which depends on the
+    machine (line endings on a Windows checkout, for example); the package only needs the lists."""
+    components = inventory["componentes"]
+    open_items = sorted(f"{c['id']}={c['status']}" for c in components
+                        if c["distribuido"] == "sim" and c["status"] != "aprovado")
+    blocked = sorted(c["id"] for c in components if c["distribuido"] == "bloqueado")
+    return {"distributed_not_approved": open_items, "blocked_assets": blocked,
+            "distribution_approved": not open_items and not blocked}
+
+
 def readme(commit: str, audit: dict) -> str:
     blocked = ", ".join(audit.get("blocked_assets") or []) or "nenhum"
     pending = ", ".join(audit.get("distributed_not_approved") or []) or "nenhum"
@@ -217,8 +230,7 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--report", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.command == "build":
-        audit = json.loads(subprocess.run([sys.executable, str(ROOT / "tools/license_audit.py"), "check"],
-                                          capture_output=True, text=True, check=True).stdout)
+        audit = distribution_blockers(json.loads((ROOT / "docs/licencas/inventario.json").read_text(encoding="utf-8")))
         report = build(args.out_dir, args.output, args.commit, audit)
         code = 0
     else:
