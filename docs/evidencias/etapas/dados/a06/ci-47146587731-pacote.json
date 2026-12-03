@@ -1,0 +1,52 @@
+{
+ "zip": "InochiVTuber-referencia-09e645dc1f93.zip",
+ "zip_bytes": 22787173,
+ "zip_sha256": "600af46dcfc2b62e6d9da6a544d510fa9baa1d9b9d5196bd63271e8e88f3b25b",
+ "manifesto": {
+  "schema_version": 1,
+  "stage": "A06",
+  "commit": "09e645dc1f93442a86caad2d829eb6faf1766207",
+  "uso": "interno, somente testes",
+  "distribuicao_aprovada": false,
+  "bloqueios": {
+   "ativos": [
+    "imagem-banner",
+    "marca-inochi2d"
+   ],
+   "componentes": [
+    "runtime:msvc=requer_decisao"
+   ]
+  },
+  "arquivos": {
+   "LEIA-ME.txt": {
+    "bytes": 762,
+    "sha256": "8680816bd0c9908934ad21bbff29c1d7544eec97704a270c6a439d2ff2297434"
+   },
+   "LICENSE": {
+    "bytes": 1354,
+    "sha256": "68b68287f310c1c8a5b43352f051f8f44ae103c4b6529326529535469f6e7f9a"
+   },
+   "SBOM-windows-x64.spdx.json": {
+    "bytes": 54599,
+    "sha256": "a374917c73049a416371d87385a49232d529e69345aa96cff1067e26d76095f6"
+   },
+   "SDL2.dll": {
+    "bytes": 1653760,
+    "sha256": "ee57be5cdc71c8d87624bd65ba760802400e8c45aff28b1076bc76ba88f37011"
+   },
+   "THIRD-PARTY-NOTICES.txt": {
+    "bytes": 132866,
+    "sha256": "b62b333c42c1aff47125d47c3adf62eeb581a56526eddec663bb6fe5b351eeb0"
+   },
+   "freetype.dll": {
+    "bytes": 817664,
+    "sha256": "3b560dc7c4aebb4336486f2683823bb20680af7717280ffab9e1728a98317689"
+   },
+   "inochi-creator.exe": {
+    "bytes": 28925952,
+    "sha256": "dcafcb5e2a4e4709a3a7e9011c7adf9c9d15ef06bcfa75010a563d44cbbbabbd"
+   }
+  },
+  "ignorados_de_out": []
+ }
+}
