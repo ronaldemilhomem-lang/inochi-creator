@@ -147,8 +147,9 @@ def run_original(app: Path, exe: str, images: list[Path], work: Path, timeout: f
             {"acao": "automalha", "imagem": str(image), "processador": p, "saida": str(outputs[p])} for p in PROCESSORS],
             timeout, xvfb)
         width, height, alpha = read_png_alpha(image)
-        for name, output in outputs.items():
-            step = next((s for s in run["passos"] if s.get("processador") == name), {})
+        steps = [s for s in run["passos"] if s.get("acao") == "automalha"]
+        for index, (name, output) in enumerate(outputs.items()):
+            step = steps[index] if index < len(steps) else {}
             row = {"imagem": image.name, "gerador": f"original-{name}", "ok": bool(step.get("ok")),
                    "erro": step.get("excecao"), "processo": {k: run[k] for k in ("exit_code", "timeout", "concluido", "crashdumps")}}
             if row["ok"] and output.is_file():
@@ -188,7 +189,9 @@ def main(argv: list[str] | None = None) -> int:
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     failed = [f"{r['imagem']}/{r['gerador']}" for r in rows
               if r["processo"]["timeout"] or r["processo"]["crashdumps"] or r["processo"]["exit_code"] not in (0,)]
-    print("::notice title=p04_original::" + json.dumps({"execucoes": len(rows), "processos_com_falha": failed}, ensure_ascii=False))
+    errors = sorted({r["erro"] for r in rows if r.get("erro")})
+    print("::notice title=p04_original::" + json.dumps({"execucoes": len(rows), "ok": sum(r["ok"] for r in rows),
+                                                        "processos_com_falha": failed, "erros": errors[:5]}, ensure_ascii=False))
     return 0
 
 

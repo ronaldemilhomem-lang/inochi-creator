@@ -160,6 +160,8 @@ void incAutomacaoPasso() {
             case "automalha":
                 string imagem = passo["imagem"].str;
                 string tipo = passo["processador"].str;
+                r["imagem"] = imagem;
+                r["processador"] = tipo;
                 Texture textura = new Texture(ShallowTexture(imagem, 4));
                 Part parte = inCreateSimplePart(textura, null, "p04");
                 MeshData base = parte.getMesh();
@@ -186,8 +188,6 @@ void incAutomacaoPasso() {
                 malha["vertices"] = JSONValue(verts);
                 malha["indices"] = JSONValue(idx);
                 write(passo["saida"].str, malha.toString());
-                r["imagem"] = imagem;
-                r["processador"] = tipo;
                 r["vertices"] = dados.vertices.length;
                 r["triangulos"] = dados.indices.length / 3;
                 r["tempo_ms"] = ms;
