@@ -1,0 +1,6 @@
+$ dub build --root /workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/pilotos/p03-abi/d --skip-registry=all --compiler=ldc2 --build=release --config=estatico --force
+    Starting Performing "release" build using ldc2 for x86_64.
+    Building ivt-abi-piloto ~master: building configuration [estatico]
+     Linking ivt-abi-teste-estatico
+
+[exit 0]

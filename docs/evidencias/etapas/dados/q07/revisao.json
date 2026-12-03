@@ -70,7 +70,7 @@
       ],
       "finding": "Q03-ABI-FINITO-01",
       "severity": "S3 (piloto)",
-      "result": "Entradas finitas podiam produzir infinito com IVT_OK. Revisada validação do resultado float32 antes de qualquer escrita, inclusive no lugar; LIMIT_EXCEEDED, sem clamp nem buffer adicional. IN14/IN15 falharam antes e passam depois; IN16 preserva domínio finito. M16/M17 detectadas por T05, sem aborto. TLS e guard não foram alterados; a exceção MSVC continua limitada a hash, linha, mensagem, contagem e saída 0, a confirmar no CI.",
+      "result": "Entradas finitas podiam produzir infinito com IVT_OK. Revisada validação do resultado float32 antes de qualquer escrita, inclusive no lugar; LIMIT_EXCEEDED, sem clamp nem buffer adicional. IN14/IN15 falharam antes e passam depois; IN16 preserva domínio finito. M16/M17 detectadas por T05, sem aborto. TLS e guard não foram alterados; a exceção MSVC continua limitada a hash, linha, mensagem, contagem e saída 0. Confirmado no CI 47092086109: Clang e MSVC aprovados no escopo; C4505 revisados na linha 392, sem novos avisos. ABI e integrações aprovadas em Linux/Windows; 17/17 mutações detectadas e ASan/UBSan/LSan Linux aprovado conforme política existente.",
       "supersedes_sha256": "840155881551336b6224ff821fa3f2d47b2d163ccf661580caba9dbc9b49900a",
       "sha256": "e9f08782a3ec96aae5474271ff47ca53b0514409cc2d1937377b0759cd2a22e7"
     }

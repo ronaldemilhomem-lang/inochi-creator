@@ -1,0 +1,25 @@
+$ /workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/pilotos/p03-abi/build/execução-ç/ivt-abi-teste-dinamico --modulo libivt_piloto.so --variante-v2 libivt_piloto_v2.so --variante-incompleta libivt_piloto_incompleto.so --caminho-absoluto /workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/pilotos/p03-abi/build/módulos ação/libivt_piloto.so --relatorio /workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/pilotos/p03-abi/build/relatorio-dinamico.json --ambiente Q03 limites numericos, Linux local
+L01 modulo_ausente_fallback      aprovado      0.26 ms 
+L02 versao_maior_incompativel    aprovado      0.91 ms 
+L03 simbolo_ausente              aprovado      0.26 ms 
+L04 bindbc_nome_simples_pasta_unicode aprovado      0.35 ms 
+L05 nativo_caminho_absoluto_unicode aprovado      0.23 ms 
+T01 versao                       aprovado      0.00 ms 
+T02 criar_destruir               aprovado      0.73 ms 
+T03 configuracao_versionada      aprovado     14.10 ms 
+T04 texto_utf8_ida_volta         aprovado      0.65 ms 
+T05 transformacao_ida_volta      aprovado      0.82 ms 
+T06 subdivisao_e_propriedade     aprovado      0.26 ms 
+T07 excecoes_cpp_contidas        aprovado      0.26 ms 
+T08 erro_por_thread              aprovado      0.50 ms 
+T09 cancelamento_e_reentrancia   aprovado      0.76 ms 
+T10 excecao_d_no_callback        aprovado      0.40 ms 
+T11 concorrencia                 aprovado     42.78 ms 
+T12 gc_durante_callback          aprovado      0.55 ms 
+O01 bindbc_caminho_absoluto_unicode observação: carregou
+modo dinamico: 17 aprovados, 0 reprovados; digest 748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4
+==207==LeakSanitizer has encountered a fatal error.
+==207==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+==207==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+
+[exit -6]

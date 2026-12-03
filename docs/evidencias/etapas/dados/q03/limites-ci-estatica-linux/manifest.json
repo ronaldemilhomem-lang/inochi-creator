@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "stage": "Q03",
+  "finding": "Q03-ABI-FINITO-01",
+  "stage_complete": false,
+  "run_id": 47092086109,
+  "job_id": 144203390211,
+  "source_commit": "e5d3fd09c8be1153ace947d04f68de8f228642a6",
+  "job_conclusion": "success",
+  "log_note": "Log integral decodificado pelo conector GitHub, normalizado para LF; relatórios JSON extraídos do passo de exibição.",
+  "files": {
+    "job.log": {
+      "sha256": "c001f276cf3abee18811309f06a7f1eb8b16e5426b6c3816f7b02f271d7e9ba3",
+      "bytes": 236770
+    },
+    "relatorio.json": {
+      "sha256": "1f51d485c0a29cf9357d1ea4f916541c82f43bc7a170ab86166fb45620ee1d31",
+      "bytes": 164340
+    }
+  }
+}

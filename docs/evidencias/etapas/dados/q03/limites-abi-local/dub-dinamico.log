@@ -1,0 +1,7 @@
+$ dub build --root /workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/pilotos/p03-abi/d --skip-registry=all --compiler=ldc2 --build=release --config=dinamico --force
+    Starting Performing "release" build using ldc2 for x86_64.
+    Building bindbc-loader 1.0.3: building configuration [noBC]
+    Building ivt-abi-piloto ~master: building configuration [dinamico]
+     Linking ivt-abi-teste-dinamico
+
+[exit 0]

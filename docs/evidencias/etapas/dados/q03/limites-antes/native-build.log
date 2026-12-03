@@ -1,0 +1,17 @@
+$ cmake --build /workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/build/integracao-q03-limites-antes/cmake --config Release
+[ 11%] Building CXX object CMakeFiles/ivt_piloto_estatico.dir/src/ivt_piloto.cpp.o
+[ 22%] Linking CXX static library saida/libivt_piloto_estatico.a
+[ 22%] Built target ivt_piloto_estatico
+[ 33%] Building CXX object CMakeFiles/ivt_piloto.dir/src/ivt_piloto.cpp.o
+[ 44%] Linking CXX shared library saida/libivt_piloto.so
+[ 44%] Built target ivt_piloto
+[ 55%] Building CXX object CMakeFiles/ivt_piloto_v2.dir/src/ivt_piloto.cpp.o
+[ 66%] Linking CXX shared library saida/libivt_piloto_v2.so
+[ 66%] Built target ivt_piloto_v2
+[ 77%] Building CXX object CMakeFiles/ivt_piloto_incompleto.dir/src/ivt_piloto.cpp.o
+[ 88%] Linking CXX shared library saida/libivt_piloto_incompleto.so
+[ 88%] Built target ivt_piloto_incompleto
+[100%] Building C object CMakeFiles/ivt_piloto_cabecalho_c.dir/src/cabecalho_c.c.o
+[100%] Built target ivt_piloto_cabecalho_c
+
+[exit 0]

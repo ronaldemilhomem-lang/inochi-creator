@@ -1,0 +1,540 @@
+﻿2026-12-03T11:03:02.0757659Z Current runner version: '2.338.2'
+2026-12-03T11:03:02.0775074Z ##[group]Runner Image Provisioner
+2026-12-03T11:03:02.0775780Z Hosted Compute Agent
+2026-12-03T11:03:02.0776210Z Version: 20261111.635
+2026-12-03T11:03:02.0776718Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T11:03:02.0777300Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T11:03:02.0777818Z Worker ID: {a88df54b-7f51-4567-b68e-6031e7b65c9b}
+2026-12-03T11:03:02.0778594Z Region: us-west-2
+2026-12-03T11:03:02.0779007Z Cloud: AWS
+2026-12-03T11:03:02.0779410Z ##[endgroup]
+2026-12-03T11:03:02.0780386Z ##[group]Operating System
+2026-12-03T11:03:02.0780923Z Ubuntu
+2026-12-03T11:03:02.0781305Z 24.04.5
+2026-12-03T11:03:02.0781674Z LTS
+2026-12-03T11:03:02.0782053Z ##[endgroup]
+2026-12-03T11:03:02.0782467Z ##[group]Runner Image
+2026-12-03T11:03:02.0782881Z Image: ubuntu-24.04
+2026-12-03T11:03:02.0783317Z Version: 20261122.23.1
+2026-12-03T11:03:02.0784290Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T11:03:02.0785565Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-12-03T11:03:02.0786435Z ##[endgroup]
+2026-12-03T11:03:02.0787336Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T11:03:02.0789105Z Contents: read
+2026-12-03T11:03:02.0789585Z Metadata: read
+2026-12-03T11:03:02.0789989Z ##[endgroup]
+2026-12-03T11:03:02.0791538Z Secret source: Actions
+2026-12-03T11:03:02.0792203Z Cache mode: write
+2026-12-03T11:03:02.0792846Z Prepare workflow directory
+2026-12-03T11:03:02.1055557Z Prepare all required actions
+2026-12-03T11:03:02.1105434Z Getting action download info
+2026-12-03T11:03:02.5976379Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T11:03:04.0253327Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T11:03:04.1912345Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T11:03:04.5315181Z Complete job name: Integracao Q03 - ubuntu-24.04
+2026-12-03T11:03:04.5892379Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T11:03:04.5892938Z with:
+2026-12-03T11:03:04.5893208Z   persist-credentials: false
+2026-12-03T11:03:04.5893526Z   repository: ronaldemilhomem-lang/inochi-creator
+2026-12-03T11:03:04.5895505Z   token: ***
+2026-12-03T11:03:04.5895896Z   ssh-strict: true
+2026-12-03T11:03:04.5896169Z   ssh-user: git
+2026-12-03T11:03:04.5896416Z   clean: true
+2026-12-03T11:03:04.5896681Z   sparse-checkout-cone-mode: true
+2026-12-03T11:03:04.5896999Z   fetch-depth: 1
+2026-12-03T11:03:04.5897269Z   fetch-tags: false
+2026-12-03T11:03:04.5897543Z   show-progress: true
+2026-12-03T11:03:04.5897811Z   lfs: false
+2026-12-03T11:03:04.5898272Z   submodules: false
+2026-12-03T11:03:04.5898612Z   set-safe-directory: true
+2026-12-03T11:03:04.5898938Z   allow-unsafe-pr-checkout: false
+2026-12-03T11:03:04.5899383Z env:
+2026-12-03T11:03:04.5899632Z   PYTHONUTF8: 1
+2026-12-03T11:03:04.5899880Z ##[endgroup]
+2026-12-03T11:03:07.7811448Z Syncing repository: ronaldemilhomem-lang/inochi-creator
+2026-12-03T11:03:07.7813150Z ##[group]Getting Git version info
+2026-12-03T11:03:07.7813780Z Working directory is '/home/runner/work/inochi-creator/inochi-creator'
+2026-12-03T11:03:07.7814567Z [command]/usr/bin/git version
+2026-12-03T11:03:07.8870312Z git version 2.56.1
+2026-12-03T11:03:07.8884329Z ##[endgroup]
+2026-12-03T11:03:07.8891343Z Temporarily overriding HOME='/home/runner/work/_temp/0f8cedd1-1c79-4afe-9d00-0573a3bd6a0e' before making global git config changes
+2026-12-03T11:03:07.8892341Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T11:03:07.8895328Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/inochi-creator/inochi-creator
+2026-12-03T11:03:07.9309459Z Deleting the contents of '/home/runner/work/inochi-creator/inochi-creator'
+2026-12-03T11:03:07.9311724Z ##[group]Determining repository object format
+2026-12-03T11:03:07.9312873Z ##[endgroup]
+2026-12-03T11:03:07.9313331Z ##[group]Initializing the repository
+2026-12-03T11:03:07.9315644Z [command]/usr/bin/git init /home/runner/work/inochi-creator/inochi-creator
+2026-12-03T11:03:07.9851348Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T11:03:07.9851989Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T11:03:07.9852423Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T11:03:07.9852747Z hint: call:
+2026-12-03T11:03:07.9852997Z hint:
+2026-12-03T11:03:07.9853346Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T11:03:07.9853640Z hint:
+2026-12-03T11:03:07.9853950Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T11:03:07.9854402Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T11:03:07.9854794Z hint:
+2026-12-03T11:03:07.9855015Z hint: 	git branch -m <name>
+2026-12-03T11:03:07.9855249Z hint:
+2026-12-03T11:03:07.9855578Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T11:03:07.9871705Z Initialized empty Git repository in /home/runner/work/inochi-creator/inochi-creator/.git/
+2026-12-03T11:03:07.9879315Z [command]/usr/bin/git remote add origin https://github.com/ronaldemilhomem-lang/inochi-creator
+2026-12-03T11:03:07.9949456Z ##[endgroup]
+2026-12-03T11:03:07.9950215Z ##[group]Disabling automatic garbage collection
+2026-12-03T11:03:07.9952395Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T11:03:07.9976022Z ##[endgroup]
+2026-12-03T11:03:07.9976544Z ##[group]Setting up auth
+2026-12-03T11:03:07.9976940Z Removing SSH command configuration
+2026-12-03T11:03:07.9980393Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:03:08.0009780Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:03:08.2699137Z Removing HTTP extra header
+2026-12-03T11:03:08.2704384Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:03:08.2729169Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:03:08.2874223Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:03:08.2883946Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:03:08.2906871Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:03:08.3055006Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-61b6be0c-20ee-48ed-a637-57f1d6f9f7dc.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T11:03:08.3084315Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git.path /home/runner/work/_temp/git-credentials-61b6be0c-20ee-48ed-a637-57f1d6f9f7dc.config
+2026-12-03T11:03:08.3107669Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-61b6be0c-20ee-48ed-a637-57f1d6f9f7dc.config
+2026-12-03T11:03:08.3131934Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-61b6be0c-20ee-48ed-a637-57f1d6f9f7dc.config
+2026-12-03T11:03:08.3156360Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-61b6be0c-20ee-48ed-a637-57f1d6f9f7dc.config
+2026-12-03T11:03:08.3176970Z ##[endgroup]
+2026-12-03T11:03:08.3177396Z ##[group]Fetching the repository
+2026-12-03T11:03:08.3182574Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +e5d3fd09c8be1153ace947d04f68de8f228642a6:refs/remotes/origin/inochivtuber/q03-parametros
+2026-12-03T11:03:09.2316588Z From https://github.com/ronaldemilhomem-lang/inochi-creator
+2026-12-03T11:03:09.2317525Z  * [new ref]         e5d3fd09c8be1153ace947d04f68de8f228642a6 -> origin/inochivtuber/q03-parametros
+2026-12-03T11:03:09.2325446Z [command]/usr/bin/git branch --list --remote origin/inochivtuber/q03-parametros
+2026-12-03T11:03:09.2363940Z   origin/inochivtuber/q03-parametros
+2026-12-03T11:03:09.2370262Z [command]/usr/bin/git rev-parse refs/remotes/origin/inochivtuber/q03-parametros
+2026-12-03T11:03:09.2389251Z e5d3fd09c8be1153ace947d04f68de8f228642a6
+2026-12-03T11:03:09.2391272Z ##[endgroup]
+2026-12-03T11:03:09.2392118Z ##[group]Determining the checkout info
+2026-12-03T11:03:09.2392854Z ##[endgroup]
+2026-12-03T11:03:09.2395866Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T11:03:09.2465997Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T11:03:09.2487461Z ##[group]Checking out the ref
+2026-12-03T11:03:09.2490783Z [command]/usr/bin/git checkout --progress --force -B inochivtuber/q03-parametros refs/remotes/origin/inochivtuber/q03-parametros
+2026-12-03T11:03:09.4295811Z Switched to a new branch 'inochivtuber/q03-parametros'
+2026-12-03T11:03:09.4302593Z branch 'inochivtuber/q03-parametros' set up to track 'origin/inochivtuber/q03-parametros'.
+2026-12-03T11:03:09.4310264Z ##[endgroup]
+2026-12-03T11:03:09.4353495Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T11:03:09.4375616Z e5d3fd09c8be1153ace947d04f68de8f228642a6
+2026-12-03T11:03:09.4385411Z ##[group]Removing auth
+2026-12-03T11:03:09.4386040Z Removing SSH command configuration
+2026-12-03T11:03:09.4386519Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:03:09.4414465Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:03:09.4567111Z Removing HTTP extra header
+2026-12-03T11:03:09.4568415Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:03:09.4590295Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:03:09.4740242Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:03:09.4750184Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:03:09.4775433Z includeif.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git.path
+2026-12-03T11:03:09.4775990Z includeif.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git/worktrees/*.path
+2026-12-03T11:03:09.4776435Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T11:03:09.4776781Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T11:03:09.4781479Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git.path
+2026-12-03T11:03:09.4799047Z /home/runner/work/_temp/git-credentials-61b6be0c-20ee-48ed-a637-57f1d6f9f7dc.config
+2026-12-03T11:03:09.4807074Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-61b6be0c\-20ee\-48ed\-a637\-57f1d6f9f7dc\.config
+2026-12-03T11:03:09.4834675Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git/worktrees/*.path
+2026-12-03T11:03:09.4851814Z /home/runner/work/_temp/git-credentials-61b6be0c-20ee-48ed-a637-57f1d6f9f7dc.config
+2026-12-03T11:03:09.4858878Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-61b6be0c\-20ee\-48ed\-a637\-57f1d6f9f7dc\.config
+2026-12-03T11:03:09.4881148Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T11:03:09.4898441Z /github/runner_temp/git-credentials-61b6be0c-20ee-48ed-a637-57f1d6f9f7dc.config
+2026-12-03T11:03:09.4903911Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-61b6be0c\-20ee\-48ed\-a637\-57f1d6f9f7dc\.config
+2026-12-03T11:03:09.4927867Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T11:03:09.4944991Z /github/runner_temp/git-credentials-61b6be0c-20ee-48ed-a637-57f1d6f9f7dc.config
+2026-12-03T11:03:09.4950483Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-61b6be0c\-20ee\-48ed\-a637\-57f1d6f9f7dc\.config
+2026-12-03T11:03:09.4973486Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:03:09.5115819Z Removing credentials config '/home/runner/work/_temp/git-credentials-61b6be0c-20ee-48ed-a637-57f1d6f9f7dc.config'
+2026-12-03T11:03:09.5122803Z ##[endgroup]
+2026-12-03T11:03:09.5328416Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T11:03:09.5328775Z with:
+2026-12-03T11:03:09.5329019Z   python-version: 3.13.17
+2026-12-03T11:03:09.5329285Z   check-latest: false
+2026-12-03T11:03:09.5331029Z   token: ***
+2026-12-03T11:03:09.5331349Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T11:03:09.5331693Z   update-environment: true
+2026-12-03T11:03:09.5331941Z   allow-prereleases: false
+2026-12-03T11:03:09.5332198Z   freethreaded: false
+2026-12-03T11:03:09.5332429Z env:
+2026-12-03T11:03:09.5332639Z   PYTHONUTF8: 1
+2026-12-03T11:03:09.5332847Z ##[endgroup]
+2026-12-03T11:03:09.6182918Z ##[group]Installed versions
+2026-12-03T11:03:09.6855739Z Version 3.13.17 was not found in the local cache
+2026-12-03T11:03:10.8541374Z Version 3.13.17 is available for downloading
+2026-12-03T11:03:10.8542186Z Download from "https://github.com/actions/python-versions/releases/download/3.13.17-39711892467/python-3.13.17-linux-24.04-x64.tar.gz"
+2026-12-03T11:03:11.6529075Z Extract downloaded archive
+2026-12-03T11:03:11.6656411Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/cee47096-ca50-4680-9dcf-6c21edb11ac7 -f /home/runner/work/_temp/4c0cebf6-1d2f-476d-b9f2-11d8d88b990d
+2026-12-03T11:03:13.4433325Z Execute installation script
+2026-12-03T11:03:13.4506239Z Check if Python hostedtoolcache folder exist...
+2026-12-03T11:03:13.4506714Z Create Python 3.13.17 folder
+2026-12-03T11:03:13.4514200Z Copy Python binaries to hostedtoolcache folder
+2026-12-03T11:03:13.6620463Z Create additional symlinks (Required for the UsePythonVersion Azure Pipelines task and the setup-python GitHub Action)
+2026-12-03T11:03:13.6648182Z Upgrading pip...
+2026-12-03T11:03:15.3012857Z Collecting pip
+2026-12-03T11:03:15.3552643Z Downloading pip-26.3-py3-none-any.whl.metadata (4.6 kB)
+2026-12-03T11:03:15.3675639Z Downloading pip-26.3-py3-none-any.whl (2.0 MB)
+2026-12-03T11:03:15.4994327Z ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 17.1 MB/s  0:00:00
+2026-12-03T11:03:15.4994669Z 
+2026-12-03T11:03:15.5994465Z Installing collected packages: pip
+2026-12-03T11:03:15.5994807Z   Attempting uninstall: pip
+2026-12-03T11:03:15.6010701Z Found existing installation: pip 26.2.2
+2026-12-03T11:03:15.6180122Z Uninstalling pip-26.2.2:
+2026-12-03T11:03:15.6213789Z Successfully uninstalled pip-26.2.2
+2026-12-03T11:03:16.2423941Z Successfully installed pip-26.3
+2026-12-03T11:03:16.2946335Z Create complete file
+2026-12-03T11:03:16.2971061Z Successfully set up CPython (3.13.17)
+2026-12-03T11:03:16.2972367Z ##[endgroup]
+2026-12-03T11:03:16.3092385Z ##[group]Run python tools/setup_ldc.py --destination "/home/runner/work/_temp/ivt-ldc"
+2026-12-03T11:03:16.3092943Z [36;1mpython tools/setup_ldc.py --destination "/home/runner/work/_temp/ivt-ldc"[0m
+2026-12-03T11:03:16.8608499Z shell: /usr/bin/bash -e {0}
+2026-12-03T11:03:16.8608792Z env:
+2026-12-03T11:03:16.8609074Z   PYTHONUTF8: 1
+2026-12-03T11:03:16.8609397Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:03:16.8609936Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib/pkgconfig
+2026-12-03T11:03:16.8610352Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:03:16.8610696Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:03:16.8611049Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:03:16.8611405Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib
+2026-12-03T11:03:16.8611770Z ##[endgroup]
+2026-12-03T11:03:22.5147072Z {"compiler_bin": "/home/runner/work/_temp/ivt-ldc/ldc2-1.40.0-linux-x86_64/bin", "sha256": "0da61ed2ea96583aa0ccbeb00f8d78983b23d1e87b84a6f2098eb12059475b27", "version": "1.40.0", "production_approved": false}
+2026-12-03T11:03:22.5279946Z ##[group]Run python tools/run_integration_tests.py --prepare-deps
+2026-12-03T11:03:22.5280400Z [36;1mpython tools/run_integration_tests.py --prepare-deps[0m
+2026-12-03T11:03:22.5304431Z shell: /usr/bin/bash -e {0}
+2026-12-03T11:03:22.5304767Z env:
+2026-12-03T11:03:22.5304985Z   PYTHONUTF8: 1
+2026-12-03T11:03:22.5305252Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:03:22.5305737Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib/pkgconfig
+2026-12-03T11:03:22.5306116Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:03:22.5306476Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:03:22.5306819Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:03:22.5307179Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib
+2026-12-03T11:03:22.5307531Z ##[endgroup]
+2026-12-03T11:04:04.1188375Z {"result": "aprovado_no_escopo_atual", "failures": [], "cases": 16, "stage_complete": false}
+2026-12-03T11:04:04.1292220Z ##[group]Run from pathlib import Path
+2026-12-03T11:04:04.1292566Z [36;1mfrom pathlib import Path[0m
+2026-12-03T11:04:04.1292853Z [36;1mp = Path("artifacts/integracao-q03.json")[0m
+2026-12-03T11:04:04.1293287Z [36;1mprint(p.read_text(encoding="utf-8") if p.exists() else "Relatorio ausente; consultar logs.")[0m
+2026-12-03T11:04:04.1296907Z shell: /opt/hostedtoolcache/Python/3.13.17/x64/bin/python {0}
+2026-12-03T11:04:04.1297252Z env:
+2026-12-03T11:04:04.1297480Z   PYTHONUTF8: 1
+2026-12-03T11:04:04.1297784Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:04:04.1298343Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib/pkgconfig
+2026-12-03T11:04:04.1298697Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:04:04.1299078Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:04:04.1299430Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:04:04.1300066Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib
+2026-12-03T11:04:04.1300361Z ##[endgroup]
+2026-12-03T11:04:04.1454110Z {
+2026-12-03T11:04:04.1454750Z   "schema_version": 1,
+2026-12-03T11:04:04.1455106Z   "stage": "Q03",
+2026-12-03T11:04:04.1455559Z   "source_commit": "e5d3fd09c8be1153ace947d04f68de8f228642a6",
+2026-12-03T11:04:04.1456024Z   "toolchain": {
+2026-12-03T11:04:04.1456354Z     "cmake": "cmake version 3.31.6",
+2026-12-03T11:04:04.1456791Z     "ldc2": "LDC - the LLVM D compiler (1.40.0):",
+2026-12-03T11:04:04.1457212Z     "dub": "DUB version 1.39.0-beta.1, built on Dec 15 2024",
+2026-12-03T11:04:04.1457673Z     "python": "3.13.17",
+2026-12-03T11:04:04.1458310Z     "sistema": "Linux 7.0.0-1018-aws x86_64",
+2026-12-03T11:04:04.1458780Z     "cxx": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+2026-12-03T11:04:04.1459410Z   },
+2026-12-03T11:04:04.1459669Z   "dependencies": {
+2026-12-03T11:04:04.1460020Z     "inochi2d": {
+2026-12-03T11:04:04.1460369Z       "commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+2026-12-03T11:04:04.1460902Z       "tree": "927985bfed8a7c438fc0c7fdbab67a1dfcee9bd4",
+2026-12-03T11:04:04.1461428Z       "patches": [
+2026-12-03T11:04:04.1461913Z         "d2442317d2b61d2b0c5e1d1967676f8a1d3b7fd39862f2363ac09eee248907a9",
+2026-12-03T11:04:04.1462669Z         "4741149321d5b1d0375445e089558d522f375a02ecf9b3b79c82a74bef9840c7",
+2026-12-03T11:04:04.1463323Z         "c445687ee91305aa8d22fbe7acb3c74effaf2395533ec9409b9e1271a1b7a9b4"
+2026-12-03T11:04:04.1463806Z       ]
+2026-12-03T11:04:04.1464080Z     },
+2026-12-03T11:04:04.1464345Z     "imagefmt": {
+2026-12-03T11:04:04.1464783Z       "commit": "6a3a974031843bb99048ab02f216435ceafec03d",
+2026-12-03T11:04:04.1465240Z       "tree": "c619ee4cda644c31ea3c856366375fc07404a65b",
+2026-12-03T11:04:04.1465641Z       "patches": []
+2026-12-03T11:04:04.1466085Z     },
+2026-12-03T11:04:04.1466384Z     "inmath": {
+2026-12-03T11:04:04.1466806Z       "commit": "c126d978e2034675dbd58eb110e735ba91b805ab",
+2026-12-03T11:04:04.1467431Z       "tree": "e7aee84fb8bf157ee47d99eeb87ecc60f655f402",
+2026-12-03T11:04:04.1467874Z       "patches": []
+2026-12-03T11:04:04.1468470Z     },
+2026-12-03T11:04:04.1468819Z     "i2d-opengl": {
+2026-12-03T11:04:04.1469239Z       "commit": "985ab89dd82aafc7f0733e855096a38b4a612762",
+2026-12-03T11:04:04.1469687Z       "tree": "a204d330f5140c504dd225e30bad3ca25990cf19",
+2026-12-03T11:04:04.1470064Z       "patches": []
+2026-12-03T11:04:04.1470412Z     },
+2026-12-03T11:04:04.1470707Z     "fghj": {
+2026-12-03T11:04:04.1471071Z       "commit": "cb73df65e289c820e801c62401c8048c03c806bf",
+2026-12-03T11:04:04.1471528Z       "tree": "f4db6e2e646db186faee9351c153d2522685e4dd",
+2026-12-03T11:04:04.1471920Z       "patches": []
+2026-12-03T11:04:04.1472260Z     },
+2026-12-03T11:04:04.1472519Z     "numem": {
+2026-12-03T11:04:04.1472903Z       "commit": "eec2a935d8cdcae32efce08f8e0023c69b2c38f7",
+2026-12-03T11:04:04.1473366Z       "tree": "3eda895830c8a3986a19177d8c386831d51832e8",
+2026-12-03T11:04:04.1473747Z       "patches": []
+2026-12-03T11:04:04.1474223Z     },
+2026-12-03T11:04:04.1474490Z     "bcaa": {
+2026-12-03T11:04:04.1474842Z       "commit": "88c9ca896e584ce4c25abc1a3b55d198df73daea",
+2026-12-03T11:04:04.1475310Z       "tree": "db10534853220acef8d917d71b8986ca39c43d1c",
+2026-12-03T11:04:04.1475852Z       "patches": []
+2026-12-03T11:04:04.1476185Z     },
+2026-12-03T11:04:04.1476445Z     "mir-core": {
+2026-12-03T11:04:04.1476782Z       "commit": "4397b03a804b0368100e99252016c7b32aa562d1",
+2026-12-03T11:04:04.1477259Z       "tree": "ba93f5ffaa80777aaf5afaa6faceafd754471d3d",
+2026-12-03T11:04:04.1477641Z       "patches": []
+2026-12-03T11:04:04.1478327Z     },
+2026-12-03T11:04:04.1478666Z     "mir-algorithm": {
+2026-12-03T11:04:04.1479060Z       "commit": "ba6d483de5024101d15e3609bd5f3461e4aa1d3a",
+2026-12-03T11:04:04.1479599Z       "tree": "777d1511e9ece4a1cdccc18a378f5faa1e723c30",
+2026-12-03T11:04:04.1480083Z       "patches": []
+2026-12-03T11:04:04.1480397Z     },
+2026-12-03T11:04:04.1480683Z     "bindbc-loader": {
+2026-12-03T11:04:04.1481075Z       "commit": "7a909f39681616399197511d0f002c405c386b5e",
+2026-12-03T11:04:04.1481546Z       "tree": "f92e3ded27762d6f674ec20f6100e31e52bf9495",
+2026-12-03T11:04:04.1481963Z       "patches": []
+2026-12-03T11:04:04.1482358Z     }
+2026-12-03T11:04:04.1482634Z   },
+2026-12-03T11:04:04.1482913Z   "steps": {
+2026-12-03T11:04:04.1483202Z     "configure": {
+2026-12-03T11:04:04.1484150Z       "comando": "cmake -S /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/modulo -B /home/runner/work/inochi-creator/inochi-creator/build/integracao-q03/cmake -DCMAKE_BUILD_TYPE=Release",
+2026-12-03T11:04:04.1485057Z       "codigo_saida": 0,
+2026-12-03T11:04:04.1485401Z       "segundos": 5.486,
+2026-12-03T11:04:04.1485920Z       "log": "/home/runner/work/inochi-creator/inochi-creator/build/integracao-q03/logs/configure.log",
+2026-12-03T11:04:04.1486812Z       "log_sha256": "af82eab2e58666b601a1a24d4d269d89c67efa4b3e3c7b7739313e2dc2b62f6d"
+2026-12-03T11:04:04.1487288Z     },
+2026-12-03T11:04:04.1487548Z     "native-build": {
+2026-12-03T11:04:04.1488391Z       "comando": "cmake --build /home/runner/work/inochi-creator/inochi-creator/build/integracao-q03/cmake --config Release",
+2026-12-03T11:04:04.1489023Z       "codigo_saida": 0,
+2026-12-03T11:04:04.1489302Z       "segundos": 13.933,
+2026-12-03T11:04:04.1489740Z       "log": "/home/runner/work/inochi-creator/inochi-creator/build/integracao-q03/logs/native-build.log",
+2026-12-03T11:04:04.1490354Z       "log_sha256": "8d2bd55619b75455450fe56660b02f3294ecfa01d634faed25c39a76083f19f1"
+2026-12-03T11:04:04.1490745Z     },
+2026-12-03T11:04:04.1490963Z     "d-build": {
+2026-12-03T11:04:04.1495426Z       "comando": "ldc2 -i -release -O -of=/home/runner/work/inochi-creator/inochi-creator/build/integracao-q03/contratos -J/home/runner/work/inochi-creator/inochi-creator/.deps/inochi2d/shaders -I/home/runner/work/inochi-creator/inochi-creator/tests/unidade/source -d-version=InDoesRender -d-version=GL_32 -d-version=GL_ARB_gl_spirv -d-version=GL_KHR_blend_equation_advanced -d-version=GL_ARB_texture_filter_anisotropic -I/home/runner/work/inochi-creator/inochi-creator/.deps/inochi2d -I/home/runner/work/inochi-creator/inochi-creator/.deps/inochi2d/source -I/home/runner/work/inochi-creator/inochi-creator/.deps/imagefmt -I/home/runner/work/inochi-creator/inochi-creator/.deps/inmath -I/home/runner/work/inochi-creator/inochi-creator/.deps/i2d-opengl -I/home/runner/work/inochi-creator/inochi-creator/.deps/i2d-opengl/source -I/home/runner/work/inochi-creator/inochi-creator/.deps/fghj -I/home/runner/work/inochi-creator/inochi-creator/.deps/fghj/source -I/home/runner/work/inochi-creator/inochi-creator/.deps/numem -I/home/runner/work/inochi-creator/inochi-creator/.deps/numem/source -I/home/runner/work/inochi-creator/inochi-creator/.deps/bcaa -I/home/runner/work/inochi-creator/inochi-creator/.deps/bcaa/source -I/home/runner/work/inochi-creator/inochi-creator/.deps/mir-core -I/home/runner/work/inochi-creator/inochi-creator/.deps/mir-core/source -I/home/runner/work/inochi-creator/inochi-creator/.deps/mir-algorithm -I/home/runner/work/inochi-creator/inochi-creator/.deps/mir-algorithm/source -I/home/runner/work/inochi-creator/inochi-creator/.deps/bindbc-loader -I/home/runner/work/inochi-creator/inochi-creator/.deps/bindbc-loader/source -I/home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/d/source -d-version=IvtPilotoDinamico -link-defaultlib-shared=false /home/runner/work/inochi-creator/inochi-creator/tests/integracao/source/contratos.d",
+2026-12-03T11:04:04.1500252Z       "codigo_saida": 0,
+2026-12-03T11:04:04.1500510Z       "segundos": 15.936,
+2026-12-03T11:04:04.1500883Z       "log": "/home/runner/work/inochi-creator/inochi-creator/build/integracao-q03/logs/d-build.log",
+2026-12-03T11:04:04.1501371Z       "log_sha256": "5de3482cd3187d8f381a3cf042642e35363d469d491c3ac4afef7ceea3ecd904"
+2026-12-03T11:04:04.1501702Z     },
+2026-12-03T11:04:04.1501924Z     "run": {
+2026-12-03T11:04:04.1503758Z       "comando": "/home/runner/work/inochi-creator/inochi-creator/build/integracao-q03/contratos --module /home/runner/work/inochi-creator/inochi-creator/build/integracao-q03/módulos ação/libivt_piloto.so --v2 /home/runner/work/inochi-creator/inochi-creator/build/integracao-q03/módulos ação/libivt_piloto_v2.so --incomplete /home/runner/work/inochi-creator/inochi-creator/build/integracao-q03/módulos ação/libivt_piloto_incompleto.so --report /home/runner/work/inochi-creator/inochi-creator/build/integracao-q03/cases.json",
+2026-12-03T11:04:04.1505095Z       "codigo_saida": 0,
+2026-12-03T11:04:04.1505322Z       "segundos": 0.003,
+2026-12-03T11:04:04.1505658Z       "log": "/home/runner/work/inochi-creator/inochi-creator/build/integracao-q03/logs/run.log",
+2026-12-03T11:04:04.1506241Z       "log_sha256": "b2d6cf6700dc94e4b2351f42192ad5c0d003283bed837235f0b97d5cbd31f09c"
+2026-12-03T11:04:04.1506634Z     }
+2026-12-03T11:04:04.1506924Z   },
+2026-12-03T11:04:04.1507130Z   "failures": [],
+2026-12-03T11:04:04.1507339Z   "gaps": [
+2026-12-03T11:04:04.1507656Z     "Production IPC not implemented: no IPC approval claimed.",
+2026-12-03T11:04:04.1508230Z     "Session/runtime integration awaits runtime selection and real model fixtures.",
+2026-12-03T11:04:04.1508648Z     "No UI, GPU, clean Windows or installation qualification."
+2026-12-03T11:04:04.1508944Z   ],
+2026-12-03T11:04:04.1509144Z   "source_sha256": {
+2026-12-03T11:04:04.1509586Z     "tests/integracao/source/contratos.d": "0d8699b33c692525b783ed6828fcba2cc49b3ff188f56fd6a938bdc165c3989b",
+2026-12-03T11:04:04.1510091Z     "BASE.lock": "88ce7c0785d6341d1558b0d3e2e70985aa285eb9f78cb15dcbb126a908feb0d1",
+2026-12-03T11:04:04.1510608Z     "pilotos/p03-abi/modulo/src/ivt_piloto.cpp": "e9f08782a3ec96aae5474271ff47ca53b0514409cc2d1937377b0759cd2a22e7",
+2026-12-03T11:04:04.1511199Z     "pilotos/p03-abi/modulo/include/ivt_piloto.h": "2eeab432bc74befef938f0b62059ed082218ee0509446354b1100c6b10fcbc68",
+2026-12-03T11:04:04.1511802Z     "pilotos/p03-abi/d/source/ivt/piloto/package.d": "e21dbd7a6237bebe6224349cf4a1df3ce5c7b674979a8c46901e6c5d90229e5f",
+2026-12-03T11:04:04.1512405Z     "tools/run_integration_tests.py": "8fc1bc1756b1aaf1130187ec55aaef60ed13127bcc4a788d56f2f714ede8d562"
+2026-12-03T11:04:04.1512820Z   },
+2026-12-03T11:04:04.1513023Z   "native_sha256": {
+2026-12-03T11:04:04.1513346Z     "ivt_piloto": "f7cd801775616b03726082e38c901e71bc08161260f6e76b923d0736d229edb0",
+2026-12-03T11:04:04.1513791Z     "ivt_piloto_v2": "185d6da9ca1d588ec79a2c75b82d46df0bbc78d0df44ad4706ae2479db780c47",
+2026-12-03T11:04:04.1514294Z     "ivt_piloto_incompleto": "4d0f1a778faf462828de0707ad7c05458c140f808c97fc883c351aa6a23bd152"
+2026-12-03T11:04:04.1514655Z   },
+2026-12-03T11:04:04.1514836Z   "suite": {
+2026-12-03T11:04:04.1515059Z     "cases": [
+2026-12-03T11:04:04.1515266Z       {
+2026-12-03T11:04:04.1515520Z         "detail": "",
+2026-12-03T11:04:04.1515738Z         "id": "IN01",
+2026-12-03T11:04:04.1515941Z         "ms": 0.055,
+2026-12-03T11:04:04.1516190Z         "name": "sdk_abi_json",
+2026-12-03T11:04:04.1516435Z         "native_live_after": 0,
+2026-12-03T11:04:04.1516686Z         "passed": true
+2026-12-03T11:04:04.1516974Z       },
+2026-12-03T11:04:04.1517174Z       {
+2026-12-03T11:04:04.1517381Z         "detail": "",
+2026-12-03T11:04:04.1517591Z         "id": "IN02",
+2026-12-03T11:04:04.1517845Z         "ms": 0.042,
+2026-12-03T11:04:04.1518253Z         "name": "buffer_falha_recupera",
+2026-12-03T11:04:04.1518517Z         "native_live_after": 0,
+2026-12-03T11:04:04.1518775Z         "passed": true
+2026-12-03T11:04:04.1518994Z       },
+2026-12-03T11:04:04.1519190Z       {
+2026-12-03T11:04:04.1519406Z         "detail": "",
+2026-12-03T11:04:04.1519624Z         "id": "IN03",
+2026-12-03T11:04:04.1519971Z         "ms": 0.014,
+2026-12-03T11:04:04.1520249Z         "name": "excecao_cpp_recupera",
+2026-12-03T11:04:04.1520503Z         "native_live_after": 0,
+2026-12-03T11:04:04.1520762Z         "passed": true
+2026-12-03T11:04:04.1520982Z       },
+2026-12-03T11:04:04.1521177Z       {
+2026-12-03T11:04:04.1521399Z         "detail": "",
+2026-12-03T11:04:04.1521619Z         "id": "IN04",
+2026-12-03T11:04:04.1521844Z         "ms": 0.043,
+2026-12-03T11:04:04.1522079Z         "name": "ownership_gc_serializacao",
+2026-12-03T11:04:04.1522335Z         "native_live_after": 0,
+2026-12-03T11:04:04.1522635Z         "passed": true
+2026-12-03T11:04:04.1522847Z       },
+2026-12-03T11:04:04.1523050Z       {
+2026-12-03T11:04:04.1523243Z         "detail": "",
+2026-12-03T11:04:04.1523444Z         "id": "IN05",
+2026-12-03T11:04:04.1523689Z         "ms": 0.01,
+2026-12-03T11:04:04.1523922Z         "name": "cancelamento_sem_aplicar",
+2026-12-03T11:04:04.1524194Z         "native_live_after": 0,
+2026-12-03T11:04:04.1524435Z         "passed": true
+2026-12-03T11:04:04.1524648Z       },
+2026-12-03T11:04:04.1524890Z       {
+2026-12-03T11:04:04.1525083Z         "detail": "",
+2026-12-03T11:04:04.1525294Z         "id": "IN06",
+2026-12-03T11:04:04.1525578Z         "ms": 0.027,
+2026-12-03T11:04:04.1525809Z         "name": "callback_falha_gc",
+2026-12-03T11:04:04.1526093Z         "native_live_after": 0,
+2026-12-03T11:04:04.1526327Z         "passed": true
+2026-12-03T11:04:04.1526532Z       },
+2026-12-03T11:04:04.1526742Z       {
+2026-12-03T11:04:04.1526936Z         "detail": "",
+2026-12-03T11:04:04.1527202Z         "id": "IN07",
+2026-12-03T11:04:04.1527410Z         "ms": 0.031,
+2026-12-03T11:04:04.1527634Z         "name": "modulo_ausente_preserva_sdk",
+2026-12-03T11:04:04.1528114Z         "native_live_after": 0,
+2026-12-03T11:04:04.1528362Z         "passed": true
+2026-12-03T11:04:04.1528598Z       },
+2026-12-03T11:04:04.1528794Z       {
+2026-12-03T11:04:04.1528991Z         "detail": "",
+2026-12-03T11:04:04.1529217Z         "id": "IN08",
+2026-12-03T11:04:04.1529492Z         "ms": 0.064,
+2026-12-03T11:04:04.1529744Z         "name": "abi_incompativel_recupera",
+2026-12-03T11:04:04.1530024Z         "native_live_after": 0,
+2026-12-03T11:04:04.1530263Z         "passed": true
+2026-12-03T11:04:04.1530492Z       },
+2026-12-03T11:04:04.1530681Z       {
+2026-12-03T11:04:04.1530921Z         "detail": "",
+2026-12-03T11:04:04.1531137Z         "id": "IN09",
+2026-12-03T11:04:04.1531347Z         "ms": 0.05,
+2026-12-03T11:04:04.1531592Z         "name": "simbolo_ausente_recupera",
+2026-12-03T11:04:04.1531858Z         "native_live_after": 0,
+2026-12-03T11:04:04.1532095Z         "passed": true
+2026-12-03T11:04:04.1532328Z       },
+2026-12-03T11:04:04.1532517Z       {
+2026-12-03T11:04:04.1532714Z         "detail": "",
+2026-12-03T11:04:04.1532931Z         "id": "IN10",
+2026-12-03T11:04:04.1533169Z         "ms": 0.013,
+2026-12-03T11:04:04.1533417Z         "name": "xy_impar_transformacao",
+2026-12-03T11:04:04.1533676Z         "native_live_after": 0,
+2026-12-03T11:04:04.1533910Z         "passed": true
+2026-12-03T11:04:04.1534135Z       },
+2026-12-03T11:04:04.1534340Z       {
+2026-12-03T11:04:04.1534542Z         "detail": "",
+2026-12-03T11:04:04.1534750Z         "id": "IN11",
+2026-12-03T11:04:04.1534951Z         "ms": 0.007,
+2026-12-03T11:04:04.1535204Z         "name": "xy_impar_subdivisao",
+2026-12-03T11:04:04.1535507Z         "native_live_after": 0,
+2026-12-03T11:04:04.1535746Z         "passed": true
+2026-12-03T11:04:04.1536029Z       },
+2026-12-03T11:04:04.1536210Z       {
+2026-12-03T11:04:04.1536430Z         "detail": "",
+2026-12-03T11:04:04.1536661Z         "id": "IN12",
+2026-12-03T11:04:04.1536875Z         "ms": 0.032,
+2026-12-03T11:04:04.1537117Z         "name": "pose_nativa_deformacao_sdk",
+2026-12-03T11:04:04.1537387Z         "native_live_after": 0,
+2026-12-03T11:04:04.1537676Z         "passed": true
+2026-12-03T11:04:04.1537887Z       },
+2026-12-03T11:04:04.1538248Z       {
+2026-12-03T11:04:04.1538461Z         "detail": "",
+2026-12-03T11:04:04.1538679Z         "id": "IN13",
+2026-12-03T11:04:04.1538910Z         "ms": 0.08,
+2026-12-03T11:04:04.1539179Z         "name": "valores_nativos_parametro_recarregado",
+2026-12-03T11:04:04.1539458Z         "native_live_after": 0,
+2026-12-03T11:04:04.1539719Z         "passed": true
+2026-12-03T11:04:04.1539929Z       },
+2026-12-03T11:04:04.1540167Z       {
+2026-12-03T11:04:04.1540360Z         "detail": "",
+2026-12-03T11:04:04.1540560Z         "id": "IN14",
+2026-12-03T11:04:04.1540796Z         "ms": 0.003,
+2026-12-03T11:04:04.1541024Z         "name": "overflow_preserva_buffer",
+2026-12-03T11:04:04.1541288Z         "native_live_after": 0,
+2026-12-03T11:04:04.1541545Z         "passed": true
+2026-12-03T11:04:04.1541754Z       },
+2026-12-03T11:04:04.1541951Z       {
+2026-12-03T11:04:04.1542146Z         "detail": "",
+2026-12-03T11:04:04.1542378Z         "id": "IN15",
+2026-12-03T11:04:04.1542610Z         "ms": 0.005,
+2026-12-03T11:04:04.1542850Z         "name": "overflow_preserva_entrada_no_lugar",
+2026-12-03T11:04:04.1543137Z         "native_live_after": 0,
+2026-12-03T11:04:04.1543370Z         "passed": true
+2026-12-03T11:04:04.1543569Z       },
+2026-12-03T11:04:04.1543799Z       {
+2026-12-03T11:04:04.1543994Z         "detail": "",
+2026-12-03T11:04:04.1544295Z         "id": "IN16",
+2026-12-03T11:04:04.1544515Z         "ms": 0.01,
+2026-12-03T11:04:04.1544777Z         "name": "limite_float_finito_json",
+2026-12-03T11:04:04.1545064Z         "native_live_after": 0,
+2026-12-03T11:04:04.1545300Z         "passed": true
+2026-12-03T11:04:04.1545512Z       }
+2026-12-03T11:04:04.1545782Z     ],
+2026-12-03T11:04:04.1546025Z     "failed": 0,
+2026-12-03T11:04:04.1546259Z     "passed": 16,
+2026-12-03T11:04:04.1546488Z     "result": "aprovado",
+2026-12-03T11:04:04.1546868Z     "scope": "SDK MeshData / Deformation / Parameter / P03 ABI / JSON; no production IPC or Session runtime",
+2026-12-03T11:04:04.1547330Z     "stage": "Q03"
+2026-12-03T11:04:04.1547562Z   },
+2026-12-03T11:04:04.1547793Z   "result": "aprovado_no_escopo_atual",
+2026-12-03T11:04:04.1548220Z   "stage_complete": false
+2026-12-03T11:04:04.1548443Z }
+2026-12-03T11:04:04.1548557Z 
+2026-12-03T11:04:04.1596416Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T11:04:04.1596814Z with:
+2026-12-03T11:04:04.1597064Z   name: integracao-q03-Linux
+2026-12-03T11:04:04.1597466Z   path: artifacts/integracao-q03.json
+build/integracao-q03/logs/
+build/integracao-q03/cases.json
+
+2026-12-03T11:04:04.1597873Z   if-no-files-found: warn
+2026-12-03T11:04:04.1598332Z   retention-days: 30
+2026-12-03T11:04:04.1598567Z   compression-level: 6
+2026-12-03T11:04:04.1598819Z   overwrite: false
+2026-12-03T11:04:04.1599051Z   include-hidden-files: false
+2026-12-03T11:04:04.1599283Z   archive: true
+2026-12-03T11:04:04.1599557Z env:
+2026-12-03T11:04:04.1599768Z   PYTHONUTF8: 1
+2026-12-03T11:04:04.1600052Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:04:04.1600433Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib/pkgconfig
+2026-12-03T11:04:04.1600800Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:04:04.1601267Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:04:04.1601649Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:04:04.1602021Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib
+2026-12-03T11:04:04.1602323Z ##[endgroup]
+2026-12-03T11:04:04.2658064Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T11:04:04.2659784Z The least common ancestor is /home/runner/work/inochi-creator/inochi-creator. This will be the root directory of the artifact
+2026-12-03T11:04:04.2660382Z With the provided path, there will be 6 files uploaded
+2026-12-03T11:04:04.2663646Z Artifact name is valid!
+2026-12-03T11:04:04.2664065Z Root directory input is valid!
+2026-12-03T11:04:04.8765340Z Uploading artifact: integracao-q03-Linux.zip
+2026-12-03T11:04:04.8792142Z Beginning upload of artifact content to blob storage
+2026-12-03T11:04:05.2778710Z Uploaded bytes 6041
+2026-12-03T11:04:05.3663691Z Finished uploading artifact content to blob storage!
+2026-12-03T11:04:05.3664761Z SHA256 digest of uploaded artifact is 292774488060fa5bf3fcafcc66ef31e8e9839afe5ce39efe337d993da1247d0a
+2026-12-03T11:04:05.3665658Z Finalizing artifact upload
+2026-12-03T11:04:05.9341545Z Artifact integracao-q03-Linux successfully finalized. Artifact ID 15710947170
+2026-12-03T11:04:05.9342390Z Artifact integracao-q03-Linux has been successfully uploaded! Final size is 6041 bytes. Artifact ID is 15710947170
+2026-12-03T11:04:05.9345230Z Artifact download URL: https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/47092086109/artifacts/15710947170
+2026-12-03T11:04:05.9476650Z Post job cleanup.
+2026-12-03T11:04:06.0431031Z Post job cleanup.
+2026-12-03T11:04:06.1103933Z [command]/usr/bin/git version
+2026-12-03T11:04:06.1140598Z git version 2.56.1
+2026-12-03T11:04:06.1169329Z Temporarily overriding HOME='/home/runner/work/_temp/245e1ca9-f545-4398-ac20-963bcfb0f85d' before making global git config changes
+2026-12-03T11:04:06.1170085Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T11:04:06.1173786Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/inochi-creator/inochi-creator
+2026-12-03T11:04:06.1201127Z Removing SSH command configuration
+2026-12-03T11:04:06.1206096Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:04:06.1231088Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:04:06.1393093Z Removing HTTP extra header
+2026-12-03T11:04:06.1397833Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:04:06.1450701Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:04:06.1704165Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:04:06.1704975Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:04:06.1764112Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:04:06.2086650Z Cleaning up orphan processes
+

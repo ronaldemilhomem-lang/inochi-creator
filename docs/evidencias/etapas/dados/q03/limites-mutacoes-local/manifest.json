@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "stage": "Q03",
+  "finding": "Q03-ABI-FINITO-01",
+  "stage_complete": false,
+  "files": {
+    "relatorio.json": {
+      "sha256": "d00701b5de49a7bd262f4b7ab0d7f6030be41ccb5eba0b11ba906b5b1abef6b8",
+      "bytes": 1166
+    }
+  },
+  "source_commit": "3951da26fb5f2c054b3f6c7aae8105f0cb438cc3",
+  "source_tree": "f5117ba69c95dcbf0735130d8c15c710d8ebe8ff",
+  "source_sha256": {
+    "pilotos/p03-abi/modulo/src/ivt_piloto.cpp": "e9f08782a3ec96aae5474271ff47ca53b0514409cc2d1937377b0759cd2a22e7",
+    "pilotos/p03-abi/d/source/tests.d": "8cf3e0621b9b9aa32a3b8bc789d3dbfc1b7af9241bc836faae4ba49d3a1178e8",
+    "tools/abi_pilot_mutations.py": "212fd43b22f980590b45a2340fb24e4c4fdd85fa5ab9b4d311114c027badb561"
+  }
+}
