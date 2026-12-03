@@ -6,85 +6,73 @@
    "descricao": "Disco (r = 180): caso fácil, contorno convexo.",
    "largura": 512,
    "altura": 512,
-   "bytes": 2812,
-   "sha256": "34c6c1969fda966e1f9284c6b17d1acb42263c76e33c75dcb2fa56e61c69b0ea"
+   "sha256_pixels": "c29800f0b94f25e4211341010c1b13bead99c61c02314bf2988c3acc56cacbdd"
   },
   "concavo.png": {
    "descricao": "Estrela de 5 pontas: concavidades fundas.",
    "largura": 512,
    "altura": 512,
-   "bytes": 3270,
-   "sha256": "7fbaadcb36c6568d69553d6711b15563b9b6029abb62630234beb98844c77172"
+   "sha256_pixels": "e62695d2e1a4f48dda83acdd5b42e60b14d2565aeab02687af30124d3b61ab44"
   },
   "anel.png": {
    "descricao": "Anel (r 200 com buraco r 90): a malha não pode cobrir o buraco.",
    "largura": 512,
    "altura": 512,
-   "bytes": 3448,
-   "sha256": "d60081877062b24a5cd88c768cdde01f4ed936767efc29b005034c8607aabb84"
+   "sha256_pixels": "907e1fb8447cc1921420205f74cb87f998b6ecfee00ecc1c329529390e1a2843"
   },
   "ilhas.png": {
    "descricao": "Três discos separados: componentes desconexos.",
    "largura": 512,
    "altura": 512,
-   "bytes": 2930,
-   "sha256": "0eb6670e3c65b78ecf9456022764002c619c190d8f32c6787aadc18dad622135"
+   "sha256_pixels": "79c7a398dcbfc9c36dbf598b9aad613185b8496861776c1017d0eb36f81fab82"
   },
   "buraco_com_ilha.png": {
    "descricao": "Anel com um disco dentro do buraco.",
    "largura": 512,
    "altura": 512,
-   "bytes": 3946,
-   "sha256": "f0b32f08688fcee1a3cc6a9f0e71d57a8c280313b06f041e83903576ece6df51"
+   "sha256_pixels": "974717e5bbab9cc85cc91593a9a12c1a551e811c3cb0c9e2056e022b27f4ea6c"
   },
   "borda_fina.png": {
    "descricao": "Moldura de 3 px e diagonal de 2 px: bordas finas.",
    "largura": 512,
    "altura": 512,
-   "bytes": 3309,
-   "sha256": "cf1e255dda1137a41e893a3edf18dfbe651900f67d4cbe79ca6c7e766f5b7541"
+   "sha256_pixels": "a1f7ef9b9f798d5c0d00318ec966c8c4834a424918d11560651e309eaa28bf4e"
   },
   "alfa_suave.png": {
    "descricao": "Disco com alfa caindo de 255 a 0 até r = 230: transparência parcial.",
    "largura": 512,
    "altura": 512,
-   "bytes": 36251,
-   "sha256": "4efd8a1b1fcde3b44fe0d78883bcbba467e8c4f0c8607ff62b9eb03b4fbda784"
+   "sha256_pixels": "341355d2c3deaea16ededbfaed3ee659b35e5a45f35a169b377fc0b6ff2a5da0"
   },
   "ruido.png": {
    "descricao": "Disco com 2% de pixels opacos isolados ao redor: ruído.",
    "largura": 512,
    "altura": 512,
-   "bytes": 8489,
-   "sha256": "4a63cf1202c8a78c3659b3a8c719f518c2495ebea2e5ac02c738646dce02d35f"
+   "sha256_pixels": "ce19bd1c8dad1e26d72597f446c8d4cfaccbab1b717cdca4a1e2974adc516e56"
   },
   "cheio.png": {
    "descricao": "Imagem toda opaca.",
    "largura": 512,
    "altura": 512,
-   "bytes": 1820,
-   "sha256": "f073b4db153eb0adf6a784f8338cfb6cfb7ff9cde825db05e102044b950735c9"
+   "sha256_pixels": "475e8173f5369e2921fe2a40f7343217fc7fa8032d27c2b9eb7befa2876e2698"
   },
   "vazio.png": {
    "descricao": "Imagem toda transparente: caso extremo.",
    "largura": 512,
    "altura": 512,
-   "bytes": 1812,
-   "sha256": "b1a0ee575d0b9e548306ac41621db254dbfe7146497dcd861ff9d9eaa5f01968"
+   "sha256_pixels": "05dcc9738aeb80824b9cfbd67111553154843253a82bfadd88f730a8a8b6e546"
   },
   "minusculo.png": {
    "descricao": "8x8 com um quadrado opaco 4x4.",
    "largura": 8,
    "altura": 8,
-   "bytes": 83,
-   "sha256": "7073ca90766516368b2363db2a4f4f21e4f19ee3a6ae572bda2c669a47ee9ff0"
+   "sha256_pixels": "3bd3995ad34e6e893b9d69403c563ab350c35566130af104a0415b45e2587a31"
   },
   "grande.png": {
    "descricao": "Estrela em 2048x2048: tempo.",
    "largura": 2048,
    "altura": 2048,
-   "bytes": 26707,
-   "sha256": "30a28a2c7de87c47d27b6f3abf41ba8e23b6c23035044fb68c774f2bc9f28dab"
+   "sha256_pixels": "42a0694f372e7d8354d1131cf4ea1df1d3d76a1d397e0cbe5e64d6c5a7a9881b"
   }
  }
 }

@@ -52,7 +52,7 @@ class MetricsTests(unittest.TestCase):
         temp = Path(tempfile.mkdtemp())
         small = corpus.generate(temp, only=["anel", "minusculo"])
         for name, info in small.items():
-            self.assertEqual(info["sha256"], manifest["files"][name]["sha256"], name)
+            self.assertEqual(info["sha256_pixels"], manifest["files"][name]["sha256_pixels"], name)
 
 
 if __name__ == "__main__":

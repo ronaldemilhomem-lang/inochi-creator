@@ -4,7 +4,11 @@
 Each image is an RGBA PNG whose alpha channel holds one hard case for a mesh generator: convex and
 concave shapes, holes, islands, an island inside a hole, thin strokes, soft alpha, isolated noise,
 an empty and a full image, a tiny image and a large one. `generate` writes the PNGs and
-`check` compares them with the SHA-256 recorded in tests/fixtures/p04/manifest.json.
+`check` compares them with tests/fixtures/p04/manifest.json.
+
+The recorded identity is the SHA-256 of the pixels (size + alpha rows), not of the PNG bytes:
+zlib versions compress the same pixels differently (Windows CI 47217611036). The pixels avoid
+libm differences: distances use math.sqrt (correctly rounded) and star vertices are rounded.
 SPDX-License-Identifier: BSD-2-Clause
 """
 from __future__ import annotations
@@ -53,7 +57,7 @@ def star(cx, cy, outer, inner, points=5):
     for i in range(points * 2):
         angle = math.pi / points * i - math.pi / 2
         radius = outer if i % 2 == 0 else inner
-        vertices.append((cx + radius * math.cos(angle), cy + radius * math.sin(angle)))
+        vertices.append((round(cx + radius * math.cos(angle), 6), round(cy + radius * math.sin(angle), 6)))
     return polygon(vertices)
 
 
@@ -108,7 +112,7 @@ CASES = {
                         lambda w, h: raster(w, h, solid(lambda x, y: (disk(256, 256, 220)(x, y) and not disk(256, 256, 130)(x, y)) or disk(256, 256, 55)(x, y)))),
     "borda_fina": ("Moldura de 3 px e diagonal de 2 px: bordas finas.", 512, 512, lambda w, h: raster(w, h, solid(thin))),
     "alfa_suave": ("Disco com alfa caindo de 255 a 0 até r = 230: transparência parcial.", 512, 512,
-                   lambda w, h: raster(w, h, lambda x, y: max(0, min(255, int(255 * (1 - math.hypot(x - 256, y - 256) / 230)))))),
+                   lambda w, h: raster(w, h, lambda x, y: max(0, min(255, int(255 * (1 - math.sqrt((x - 256) ** 2 + (y - 256) ** 2) / 230)))))),
     "ruido": ("Disco com 2% de pixels opacos isolados ao redor: ruído.", 512, 512,
               lambda w, h: noise_alpha(w, h, 0.02, 20261203, solid(disk(256, 256, 150)))),
     "cheio": ("Imagem toda opaca.", 512, 512, lambda w, h: raster(w, h, lambda x, y: 255)),
@@ -124,10 +128,12 @@ def generate(output: Path, only: list[str] | None = None) -> dict:
     for name, (description, width, height, build) in CASES.items():
         if only and name not in only:
             continue
-        data = png(width, height, build(width, height))
+        alpha = build(width, height)
+        data = png(width, height, alpha)
         (output / f"{name}.png").write_bytes(data)
+        pixels = struct.pack(">II", width, height) + b"".join(alpha)
         files[f"{name}.png"] = {"descricao": description, "largura": width, "altura": height,
-                                "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+                                "sha256_pixels": hashlib.sha256(pixels).hexdigest()}
     return files
 
 
@@ -144,10 +150,10 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "check":
         expected = json.loads(MANIFEST.read_text(encoding="utf-8"))["files"]
         wrong = sorted(n for n in set(files) | set(expected)
-                       if files.get(n, {}).get("sha256") != expected.get(n, {}).get("sha256"))
+                       if files.get(n, {}).get("sha256_pixels") != expected.get(n, {}).get("sha256_pixels"))
         print(json.dumps({"imagens": len(files), "divergentes": wrong}, ensure_ascii=False))
         return 1 if wrong else 0
-    print(json.dumps({n: f["sha256"][:12] for n, f in files.items()}, ensure_ascii=False))
+    print(json.dumps({n: f["sha256_pixels"][:12] for n, f in files.items()}, ensure_ascii=False))
     return 0
 
 
