@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "job_url": "https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/47229708456/job/144693247478",
+  "validated_test_summary": [
+    "2026-12-03T23:42:20.8513243Z Ran 64 tests in 0.086s",
+    "2026-12-03T23:42:21.1961759Z Ran 21 tests in 0.284s",
+    "2026-12-03T23:43:30.9402058Z Ran 183 tests in 4.143s"
+  ],
+  "complete_job_log_republished": false,
+  "p05_tests": 64,
+  "p04_tests": 21,
+  "foundation_total": 183,
+  "foundation_skipped": 0,
+  "result": "success"
+}

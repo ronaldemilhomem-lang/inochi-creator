@@ -20,6 +20,10 @@ sem `typescript`, `tsx`, pacotes npm ou verificação estática `tsc`. Os dois m
 não importam dependências. O aplicativo continua em D; Node não entra em instalador,
 BASE.lock ou SBOM de produção. As obrigações de avisos/autoria são preservadas no
 cache/catalogação; adaptação futura exige atribuição correspondente e revisão P20.
+Fonte da ferramenta: [Node v24.22.3](https://github.com/nodejs/node/tree/v24.22.3),
+MIT para o núcleo e termos dos componentes incorporados no
+[LICENSE dessa versão](https://github.com/nodejs/node/blob/v24.22.3/LICENSE).
+Não há redistribuição do Node nesta entrega.
 
 ## Comparações distintas
 

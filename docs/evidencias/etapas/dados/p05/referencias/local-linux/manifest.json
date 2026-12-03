@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "local_code_commit": "36b6c7fac376b924bb0cc72cc77bb346d09cfccf",
+  "published_code_commit": "60fe322af9a9ecfc4d890c53aab15203cbd59e4d",
+  "code_tree": "ad6231619325a4ee072763f3ef403f22691a72b2",
+  "equivalence": "identical local/API trees; commit metadata differ",
+  "existing_core_report": "docs/evidencias/etapas/dados/p05/politicas/local-linux/relatorio.json",
+  "existing_core_report_sha256": "dc9e4ca1adf1b0f0e611d2e9dc097d93c1a3748ccb65feff25a8c2d850a5e994",
+  "files": [
+    {
+      "file": "relatorio.json",
+      "bytes": 206710,
+      "sha256": "0f07dde842b47fe1bf1422e0de21e9ef50cf30e8fc4edd8caac0739623ef9a05"
+    },
+    {
+      "file": "PR01.json",
+      "bytes": 453,
+      "sha256": "ac1d0e126ddfd3874cccceb6e2ea9f47cafd195e88913b49ad70d514800ae522"
+    },
+    {
+      "file": "PR02.json",
+      "bytes": 474,
+      "sha256": "0afae131db73efd614d5fcac184204f1864a75c4e5cd5f0c4f986d043f610562"
+    },
+    {
+      "file": "PR05.json",
+      "bytes": 386,
+      "sha256": "d320d5f0379d09d38c6063da47a9964bd1db405fc7612f0d3cd0813197090fef"
+    },
+    {
+      "file": "PR06.json",
+      "bytes": 386,
+      "sha256": "7dce4faeec338179e0052537596915048e75474f5f03e6ed8d7a170e5838889e"
+    },
+    {
+      "file": "PR11.json",
+      "bytes": 402,
+      "sha256": "f776a0dbe5fa7fe79c468816c05030da2285f62fa81d7af5866ba968e36a4729"
+    },
+    {
+      "file": "PR15.json",
+      "bytes": 492,
+      "sha256": "b080e4486f309b8d9772741559ef1d86f40053531544c31d625d9a42e22f3822"
+    },
+    {
+      "file": "PR17.json",
+      "bytes": 439,
+      "sha256": "381542c6de3765c38ee0a833dffd3c4880efd47c93b2125aa315f411b86ddfe7"
+    },
+    {
+      "file": "PD10-rigby-normalize-harmonic.json",
+      "bytes": 18439,
+      "sha256": "afed269af49902586afdd384b61b8d60f314b782cb9707d6729be8ff6a124410"
+    },
+    {
+      "file": "PD10-openbone-normalize-harmonic.json",
+      "bytes": 20482,
+      "sha256": "e5d8528cad063d1e16f291c98dc5e266bb4acfa41b28c15705f3fabbe39d5f80"
+    },
+    {
+      "file": "PD08-rigby-auto-scale1.json",
+      "bytes": 12249,
+      "sha256": "a3d069258c719769773b145d5148f20e523ab0d6b315bf97731fba3b6cd82a45"
+    },
+    {
+      "file": "PD08-rigby-auto-scale64.json",
+      "bytes": 10969,
+      "sha256": "f9895e9f703b55d8d5e5495e0f76a5d0e1a82db94d9bb50f4c2e6875c4e20f73"
+    }
+  ],
+  "stage_complete": false,
+  "selection_made": false
+}
