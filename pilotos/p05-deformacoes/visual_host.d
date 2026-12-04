@@ -81,13 +81,16 @@ int main(string[] args) {
         }
         phase = "OpenGL-context";
         auto renderer = createContext();
-        scope(exit) destroyContext();
+        stderr.writeln("P05 stage=context-ready renderer=", renderer);
+        stderr.flush();
         phase = "SDK-init";
         inInit(&fixedClock);
         inSetViewport(256, 256);
         inSetClearColor(0, 0, 0, 0);
         phase = "model-load";
         auto source = inLoadPuppet(args[1]);
+        stderr.writeln("P05 stage=model-loaded");
+        stderr.flush();
         auto sourceState = inToJson(source);
         mkdirRecurse(args[3]);
         JSONValue[] results;
@@ -154,6 +157,8 @@ int main(string[] args) {
             "renderer":JSONValue(renderer), "width":JSONValue(256), "height":JSONValue(256),
             "source_state_unchanged":JSONValue(true), "cases":JSONValue(results)]);
         write(buildPath(args[3], "host.json"), result.toPrettyString());
+        stderr.writeln("P05 stage=result-written cases=", results.length);
+        stderr.flush();
         return 0;
     } catch (Throwable error) {
         auto diagnostic = phase ~ ": " ~ error.msg;

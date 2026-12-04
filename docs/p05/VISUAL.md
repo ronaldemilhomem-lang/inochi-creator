@@ -26,6 +26,12 @@ No CI Windows, reaproveita o Mesa 26.3.1 de `a06_open_models.py`, mesmo URL/SHA-
 DLLs ficam só ao lado do host de teste. EGL/Mesa do Linux vêm do sistema, e a
 versão observada fica no relatório. Isso não aprova distribuição no instalador.
 
+O contexto é único e pertence ao processo de teste até sua saída, como no helper
+EGL existente. A DLL OpenGL permanece carregada durante os finalizadores GC do
+SDK (`Texture`/`Shader` ainda chamam GL nessa fase). O sistema libera contexto,
+janela e DLL ao encerrar o processo; não há criação por frame ou adoção desse
+gerenciamento no aplicativo. Descarregar a DLL antes dos finalizadores é inválido.
+
 ## Método e critérios
 
 `tests/p05/visual_cases.json` fixa quatro Parts pelos UUIDs, duas de cada modelo,
