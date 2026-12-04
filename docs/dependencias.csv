@@ -13,7 +13,7 @@ P05,Comparar deformações,A06;P01,"libigl e original; pesos normalizados, inver
 P06,Prototipar ossos,P05;P03,"FK/IK FABRIK, limites, pesos, combinação de poses; comparar bake e runtime estendido.",pendente,
 P07,Prototipar sequenciador,A06;P01,"ImGuizmo/original; seleção, zoom, edição múltipla.",concluido,docs/evidencias/etapas/P07.md
 P08,Prototipar curvas,P07,"Interpolação, tangentes e gráficos; testes numéricos.",concluido,docs/evidencias/etapas/P08.md
-P09,Comparar física,A06;P01,Original versus PBD/Box2D; estabilidade com diferentes FPS.,pendente,
+P09,Comparar física,A06;P01,Original versus PBD/Box2D; estabilidade com diferentes FPS.,em_andamento,docs/evidencias/etapas/P09.md
 P10,Prototipar referência 3D,A06;P03,"Render offscreen, projeção e contexto GPU sem conflitos.",pendente,
 P11,Comparar rastreamento facial,A06;P01,"OpenSeeFace/MediaPipe; CPU, precisão e latência.",pendente,
 P12,Testar pose e mãos,P11,"MediaPipe com oclusão, perda de pontos e calibração.",pendente,
