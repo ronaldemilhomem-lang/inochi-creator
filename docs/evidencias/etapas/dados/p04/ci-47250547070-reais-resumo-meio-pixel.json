@@ -1,0 +1,417 @@
+{
+ "cdt": {
+  "execucoes": 157,
+  "ok": 157,
+  "falhas": [],
+  "malhas_com_indice_invalido": 0,
+  "degenerados_total": 0,
+  "malhas_com_sobreposicao": 0,
+  "malhas_com_cobertura_menor_que_1": 26,
+  "cobertura_mediana": 1.0,
+  "cobertura_minima": 0.9892,
+  "sobra_mediana": 0.0288,
+  "sobra_p90": 0.1711,
+  "triangulos_mediana": 92,
+  "triangulos_maximo": 393,
+  "vertices_internos_mediana": 0,
+  "angulo_minimo_mediano_mediana": 16.45,
+  "fracao_angulo_menor_20_mediana": 0.6,
+  "tempo_ms_mediana": 2.774,
+  "tempo_ms_p95": 15.117,
+  "tempo_ms_maximo": 24.925,
+  "pior_cobertura": [
+   [
+    "Aka-026.png",
+    0.9892
+   ],
+   [
+    "Midori-029.png",
+    0.9892
+   ],
+   [
+    "Aka-035.png",
+    0.9962
+   ]
+  ],
+  "pior_sobra": [
+   [
+    "Aka-025.png",
+    0.4194
+   ],
+   [
+    "Midori-028.png",
+    0.4194
+   ],
+   [
+    "Aka-035.png",
+    0.3889
+   ]
+  ],
+  "mais_sobreposicao": []
+ },
+ "cdt-interno": {
+  "execucoes": 157,
+  "ok": 157,
+  "falhas": [],
+  "malhas_com_indice_invalido": 0,
+  "degenerados_total": 0,
+  "malhas_com_sobreposicao": 0,
+  "malhas_com_cobertura_menor_que_1": 26,
+  "cobertura_mediana": 1.0,
+  "cobertura_minima": 0.9892,
+  "sobra_mediana": 0.0288,
+  "sobra_p90": 0.1711,
+  "triangulos_mediana": 191,
+  "triangulos_maximo": 2868,
+  "vertices_internos_mediana": 33,
+  "angulo_minimo_mediano_mediana": 36.38,
+  "fracao_angulo_menor_20_mediana": 0.2054,
+  "tempo_ms_mediana": 3.086,
+  "tempo_ms_p95": 18.271,
+  "tempo_ms_maximo": 30.214,
+  "pior_cobertura": [
+   [
+    "Aka-026.png",
+    0.9892
+   ],
+   [
+    "Midori-029.png",
+    0.9892
+   ],
+   [
+    "Aka-035.png",
+    0.9962
+   ]
+  ],
+  "pior_sobra": [
+   [
+    "Aka-025.png",
+    0.4194
+   ],
+   [
+    "Midori-028.png",
+    0.4194
+   ],
+   [
+    "Aka-035.png",
+    0.3889
+   ]
+  ],
+  "mais_sobreposicao": []
+ },
+ "cdt-interno[eps2]": {
+  "execucoes": 157,
+  "ok": 157,
+  "falhas": [],
+  "malhas_com_indice_invalido": 0,
+  "degenerados_total": 0,
+  "malhas_com_sobreposicao": 0,
+  "malhas_com_cobertura_menor_que_1": 22,
+  "cobertura_mediana": 1.0,
+  "cobertura_minima": 0.9892,
+  "sobra_mediana": 0.055,
+  "sobra_p90": 0.2865,
+  "triangulos_mediana": 143,
+  "triangulos_maximo": 2820,
+  "vertices_internos_mediana": 34,
+  "angulo_minimo_mediano_mediana": 43.26,
+  "fracao_angulo_menor_20_mediana": 0.0757,
+  "tempo_ms_mediana": 2.533,
+  "tempo_ms_p95": 15.876,
+  "tempo_ms_maximo": 27.177,
+  "pior_cobertura": [
+   [
+    "Aka-026.png",
+    0.9892
+   ],
+   [
+    "Midori-029.png",
+    0.9892
+   ],
+   [
+    "Aka-035.png",
+    0.9962
+   ]
+  ],
+  "pior_sobra": [
+   [
+    "Aka-025.png",
+    0.5903
+   ],
+   [
+    "Midori-028.png",
+    0.5903
+   ],
+   [
+    "Aka-035.png",
+    0.5622
+   ]
+  ],
+  "mais_sobreposicao": []
+ },
+ "cdt[area0]": {
+  "execucoes": 157,
+  "ok": 155,
+  "falhas": [
+   "Intersecting constraint edges detected: (199, 200) intersects (10, 11)in 'insertEdgeIteration' at D:\\a\\_temp\\p04-deps\\cdt\\CDT\\include\\Triangulation.hpp:646"
+  ],
+  "malhas_com_indice_invalido": 0,
+  "degenerados_total": 0,
+  "malhas_com_sobreposicao": 0,
+  "malhas_com_cobertura_menor_que_1": 0,
+  "cobertura_mediana": 1.0,
+  "cobertura_minima": 1.0,
+  "sobra_mediana": 0.0276,
+  "sobra_p90": 0.1711,
+  "triangulos_mediana": 92,
+  "triangulos_maximo": 393,
+  "vertices_internos_mediana": 0,
+  "angulo_minimo_mediano_mediana": 16.45,
+  "fracao_angulo_menor_20_mediana": 0.5913,
+  "tempo_ms_mediana": 2.785,
+  "tempo_ms_p95": 15.201,
+  "tempo_ms_maximo": 24.867,
+  "pior_cobertura": [
+   [
+    "Aka-000.png",
+    1.0
+   ],
+   [
+    "Aka-001.png",
+    1.0
+   ],
+   [
+    "Aka-002.png",
+    1.0
+   ]
+  ],
+  "pior_sobra": [
+   [
+    "Aka-025.png",
+    0.4194
+   ],
+   [
+    "Midori-028.png",
+    0.4194
+   ],
+   [
+    "Aka-035.png",
+    0.3964
+   ]
+  ],
+  "mais_sobreposicao": []
+ },
+ "clipper2": {
+  "execucoes": 157,
+  "ok": 157,
+  "falhas": [],
+  "malhas_com_indice_invalido": 0,
+  "degenerados_total": 0,
+  "malhas_com_sobreposicao": 0,
+  "malhas_com_cobertura_menor_que_1": 26,
+  "cobertura_mediana": 1.0,
+  "cobertura_minima": 0.9892,
+  "sobra_mediana": 0.0288,
+  "sobra_p90": 0.1711,
+  "triangulos_mediana": 92,
+  "triangulos_maximo": 393,
+  "vertices_internos_mediana": 0,
+  "angulo_minimo_mediano_mediana": 16.45,
+  "fracao_angulo_menor_20_mediana": 0.6,
+  "tempo_ms_mediana": 2.696,
+  "tempo_ms_p95": 14.968,
+  "tempo_ms_maximo": 24.922,
+  "pior_cobertura": [
+   [
+    "Aka-026.png",
+    0.9892
+   ],
+   [
+    "Midori-029.png",
+    0.9892
+   ],
+   [
+    "Aka-035.png",
+    0.9962
+   ]
+  ],
+  "pior_sobra": [
+   [
+    "Aka-025.png",
+    0.4194
+   ],
+   [
+    "Midori-028.png",
+    0.4194
+   ],
+   [
+    "Aka-035.png",
+    0.3889
+   ]
+  ],
+  "mais_sobreposicao": []
+ },
+ "earcut": {
+  "execucoes": 157,
+  "ok": 157,
+  "falhas": [],
+  "malhas_com_indice_invalido": 0,
+  "degenerados_total": 0,
+  "malhas_com_sobreposicao": 0,
+  "malhas_com_cobertura_menor_que_1": 26,
+  "cobertura_mediana": 1.0,
+  "cobertura_minima": 0.9892,
+  "sobra_mediana": 0.0288,
+  "sobra_p90": 0.1711,
+  "triangulos_mediana": 92,
+  "triangulos_maximo": 393,
+  "vertices_internos_mediana": 0,
+  "angulo_minimo_mediano_mediana": 5.61,
+  "fracao_angulo_menor_20_mediana": 0.8684,
+  "tempo_ms_mediana": 2.589,
+  "tempo_ms_p95": 14.569,
+  "tempo_ms_maximo": 24.43,
+  "pior_cobertura": [
+   [
+    "Aka-026.png",
+    0.9892
+   ],
+   [
+    "Midori-029.png",
+    0.9892
+   ],
+   [
+    "Aka-035.png",
+    0.9962
+   ]
+  ],
+  "pior_sobra": [
+   [
+    "Aka-025.png",
+    0.4194
+   ],
+   [
+    "Midori-028.png",
+    0.4194
+   ],
+   [
+    "Aka-035.png",
+    0.3889
+   ]
+  ],
+  "mais_sobreposicao": []
+ },
+ "original-contorno": {
+  "execucoes": 157,
+  "ok": 157,
+  "falhas": [],
+  "malhas_com_indice_invalido": 0,
+  "degenerados_total": 0,
+  "malhas_com_sobreposicao": 62,
+  "malhas_com_cobertura_menor_que_1": 113,
+  "cobertura_mediana": 0.9959,
+  "cobertura_minima": 0.0,
+  "sobra_mediana": 0.2192,
+  "sobra_p90": 0.5289,
+  "triangulos_mediana": 123,
+  "triangulos_maximo": 1142,
+  "vertices_internos_mediana": 50,
+  "angulo_minimo_mediano_mediana": 36.89,
+  "fracao_angulo_menor_20_mediana": 0.1429,
+  "tempo_ms_mediana": 4.42,
+  "tempo_ms_p95": 47.83,
+  "tempo_ms_maximo": 100.1,
+  "pior_cobertura": [
+   [
+    "Aka-025.png",
+    0.0
+   ],
+   [
+    "Aka-030.png",
+    0.0
+   ],
+   [
+    "Aka-034.png",
+    0.0
+   ]
+  ],
+  "pior_sobra": [
+   [
+    "Aka-026.png",
+    0.6991
+   ],
+   [
+    "Midori-029.png",
+    0.6991
+   ],
+   [
+    "Aka-049.png",
+    0.6784
+   ]
+  ],
+  "mais_sobreposicao": [
+   [
+    "Aka-002.png",
+    4509
+   ],
+   [
+    "Midori-072.png",
+    2830
+   ],
+   [
+    "Aka-074.png",
+    2367
+   ]
+  ]
+ },
+ "original-grade": {
+  "execucoes": 157,
+  "ok": 157,
+  "falhas": [],
+  "malhas_com_indice_invalido": 0,
+  "degenerados_total": 0,
+  "malhas_com_sobreposicao": 0,
+  "malhas_com_cobertura_menor_que_1": 0,
+  "cobertura_mediana": 1.0,
+  "cobertura_minima": 1.0,
+  "sobra_mediana": 0.5556,
+  "sobra_p90": 0.7687,
+  "triangulos_mediana": 32,
+  "triangulos_maximo": 32,
+  "vertices_internos_mediana": 9,
+  "angulo_minimo_mediano_mediana": 27.98,
+  "fracao_angulo_menor_20_mediana": 0.5,
+  "tempo_ms_mediana": 0.32,
+  "tempo_ms_p95": 3.19,
+  "tempo_ms_maximo": 9.04,
+  "pior_cobertura": [
+   [
+    "Aka-000.png",
+    1.0
+   ],
+   [
+    "Aka-001.png",
+    1.0
+   ],
+   [
+    "Aka-002.png",
+    1.0
+   ]
+  ],
+  "pior_sobra": [
+   [
+    "Aka-030.png",
+    0.9033
+   ],
+   [
+    "Midori-032.png",
+    0.9033
+   ],
+   [
+    "Aka-034.png",
+    0.8903
+   ]
+  ],
+  "mais_sobreposicao": []
+ }
+}

@@ -17,6 +17,8 @@
 `table`   prints the comparison table (original report and candidates report) in Markdown.
 `resumo`  aggregates many images per generator (medians, worst cases, failures): used for the
           real textures of the Aka and Midori fixtures.
+`fuzz`    every candidate on deterministic random masks, with and without the area filter;
+          exit 1 if earcut, cdt or cdt-interno has any problem (clipper2 is beta: recorded).
 SPDX-License-Identifier: BSD-2-Clause
 """
 from __future__ import annotations
@@ -24,9 +26,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import platform
+import random
 import re
 import shutil
 import subprocess
@@ -207,6 +211,74 @@ def run_candidates(exe: Path, images: list[Path], work: Path, timeout: float, pa
     return rows
 
 
+def fuzz_masks(count: int, seed: int):
+    """Deterministic random alpha masks (stdlib random, sqrt only): half noise at 15-50%
+    density, half blobs with holes, soft alpha, thin lines and 1% speckle."""
+    rng = random.Random(seed)
+    for index in range(count):
+        if index % 2 == 0:
+            width, height = rng.randint(8, 48), rng.randint(8, 48)
+            density = (0.3, 0.5, 0.15)[(index // 2) % 3]
+            yield width, height, bytes(255 if rng.random() < density else 0 for _ in range(width * height))
+            continue
+        width, height = rng.randint(16, 160), rng.randint(16, 160)
+        alpha = bytearray(width * height)
+        for _ in range(rng.randint(1, 6)):
+            cx, cy, radius = rng.uniform(0, width), rng.uniform(0, height), rng.uniform(2, min(width, height) / 2)
+            hole = rng.random() < 0.3
+            for y in range(height):
+                for x in range(width):
+                    dx, dy = x + 0.5 - cx, y + 0.5 - cy
+                    d = math.sqrt(dx * dx + dy * dy)
+                    if d <= radius:
+                        alpha[y * width + x] = 0 if hole and d < radius * 0.5 else rng.choice((255, 255, 200, 40, 16))
+        for _ in range(rng.randint(0, 4)):
+            x0, y0, x1, y1 = rng.uniform(0, width), rng.uniform(0, height), rng.uniform(0, width), rng.uniform(0, height)
+            for t in range(200):
+                x, y = int(x0 + (x1 - x0) * t / 199), int(y0 + (y1 - y0) * t / 199)
+                if 0 <= x < width and 0 <= y < height:
+                    alpha[y * width + x] = 255
+        for i in range(width * height):
+            if rng.random() < 0.01:
+                alpha[i] = 255 - alpha[i]
+        yield width, height, bytes(alpha)
+
+
+def fuzz(exe: Path, work: Path, count: int, seed: int, timeout: float) -> dict:
+    """Every candidate, with and without the area filter, on random masks. A problem is an error
+    of the candidate, an invalid index, a degenerate triangle, an overlapped pixel, a vertex
+    outside the image or, without the filter, an opaque pixel left uncovered."""
+    problems: dict[str, dict[str, int]] = {name: {} for name in CANDIDATES}
+    examples: dict[str, list] = {name: [] for name in CANDIDATES}
+    for index, (width, height, alpha) in enumerate(fuzz_masks(count, seed)):
+        pgm = work / "mascara.pgm"
+        write_pgm(pgm, width, height, alpha)
+        for name in CANDIDATES:
+            for area in (0.0, DEFAULTS["area_min"]):
+                output = work / "malha.json"
+                output.unlink(missing_ok=True)
+                proc = subprocess.run([str(exe), name, str(pgm), f"fuzz-{index}", str(output), "--reps", "1",
+                                       "--area-min", str(area)], capture_output=True, text=True, timeout=timeout)
+                found = []
+                if proc.returncode != 0 or not output.is_file():
+                    found.append("processo")
+                else:
+                    mesh = json.loads(output.read_text(encoding="utf-8"))
+                    if mesh["erro"]:
+                        found.append("erro")
+                    else:
+                        result = mesh_metrics.metrics(width, height, alpha, mesh["vertices"], mesh["indices"])
+                        found += [key for key, bad in (
+                            ("indice_invalido", not result["indices_validos"]), ("degenerado", result.get("degenerados")),
+                            ("sobreposicao", result.get("pixels_sobrepostos")), ("fora_da_imagem", result["vertices_fora_da_imagem"]),
+                            ("cobertura", area == 0 and result.get("cobertura") is not None and result["cobertura"] < 1)) if bad]
+                for key in found:
+                    problems[name][key] = problems[name].get(key, 0) + 1
+                if found and len(examples[name]) < 3:
+                    examples[name].append({"mascara": index, "area_minima": area, "problemas": found})
+    return {"mascaras": count, "semente": seed, "execucoes_por_candidato": 2 * count, "problemas": problems, "exemplos": examples}
+
+
 def fmt(value, digits=3):
     if value is None:
         return "—"
@@ -279,7 +351,9 @@ def summary(reports: list[dict]) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("check", "fetch", "build", "run", "table", "resumo"))
+    parser.add_argument("command", choices=("check", "fetch", "build", "run", "table", "resumo", "fuzz"))
+    parser.add_argument("--mascaras", type=int, default=400, help="fuzz: quantidade de máscaras")
+    parser.add_argument("--semente", type=int, default=20261204, help="fuzz: semente")
     parser.add_argument("--catalog", type=Path, default=CATALOG)
     parser.add_argument("--work", type=Path, help="fetch: pasta dos clones parciais")
     parser.add_argument("--deps", type=Path, help="fetch: destino dos arquivos conferidos; build: origem")
@@ -312,6 +386,12 @@ def main(argv: list[str] | None = None) -> int:
         code = 1 if result["reprovadas"] else 0
     elif args.command == "build":
         result, code = build(catalog, args.deps, args.exe), 0
+    elif args.command == "fuzz":
+        with tempfile.TemporaryDirectory(prefix="ivt-p04f-") as temp:
+            result = fuzz(args.exe.resolve(), Path(temp), args.mascaras, args.semente, args.timeout)
+        result["sistema"] = platform.platform()
+        # O Triangulate do Clipper2 é beta e fica registrado; os outros três não podem falhar.
+        code = 1 if any(result["problemas"][n] for n in CANDIDATES if n != "clipper2") else 0
     else:
         images = sorted(p.resolve() for p in args.corpus.glob("*.png"))
         with tempfile.TemporaryDirectory(prefix="ivt-p04c-") as temp:

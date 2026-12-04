@@ -70,6 +70,12 @@ class CatalogTests(unittest.TestCase):
 
 
 class PartsTests(unittest.TestCase):
+    def test_fuzz_masks_are_deterministic_and_varied(self):
+        first = list(pc.fuzz_masks(6, 5))
+        self.assertEqual(first, list(pc.fuzz_masks(6, 5)))
+        self.assertEqual([len(a) for w, h, a in first], [w * h for w, h, _a in first])
+        self.assertTrue(any(set(a) - {0, 255} for _w, _h, a in first[1::2]), "alfa suave nas manchas")
+
     def test_pgm_header_and_bytes(self):
         path = Path(tempfile.mkdtemp()) / "a.pgm"
         pc.write_pgm(path, 3, 2, bytes([0, 15, 255, 1, 2, 3]))
@@ -133,6 +139,15 @@ class HarnessTests(unittest.TestCase):
     def test_interior_points_only_in_cdt_interno(self):
         self.assertEqual(self.mesh("cdt", "anel")[1]["vertices_internos"], 0)
         self.assertGreater(self.mesh("cdt-interno", "anel")[1]["vertices_internos"], 0)
+
+    def test_random_masks_give_valid_meshes(self):
+        # Com coordenadas em meio pixel, o CDT recusava 3 destas 40 máscaras (anéis cruzados pelo
+        # arredondamento do Clipper2); com 1/1024 px, nenhum problema nos três candidatos.
+        work = self.temp / "fuzz"
+        work.mkdir(exist_ok=True)
+        result = pc.fuzz(self.exe, work, 40, 20261204, 60)
+        for name in ("earcut", "cdt", "cdt-interno"):
+            self.assertEqual(result["problemas"][name], {}, name)
 
     def test_empty_image_gives_an_empty_mesh_and_small_image_is_covered(self):
         for name in pc.CANDIDATES:

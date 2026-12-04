@@ -70,7 +70,11 @@ jobs:
           python tools/p04_corpus.py check --output artifacts/p04-corpus
           python tools/p04_candidates.py build --deps "$deps" --exe "${{ runner.temp }}/p04-build/p04_harness" --output artifacts/p04-build-linux.json
           python tools/p04_candidates.py run --exe "${{ runner.temp }}/p04-build/p04_harness" --corpus artifacts/p04-corpus --output artifacts/p04-candidatos-linux.json
+          fuzz=0
+          python tools/p04_candidates.py fuzz --exe "${{ runner.temp }}/p04-build/p04_harness" --mascaras 400 --output artifacts/p04-fuzz-linux.json > /dev/null || fuzz=$?
           echo "===== artifacts/p04-candidatos-linux.json"; cat artifacts/p04-candidatos-linux.json
+          echo "===== artifacts/p04-fuzz-linux.json"; cat artifacts/p04-fuzz-linux.json
+          exit $fuzz
       - name: Registrar ambiente sem aprovar build do editor
         run: python tools/baseline_probe.py --output artifacts/environment.json
       - name: Coletor de hardware no Windows PowerShell 5.1 (mesmo comando do dono)
@@ -400,6 +404,8 @@ jobs:
           python tools/p04_candidates.py build --deps $deps --exe $exe --output artifacts/p04-build.json
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python tools/p04_candidates.py run --exe $exe --corpus artifacts/p04-corpus --output artifacts/p04-candidatos.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/p04_candidates.py fuzz --exe $exe --mascaras 400 --output artifacts/p04-fuzz.json > $null
           exit $LASTEXITCODE
       - name: P04 - texturas reais de Aka e Midori (originais e candidatos, uso so de teste)
         if: matrix.label == 'windows-fork' && success()
@@ -428,7 +434,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json artifacts/p04-original.json artifacts/p04-fetch.json artifacts/p04-build.json artifacts/p04-candidatos.json artifacts/p04-reais/manifest.json artifacts/p04-reais-resumo.json; do
+          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json artifacts/p04-original.json artifacts/p04-fetch.json artifacts/p04-build.json artifacts/p04-candidatos.json artifacts/p04-fuzz.json artifacts/p04-reais/manifest.json artifacts/p04-reais-resumo.json; do
             if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
           done
       - name: Guardar relatorios, log e saida do build

@@ -48,6 +48,10 @@ using Clipper2Lib::Paths64;
 using Clipper2Lib::Point64;
 
 const int ALPHA_THRESHOLD = 15;
+// Clipper2 works on integers. In half-pixel units, the rounding of intersection points made
+// rings cross each other (fuzz: CDT refused 3-6% of random masks, earcut and clipper2 overlapped
+// triangles), so the rings use 1/1024 px.
+const int64_t UNIT = 1024;
 
 struct Params {
     double eps = 1.0;
@@ -69,7 +73,7 @@ struct Mesh {
 };
 
 struct Rings {
-    std::unique_ptr<Clipper2Lib::PolyTree64> tree = std::make_unique<Clipper2Lib::PolyTree64>();  // doubled coordinates
+    std::unique_ptr<Clipper2Lib::PolyTree64> tree = std::make_unique<Clipper2Lib::PolyTree64>();  // UNIT coordinates
     Paths64 flat;
     int loops = 0, dropped_area = 0, dropped_rdp = 0;
 };
@@ -166,20 +170,22 @@ Rings prepare(const Image& img, const Params& p) {
     for (const auto& l : loops) total += Clipper2Lib::Area(l);
     Paths64 kept;
     for (auto& l : loops) {
+        for (auto& q : l) { q.x *= UNIT / 2; q.y *= UNIT / 2; }  // half pixels -> UNIT
         if (total < 0) std::reverse(l.begin(), l.end());  // outers positive, holes negative
-        if (std::fabs(Clipper2Lib::Area(l)) / 4.0 < p.area_min) { ++r.dropped_area; continue; }
+        if (std::fabs(Clipper2Lib::Area(l)) / double(UNIT * UNIT) < p.area_min) { ++r.dropped_area; continue; }
         kept.push_back(std::move(l));
     }
     Paths64 grown = p.margin > 0
-        ? Clipper2Lib::InflatePaths(kept, 2.0 * p.margin, Clipper2Lib::JoinType::Miter, Clipper2Lib::EndType::Polygon, 2.0)
+        ? Clipper2Lib::InflatePaths(kept, double(UNIT) * p.margin, Clipper2Lib::JoinType::Miter, Clipper2Lib::EndType::Polygon, 2.0)
         : kept;
     Paths64 simple;
     for (const auto& g : grown) {
-        Path64 s = Clipper2Lib::RamerDouglasPeucker(g, 2.0 * p.eps);
+        Path64 s = Clipper2Lib::RamerDouglasPeucker(g, double(UNIT) * p.eps);
         if (s.size() < 3) { ++r.dropped_rdp; continue; }
         simple.push_back(std::move(s));
     }
-    Path64 frame = {Point64(0, 0), Point64(2 * img.w, 0), Point64(2 * img.w, 2 * img.h), Point64(0, 2 * img.h)};
+    const int64_t fw = UNIT * img.w, fh = UNIT * img.h, zero = 0;
+    Path64 frame = {Point64(zero, zero), Point64(fw, zero), Point64(fw, fh), Point64(zero, fh)};
     if (Clipper2Lib::Area(frame) < 0) std::reverse(frame.begin(), frame.end());
     Clipper2Lib::Clipper64 clipper;
     clipper.PreserveCollinear(false);
@@ -215,7 +221,7 @@ void earcut_node(const Clipper2Lib::PolyPath64& node, std::vector<double>& xy, s
         std::vector<std::vector<std::array<double, 2>>> poly;
         auto ring = [&](const Path64& path) {
             std::vector<std::array<double, 2>> r;
-            for (const auto& q : path) r.push_back({q.x / 2.0, q.y / 2.0});
+            for (const auto& q : path) r.push_back({double(q.x) / UNIT, double(q.y) / UNIT});
             poly.push_back(std::move(r));
         };
         ring(outer->Polygon());
@@ -249,9 +255,9 @@ Mesh run_cdt(const Rings& r, bool interior, const Params& p) {
     for (const auto& path : r.flat) {
         CDT::VertInd first = CDT::VertInd(verts.size());
         for (size_t i = 0; i < path.size(); ++i) {
-            double ax = path[i].x / 2.0, ay = path[i].y / 2.0;
+            double ax = double(path[i].x) / UNIT, ay = double(path[i].y) / UNIT;
             const auto& nq = path[(i + 1) % path.size()];
-            double bx = nq.x / 2.0, by = nq.y / 2.0;
+            double bx = double(nq.x) / UNIT, by = double(nq.y) / UNIT;
             segments.push_back({ax, ay, bx, by});
             int parts = interior ? std::max(1, int(std::ceil(std::hypot(bx - ax, by - ay) / p.spacing))) : 1;
             for (int k = 0; k < parts; ++k) {
@@ -312,8 +318,8 @@ Mesh run_clipper2(const Rings& r) {
         if (t.size() != 3) { m.error = "Triangulate returned a path with " + std::to_string(t.size()) + " points"; return m; }
         for (const auto& q : t) {
             tri.push_back(uint32_t(xy.size() / 2));
-            xy.push_back(q.x / 2.0);
-            xy.push_back(q.y / 2.0);
+            xy.push_back(double(q.x) / UNIT);
+            xy.push_back(double(q.y) / UNIT);
         }
     }
     return build(xy, tri);
