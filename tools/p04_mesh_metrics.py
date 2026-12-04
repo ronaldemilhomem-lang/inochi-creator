@@ -89,6 +89,15 @@ def min_angle(a, b, c) -> float:
     return min(angle(a, b, c), angle(b, c, a), angle(c, a, b))
 
 
+def inside(w: float, p, q) -> bool:
+    """Edge test with a top-left style tie rule: a pixel center exactly on an edge shared by two
+    triangles counts for only one of them (they traverse the edge in opposite directions)."""
+    if w != 0:
+        return w > 0
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    return dy > 0 or (dy == 0 and dx < 0)
+
+
 def metrics(width: int, height: int, alpha: bytes, vertices: list, indices: list) -> dict:
     opaque = sum(1 for a in alpha if a >= ALPHA_THRESHOLD)
     result = {"vertices": len(vertices), "triangulos": len(indices) // 3, "pixels_opacos": opaque}
@@ -109,6 +118,8 @@ def metrics(width: int, height: int, alpha: bytes, vertices: list, indices: list
             degenerate += 1
             continue
         angles.append(min_angle(a, b, c))
+        if area2 < 0:  # mesma orientação para todos, para a regra de borda abaixo valer
+            b, c = c, b
         x0, x1 = max(0, math.floor(min(a[0], b[0], c[0]))), min(width - 1, math.ceil(max(a[0], b[0], c[0])))
         y0, y1 = max(0, math.floor(min(a[1], b[1], c[1]))), min(height - 1, math.ceil(max(a[1], b[1], c[1])))
         for y in range(y0, y1 + 1):
@@ -118,7 +129,7 @@ def metrics(width: int, height: int, alpha: bytes, vertices: list, indices: list
                 w0 = (b[0] - a[0]) * (py - a[1]) - (b[1] - a[1]) * (px - a[0])
                 w1 = (c[0] - b[0]) * (py - b[1]) - (c[1] - b[1]) * (px - b[0])
                 w2 = (a[0] - c[0]) * (py - c[1]) - (a[1] - c[1]) * (px - c[0])
-                if (w0 >= 0 and w1 >= 0 and w2 >= 0) or (w0 <= 0 and w1 <= 0 and w2 <= 0):
+                if inside(w0, a, b) and inside(w1, b, c) and inside(w2, c, a):
                     index = y * width + x
                     if counts[index] < 255:
                         counts[index] += 1

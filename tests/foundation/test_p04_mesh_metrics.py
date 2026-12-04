@@ -26,6 +26,9 @@ class MetricsTests(unittest.TestCase):
         verts = [[2, 2], [6, 2], [6, 6], [2, 6]]
         result = mm.metrics(8, 8, square_alpha(), verts, [0, 1, 2, 0, 2, 3])
         self.assertEqual((result["cobertura"], result["sobra"], result["degenerados"]), (1.0, 0.0, 0))
+        self.assertEqual(result["pixels_sobrepostos"], 0, "a diagonal compartilhada conta uma vez só")
+        flipped = mm.metrics(8, 8, square_alpha(), verts, [0, 2, 1, 0, 3, 2])
+        self.assertEqual((flipped["cobertura"], flipped["pixels_sobrepostos"]), (1.0, 0))
         self.assertEqual(result["angulo_minimo_mediano"], 45.0)
 
     def test_full_quad_over_small_square_spills(self):
