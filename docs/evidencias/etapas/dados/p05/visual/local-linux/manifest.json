@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "scope": "reviewed numeric report and licensed SDK render only; no full CI logs/archives",
+  "source_commit": "e199dd0318d8a212c37f2ee8294ea2476c9bc9fa",
+  "source_tree": "fbed8f6a9dd79a341dc4d8ffe39f8667e581c676",
+  "local_equivalent_commit": "fd5e961727a1463da6c92b0ba88e1f50e72d019c",
+  "process_HEAD_during_local_run": "2baff6993702cd8057275ae039d1adb9c8874751",
+  "source_note": "Local run began before committing new files. Every captured source hash matches the published source commit; tree equivalence verified.",
+  "attribution": "Design e rigging: seagetch; modelos Inochi2D/example-models",
+  "license": "CC-BY-4.0",
+  "models_commit": "cd95dd00ddff63b1f7d2b84a19914c3c70d05945",
+  "verification": {
+    "p05_tests": 76,
+    "p04_tests": 21,
+    "foundation_tests": 183,
+    "rendered_cases": 80,
+    "fidelity_comparisons": 160,
+    "controls": 24
+  },
+  "files": {
+    "comparison-sheet.png": {
+      "bytes": 188177,
+      "sha256": "c022929390f0c5f3a8024bbc535e1062880c41f979b4525cf4041f71a7afeef1"
+    },
+    "relatorio.json": {
+      "bytes": 426101,
+      "sha256": "d6d1a6645eec30716404bbc14ee6e305e75b5b3c916cade11e910a4a643be86a"
+    }
+  }
+}

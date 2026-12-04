@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "stage": "P05",
+  "scope": "isolated real textured Parts; controlled laboratory weights, not the artist rig",
+  "models_commit": "cd95dd00ddff63b1f7d2b84a19914c3c70d05945",
+  "license": "CC-BY-4.0",
+  "attribution": "Design e rigging: seagetch; modelos Inochi2D/example-models",
+  "parts": [
+    {"id": "VR01", "model": "Aka.inx", "uuid": 1992218482, "label": "Front Hair:: Center", "vertices": 84, "triangles": 142},
+    {"id": "VR02", "model": "Aka.inx", "uuid": 4144177566, "label": "Eyebrow:: Right", "vertices": 19, "triangles": 22},
+    {"id": "VR03", "model": "Midori.inx", "uuid": 3755828177, "label": "Back Side:: Hair:: Right2", "vertices": 37, "triangles": 47},
+    {"id": "VR04", "model": "Midori.inx", "uuid": 509331051, "label": "Eye Right:: Eyeball", "vertices": 42, "triangles": 63}
+  ],
+  "poses": ["identity", "affine", "local-half", "local-full"],
+  "variants": ["libigl-manual", "libigl-idw4", "libigl-harmonic", "libigl-idw4-component", "libigl-harmonic4-component"],
+  "normalized_coordinate_tolerance": 0.00002,
+  "m13_source": "tools/a06_roundtrip.py:compare_rgba",
+  "stage_complete": false,
+  "production_dependencies_approved": false
+}

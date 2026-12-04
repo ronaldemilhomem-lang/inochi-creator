@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "scope": "Reviewed summaries only; full CI job logs/archives are not republished.",
+  "attempts": [
+    {
+      "run_id": 47237053922,
+      "source_commit": "e199dd0318d8a212c37f2ee8294ea2476c9bc9fa",
+      "linux": "success",
+      "windows": "failure",
+      "windows_render_exit": 3221225477,
+      "windows_rendered_cases": 0,
+      "windows_protocol_controls": 8,
+      "findings": [
+        "Temporary path 8.3 spelling differed from its canonical file path in one new test.",
+        "The multi-command PowerShell check hid that unit failure behind the succeeding P04 command.",
+        "Native render exited with Windows access violation; no successful visual result claimed."
+      ]
+    },
+    {
+      "run_id": 47319693410,
+      "source_commit": "c0223f020d9525d6b7fb6f5f51a9f31218a3615e",
+      "linux": "success",
+      "windows": "failure",
+      "windows_p05_tests": 76,
+      "windows_rendered_cases": 0,
+      "windows_protocol_controls": 8,
+      "findings": [
+        "File identity uses samefile and CI now checks every command result.",
+        "Native render still failed. Context lifetime was then corrected: keep GL callable during SDK Texture/Shader GC finalization."
+      ]
+    }
+  ]
+}
