@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "kind": "derived_local_summary",
+  "source_commit": "a3cf7336cf3659a4b4c015bbc0d551b708161a49",
+  "source_tree": "7b2e4613bc9defe8fd1500aba513e79f57ce3ee0",
+  "process_HEAD_before_committing": "7bb81665226e312ed42b9f6d347119550d45af7a",
+  "source_note": "Local test ran before committing; all source hashes match the published first source commit.",
+  "report_sha256": "5c57e1dbec40f329a582be0bf1b90ddb9578d1bee2047bcece4da5b4690168f0",
+  "result": "research_executed_with_characterized_rejections",
+  "previews": 51,
+  "real_proposals": 46,
+  "real_accepted": 0,
+  "positive_controls_accepted": 1,
+  "fidelity_comparisons": 152,
+  "visual_budget_comparisons": 51,
+  "protocol_controls": 10,
+  "all_states_and_pixels_restored": true,
+  "initial_failed_check": {
+    "failure": "rollback changed binding/parameter state",
+    "difference": "/meta/version: 1.0-alpha -> v0.8.7",
+    "resolution": "serialization wrapper restores source.meta.version_ through scope(exit); full state equality required"
+  },
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits) | 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+  "stage_complete": false,
+  "automatic_application": false
+}

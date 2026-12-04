@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "run_id": 47330692733,
+  "job_id": 145033258578,
+  "source_commit": "176f2039682dadb60fa0a2bbe8d6705f82958400",
+  "source_tree": "dde6c101594b85e3e28c4231056472a3ad3d1275",
+  "source_checkout_eol": {
+    "tools/p05_smoothing.py": "Git LF bytes",
+    "tools/p05_visual.py": "Git LF bytes",
+    "tools/p05_geometry.py": "Git LF bytes",
+    "tools/a06_roundtrip.py": "Git LF bytes",
+    "pilotos/p05-deformacoes/smoothing_host.d": "Git LF bytes",
+    "BASE.lock": "Windows checkout CRLF; exact conversion from Git LF bytes",
+    "pilotos/p05-deformacoes/visual_common.d": "Git LF bytes",
+    "pilotos/p05-deformacoes/visual_context.d": "Git LF bytes"
+  },
+  "artifact": {
+    "id": 15838883630,
+    "name": "p05-suavizacao-Windows",
+    "bytes": 2437891,
+    "sha256": "8f607e5a87d2f8681f8ba0b39c89345a9c98ddedf77c72e12ac45ed85f85f501"
+  },
+  "all_154_png_hashes_verified": true,
+  "all_sdk_coordinate_files_verified": true,
+  "attribution": "Design e rigging: seagetch; modelos Inochi2D/example-models",
+  "license": "CC-BY-4.0",
+  "files": {
+    "comparison-sheet.png": {
+      "bytes": 242314,
+      "sha256": "4f44d9844776a5646a14ac472ac3a7e89796ae5ef83694c85f072aa398dbe9f6"
+    },
+    "host-Aka.json": {
+      "bytes": 685231,
+      "sha256": "aa975e5ef081089227a9e86babfe61b167b7abc2409a019762259f629c33305b"
+    },
+    "relatorio.json": {
+      "bytes": 364698,
+      "sha256": "d44f5250a608ac1fc48b534ae836c87545a9a5f03e929fde8c4a0610520adf45"
+    },
+    "host-Midori.json": {
+      "bytes": 294433,
+      "sha256": "ef638c5f24fea0685f0d0fe3f60438eb10e6b07c18bc480634168f50adec8fdd"
+    },
+    "verificacoes.json": {
+      "bytes": 810,
+      "sha256": "f4e0596d6799222b6f99acc992870464a8533068ea45b5d15b9435be5477ad5b"
+    }
+  }
+}
