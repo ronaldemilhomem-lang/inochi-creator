@@ -35,13 +35,19 @@ jobs:
           node-version: '24.22.3'
           package-manager-cache: false
       - name: Conferir plano, catalogo e oraculos independentes
+        shell: python
         run: |
-          python tools/validate_plan.py
-          python tools/p05_deformations.py check
-          python tools/p05_references.py check
-          python tools/p05_visual.py check
-          python -m unittest discover -s tests/p05 -v
-          python -m unittest discover -s tests/p04 -v
+          import subprocess
+          import sys
+          for command in (
+              ['tools/validate_plan.py'],
+              ['tools/p05_deformations.py', 'check'],
+              ['tools/p05_references.py', 'check'],
+              ['tools/p05_visual.py', 'check'],
+              ['-m', 'unittest', 'discover', '-s', 'tests/p05', '-v'],
+              ['-m', 'unittest', 'discover', '-s', 'tests/p04', '-v'],
+          ):
+              subprocess.run([sys.executable, *command], check=True)
       - name: Preparar LDC existente, conferido por SHA-256
         run: python tools/setup_ldc.py --destination "${{ runner.temp }}/ivt-ldc-p05"
       - name: Compilar e comparar em Linux

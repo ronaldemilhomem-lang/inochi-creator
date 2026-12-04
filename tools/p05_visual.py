@@ -210,7 +210,11 @@ def main(argv=None):
         report["steps"][name] = {"exit": entry["codigo_saida"], "seconds": entry["segundos"],
                                "log_sha256": sha(args.work / "logs" / (name + ".log"))}
         if entry["codigo_saida"]:
-            raise RuntimeError(name + " failed; inspect local log")
+            # Bounded process diagnostic, not a complete CI job log or dump of
+            # environment/commands. Makes a failed render independently diagnosable.
+            detail = entry["saida"].strip()[-1536:]
+            report["steps"][name]["diagnostic"] = detail
+            raise RuntimeError(name + " failed: " + detail)
     try:
         if core.gate()["unmet"]:
             raise ValueError("P05 predecessors not complete")

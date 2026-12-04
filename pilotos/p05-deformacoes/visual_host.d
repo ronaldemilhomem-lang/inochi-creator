@@ -53,6 +53,7 @@ void capture(Puppet p, string path, vec2 center, float zoom) {
 }
 
 int main(string[] args) {
+    string phase = "request";
     try {
         enforce(args.length == 4, "usage: p05_visual model.inx request.json output-directory");
         enforce(getSize(args[2]) <= maximumBytes, "request byte limit");
@@ -78,17 +79,21 @@ int main(string[] args) {
             foreach (p; entry["target"].array) point(p);
             foreach (p; entry["reference"].array) point(p);
         }
+        phase = "OpenGL-context";
         auto renderer = createContext();
         scope(exit) destroyContext();
+        phase = "SDK-init";
         inInit(&fixedClock);
         inSetViewport(256, 256);
         inSetClearColor(0, 0, 0, 0);
+        phase = "model-load";
         auto source = inLoadPuppet(args[1]);
         auto sourceState = inToJson(source);
         mkdirRecurse(args[3]);
         JSONValue[] results;
         foreach (entry; entries) {
             auto id = entry["id"].str;
+            phase = "case-" ~ id;
             auto uuid = entry["uuid"].toString.to!uint;
             auto original = findPart(source, uuid);
             auto mesh = original.getMesh().copy();
@@ -151,7 +156,8 @@ int main(string[] args) {
         write(buildPath(args[3], "host.json"), result.toPrettyString());
         return 0;
     } catch (Throwable error) {
-        stderr.writeln(error.msg[0 .. (error.msg.length < 512 ? error.msg.length : 512)]);
+        auto diagnostic = phase ~ ": " ~ error.msg;
+        stderr.writeln(diagnostic[0 .. (diagnostic.length < 512 ? diagnostic.length : 512)]);
         return 2;
     }
 }

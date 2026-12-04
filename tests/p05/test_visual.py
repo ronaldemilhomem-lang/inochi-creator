@@ -119,7 +119,9 @@ class ProvenanceControls(unittest.TestCase):
                       "source_sha256": {p: visual.sha(ROOT/p) for p in source_names},
                       "binary_sha256": {"libigl-manual": visual.sha(binary)}}
             path = folder / "report.json"; path.write_text(json.dumps(report))
-            self.assertEqual(binary, visual.native_binary(path, binary))
+            # Windows may expand RUNNER~1 to runneradmin when resolving a Path.
+            # Compare file identity rather than spelling of the same temp path.
+            self.assertTrue(binary.samefile(visual.native_binary(path, binary)))
             binary.write_bytes(b"tampered")
             with self.assertRaises(ValueError): visual.native_binary(path, binary)
             report["source_sha256"][source_names[0]] = "0"*64; path.write_text(json.dumps(report))
