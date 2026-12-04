@@ -87,6 +87,7 @@ interrompida.
 O JSON inclui pesos, deslocamentos, controles e hashes. Os valores crus
 avaliados pelo SDK ficam em `host.json` no artefato do CI. A prancha tem
 uma linha por parte e seis colunas, conforme a ordem registrada no JSON.
+[Resultados e decisão de pesquisa](../evidencias/auditoria/R08.md).
 Os testes usam OpenGL por software. FK/IK, restrições de articulação,
 fidelidade no Session e integração da pintura no editor seguem nas etapas
 P06 e D06. A renderização usa as partes isoladas; as máscaras, a hierarquia

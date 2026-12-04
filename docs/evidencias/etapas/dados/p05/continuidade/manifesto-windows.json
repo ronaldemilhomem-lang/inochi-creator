@@ -1,0 +1,49 @@
+{
+  "platform": "windows",
+  "artifact_id": 15893035752,
+  "artifact_name": "p05-continuidade-Windows",
+  "artifact_bytes": 376183,
+  "artifact_sha256": "faecb9861a263c687682c171a43ed0c2d7eea12cbb0147bcfd6cf94d5de02e6d",
+  "source_commit": "c488798b8e8cdc5d9157712f537f3cb53a750621",
+  "source_tree": "a8ae2eb02ee29e3c056a4ee931b204434681316e",
+  "run_id": 47428272994,
+  "job_id": 145374426363,
+  "checkout_eol": {
+    "BASE.lock": "Exact checkout conversion from Git LF to Windows CRLF",
+    "pilotos/p05-deformacoes/references.mjs": "Exact checkout conversion from Git LF to Windows CRLF"
+  },
+  "files": {
+    "relatorio-windows.json": {
+      "bytes": 64986,
+      "sha256": "2c5bf7ffc603eee45d77657cb0037a74517cc8ef485a66e0ed92f93f69f7f4f3"
+    },
+    "comparacao.png": {
+      "bytes": 166079,
+      "sha256": "3bcbf873aba5212aba60aa496c9f9f9cb5862cf47a6cada94c811df80bbe9f48"
+    }
+  },
+  "raw_sdk_pose_samples_verified": 260,
+  "sheet_sha256_verified": "3bcbf873aba5212aba60aa496c9f9f9cb5862cf47a6cada94c811df80bbe9f48",
+  "summary": {
+    "parts": 4,
+    "pose_samples": 260,
+    "weight_replacement_positions": 68,
+    "fidelity_comparisons": 48,
+    "minimum_pixels_in_tolerance": 1.0,
+    "minimum_ssim": 1.0,
+    "max_sdk_coordinate_error": 3.649959730012142e-07,
+    "max_reverse_error": 0.0,
+    "sample_protocol_refusals": 4,
+    "edit_refusals": 5,
+    "tie_pairs_within_m13": 3,
+    "tie_displacement_pixels": 4.78164048087301,
+    "vr01_samples_with_inversions": 14
+  },
+  "job_conclusion": "success",
+  "reviewed_test_counts": {
+    "unit_tests_p05": 95,
+    "unit_tests_p04": 21,
+    "foundation_passed": 179,
+    "foundation_skipped": 4
+  }
+}
