@@ -305,7 +305,7 @@ def main(argv=None):
         require(visual.sha(native) == existing["native_binary_sha256"], "visual campaign used a different native host")
         sdk = visual.verified_sdk()
         catalog = json.loads(references.CATALOG.read_text(encoding="utf-8"))
-        command = references.reference_command(catalog, args.reference_cache, False)
+        command, paths = references.reference_command(catalog, args.reference_cache, False)
         report.update(sdk_commit=sdk["inochi2d"]["commit"], dependencies=existing["dependencies"],
                       references=[{key: ref[key] for key in ("name", "commit", "tree", "module", "license_spdx")}
                                   for ref in catalog["references"]],
@@ -313,6 +313,7 @@ def main(argv=None):
                       binaries={"native": visual.sha(native), "visual": visual.sha(host)},
                       visual_report_sha256=visual.sha(args.visual_report), core_report_sha256=visual.sha(args.core_report))
         original = original_references(command)
+        references.check_clean_references(paths)
         report["reference_edits"] = original[3]
         report["refused_edits"] = refusal_controls()
         rows = []
