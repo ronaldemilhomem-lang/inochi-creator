@@ -2989,3 +2989,27 @@ msgstr "Apoiadores de Github"
 #: source/creator/windows/welcome.d:362
 msgid "Inochi Creator Start"
 msgstr "Abrir Inochi Creator"
+
+msgid "Move selected keyframes"
+msgstr "Mover quadros-chave selecionados"
+
+msgid "Restore selected keyframes"
+msgstr "Restaurar quadros-chave selecionados"
+
+msgid "The animation changed. The keyframe edit could not be replayed."
+msgstr "A animação mudou. A edição dos quadros-chave não pôde ser repetida."
+
+msgid "The selected keyframes would leave the animation."
+msgstr "Os quadros-chave selecionados sairiam dos limites da animação."
+
+msgid "A target frame already has a keyframe in that track."
+msgstr "Já existe um quadro-chave nessa posição da trilha."
+
+msgid "The selected keyframes changed. Select them again."
+msgstr "Os quadros-chave selecionados mudaram. Selecione-os novamente."
+
+msgid "Move selected keyframes one frame earlier (Ctrl-click to select multiple)."
+msgstr "Mover os quadros-chave selecionados um quadro para trás. Use Ctrl + clique para selecionar vários."
+
+msgid "Move selected keyframes one frame later."
+msgstr "Mover os quadros-chave selecionados um quadro para frente."

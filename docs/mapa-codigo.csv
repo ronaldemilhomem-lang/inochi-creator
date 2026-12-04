@@ -18,7 +18,7 @@ Interface de automesh,C04,source/creator/viewport/common/automesh/automesh.d,Aut
 Malha e edição,C06,source/creator/viewport/common/mesh.d,IncMesh,60,2a1cfbc7599e41e25568e92045f8652f1116f7e313a32a09594848def728cee7,preservar e avaliar extensao
 Extensões do modelo,D01,source/creator/ext/package.d,ExPuppet,16,a845f4de6fbb30a7c6876547403c01455c68ebc0d49474fccbddf0dea8403bf1,preservar e avaliar extensao
 Grupos de parâmetros,H01,source/creator/ext/param.d,ExParameterGroup,11,2ae551813dd9110123616bf7c10c3e8b40732ece08bda44ca0a4ab2157cdb20c,preservar e avaliar extensao
-Timeline original,G01,source/creator/panels/timeline.d,TimelinePanel,43,4c6a18821a0844fbbf52661efd8028a44e7142abdc9c9872d56d5ddfb32e1e5c,preservar e avaliar extensao
+Timeline original,G01,source/creator/panels/timeline.d,TimelinePanel,78,59962e3aa0600e72e16c0bffb2d3679d79819a0d9eed0bee493d9b4defd7fff2,preservar e avaliar extensao
 Lista de animações,G04,source/creator/panels/animlist.d,AnimListPanel,21,481f875a938c4949d89bb44b043f1f1b39c9536bf88f533a6094379579121808,preservar e avaliar extensao
 Controle da animação,G02,source/creator/package.d,incAnimationKeyframeAdd,789,f0104a2bbf9db8bbd412a97010d916d3ebd59b90779b0a5d97994f67893bbcf0,preservar e avaliar extensao
 Recepção de tracking experimental,I01,source/creator/viewport/test/package.d,incTestRestartTracker,137,a75878c62f4ec3aae367f9bbfe3b8450e5faaf70d638c80d274f2885e6d17032,preservar e avaliar extensao
