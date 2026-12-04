@@ -3013,3 +3013,41 @@ msgstr "Mover os quadros-chave selecionados um quadro para trás. Use Ctrl + cli
 
 msgid "Move selected keyframes one frame later."
 msgstr "Mover os quadros-chave selecionados um quadro para frente."
+
+msgid "Curve"
+msgstr "Curva"
+
+msgid "Constant"
+msgstr "Constante"
+
+msgid "Bézier"
+msgstr "Bézier"
+
+#, c-format
+msgid "Frames %d to %d"
+msgstr "Quadros %d a %d"
+
+msgid "Track interpolation"
+msgstr "Interpolação da trilha"
+
+msgid "Segment tension"
+msgstr "Tensão do trecho"
+
+msgid "Drag either handle to adjust both linked tangents."
+msgstr "Arraste uma alça para ajustar as duas tangentes vinculadas."
+
+#, c-format
+msgid "Frame %.2f  Value %.3f"
+msgstr "Quadro %.2f  Valor %.3f"
+
+msgid "Select the keyframe at the end of a curve segment."
+msgstr "Selecione o quadro-chave no fim de um trecho da curva."
+
+msgid "The selected curve changed. Select it again."
+msgstr "A curva selecionada mudou. Selecione-a de novo."
+
+msgid "Edit animation curve"
+msgstr "Editar curva de animação"
+
+msgid "Restore animation curve"
+msgstr "Restaurar curva de animação"

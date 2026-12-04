@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "revision": "d74ccc1dde7122cdde187d0e172b0cd75f1d4f50",
+  "run_id": 47441252233,
+  "result": "success",
+  "jobs": [
+    {
+      "runner": "ubuntu-24.04",
+      "job_id": 145419384148,
+      "artifact_id": 15898313627,
+      "artifact_digest": "sha256:6290b70489c0e7ceba65a2f297b5827236ba25131a0203085cb747f56d11b32f",
+      "pilot": {
+        "schema_version": 1,
+        "platform": "Linux",
+        "sdk": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+        "ldc": "LDC - the LLVM D compiler (1.40.0):",
+        "dependencies": {
+          "imgui": "dd5b7c6847372016f45d5b5abda687bd5cd19224",
+          "imguizmo": "664cf2d73864a36b2a8b5091d33fc4578c885eca",
+          "implot": "15e494b76a78b44ae2c1b76608ff9bc39a661409"
+        },
+        "candidates_sha256": "128042a4bd45efc9e048d2d3e3f0f8427f4958929399ff2de1e73989a6cc3bf0",
+        "timeline_regression": {
+          "sdk_rate_cases": 5,
+          "legacy_roundtrips": 5,
+          "edited_roundtrips": 5,
+          "undo_redo_cases": 5,
+          "atomic_refusals": 5,
+          "zoom_rate_cases": 4
+        },
+        "curves": {
+          "legacy_sample_comparisons": 340,
+          "bezier_samples": 1170,
+          "max_error": 0,
+          "handle_roundtrips": 36,
+          "inp_roundtrips": 1,
+          "undo_redo": true,
+          "refusals": 6
+        },
+        "comparison": {
+          "imgui": "1.88 WIP",
+          "implot": "0.14",
+          "curveedit_stepped_vertices": 8,
+          "curveedit_linear_vertices": 4,
+          "curveedit_bezier_vertices": 0,
+          "implot_drag_x": 0.649842,
+          "implot_drag_y": 0.782787
+        }
+      },
+      "build": {
+        "application_build": "compiled",
+        "exit_code": 0,
+        "binary_sha256": "9af33d7f636a7e3ebce60296450e026776197f4b1b1373dcdc568e9cb37c4ac8",
+        "binary_size": 31050248,
+        "duration_seconds": 85.299,
+        "pinned": true
+      },
+      "panel": {
+        "dragged_tension": 0.388333,
+        "history_actions": 1,
+        "undo_redo": true,
+        "draft_isolated": true
+      }
+    },
+    {
+      "runner": "windows-2022",
+      "job_id": 145419384527,
+      "artifact_id": 15898995895,
+      "artifact_digest": "sha256:ff0948db52c6e81a7cab812d03f4a6ab9768391d018edd4578a69a44bf371be6",
+      "pilot": {
+        "schema_version": 1,
+        "platform": "Windows",
+        "sdk": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+        "ldc": "LDC - the LLVM D compiler (1.40.0):",
+        "dependencies": {
+          "imgui": "dd5b7c6847372016f45d5b5abda687bd5cd19224",
+          "imguizmo": "664cf2d73864a36b2a8b5091d33fc4578c885eca",
+          "implot": "15e494b76a78b44ae2c1b76608ff9bc39a661409"
+        },
+        "candidates_sha256": "128042a4bd45efc9e048d2d3e3f0f8427f4958929399ff2de1e73989a6cc3bf0",
+        "timeline_regression": {
+          "sdk_rate_cases": 5,
+          "legacy_roundtrips": 5,
+          "edited_roundtrips": 5,
+          "undo_redo_cases": 5,
+          "atomic_refusals": 5,
+          "zoom_rate_cases": 4
+        },
+        "curves": {
+          "legacy_sample_comparisons": 340,
+          "bezier_samples": 1170,
+          "max_error": 0,
+          "handle_roundtrips": 36,
+          "inp_roundtrips": 1,
+          "undo_redo": true,
+          "refusals": 6
+        },
+        "comparison": {
+          "imgui": "1.88 WIP",
+          "implot": "0.14",
+          "curveedit_stepped_vertices": 8,
+          "curveedit_linear_vertices": 4,
+          "curveedit_bezier_vertices": 0,
+          "implot_drag_x": 0.649842,
+          "implot_drag_y": 0.782787
+        }
+      },
+      "build": {
+        "application_build": "compiled",
+        "exit_code": 0,
+        "binary_sha256": "91910fc586c7aa5ef9407924010d77a9e266266140491408b569a8a9eec324cf",
+        "binary_size": 28948480,
+        "duration_seconds": 168.467,
+        "pinned": true
+      }
+    }
+  ]
+}

@@ -15,9 +15,11 @@ import inmath.noise;
 import creator.ext.param;
 import creator.ext;
 import creator.actions : Action;
+import creator.animation.curveedit;
 import creator.animation.timelineedit;
 import creator.core.actionstack : incActionPush;
 import creator.core.tasks : incSetStatus;
+import creator.widgets.curvegraph;
 import inochi2d.core.animation.player;
 import std.conv;
 
@@ -41,20 +43,23 @@ float[] incAnimationGetTrackHeights() {
     return tlTrackHeights_;
 }
 
-private class MoveTimelineKeysAction : Action {
+private class TimelineEditAction(Change) : Action {
     Puppet puppet;
     string animationName;
-    TimelineMove move;
+    Change change;
+    string description, undoDescription;
 
-    this(Puppet puppet, string animationName, TimelineMove move) {
+    this(Puppet puppet, string animationName, Change change, string description, string undoDescription) {
         this.puppet = puppet;
         this.animationName = animationName;
-        this.move = move;
+        this.change = change;
+        this.description = description;
+        this.undoDescription = undoDescription;
     }
 
     private void apply(bool forward) {
         if (auto animation = animationName in puppet.getAnimations()) {
-            if (move.apply(*animation, forward)) {
+            if (change.apply(*animation, forward)) {
                 if (incActivePuppet() is puppet && incAnimationGet() && incAnimationGet().name == animationName)
                     incAnimationRender();
                 return;
@@ -65,8 +70,8 @@ private class MoveTimelineKeysAction : Action {
 
     override void rollback() { apply(false); }
     override void redo() { apply(true); }
-    override string describe() { return _("Move selected keyframes"); }
-    override string describeUndo() { return _("Restore selected keyframes"); }
+    override string describe() { return _(description); }
+    override string describeUndo() { return _(undoDescription); }
     override string getName() { return describe(); }
     override bool merge(Action other) { return false; }
     override bool canMerge(Action other) { return false; }
@@ -83,6 +88,9 @@ private:
     float widgetHeight;
     AnimationPlaybackRef selectionAnimation;
     TimelineKey[] selection;
+    AnimationPlaybackRef curveAnimation;
+    CurveEdit curve;
+    int draggedCurveHandle;
 
     void nudgeSelection(AnimationPlaybackRef playback, int direction) {
         if (!playback) return;
@@ -91,7 +99,8 @@ private:
         final switch (result) {
             case TimelineMoveResult.ready:
                 if (move.apply(*playback.animation(), true)) {
-                    incActionPush(new MoveTimelineKeysAction(incActivePuppet(), playback.name, move));
+                    incActionPush(new TimelineEditAction!TimelineMove(incActivePuppet(), playback.name, move,
+                        "Move selected keyframes", "Restore selected keyframes"));
                     selection = move.destination;
                     incAnimationRender();
                     break;
@@ -110,6 +119,27 @@ private:
             case TimelineMoveResult.empty:
                 break;
         }
+    }
+
+    void drawCurvePopup(AnimationPlaybackRef playback) {
+        if (!igBeginPopup("##CurveEditor")) return;
+        scope(exit) igEndPopup();
+        if (!playback || playback !is curveAnimation) {
+            igCloseCurrentPopup();
+            return;
+        }
+        auto result = incCurveControls(curve, draggedCurveHandle);
+        if (result == CurvePopupResult.pending) return;
+        if (result == CurvePopupResult.apply) {
+            if (curve.apply(*playback.animation(), true)) {
+                incActionPush(new TimelineEditAction!CurveEdit(incActivePuppet(), playback.name, curve,
+                    "Edit animation curve", "Restore animation curve"));
+                incAnimationRender();
+            } else {
+                incSetStatus(_("The selected curve changed. Select it again."));
+            }
+        }
+        igCloseCurrentPopup();
     }
 
     void drawHeaders() {
@@ -368,6 +398,20 @@ protected:
                 if (incToolbarButton("+1", 32)) nudgeSelection(anim, 1);
                 incTooltip(_("Move selected keyframes one frame later."));
                 igEndDisabled();
+                igBeginDisabled(!inAnimMode || !anim || selection.length != 1);
+                const openCurve = incToolbarButton(__("Curve"), 68);
+                igEndDisabled();
+                incTooltip(_("Select the keyframe at the end of a curve segment."));
+                if (openCurve) {
+                    if (prepareCurveEdit(*anim.animation(), selection[0], curve)) {
+                        curveAnimation = anim;
+                        draggedCurveHandle = 0;
+                        igOpenPopup("##CurveEditor");
+                    } else {
+                        incSetStatus(_("Select the keyframe at the end of a curve segment."));
+                    }
+                }
+                drawCurvePopup(anim);
             }
             incEndInnerToolbar();
         igPopID();
