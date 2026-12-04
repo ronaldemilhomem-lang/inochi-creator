@@ -14,6 +14,10 @@ import creator;
 import inmath.noise;
 import creator.ext.param;
 import creator.ext;
+import creator.actions : Action;
+import creator.animation.timelineedit;
+import creator.core.actionstack : incActionPush;
+import creator.core.tasks : incSetStatus;
 import inochi2d.core.animation.player;
 import std.conv;
 
@@ -37,6 +41,37 @@ float[] incAnimationGetTrackHeights() {
     return tlTrackHeights_;
 }
 
+private class MoveTimelineKeysAction : Action {
+    Puppet puppet;
+    string animationName;
+    TimelineMove move;
+
+    this(Puppet puppet, string animationName, TimelineMove move) {
+        this.puppet = puppet;
+        this.animationName = animationName;
+        this.move = move;
+    }
+
+    private void apply(bool forward) {
+        if (auto animation = animationName in puppet.getAnimations()) {
+            if (move.apply(*animation, forward)) {
+                if (incActivePuppet() is puppet && incAnimationGet() && incAnimationGet().name == animationName)
+                    incAnimationRender();
+                return;
+            }
+        }
+        incSetStatus(_("The animation changed. The keyframe edit could not be replayed."));
+    }
+
+    override void rollback() { apply(false); }
+    override void redo() { apply(true); }
+    override string describe() { return _("Move selected keyframes"); }
+    override string describeUndo() { return _("Restore selected keyframes"); }
+    override string getName() { return describe(); }
+    override bool merge(Action other) { return false; }
+    override bool canMerge(Action other) { return false; }
+}
+
 /**
     The timeline panel
 */
@@ -46,6 +81,36 @@ private:
     float hscroll = 0;
     float zoom = 1;
     float widgetHeight;
+    AnimationPlaybackRef selectionAnimation;
+    TimelineKey[] selection;
+
+    void nudgeSelection(AnimationPlaybackRef playback, int direction) {
+        if (!playback) return;
+        TimelineMove move;
+        auto result = planTimelineMove(*playback.animation(), selection, direction, move);
+        final switch (result) {
+            case TimelineMoveResult.ready:
+                if (move.apply(*playback.animation(), true)) {
+                    incActionPush(new MoveTimelineKeysAction(incActivePuppet(), playback.name, move));
+                    selection = move.destination;
+                    incAnimationRender();
+                    break;
+                }
+                goto case TimelineMoveResult.stale;
+            case TimelineMoveResult.outside:
+                incSetStatus(_("The selected keyframes would leave the animation."));
+                break;
+            case TimelineMoveResult.collision:
+                incSetStatus(_("A target frame already has a keyframe in that track."));
+                break;
+            case TimelineMoveResult.stale:
+                selection = null;
+                incSetStatus(_("The selected keyframes changed. Select them again."));
+                break;
+            case TimelineMoveResult.empty:
+                break;
+        }
+    }
 
     void drawHeaders() {
 
@@ -57,7 +122,6 @@ private:
         if (igBeginChild("HEADERS_ROOT", ImVec2(tlWidth, widgetHeight), false, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse)) {
 
             // Get scroll
-            auto window = igGetCurrentWindow();
             scroll = clamp(scroll, 0, igGetScrollMaxY());
             igSetScrollY(scroll);
             
@@ -108,6 +172,7 @@ private:
                                     import std.algorithm.mutation : remove;
                                     incAnimationGet().animation().lanes = 
                                         incAnimationGet().animation().lanes.remove(i);
+                                    selection = null;
 
                                     // Whew, end early
                                     igEndPopup();
@@ -127,7 +192,6 @@ private:
             igPopStyleColor();
 
 
-            float headerHeight = window.ClipRect.Min.y-window.ClipRect.Max.y;
             incHeaderResizer(tlWidth, false);
         }
         igEndChild();
@@ -142,31 +206,55 @@ private:
                 
                 
                 // Set scroll
-                auto window = igGetCurrentWindow();
                 igSetScrollY(scroll);
-                hscroll = clamp(hscroll, 0, igGetScrollMaxX());
-                igSetScrollX(hscroll);
 
                 if (incAnimationGet()) {
+                    auto playback = incAnimationGet();
+                    auto animation = playback.animation();
+                    auto io = igGetIO();
+                    ImVec2 clipMin, clipMax;
+                    auto drawList = igGetWindowDrawList();
+                    ImDrawList_GetClipRectMin(&clipMin, drawList);
+                    ImDrawList_GetClipRectMax(&clipMax, drawList);
+                    auto width = clipMax.x - clipMin.x;
+                    bool hovered = igIsWindowHovered(ImGuiHoveredFlags.None);
+                    bool extend = (io.KeyMods & ImGuiModFlags.Ctrl) != 0;
+                    if (hovered && extend && !(io.KeyMods & ImGuiModFlags.Shift) && io.MouseWheel != 0) {
+                        auto view = timelineZoomAt(TimelineView(zoom, hscroll), io.MousePos.x - clipMin.x,
+                                                   width, animation.length, animation.timestep, io.MouseWheel);
+                        zoom = cast(float)view.zoom;
+                        hscroll = cast(float)view.scroll;
+                    }
+                    hscroll = clamp(hscroll, 0, cast(float)timelineScrollLimit(animation.length, width, zoom));
+                    igSetScrollX(hscroll);
                     incBeginTimelinePlayhead(*incAnimationGet().animation, zoom);
                         foreach(i, ref lane; incAnimationGet().animation().lanes) {
                             float frame;
                             float offset;
-                            incTimelineLane(lane, *incAnimationGet().animation, zoom, cast(int)i, &frame, &offset);
+                            int key;
+                            incTimelineLane(lane, *incAnimationGet().animation, zoom, cast(int)i, &frame, &offset,
+                                            selection, &key);
 
-                            if (frame > -1) {
-                                int xframe = cast(int)round(frame);
-                                if (igIsMouseDown(ImGuiMouseButton.Left)) {
-                                    incAnimationGet().seek(xframe);
+                            if (hovered && frame > -1) {
+                                bool clicked = igIsMouseClicked(ImGuiMouseButton.Left, false);
+                                bool onKey = key >= 0 && lane.paramRef !is null;
+                                if (clicked && onKey)
+                                    selectTimelineKey(selection, TimelineKey(lane.paramRef, key), extend);
+                                else if (clicked && !extend)
+                                    selection = null;
+                                if (!extend && igIsMouseDown(ImGuiMouseButton.Left)) {
+                                    playback.seek(onKey ? key : cast(int)round(frame));
                                     incAnimationRender();
                                 }
 
-                                if (igIsMouseDoubleClicked(ImGuiMouseButton.Left)) {
+                                if (!extend && lane.paramRef && lane.paramRef.targetParam &&
+                                    igIsMouseDoubleClicked(ImGuiMouseButton.Left)) {
                                     auto param = lane.paramRef.targetParam;
                                     auto axis = lane.paramRef.targetAxis;
                                     auto value = param.unmapAxis(axis, offset);
 
                                     if (!incAnimationKeyframeRemove(param, axis)) incAnimationKeyframeAdd(param, axis, value);
+                                    selection = null;
                                 }
                             }
                         }
@@ -197,6 +285,10 @@ protected:
         bool inAnimMode = incEditMode() == EditMode.AnimEdit;
 
         AnimationPlaybackRef anim = incAnimationGet();
+        if (!inAnimMode || anim !is selectionAnimation) {
+            selection = null;
+            selectionAnimation = anim;
+        }
 
         igPushID("TopBar");
             igBeginDisabled(!inAnimMode);
@@ -235,11 +327,7 @@ protected:
                     float delta = (igGetIO().MouseWheel*1024*zoom)*deltaTime();
                     version(osx) hscroll += delta;
                     else hscroll -= delta;
-                } else if ((igGetIO().KeyMods & ImGuiModFlags.Ctrl) == ImGuiModFlags.Ctrl) {
-                    
-                    float delta = (igGetIO().MouseWheel*2*zoom)*deltaTime();
-                    zoom = clamp(zoom+delta, TIMELINE_MIN_ZOOM, TIMELINE_MAX_ZOOM);
-                } else {
+                } else if (!(igGetIO().KeyMods & ImGuiModFlags.Ctrl)) {
 
                     float delta = (igGetIO().MouseWheel*1024)*deltaTime();
                     version(osx) scroll += delta;
@@ -273,6 +361,13 @@ protected:
                 incToolbarText(("%0"~mx.text~"d/%0"~mx.text~"d").format(f, fs));
                 incToolbarSeparator();
                 incToolbarText("%ss %sms".format(s, ms));
+                incToolbarSeparator();
+                igBeginDisabled(!inAnimMode || !anim || !selection.length);
+                if (incToolbarButton("-1", 32)) nudgeSelection(anim, -1);
+                incTooltip(_("Move selected keyframes one frame earlier (Ctrl-click to select multiple)."));
+                if (incToolbarButton("+1", 32)) nudgeSelection(anim, 1);
+                incTooltip(_("Move selected keyframes one frame later."));
+                igEndDisabled();
             }
             incEndInnerToolbar();
         igPopID();

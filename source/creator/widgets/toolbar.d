@@ -141,17 +141,10 @@ bool incBeginInnerToolbar(float height, bool matchTitlebar=false, bool offset=tr
     igPushStyleColor(ImGuiCol.Button, barColor);
 
     if (!window.IsExplicitChild) {
-        igPushClipRect(
-            ImVec2(
-                window.OuterRectClipped.Max.x, 
-                offset ? window.OuterRectClipped.Max.y-1 : window.OuterRectClipped.Max.y
-            ), 
-            ImVec2(
-                window.OuterRectClipped.Min.x, 
-                window.OuterRectClipped.Min.y
-            ), 
-            false
-        );
+        ImVec2 position, size;
+        igGetWindowPos(&position);
+        igGetWindowSize(&size);
+        igPushClipRect(position, ImVec2(position.x + size.x, position.y + size.y), false);
         igSetCursorPosY(offset ? igGetCursorPosY()-1 : igGetCursorPosY());
     }
     
@@ -161,10 +154,8 @@ bool incBeginInnerToolbar(float height, bool matchTitlebar=false, bool offset=tr
 }
 
 void incEndInnerToolbar() {
-    auto window = igGetCurrentWindow();
-    if (!window.IsExplicitChild) igPopClipRect();
-
     igEndChild();
+    if (!igGetCurrentWindow().IsExplicitChild) igPopClipRect();
     igPopStyleColor(2);
     igPopStyleVar(4);
 

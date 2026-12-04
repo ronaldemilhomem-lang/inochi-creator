@@ -4,6 +4,9 @@ import inochi2d;
 import inochi2d.core.animation.player;
 import creator.widgets;
 import bindbc.imgui;
+import creator.animation.timelineedit : TimelineKey, timelineFrameWidth, timelineMinZoom, timelineMaxZoom;
+import std.algorithm : canFind;
+import std.math : abs;
 
 enum MIN_TRACK_HEIGHT = 26;
 enum MIN_HEADER_WIDTH = 128;
@@ -12,8 +15,8 @@ enum DEF_HEADER_WIDTH = MAX_HEADER_WIDTH*0.75;
 enum DRAG_SIZE = 4;
 enum KF_SIZE = 6;
 
-enum TIMELINE_MIN_ZOOM = 0.5;
-enum TIMELINE_MAX_ZOOM = 10;
+enum TIMELINE_MIN_ZOOM = timelineMinZoom;
+enum TIMELINE_MAX_ZOOM = timelineMaxZoom;
 
 void incAnimationLaneHeader(ref AnimationLane lane, ref float width, ref float height) {
 
@@ -141,7 +144,7 @@ private {
     }
 }
 
-enum FRAME_WIDTH = 16.0;
+enum FRAME_WIDTH = timelineFrameWidth;
 
 void incBeginTimelinePlayhead(ref Animation anim, float zoom) {
     auto window = igGetCurrentWindow();
@@ -156,11 +159,13 @@ void incBeginTimelinePlayhead(ref Animation anim, float zoom) {
 
     ImVec2 start;
     igGetCursorScreenPos(&start);
+    ImVec2 clipMax;
+    ImDrawList_GetClipRectMax(&clipMax, igGetWindowDrawList());
 
     ImGuiStorage_SetFloat(storage, igGetID("PlayHead_StartX"), start.x);
     ImGuiStorage_SetFloat(storage, igGetID("PlayHead_StartY"), start.y);
     ImGuiStorage_SetFloat(storage, igGetID("PlayHead_Width"), fullSize);
-    ImGuiStorage_SetFloat(storage, igGetID("PlayHead_Height"), (window.ClipRect.Min.y-window.ClipRect.Max.y));
+    ImGuiStorage_SetFloat(storage, igGetID("PlayHead_Height"), clipMax.y - start.y);
 
 }
 
@@ -212,8 +217,12 @@ void incEndTimelinePlayhead(ref Animation anim, float zoom, float frame) {
     igSetCursorScreenPos(start);
 }
 
-void incTimelineLane(ref AnimationLane lane, ref Animation anim, float zoom, int idx, float* hoveredFrame, float* hoveredValue) {
+void incTimelineLane(ref AnimationLane lane, ref Animation anim, float zoom, int idx,
+                     float* hoveredFrame, float* hoveredValue, const(TimelineKey)[] selection = null,
+                     int* hoveredKey = null) {
     auto window = igGetCurrentWindow();
+    *hoveredFrame = -1;
+    if (hoveredKey) *hoveredKey = -1;
 
     // Skip items if need be
     if (window.SkipItems) return;
@@ -251,7 +260,7 @@ void incTimelineLane(ref AnimationLane lane, ref Animation anim, float zoom, int
         float mx = mousePos.x-start.x;
         float my = mousePos.y-start.y;
 
-        if (mx >= 0 && mx < fullSize && my >= 0 && my < height) {
+        if (mx >= 0 && mx <= fullSize && my >= 0 && my < height && actualFrameSize > 0) {
             *hoveredFrame = mx/actualFrameSize;
             *hoveredValue = 1-(my/height);
         } else {
@@ -269,19 +278,16 @@ void incTimelineLane(ref AnimationLane lane, ref Animation anim, float zoom, int
             return start.x+(actualFrameSize*value);
         }
 
-        float getKeyframeY(ref Parameter param, int axis, float value) {
-            return (start.y+(height*(1-param.mapAxis(axis, cast(float)value))));
-        }
-
-        auto param = lane.paramRef.targetParam;
-        auto axis  = lane.paramRef.targetAxis;
-
         if (lane.frames.length > 0) {
-
-            // Draw points
+            float nearest = KF_SIZE + 1;
             foreach(frame; lane.frames) {
                 float kfX = getKeyframeX(frame.frame);
                 float kfY = start.y+(height/2.0);
+                float distance = abs(kfX - mousePos.x) + abs(kfY - mousePos.y);
+                if (hoveredKey && *hoveredFrame >= 0 && distance <= KF_SIZE && distance < nearest) {
+                    *hoveredKey = frame.frame;
+                    nearest = distance;
+                }
                 ImDrawList_AddQuad(
                     drawList,
                     ImVec2(kfX, kfY-KF_SIZE),
@@ -298,7 +304,7 @@ void incTimelineLane(ref AnimationLane lane, ref Animation anim, float zoom, int
                     ImVec2(kfX+KF_SIZE, kfY),
                     ImVec2(kfX, kfY+KF_SIZE),
                     ImVec2(kfX-KF_SIZE, kfY),
-                    0xFF0000FF
+                    selection.canFind(TimelineKey(lane.paramRef, frame.frame)) ? 0xFF70DFFF : 0xFF0000FF
                 );
             }
         }

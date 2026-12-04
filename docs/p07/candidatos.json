@@ -1,0 +1,24 @@
+{
+  "imguizmo": {
+    "name": "imguizmo",
+    "version": "1.83",
+    "tag": "1.83",
+    "repository": "https://github.com/CedricGuillemet/ImGuizmo.git",
+    "commit": "664cf2d73864a36b2a8b5091d33fc4578c885eca",
+    "tree": "a557d3b5eb077b0e317f2cc2e1cd0f425ed23719",
+    "role": "p07_comparison_only",
+    "license": "MIT",
+    "license_files": [
+      {"file": "LICENSE", "sha256": "b957968be18bbc4fde7705cfcbda10bea1a71614e62361ace0473bb97dd0b700"}
+    ],
+    "source_files": [
+      {"file": "ImSequencer.h", "sha256": "416db94efbc84f10b451781540f1c3275cc39419ceb7d8d92071db572fd82ee9"},
+      {"file": "ImSequencer.cpp", "sha256": "04dd09f4f59ac92ac786c6376c7680c2d8b2e0862226fd7bcd0a6ea37ec4c7d6"}
+    ]
+  },
+  "imgui": {
+    "package": "i2d-imgui",
+    "submodule": "deps/cimgui/imgui",
+    "license": "MIT"
+  }
+}
