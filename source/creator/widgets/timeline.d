@@ -159,11 +159,13 @@ void incBeginTimelinePlayhead(ref Animation anim, float zoom) {
 
     ImVec2 start;
     igGetCursorScreenPos(&start);
+    ImVec2 clipMax;
+    ImDrawList_GetClipRectMax(&clipMax, igGetWindowDrawList());
 
     ImGuiStorage_SetFloat(storage, igGetID("PlayHead_StartX"), start.x);
     ImGuiStorage_SetFloat(storage, igGetID("PlayHead_StartY"), start.y);
     ImGuiStorage_SetFloat(storage, igGetID("PlayHead_Width"), fullSize);
-    ImGuiStorage_SetFloat(storage, igGetID("PlayHead_Height"), (window.ClipRect.Min.y-window.ClipRect.Max.y));
+    ImGuiStorage_SetFloat(storage, igGetID("PlayHead_Height"), clipMax.y - start.y);
 
 }
 

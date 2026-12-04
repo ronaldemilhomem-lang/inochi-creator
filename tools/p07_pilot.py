@@ -72,7 +72,7 @@ def main() -> int:
     run(["ldc2", "-i", "-O", f"-of={editor_test}", f"-I{ROOT / 'source'}", f"-J{deps / 'inochi2d/shaders'}",
          *(f"-d-version={version}" for version in VERSIONS), *include_flags(deps),
          str(ROOT / "tests/p07/timeline.d")])
-    editor_result = json.loads(run([str(editor_test)], capture=True))
+    editor_result = json.loads(run([str(editor_test), str(BUILD / "animacao.inp")], capture=True))
 
     cmake_build = BUILD / "cmake"
     generator = ["-G", "Visual Studio 17 2022", "-A", "x64"] if WINDOWS else []

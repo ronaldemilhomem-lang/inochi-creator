@@ -65,10 +65,15 @@ jobs:
           $env:PATH = (@($env:PATH -split ';' | Where-Object { $_ -notlike '*Strawberry*' })) -join ';'
           python tools/baseline_probe.py --build --pinned-dub-home "${{ runner.temp }}/p07-dub" --output artifacts/p07-build.json --timeout 1200
           exit $LASTEXITCODE
+      - name: Executar os controles do painel em um contexto ImGui no Linux
+        if: runner.os == 'Linux'
+        run: python tools/p07_panel.py --dub-home "${{ runner.temp }}/p07-dub"
       - name: Disponibilizar resultados do piloto
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: p07-resultados-${{ matrix.os }}
-          path: artifacts/p07.json
+          path: |
+            artifacts/p07.json
+            artifacts/p07-painel.json
           if-no-files-found: ignore

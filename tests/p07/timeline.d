@@ -109,7 +109,7 @@ void checkZoom() {
     enforce(timelineZoomAt(TimelineView(), 1, 660, 2, 1.0f / 30, -1).scroll == 0, "negative scroll for short content");
 }
 
-void main() {
+void main(string[] args) {
     inSetTimingFunc(&clockForTest);
     inRegisterNodeType!Node;
     inParameterSetFactory((data) {
@@ -120,6 +120,10 @@ void main() {
     foreach (rate; [24.0f, 30.0f, 60.0f, 120.0f, 30000.0f / 1001]) checkRate(rate);
     checkRefusals();
     checkZoom();
+    if (args.length == 2) {
+        import std.file : write;
+        write(args[1], inWriteINPPuppetMemory(fixture(24)));
+    }
     writeln(q{{"sdk_rate_cases":5, "legacy_roundtrips":5, "edited_roundtrips":5, "undo_redo_cases":5,
                "atomic_refusals":5, "zoom_rate_cases":4}});
 }

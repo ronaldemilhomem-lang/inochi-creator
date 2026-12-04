@@ -122,7 +122,6 @@ private:
         if (igBeginChild("HEADERS_ROOT", ImVec2(tlWidth, widgetHeight), false, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse)) {
 
             // Get scroll
-            auto window = igGetCurrentWindow();
             scroll = clamp(scroll, 0, igGetScrollMaxY());
             igSetScrollY(scroll);
             
@@ -193,7 +192,6 @@ private:
             igPopStyleColor();
 
 
-            float headerHeight = window.ClipRect.Min.y-window.ClipRect.Max.y;
             incHeaderResizer(tlWidth, false);
         }
         igEndChild();
@@ -208,18 +206,21 @@ private:
                 
                 
                 // Set scroll
-                auto window = igGetCurrentWindow();
                 igSetScrollY(scroll);
 
                 if (incAnimationGet()) {
                     auto playback = incAnimationGet();
                     auto animation = playback.animation();
                     auto io = igGetIO();
-                    auto width = window.ClipRect.Max.x - window.ClipRect.Min.x;
+                    ImVec2 clipMin, clipMax;
+                    auto drawList = igGetWindowDrawList();
+                    ImDrawList_GetClipRectMin(&clipMin, drawList);
+                    ImDrawList_GetClipRectMax(&clipMax, drawList);
+                    auto width = clipMax.x - clipMin.x;
                     bool hovered = igIsWindowHovered(ImGuiHoveredFlags.None);
                     bool extend = (io.KeyMods & ImGuiModFlags.Ctrl) != 0;
                     if (hovered && extend && !(io.KeyMods & ImGuiModFlags.Shift) && io.MouseWheel != 0) {
-                        auto view = timelineZoomAt(TimelineView(zoom, hscroll), io.MousePos.x - window.ClipRect.Min.x,
+                        auto view = timelineZoomAt(TimelineView(zoom, hscroll), io.MousePos.x - clipMin.x,
                                                    width, animation.length, animation.timestep, io.MouseWheel);
                         zoom = cast(float)view.zoom;
                         hscroll = cast(float)view.scroll;
