@@ -171,7 +171,9 @@ def write_pgm(path: Path, width: int, height: int, alpha: bytes) -> None:
     path.write_bytes(f"P5 {width} {height} 255\n".encode("ascii") + alpha)
 
 
-def run_candidates(exe: Path, images: list[Path], work: Path, timeout: float, params: dict) -> list[dict]:
+def run_candidates(exe: Path, images: list[Path], work: Path, timeout: float, params: dict,
+                   names: tuple = CANDIDATES, label: str = "") -> list[dict]:
+    """`label` marks a variant with other parameters: the rows are named "cdt[label]"."""
     rows = []
     options = ["--eps", str(params["eps"]), "--margin", str(params["margin"]), "--area-min", str(params["area_min"]),
                "--spacing", str(params["spacing"]), "--reps", str(params["reps"])]
@@ -179,9 +181,9 @@ def run_candidates(exe: Path, images: list[Path], work: Path, timeout: float, pa
         width, height, alpha = mesh_metrics.read_png_alpha(image)
         pgm = work / f"{image.stem}.pgm"
         write_pgm(pgm, width, height, alpha)
-        for name in CANDIDATES:
+        for name in names:
             output = work / f"{image.stem}-{name}.json"
-            row = {"imagem": image.name, "gerador": name}
+            row = {"imagem": image.name, "gerador": f"{name}[{label}]" if label else name}
             try:
                 proc = subprocess.run([str(exe), name, str(pgm), image.name, str(output), *options],
                                       capture_output=True, text=True, timeout=timeout)
@@ -200,7 +202,8 @@ def run_candidates(exe: Path, images: list[Path], work: Path, timeout: float, pa
                 row.update(mesh_metrics.metrics(width, height, alpha, mesh["vertices"], mesh["indices"]))
             rows.append(row)
             print(json.dumps({k: row.get(k) for k in ("imagem", "gerador", "ok", "triangulos", "cobertura", "sobra",
-                                                     "pixels_sobrepostos", "degenerados", "tempo_ms")}, ensure_ascii=False), flush=True)
+                                                     "pixels_sobrepostos", "degenerados", "tempo_ms")}
+                             | {"descartados_area": (row.get("contornos") or {}).get("descartados_area")}, ensure_ascii=False), flush=True)
     return rows
 
 
@@ -285,6 +288,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--timeout", type=float, default=300)
     parser.add_argument("--no-metrics", action="store_true", help="fetch: não medir maturidade")
     parser.add_argument("--report", type=Path, action="append", default=[], help="table: relatórios a juntar")
+    parser.add_argument("--candidatos", default=",".join(CANDIDATES), help="run: candidatos separados por vírgula")
+    parser.add_argument("--rotulo", default="", help="run: nome da variante de parâmetros")
+    for key, value in DEFAULTS.items():
+        parser.add_argument(f"--{key.replace('_', '-')}", type=type(value), default=value, help=f"run: padrão {value}")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
@@ -308,11 +315,17 @@ def main(argv: list[str] | None = None) -> int:
     else:
         images = sorted(p.resolve() for p in args.corpus.glob("*.png"))
         with tempfile.TemporaryDirectory(prefix="ivt-p04c-") as temp:
-            rows = run_candidates(args.exe.resolve(), images, Path(temp), args.timeout, DEFAULTS)
+            params = {key: getattr(args, key) for key in DEFAULTS}
+            names = tuple(n for n in args.candidatos.split(",") if n)
+            unknown = sorted(set(names) - set(CANDIDATES))
+            if unknown or (params != DEFAULTS and not args.rotulo):
+                raise SystemExit(f"candidato desconhecido {unknown} ou variante sem --rotulo")
+            rows = run_candidates(args.exe.resolve(), images, Path(temp), args.timeout, params, names, args.rotulo)
         failed = [f"{r['imagem']}/{r['gerador']}" for r in rows
                   if r["processo"]["timeout"] or r["processo"]["exit_code"] != 0 or r.get("erro") == "sem saída"]
         result = {"schema_version": 1, "stage": "P04", "harness_sha256": sha256(HARNESS.read_bytes()),
-                  "sistema": platform.platform(), "parametros": DEFAULTS, "limiar_alfa": mesh_metrics.ALPHA_THRESHOLD,
+                  "sistema": platform.platform(), "parametros": params, "rotulo": args.rotulo or None,
+                  "limiar_alfa": mesh_metrics.ALPHA_THRESHOLD,
                   "bibliotecas": {lib["id"]: lib["commit"] for lib in catalog["bibliotecas"]},
                   "imagens": [i.name for i in images], "resultados": rows}
         print("::notice title=p04_candidatos::" + json.dumps(

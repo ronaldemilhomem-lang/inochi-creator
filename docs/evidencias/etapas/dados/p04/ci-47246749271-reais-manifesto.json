@@ -1,0 +1,1737 @@
+{
+ "schema_version": 1,
+ "modelos": [
+  "Aka.inx",
+  "Midori.inx"
+ ],
+ "imagens": 157,
+ "files": {
+  "Aka-000.png": {
+   "modelo": "Aka",
+   "slot": 0,
+   "nos": [
+    "Skirt"
+   ],
+   "largura": 1548,
+   "altura": 1029,
+   "pixels_opacos": 955743,
+   "sha256_pixels": "5cefb42d1281b4c5a72a4db191cf322907d588819c43575641d8878e6f174796"
+  },
+  "Aka-001.png": {
+   "modelo": "Aka",
+   "slot": 1,
+   "nos": [
+    "Skirt:: Frill"
+   ],
+   "largura": 1731,
+   "altura": 675,
+   "pixels_opacos": 752945,
+   "sha256_pixels": "476601529d80a3ea9773c7bbfa7e81fa7015c3e95ab30c13ee52f4614e93fbdb"
+  },
+  "Aka-002.png": {
+   "modelo": "Aka",
+   "slot": 2,
+   "nos": [
+    "Skirt:: Frill:: Shadow"
+   ],
+   "largura": 1704,
+   "altura": 660,
+   "pixels_opacos": 725932,
+   "sha256_pixels": "82536487431220a4917fef00542f408649686671923f75281e09f2994b947f8c"
+  },
+  "Aka-003.png": {
+   "modelo": "Aka",
+   "slot": 3,
+   "nos": [
+    "Tail"
+   ],
+   "largura": 1691,
+   "altura": 1532,
+   "pixels_opacos": 1418554,
+   "sha256_pixels": "7cb98da2da364a6c3cad414701482411f01e59ce5856b6402f7eb76dead42c74"
+  },
+  "Aka-004.png": {
+   "modelo": "Aka",
+   "slot": 4,
+   "nos": [
+    "Ribbon"
+   ],
+   "largura": 708,
+   "altura": 639,
+   "pixels_opacos": 271216,
+   "sha256_pixels": "88f32c1073b189e555121e6345ba5063ecc4d936b23ad8efa60d98bfb22d14e3"
+  },
+  "Aka-005.png": {
+   "modelo": "Aka",
+   "slot": 5,
+   "nos": [
+    "Body"
+   ],
+   "largura": 720,
+   "altura": 921,
+   "pixels_opacos": 524577,
+   "sha256_pixels": "806b9a147f9e682d080033adab4776e27279a683fa12bf8e22bd35f46a71153a"
+  },
+  "Aka-006.png": {
+   "modelo": "Aka",
+   "slot": 6,
+   "nos": [
+    "Arm:: Left"
+   ],
+   "largura": 771,
+   "altura": 2167,
+   "pixels_opacos": 933255,
+   "sha256_pixels": "c7acd11b0ec860ebed0338e3cc45b324e5f1611a795f0dce08f5a5cee8bc38ec"
+  },
+  "Aka-007.png": {
+   "modelo": "Aka",
+   "slot": 7,
+   "nos": [
+    "Hand:: Left"
+   ],
+   "largura": 293,
+   "altura": 328,
+   "pixels_opacos": 56769,
+   "sha256_pixels": "7df3fbfe51460d8c30771daa10d5c0a638559ae9bfccd5ae887080b5c2f84105"
+  },
+  "Aka-008.png": {
+   "modelo": "Aka",
+   "slot": 8,
+   "nos": [
+    "Arm:: Right"
+   ],
+   "largura": 602,
+   "altura": 2229,
+   "pixels_opacos": 841210,
+   "sha256_pixels": "f25b803eaaf149e5f3883cdc17f3c21eeac8a24b9744b91f9c762383f007c4c0"
+  },
+  "Aka-009.png": {
+   "modelo": "Aka",
+   "slot": 9,
+   "nos": [
+    "Hand:: Right"
+   ],
+   "largura": 327,
+   "altura": 401,
+   "pixels_opacos": 67925,
+   "sha256_pixels": "4d11190aec35d57c6361da3717acf443574beff7c92a491cdc45d85e98185cfa"
+  },
+  "Aka-010.png": {
+   "modelo": "Aka",
+   "slot": 10,
+   "nos": [
+    "Neck"
+   ],
+   "largura": 320,
+   "altura": 521,
+   "pixels_opacos": 101545,
+   "sha256_pixels": "53046c6b42f3b531dc67e77b800d69113bfc92ba902330ce29493f0862caec17"
+  },
+  "Aka-011.png": {
+   "modelo": "Aka",
+   "slot": 11,
+   "nos": [
+    "Neck:: Shadow"
+   ],
+   "largura": 333,
+   "altura": 536,
+   "pixels_opacos": 112213,
+   "sha256_pixels": "c9f0fe4ba9b03241e892cbb8fa019f684f25fe0ccb872c59e6e000e547bdb88c"
+  },
+  "Aka-012.png": {
+   "modelo": "Aka",
+   "slot": 12,
+   "nos": [
+    "Face"
+   ],
+   "largura": 674,
+   "altura": 819,
+   "pixels_opacos": 369407,
+   "sha256_pixels": "ae30faf03d1fa97a31342e253de0878310ce98e2f58c7347462c832fdc59f08d"
+  },
+  "Aka-013.png": {
+   "modelo": "Aka",
+   "slot": 13,
+   "nos": [
+    "Front Hair:: Right1:: Shadow"
+   ],
+   "largura": 196,
+   "altura": 464,
+   "pixels_opacos": 57642,
+   "sha256_pixels": "468d1d272af046532ef25627cad57a670cbde277dd58aaad7004cd8ebb9afaa7"
+  },
+  "Aka-014.png": {
+   "modelo": "Aka",
+   "slot": 14,
+   "nos": [
+    "Front Hair:: Left1:: Shadow"
+   ],
+   "largura": 229,
+   "altura": 432,
+   "pixels_opacos": 62777,
+   "sha256_pixels": "ce6c9cf17e66f4ac88e968ff043aa4c55ae8b9742effa9812d1e125df43b1dd1"
+  },
+  "Aka-015.png": {
+   "modelo": "Aka",
+   "slot": 15,
+   "nos": [
+    "Front Hair:: Right2:: Shadow"
+   ],
+   "largura": 321,
+   "altura": 451,
+   "pixels_opacos": 56872,
+   "sha256_pixels": "ed6e034555a8860e9c865d30e2d7729e1087ec01ed8f309b921e6237a4d83e44"
+  },
+  "Aka-016.png": {
+   "modelo": "Aka",
+   "slot": 16,
+   "nos": [
+    "Front Hair:: Left2:: Shadow"
+   ],
+   "largura": 321,
+   "altura": 517,
+   "pixels_opacos": 56165,
+   "sha256_pixels": "6e0592e1a00d4bc79f0bd3a5fe79c6ae0b5096bb2fcbf579f3ee5bf8eba9efea"
+  },
+  "Aka-017.png": {
+   "modelo": "Aka",
+   "slot": 17,
+   "nos": [
+    "Side Hair:: Left:: Shadow"
+   ],
+   "largura": 256,
+   "altura": 630,
+   "pixels_opacos": 71266,
+   "sha256_pixels": "f570d194e4012a1a82e2c52e23b8dc1c7e40382e8954b7c3ac1228db4a0880a7"
+  },
+  "Aka-018.png": {
+   "modelo": "Aka",
+   "slot": 18,
+   "nos": [
+    "Side Hair:: Right:: Shadow"
+   ],
+   "largura": 329,
+   "altura": 620,
+   "pixels_opacos": 75227,
+   "sha256_pixels": "190d90feff52835b708e30dc6ee6a2ad0dfca15da1d68c4471c207493bd163af"
+  },
+  "Aka-019.png": {
+   "modelo": "Aka",
+   "slot": 19,
+   "nos": [
+    "Front Hair:: Center:: Shadow"
+   ],
+   "largura": 207,
+   "altura": 424,
+   "pixels_opacos": 67955,
+   "sha256_pixels": "d55b544685a57192b952d80ed1ab6996efe8fd4704194ef67cf647d1b3353b4c"
+  },
+  "Aka-020.png": {
+   "modelo": "Aka",
+   "slot": 20,
+   "nos": [
+    "Eye:: Right:: Eyelid"
+   ],
+   "largura": 186,
+   "altura": 101,
+   "pixels_opacos": 4962,
+   "sha256_pixels": "406fc5a7788d1435a2ab8ce7deb848b1588177ea9d04a5978fd2fdbab3049cc9"
+  },
+  "Aka-021.png": {
+   "modelo": "Aka",
+   "slot": 21,
+   "nos": [
+    "Eye:: Right:: Eyelash1"
+   ],
+   "largura": 30,
+   "altura": 28,
+   "pixels_opacos": 386,
+   "sha256_pixels": "3ecdc0304265ae3456f6aed77f4a0dd870088b49eb5615c5fe7e33fcb262b1f3"
+  },
+  "Aka-022.png": {
+   "modelo": "Aka",
+   "slot": 22,
+   "nos": [
+    "Eye:: Right:: Eyelid2:: Shadow"
+   ],
+   "largura": 131,
+   "altura": 47,
+   "pixels_opacos": 1884,
+   "sha256_pixels": "f93bbe15cdf66a5c67d2035e9ddf51c00f24ee440324e7e5ad02e2d4a8e881eb"
+  },
+  "Aka-023.png": {
+   "modelo": "Aka",
+   "slot": 23,
+   "nos": [
+    "Eye:: Right:: Shadow:: Upper"
+   ],
+   "largura": 243,
+   "altura": 125,
+   "pixels_opacos": 7920,
+   "sha256_pixels": "b30e791fc350c9dd91b417ca233748edecf7f7e4844e4868c55dc53a9ecc9e5e"
+  },
+  "Aka-024.png": {
+   "modelo": "Aka",
+   "slot": 24,
+   "nos": [
+    "Eye:: Right:: Shadow:: Lower"
+   ],
+   "largura": 206,
+   "altura": 92,
+   "pixels_opacos": 4929,
+   "sha256_pixels": "f817ce7611c67e80efeb5c7ab7c662ad2a0b0ef07dec0e450ee191881a401f65"
+  },
+  "Aka-025.png": {
+   "modelo": "Aka",
+   "slot": 25,
+   "nos": [
+    "Eye:: Right:: Eyelid2"
+   ],
+   "largura": 88,
+   "altura": 28,
+   "pixels_opacos": 270,
+   "sha256_pixels": "0c6e83ece22765c2308419bac95e1e88c00eca7fefe124e3e0e568d82ee99358"
+  },
+  "Aka-026.png": {
+   "modelo": "Aka",
+   "slot": 26,
+   "nos": [
+    "Eye:: Right:: Eyelash2"
+   ],
+   "largura": 22,
+   "altura": 42,
+   "pixels_opacos": 278,
+   "sha256_pixels": "199d697b7fec51832c97af0bfded995394d516368a8b90417a361cc76e443e51"
+  },
+  "Aka-027.png": {
+   "modelo": "Aka",
+   "slot": 27,
+   "nos": [
+    "Eye:: Right:: Eyelid:: Side"
+   ],
+   "largura": 49,
+   "altura": 72,
+   "pixels_opacos": 1462,
+   "sha256_pixels": "2afce200eae742b7438dccf695427758e37eb76d6f6b585ab6826b5b9f01d13e"
+  },
+  "Aka-028.png": {
+   "modelo": "Aka",
+   "slot": 28,
+   "nos": [
+    "Eye:: Right:: White"
+   ],
+   "largura": 144,
+   "altura": 127,
+   "pixels_opacos": 14434,
+   "sha256_pixels": "c34190cebb6d61c983d84a1879c6d7443bca05a95f6556efdda04818f1eb6013"
+  },
+  "Aka-029.png": {
+   "modelo": "Aka",
+   "slot": 29,
+   "nos": [
+    "Eye:: Right:: Eyeball"
+   ],
+   "largura": 94,
+   "altura": 129,
+   "pixels_opacos": 9910,
+   "sha256_pixels": "c690f6bbb42cdbae54b849c9611a70e17b5382d66a2f7e4961420037b02b8960"
+  },
+  "Aka-030.png": {
+   "modelo": "Aka",
+   "slot": 30,
+   "nos": [
+    "Eye:: Right:: Light"
+   ],
+   "largura": 82,
+   "altura": 70,
+   "pixels_opacos": 555,
+   "sha256_pixels": "5c8e6cce4adb05d32a069e0aba10a2f92048ed5018be31d2d85c0db3a0b2985a"
+  },
+  "Aka-031.png": {
+   "modelo": "Aka",
+   "slot": 31,
+   "nos": [
+    "Eye:: Left:: Eyelid"
+   ],
+   "largura": 184,
+   "altura": 108,
+   "pixels_opacos": 5396,
+   "sha256_pixels": "e97e0babcdc719aec562cc6429ed4cdffaa216474ba97cdd97a32e82fe0972c0"
+  },
+  "Aka-032.png": {
+   "modelo": "Aka",
+   "slot": 32,
+   "nos": [
+    "Eye:: Left:: White"
+   ],
+   "largura": 151,
+   "altura": 116,
+   "pixels_opacos": 13612,
+   "sha256_pixels": "ab001037dd583bf9803ef8d84c435c4772895107cd993d22b731cb995bc47ccf"
+  },
+  "Aka-033.png": {
+   "modelo": "Aka",
+   "slot": 33,
+   "nos": [
+    "Eye:: Left:: Eyeball"
+   ],
+   "largura": 90,
+   "altura": 126,
+   "pixels_opacos": 9374,
+   "sha256_pixels": "badfca86d83b4bccb00a5e91a52eb349585806ea839cd8520d493151f9485d09"
+  },
+  "Aka-034.png": {
+   "modelo": "Aka",
+   "slot": 34,
+   "nos": [
+    "Eye:: Left:: Light"
+   ],
+   "largura": 90,
+   "altura": 64,
+   "pixels_opacos": 632,
+   "sha256_pixels": "a405b4e6bae6afbc961f48c30629931b39667a2e93d906e5e96878f241b84379"
+  },
+  "Aka-035.png": {
+   "modelo": "Aka",
+   "slot": 35,
+   "nos": [
+    "Eye:: Left:: Eyelid2"
+   ],
+   "largura": 126,
+   "altura": 42,
+   "pixels_opacos": 265,
+   "sha256_pixels": "0a68b57deeebf2082679c142552a5e4ee8ed7cef8255ec17aced47d1186eb58d"
+  },
+  "Aka-036.png": {
+   "modelo": "Aka",
+   "slot": 36,
+   "nos": [
+    "Eye:: Left:: Eyelash1"
+   ],
+   "largura": 33,
+   "altura": 20,
+   "pixels_opacos": 320,
+   "sha256_pixels": "acebd068f514696addd06e770ca2b8166c33e213022c3e53181b8d70d56e9dd2"
+  },
+  "Aka-037.png": {
+   "modelo": "Aka",
+   "slot": 37,
+   "nos": [
+    "Eye:: Left:: Eyelid Side"
+   ],
+   "largura": 58,
+   "altura": 72,
+   "pixels_opacos": 1526,
+   "sha256_pixels": "1cc83e5f600a7e937c3bc8f1e125a484ef7235168cdb14856a1bb081e9f493d8"
+  },
+  "Aka-038.png": {
+   "modelo": "Aka",
+   "slot": 38,
+   "nos": [
+    "Eye:: Left:: Eyelash2"
+   ],
+   "largura": 33,
+   "altura": 34,
+   "pixels_opacos": 442,
+   "sha256_pixels": "ae9cdd0f315421807ce14d3d58dc30a781310394853d1e8bc3d4d979cf411878"
+  },
+  "Aka-039.png": {
+   "modelo": "Aka",
+   "slot": 39,
+   "nos": [
+    "Eye:: Left:: Shadow:: Upper"
+   ],
+   "largura": 235,
+   "altura": 113,
+   "pixels_opacos": 6721,
+   "sha256_pixels": "9d5eaf84af425f989e5d33e1e18d39581ddc91c8d1654d6f296434ebf58daf71"
+  },
+  "Aka-040.png": {
+   "modelo": "Aka",
+   "slot": 40,
+   "nos": [
+    "Eye:: Left:: Eyelid2:: Shadow"
+   ],
+   "largura": 117,
+   "altura": 48,
+   "pixels_opacos": 1305,
+   "sha256_pixels": "beab14825176b416c32dea2d4f4bcdcf6e14571f9b87be13d11d1833bc1789a7"
+  },
+  "Aka-041.png": {
+   "modelo": "Aka",
+   "slot": 41,
+   "nos": [
+    "Eye:: Left:: Shadow:: Lower"
+   ],
+   "largura": 144,
+   "altura": 59,
+   "pixels_opacos": 2323,
+   "sha256_pixels": "28c1b691aafe01d9c89985d79e2448d0227234a94b969a0d65d01d2bb6d82e63"
+  },
+  "Aka-042.png": {
+   "modelo": "Aka",
+   "slot": 42,
+   "nos": [
+    "Lip"
+   ],
+   "largura": 170,
+   "altura": 159,
+   "pixels_opacos": 16701,
+   "sha256_pixels": "5d1ce423cc71a40f17601044c2578b977b5a53a5846088953c7e0e3c646a52d8"
+  },
+  "Aka-043.png": {
+   "modelo": "Aka",
+   "slot": 43,
+   "nos": [
+    "Mouth Inner"
+   ],
+   "largura": 150,
+   "altura": 114,
+   "pixels_opacos": 13284,
+   "sha256_pixels": "f5ab6cf325ea65cd6cf4e4657bbd7ab9f95fa096e1773453d94de06913ccb768"
+  },
+  "Aka-044.png": {
+   "modelo": "Aka",
+   "slot": 44,
+   "nos": [
+    "Nose"
+   ],
+   "largura": 94,
+   "altura": 81,
+   "pixels_opacos": 2443,
+   "sha256_pixels": "b413002bfe40a7f16fbefcfa6ab8d7e78d710556f0484dc67e78808a8ff0c730"
+  },
+  "Aka-045.png": {
+   "modelo": "Aka",
+   "slot": 45,
+   "nos": [
+    "Back Side:: Hair"
+   ],
+   "largura": 1019,
+   "altura": 914,
+   "pixels_opacos": 591199,
+   "sha256_pixels": "0ce7ffb2c2b2d3182ac28124e878868872eda8fd9379a4472135ffc96d83a677"
+  },
+  "Aka-046.png": {
+   "modelo": "Aka",
+   "slot": 46,
+   "nos": [
+    "Back Side:: Hair:: Right2"
+   ],
+   "largura": 435,
+   "altura": 820,
+   "pixels_opacos": 93407,
+   "sha256_pixels": "fd7cdb89e76dae93c6ae1802fe1559225871e8bf3518b6e2646fd7a5c30a835f"
+  },
+  "Aka-047.png": {
+   "modelo": "Aka",
+   "slot": 47,
+   "nos": [
+    "Back Side:: Hair:: Left2"
+   ],
+   "largura": 427,
+   "altura": 832,
+   "pixels_opacos": 82184,
+   "sha256_pixels": "777fa8dd35fe19bd7be9f87240509777352e73acce2af6b752fe40ebe60de99d"
+  },
+  "Aka-048.png": {
+   "modelo": "Aka",
+   "slot": 48,
+   "nos": [
+    "Back Side:: Hair:: Left1"
+   ],
+   "largura": 541,
+   "altura": 911,
+   "pixels_opacos": 108504,
+   "sha256_pixels": "7a8be0a874c0a7c399817cc7ff3857add6cf70e92b67e136df42e6a2abb4a66a"
+  },
+  "Aka-049.png": {
+   "modelo": "Aka",
+   "slot": 49,
+   "nos": [
+    "Back Side:: Hair:: Right1"
+   ],
+   "largura": 478,
+   "altura": 912,
+   "pixels_opacos": 86845,
+   "sha256_pixels": "b1f6b79e8e54d899c6dd3cfe27b355cd709586c1102c8ac62c086c481263da6a"
+  },
+  "Aka-050.png": {
+   "modelo": "Aka",
+   "slot": 50,
+   "nos": [
+    "Back Side:: Hair:: Shadow"
+   ],
+   "largura": 1021,
+   "altura": 927,
+   "pixels_opacos": 332942,
+   "sha256_pixels": "aec8c0c1c8124b96bcee285a19aa946f369c7c513d2b2c30fc3b63874121476d"
+  },
+  "Aka-051.png": {
+   "modelo": "Aka",
+   "slot": 51,
+   "nos": [
+    "Ear:: Left"
+   ],
+   "largura": 414,
+   "altura": 781,
+   "pixels_opacos": 150938,
+   "sha256_pixels": "cee9ad1535fc648d9f0ee1ec200d5320cd2d2a14265bc4f347e0415191cf4ca2"
+  },
+  "Aka-052.png": {
+   "modelo": "Aka",
+   "slot": 52,
+   "nos": [
+    "Ear:: Right"
+   ],
+   "largura": 334,
+   "altura": 840,
+   "pixels_opacos": 160327,
+   "sha256_pixels": "c9479ae4baf470e562aa4243e62848a9a29262209665ded357befb0e9207615d"
+  },
+  "Aka-053.png": {
+   "modelo": "Aka",
+   "slot": 53,
+   "nos": [
+    "Back Side:: Hair:: Left3"
+   ],
+   "largura": 541,
+   "altura": 911,
+   "pixels_opacos": 108504,
+   "sha256_pixels": "7a8be0a874c0a7c399817cc7ff3857add6cf70e92b67e136df42e6a2abb4a66a"
+  },
+  "Aka-054.png": {
+   "modelo": "Aka",
+   "slot": 54,
+   "nos": [
+    "Back Side:: Hair:: Right3"
+   ],
+   "largura": 478,
+   "altura": 912,
+   "pixels_opacos": 86845,
+   "sha256_pixels": "b1f6b79e8e54d899c6dd3cfe27b355cd709586c1102c8ac62c086c481263da6a"
+  },
+  "Aka-055.png": {
+   "modelo": "Aka",
+   "slot": 55,
+   "nos": [
+    "Side Hair:: Right"
+   ],
+   "largura": 270,
+   "altura": 760,
+   "pixels_opacos": 91194,
+   "sha256_pixels": "fa857b3f9ef4f4bc0bd738ff440ae004a8ed25956f8b2ee27a92f8a59276d41a"
+  },
+  "Aka-056.png": {
+   "modelo": "Aka",
+   "slot": 56,
+   "nos": [
+    "Side Hair:: Right:: Light"
+   ],
+   "largura": 225,
+   "altura": 246,
+   "pixels_opacos": 8024,
+   "sha256_pixels": "2e63572d008265b5f685e565bbc00ba0706d895a8c2c0f5751516eceaf6601ff"
+  },
+  "Aka-057.png": {
+   "modelo": "Aka",
+   "slot": 57,
+   "nos": [
+    "Front Hair:: Right2"
+   ],
+   "largura": 314,
+   "altura": 513,
+   "pixels_opacos": 54726,
+   "sha256_pixels": "2e69cd6a0946a4352278e6f0737ae0f144c40144cfe3e3446426614957d2323d"
+  },
+  "Aka-058.png": {
+   "modelo": "Aka",
+   "slot": 58,
+   "nos": [
+    "Front Hair:: Right2:: Light"
+   ],
+   "largura": 344,
+   "altura": 238,
+   "pixels_opacos": 19539,
+   "sha256_pixels": "bf6754dd2e9cf0e15a62b56b884774a0de2f67bcea24930f0c1ad7957ac5a332"
+  },
+  "Aka-059.png": {
+   "modelo": "Aka",
+   "slot": 59,
+   "nos": [
+    "Front Hair:: Left2"
+   ],
+   "largura": 278,
+   "altura": 546,
+   "pixels_opacos": 41958,
+   "sha256_pixels": "fc005a8406868ed000a0e7b45f16d9b4e5f311c8c4f952c9ca679f919cbd65d0"
+  },
+  "Aka-060.png": {
+   "modelo": "Aka",
+   "slot": 60,
+   "nos": [
+    "Front Hair:: Left2:: Light"
+   ],
+   "largura": 327,
+   "altura": 249,
+   "pixels_opacos": 18302,
+   "sha256_pixels": "e1135790216008905ffca2778276f47d1b3bbea03fa54cf55a39200344394325"
+  },
+  "Aka-061.png": {
+   "modelo": "Aka",
+   "slot": 61,
+   "nos": [
+    "Front Hair:: Right1"
+   ],
+   "largura": 223,
+   "altura": 474,
+   "pixels_opacos": 56164,
+   "sha256_pixels": "c045dce559aff6734deeca568a0756528df74b1d5968ca66ca9750e4993833aa"
+  },
+  "Aka-062.png": {
+   "modelo": "Aka",
+   "slot": 62,
+   "nos": [
+    "Front Hair:: Right1:: Light"
+   ],
+   "largura": 278,
+   "altura": 245,
+   "pixels_opacos": 16208,
+   "sha256_pixels": "6c9b6666a4a9a6d1a03f3266b4b8aad186a4c0d3ad7b28369d3a442e89b39a57"
+  },
+  "Aka-063.png": {
+   "modelo": "Aka",
+   "slot": 63,
+   "nos": [
+    "Front Hair:: Left1"
+   ],
+   "largura": 259,
+   "altura": 479,
+   "pixels_opacos": 67173,
+   "sha256_pixels": "26da1dee05da2dd13024fb9f494dacc42e6b9dea523a34a2fbd45091ad5362a0"
+  },
+  "Aka-064.png": {
+   "modelo": "Aka",
+   "slot": 64,
+   "nos": [
+    "Front Hair:: Left1:: Ligth"
+   ],
+   "largura": 300,
+   "altura": 224,
+   "pixels_opacos": 18594,
+   "sha256_pixels": "721f03e8078dd60116516e9c6e996f4f23dfb668f2ca07213e897c96c647a3b5"
+  },
+  "Aka-065.png": {
+   "modelo": "Aka",
+   "slot": 65,
+   "nos": [
+    "Front Hair:: Center"
+   ],
+   "largura": 200,
+   "altura": 476,
+   "pixels_opacos": 72666,
+   "sha256_pixels": "fdfa185f8a93ad37fad000ea63740b84c3cef54e8c5540cdabe9245864eff94c"
+  },
+  "Aka-066.png": {
+   "modelo": "Aka",
+   "slot": 66,
+   "nos": [
+    "Front Hair:: Center:: Light"
+   ],
+   "largura": 240,
+   "altura": 193,
+   "pixels_opacos": 14808,
+   "sha256_pixels": "bfd9c011ec1e58fb66b4c99ccfcf657790f9289f5b38eba75b8d7b2004c1df9b"
+  },
+  "Aka-067.png": {
+   "modelo": "Aka",
+   "slot": 67,
+   "nos": [
+    "Eyebrow:: Right"
+   ],
+   "largura": 164,
+   "altura": 61,
+   "pixels_opacos": 1654,
+   "sha256_pixels": "a5e6c3ca407909f0af381a944307eea25156a277bf76d2f1a40afff6b4cccd20"
+  },
+  "Aka-068.png": {
+   "modelo": "Aka",
+   "slot": 68,
+   "nos": [
+    "Eyebrow:: Left"
+   ],
+   "largura": 166,
+   "altura": 59,
+   "pixels_opacos": 1541,
+   "sha256_pixels": "0757ac10934703557992df05f96e1822e804c7f0f1a69b45457757379af4fc94"
+  },
+  "Aka-069.png": {
+   "modelo": "Aka",
+   "slot": 69,
+   "nos": [
+    "Leaf"
+   ],
+   "largura": 283,
+   "altura": 133,
+   "pixels_opacos": 17797,
+   "sha256_pixels": "c3ae4aebe66c0ed3d7d11854684e950d8f9bf4a7cc953cb0e04395f95817e58c"
+  },
+  "Aka-070.png": {
+   "modelo": "Aka",
+   "slot": 70,
+   "nos": [
+    "Side Hair:: Left"
+   ],
+   "largura": 308,
+   "altura": 730,
+   "pixels_opacos": 91921,
+   "sha256_pixels": "ce39598277ea573158faa6cb1f5716329aea3fa78d6bbdfc744d802aa767774d"
+  },
+  "Aka-071.png": {
+   "modelo": "Aka",
+   "slot": 71,
+   "nos": [
+    "Side Hair:: Left:: Light"
+   ],
+   "largura": 208,
+   "altura": 204,
+   "pixels_opacos": 5749,
+   "sha256_pixels": "26551cdea448b2fa5345738ffd0cf71a171cb151fb7423971c023db5ff03da77"
+  },
+  "Aka-072.png": {
+   "modelo": "Aka",
+   "slot": 72,
+   "nos": [
+    "Leg:: Left"
+   ],
+   "largura": 447,
+   "altura": 2785,
+   "pixels_opacos": 768082,
+   "sha256_pixels": "65dfc7f3cc01d6ebdcbe55997d55a10d2bd27156faeda4734b088cf5b3e450b4"
+  },
+  "Aka-073.png": {
+   "modelo": "Aka",
+   "slot": 73,
+   "nos": [
+    "Leg:: Left:: Shadow"
+   ],
+   "largura": 786,
+   "altura": 478,
+   "pixels_opacos": 297825,
+   "sha256_pixels": "913bead34ad5ebb4572771a39901cf84e3ecf69e2b140b927109af8ff6af5858"
+  },
+  "Aka-074.png": {
+   "modelo": "Aka",
+   "slot": 74,
+   "nos": [
+    "Leg:: Right"
+   ],
+   "largura": 458,
+   "altura": 2777,
+   "pixels_opacos": 788438,
+   "sha256_pixels": "fd890ddcd465d4ce75c573d13c1a3de8dc9d67df3f006ca0e50d9b4e384ef141"
+  },
+  "Aka-075.png": {
+   "modelo": "Aka",
+   "slot": 75,
+   "nos": [
+    "Leg:: Right:: Shadow"
+   ],
+   "largura": 768,
+   "altura": 501,
+   "pixels_opacos": 257430,
+   "sha256_pixels": "908d78a5e17b953c4d97e64d2d288b84d9f27943ec7eeddcf6989beb3c8624d4"
+  },
+  "Midori-000.png": {
+   "modelo": "Midori",
+   "slot": 0,
+   "nos": [
+    "Body\u0000\u0000"
+   ],
+   "largura": 692,
+   "altura": 870,
+   "pixels_opacos": 432270,
+   "sha256_pixels": "ad600652055bce67cadb156629de1c3e72467578080544c1d7a350d28122b529"
+  },
+  "Midori-001.png": {
+   "modelo": "Midori",
+   "slot": 1,
+   "nos": [
+    "Neck"
+   ],
+   "largura": 333,
+   "altura": 536,
+   "pixels_opacos": 100565,
+   "sha256_pixels": "d4a4ab1adf6eb86d46f4fabd0dd77ce440c89a70d9b4496331591f8f8bc83098"
+  },
+  "Midori-002.png": {
+   "modelo": "Midori",
+   "slot": 2,
+   "nos": [
+    "Neck:: Shadow"
+   ],
+   "largura": 333,
+   "altura": 407,
+   "pixels_opacos": 112213,
+   "sha256_pixels": "5a3cdc986aa0cd500e137bf1e0cfbb69e7a73a6e76e62b6d1dd0e7b72e3e48be"
+  },
+  "Midori-003.png": {
+   "modelo": "Midori",
+   "slot": 3,
+   "nos": [
+    "Breast:: Right"
+   ],
+   "largura": 350,
+   "altura": 526,
+   "pixels_opacos": 110088,
+   "sha256_pixels": "d4bb5f1dd402412254311778c29d757cdc32a14b81933a8210c01c1be32e4252"
+  },
+  "Midori-004.png": {
+   "modelo": "Midori",
+   "slot": 4,
+   "nos": [
+    "Breast:: Left\u0000"
+   ],
+   "largura": 334,
+   "altura": 524,
+   "pixels_opacos": 123109,
+   "sha256_pixels": "387be2e816cba2a2eaa4327fd252dba925fbe7f8a6fd1e0cd780b154ee17eaf8"
+  },
+  "Midori-005.png": {
+   "modelo": "Midori",
+   "slot": 5,
+   "nos": [
+    "Collar2"
+   ],
+   "largura": 789,
+   "altura": 306,
+   "pixels_opacos": 116349,
+   "sha256_pixels": "759995ec5b3596154c606e57f6f648cbc6b66fa227448426aa73db630e5a0fb5"
+  },
+  "Midori-006.png": {
+   "modelo": "Midori",
+   "slot": 6,
+   "nos": [
+    "Collar2:: Shadow"
+   ],
+   "largura": 597,
+   "altura": 276,
+   "pixels_opacos": 106143,
+   "sha256_pixels": "73a6ac4a25643e52bdf3e3e307429ab2082474d03e4c231535489c356cf2776e"
+  },
+  "Midori-007.png": {
+   "modelo": "Midori",
+   "slot": 7,
+   "nos": [
+    "Collar"
+   ],
+   "largura": 480,
+   "altura": 371,
+   "pixels_opacos": 95084,
+   "sha256_pixels": "ab1f9870883d2fd24d47c7e983927ff7ba3a55c6e58736163609984544cc8ae8"
+  },
+  "Midori-008.png": {
+   "modelo": "Midori",
+   "slot": 8,
+   "nos": [
+    "Collar Ribbon\u0000"
+   ],
+   "largura": 259,
+   "altura": 312,
+   "pixels_opacos": 44710,
+   "sha256_pixels": "101fc3b711c0f52b9697d4d346999af6ca79d35ca87306958ab2ce5658f55f01"
+  },
+  "Midori-009.png": {
+   "modelo": "Midori",
+   "slot": 9,
+   "nos": [
+    "Face\u0000\u0000"
+   ],
+   "largura": 674,
+   "altura": 785,
+   "pixels_opacos": 372138,
+   "sha256_pixels": "a3766911355266c503061b1d02e9b62d0ccdcd9441e7577bc6e9325c90ee76ba"
+  },
+  "Midori-010.png": {
+   "modelo": "Midori",
+   "slot": 10,
+   "nos": [
+    "Lip\u0000\u0000\u0000"
+   ],
+   "largura": 170,
+   "altura": 159,
+   "pixels_opacos": 16701,
+   "sha256_pixels": "5d1ce423cc71a40f17601044c2578b977b5a53a5846088953c7e0e3c646a52d8"
+  },
+  "Midori-011.png": {
+   "modelo": "Midori",
+   "slot": 11,
+   "nos": [
+    "Mouth Inner\u0000\u0000\u0000"
+   ],
+   "largura": 150,
+   "altura": 114,
+   "pixels_opacos": 13284,
+   "sha256_pixels": "f5ab6cf325ea65cd6cf4e4657bbd7ab9f95fa096e1773453d94de06913ccb768"
+  },
+  "Midori-012.png": {
+   "modelo": "Midori",
+   "slot": 12,
+   "nos": [
+    "Eye Left:: Eyelid\u0000\u0000\u0000"
+   ],
+   "largura": 184,
+   "altura": 108,
+   "pixels_opacos": 5396,
+   "sha256_pixels": "e97e0babcdc719aec562cc6429ed4cdffaa216474ba97cdd97a32e82fe0972c0"
+  },
+  "Midori-013.png": {
+   "modelo": "Midori",
+   "slot": 13,
+   "nos": [
+    "Eye Left:: Eyeball\u0000"
+   ],
+   "largura": 90,
+   "altura": 126,
+   "pixels_opacos": 9374,
+   "sha256_pixels": "badfca86d83b4bccb00a5e91a52eb349585806ea839cd8520d493151f9485d09"
+  },
+  "Midori-014.png": {
+   "modelo": "Midori",
+   "slot": 14,
+   "nos": [
+    "Eye Left:: Light\u0000"
+   ],
+   "largura": 90,
+   "altura": 64,
+   "pixels_opacos": 632,
+   "sha256_pixels": "a405b4e6bae6afbc961f48c30629931b39667a2e93d906e5e96878f241b84379"
+  },
+  "Midori-015.png": {
+   "modelo": "Midori",
+   "slot": 15,
+   "nos": [
+    "Eye Left:: White"
+   ],
+   "largura": 147,
+   "altura": 123,
+   "pixels_opacos": 13918,
+   "sha256_pixels": "48e4bfa63d348240b2dcde8eb688ea3ec5570ae7f87a3a782ce6703de2f1d316"
+  },
+  "Midori-016.png": {
+   "modelo": "Midori",
+   "slot": 16,
+   "nos": [
+    "Eye Left:: Eyelid2\u0000"
+   ],
+   "largura": 126,
+   "altura": 42,
+   "pixels_opacos": 265,
+   "sha256_pixels": "0a68b57deeebf2082679c142552a5e4ee8ed7cef8255ec17aced47d1186eb58d"
+  },
+  "Midori-017.png": {
+   "modelo": "Midori",
+   "slot": 17,
+   "nos": [
+    "Eye Left:: Eyelash1\u0000\u0000\u0000\u0000"
+   ],
+   "largura": 33,
+   "altura": 20,
+   "pixels_opacos": 320,
+   "sha256_pixels": "acebd068f514696addd06e770ca2b8166c33e213022c3e53181b8d70d56e9dd2"
+  },
+  "Midori-018.png": {
+   "modelo": "Midori",
+   "slot": 18,
+   "nos": [
+    "Eye Left:: Eyelid Side\u0000"
+   ],
+   "largura": 58,
+   "altura": 60,
+   "pixels_opacos": 1350,
+   "sha256_pixels": "178a8a0c110394cb7c5e8d7e2ce8d24eafdd0c2a053fb4e98462bcede99fa96d"
+  },
+  "Midori-019.png": {
+   "modelo": "Midori",
+   "slot": 19,
+   "nos": [
+    "Eye Left:: Shadow:: Upper"
+   ],
+   "largura": 235,
+   "altura": 113,
+   "pixels_opacos": 6721,
+   "sha256_pixels": "9d5eaf84af425f989e5d33e1e18d39581ddc91c8d1654d6f296434ebf58daf71"
+  },
+  "Midori-020.png": {
+   "modelo": "Midori",
+   "slot": 20,
+   "nos": [
+    "Eye Left:: Eyelid2:: Shadow"
+   ],
+   "largura": 117,
+   "altura": 48,
+   "pixels_opacos": 1305,
+   "sha256_pixels": "beab14825176b416c32dea2d4f4bcdcf6e14571f9b87be13d11d1833bc1789a7"
+  },
+  "Midori-021.png": {
+   "modelo": "Midori",
+   "slot": 21,
+   "nos": [
+    "Eye Left:: Shadow:: Lower"
+   ],
+   "largura": 144,
+   "altura": 59,
+   "pixels_opacos": 2323,
+   "sha256_pixels": "28c1b691aafe01d9c89985d79e2448d0227234a94b969a0d65d01d2bb6d82e63"
+  },
+  "Midori-022.png": {
+   "modelo": "Midori",
+   "slot": 22,
+   "nos": [
+    "Eye Left:: Eyelash2\u0000\u0000"
+   ],
+   "largura": 33,
+   "altura": 34,
+   "pixels_opacos": 442,
+   "sha256_pixels": "ae9cdd0f315421807ce14d3d58dc30a781310394853d1e8bc3d4d979cf411878"
+  },
+  "Midori-023.png": {
+   "modelo": "Midori",
+   "slot": 23,
+   "nos": [
+    "Eye Right:: Eyelid\u0000\u0000"
+   ],
+   "largura": 186,
+   "altura": 101,
+   "pixels_opacos": 4962,
+   "sha256_pixels": "406fc5a7788d1435a2ab8ce7deb848b1588177ea9d04a5978fd2fdbab3049cc9"
+  },
+  "Midori-024.png": {
+   "modelo": "Midori",
+   "slot": 24,
+   "nos": [
+    "Eye Right:: Eyelash1\u0000"
+   ],
+   "largura": 30,
+   "altura": 28,
+   "pixels_opacos": 386,
+   "sha256_pixels": "3ecdc0304265ae3456f6aed77f4a0dd870088b49eb5615c5fe7e33fcb262b1f3"
+  },
+  "Midori-025.png": {
+   "modelo": "Midori",
+   "slot": 25,
+   "nos": [
+    "Eye Right:: Eyelid2:: Shadow"
+   ],
+   "largura": 156,
+   "altura": 172,
+   "pixels_opacos": 1884,
+   "sha256_pixels": "985796a7fe326df73ed6216fa3884d1606b8a0e442a01b8b3feeb0422aad0462"
+  },
+  "Midori-026.png": {
+   "modelo": "Midori",
+   "slot": 26,
+   "nos": [
+    "Eye Right:: Shadow:: Upper"
+   ],
+   "largura": 243,
+   "altura": 125,
+   "pixels_opacos": 7920,
+   "sha256_pixels": "b30e791fc350c9dd91b417ca233748edecf7f7e4844e4868c55dc53a9ecc9e5e"
+  },
+  "Midori-027.png": {
+   "modelo": "Midori",
+   "slot": 27,
+   "nos": [
+    "Eye Right:: Shadow:: Lower"
+   ],
+   "largura": 206,
+   "altura": 92,
+   "pixels_opacos": 4929,
+   "sha256_pixels": "f817ce7611c67e80efeb5c7ab7c662ad2a0b0ef07dec0e450ee191881a401f65"
+  },
+  "Midori-028.png": {
+   "modelo": "Midori",
+   "slot": 28,
+   "nos": [
+    "Eye Right:: Eyelid2"
+   ],
+   "largura": 88,
+   "altura": 28,
+   "pixels_opacos": 270,
+   "sha256_pixels": "0c6e83ece22765c2308419bac95e1e88c00eca7fefe124e3e0e568d82ee99358"
+  },
+  "Midori-029.png": {
+   "modelo": "Midori",
+   "slot": 29,
+   "nos": [
+    "Eye Right:: Eyelash2"
+   ],
+   "largura": 22,
+   "altura": 42,
+   "pixels_opacos": 278,
+   "sha256_pixels": "199d697b7fec51832c97af0bfded995394d516368a8b90417a361cc76e443e51"
+  },
+  "Midori-030.png": {
+   "modelo": "Midori",
+   "slot": 30,
+   "nos": [
+    "Eye Right:: Eyelid Side"
+   ],
+   "largura": 49,
+   "altura": 72,
+   "pixels_opacos": 1462,
+   "sha256_pixels": "2afce200eae742b7438dccf695427758e37eb76d6f6b585ab6826b5b9f01d13e"
+  },
+  "Midori-031.png": {
+   "modelo": "Midori",
+   "slot": 31,
+   "nos": [
+    "Eye Right:: Eyeball"
+   ],
+   "largura": 94,
+   "altura": 129,
+   "pixels_opacos": 9910,
+   "sha256_pixels": "c690f6bbb42cdbae54b849c9611a70e17b5382d66a2f7e4961420037b02b8960"
+  },
+  "Midori-032.png": {
+   "modelo": "Midori",
+   "slot": 32,
+   "nos": [
+    "Eye Right:: Light"
+   ],
+   "largura": 82,
+   "altura": 70,
+   "pixels_opacos": 555,
+   "sha256_pixels": "5c8e6cce4adb05d32a069e0aba10a2f92048ed5018be31d2d85c0db3a0b2985a"
+  },
+  "Midori-033.png": {
+   "modelo": "Midori",
+   "slot": 33,
+   "nos": [
+    "Eye Right:: White"
+   ],
+   "largura": 135,
+   "altura": 122,
+   "pixels_opacos": 13848,
+   "sha256_pixels": "8e17a7099fc4ab3ac623d5db60c2b1298db191a6e31175f1ee667857477485f4"
+  },
+  "Midori-034.png": {
+   "modelo": "Midori",
+   "slot": 34,
+   "nos": [
+    "Nose\u0000\u0000"
+   ],
+   "largura": 94,
+   "altura": 81,
+   "pixels_opacos": 2443,
+   "sha256_pixels": "b413002bfe40a7f16fbefcfa6ab8d7e78d710556f0484dc67e78808a8ff0c730"
+  },
+  "Midori-035.png": {
+   "modelo": "Midori",
+   "slot": 35,
+   "nos": [
+    "Front Hair:: Right1:: Shadow"
+   ],
+   "largura": 196,
+   "altura": 464,
+   "pixels_opacos": 57642,
+   "sha256_pixels": "468d1d272af046532ef25627cad57a670cbde277dd58aaad7004cd8ebb9afaa7"
+  },
+  "Midori-036.png": {
+   "modelo": "Midori",
+   "slot": 36,
+   "nos": [
+    "Front Hair:: Left1:: Shadow"
+   ],
+   "largura": 229,
+   "altura": 432,
+   "pixels_opacos": 62777,
+   "sha256_pixels": "ce6c9cf17e66f4ac88e968ff043aa4c55ae8b9742effa9812d1e125df43b1dd1"
+  },
+  "Midori-037.png": {
+   "modelo": "Midori",
+   "slot": 37,
+   "nos": [
+    "Front Hair:: Right2:: Shadow"
+   ],
+   "largura": 321,
+   "altura": 451,
+   "pixels_opacos": 56872,
+   "sha256_pixels": "ed6e034555a8860e9c865d30e2d7729e1087ec01ed8f309b921e6237a4d83e44"
+  },
+  "Midori-038.png": {
+   "modelo": "Midori",
+   "slot": 38,
+   "nos": [
+    "Front Hair:: Left2:: Shadow"
+   ],
+   "largura": 321,
+   "altura": 517,
+   "pixels_opacos": 56165,
+   "sha256_pixels": "6e0592e1a00d4bc79f0bd3a5fe79c6ae0b5096bb2fcbf579f3ee5bf8eba9efea"
+  },
+  "Midori-039.png": {
+   "modelo": "Midori",
+   "slot": 39,
+   "nos": [
+    "Side Hair:: Left:: Shadow"
+   ],
+   "largura": 256,
+   "altura": 630,
+   "pixels_opacos": 71266,
+   "sha256_pixels": "f570d194e4012a1a82e2c52e23b8dc1c7e40382e8954b7c3ac1228db4a0880a7"
+  },
+  "Midori-040.png": {
+   "modelo": "Midori",
+   "slot": 40,
+   "nos": [
+    "Side Hair:: Right:: Shadow"
+   ],
+   "largura": 329,
+   "altura": 620,
+   "pixels_opacos": 75227,
+   "sha256_pixels": "190d90feff52835b708e30dc6ee6a2ad0dfca15da1d68c4471c207493bd163af"
+  },
+  "Midori-041.png": {
+   "modelo": "Midori",
+   "slot": 41,
+   "nos": [
+    "Front Hair:: Center:: Shadow"
+   ],
+   "largura": 225,
+   "altura": 424,
+   "pixels_opacos": 70700,
+   "sha256_pixels": "a750fc44499d5ba533ef34eba07f7f8dd4cfc0ba3ffc5a224fc3e410d59ac1de"
+  },
+  "Midori-042.png": {
+   "modelo": "Midori",
+   "slot": 42,
+   "nos": [
+    "Back Side:: Hair\u0000"
+   ],
+   "largura": 1019,
+   "altura": 914,
+   "pixels_opacos": 591199,
+   "sha256_pixels": "0ce7ffb2c2b2d3182ac28124e878868872eda8fd9379a4472135ffc96d83a677"
+  },
+  "Midori-043.png": {
+   "modelo": "Midori",
+   "slot": 43,
+   "nos": [
+    "Back Side:: Hair:: Right2"
+   ],
+   "largura": 435,
+   "altura": 820,
+   "pixels_opacos": 93407,
+   "sha256_pixels": "fd7cdb89e76dae93c6ae1802fe1559225871e8bf3518b6e2646fd7a5c30a835f"
+  },
+  "Midori-044.png": {
+   "modelo": "Midori",
+   "slot": 44,
+   "nos": [
+    "Back Side:: Hair:: Left2"
+   ],
+   "largura": 427,
+   "altura": 832,
+   "pixels_opacos": 82184,
+   "sha256_pixels": "777fa8dd35fe19bd7be9f87240509777352e73acce2af6b752fe40ebe60de99d"
+  },
+  "Midori-045.png": {
+   "modelo": "Midori",
+   "slot": 45,
+   "nos": [
+    "Back Side:: Hair:: Left1"
+   ],
+   "largura": 395,
+   "altura": 911,
+   "pixels_opacos": 108503,
+   "sha256_pixels": "6da4fa868656d10a214f7a74c0532ae81a66a884dd4e4a04f73585850b1617ac"
+  },
+  "Midori-046.png": {
+   "modelo": "Midori",
+   "slot": 46,
+   "nos": [
+    "Back Side:: Hair:: Right1"
+   ],
+   "largura": 403,
+   "altura": 912,
+   "pixels_opacos": 86845,
+   "sha256_pixels": "1382ea52f4c1a9467e181cc5cb8177c5671c393fcb61356240b18651dc2bdcfd"
+  },
+  "Midori-047.png": {
+   "modelo": "Midori",
+   "slot": 47,
+   "nos": [
+    "Back Side Hair:: Shadow"
+   ],
+   "largura": 1021,
+   "altura": 927,
+   "pixels_opacos": 332942,
+   "sha256_pixels": "aec8c0c1c8124b96bcee285a19aa946f369c7c513d2b2c30fc3b63874121476d"
+  },
+  "Midori-048.png": {
+   "modelo": "Midori",
+   "slot": 48,
+   "nos": [
+    "Ear:: Right\u0000"
+   ],
+   "largura": 213,
+   "altura": 241,
+   "pixels_opacos": 25936,
+   "sha256_pixels": "e169c4d341e4e9a266e2af5d1266629b5903f96d3ee32612882560bb59b0062f"
+  },
+  "Midori-049.png": {
+   "modelo": "Midori",
+   "slot": 49,
+   "nos": [
+    "Ear:: Left\u0000"
+   ],
+   "largura": 206,
+   "altura": 201,
+   "pixels_opacos": 18643,
+   "sha256_pixels": "061b1cdbcbf8291bed4a27b5e54a903a685d34c7f1eef61501b3350b969ebbc2"
+  },
+  "Midori-050.png": {
+   "modelo": "Midori",
+   "slot": 50,
+   "nos": [
+    "Side Hair:: Right\u0000"
+   ],
+   "largura": 270,
+   "altura": 760,
+   "pixels_opacos": 91194,
+   "sha256_pixels": "fa857b3f9ef4f4bc0bd738ff440ae004a8ed25956f8b2ee27a92f8a59276d41a"
+  },
+  "Midori-051.png": {
+   "modelo": "Midori",
+   "slot": 51,
+   "nos": [
+    "Side Hair:: Right:: Light"
+   ],
+   "largura": 225,
+   "altura": 246,
+   "pixels_opacos": 8024,
+   "sha256_pixels": "2e63572d008265b5f685e565bbc00ba0706d895a8c2c0f5751516eceaf6601ff"
+  },
+  "Midori-052.png": {
+   "modelo": "Midori",
+   "slot": 52,
+   "nos": [
+    "Front Hair:: Right2"
+   ],
+   "largura": 314,
+   "altura": 513,
+   "pixels_opacos": 54726,
+   "sha256_pixels": "2e69cd6a0946a4352278e6f0737ae0f144c40144cfe3e3446426614957d2323d"
+  },
+  "Midori-053.png": {
+   "modelo": "Midori",
+   "slot": 53,
+   "nos": [
+    "Front Hair:: Right2:: Light"
+   ],
+   "largura": 344,
+   "altura": 238,
+   "pixels_opacos": 19539,
+   "sha256_pixels": "bf6754dd2e9cf0e15a62b56b884774a0de2f67bcea24930f0c1ad7957ac5a332"
+  },
+  "Midori-054.png": {
+   "modelo": "Midori",
+   "slot": 54,
+   "nos": [
+    "Front Hair:: Left2"
+   ],
+   "largura": 278,
+   "altura": 546,
+   "pixels_opacos": 41958,
+   "sha256_pixels": "fc005a8406868ed000a0e7b45f16d9b4e5f311c8c4f952c9ca679f919cbd65d0"
+  },
+  "Midori-055.png": {
+   "modelo": "Midori",
+   "slot": 55,
+   "nos": [
+    "Front Hair:: Left2:: Light"
+   ],
+   "largura": 327,
+   "altura": 249,
+   "pixels_opacos": 18302,
+   "sha256_pixels": "e1135790216008905ffca2778276f47d1b3bbea03fa54cf55a39200344394325"
+  },
+  "Midori-056.png": {
+   "modelo": "Midori",
+   "slot": 56,
+   "nos": [
+    "Front Hair:: Right1"
+   ],
+   "largura": 223,
+   "altura": 474,
+   "pixels_opacos": 56164,
+   "sha256_pixels": "c045dce559aff6734deeca568a0756528df74b1d5968ca66ca9750e4993833aa"
+  },
+  "Midori-057.png": {
+   "modelo": "Midori",
+   "slot": 57,
+   "nos": [
+    "Front Hair:: Right1:: Light"
+   ],
+   "largura": 278,
+   "altura": 245,
+   "pixels_opacos": 16208,
+   "sha256_pixels": "6c9b6666a4a9a6d1a03f3266b4b8aad186a4c0d3ad7b28369d3a442e89b39a57"
+  },
+  "Midori-058.png": {
+   "modelo": "Midori",
+   "slot": 58,
+   "nos": [
+    "Front Hair:: Left1"
+   ],
+   "largura": 259,
+   "altura": 479,
+   "pixels_opacos": 67173,
+   "sha256_pixels": "26da1dee05da2dd13024fb9f494dacc42e6b9dea523a34a2fbd45091ad5362a0"
+  },
+  "Midori-059.png": {
+   "modelo": "Midori",
+   "slot": 59,
+   "nos": [
+    "Front Hair:: Left1:: Light"
+   ],
+   "largura": 300,
+   "altura": 224,
+   "pixels_opacos": 18594,
+   "sha256_pixels": "721f03e8078dd60116516e9c6e996f4f23dfb668f2ca07213e897c96c647a3b5"
+  },
+  "Midori-060.png": {
+   "modelo": "Midori",
+   "slot": 60,
+   "nos": [
+    "Front Hair:: Center"
+   ],
+   "largura": 200,
+   "altura": 476,
+   "pixels_opacos": 72666,
+   "sha256_pixels": "fdfa185f8a93ad37fad000ea63740b84c3cef54e8c5540cdabe9245864eff94c"
+  },
+  "Midori-061.png": {
+   "modelo": "Midori",
+   "slot": 61,
+   "nos": [
+    "Front Hair:: Center:: Light"
+   ],
+   "largura": 240,
+   "altura": 193,
+   "pixels_opacos": 14808,
+   "sha256_pixels": "bfd9c011ec1e58fb66b4c99ccfcf657790f9289f5b38eba75b8d7b2004c1df9b"
+  },
+  "Midori-062.png": {
+   "modelo": "Midori",
+   "slot": 62,
+   "nos": [
+    "Eyebrow:: Right"
+   ],
+   "largura": 164,
+   "altura": 61,
+   "pixels_opacos": 1654,
+   "sha256_pixels": "a5e6c3ca407909f0af381a944307eea25156a277bf76d2f1a40afff6b4cccd20"
+  },
+  "Midori-063.png": {
+   "modelo": "Midori",
+   "slot": 63,
+   "nos": [
+    "Eyebrow:: Left"
+   ],
+   "largura": 166,
+   "altura": 59,
+   "pixels_opacos": 1541,
+   "sha256_pixels": "0757ac10934703557992df05f96e1822e804c7f0f1a69b45457757379af4fc94"
+  },
+  "Midori-064.png": {
+   "modelo": "Midori",
+   "slot": 64,
+   "nos": [
+    "Leaf\u0000"
+   ],
+   "largura": 283,
+   "altura": 133,
+   "pixels_opacos": 17797,
+   "sha256_pixels": "c3ae4aebe66c0ed3d7d11854684e950d8f9bf4a7cc953cb0e04395f95817e58c"
+  },
+  "Midori-065.png": {
+   "modelo": "Midori",
+   "slot": 65,
+   "nos": [
+    "Side Hair:: Left"
+   ],
+   "largura": 308,
+   "altura": 730,
+   "pixels_opacos": 91921,
+   "sha256_pixels": "ce39598277ea573158faa6cb1f5716329aea3fa78d6bbdfc744d802aa767774d"
+  },
+  "Midori-066.png": {
+   "modelo": "Midori",
+   "slot": 66,
+   "nos": [
+    "Side Hair:: Left:: Light"
+   ],
+   "largura": 208,
+   "altura": 204,
+   "pixels_opacos": 5749,
+   "sha256_pixels": "26551cdea448b2fa5345738ffd0cf71a171cb151fb7423971c023db5ff03da77"
+  },
+  "Midori-067.png": {
+   "modelo": "Midori",
+   "slot": 67,
+   "nos": [
+    "Arm:: Left\u0000\u0000"
+   ],
+   "largura": 771,
+   "altura": 2167,
+   "pixels_opacos": 932156,
+   "sha256_pixels": "7aede8592df11e2c3174578782c2ba5e05109e4c387c75ee3921011107241378"
+  },
+  "Midori-068.png": {
+   "modelo": "Midori",
+   "slot": 68,
+   "nos": [
+    "Hand:: Left\u0000\u0000"
+   ],
+   "largura": 293,
+   "altura": 328,
+   "pixels_opacos": 56769,
+   "sha256_pixels": "7df3fbfe51460d8c30771daa10d5c0a638559ae9bfccd5ae887080b5c2f84105"
+  },
+  "Midori-069.png": {
+   "modelo": "Midori",
+   "slot": 69,
+   "nos": [
+    "Arm:: Right"
+   ],
+   "largura": 597,
+   "altura": 2229,
+   "pixels_opacos": 837611,
+   "sha256_pixels": "bd6f5c8642488177e1183e8b05f7bd6ef73baafbe04a574ffa7660e74488670b"
+  },
+  "Midori-070.png": {
+   "modelo": "Midori",
+   "slot": 70,
+   "nos": [
+    "Hand:: Right\u0000"
+   ],
+   "largura": 327,
+   "altura": 401,
+   "pixels_opacos": 67925,
+   "sha256_pixels": "4d11190aec35d57c6361da3717acf443574beff7c92a491cdc45d85e98185cfa"
+  },
+  "Midori-071.png": {
+   "modelo": "Midori",
+   "slot": 71,
+   "nos": [
+    "Heart Robe\u0000\u0000"
+   ],
+   "largura": 1098,
+   "altura": 272,
+   "pixels_opacos": 129605,
+   "sha256_pixels": "86d462e038cdf4b315cf4088506ba99f35b03515449efa36782d680a8f41d620"
+  },
+  "Midori-072.png": {
+   "modelo": "Midori",
+   "slot": 72,
+   "nos": [
+    "Skirt\u0000"
+   ],
+   "largura": 1577,
+   "altura": 1007,
+   "pixels_opacos": 795586,
+   "sha256_pixels": "ffa4e142f26762378c51a03f130170f0bffd301a5ed052979d73d315d1a91724"
+  },
+  "Midori-073.png": {
+   "modelo": "Midori",
+   "slot": 73,
+   "nos": [
+    "Tail\u0000\u0000"
+   ],
+   "largura": 1364,
+   "altura": 1008,
+   "pixels_opacos": 827823,
+   "sha256_pixels": "b8df2ac91d2b4327e88de18f9fd627ae7f4df43671215c65a20543e7537f5cd6"
+  },
+  "Midori-074.png": {
+   "modelo": "Midori",
+   "slot": 74,
+   "nos": [
+    "Skirt:: Frill\u0000"
+   ],
+   "largura": 1647,
+   "altura": 642,
+   "pixels_opacos": 610188,
+   "sha256_pixels": "229ee507482890d9e7f60be4086f430c26217580ada2eae63f14660f86794caf"
+  },
+  "Midori-075.png": {
+   "modelo": "Midori",
+   "slot": 75,
+   "nos": [
+    "Skirt:: Frill:: Shadow"
+   ],
+   "largura": 1623,
+   "altura": 332,
+   "pixels_opacos": 392730,
+   "sha256_pixels": "d2e22fe122fd8c2f02d78259527b18c9906aac70bcdd563efc90a7fd567f6edb"
+  },
+  "Midori-076.png": {
+   "modelo": "Midori",
+   "slot": 76,
+   "nos": [
+    "Ribbon"
+   ],
+   "largura": 636,
+   "altura": 705,
+   "pixels_opacos": 289533,
+   "sha256_pixels": "891e28434334a8fce6f34fcc5a3c35ad9037d7b069e9fc8c4b06387753e5b62b"
+  },
+  "Midori-077.png": {
+   "modelo": "Midori",
+   "slot": 77,
+   "nos": [
+    "Leg:: Left"
+   ],
+   "largura": 447,
+   "altura": 2785,
+   "pixels_opacos": 768082,
+   "sha256_pixels": "b8ebef9c5b365ec885015f8d251fd33174c938b412052961a21a233ac3aff7c3"
+  },
+  "Midori-078.png": {
+   "modelo": "Midori",
+   "slot": 78,
+   "nos": [
+    "Leg:: Left:: Shadow"
+   ],
+   "largura": 786,
+   "altura": 478,
+   "pixels_opacos": 297825,
+   "sha256_pixels": "913bead34ad5ebb4572771a39901cf84e3ecf69e2b140b927109af8ff6af5858"
+  },
+  "Midori-079.png": {
+   "modelo": "Midori",
+   "slot": 79,
+   "nos": [
+    "Leg:: Right\u0000\u0000"
+   ],
+   "largura": 458,
+   "altura": 2777,
+   "pixels_opacos": 788438,
+   "sha256_pixels": "d4d1afa0547b698e89cec7fbe7aa0f2527248ea24cc961a0cf25d189dfac01a6"
+  },
+  "Midori-080.png": {
+   "modelo": "Midori",
+   "slot": 80,
+   "nos": [
+    "Leg:: Right:: Shadow"
+   ],
+   "largura": 768,
+   "altura": 501,
+   "pixels_opacos": 257430,
+   "sha256_pixels": "908d78a5e17b953c4d97e64d2d288b84d9f27943ec7eeddcf6989beb3c8624d4"
+  }
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "compilador": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64",
+ "comando": "cl",
+ "sistema": "Windows-2022Server-10.0.20348-SP0",
+ "harness_sha256": "4fc3b5e1ae2897c914ae11cbcb7553d61e18bc68c8f1e449799d610905c8b9d8",
+ "executavel": "p04_harness.exe",
+ "log": "p04_harness.cpp\nclipper.engine.cpp\nclipper.offset.cpp\nclipper.rectclip.cpp\nclipper.triangulation.cpp\nGenerating Code..."
+}

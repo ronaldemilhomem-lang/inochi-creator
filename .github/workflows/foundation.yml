@@ -410,12 +410,20 @@ jobs:
           python tools/p04_mesh_metrics.py original --out-dir (Join-Path $env:SRC 'out') --mesa --corpus artifacts/p04-reais `
             --por-processo 20 --output artifacts/p04-reais-original.json
           $original = $LASTEXITCODE
-          python tools/p04_candidates.py run --exe "${{ runner.temp }}/p04-build/p04_harness.exe" --corpus artifacts/p04-reais `
-            --output artifacts/p04-reais-candidatos.json
+          $exe = "${{ runner.temp }}/p04-build/p04_harness.exe"
+          python tools/p04_candidates.py run --exe $exe --corpus artifacts/p04-reais --output artifacts/p04-reais-candidatos.json
           $candidatos = $LASTEXITCODE
+          # Variantes de diagnóstico: sem o filtro de área (a cobertura perdida vem só dele?) e com
+          # eps e margem de 2 px (menos triângulos finos na borda, mais sobra).
+          python tools/p04_candidates.py run --exe $exe --corpus artifacts/p04-reais --candidatos cdt --area-min 0 `
+            --rotulo area0 --output artifacts/p04-reais-area0.json
+          $area0 = $LASTEXITCODE
+          python tools/p04_candidates.py run --exe $exe --corpus artifacts/p04-reais --candidatos cdt-interno --eps 2 --margin 2 `
+            --rotulo eps2 --output artifacts/p04-reais-eps2.json
+          $eps2 = $LASTEXITCODE
           python tools/p04_candidates.py resumo --report artifacts/p04-reais-original.json --report artifacts/p04-reais-candidatos.json `
-            --output artifacts/p04-reais-resumo.json > $null
-          if ($original -or $candidatos) { exit 1 }
+            --report artifacts/p04-reais-area0.json --report artifacts/p04-reais-eps2.json --output artifacts/p04-reais-resumo.json > $null
+          if ($original -or $candidatos -or $area0 -or $eps2) { exit 1 }
       - name: Exibir log integral do build (evidencia legivel no log do job)
         if: always()
         shell: bash

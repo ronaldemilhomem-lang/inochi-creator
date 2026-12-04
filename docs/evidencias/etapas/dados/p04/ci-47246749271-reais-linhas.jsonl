@@ -1,0 +1,942 @@
+{"imagem": "Aka-000.png", "gerador": "original-contorno", "ok": true, "triangulos": 965, "cobertura": 1.0, "sobra": 0.2197, "pixels_sobrepostos": 0, "tempo_ms": 52.67}
+{"imagem": "Aka-000.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4, "pixels_sobrepostos": 0, "tempo_ms": 4.27}
+{"imagem": "Aka-001.png", "gerador": "original-contorno", "ok": true, "triangulos": 906, "cobertura": 1.0, "sobra": 0.2013, "pixels_sobrepostos": 2239, "tempo_ms": 42.47}
+{"imagem": "Aka-001.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3556, "pixels_sobrepostos": 0, "tempo_ms": 3.5}
+{"imagem": "Aka-002.png", "gerador": "original-contorno", "ok": true, "triangulos": 792, "cobertura": 1.0, "sobra": 0.1679, "pixels_sobrepostos": 4509, "tempo_ms": 38.56}
+{"imagem": "Aka-002.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3291, "pixels_sobrepostos": 0, "tempo_ms": 3.02}
+{"imagem": "Aka-003.png", "gerador": "original-contorno", "ok": true, "triangulos": 1083, "cobertura": 1.0, "sobra": 0.3762, "pixels_sobrepostos": 1231, "tempo_ms": 77.55}
+{"imagem": "Aka-003.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4524, "pixels_sobrepostos": 0, "tempo_ms": 7.91}
+{"imagem": "Aka-004.png", "gerador": "original-contorno", "ok": true, "triangulos": 474, "cobertura": 1.0, "sobra": 0.2201, "pixels_sobrepostos": 364, "tempo_ms": 15.65}
+{"imagem": "Aka-004.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4005, "pixels_sobrepostos": 0, "tempo_ms": 1.32}
+{"imagem": "Aka-005.png", "gerador": "original-contorno", "ok": true, "triangulos": 564, "cobertura": 1.0, "sobra": 0.1705, "pixels_sobrepostos": 0, "tempo_ms": 23.52}
+{"imagem": "Aka-005.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.2089, "pixels_sobrepostos": 0, "tempo_ms": 1.54}
+{"imagem": "Aka-006.png", "gerador": "original-contorno", "ok": true, "triangulos": 1142, "cobertura": 1.0, "sobra": 0.2258, "pixels_sobrepostos": 1923, "tempo_ms": 57.22}
+{"imagem": "Aka-006.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4414, "pixels_sobrepostos": 0, "tempo_ms": 3.66}
+{"imagem": "Aka-007.png", "gerador": "original-contorno", "ok": true, "triangulos": 180, "cobertura": 0.9993, "sobra": 0.3114, "pixels_sobrepostos": 0, "tempo_ms": 4.67}
+{"imagem": "Aka-007.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4093, "pixels_sobrepostos": 0, "tempo_ms": 0.32}
+{"imagem": "Aka-008.png", "gerador": "original-contorno", "ok": true, "triangulos": 1055, "cobertura": 1.0, "sobra": 0.3178, "pixels_sobrepostos": 1517, "tempo_ms": 46.26}
+{"imagem": "Aka-008.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3731, "pixels_sobrepostos": 0, "tempo_ms": 3.45}
+{"imagem": "Aka-009.png", "gerador": "original-contorno", "ok": true, "triangulos": 196, "cobertura": 1.0, "sobra": 0.3183, "pixels_sobrepostos": 442, "tempo_ms": 4.96}
+{"imagem": "Aka-009.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.482, "pixels_sobrepostos": 0, "tempo_ms": 0.37}
+{"imagem": "Aka-010.png", "gerador": "original-contorno", "ok": true, "triangulos": 232, "cobertura": 0.9999, "sobra": 0.2114, "pixels_sobrepostos": 500, "tempo_ms": 5.95}
+{"imagem": "Aka-010.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3909, "pixels_sobrepostos": 0, "tempo_ms": 0.47}
+{"imagem": "Aka-011.png", "gerador": "original-contorno", "ok": true, "triangulos": 111, "cobertura": 1.0, "sobra": 0.0692, "pixels_sobrepostos": 0, "tempo_ms": 5.07}
+{"imagem": "Aka-011.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.2359, "pixels_sobrepostos": 0, "tempo_ms": 0.48}
+{"imagem": "Aka-012.png", "gerador": "original-contorno", "ok": true, "triangulos": 490, "cobertura": 1.0, "sobra": 0.1588, "pixels_sobrepostos": 0, "tempo_ms": 19.92}
+{"imagem": "Aka-012.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3308, "pixels_sobrepostos": 0, "tempo_ms": 1.33}
+{"imagem": "Aka-013.png", "gerador": "original-contorno", "ok": true, "triangulos": 129, "cobertura": 0.9959, "sobra": 0.0919, "pixels_sobrepostos": 0, "tempo_ms": 3.8}
+{"imagem": "Aka-013.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3662, "pixels_sobrepostos": 0, "tempo_ms": 0.3}
+{"imagem": "Aka-014.png", "gerador": "original-contorno", "ok": true, "triangulos": 145, "cobertura": 0.9982, "sobra": 0.1264, "pixels_sobrepostos": 309, "tempo_ms": 5.02}
+{"imagem": "Aka-014.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3654, "pixels_sobrepostos": 0, "tempo_ms": 0.31}
+{"imagem": "Aka-015.png", "gerador": "original-contorno", "ok": true, "triangulos": 143, "cobertura": 0.9997, "sobra": 0.3089, "pixels_sobrepostos": 1875, "tempo_ms": 4.98}
+{"imagem": "Aka-015.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6072, "pixels_sobrepostos": 0, "tempo_ms": 0.39}
+{"imagem": "Aka-016.png", "gerador": "original-contorno", "ok": true, "triangulos": 111, "cobertura": 0.9913, "sobra": 0.3947, "pixels_sobrepostos": 0, "tempo_ms": 3.99}
+{"imagem": "Aka-016.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6616, "pixels_sobrepostos": 0, "tempo_ms": 0.43}
+{"imagem": "Aka-017.png", "gerador": "original-contorno", "ok": true, "triangulos": 110, "cobertura": 0.9991, "sobra": 0.1208, "pixels_sobrepostos": 1437, "tempo_ms": 4.41}
+{"imagem": "Aka-017.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.5581, "pixels_sobrepostos": 0, "tempo_ms": 0.62}
+{"imagem": "Aka-018.png", "gerador": "original-contorno", "ok": true, "triangulos": 123, "cobertura": 0.9977, "sobra": 0.2525, "pixels_sobrepostos": 0, "tempo_ms": 5.55}
+{"imagem": "Aka-018.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6312, "pixels_sobrepostos": 0, "tempo_ms": 0.53}
+{"imagem": "Aka-019.png", "gerador": "original-contorno", "ok": true, "triangulos": 161, "cobertura": 0.9997, "sobra": 0.1256, "pixels_sobrepostos": 496, "tempo_ms": 4.07}
+{"imagem": "Aka-019.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.2257, "pixels_sobrepostos": 0, "tempo_ms": 0.3}
+{"imagem": "Aka-020.png", "gerador": "original-contorno", "ok": true, "triangulos": 24, "cobertura": 0.9446, "sobra": 0.5289, "pixels_sobrepostos": 0, "tempo_ms": 0.95}
+{"imagem": "Aka-020.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.7359, "pixels_sobrepostos": 0, "tempo_ms": 0.19}
+{"imagem": "Aka-021.png", "gerador": "original-contorno", "ok": true, "triangulos": 2, "cobertura": 1.0, "sobra": 0.5405, "pixels_sobrepostos": 0, "tempo_ms": 0.14}
+{"imagem": "Aka-021.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.5405, "pixels_sobrepostos": 0, "tempo_ms": 0.17}
+{"imagem": "Aka-022.png", "gerador": "original-contorno", "ok": true, "triangulos": 7, "cobertura": 0.8482, "sobra": 0.0931, "pixels_sobrepostos": 0, "tempo_ms": 0.43}
+{"imagem": "Aka-022.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6602, "pixels_sobrepostos": 0, "tempo_ms": 0.14}
+{"imagem": "Aka-023.png", "gerador": "original-contorno", "ok": true, "triangulos": 33, "cobertura": 0.9607, "sobra": 0.3013, "pixels_sobrepostos": 0, "tempo_ms": 1.2}
+{"imagem": "Aka-023.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6741, "pixels_sobrepostos": 0, "tempo_ms": 0.26}
+{"imagem": "Aka-024.png", "gerador": "original-contorno", "ok": true, "triangulos": 15, "cobertura": 0.9119, "sobra": 0.1222, "pixels_sobrepostos": 0, "tempo_ms": 0.83}
+{"imagem": "Aka-024.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6375, "pixels_sobrepostos": 0, "tempo_ms": 0.15}
+{"imagem": "Aka-025.png", "gerador": "original-contorno", "ok": true, "triangulos": 0, "cobertura": 0.0, "sobra": null, "pixels_sobrepostos": 0, "tempo_ms": 0.29}
+{"imagem": "Aka-025.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.8295, "pixels_sobrepostos": 0, "tempo_ms": 0.12}
+{"imagem": "Aka-026.png", "gerador": "original-contorno", "ok": true, "triangulos": 2, "cobertura": 1.0, "sobra": 0.6991, "pixels_sobrepostos": 0, "tempo_ms": 0.13}
+{"imagem": "Aka-026.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6991, "pixels_sobrepostos": 0, "tempo_ms": 0.1}
+{"imagem": "Aka-027.png", "gerador": "original-contorno", "ok": true, "triangulos": 7, "cobertura": 0.7907, "sobra": 0.099, "pixels_sobrepostos": 0, "tempo_ms": 0.51}
+{"imagem": "Aka-027.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.5856, "pixels_sobrepostos": 0, "tempo_ms": 0.11}
+{"imagem": "Aka-028.png", "gerador": "original-contorno", "ok": true, "triangulos": 33, "cobertura": 0.9739, "sobra": 0.0275, "pixels_sobrepostos": 0, "tempo_ms": 1.02}
+{"imagem": "Aka-028.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.2107, "pixels_sobrepostos": 0, "tempo_ms": 0.14}
+{"imagem": "Aka-029.png", "gerador": "original-contorno", "ok": true, "triangulos": 23, "cobertura": 0.9604, "sobra": 0.0098, "pixels_sobrepostos": 0, "tempo_ms": 0.73}
+{"imagem": "Aka-029.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.1827, "pixels_sobrepostos": 0, "tempo_ms": 0.13}
+{"imagem": "Aka-030.png", "gerador": "original-contorno", "ok": true, "triangulos": 0, "cobertura": 0.0, "sobra": null, "pixels_sobrepostos": 0, "tempo_ms": 0.29}
+{"imagem": "Aka-030.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.9033, "pixels_sobrepostos": 0, "tempo_ms": 0.11}
+{"imagem": "Aka-031.png", "gerador": "original-contorno", "ok": true, "triangulos": 27, "cobertura": 0.9739, "sobra": 0.5083, "pixels_sobrepostos": 467, "tempo_ms": 0.9}
+{"imagem": "Aka-031.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.7285, "pixels_sobrepostos": 0, "tempo_ms": 0.13}
+{"imagem": "Aka-032.png", "gerador": "original-contorno", "ok": true, "triangulos": 31, "cobertura": 0.9634, "sobra": 0.0108, "pixels_sobrepostos": 0, "tempo_ms": 1.01}
+{"imagem": "Aka-032.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.2229, "pixels_sobrepostos": 0, "tempo_ms": 0.14}
+{"imagem": "Aka-033.png", "gerador": "original-contorno", "ok": true, "triangulos": 18, "cobertura": 0.9519, "sobra": 0.0127, "pixels_sobrepostos": 0, "tempo_ms": 0.66}
+{"imagem": "Aka-033.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.1734, "pixels_sobrepostos": 0, "tempo_ms": 0.13}
+{"imagem": "Aka-034.png", "gerador": "original-contorno", "ok": true, "triangulos": 0, "cobertura": 0.0, "sobra": null, "pixels_sobrepostos": 0, "tempo_ms": 0.31}
+{"imagem": "Aka-034.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.8903, "pixels_sobrepostos": 0, "tempo_ms": 0.11}
+{"imagem": "Aka-035.png", "gerador": "original-contorno", "ok": true, "triangulos": 0, "cobertura": 0.0, "sobra": null, "pixels_sobrepostos": 0, "tempo_ms": 0.32}
+{"imagem": "Aka-035.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.8734, "pixels_sobrepostos": 0, "tempo_ms": 0.11}
+{"imagem": "Aka-036.png", "gerador": "original-contorno", "ok": true, "triangulos": 2, "cobertura": 1.0, "sobra": 0.5, "pixels_sobrepostos": 0, "tempo_ms": 0.12}
+{"imagem": "Aka-036.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4896, "pixels_sobrepostos": 0, "tempo_ms": 0.1}
+{"imagem": "Aka-037.png", "gerador": "original-contorno", "ok": true, "triangulos": 4, "cobertura": 0.8218, "sobra": 0.0339, "pixels_sobrepostos": 0, "tempo_ms": 0.38}
+{"imagem": "Aka-037.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6346, "pixels_sobrepostos": 0, "tempo_ms": 0.11}
+{"imagem": "Aka-038.png", "gerador": "original-contorno", "ok": true, "triangulos": 1, "cobertura": 0.4977, "sobra": 0.0476, "pixels_sobrepostos": 0, "tempo_ms": 0.24}
+{"imagem": "Aka-038.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6061, "pixels_sobrepostos": 0, "tempo_ms": 0.11}
+{"imagem": "Aka-039.png", "gerador": "original-contorno", "ok": true, "triangulos": 28, "cobertura": 0.8993, "sobra": 0.472, "pixels_sobrepostos": 0, "tempo_ms": 1.7}
+{"imagem": "Aka-039.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.7469, "pixels_sobrepostos": 0, "tempo_ms": 0.15}
+{"imagem": "Aka-040.png", "gerador": "original-contorno", "ok": true, "triangulos": 6, "cobertura": 0.8077, "sobra": 0.1311, "pixels_sobrepostos": 0, "tempo_ms": 0.47}
+{"imagem": "Aka-040.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.7586, "pixels_sobrepostos": 0, "tempo_ms": 0.17}
+{"imagem": "Aka-041.png", "gerador": "original-contorno", "ok": true, "triangulos": 6, "cobertura": 0.752, "sobra": 0.0707, "pixels_sobrepostos": 0, "tempo_ms": 0.58}
+{"imagem": "Aka-041.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6876, "pixels_sobrepostos": 0, "tempo_ms": 0.2}
+{"imagem": "Aka-042.png", "gerador": "original-contorno", "ok": true, "triangulos": 48, "cobertura": 0.9748, "sobra": 0.2647, "pixels_sobrepostos": 0, "tempo_ms": 1.98}
+{"imagem": "Aka-042.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3821, "pixels_sobrepostos": 0, "tempo_ms": 0.64}
+{"imagem": "Aka-043.png", "gerador": "original-contorno", "ok": true, "triangulos": 30, "cobertura": 0.9738, "sobra": 0.0125, "pixels_sobrepostos": 0, "tempo_ms": 0.88}
+{"imagem": "Aka-043.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.2232, "pixels_sobrepostos": 0, "tempo_ms": 0.21}
+{"imagem": "Aka-044.png", "gerador": "original-contorno", "ok": true, "triangulos": 6, "cobertura": 0.853, "sobra": 0.0307, "pixels_sobrepostos": 0, "tempo_ms": 0.57}
+{"imagem": "Aka-044.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4688, "pixels_sobrepostos": 0, "tempo_ms": 0.16}
+{"imagem": "Aka-045.png", "gerador": "original-contorno", "ok": true, "triangulos": 561, "cobertura": 1.0, "sobra": 0.1475, "pixels_sobrepostos": 0, "tempo_ms": 36.89}
+{"imagem": "Aka-045.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3652, "pixels_sobrepostos": 0, "tempo_ms": 3.6}
+{"imagem": "Aka-046.png", "gerador": "original-contorno", "ok": true, "triangulos": 280, "cobertura": 0.9998, "sobra": 0.4443, "pixels_sobrepostos": 1885, "tempo_ms": 11.96}
+{"imagem": "Aka-046.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.7381, "pixels_sobrepostos": 0, "tempo_ms": 0.74}
+{"imagem": "Aka-047.png", "gerador": "original-contorno", "ok": true, "triangulos": 281, "cobertura": 0.998, "sobra": 0.5559, "pixels_sobrepostos": 2150, "tempo_ms": 10.41}
+{"imagem": "Aka-047.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.7687, "pixels_sobrepostos": 0, "tempo_ms": 0.99}
+{"imagem": "Aka-048.png", "gerador": "original-contorno", "ok": true, "triangulos": 446, "cobertura": 1.0, "sobra": 0.6736, "pixels_sobrepostos": 446, "tempo_ms": 15.02}
+{"imagem": "Aka-048.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.7687, "pixels_sobrepostos": 0, "tempo_ms": 1.64}
+{"imagem": "Aka-049.png", "gerador": "original-contorno", "ok": true, "triangulos": 411, "cobertura": 0.9984, "sobra": 0.6784, "pixels_sobrepostos": 803, "tempo_ms": 17.03}
+{"imagem": "Aka-049.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.7846, "pixels_sobrepostos": 0, "tempo_ms": 0.91}
+{"imagem": "Aka-050.png", "gerador": "original-contorno", "ok": true, "triangulos": 797, "cobertura": 1.0, "sobra": 0.5789, "pixels_sobrepostos": 600, "tempo_ms": 40.25}
+{"imagem": "Aka-050.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6482, "pixels_sobrepostos": 0, "tempo_ms": 2.75}
+{"imagem": "Aka-051.png", "gerador": "original-contorno", "ok": true, "triangulos": 336, "cobertura": 1.0, "sobra": 0.2158, "pixels_sobrepostos": 0, "tempo_ms": 11.91}
+{"imagem": "Aka-051.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4586, "pixels_sobrepostos": 0, "tempo_ms": 1.4}
+{"imagem": "Aka-052.png", "gerador": "original-contorno", "ok": true, "triangulos": 364, "cobertura": 0.9996, "sobra": 0.2192, "pixels_sobrepostos": 0, "tempo_ms": 11.9}
+{"imagem": "Aka-052.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4285, "pixels_sobrepostos": 0, "tempo_ms": 0.69}
+{"imagem": "Aka-053.png", "gerador": "original-contorno", "ok": true, "triangulos": 446, "cobertura": 1.0, "sobra": 0.6736, "pixels_sobrepostos": 446, "tempo_ms": 14.7}
+{"imagem": "Aka-053.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.7687, "pixels_sobrepostos": 0, "tempo_ms": 1.2}
+{"imagem": "Aka-054.png", "gerador": "original-contorno", "ok": true, "triangulos": 411, "cobertura": 0.9984, "sobra": 0.6784, "pixels_sobrepostos": 803, "tempo_ms": 13.17}
+{"imagem": "Aka-054.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.7846, "pixels_sobrepostos": 0, "tempo_ms": 1.15}
+{"imagem": "Aka-055.png", "gerador": "original-contorno", "ok": true, "triangulos": 247, "cobertura": 0.9998, "sobra": 0.3965, "pixels_sobrepostos": 930, "tempo_ms": 7.01}
+{"imagem": "Aka-055.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.5556, "pixels_sobrepostos": 0, "tempo_ms": 0.51}
+{"imagem": "Aka-056.png", "gerador": "original-contorno", "ok": true, "triangulos": 30, "cobertura": 0.9245, "sobra": 0.2929, "pixels_sobrepostos": 512, "tempo_ms": 1.59}
+{"imagem": "Aka-056.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6784, "pixels_sobrepostos": 0, "tempo_ms": 0.24}
+{"imagem": "Aka-057.png", "gerador": "original-contorno", "ok": true, "triangulos": 160, "cobertura": 0.9976, "sobra": 0.2477, "pixels_sobrepostos": 1023, "tempo_ms": 4.86}
+{"imagem": "Aka-057.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6603, "pixels_sobrepostos": 0, "tempo_ms": 0.42}
+{"imagem": "Aka-058.png", "gerador": "original-contorno", "ok": true, "triangulos": 82, "cobertura": 0.9873, "sobra": 0.3843, "pixels_sobrepostos": 0, "tempo_ms": 3.71}
+{"imagem": "Aka-058.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6619, "pixels_sobrepostos": 0, "tempo_ms": 0.25}
+{"imagem": "Aka-059.png", "gerador": "original-contorno", "ok": true, "triangulos": 138, "cobertura": 0.9962, "sobra": 0.3569, "pixels_sobrepostos": 0, "tempo_ms": 4.44}
+{"imagem": "Aka-059.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.7236, "pixels_sobrepostos": 0, "tempo_ms": 0.39}
+{"imagem": "Aka-060.png", "gerador": "original-contorno", "ok": true, "triangulos": 72, "cobertura": 0.9836, "sobra": 0.3406, "pixels_sobrepostos": 0, "tempo_ms": 2.93}
+{"imagem": "Aka-060.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6276, "pixels_sobrepostos": 0, "tempo_ms": 0.31}
+{"imagem": "Aka-061.png", "gerador": "original-contorno", "ok": true, "triangulos": 137, "cobertura": 0.9893, "sobra": 0.1222, "pixels_sobrepostos": 791, "tempo_ms": 4.28}
+{"imagem": "Aka-061.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4687, "pixels_sobrepostos": 0, "tempo_ms": 0.39}
+{"imagem": "Aka-062.png", "gerador": "original-contorno", "ok": true, "triangulos": 62, "cobertura": 0.9884, "sobra": 0.3376, "pixels_sobrepostos": 0, "tempo_ms": 2.48}
+{"imagem": "Aka-062.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6018, "pixels_sobrepostos": 0, "tempo_ms": 0.4}
+{"imagem": "Aka-063.png", "gerador": "original-contorno", "ok": true, "triangulos": 175, "cobertura": 0.9994, "sobra": 0.1509, "pixels_sobrepostos": 1650, "tempo_ms": 5.29}
+{"imagem": "Aka-063.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4585, "pixels_sobrepostos": 0, "tempo_ms": 0.36}
+{"imagem": "Aka-064.png", "gerador": "original-contorno", "ok": true, "triangulos": 65, "cobertura": 0.9799, "sobra": 0.3008, "pixels_sobrepostos": 0, "tempo_ms": 2.98}
+{"imagem": "Aka-064.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.5635, "pixels_sobrepostos": 0, "tempo_ms": 0.22}
+{"imagem": "Aka-065.png", "gerador": "original-contorno", "ok": true, "triangulos": 172, "cobertura": 0.9986, "sobra": 0.1243, "pixels_sobrepostos": 0, "tempo_ms": 4.07}
+{"imagem": "Aka-065.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.2367, "pixels_sobrepostos": 0, "tempo_ms": 0.32}
+{"imagem": "Aka-066.png", "gerador": "original-contorno", "ok": true, "triangulos": 42, "cobertura": 0.9764, "sobra": 0.2802, "pixels_sobrepostos": 0, "tempo_ms": 1.68}
+{"imagem": "Aka-066.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.5907, "pixels_sobrepostos": 0, "tempo_ms": 0.27}
+{"imagem": "Aka-067.png", "gerador": "original-contorno", "ok": true, "triangulos": 8, "cobertura": 0.685, "sobra": 0.2159, "pixels_sobrepostos": 0, "tempo_ms": 0.98}
+{"imagem": "Aka-067.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.8261, "pixels_sobrepostos": 0, "tempo_ms": 0.11}
+{"imagem": "Aka-068.png", "gerador": "original-contorno", "ok": true, "triangulos": 8, "cobertura": 0.8923, "sobra": 0.1677, "pixels_sobrepostos": 0, "tempo_ms": 0.52}
+{"imagem": "Aka-068.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.8371, "pixels_sobrepostos": 0, "tempo_ms": 0.12}
+{"imagem": "Aka-069.png", "gerador": "original-contorno", "ok": true, "triangulos": 41, "cobertura": 0.9743, "sobra": 0.0818, "pixels_sobrepostos": 0, "tempo_ms": 1.44}
+{"imagem": "Aka-069.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.5272, "pixels_sobrepostos": 0, "tempo_ms": 0.17}
+{"imagem": "Aka-070.png", "gerador": "original-contorno", "ok": true, "triangulos": 277, "cobertura": 0.9957, "sobra": 0.3457, "pixels_sobrepostos": 0, "tempo_ms": 8.01}
+{"imagem": "Aka-070.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.5912, "pixels_sobrepostos": 0, "tempo_ms": 0.53}
+{"imagem": "Aka-071.png", "gerador": "original-contorno", "ok": true, "triangulos": 21, "cobertura": 0.9012, "sobra": 0.218, "pixels_sobrepostos": 597, "tempo_ms": 1.3}
+{"imagem": "Aka-071.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6816, "pixels_sobrepostos": 0, "tempo_ms": 0.22}
+{"imagem": "Aka-072.png", "gerador": "original-contorno", "ok": true, "triangulos": 875, "cobertura": 0.9571, "sobra": 0.1322, "pixels_sobrepostos": 1025, "tempo_ms": 43.54}
+{"imagem": "Aka-072.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.383, "pixels_sobrepostos": 0, "tempo_ms": 3.45}
+{"imagem": "Aka-073.png", "gerador": "original-contorno", "ok": true, "triangulos": 424, "cobertura": 1.0, "sobra": 0.1189, "pixels_sobrepostos": 176, "tempo_ms": 14.72}
+{"imagem": "Aka-073.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.2073, "pixels_sobrepostos": 0, "tempo_ms": 0.9}
+{"imagem": "Aka-074.png", "gerador": "original-contorno", "ok": true, "triangulos": 890, "cobertura": 0.9541, "sobra": 0.1528, "pixels_sobrepostos": 2367, "tempo_ms": 44.75}
+{"imagem": "Aka-074.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3801, "pixels_sobrepostos": 0, "tempo_ms": 3.31}
+{"imagem": "Aka-075.png", "gerador": "original-contorno", "ok": true, "triangulos": 390, "cobertura": 1.0, "sobra": 0.1936, "pixels_sobrepostos": 483, "tempo_ms": 13.29}
+{"imagem": "Aka-075.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3309, "pixels_sobrepostos": 0, "tempo_ms": 0.9}
+{"imagem": "Midori-000.png", "gerador": "original-contorno", "ok": true, "triangulos": 653, "cobertura": 1.0, "sobra": 0.2326, "pixels_sobrepostos": 0, "tempo_ms": 22.83}
+{"imagem": "Midori-000.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.282, "pixels_sobrepostos": 0, "tempo_ms": 1.68}
+{"imagem": "Midori-001.png", "gerador": "original-contorno", "ok": true, "triangulos": 228, "cobertura": 1.0, "sobra": 0.2341, "pixels_sobrepostos": 0, "tempo_ms": 5.87}
+{"imagem": "Midori-001.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4366, "pixels_sobrepostos": 0, "tempo_ms": 0.48}
+{"imagem": "Midori-002.png", "gerador": "original-contorno", "ok": true, "triangulos": 111, "cobertura": 1.0, "sobra": 0.0688, "pixels_sobrepostos": 0, "tempo_ms": 4.49}
+{"imagem": "Midori-002.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.172, "pixels_sobrepostos": 0, "tempo_ms": 0.44}
+{"imagem": "Midori-003.png", "gerador": "original-contorno", "ok": true, "triangulos": 260, "cobertura": 1.0, "sobra": 0.2458, "pixels_sobrepostos": 586, "tempo_ms": 8.07}
+{"imagem": "Midori-003.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.402, "pixels_sobrepostos": 0, "tempo_ms": 0.53}
+{"imagem": "Midori-004.png", "gerador": "original-contorno", "ok": true, "triangulos": 254, "cobertura": 1.0, "sobra": 0.1418, "pixels_sobrepostos": 0, "tempo_ms": 7.25}
+{"imagem": "Midori-004.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.2966, "pixels_sobrepostos": 0, "tempo_ms": 0.6}
+{"imagem": "Midori-005.png", "gerador": "original-contorno", "ok": true, "triangulos": 282, "cobertura": 1.0, "sobra": 0.3749, "pixels_sobrepostos": 0, "tempo_ms": 8.97}
+{"imagem": "Midori-005.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.5181, "pixels_sobrepostos": 0, "tempo_ms": 0.58}
+{"imagem": "Midori-006.png", "gerador": "original-contorno", "ok": true, "triangulos": 218, "cobertura": 0.9993, "sobra": 0.3081, "pixels_sobrepostos": 2303, "tempo_ms": 6.14}
+{"imagem": "Midori-006.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3558, "pixels_sobrepostos": 0, "tempo_ms": 0.43}
+{"imagem": "Midori-007.png", "gerador": "original-contorno", "ok": true, "triangulos": 242, "cobertura": 1.0, "sobra": 0.3828, "pixels_sobrepostos": 0, "tempo_ms": 6.8}
+{"imagem": "Midori-007.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4661, "pixels_sobrepostos": 0, "tempo_ms": 0.46}
+{"imagem": "Midori-008.png", "gerador": "original-contorno", "ok": true, "triangulos": 123, "cobertura": 0.999, "sobra": 0.1812, "pixels_sobrepostos": 0, "tempo_ms": 3.1}
+{"imagem": "Midori-008.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4467, "pixels_sobrepostos": 0, "tempo_ms": 0.26}
+{"imagem": "Midori-009.png", "gerador": "original-contorno", "ok": true, "triangulos": 498, "cobertura": 1.0, "sobra": 0.1459, "pixels_sobrepostos": 0, "tempo_ms": 19.45}
+{"imagem": "Midori-009.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.2966, "pixels_sobrepostos": 0, "tempo_ms": 1.26}
+{"imagem": "Midori-010.png", "gerador": "original-contorno", "ok": true, "triangulos": 48, "cobertura": 0.9748, "sobra": 0.2647, "pixels_sobrepostos": 0, "tempo_ms": 1.3}
+{"imagem": "Midori-010.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3821, "pixels_sobrepostos": 0, "tempo_ms": 0.16}
+{"imagem": "Midori-011.png", "gerador": "original-contorno", "ok": true, "triangulos": 30, "cobertura": 0.9738, "sobra": 0.0125, "pixels_sobrepostos": 0, "tempo_ms": 1.21}
+{"imagem": "Midori-011.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.2232, "pixels_sobrepostos": 0, "tempo_ms": 0.15}
+{"imagem": "Midori-012.png", "gerador": "original-contorno", "ok": true, "triangulos": 27, "cobertura": 0.9739, "sobra": 0.5083, "pixels_sobrepostos": 467, "tempo_ms": 0.89}
+{"imagem": "Midori-012.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.7285, "pixels_sobrepostos": 0, "tempo_ms": 0.14}
+{"imagem": "Midori-013.png", "gerador": "original-contorno", "ok": true, "triangulos": 18, "cobertura": 0.9519, "sobra": 0.0127, "pixels_sobrepostos": 0, "tempo_ms": 0.68}
+{"imagem": "Midori-013.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.1734, "pixels_sobrepostos": 0, "tempo_ms": 0.13}
+{"imagem": "Midori-014.png", "gerador": "original-contorno", "ok": true, "triangulos": 0, "cobertura": 0.0, "sobra": null, "pixels_sobrepostos": 0, "tempo_ms": 0.33}
+{"imagem": "Midori-014.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.8903, "pixels_sobrepostos": 0, "tempo_ms": 0.12}
+{"imagem": "Midori-015.png", "gerador": "original-contorno", "ok": true, "triangulos": 33, "cobertura": 0.9693, "sobra": 0.0158, "pixels_sobrepostos": 527, "tempo_ms": 0.94}
+{"imagem": "Midori-015.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.2302, "pixels_sobrepostos": 0, "tempo_ms": 0.14}
+{"imagem": "Midori-016.png", "gerador": "original-contorno", "ok": true, "triangulos": 0, "cobertura": 0.0, "sobra": null, "pixels_sobrepostos": 0, "tempo_ms": 0.54}
+{"imagem": "Midori-016.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.8734, "pixels_sobrepostos": 0, "tempo_ms": 0.11}
+{"imagem": "Midori-017.png", "gerador": "original-contorno", "ok": true, "triangulos": 2, "cobertura": 1.0, "sobra": 0.5, "pixels_sobrepostos": 0, "tempo_ms": 0.12}
+{"imagem": "Midori-017.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4896, "pixels_sobrepostos": 0, "tempo_ms": 0.11}
+{"imagem": "Midori-018.png", "gerador": "original-contorno", "ok": true, "triangulos": 3, "cobertura": 0.6059, "sobra": 0.0747, "pixels_sobrepostos": 0, "tempo_ms": 0.32}
+{"imagem": "Midori-018.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6121, "pixels_sobrepostos": 0, "tempo_ms": 0.11}
+{"imagem": "Midori-019.png", "gerador": "original-contorno", "ok": true, "triangulos": 28, "cobertura": 0.8993, "sobra": 0.472, "pixels_sobrepostos": 0, "tempo_ms": 1.09}
+{"imagem": "Midori-019.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.7469, "pixels_sobrepostos": 0, "tempo_ms": 0.15}
+{"imagem": "Midori-020.png", "gerador": "original-contorno", "ok": true, "triangulos": 6, "cobertura": 0.8077, "sobra": 0.1311, "pixels_sobrepostos": 0, "tempo_ms": 0.98}
+{"imagem": "Midori-020.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.7586, "pixels_sobrepostos": 0, "tempo_ms": 0.12}
+{"imagem": "Midori-021.png", "gerador": "original-contorno", "ok": true, "triangulos": 6, "cobertura": 0.752, "sobra": 0.0707, "pixels_sobrepostos": 0, "tempo_ms": 0.52}
+{"imagem": "Midori-021.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6876, "pixels_sobrepostos": 0, "tempo_ms": 0.12}
+{"imagem": "Midori-022.png", "gerador": "original-contorno", "ok": true, "triangulos": 1, "cobertura": 0.4977, "sobra": 0.0476, "pixels_sobrepostos": 0, "tempo_ms": 0.24}
+{"imagem": "Midori-022.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6061, "pixels_sobrepostos": 0, "tempo_ms": 0.11}
+{"imagem": "Midori-023.png", "gerador": "original-contorno", "ok": true, "triangulos": 24, "cobertura": 0.9446, "sobra": 0.5289, "pixels_sobrepostos": 0, "tempo_ms": 0.93}
+{"imagem": "Midori-023.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.7359, "pixels_sobrepostos": 0, "tempo_ms": 0.13}
+{"imagem": "Midori-024.png", "gerador": "original-contorno", "ok": true, "triangulos": 2, "cobertura": 1.0, "sobra": 0.5405, "pixels_sobrepostos": 0, "tempo_ms": 0.16}
+{"imagem": "Midori-024.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.5405, "pixels_sobrepostos": 0, "tempo_ms": 0.15}
+{"imagem": "Midori-025.png", "gerador": "original-contorno", "ok": true, "triangulos": 7, "cobertura": 0.862, "sobra": 0.0799, "pixels_sobrepostos": 0, "tempo_ms": 0.81}
+{"imagem": "Midori-025.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6755, "pixels_sobrepostos": 0, "tempo_ms": 0.2}
+{"imagem": "Midori-026.png", "gerador": "original-contorno", "ok": true, "triangulos": 33, "cobertura": 0.9607, "sobra": 0.3013, "pixels_sobrepostos": 0, "tempo_ms": 1.84}
+{"imagem": "Midori-026.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6741, "pixels_sobrepostos": 0, "tempo_ms": 0.17}
+{"imagem": "Midori-027.png", "gerador": "original-contorno", "ok": true, "triangulos": 15, "cobertura": 0.9119, "sobra": 0.1222, "pixels_sobrepostos": 0, "tempo_ms": 0.83}
+{"imagem": "Midori-027.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6375, "pixels_sobrepostos": 0, "tempo_ms": 0.14}
+{"imagem": "Midori-028.png", "gerador": "original-contorno", "ok": true, "triangulos": 0, "cobertura": 0.0, "sobra": null, "pixels_sobrepostos": 0, "tempo_ms": 0.31}
+{"imagem": "Midori-028.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.8295, "pixels_sobrepostos": 0, "tempo_ms": 0.11}
+{"imagem": "Midori-029.png", "gerador": "original-contorno", "ok": true, "triangulos": 2, "cobertura": 1.0, "sobra": 0.6991, "pixels_sobrepostos": 0, "tempo_ms": 0.12}
+{"imagem": "Midori-029.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6991, "pixels_sobrepostos": 0, "tempo_ms": 0.1}
+{"imagem": "Midori-030.png", "gerador": "original-contorno", "ok": true, "triangulos": 7, "cobertura": 0.7907, "sobra": 0.099, "pixels_sobrepostos": 0, "tempo_ms": 0.64}
+{"imagem": "Midori-030.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.5856, "pixels_sobrepostos": 0, "tempo_ms": 0.11}
+{"imagem": "Midori-031.png", "gerador": "original-contorno", "ok": true, "triangulos": 23, "cobertura": 0.9604, "sobra": 0.0098, "pixels_sobrepostos": 0, "tempo_ms": 0.75}
+{"imagem": "Midori-031.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.1827, "pixels_sobrepostos": 0, "tempo_ms": 0.13}
+{"imagem": "Midori-032.png", "gerador": "original-contorno", "ok": true, "triangulos": 0, "cobertura": 0.0, "sobra": null, "pixels_sobrepostos": 0, "tempo_ms": 0.3}
+{"imagem": "Midori-032.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.9033, "pixels_sobrepostos": 0, "tempo_ms": 0.11}
+{"imagem": "Midori-033.png", "gerador": "original-contorno", "ok": true, "triangulos": 31, "cobertura": 0.9731, "sobra": 0.0104, "pixels_sobrepostos": 0, "tempo_ms": 0.93}
+{"imagem": "Midori-033.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.1592, "pixels_sobrepostos": 0, "tempo_ms": 0.14}
+{"imagem": "Midori-034.png", "gerador": "original-contorno", "ok": true, "triangulos": 6, "cobertura": 0.853, "sobra": 0.0307, "pixels_sobrepostos": 0, "tempo_ms": 0.44}
+{"imagem": "Midori-034.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4688, "pixels_sobrepostos": 0, "tempo_ms": 0.12}
+{"imagem": "Midori-035.png", "gerador": "original-contorno", "ok": true, "triangulos": 129, "cobertura": 0.9959, "sobra": 0.0919, "pixels_sobrepostos": 0, "tempo_ms": 3.79}
+{"imagem": "Midori-035.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3662, "pixels_sobrepostos": 0, "tempo_ms": 0.3}
+{"imagem": "Midori-036.png", "gerador": "original-contorno", "ok": true, "triangulos": 145, "cobertura": 0.9982, "sobra": 0.1264, "pixels_sobrepostos": 309, "tempo_ms": 4.15}
+{"imagem": "Midori-036.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3654, "pixels_sobrepostos": 0, "tempo_ms": 0.3}
+{"imagem": "Midori-037.png", "gerador": "original-contorno", "ok": true, "triangulos": 143, "cobertura": 0.9997, "sobra": 0.3089, "pixels_sobrepostos": 1875, "tempo_ms": 4.68}
+{"imagem": "Midori-037.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6072, "pixels_sobrepostos": 0, "tempo_ms": 0.37}
+{"imagem": "Midori-038.png", "gerador": "original-contorno", "ok": true, "triangulos": 111, "cobertura": 0.9913, "sobra": 0.3947, "pixels_sobrepostos": 0, "tempo_ms": 4.51}
+{"imagem": "Midori-038.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6616, "pixels_sobrepostos": 0, "tempo_ms": 0.44}
+{"imagem": "Midori-039.png", "gerador": "original-contorno", "ok": true, "triangulos": 110, "cobertura": 0.9991, "sobra": 0.1208, "pixels_sobrepostos": 1437, "tempo_ms": 4.9}
+{"imagem": "Midori-039.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.5581, "pixels_sobrepostos": 0, "tempo_ms": 0.41}
+{"imagem": "Midori-040.png", "gerador": "original-contorno", "ok": true, "triangulos": 123, "cobertura": 0.9977, "sobra": 0.2525, "pixels_sobrepostos": 0, "tempo_ms": 6.43}
+{"imagem": "Midori-040.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6312, "pixels_sobrepostos": 0, "tempo_ms": 0.51}
+{"imagem": "Midori-041.png", "gerador": "original-contorno", "ok": true, "triangulos": 187, "cobertura": 0.9999, "sobra": 0.1977, "pixels_sobrepostos": 0, "tempo_ms": 5.05}
+{"imagem": "Midori-041.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.2589, "pixels_sobrepostos": 0, "tempo_ms": 0.32}
+{"imagem": "Midori-042.png", "gerador": "original-contorno", "ok": true, "triangulos": 561, "cobertura": 1.0, "sobra": 0.1475, "pixels_sobrepostos": 0, "tempo_ms": 28.84}
+{"imagem": "Midori-042.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3652, "pixels_sobrepostos": 0, "tempo_ms": 2.6}
+{"imagem": "Midori-043.png", "gerador": "original-contorno", "ok": true, "triangulos": 280, "cobertura": 0.9998, "sobra": 0.4443, "pixels_sobrepostos": 1885, "tempo_ms": 10.55}
+{"imagem": "Midori-043.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.7381, "pixels_sobrepostos": 0, "tempo_ms": 0.77}
+{"imagem": "Midori-044.png", "gerador": "original-contorno", "ok": true, "triangulos": 281, "cobertura": 0.998, "sobra": 0.5559, "pixels_sobrepostos": 2150, "tempo_ms": 10.28}
+{"imagem": "Midori-044.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.7687, "pixels_sobrepostos": 0, "tempo_ms": 1.44}
+{"imagem": "Midori-045.png", "gerador": "original-contorno", "ok": true, "triangulos": 438, "cobertura": 1.0, "sobra": 0.6694, "pixels_sobrepostos": 447, "tempo_ms": 11.52}
+{"imagem": "Midori-045.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6985, "pixels_sobrepostos": 0, "tempo_ms": 1.05}
+{"imagem": "Midori-046.png", "gerador": "original-contorno", "ok": true, "triangulos": 411, "cobertura": 0.9985, "sobra": 0.6762, "pixels_sobrepostos": 803, "tempo_ms": 11.05}
+{"imagem": "Midori-046.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.7637, "pixels_sobrepostos": 0, "tempo_ms": 1.06}
+{"imagem": "Midori-047.png", "gerador": "original-contorno", "ok": true, "triangulos": 797, "cobertura": 1.0, "sobra": 0.5789, "pixels_sobrepostos": 600, "tempo_ms": 30.29}
+{"imagem": "Midori-047.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6482, "pixels_sobrepostos": 0, "tempo_ms": 2.19}
+{"imagem": "Midori-048.png", "gerador": "original-contorno", "ok": true, "triangulos": 65, "cobertura": 0.9854, "sobra": 0.1185, "pixels_sobrepostos": 1580, "tempo_ms": 2.13}
+{"imagem": "Midori-048.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4947, "pixels_sobrepostos": 0, "tempo_ms": 0.57}
+{"imagem": "Midori-049.png", "gerador": "original-contorno", "ok": true, "triangulos": 52, "cobertura": 0.9769, "sobra": 0.2307, "pixels_sobrepostos": 773, "tempo_ms": 1.58}
+{"imagem": "Midori-049.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.5498, "pixels_sobrepostos": 0, "tempo_ms": 0.49}
+{"imagem": "Midori-050.png", "gerador": "original-contorno", "ok": true, "triangulos": 247, "cobertura": 0.9998, "sobra": 0.3965, "pixels_sobrepostos": 930, "tempo_ms": 7.71}
+{"imagem": "Midori-050.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.5556, "pixels_sobrepostos": 0, "tempo_ms": 0.54}
+{"imagem": "Midori-051.png", "gerador": "original-contorno", "ok": true, "triangulos": 30, "cobertura": 0.9245, "sobra": 0.2929, "pixels_sobrepostos": 512, "tempo_ms": 1.57}
+{"imagem": "Midori-051.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6784, "pixels_sobrepostos": 0, "tempo_ms": 0.19}
+{"imagem": "Midori-052.png", "gerador": "original-contorno", "ok": true, "triangulos": 160, "cobertura": 0.9976, "sobra": 0.2477, "pixels_sobrepostos": 1023, "tempo_ms": 5.1}
+{"imagem": "Midori-052.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6603, "pixels_sobrepostos": 0, "tempo_ms": 0.42}
+{"imagem": "Midori-053.png", "gerador": "original-contorno", "ok": true, "triangulos": 82, "cobertura": 0.9873, "sobra": 0.3843, "pixels_sobrepostos": 0, "tempo_ms": 2.81}
+{"imagem": "Midori-053.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6619, "pixels_sobrepostos": 0, "tempo_ms": 0.24}
+{"imagem": "Midori-054.png", "gerador": "original-contorno", "ok": true, "triangulos": 138, "cobertura": 0.9962, "sobra": 0.3569, "pixels_sobrepostos": 0, "tempo_ms": 4.51}
+{"imagem": "Midori-054.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.7236, "pixels_sobrepostos": 0, "tempo_ms": 0.39}
+{"imagem": "Midori-055.png", "gerador": "original-contorno", "ok": true, "triangulos": 72, "cobertura": 0.9836, "sobra": 0.3406, "pixels_sobrepostos": 0, "tempo_ms": 3.72}
+{"imagem": "Midori-055.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6276, "pixels_sobrepostos": 0, "tempo_ms": 0.25}
+{"imagem": "Midori-056.png", "gerador": "original-contorno", "ok": true, "triangulos": 137, "cobertura": 0.9893, "sobra": 0.1222, "pixels_sobrepostos": 791, "tempo_ms": 4.24}
+{"imagem": "Midori-056.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4687, "pixels_sobrepostos": 0, "tempo_ms": 0.31}
+{"imagem": "Midori-057.png", "gerador": "original-contorno", "ok": true, "triangulos": 62, "cobertura": 0.9884, "sobra": 0.3376, "pixels_sobrepostos": 0, "tempo_ms": 2.58}
+{"imagem": "Midori-057.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6018, "pixels_sobrepostos": 0, "tempo_ms": 0.23}
+{"imagem": "Midori-058.png", "gerador": "original-contorno", "ok": true, "triangulos": 175, "cobertura": 0.9994, "sobra": 0.1509, "pixels_sobrepostos": 1650, "tempo_ms": 6.08}
+{"imagem": "Midori-058.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4585, "pixels_sobrepostos": 0, "tempo_ms": 0.38}
+{"imagem": "Midori-059.png", "gerador": "original-contorno", "ok": true, "triangulos": 65, "cobertura": 0.9799, "sobra": 0.3008, "pixels_sobrepostos": 0, "tempo_ms": 2.79}
+{"imagem": "Midori-059.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.5635, "pixels_sobrepostos": 0, "tempo_ms": 0.22}
+{"imagem": "Midori-060.png", "gerador": "original-contorno", "ok": true, "triangulos": 172, "cobertura": 0.9986, "sobra": 0.1243, "pixels_sobrepostos": 0, "tempo_ms": 5.13}
+{"imagem": "Midori-060.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.2367, "pixels_sobrepostos": 0, "tempo_ms": 0.31}
+{"imagem": "Midori-061.png", "gerador": "original-contorno", "ok": true, "triangulos": 42, "cobertura": 0.9764, "sobra": 0.2802, "pixels_sobrepostos": 0, "tempo_ms": 1.72}
+{"imagem": "Midori-061.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.5907, "pixels_sobrepostos": 0, "tempo_ms": 0.21}
+{"imagem": "Midori-062.png", "gerador": "original-contorno", "ok": true, "triangulos": 8, "cobertura": 0.685, "sobra": 0.2159, "pixels_sobrepostos": 0, "tempo_ms": 0.53}
+{"imagem": "Midori-062.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.8261, "pixels_sobrepostos": 0, "tempo_ms": 0.12}
+{"imagem": "Midori-063.png", "gerador": "original-contorno", "ok": true, "triangulos": 8, "cobertura": 0.8923, "sobra": 0.1677, "pixels_sobrepostos": 0, "tempo_ms": 0.53}
+{"imagem": "Midori-063.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.8371, "pixels_sobrepostos": 0, "tempo_ms": 0.11}
+{"imagem": "Midori-064.png", "gerador": "original-contorno", "ok": true, "triangulos": 41, "cobertura": 0.9743, "sobra": 0.0818, "pixels_sobrepostos": 0, "tempo_ms": 1.52}
+{"imagem": "Midori-064.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.5272, "pixels_sobrepostos": 0, "tempo_ms": 0.25}
+{"imagem": "Midori-065.png", "gerador": "original-contorno", "ok": true, "triangulos": 277, "cobertura": 0.9957, "sobra": 0.3457, "pixels_sobrepostos": 0, "tempo_ms": 7.25}
+{"imagem": "Midori-065.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.5912, "pixels_sobrepostos": 0, "tempo_ms": 0.85}
+{"imagem": "Midori-066.png", "gerador": "original-contorno", "ok": true, "triangulos": 21, "cobertura": 0.9012, "sobra": 0.218, "pixels_sobrepostos": 597, "tempo_ms": 1.2}
+{"imagem": "Midori-066.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.6816, "pixels_sobrepostos": 0, "tempo_ms": 0.25}
+{"imagem": "Midori-067.png", "gerador": "original-contorno", "ok": true, "triangulos": 1092, "cobertura": 1.0, "sobra": 0.2263, "pixels_sobrepostos": 1492, "tempo_ms": 54.73}
+{"imagem": "Midori-067.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4421, "pixels_sobrepostos": 0, "tempo_ms": 4.51}
+{"imagem": "Midori-068.png", "gerador": "original-contorno", "ok": true, "triangulos": 180, "cobertura": 0.9993, "sobra": 0.3114, "pixels_sobrepostos": 0, "tempo_ms": 4.79}
+{"imagem": "Midori-068.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4093, "pixels_sobrepostos": 0, "tempo_ms": 0.34}
+{"imagem": "Midori-069.png", "gerador": "original-contorno", "ok": true, "triangulos": 917, "cobertura": 1.0, "sobra": 0.1497, "pixels_sobrepostos": 1090, "tempo_ms": 42.99}
+{"imagem": "Midori-069.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3706, "pixels_sobrepostos": 0, "tempo_ms": 3.1}
+{"imagem": "Midori-070.png", "gerador": "original-contorno", "ok": true, "triangulos": 196, "cobertura": 1.0, "sobra": 0.3183, "pixels_sobrepostos": 442, "tempo_ms": 6.23}
+{"imagem": "Midori-070.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.482, "pixels_sobrepostos": 0, "tempo_ms": 0.46}
+{"imagem": "Midori-071.png", "gerador": "original-contorno", "ok": true, "triangulos": 318, "cobertura": 0.9994, "sobra": 0.3649, "pixels_sobrepostos": 802, "tempo_ms": 10.46}
+{"imagem": "Midori-071.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.566, "pixels_sobrepostos": 0, "tempo_ms": 0.68}
+{"imagem": "Midori-072.png", "gerador": "original-contorno", "ok": true, "triangulos": 849, "cobertura": 1.0, "sobra": 0.2092, "pixels_sobrepostos": 2830, "tempo_ms": 46.72}
+{"imagem": "Midori-072.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4985, "pixels_sobrepostos": 0, "tempo_ms": 3.19}
+{"imagem": "Midori-073.png", "gerador": "original-contorno", "ok": true, "triangulos": 746, "cobertura": 1.0, "sobra": 0.2027, "pixels_sobrepostos": 0, "tempo_ms": 44.63}
+{"imagem": "Midori-073.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3979, "pixels_sobrepostos": 0, "tempo_ms": 3.52}
+{"imagem": "Midori-074.png", "gerador": "original-contorno", "ok": true, "triangulos": 858, "cobertura": 1.0, "sobra": 0.2478, "pixels_sobrepostos": 1931, "tempo_ms": 37.42}
+{"imagem": "Midori-074.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.4229, "pixels_sobrepostos": 0, "tempo_ms": 2.94}
+{"imagem": "Midori-075.png", "gerador": "original-contorno", "ok": true, "triangulos": 401, "cobertura": 0.9375, "sobra": 0.1375, "pixels_sobrepostos": 1797, "tempo_ms": 17.7}
+{"imagem": "Midori-075.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.2712, "pixels_sobrepostos": 0, "tempo_ms": 1.3}
+{"imagem": "Midori-076.png", "gerador": "original-contorno", "ok": true, "triangulos": 515, "cobertura": 1.0, "sobra": 0.2354, "pixels_sobrepostos": 410, "tempo_ms": 15.83}
+{"imagem": "Midori-076.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3543, "pixels_sobrepostos": 0, "tempo_ms": 1.58}
+{"imagem": "Midori-077.png", "gerador": "original-contorno", "ok": true, "triangulos": 875, "cobertura": 0.9571, "sobra": 0.1322, "pixels_sobrepostos": 1025, "tempo_ms": 41.24}
+{"imagem": "Midori-077.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.383, "pixels_sobrepostos": 0, "tempo_ms": 2.84}
+{"imagem": "Midori-078.png", "gerador": "original-contorno", "ok": true, "triangulos": 424, "cobertura": 1.0, "sobra": 0.1189, "pixels_sobrepostos": 176, "tempo_ms": 13.72}
+{"imagem": "Midori-078.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.2073, "pixels_sobrepostos": 0, "tempo_ms": 0.9}
+{"imagem": "Midori-079.png", "gerador": "original-contorno", "ok": true, "triangulos": 890, "cobertura": 0.9541, "sobra": 0.1528, "pixels_sobrepostos": 2367, "tempo_ms": 43.45}
+{"imagem": "Midori-079.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3801, "pixels_sobrepostos": 0, "tempo_ms": 2.72}
+{"imagem": "Midori-080.png", "gerador": "original-contorno", "ok": true, "triangulos": 390, "cobertura": 1.0, "sobra": 0.1936, "pixels_sobrepostos": 483, "tempo_ms": 12.55}
+{"imagem": "Midori-080.png", "gerador": "original-grade", "ok": true, "triangulos": 32, "cobertura": 1.0, "sobra": 0.3309, "pixels_sobrepostos": 0, "tempo_ms": 0.88}
+{"imagem": "Aka-000.png", "gerador": "earcut", "ok": true, "triangulos": 206, "cobertura": 1.0, "sobra": 0.0046, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 16.465}
+{"imagem": "Aka-000.png", "gerador": "cdt", "ok": true, "triangulos": 206, "cobertura": 1.0, "sobra": 0.0046, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 16.795}
+{"imagem": "Aka-000.png", "gerador": "cdt-interno", "ok": true, "triangulos": 2011, "cobertura": 1.0, "sobra": 0.0046, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 21.233}
+{"imagem": "Aka-000.png", "gerador": "clipper2", "ok": true, "triangulos": 206, "cobertura": 1.0, "sobra": 0.0046, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 16.768}
+{"imagem": "Aka-001.png", "gerador": "earcut", "ok": true, "triangulos": 239, "cobertura": 1.0, "sobra": 0.0056, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 13.632}
+{"imagem": "Aka-001.png", "gerador": "cdt", "ok": true, "triangulos": 239, "cobertura": 1.0, "sobra": 0.0056, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.173}
+{"imagem": "Aka-001.png", "gerador": "cdt-interno", "ok": true, "triangulos": 1647, "cobertura": 1.0, "sobra": 0.0056, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 17.53}
+{"imagem": "Aka-001.png", "gerador": "clipper2", "ok": true, "triangulos": 239, "cobertura": 1.0, "sobra": 0.0056, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.139}
+{"imagem": "Aka-002.png", "gerador": "earcut", "ok": true, "triangulos": 198, "cobertura": 1.0, "sobra": 0.0049, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 12.549}
+{"imagem": "Aka-002.png", "gerador": "cdt", "ok": true, "triangulos": 198, "cobertura": 1.0, "sobra": 0.0049, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 13.135}
+{"imagem": "Aka-002.png", "gerador": "cdt-interno", "ok": true, "triangulos": 1568, "cobertura": 1.0, "sobra": 0.0049, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 15.834}
+{"imagem": "Aka-002.png", "gerador": "clipper2", "ok": true, "triangulos": 198, "cobertura": 1.0, "sobra": 0.0049, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 12.687}
+{"imagem": "Aka-003.png", "gerador": "earcut", "ok": true, "triangulos": 159, "cobertura": 1.0, "sobra": 0.0042, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 24.04}
+{"imagem": "Aka-003.png", "gerador": "cdt", "ok": true, "triangulos": 159, "cobertura": 1.0, "sobra": 0.0042, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 24.319}
+{"imagem": "Aka-003.png", "gerador": "cdt-interno", "ok": true, "triangulos": 2868, "cobertura": 1.0, "sobra": 0.0042, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 30.104}
+{"imagem": "Aka-003.png", "gerador": "clipper2", "ok": true, "triangulos": 159, "cobertura": 1.0, "sobra": 0.0042, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 24.543}
+{"imagem": "Aka-004.png", "gerador": "earcut", "ok": true, "triangulos": 106, "cobertura": 1.0, "sobra": 0.0111, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 6.334}
+{"imagem": "Aka-004.png", "gerador": "cdt", "ok": true, "triangulos": 106, "cobertura": 1.0, "sobra": 0.0111, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 6.794}
+{"imagem": "Aka-004.png", "gerador": "cdt-interno", "ok": true, "triangulos": 598, "cobertura": 1.0, "sobra": 0.0111, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 7.599}
+{"imagem": "Aka-004.png", "gerador": "clipper2", "ok": true, "triangulos": 106, "cobertura": 1.0, "sobra": 0.0111, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 6.546}
+{"imagem": "Aka-005.png", "gerador": "earcut", "ok": true, "triangulos": 149, "cobertura": 1.0, "sobra": 0.005, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 7.58}
+{"imagem": "Aka-005.png", "gerador": "cdt", "ok": true, "triangulos": 149, "cobertura": 1.0, "sobra": 0.005, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 7.596}
+{"imagem": "Aka-005.png", "gerador": "cdt-interno", "ok": true, "triangulos": 1121, "cobertura": 1.0, "sobra": 0.005, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 9.586}
+{"imagem": "Aka-005.png", "gerador": "clipper2", "ok": true, "triangulos": 149, "cobertura": 1.0, "sobra": 0.005, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 7.595}
+{"imagem": "Aka-006.png", "gerador": "earcut", "ok": true, "triangulos": 220, "cobertura": 1.0, "sobra": 0.0062, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 16.869}
+{"imagem": "Aka-006.png", "gerador": "cdt", "ok": true, "triangulos": 223, "cobertura": 1.0, "sobra": 0.0062, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 17.369}
+{"imagem": "Aka-006.png", "gerador": "cdt-interno", "ok": true, "triangulos": 1980, "cobertura": 1.0, "sobra": 0.0062, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 21.397}
+{"imagem": "Aka-006.png", "gerador": "clipper2", "ok": true, "triangulos": 223, "cobertura": 1.0, "sobra": 0.0062, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 17.565}
+{"imagem": "Aka-007.png", "gerador": "earcut", "ok": true, "triangulos": 121, "cobertura": 1.0, "sobra": 0.0325, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.845}
+{"imagem": "Aka-007.png", "gerador": "cdt", "ok": true, "triangulos": 121, "cobertura": 1.0, "sobra": 0.0325, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.07}
+{"imagem": "Aka-007.png", "gerador": "cdt-interno", "ok": true, "triangulos": 192, "cobertura": 1.0, "sobra": 0.0325, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.339}
+{"imagem": "Aka-007.png", "gerador": "clipper2", "ok": true, "triangulos": 121, "cobertura": 1.0, "sobra": 0.0325, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.985}
+{"imagem": "Aka-008.png", "gerador": "earcut", "ok": true, "triangulos": 178, "cobertura": 1.0, "sobra": 0.006, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.395}
+{"imagem": "Aka-008.png", "gerador": "cdt", "ok": true, "triangulos": 178, "cobertura": 1.0, "sobra": 0.006, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.801}
+{"imagem": "Aka-008.png", "gerador": "cdt-interno", "ok": true, "triangulos": 1763, "cobertura": 1.0, "sobra": 0.006, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 18.101}
+{"imagem": "Aka-008.png", "gerador": "clipper2", "ok": true, "triangulos": 178, "cobertura": 1.0, "sobra": 0.006, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.775}
+{"imagem": "Aka-009.png", "gerador": "earcut", "ok": true, "triangulos": 115, "cobertura": 1.0, "sobra": 0.0276, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.338}
+{"imagem": "Aka-009.png", "gerador": "cdt", "ok": true, "triangulos": 115, "cobertura": 1.0, "sobra": 0.0276, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.389}
+{"imagem": "Aka-009.png", "gerador": "cdt-interno", "ok": true, "triangulos": 224, "cobertura": 1.0, "sobra": 0.0276, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.689}
+{"imagem": "Aka-009.png", "gerador": "clipper2", "ok": true, "triangulos": 115, "cobertura": 1.0, "sobra": 0.0276, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.413}
+{"imagem": "Aka-010.png", "gerador": "earcut", "ok": true, "triangulos": 96, "cobertura": 1.0, "sobra": 0.0152, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.587}
+{"imagem": "Aka-010.png", "gerador": "cdt", "ok": true, "triangulos": 96, "cobertura": 1.0, "sobra": 0.0152, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.754}
+{"imagem": "Aka-010.png", "gerador": "cdt-interno", "ok": true, "triangulos": 269, "cobertura": 1.0, "sobra": 0.0152, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.048}
+{"imagem": "Aka-010.png", "gerador": "clipper2", "ok": true, "triangulos": 96, "cobertura": 1.0, "sobra": 0.0152, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.614}
+{"imagem": "Aka-011.png", "gerador": "earcut", "ok": true, "triangulos": 35, "cobertura": 1.0, "sobra": 0.0057, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.952}
+{"imagem": "Aka-011.png", "gerador": "cdt", "ok": true, "triangulos": 35, "cobertura": 1.0, "sobra": 0.0057, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.069}
+{"imagem": "Aka-011.png", "gerador": "cdt-interno", "ok": true, "triangulos": 255, "cobertura": 1.0, "sobra": 0.0057, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.345}
+{"imagem": "Aka-011.png", "gerador": "clipper2", "ok": true, "triangulos": 35, "cobertura": 1.0, "sobra": 0.0057, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.034}
+{"imagem": "Aka-012.png", "gerador": "earcut", "ok": true, "triangulos": 365, "cobertura": 1.0, "sobra": 0.0074, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 10.111}
+{"imagem": "Aka-012.png", "gerador": "cdt", "ok": true, "triangulos": 365, "cobertura": 1.0, "sobra": 0.0074, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 11.007}
+{"imagem": "Aka-012.png", "gerador": "cdt-interno", "ok": true, "triangulos": 1039, "cobertura": 1.0, "sobra": 0.0074, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 13.371}
+{"imagem": "Aka-012.png", "gerador": "clipper2", "ok": true, "triangulos": 365, "cobertura": 1.0, "sobra": 0.0074, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 11.023}
+{"imagem": "Aka-013.png", "gerador": "earcut", "ok": true, "triangulos": 92, "cobertura": 1.0, "sobra": 0.0186, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.131}
+{"imagem": "Aka-013.png", "gerador": "cdt", "ok": true, "triangulos": 92, "cobertura": 1.0, "sobra": 0.0186, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.355}
+{"imagem": "Aka-013.png", "gerador": "cdt-interno", "ok": true, "triangulos": 174, "cobertura": 1.0, "sobra": 0.0186, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.494}
+{"imagem": "Aka-013.png", "gerador": "clipper2", "ok": true, "triangulos": 92, "cobertura": 1.0, "sobra": 0.0186, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.402}
+{"imagem": "Aka-014.png", "gerador": "earcut", "ok": true, "triangulos": 87, "cobertura": 1.0, "sobra": 0.0184, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.145}
+{"imagem": "Aka-014.png", "gerador": "cdt", "ok": true, "triangulos": 87, "cobertura": 1.0, "sobra": 0.0184, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.487}
+{"imagem": "Aka-014.png", "gerador": "cdt-interno", "ok": true, "triangulos": 190, "cobertura": 1.0, "sobra": 0.0184, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.521}
+{"imagem": "Aka-014.png", "gerador": "clipper2", "ok": true, "triangulos": 87, "cobertura": 1.0, "sobra": 0.0184, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.242}
+{"imagem": "Aka-015.png", "gerador": "earcut", "ok": true, "triangulos": 88, "cobertura": 1.0, "sobra": 0.0213, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.646}
+{"imagem": "Aka-015.png", "gerador": "cdt", "ok": true, "triangulos": 88, "cobertura": 1.0, "sobra": 0.0213, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.647}
+{"imagem": "Aka-015.png", "gerador": "cdt-interno", "ok": true, "triangulos": 167, "cobertura": 1.0, "sobra": 0.0213, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.869}
+{"imagem": "Aka-015.png", "gerador": "clipper2", "ok": true, "triangulos": 88, "cobertura": 1.0, "sobra": 0.0213, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.641}
+{"imagem": "Aka-016.png", "gerador": "earcut", "ok": true, "triangulos": 85, "cobertura": 1.0, "sobra": 0.0182, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.548}
+{"imagem": "Aka-016.png", "gerador": "cdt", "ok": true, "triangulos": 85, "cobertura": 1.0, "sobra": 0.0182, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.83}
+{"imagem": "Aka-016.png", "gerador": "cdt-interno", "ok": true, "triangulos": 191, "cobertura": 1.0, "sobra": 0.0182, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.015}
+{"imagem": "Aka-016.png", "gerador": "clipper2", "ok": true, "triangulos": 85, "cobertura": 1.0, "sobra": 0.0182, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.648}
+{"imagem": "Aka-017.png", "gerador": "earcut", "ok": true, "triangulos": 93, "cobertura": 1.0, "sobra": 0.0151, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.643}
+{"imagem": "Aka-017.png", "gerador": "cdt", "ok": true, "triangulos": 93, "cobertura": 1.0, "sobra": 0.0151, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.841}
+{"imagem": "Aka-017.png", "gerador": "cdt-interno", "ok": true, "triangulos": 219, "cobertura": 1.0, "sobra": 0.0151, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.176}
+{"imagem": "Aka-017.png", "gerador": "clipper2", "ok": true, "triangulos": 93, "cobertura": 1.0, "sobra": 0.0151, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.748}
+{"imagem": "Aka-018.png", "gerador": "earcut", "ok": true, "triangulos": 115, "cobertura": 1.0, "sobra": 0.0161, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.18}
+{"imagem": "Aka-018.png", "gerador": "cdt", "ok": true, "triangulos": 115, "cobertura": 1.0, "sobra": 0.0161, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.62}
+{"imagem": "Aka-018.png", "gerador": "cdt-interno", "ok": true, "triangulos": 250, "cobertura": 1.0, "sobra": 0.0161, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.834}
+{"imagem": "Aka-018.png", "gerador": "clipper2", "ok": true, "triangulos": 115, "cobertura": 1.0, "sobra": 0.0161, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.332}
+{"imagem": "Aka-019.png", "gerador": "earcut", "ok": true, "triangulos": 114, "cobertura": 1.0, "sobra": 0.0211, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.24}
+{"imagem": "Aka-019.png", "gerador": "cdt", "ok": true, "triangulos": 114, "cobertura": 1.0, "sobra": 0.0211, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.488}
+{"imagem": "Aka-019.png", "gerador": "cdt-interno", "ok": true, "triangulos": 225, "cobertura": 1.0, "sobra": 0.0211, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.657}
+{"imagem": "Aka-019.png", "gerador": "clipper2", "ok": true, "triangulos": 114, "cobertura": 1.0, "sobra": 0.0211, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.36}
+{"imagem": "Aka-020.png", "gerador": "earcut", "ok": true, "triangulos": 36, "cobertura": 1.0, "sobra": 0.094, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.708}
+{"imagem": "Aka-020.png", "gerador": "cdt", "ok": true, "triangulos": 36, "cobertura": 1.0, "sobra": 0.094, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.798}
+{"imagem": "Aka-020.png", "gerador": "cdt-interno", "ok": true, "triangulos": 37, "cobertura": 1.0, "sobra": 0.094, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.8}
+{"imagem": "Aka-020.png", "gerador": "clipper2", "ok": true, "triangulos": 36, "cobertura": 1.0, "sobra": 0.094, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.741}
+{"imagem": "Aka-021.png", "gerador": "earcut", "ok": true, "triangulos": 12, "cobertura": 1.0, "sobra": 0.1958, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.118}
+{"imagem": "Aka-021.png", "gerador": "cdt", "ok": true, "triangulos": 12, "cobertura": 1.0, "sobra": 0.1958, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.142}
+{"imagem": "Aka-021.png", "gerador": "cdt-interno", "ok": true, "triangulos": 12, "cobertura": 1.0, "sobra": 0.1958, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.141}
+{"imagem": "Aka-021.png", "gerador": "clipper2", "ok": true, "triangulos": 12, "cobertura": 1.0, "sobra": 0.1958, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.125}
+{"imagem": "Aka-022.png", "gerador": "earcut", "ok": true, "triangulos": 26, "cobertura": 1.0, "sobra": 0.1229, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.296}
+{"imagem": "Aka-022.png", "gerador": "cdt", "ok": true, "triangulos": 26, "cobertura": 1.0, "sobra": 0.1229, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.361}
+{"imagem": "Aka-022.png", "gerador": "cdt-interno", "ok": true, "triangulos": 26, "cobertura": 1.0, "sobra": 0.1229, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.36}
+{"imagem": "Aka-022.png", "gerador": "clipper2", "ok": true, "triangulos": 26, "cobertura": 1.0, "sobra": 0.1229, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.321}
+{"imagem": "Aka-023.png", "gerador": "earcut", "ok": true, "triangulos": 66, "cobertura": 1.0, "sobra": 0.0641, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.981}
+{"imagem": "Aka-023.png", "gerador": "cdt", "ok": true, "triangulos": 66, "cobertura": 1.0, "sobra": 0.0641, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.105}
+{"imagem": "Aka-023.png", "gerador": "cdt-interno", "ok": true, "triangulos": 67, "cobertura": 1.0, "sobra": 0.0641, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.145}
+{"imagem": "Aka-023.png", "gerador": "clipper2", "ok": true, "triangulos": 66, "cobertura": 1.0, "sobra": 0.0641, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.159}
+{"imagem": "Aka-024.png", "gerador": "earcut", "ok": true, "triangulos": 54, "cobertura": 0.9998, "sobra": 0.077, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.685}
+{"imagem": "Aka-024.png", "gerador": "cdt", "ok": true, "triangulos": 54, "cobertura": 0.9998, "sobra": 0.077, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.829}
+{"imagem": "Aka-024.png", "gerador": "cdt-interno", "ok": true, "triangulos": 56, "cobertura": 0.9998, "sobra": 0.077, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.861}
+{"imagem": "Aka-024.png", "gerador": "clipper2", "ok": true, "triangulos": 54, "cobertura": 0.9998, "sobra": 0.077, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.76}
+{"imagem": "Aka-025.png", "gerador": "earcut", "ok": true, "triangulos": 14, "cobertura": 1.0, "sobra": 0.4194, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.194}
+{"imagem": "Aka-025.png", "gerador": "cdt", "ok": true, "triangulos": 14, "cobertura": 1.0, "sobra": 0.4194, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.22}
+{"imagem": "Aka-025.png", "gerador": "cdt-interno", "ok": true, "triangulos": 14, "cobertura": 1.0, "sobra": 0.4194, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.252}
+{"imagem": "Aka-025.png", "gerador": "clipper2", "ok": true, "triangulos": 14, "cobertura": 1.0, "sobra": 0.4194, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.227}
+{"imagem": "Aka-026.png", "gerador": "earcut", "ok": true, "triangulos": 10, "cobertura": 0.9892, "sobra": 0.2297, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.112}
+{"imagem": "Aka-026.png", "gerador": "cdt", "ok": true, "triangulos": 10, "cobertura": 0.9892, "sobra": 0.2297, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.141}
+{"imagem": "Aka-026.png", "gerador": "cdt-interno", "ok": true, "triangulos": 10, "cobertura": 0.9892, "sobra": 0.2297, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.144}
+{"imagem": "Aka-026.png", "gerador": "clipper2", "ok": true, "triangulos": 10, "cobertura": 0.9892, "sobra": 0.2297, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.123}
+{"imagem": "Aka-027.png", "gerador": "earcut", "ok": true, "triangulos": 40, "cobertura": 1.0, "sobra": 0.1578, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.41}
+{"imagem": "Aka-027.png", "gerador": "cdt", "ok": true, "triangulos": 40, "cobertura": 1.0, "sobra": 0.1578, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.52}
+{"imagem": "Aka-027.png", "gerador": "cdt-interno", "ok": true, "triangulos": 40, "cobertura": 1.0, "sobra": 0.1578, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.517}
+{"imagem": "Aka-027.png", "gerador": "clipper2", "ok": true, "triangulos": 40, "cobertura": 1.0, "sobra": 0.1578, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.455}
+{"imagem": "Aka-028.png", "gerador": "earcut", "ok": true, "triangulos": 43, "cobertura": 1.0, "sobra": 0.0333, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.649}
+{"imagem": "Aka-028.png", "gerador": "cdt", "ok": true, "triangulos": 45, "cobertura": 1.0, "sobra": 0.0333, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.734}
+{"imagem": "Aka-028.png", "gerador": "cdt-interno", "ok": true, "triangulos": 58, "cobertura": 1.0, "sobra": 0.0333, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.757}
+{"imagem": "Aka-028.png", "gerador": "clipper2", "ok": true, "triangulos": 45, "cobertura": 1.0, "sobra": 0.0333, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.707}
+{"imagem": "Aka-029.png", "gerador": "earcut", "ok": true, "triangulos": 22, "cobertura": 1.0, "sobra": 0.0295, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.454}
+{"imagem": "Aka-029.png", "gerador": "cdt", "ok": true, "triangulos": 22, "cobertura": 1.0, "sobra": 0.0295, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.509}
+{"imagem": "Aka-029.png", "gerador": "cdt-interno", "ok": true, "triangulos": 34, "cobertura": 1.0, "sobra": 0.0295, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.511}
+{"imagem": "Aka-029.png", "gerador": "clipper2", "ok": true, "triangulos": 22, "cobertura": 1.0, "sobra": 0.0295, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.483}
+{"imagem": "Aka-030.png", "gerador": "earcut", "ok": true, "triangulos": 19, "cobertura": 1.0, "sobra": 0.1591, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.166}
+{"imagem": "Aka-030.png", "gerador": "cdt", "ok": true, "triangulos": 19, "cobertura": 1.0, "sobra": 0.1591, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.214}
+{"imagem": "Aka-030.png", "gerador": "cdt-interno", "ok": true, "triangulos": 19, "cobertura": 1.0, "sobra": 0.1591, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.218}
+{"imagem": "Aka-030.png", "gerador": "clipper2", "ok": true, "triangulos": 19, "cobertura": 1.0, "sobra": 0.1591, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.187}
+{"imagem": "Aka-031.png", "gerador": "earcut", "ok": true, "triangulos": 38, "cobertura": 0.9998, "sobra": 0.0775, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.709}
+{"imagem": "Aka-031.png", "gerador": "cdt", "ok": true, "triangulos": 38, "cobertura": 0.9998, "sobra": 0.0775, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.772}
+{"imagem": "Aka-031.png", "gerador": "cdt-interno", "ok": true, "triangulos": 40, "cobertura": 0.9998, "sobra": 0.0775, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.828}
+{"imagem": "Aka-031.png", "gerador": "clipper2", "ok": true, "triangulos": 38, "cobertura": 0.9998, "sobra": 0.0775, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.727}
+{"imagem": "Aka-032.png", "gerador": "earcut", "ok": true, "triangulos": 39, "cobertura": 1.0, "sobra": 0.0288, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.603}
+{"imagem": "Aka-032.png", "gerador": "cdt", "ok": true, "triangulos": 39, "cobertura": 1.0, "sobra": 0.0288, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.674}
+{"imagem": "Aka-032.png", "gerador": "cdt-interno", "ok": true, "triangulos": 56, "cobertura": 1.0, "sobra": 0.0288, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.703}
+{"imagem": "Aka-032.png", "gerador": "clipper2", "ok": true, "triangulos": 39, "cobertura": 1.0, "sobra": 0.0288, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.653}
+{"imagem": "Aka-033.png", "gerador": "earcut", "ok": true, "triangulos": 24, "cobertura": 0.9999, "sobra": 0.0301, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.496}
+{"imagem": "Aka-033.png", "gerador": "cdt", "ok": true, "triangulos": 24, "cobertura": 0.9999, "sobra": 0.0301, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.508}
+{"imagem": "Aka-033.png", "gerador": "cdt-interno", "ok": true, "triangulos": 34, "cobertura": 0.9999, "sobra": 0.0301, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.54}
+{"imagem": "Aka-033.png", "gerador": "clipper2", "ok": true, "triangulos": 24, "cobertura": 0.9999, "sobra": 0.0301, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.483}
+{"imagem": "Aka-034.png", "gerador": "earcut", "ok": true, "triangulos": 15, "cobertura": 1.0, "sobra": 0.1319, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.166}
+{"imagem": "Aka-034.png", "gerador": "cdt", "ok": true, "triangulos": 15, "cobertura": 1.0, "sobra": 0.1319, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.211}
+{"imagem": "Aka-034.png", "gerador": "cdt-interno", "ok": true, "triangulos": 15, "cobertura": 1.0, "sobra": 0.1319, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.2}
+{"imagem": "Aka-034.png", "gerador": "clipper2", "ok": true, "triangulos": 15, "cobertura": 1.0, "sobra": 0.1319, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.179}
+{"imagem": "Aka-035.png", "gerador": "earcut", "ok": true, "triangulos": 12, "cobertura": 0.9962, "sobra": 0.3889, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.201}
+{"imagem": "Aka-035.png", "gerador": "cdt", "ok": true, "triangulos": 12, "cobertura": 0.9962, "sobra": 0.3889, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.226}
+{"imagem": "Aka-035.png", "gerador": "cdt-interno", "ok": true, "triangulos": 12, "cobertura": 0.9962, "sobra": 0.3889, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.215}
+{"imagem": "Aka-035.png", "gerador": "clipper2", "ok": true, "triangulos": 12, "cobertura": 0.9962, "sobra": 0.3889, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.203}
+{"imagem": "Aka-036.png", "gerador": "earcut", "ok": true, "triangulos": 11, "cobertura": 1.0, "sobra": 0.194, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.099}
+{"imagem": "Aka-036.png", "gerador": "cdt", "ok": true, "triangulos": 11, "cobertura": 1.0, "sobra": 0.194, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.128}
+{"imagem": "Aka-036.png", "gerador": "cdt-interno", "ok": true, "triangulos": 11, "cobertura": 1.0, "sobra": 0.194, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.125}
+{"imagem": "Aka-036.png", "gerador": "clipper2", "ok": true, "triangulos": 11, "cobertura": 1.0, "sobra": 0.194, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.108}
+{"imagem": "Aka-037.png", "gerador": "earcut", "ok": true, "triangulos": 19, "cobertura": 1.0, "sobra": 0.1092, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.249}
+{"imagem": "Aka-037.png", "gerador": "cdt", "ok": true, "triangulos": 19, "cobertura": 1.0, "sobra": 0.1092, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.301}
+{"imagem": "Aka-037.png", "gerador": "cdt-interno", "ok": true, "triangulos": 19, "cobertura": 1.0, "sobra": 0.1092, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.291}
+{"imagem": "Aka-037.png", "gerador": "clipper2", "ok": true, "triangulos": 19, "cobertura": 1.0, "sobra": 0.1092, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.245}
+{"imagem": "Aka-038.png", "gerador": "earcut", "ok": true, "triangulos": 12, "cobertura": 1.0, "sobra": 0.1769, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.121}
+{"imagem": "Aka-038.png", "gerador": "cdt", "ok": true, "triangulos": 12, "cobertura": 1.0, "sobra": 0.1769, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.149}
+{"imagem": "Aka-038.png", "gerador": "cdt-interno", "ok": true, "triangulos": 12, "cobertura": 1.0, "sobra": 0.1769, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.155}
+{"imagem": "Aka-038.png", "gerador": "clipper2", "ok": true, "triangulos": 12, "cobertura": 1.0, "sobra": 0.1769, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.129}
+{"imagem": "Aka-039.png", "gerador": "earcut", "ok": true, "triangulos": 50, "cobertura": 0.999, "sobra": 0.0803, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.891}
+{"imagem": "Aka-039.png", "gerador": "cdt", "ok": true, "triangulos": 50, "cobertura": 0.999, "sobra": 0.0803, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.03}
+{"imagem": "Aka-039.png", "gerador": "cdt-interno", "ok": true, "triangulos": 53, "cobertura": 0.999, "sobra": 0.0803, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.992}
+{"imagem": "Aka-039.png", "gerador": "clipper2", "ok": true, "triangulos": 50, "cobertura": 0.999, "sobra": 0.0803, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.937}
+{"imagem": "Aka-040.png", "gerador": "earcut", "ok": true, "triangulos": 31, "cobertura": 1.0, "sobra": 0.1661, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.29}
+{"imagem": "Aka-040.png", "gerador": "cdt", "ok": true, "triangulos": 31, "cobertura": 1.0, "sobra": 0.1661, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.386}
+{"imagem": "Aka-040.png", "gerador": "cdt-interno", "ok": true, "triangulos": 31, "cobertura": 1.0, "sobra": 0.1661, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.384}
+{"imagem": "Aka-040.png", "gerador": "clipper2", "ok": true, "triangulos": 31, "cobertura": 1.0, "sobra": 0.1661, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.325}
+{"imagem": "Aka-041.png", "gerador": "earcut", "ok": true, "triangulos": 28, "cobertura": 1.0, "sobra": 0.112, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.348}
+{"imagem": "Aka-041.png", "gerador": "cdt", "ok": true, "triangulos": 28, "cobertura": 1.0, "sobra": 0.112, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.408}
+{"imagem": "Aka-041.png", "gerador": "cdt-interno", "ok": true, "triangulos": 29, "cobertura": 1.0, "sobra": 0.112, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.405}
+{"imagem": "Aka-041.png", "gerador": "clipper2", "ok": true, "triangulos": 28, "cobertura": 1.0, "sobra": 0.112, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.371}
+{"imagem": "Aka-042.png", "gerador": "earcut", "ok": true, "triangulos": 54, "cobertura": 1.0, "sobra": 0.0358, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.955}
+{"imagem": "Aka-042.png", "gerador": "cdt", "ok": true, "triangulos": 54, "cobertura": 1.0, "sobra": 0.0358, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.077}
+{"imagem": "Aka-042.png", "gerador": "cdt-interno", "ok": true, "triangulos": 70, "cobertura": 1.0, "sobra": 0.0358, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.116}
+{"imagem": "Aka-042.png", "gerador": "clipper2", "ok": true, "triangulos": 54, "cobertura": 1.0, "sobra": 0.0358, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.091}
+{"imagem": "Aka-043.png", "gerador": "earcut", "ok": true, "triangulos": 24, "cobertura": 1.0, "sobra": 0.0229, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.55}
+{"imagem": "Aka-043.png", "gerador": "cdt", "ok": true, "triangulos": 24, "cobertura": 1.0, "sobra": 0.0229, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.611}
+{"imagem": "Aka-043.png", "gerador": "cdt-interno", "ok": true, "triangulos": 42, "cobertura": 1.0, "sobra": 0.0229, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.627}
+{"imagem": "Aka-043.png", "gerador": "clipper2", "ok": true, "triangulos": 24, "cobertura": 1.0, "sobra": 0.0229, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.568}
+{"imagem": "Aka-044.png", "gerador": "earcut", "ok": true, "triangulos": 29, "cobertura": 1.0, "sobra": 0.083, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.276}
+{"imagem": "Aka-044.png", "gerador": "cdt", "ok": true, "triangulos": 29, "cobertura": 1.0, "sobra": 0.083, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.349}
+{"imagem": "Aka-044.png", "gerador": "cdt-interno", "ok": true, "triangulos": 31, "cobertura": 1.0, "sobra": 0.083, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.345}
+{"imagem": "Aka-044.png", "gerador": "clipper2", "ok": true, "triangulos": 29, "cobertura": 1.0, "sobra": 0.083, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.318}
+{"imagem": "Aka-045.png", "gerador": "earcut", "ok": true, "triangulos": 101, "cobertura": 1.0, "sobra": 0.005, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 7.95}
+{"imagem": "Aka-045.png", "gerador": "cdt", "ok": true, "triangulos": 101, "cobertura": 1.0, "sobra": 0.005, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 8.173}
+{"imagem": "Aka-045.png", "gerador": "cdt-interno", "ok": true, "triangulos": 1221, "cobertura": 1.0, "sobra": 0.005, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 9.911}
+{"imagem": "Aka-045.png", "gerador": "clipper2", "ok": true, "triangulos": 101, "cobertura": 1.0, "sobra": 0.005, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 8.097}
+{"imagem": "Aka-046.png", "gerador": "earcut", "ok": true, "triangulos": 98, "cobertura": 1.0, "sobra": 0.0251, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.182}
+{"imagem": "Aka-046.png", "gerador": "cdt", "ok": true, "triangulos": 98, "cobertura": 1.0, "sobra": 0.0251, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.932}
+{"imagem": "Aka-046.png", "gerador": "cdt-interno", "ok": true, "triangulos": 269, "cobertura": 1.0, "sobra": 0.0251, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 6.022}
+{"imagem": "Aka-046.png", "gerador": "clipper2", "ok": true, "triangulos": 98, "cobertura": 1.0, "sobra": 0.0251, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.156}
+{"imagem": "Aka-047.png", "gerador": "earcut", "ok": true, "triangulos": 99, "cobertura": 1.0, "sobra": 0.025, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.023}
+{"imagem": "Aka-047.png", "gerador": "cdt", "ok": true, "triangulos": 99, "cobertura": 1.0, "sobra": 0.025, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.282}
+{"imagem": "Aka-047.png", "gerador": "cdt-interno", "ok": true, "triangulos": 236, "cobertura": 1.0, "sobra": 0.025, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.82}
+{"imagem": "Aka-047.png", "gerador": "clipper2", "ok": true, "triangulos": 99, "cobertura": 1.0, "sobra": 0.025, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.305}
+{"imagem": "Aka-048.png", "gerador": "earcut", "ok": true, "triangulos": 263, "cobertura": 0.9998, "sobra": 0.0263, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 7.934}
+{"imagem": "Aka-048.png", "gerador": "cdt", "ok": true, "triangulos": 263, "cobertura": 0.9998, "sobra": 0.0263, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 8.56}
+{"imagem": "Aka-048.png", "gerador": "cdt-interno", "ok": true, "triangulos": 439, "cobertura": 0.9998, "sobra": 0.0263, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 9.463}
+{"imagem": "Aka-048.png", "gerador": "clipper2", "ok": true, "triangulos": 263, "cobertura": 0.9998, "sobra": 0.0263, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 8.548}
+{"imagem": "Aka-049.png", "gerador": "earcut", "ok": true, "triangulos": 211, "cobertura": 0.9998, "sobra": 0.0337, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 6.67}
+{"imagem": "Aka-049.png", "gerador": "cdt", "ok": true, "triangulos": 211, "cobertura": 0.9998, "sobra": 0.0337, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 6.908}
+{"imagem": "Aka-049.png", "gerador": "cdt-interno", "ok": true, "triangulos": 338, "cobertura": 0.9998, "sobra": 0.0337, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 7.735}
+{"imagem": "Aka-049.png", "gerador": "clipper2", "ok": true, "triangulos": 211, "cobertura": 0.9998, "sobra": 0.0337, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 6.761}
+{"imagem": "Aka-050.png", "gerador": "earcut", "ok": true, "triangulos": 393, "cobertura": 1.0, "sobra": 0.0137, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 12.81}
+{"imagem": "Aka-050.png", "gerador": "cdt", "ok": true, "triangulos": 393, "cobertura": 1.0, "sobra": 0.0137, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 13.623}
+{"imagem": "Aka-050.png", "gerador": "cdt-interno", "ok": true, "triangulos": 943, "cobertura": 1.0, "sobra": 0.0137, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 16.957}
+{"imagem": "Aka-050.png", "gerador": "clipper2", "ok": true, "triangulos": 393, "cobertura": 1.0, "sobra": 0.0137, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 13.449}
+{"imagem": "Aka-051.png", "gerador": "earcut", "ok": true, "triangulos": 92, "cobertura": 1.0, "sobra": 0.0133, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.194}
+{"imagem": "Aka-051.png", "gerador": "cdt", "ok": true, "triangulos": 92, "cobertura": 1.0, "sobra": 0.0133, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.479}
+{"imagem": "Aka-051.png", "gerador": "cdt-interno", "ok": true, "triangulos": 350, "cobertura": 1.0, "sobra": 0.0133, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.85}
+{"imagem": "Aka-051.png", "gerador": "clipper2", "ok": true, "triangulos": 92, "cobertura": 1.0, "sobra": 0.0133, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.295}
+{"imagem": "Aka-052.png", "gerador": "earcut", "ok": true, "triangulos": 85, "cobertura": 1.0, "sobra": 0.0145, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.6}
+{"imagem": "Aka-052.png", "gerador": "cdt", "ok": true, "triangulos": 85, "cobertura": 1.0, "sobra": 0.0145, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.8}
+{"imagem": "Aka-052.png", "gerador": "cdt-interno", "ok": true, "triangulos": 381, "cobertura": 1.0, "sobra": 0.0145, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.307}
+{"imagem": "Aka-052.png", "gerador": "clipper2", "ok": true, "triangulos": 85, "cobertura": 1.0, "sobra": 0.0145, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.867}
+{"imagem": "Aka-053.png", "gerador": "earcut", "ok": true, "triangulos": 263, "cobertura": 0.9998, "sobra": 0.0263, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 8.076}
+{"imagem": "Aka-053.png", "gerador": "cdt", "ok": true, "triangulos": 263, "cobertura": 0.9998, "sobra": 0.0263, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 8.412}
+{"imagem": "Aka-053.png", "gerador": "cdt-interno", "ok": true, "triangulos": 439, "cobertura": 0.9998, "sobra": 0.0263, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 9.421}
+{"imagem": "Aka-053.png", "gerador": "clipper2", "ok": true, "triangulos": 263, "cobertura": 0.9998, "sobra": 0.0263, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 8.371}
+{"imagem": "Aka-054.png", "gerador": "earcut", "ok": true, "triangulos": 211, "cobertura": 0.9998, "sobra": 0.0337, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 6.561}
+{"imagem": "Aka-054.png", "gerador": "cdt", "ok": true, "triangulos": 211, "cobertura": 0.9998, "sobra": 0.0337, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 6.855}
+{"imagem": "Aka-054.png", "gerador": "cdt-interno", "ok": true, "triangulos": 338, "cobertura": 0.9998, "sobra": 0.0337, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 7.847}
+{"imagem": "Aka-054.png", "gerador": "clipper2", "ok": true, "triangulos": 211, "cobertura": 0.9998, "sobra": 0.0337, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 6.797}
+{"imagem": "Aka-055.png", "gerador": "earcut", "ok": true, "triangulos": 107, "cobertura": 1.0, "sobra": 0.0234, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.25}
+{"imagem": "Aka-055.png", "gerador": "cdt", "ok": true, "triangulos": 107, "cobertura": 1.0, "sobra": 0.0234, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.449}
+{"imagem": "Aka-055.png", "gerador": "cdt-interno", "ok": true, "triangulos": 253, "cobertura": 1.0, "sobra": 0.0234, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.646}
+{"imagem": "Aka-055.png", "gerador": "clipper2", "ok": true, "triangulos": 107, "cobertura": 1.0, "sobra": 0.0234, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.2}
+{"imagem": "Aka-056.png", "gerador": "earcut", "ok": true, "triangulos": 108, "cobertura": 1.0, "sobra": 0.0813, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.507}
+{"imagem": "Aka-056.png", "gerador": "cdt", "ok": true, "triangulos": 108, "cobertura": 1.0, "sobra": 0.0813, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.742}
+{"imagem": "Aka-056.png", "gerador": "cdt-interno", "ok": true, "triangulos": 110, "cobertura": 1.0, "sobra": 0.0813, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.756}
+{"imagem": "Aka-056.png", "gerador": "clipper2", "ok": true, "triangulos": 108, "cobertura": 1.0, "sobra": 0.0813, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.702}
+{"imagem": "Aka-057.png", "gerador": "earcut", "ok": true, "triangulos": 80, "cobertura": 1.0, "sobra": 0.0288, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.113}
+{"imagem": "Aka-057.png", "gerador": "cdt", "ok": true, "triangulos": 80, "cobertura": 1.0, "sobra": 0.0288, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.392}
+{"imagem": "Aka-057.png", "gerador": "cdt-interno", "ok": true, "triangulos": 168, "cobertura": 1.0, "sobra": 0.0288, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.768}
+{"imagem": "Aka-057.png", "gerador": "clipper2", "ok": true, "triangulos": 80, "cobertura": 1.0, "sobra": 0.0288, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.264}
+{"imagem": "Aka-058.png", "gerador": "earcut", "ok": true, "triangulos": 202, "cobertura": 0.9999, "sobra": 0.0722, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.773}
+{"imagem": "Aka-058.png", "gerador": "cdt", "ok": true, "triangulos": 202, "cobertura": 0.9999, "sobra": 0.0722, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.989}
+{"imagem": "Aka-058.png", "gerador": "cdt-interno", "ok": true, "triangulos": 215, "cobertura": 0.9999, "sobra": 0.0722, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.141}
+{"imagem": "Aka-058.png", "gerador": "clipper2", "ok": true, "triangulos": 202, "cobertura": 0.9999, "sobra": 0.0722, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.038}
+{"imagem": "Aka-059.png", "gerador": "earcut", "ok": true, "triangulos": 72, "cobertura": 1.0, "sobra": 0.0298, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.583}
+{"imagem": "Aka-059.png", "gerador": "cdt", "ok": true, "triangulos": 72, "cobertura": 1.0, "sobra": 0.0298, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.884}
+{"imagem": "Aka-059.png", "gerador": "cdt-interno", "ok": true, "triangulos": 140, "cobertura": 1.0, "sobra": 0.0298, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.918}
+{"imagem": "Aka-059.png", "gerador": "clipper2", "ok": true, "triangulos": 72, "cobertura": 1.0, "sobra": 0.0298, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.704}
+{"imagem": "Aka-060.png", "gerador": "earcut", "ok": true, "triangulos": 194, "cobertura": 0.9999, "sobra": 0.0649, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.224}
+{"imagem": "Aka-060.png", "gerador": "cdt", "ok": true, "triangulos": 194, "cobertura": 0.9999, "sobra": 0.0649, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.544}
+{"imagem": "Aka-060.png", "gerador": "cdt-interno", "ok": true, "triangulos": 200, "cobertura": 0.9999, "sobra": 0.0649, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.631}
+{"imagem": "Aka-060.png", "gerador": "clipper2", "ok": true, "triangulos": 194, "cobertura": 0.9999, "sobra": 0.0649, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.366}
+{"imagem": "Aka-061.png", "gerador": "earcut", "ok": true, "triangulos": 97, "cobertura": 1.0, "sobra": 0.0235, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.202}
+{"imagem": "Aka-061.png", "gerador": "cdt", "ok": true, "triangulos": 97, "cobertura": 1.0, "sobra": 0.0235, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.396}
+{"imagem": "Aka-061.png", "gerador": "cdt-interno", "ok": true, "triangulos": 191, "cobertura": 1.0, "sobra": 0.0235, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.726}
+{"imagem": "Aka-061.png", "gerador": "clipper2", "ok": true, "triangulos": 97, "cobertura": 1.0, "sobra": 0.0235, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.274}
+{"imagem": "Aka-062.png", "gerador": "earcut", "ok": true, "triangulos": 164, "cobertura": 1.0, "sobra": 0.0695, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.675}
+{"imagem": "Aka-062.png", "gerador": "cdt", "ok": true, "triangulos": 164, "cobertura": 1.0, "sobra": 0.0695, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.841}
+{"imagem": "Aka-062.png", "gerador": "cdt-interno", "ok": true, "triangulos": 177, "cobertura": 1.0, "sobra": 0.0695, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.155}
+{"imagem": "Aka-062.png", "gerador": "clipper2", "ok": true, "triangulos": 164, "cobertura": 1.0, "sobra": 0.0695, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.847}
+{"imagem": "Aka-063.png", "gerador": "earcut", "ok": true, "triangulos": 92, "cobertura": 1.0, "sobra": 0.0217, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.659}
+{"imagem": "Aka-063.png", "gerador": "cdt", "ok": true, "triangulos": 92, "cobertura": 1.0, "sobra": 0.0217, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.86}
+{"imagem": "Aka-063.png", "gerador": "cdt-interno", "ok": true, "triangulos": 210, "cobertura": 1.0, "sobra": 0.0217, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.095}
+{"imagem": "Aka-063.png", "gerador": "clipper2", "ok": true, "triangulos": 92, "cobertura": 1.0, "sobra": 0.0217, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.855}
+{"imagem": "Aka-064.png", "gerador": "earcut", "ok": true, "triangulos": 181, "cobertura": 0.9998, "sobra": 0.0652, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.872}
+{"imagem": "Aka-064.png", "gerador": "cdt", "ok": true, "triangulos": 181, "cobertura": 0.9998, "sobra": 0.0652, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.307}
+{"imagem": "Aka-064.png", "gerador": "cdt-interno", "ok": true, "triangulos": 196, "cobertura": 0.9998, "sobra": 0.0652, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.45}
+{"imagem": "Aka-064.png", "gerador": "clipper2", "ok": true, "triangulos": 181, "cobertura": 0.9998, "sobra": 0.0652, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.176}
+{"imagem": "Aka-065.png", "gerador": "earcut", "ok": true, "triangulos": 85, "cobertura": 1.0, "sobra": 0.0209, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.374}
+{"imagem": "Aka-065.png", "gerador": "cdt", "ok": true, "triangulos": 85, "cobertura": 1.0, "sobra": 0.0209, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.71}
+{"imagem": "Aka-065.png", "gerador": "cdt-interno", "ok": true, "triangulos": 201, "cobertura": 1.0, "sobra": 0.021, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.813}
+{"imagem": "Aka-065.png", "gerador": "clipper2", "ok": true, "triangulos": 85, "cobertura": 1.0, "sobra": 0.0209, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.548}
+{"imagem": "Aka-066.png", "gerador": "earcut", "ok": true, "triangulos": 156, "cobertura": 1.0, "sobra": 0.0571, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.934}
+{"imagem": "Aka-066.png", "gerador": "cdt", "ok": true, "triangulos": 156, "cobertura": 1.0, "sobra": 0.0571, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.381}
+{"imagem": "Aka-066.png", "gerador": "cdt-interno", "ok": true, "triangulos": 168, "cobertura": 1.0, "sobra": 0.0571, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.349}
+{"imagem": "Aka-066.png", "gerador": "clipper2", "ok": true, "triangulos": 156, "cobertura": 1.0, "sobra": 0.0571, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.202}
+{"imagem": "Aka-067.png", "gerador": "earcut", "ok": true, "triangulos": 22, "cobertura": 1.0, "sobra": 0.1779, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.525}
+{"imagem": "Aka-067.png", "gerador": "cdt", "ok": true, "triangulos": 22, "cobertura": 1.0, "sobra": 0.1779, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.497}
+{"imagem": "Aka-067.png", "gerador": "cdt-interno", "ok": true, "triangulos": 24, "cobertura": 1.0, "sobra": 0.1779, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.482}
+{"imagem": "Aka-067.png", "gerador": "clipper2", "ok": true, "triangulos": 22, "cobertura": 1.0, "sobra": 0.1779, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.449}
+{"imagem": "Aka-068.png", "gerador": "earcut", "ok": true, "triangulos": 22, "cobertura": 1.0, "sobra": 0.1711, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.414}
+{"imagem": "Aka-068.png", "gerador": "cdt", "ok": true, "triangulos": 22, "cobertura": 1.0, "sobra": 0.1711, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.455}
+{"imagem": "Aka-068.png", "gerador": "cdt-interno", "ok": true, "triangulos": 23, "cobertura": 1.0, "sobra": 0.1711, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.46}
+{"imagem": "Aka-068.png", "gerador": "clipper2", "ok": true, "triangulos": 22, "cobertura": 1.0, "sobra": 0.1711, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.432}
+{"imagem": "Aka-069.png", "gerador": "earcut", "ok": true, "triangulos": 30, "cobertura": 1.0, "sobra": 0.0356, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.963}
+{"imagem": "Aka-069.png", "gerador": "cdt", "ok": true, "triangulos": 30, "cobertura": 1.0, "sobra": 0.0356, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.048}
+{"imagem": "Aka-069.png", "gerador": "cdt-interno", "ok": true, "triangulos": 58, "cobertura": 1.0, "sobra": 0.0356, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.067}
+{"imagem": "Aka-069.png", "gerador": "clipper2", "ok": true, "triangulos": 30, "cobertura": 1.0, "sobra": 0.0356, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.013}
+{"imagem": "Aka-070.png", "gerador": "earcut", "ok": true, "triangulos": 105, "cobertura": 1.0, "sobra": 0.0264, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.975}
+{"imagem": "Aka-070.png", "gerador": "cdt", "ok": true, "triangulos": 105, "cobertura": 1.0, "sobra": 0.0264, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.971}
+{"imagem": "Aka-070.png", "gerador": "cdt-interno", "ok": true, "triangulos": 257, "cobertura": 1.0, "sobra": 0.0264, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.313}
+{"imagem": "Aka-070.png", "gerador": "clipper2", "ok": true, "triangulos": 105, "cobertura": 1.0, "sobra": 0.0264, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.841}
+{"imagem": "Aka-071.png", "gerador": "earcut", "ok": true, "triangulos": 88, "cobertura": 1.0, "sobra": 0.0771, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.024}
+{"imagem": "Aka-071.png", "gerador": "cdt", "ok": true, "triangulos": 88, "cobertura": 1.0, "sobra": 0.0771, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.148}
+{"imagem": "Aka-071.png", "gerador": "cdt-interno", "ok": true, "triangulos": 90, "cobertura": 1.0, "sobra": 0.0771, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.17}
+{"imagem": "Aka-071.png", "gerador": "clipper2", "ok": true, "triangulos": 88, "cobertura": 1.0, "sobra": 0.0771, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.058}
+{"imagem": "Aka-072.png", "gerador": "earcut", "ok": true, "triangulos": 166, "cobertura": 1.0, "sobra": 0.0073, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.113}
+{"imagem": "Aka-072.png", "gerador": "cdt", "ok": true, "triangulos": 166, "cobertura": 1.0, "sobra": 0.0073, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.473}
+{"imagem": "Aka-072.png", "gerador": "cdt-interno", "ok": true, "triangulos": 1643, "cobertura": 1.0, "sobra": 0.0073, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 17.843}
+{"imagem": "Aka-072.png", "gerador": "clipper2", "ok": true, "triangulos": 166, "cobertura": 1.0, "sobra": 0.0073, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.52}
+{"imagem": "Aka-073.png", "gerador": "earcut", "ok": true, "triangulos": 120, "cobertura": 1.0, "sobra": 0.007, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.863}
+{"imagem": "Aka-073.png", "gerador": "cdt", "ok": true, "triangulos": 120, "cobertura": 1.0, "sobra": 0.007, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.065}
+{"imagem": "Aka-073.png", "gerador": "cdt-interno", "ok": true, "triangulos": 653, "cobertura": 1.0, "sobra": 0.007, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 6.071}
+{"imagem": "Aka-073.png", "gerador": "clipper2", "ok": true, "triangulos": 120, "cobertura": 1.0, "sobra": 0.007, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.867}
+{"imagem": "Aka-074.png", "gerador": "earcut", "ok": true, "triangulos": 170, "cobertura": 1.0, "sobra": 0.0068, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.408}
+{"imagem": "Aka-074.png", "gerador": "cdt", "ok": true, "triangulos": 170, "cobertura": 1.0, "sobra": 0.0068, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.783}
+{"imagem": "Aka-074.png", "gerador": "cdt-interno", "ok": true, "triangulos": 1645, "cobertura": 1.0, "sobra": 0.0068, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 18.08}
+{"imagem": "Aka-074.png", "gerador": "clipper2", "ok": true, "triangulos": 170, "cobertura": 1.0, "sobra": 0.0068, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.682}
+{"imagem": "Aka-075.png", "gerador": "earcut", "ok": true, "triangulos": 116, "cobertura": 1.0, "sobra": 0.0077, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.702}
+{"imagem": "Aka-075.png", "gerador": "cdt", "ok": true, "triangulos": 116, "cobertura": 1.0, "sobra": 0.0077, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.963}
+{"imagem": "Aka-075.png", "gerador": "cdt-interno", "ok": true, "triangulos": 598, "cobertura": 1.0, "sobra": 0.0077, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.718}
+{"imagem": "Aka-075.png", "gerador": "clipper2", "ok": true, "triangulos": 116, "cobertura": 1.0, "sobra": 0.0077, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.792}
+{"imagem": "Midori-000.png", "gerador": "earcut", "ok": true, "triangulos": 149, "cobertura": 1.0, "sobra": 0.0066, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 6.841}
+{"imagem": "Midori-000.png", "gerador": "cdt", "ok": true, "triangulos": 149, "cobertura": 1.0, "sobra": 0.0066, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 7.295}
+{"imagem": "Midori-000.png", "gerador": "cdt-interno", "ok": true, "triangulos": 957, "cobertura": 1.0, "sobra": 0.0066, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 8.947}
+{"imagem": "Midori-000.png", "gerador": "clipper2", "ok": true, "triangulos": 149, "cobertura": 1.0, "sobra": 0.0066, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 7.057}
+{"imagem": "Midori-001.png", "gerador": "earcut", "ok": true, "triangulos": 100, "cobertura": 1.0, "sobra": 0.0153, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.592}
+{"imagem": "Midori-001.png", "gerador": "cdt", "ok": true, "triangulos": 100, "cobertura": 1.0, "sobra": 0.0153, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.794}
+{"imagem": "Midori-001.png", "gerador": "cdt-interno", "ok": true, "triangulos": 276, "cobertura": 1.0, "sobra": 0.0153, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.169}
+{"imagem": "Midori-001.png", "gerador": "clipper2", "ok": true, "triangulos": 100, "cobertura": 1.0, "sobra": 0.0153, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.681}
+{"imagem": "Midori-002.png", "gerador": "earcut", "ok": true, "triangulos": 35, "cobertura": 1.0, "sobra": 0.0057, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.766}
+{"imagem": "Midori-002.png", "gerador": "cdt", "ok": true, "triangulos": 35, "cobertura": 1.0, "sobra": 0.0057, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.923}
+{"imagem": "Midori-002.png", "gerador": "cdt-interno", "ok": true, "triangulos": 255, "cobertura": 1.0, "sobra": 0.0057, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.125}
+{"imagem": "Midori-002.png", "gerador": "clipper2", "ok": true, "triangulos": 35, "cobertura": 1.0, "sobra": 0.0057, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.806}
+{"imagem": "Midori-003.png", "gerador": "earcut", "ok": true, "triangulos": 97, "cobertura": 0.9999, "sobra": 0.0128, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.753}
+{"imagem": "Midori-003.png", "gerador": "cdt", "ok": true, "triangulos": 97, "cobertura": 0.9999, "sobra": 0.0128, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.114}
+{"imagem": "Midori-003.png", "gerador": "cdt-interno", "ok": true, "triangulos": 293, "cobertura": 0.9999, "sobra": 0.0128, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.394}
+{"imagem": "Midori-003.png", "gerador": "clipper2", "ok": true, "triangulos": 97, "cobertura": 0.9999, "sobra": 0.0128, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.003}
+{"imagem": "Midori-004.png", "gerador": "earcut", "ok": true, "triangulos": 98, "cobertura": 1.0, "sobra": 0.0116, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.728}
+{"imagem": "Midori-004.png", "gerador": "cdt", "ok": true, "triangulos": 98, "cobertura": 1.0, "sobra": 0.0116, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.549}
+{"imagem": "Midori-004.png", "gerador": "cdt-interno", "ok": true, "triangulos": 312, "cobertura": 1.0, "sobra": 0.0116, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.381}
+{"imagem": "Midori-004.png", "gerador": "clipper2", "ok": true, "triangulos": 98, "cobertura": 1.0, "sobra": 0.0116, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.848}
+{"imagem": "Midori-005.png", "gerador": "earcut", "ok": true, "triangulos": 112, "cobertura": 1.0, "sobra": 0.0153, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.35}
+{"imagem": "Midori-005.png", "gerador": "cdt", "ok": true, "triangulos": 112, "cobertura": 1.0, "sobra": 0.0153, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.468}
+{"imagem": "Midori-005.png", "gerador": "cdt-interno", "ok": true, "triangulos": 310, "cobertura": 1.0, "sobra": 0.0153, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.983}
+{"imagem": "Midori-005.png", "gerador": "clipper2", "ok": true, "triangulos": 112, "cobertura": 1.0, "sobra": 0.0153, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.557}
+{"imagem": "Midori-006.png", "gerador": "earcut", "ok": true, "triangulos": 93, "cobertura": 1.0, "sobra": 0.0141, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.421}
+{"imagem": "Midori-006.png", "gerador": "cdt", "ok": true, "triangulos": 93, "cobertura": 1.0, "sobra": 0.0141, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.631}
+{"imagem": "Midori-006.png", "gerador": "cdt-interno", "ok": true, "triangulos": 273, "cobertura": 1.0, "sobra": 0.0141, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.851}
+{"imagem": "Midori-006.png", "gerador": "clipper2", "ok": true, "triangulos": 93, "cobertura": 1.0, "sobra": 0.0141, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.568}
+{"imagem": "Midori-007.png", "gerador": "earcut", "ok": true, "triangulos": 94, "cobertura": 1.0, "sobra": 0.0184, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.895}
+{"imagem": "Midori-007.png", "gerador": "cdt", "ok": true, "triangulos": 94, "cobertura": 1.0, "sobra": 0.0184, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.135}
+{"imagem": "Midori-007.png", "gerador": "cdt-interno", "ok": true, "triangulos": 251, "cobertura": 1.0, "sobra": 0.0184, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.415}
+{"imagem": "Midori-007.png", "gerador": "clipper2", "ok": true, "triangulos": 94, "cobertura": 1.0, "sobra": 0.0184, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.89}
+{"imagem": "Midori-008.png", "gerador": "earcut", "ok": true, "triangulos": 84, "cobertura": 0.9998, "sobra": 0.0301, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.199}
+{"imagem": "Midori-008.png", "gerador": "cdt", "ok": true, "triangulos": 84, "cobertura": 0.9998, "sobra": 0.0301, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.354}
+{"imagem": "Midori-008.png", "gerador": "cdt-interno", "ok": true, "triangulos": 136, "cobertura": 0.9998, "sobra": 0.0301, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.599}
+{"imagem": "Midori-008.png", "gerador": "clipper2", "ok": true, "triangulos": 84, "cobertura": 0.9998, "sobra": 0.0301, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.257}
+{"imagem": "Midori-009.png", "gerador": "earcut", "ok": true, "triangulos": 376, "cobertura": 1.0, "sobra": 0.0074, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 10.52}
+{"imagem": "Midori-009.png", "gerador": "cdt", "ok": true, "triangulos": 376, "cobertura": 1.0, "sobra": 0.0074, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 11.591}
+{"imagem": "Midori-009.png", "gerador": "cdt-interno", "ok": true, "triangulos": 1055, "cobertura": 1.0, "sobra": 0.0074, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 13.334}
+{"imagem": "Midori-009.png", "gerador": "clipper2", "ok": true, "triangulos": 376, "cobertura": 1.0, "sobra": 0.0074, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 10.949}
+{"imagem": "Midori-010.png", "gerador": "earcut", "ok": true, "triangulos": 54, "cobertura": 1.0, "sobra": 0.0358, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.969}
+{"imagem": "Midori-010.png", "gerador": "cdt", "ok": true, "triangulos": 54, "cobertura": 1.0, "sobra": 0.0358, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.121}
+{"imagem": "Midori-010.png", "gerador": "cdt-interno", "ok": true, "triangulos": 70, "cobertura": 1.0, "sobra": 0.0358, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.097}
+{"imagem": "Midori-010.png", "gerador": "clipper2", "ok": true, "triangulos": 54, "cobertura": 1.0, "sobra": 0.0358, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.989}
+{"imagem": "Midori-011.png", "gerador": "earcut", "ok": true, "triangulos": 24, "cobertura": 1.0, "sobra": 0.0229, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.537}
+{"imagem": "Midori-011.png", "gerador": "cdt", "ok": true, "triangulos": 24, "cobertura": 1.0, "sobra": 0.0229, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.614}
+{"imagem": "Midori-011.png", "gerador": "cdt-interno", "ok": true, "triangulos": 42, "cobertura": 1.0, "sobra": 0.0229, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.663}
+{"imagem": "Midori-011.png", "gerador": "clipper2", "ok": true, "triangulos": 24, "cobertura": 1.0, "sobra": 0.0229, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.607}
+{"imagem": "Midori-012.png", "gerador": "earcut", "ok": true, "triangulos": 38, "cobertura": 0.9998, "sobra": 0.0775, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.716}
+{"imagem": "Midori-012.png", "gerador": "cdt", "ok": true, "triangulos": 38, "cobertura": 0.9998, "sobra": 0.0775, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.771}
+{"imagem": "Midori-012.png", "gerador": "cdt-interno", "ok": true, "triangulos": 40, "cobertura": 0.9998, "sobra": 0.0775, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.838}
+{"imagem": "Midori-012.png", "gerador": "clipper2", "ok": true, "triangulos": 38, "cobertura": 0.9998, "sobra": 0.0775, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.734}
+{"imagem": "Midori-013.png", "gerador": "earcut", "ok": true, "triangulos": 24, "cobertura": 0.9999, "sobra": 0.0301, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.456}
+{"imagem": "Midori-013.png", "gerador": "cdt", "ok": true, "triangulos": 24, "cobertura": 0.9999, "sobra": 0.0301, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.503}
+{"imagem": "Midori-013.png", "gerador": "cdt-interno", "ok": true, "triangulos": 34, "cobertura": 0.9999, "sobra": 0.0301, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.5}
+{"imagem": "Midori-013.png", "gerador": "clipper2", "ok": true, "triangulos": 24, "cobertura": 0.9999, "sobra": 0.0301, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.493}
+{"imagem": "Midori-014.png", "gerador": "earcut", "ok": true, "triangulos": 15, "cobertura": 1.0, "sobra": 0.1319, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.158}
+{"imagem": "Midori-014.png", "gerador": "cdt", "ok": true, "triangulos": 15, "cobertura": 1.0, "sobra": 0.1319, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.211}
+{"imagem": "Midori-014.png", "gerador": "cdt-interno", "ok": true, "triangulos": 15, "cobertura": 1.0, "sobra": 0.1319, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.2}
+{"imagem": "Midori-014.png", "gerador": "clipper2", "ok": true, "triangulos": 15, "cobertura": 1.0, "sobra": 0.1319, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.172}
+{"imagem": "Midori-015.png", "gerador": "earcut", "ok": true, "triangulos": 31, "cobertura": 1.0, "sobra": 0.0291, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.6}
+{"imagem": "Midori-015.png", "gerador": "cdt", "ok": true, "triangulos": 31, "cobertura": 1.0, "sobra": 0.0291, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.64}
+{"imagem": "Midori-015.png", "gerador": "cdt-interno", "ok": true, "triangulos": 47, "cobertura": 1.0, "sobra": 0.0291, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.673}
+{"imagem": "Midori-015.png", "gerador": "clipper2", "ok": true, "triangulos": 31, "cobertura": 1.0, "sobra": 0.0291, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.612}
+{"imagem": "Midori-016.png", "gerador": "earcut", "ok": true, "triangulos": 12, "cobertura": 0.9962, "sobra": 0.3889, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.18}
+{"imagem": "Midori-016.png", "gerador": "cdt", "ok": true, "triangulos": 12, "cobertura": 0.9962, "sobra": 0.3889, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.226}
+{"imagem": "Midori-016.png", "gerador": "cdt-interno", "ok": true, "triangulos": 12, "cobertura": 0.9962, "sobra": 0.3889, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.213}
+{"imagem": "Midori-016.png", "gerador": "clipper2", "ok": true, "triangulos": 12, "cobertura": 0.9962, "sobra": 0.3889, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.194}
+{"imagem": "Midori-017.png", "gerador": "earcut", "ok": true, "triangulos": 11, "cobertura": 1.0, "sobra": 0.194, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.096}
+{"imagem": "Midori-017.png", "gerador": "cdt", "ok": true, "triangulos": 11, "cobertura": 1.0, "sobra": 0.194, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.129}
+{"imagem": "Midori-017.png", "gerador": "cdt-interno", "ok": true, "triangulos": 11, "cobertura": 1.0, "sobra": 0.194, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.126}
+{"imagem": "Midori-017.png", "gerador": "clipper2", "ok": true, "triangulos": 11, "cobertura": 1.0, "sobra": 0.194, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.109}
+{"imagem": "Midori-018.png", "gerador": "earcut", "ok": true, "triangulos": 17, "cobertura": 1.0, "sobra": 0.0994, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.203}
+{"imagem": "Midori-018.png", "gerador": "cdt", "ok": true, "triangulos": 17, "cobertura": 1.0, "sobra": 0.0994, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.242}
+{"imagem": "Midori-018.png", "gerador": "cdt-interno", "ok": true, "triangulos": 17, "cobertura": 1.0, "sobra": 0.0994, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.247}
+{"imagem": "Midori-018.png", "gerador": "clipper2", "ok": true, "triangulos": 17, "cobertura": 1.0, "sobra": 0.0994, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.219}
+{"imagem": "Midori-019.png", "gerador": "earcut", "ok": true, "triangulos": 50, "cobertura": 0.999, "sobra": 0.0803, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.894}
+{"imagem": "Midori-019.png", "gerador": "cdt", "ok": true, "triangulos": 50, "cobertura": 0.999, "sobra": 0.0803, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.025}
+{"imagem": "Midori-019.png", "gerador": "cdt-interno", "ok": true, "triangulos": 53, "cobertura": 0.999, "sobra": 0.0803, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.076}
+{"imagem": "Midori-019.png", "gerador": "clipper2", "ok": true, "triangulos": 50, "cobertura": 0.999, "sobra": 0.0803, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.969}
+{"imagem": "Midori-020.png", "gerador": "earcut", "ok": true, "triangulos": 31, "cobertura": 1.0, "sobra": 0.1661, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.282}
+{"imagem": "Midori-020.png", "gerador": "cdt", "ok": true, "triangulos": 31, "cobertura": 1.0, "sobra": 0.1661, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.38}
+{"imagem": "Midori-020.png", "gerador": "cdt-interno", "ok": true, "triangulos": 31, "cobertura": 1.0, "sobra": 0.1661, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.369}
+{"imagem": "Midori-020.png", "gerador": "clipper2", "ok": true, "triangulos": 31, "cobertura": 1.0, "sobra": 0.1661, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.329}
+{"imagem": "Midori-021.png", "gerador": "earcut", "ok": true, "triangulos": 28, "cobertura": 1.0, "sobra": 0.112, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.349}
+{"imagem": "Midori-021.png", "gerador": "cdt", "ok": true, "triangulos": 28, "cobertura": 1.0, "sobra": 0.112, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.406}
+{"imagem": "Midori-021.png", "gerador": "cdt-interno", "ok": true, "triangulos": 29, "cobertura": 1.0, "sobra": 0.112, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.397}
+{"imagem": "Midori-021.png", "gerador": "clipper2", "ok": true, "triangulos": 28, "cobertura": 1.0, "sobra": 0.112, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.383}
+{"imagem": "Midori-022.png", "gerador": "earcut", "ok": true, "triangulos": 12, "cobertura": 1.0, "sobra": 0.1769, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.121}
+{"imagem": "Midori-022.png", "gerador": "cdt", "ok": true, "triangulos": 12, "cobertura": 1.0, "sobra": 0.1769, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.152}
+{"imagem": "Midori-022.png", "gerador": "cdt-interno", "ok": true, "triangulos": 12, "cobertura": 1.0, "sobra": 0.1769, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.155}
+{"imagem": "Midori-022.png", "gerador": "clipper2", "ok": true, "triangulos": 12, "cobertura": 1.0, "sobra": 0.1769, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.132}
+{"imagem": "Midori-023.png", "gerador": "earcut", "ok": true, "triangulos": 36, "cobertura": 1.0, "sobra": 0.094, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.689}
+{"imagem": "Midori-023.png", "gerador": "cdt", "ok": true, "triangulos": 36, "cobertura": 1.0, "sobra": 0.094, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.794}
+{"imagem": "Midori-023.png", "gerador": "cdt-interno", "ok": true, "triangulos": 37, "cobertura": 1.0, "sobra": 0.094, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.824}
+{"imagem": "Midori-023.png", "gerador": "clipper2", "ok": true, "triangulos": 36, "cobertura": 1.0, "sobra": 0.094, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.764}
+{"imagem": "Midori-024.png", "gerador": "earcut", "ok": true, "triangulos": 12, "cobertura": 1.0, "sobra": 0.1958, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.108}
+{"imagem": "Midori-024.png", "gerador": "cdt", "ok": true, "triangulos": 12, "cobertura": 1.0, "sobra": 0.1958, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.141}
+{"imagem": "Midori-024.png", "gerador": "cdt-interno", "ok": true, "triangulos": 12, "cobertura": 1.0, "sobra": 0.1958, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.142}
+{"imagem": "Midori-024.png", "gerador": "clipper2", "ok": true, "triangulos": 12, "cobertura": 1.0, "sobra": 0.1958, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.128}
+{"imagem": "Midori-025.png", "gerador": "earcut", "ok": true, "triangulos": 26, "cobertura": 1.0, "sobra": 0.1229, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.4}
+{"imagem": "Midori-025.png", "gerador": "cdt", "ok": true, "triangulos": 26, "cobertura": 1.0, "sobra": 0.1229, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.467}
+{"imagem": "Midori-025.png", "gerador": "cdt-interno", "ok": true, "triangulos": 26, "cobertura": 1.0, "sobra": 0.1229, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.446}
+{"imagem": "Midori-025.png", "gerador": "clipper2", "ok": true, "triangulos": 26, "cobertura": 1.0, "sobra": 0.1229, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.456}
+{"imagem": "Midori-026.png", "gerador": "earcut", "ok": true, "triangulos": 66, "cobertura": 1.0, "sobra": 0.0641, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.964}
+{"imagem": "Midori-026.png", "gerador": "cdt", "ok": true, "triangulos": 66, "cobertura": 1.0, "sobra": 0.0641, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.091}
+{"imagem": "Midori-026.png", "gerador": "cdt-interno", "ok": true, "triangulos": 67, "cobertura": 1.0, "sobra": 0.0641, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.132}
+{"imagem": "Midori-026.png", "gerador": "clipper2", "ok": true, "triangulos": 66, "cobertura": 1.0, "sobra": 0.0641, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.039}
+{"imagem": "Midori-027.png", "gerador": "earcut", "ok": true, "triangulos": 54, "cobertura": 0.9998, "sobra": 0.077, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.706}
+{"imagem": "Midori-027.png", "gerador": "cdt", "ok": true, "triangulos": 54, "cobertura": 0.9998, "sobra": 0.077, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.788}
+{"imagem": "Midori-027.png", "gerador": "cdt-interno", "ok": true, "triangulos": 56, "cobertura": 0.9998, "sobra": 0.077, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.864}
+{"imagem": "Midori-027.png", "gerador": "clipper2", "ok": true, "triangulos": 54, "cobertura": 0.9998, "sobra": 0.077, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.761}
+{"imagem": "Midori-028.png", "gerador": "earcut", "ok": true, "triangulos": 14, "cobertura": 1.0, "sobra": 0.4194, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.193}
+{"imagem": "Midori-028.png", "gerador": "cdt", "ok": true, "triangulos": 14, "cobertura": 1.0, "sobra": 0.4194, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.225}
+{"imagem": "Midori-028.png", "gerador": "cdt-interno", "ok": true, "triangulos": 14, "cobertura": 1.0, "sobra": 0.4194, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.241}
+{"imagem": "Midori-028.png", "gerador": "clipper2", "ok": true, "triangulos": 14, "cobertura": 1.0, "sobra": 0.4194, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.222}
+{"imagem": "Midori-029.png", "gerador": "earcut", "ok": true, "triangulos": 10, "cobertura": 0.9892, "sobra": 0.2297, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.111}
+{"imagem": "Midori-029.png", "gerador": "cdt", "ok": true, "triangulos": 10, "cobertura": 0.9892, "sobra": 0.2297, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.14}
+{"imagem": "Midori-029.png", "gerador": "cdt-interno", "ok": true, "triangulos": 10, "cobertura": 0.9892, "sobra": 0.2297, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.169}
+{"imagem": "Midori-029.png", "gerador": "clipper2", "ok": true, "triangulos": 10, "cobertura": 0.9892, "sobra": 0.2297, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.125}
+{"imagem": "Midori-030.png", "gerador": "earcut", "ok": true, "triangulos": 40, "cobertura": 1.0, "sobra": 0.1578, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.413}
+{"imagem": "Midori-030.png", "gerador": "cdt", "ok": true, "triangulos": 40, "cobertura": 1.0, "sobra": 0.1578, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.519}
+{"imagem": "Midori-030.png", "gerador": "cdt-interno", "ok": true, "triangulos": 40, "cobertura": 1.0, "sobra": 0.1578, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.529}
+{"imagem": "Midori-030.png", "gerador": "clipper2", "ok": true, "triangulos": 40, "cobertura": 1.0, "sobra": 0.1578, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.471}
+{"imagem": "Midori-031.png", "gerador": "earcut", "ok": true, "triangulos": 22, "cobertura": 1.0, "sobra": 0.0295, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.449}
+{"imagem": "Midori-031.png", "gerador": "cdt", "ok": true, "triangulos": 22, "cobertura": 1.0, "sobra": 0.0295, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.514}
+{"imagem": "Midori-031.png", "gerador": "cdt-interno", "ok": true, "triangulos": 34, "cobertura": 1.0, "sobra": 0.0295, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.504}
+{"imagem": "Midori-031.png", "gerador": "clipper2", "ok": true, "triangulos": 22, "cobertura": 1.0, "sobra": 0.0295, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.464}
+{"imagem": "Midori-032.png", "gerador": "earcut", "ok": true, "triangulos": 19, "cobertura": 1.0, "sobra": 0.1591, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.165}
+{"imagem": "Midori-032.png", "gerador": "cdt", "ok": true, "triangulos": 19, "cobertura": 1.0, "sobra": 0.1591, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.215}
+{"imagem": "Midori-032.png", "gerador": "cdt-interno", "ok": true, "triangulos": 19, "cobertura": 1.0, "sobra": 0.1591, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.213}
+{"imagem": "Midori-032.png", "gerador": "clipper2", "ok": true, "triangulos": 19, "cobertura": 1.0, "sobra": 0.1591, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.191}
+{"imagem": "Midori-033.png", "gerador": "earcut", "ok": true, "triangulos": 26, "cobertura": 1.0, "sobra": 0.0272, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.528}
+{"imagem": "Midori-033.png", "gerador": "cdt", "ok": true, "triangulos": 26, "cobertura": 1.0, "sobra": 0.0272, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.598}
+{"imagem": "Midori-033.png", "gerador": "cdt-interno", "ok": true, "triangulos": 45, "cobertura": 1.0, "sobra": 0.0272, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.611}
+{"imagem": "Midori-033.png", "gerador": "clipper2", "ok": true, "triangulos": 26, "cobertura": 1.0, "sobra": 0.0272, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.561}
+{"imagem": "Midori-034.png", "gerador": "earcut", "ok": true, "triangulos": 29, "cobertura": 1.0, "sobra": 0.083, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.269}
+{"imagem": "Midori-034.png", "gerador": "cdt", "ok": true, "triangulos": 29, "cobertura": 1.0, "sobra": 0.083, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.358}
+{"imagem": "Midori-034.png", "gerador": "cdt-interno", "ok": true, "triangulos": 31, "cobertura": 1.0, "sobra": 0.083, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.345}
+{"imagem": "Midori-034.png", "gerador": "clipper2", "ok": true, "triangulos": 29, "cobertura": 1.0, "sobra": 0.083, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.306}
+{"imagem": "Midori-035.png", "gerador": "earcut", "ok": true, "triangulos": 92, "cobertura": 1.0, "sobra": 0.0186, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.164}
+{"imagem": "Midori-035.png", "gerador": "cdt", "ok": true, "triangulos": 92, "cobertura": 1.0, "sobra": 0.0186, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.379}
+{"imagem": "Midori-035.png", "gerador": "cdt-interno", "ok": true, "triangulos": 174, "cobertura": 1.0, "sobra": 0.0186, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.645}
+{"imagem": "Midori-035.png", "gerador": "clipper2", "ok": true, "triangulos": 92, "cobertura": 1.0, "sobra": 0.0186, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.248}
+{"imagem": "Midori-036.png", "gerador": "earcut", "ok": true, "triangulos": 87, "cobertura": 1.0, "sobra": 0.0184, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.084}
+{"imagem": "Midori-036.png", "gerador": "cdt", "ok": true, "triangulos": 87, "cobertura": 1.0, "sobra": 0.0184, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.344}
+{"imagem": "Midori-036.png", "gerador": "cdt-interno", "ok": true, "triangulos": 190, "cobertura": 1.0, "sobra": 0.0184, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.517}
+{"imagem": "Midori-036.png", "gerador": "clipper2", "ok": true, "triangulos": 87, "cobertura": 1.0, "sobra": 0.0184, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.323}
+{"imagem": "Midori-037.png", "gerador": "earcut", "ok": true, "triangulos": 88, "cobertura": 1.0, "sobra": 0.0213, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.482}
+{"imagem": "Midori-037.png", "gerador": "cdt", "ok": true, "triangulos": 88, "cobertura": 1.0, "sobra": 0.0213, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.662}
+{"imagem": "Midori-037.png", "gerador": "cdt-interno", "ok": true, "triangulos": 167, "cobertura": 1.0, "sobra": 0.0213, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.917}
+{"imagem": "Midori-037.png", "gerador": "clipper2", "ok": true, "triangulos": 88, "cobertura": 1.0, "sobra": 0.0213, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.554}
+{"imagem": "Midori-038.png", "gerador": "earcut", "ok": true, "triangulos": 85, "cobertura": 1.0, "sobra": 0.0182, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.607}
+{"imagem": "Midori-038.png", "gerador": "cdt", "ok": true, "triangulos": 85, "cobertura": 1.0, "sobra": 0.0182, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.767}
+{"imagem": "Midori-038.png", "gerador": "cdt-interno", "ok": true, "triangulos": 191, "cobertura": 1.0, "sobra": 0.0182, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.117}
+{"imagem": "Midori-038.png", "gerador": "clipper2", "ok": true, "triangulos": 85, "cobertura": 1.0, "sobra": 0.0182, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.664}
+{"imagem": "Midori-039.png", "gerador": "earcut", "ok": true, "triangulos": 93, "cobertura": 1.0, "sobra": 0.0151, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.645}
+{"imagem": "Midori-039.png", "gerador": "cdt", "ok": true, "triangulos": 93, "cobertura": 1.0, "sobra": 0.0151, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.828}
+{"imagem": "Midori-039.png", "gerador": "cdt-interno", "ok": true, "triangulos": 219, "cobertura": 1.0, "sobra": 0.0151, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.1}
+{"imagem": "Midori-039.png", "gerador": "clipper2", "ok": true, "triangulos": 93, "cobertura": 1.0, "sobra": 0.0151, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.186}
+{"imagem": "Midori-040.png", "gerador": "earcut", "ok": true, "triangulos": 115, "cobertura": 1.0, "sobra": 0.0161, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.186}
+{"imagem": "Midori-040.png", "gerador": "cdt", "ok": true, "triangulos": 115, "cobertura": 1.0, "sobra": 0.0161, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.535}
+{"imagem": "Midori-040.png", "gerador": "cdt-interno", "ok": true, "triangulos": 250, "cobertura": 1.0, "sobra": 0.0161, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.917}
+{"imagem": "Midori-040.png", "gerador": "clipper2", "ok": true, "triangulos": 115, "cobertura": 1.0, "sobra": 0.0161, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.35}
+{"imagem": "Midori-041.png", "gerador": "earcut", "ok": true, "triangulos": 142, "cobertura": 1.0, "sobra": 0.0248, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.649}
+{"imagem": "Midori-041.png", "gerador": "cdt", "ok": true, "triangulos": 142, "cobertura": 1.0, "sobra": 0.0248, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.861}
+{"imagem": "Midori-041.png", "gerador": "cdt-interno", "ok": true, "triangulos": 266, "cobertura": 1.0, "sobra": 0.0248, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.08}
+{"imagem": "Midori-041.png", "gerador": "clipper2", "ok": true, "triangulos": 142, "cobertura": 1.0, "sobra": 0.0248, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.704}
+{"imagem": "Midori-042.png", "gerador": "earcut", "ok": true, "triangulos": 101, "cobertura": 1.0, "sobra": 0.005, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 7.931}
+{"imagem": "Midori-042.png", "gerador": "cdt", "ok": true, "triangulos": 101, "cobertura": 1.0, "sobra": 0.005, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 8.162}
+{"imagem": "Midori-042.png", "gerador": "cdt-interno", "ok": true, "triangulos": 1221, "cobertura": 1.0, "sobra": 0.005, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 9.901}
+{"imagem": "Midori-042.png", "gerador": "clipper2", "ok": true, "triangulos": 101, "cobertura": 1.0, "sobra": 0.005, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 8.21}
+{"imagem": "Midori-043.png", "gerador": "earcut", "ok": true, "triangulos": 98, "cobertura": 1.0, "sobra": 0.0251, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.284}
+{"imagem": "Midori-043.png", "gerador": "cdt", "ok": true, "triangulos": 98, "cobertura": 1.0, "sobra": 0.0251, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.303}
+{"imagem": "Midori-043.png", "gerador": "cdt-interno", "ok": true, "triangulos": 269, "cobertura": 1.0, "sobra": 0.0251, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.928}
+{"imagem": "Midori-043.png", "gerador": "clipper2", "ok": true, "triangulos": 98, "cobertura": 1.0, "sobra": 0.0251, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.23}
+{"imagem": "Midori-044.png", "gerador": "earcut", "ok": true, "triangulos": 99, "cobertura": 1.0, "sobra": 0.025, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.044}
+{"imagem": "Midori-044.png", "gerador": "cdt", "ok": true, "triangulos": 99, "cobertura": 1.0, "sobra": 0.025, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.305}
+{"imagem": "Midori-044.png", "gerador": "cdt-interno", "ok": true, "triangulos": 236, "cobertura": 1.0, "sobra": 0.025, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.874}
+{"imagem": "Midori-044.png", "gerador": "clipper2", "ok": true, "triangulos": 99, "cobertura": 1.0, "sobra": 0.025, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.159}
+{"imagem": "Midori-045.png", "gerador": "earcut", "ok": true, "triangulos": 263, "cobertura": 0.9998, "sobra": 0.0261, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 7.354}
+{"imagem": "Midori-045.png", "gerador": "cdt", "ok": true, "triangulos": 263, "cobertura": 0.9998, "sobra": 0.0261, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 7.791}
+{"imagem": "Midori-045.png", "gerador": "cdt-interno", "ok": true, "triangulos": 439, "cobertura": 0.9998, "sobra": 0.0261, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 8.949}
+{"imagem": "Midori-045.png", "gerador": "clipper2", "ok": true, "triangulos": 263, "cobertura": 0.9998, "sobra": 0.0261, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 7.902}
+{"imagem": "Midori-046.png", "gerador": "earcut", "ok": true, "triangulos": 211, "cobertura": 0.9998, "sobra": 0.0337, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 6.101}
+{"imagem": "Midori-046.png", "gerador": "cdt", "ok": true, "triangulos": 211, "cobertura": 0.9998, "sobra": 0.0337, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 6.682}
+{"imagem": "Midori-046.png", "gerador": "cdt-interno", "ok": true, "triangulos": 342, "cobertura": 0.9998, "sobra": 0.0337, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 7.411}
+{"imagem": "Midori-046.png", "gerador": "clipper2", "ok": true, "triangulos": 211, "cobertura": 0.9998, "sobra": 0.0337, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 6.731}
+{"imagem": "Midori-047.png", "gerador": "earcut", "ok": true, "triangulos": 393, "cobertura": 1.0, "sobra": 0.0137, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 12.747}
+{"imagem": "Midori-047.png", "gerador": "cdt", "ok": true, "triangulos": 393, "cobertura": 1.0, "sobra": 0.0137, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 13.911}
+{"imagem": "Midori-047.png", "gerador": "cdt-interno", "ok": true, "triangulos": 943, "cobertura": 1.0, "sobra": 0.0137, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 16.638}
+{"imagem": "Midori-047.png", "gerador": "clipper2", "ok": true, "triangulos": 393, "cobertura": 1.0, "sobra": 0.0137, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 13.383}
+{"imagem": "Midori-048.png", "gerador": "earcut", "ok": true, "triangulos": 68, "cobertura": 1.0, "sobra": 0.0312, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.428}
+{"imagem": "Midori-048.png", "gerador": "cdt", "ok": true, "triangulos": 68, "cobertura": 1.0, "sobra": 0.0312, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.54}
+{"imagem": "Midori-048.png", "gerador": "cdt-interno", "ok": true, "triangulos": 105, "cobertura": 1.0, "sobra": 0.0312, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.672}
+{"imagem": "Midori-048.png", "gerador": "clipper2", "ok": true, "triangulos": 68, "cobertura": 1.0, "sobra": 0.0312, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.523}
+{"imagem": "Midori-049.png", "gerador": "earcut", "ok": true, "triangulos": 50, "cobertura": 1.0, "sobra": 0.0311, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.071}
+{"imagem": "Midori-049.png", "gerador": "cdt", "ok": true, "triangulos": 50, "cobertura": 1.0, "sobra": 0.0311, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.114}
+{"imagem": "Midori-049.png", "gerador": "cdt-interno", "ok": true, "triangulos": 75, "cobertura": 1.0, "sobra": 0.0311, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.214}
+{"imagem": "Midori-049.png", "gerador": "clipper2", "ok": true, "triangulos": 50, "cobertura": 1.0, "sobra": 0.0311, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.068}
+{"imagem": "Midori-050.png", "gerador": "earcut", "ok": true, "triangulos": 107, "cobertura": 1.0, "sobra": 0.0234, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.082}
+{"imagem": "Midori-050.png", "gerador": "cdt", "ok": true, "triangulos": 107, "cobertura": 1.0, "sobra": 0.0234, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.347}
+{"imagem": "Midori-050.png", "gerador": "cdt-interno", "ok": true, "triangulos": 253, "cobertura": 1.0, "sobra": 0.0234, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.838}
+{"imagem": "Midori-050.png", "gerador": "clipper2", "ok": true, "triangulos": 107, "cobertura": 1.0, "sobra": 0.0234, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.282}
+{"imagem": "Midori-051.png", "gerador": "earcut", "ok": true, "triangulos": 108, "cobertura": 1.0, "sobra": 0.0813, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.519}
+{"imagem": "Midori-051.png", "gerador": "cdt", "ok": true, "triangulos": 108, "cobertura": 1.0, "sobra": 0.0813, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.751}
+{"imagem": "Midori-051.png", "gerador": "cdt-interno", "ok": true, "triangulos": 110, "cobertura": 1.0, "sobra": 0.0813, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.909}
+{"imagem": "Midori-051.png", "gerador": "clipper2", "ok": true, "triangulos": 108, "cobertura": 1.0, "sobra": 0.0813, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.609}
+{"imagem": "Midori-052.png", "gerador": "earcut", "ok": true, "triangulos": 80, "cobertura": 1.0, "sobra": 0.0288, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.177}
+{"imagem": "Midori-052.png", "gerador": "cdt", "ok": true, "triangulos": 80, "cobertura": 1.0, "sobra": 0.0288, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.364}
+{"imagem": "Midori-052.png", "gerador": "cdt-interno", "ok": true, "triangulos": 168, "cobertura": 1.0, "sobra": 0.0288, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.605}
+{"imagem": "Midori-052.png", "gerador": "clipper2", "ok": true, "triangulos": 80, "cobertura": 1.0, "sobra": 0.0288, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.237}
+{"imagem": "Midori-053.png", "gerador": "earcut", "ok": true, "triangulos": 202, "cobertura": 0.9999, "sobra": 0.0722, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.694}
+{"imagem": "Midori-053.png", "gerador": "cdt", "ok": true, "triangulos": 202, "cobertura": 0.9999, "sobra": 0.0722, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.994}
+{"imagem": "Midori-053.png", "gerador": "cdt-interno", "ok": true, "triangulos": 215, "cobertura": 0.9999, "sobra": 0.0722, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.134}
+{"imagem": "Midori-053.png", "gerador": "clipper2", "ok": true, "triangulos": 202, "cobertura": 0.9999, "sobra": 0.0722, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.057}
+{"imagem": "Midori-054.png", "gerador": "earcut", "ok": true, "triangulos": 72, "cobertura": 1.0, "sobra": 0.0298, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.558}
+{"imagem": "Midori-054.png", "gerador": "cdt", "ok": true, "triangulos": 72, "cobertura": 1.0, "sobra": 0.0298, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.731}
+{"imagem": "Midori-054.png", "gerador": "cdt-interno", "ok": true, "triangulos": 140, "cobertura": 1.0, "sobra": 0.0298, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.893}
+{"imagem": "Midori-054.png", "gerador": "clipper2", "ok": true, "triangulos": 72, "cobertura": 1.0, "sobra": 0.0298, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.662}
+{"imagem": "Midori-055.png", "gerador": "earcut", "ok": true, "triangulos": 194, "cobertura": 0.9999, "sobra": 0.0649, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.217}
+{"imagem": "Midori-055.png", "gerador": "cdt", "ok": true, "triangulos": 194, "cobertura": 0.9999, "sobra": 0.0649, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.596}
+{"imagem": "Midori-055.png", "gerador": "cdt-interno", "ok": true, "triangulos": 200, "cobertura": 0.9999, "sobra": 0.0649, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.944}
+{"imagem": "Midori-055.png", "gerador": "clipper2", "ok": true, "triangulos": 194, "cobertura": 0.9999, "sobra": 0.0649, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.424}
+{"imagem": "Midori-056.png", "gerador": "earcut", "ok": true, "triangulos": 97, "cobertura": 1.0, "sobra": 0.0235, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.203}
+{"imagem": "Midori-056.png", "gerador": "cdt", "ok": true, "triangulos": 97, "cobertura": 1.0, "sobra": 0.0235, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.549}
+{"imagem": "Midori-056.png", "gerador": "cdt-interno", "ok": true, "triangulos": 191, "cobertura": 1.0, "sobra": 0.0235, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.615}
+{"imagem": "Midori-056.png", "gerador": "clipper2", "ok": true, "triangulos": 97, "cobertura": 1.0, "sobra": 0.0235, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.28}
+{"imagem": "Midori-057.png", "gerador": "earcut", "ok": true, "triangulos": 164, "cobertura": 1.0, "sobra": 0.0695, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.726}
+{"imagem": "Midori-057.png", "gerador": "cdt", "ok": true, "triangulos": 164, "cobertura": 1.0, "sobra": 0.0695, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.914}
+{"imagem": "Midori-057.png", "gerador": "cdt-interno", "ok": true, "triangulos": 177, "cobertura": 1.0, "sobra": 0.0695, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.947}
+{"imagem": "Midori-057.png", "gerador": "clipper2", "ok": true, "triangulos": 164, "cobertura": 1.0, "sobra": 0.0695, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.877}
+{"imagem": "Midori-058.png", "gerador": "earcut", "ok": true, "triangulos": 92, "cobertura": 1.0, "sobra": 0.0217, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.671}
+{"imagem": "Midori-058.png", "gerador": "cdt", "ok": true, "triangulos": 92, "cobertura": 1.0, "sobra": 0.0217, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.01}
+{"imagem": "Midori-058.png", "gerador": "cdt-interno", "ok": true, "triangulos": 210, "cobertura": 1.0, "sobra": 0.0217, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.131}
+{"imagem": "Midori-058.png", "gerador": "clipper2", "ok": true, "triangulos": 92, "cobertura": 1.0, "sobra": 0.0217, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.856}
+{"imagem": "Midori-059.png", "gerador": "earcut", "ok": true, "triangulos": 181, "cobertura": 0.9998, "sobra": 0.0652, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.912}
+{"imagem": "Midori-059.png", "gerador": "cdt", "ok": true, "triangulos": 181, "cobertura": 0.9998, "sobra": 0.0652, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.721}
+{"imagem": "Midori-059.png", "gerador": "cdt-interno", "ok": true, "triangulos": 196, "cobertura": 0.9998, "sobra": 0.0652, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.495}
+{"imagem": "Midori-059.png", "gerador": "clipper2", "ok": true, "triangulos": 181, "cobertura": 0.9998, "sobra": 0.0652, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.179}
+{"imagem": "Midori-060.png", "gerador": "earcut", "ok": true, "triangulos": 85, "cobertura": 1.0, "sobra": 0.0209, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.393}
+{"imagem": "Midori-060.png", "gerador": "cdt", "ok": true, "triangulos": 85, "cobertura": 1.0, "sobra": 0.0209, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.6}
+{"imagem": "Midori-060.png", "gerador": "cdt-interno", "ok": true, "triangulos": 201, "cobertura": 1.0, "sobra": 0.021, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.941}
+{"imagem": "Midori-060.png", "gerador": "clipper2", "ok": true, "triangulos": 85, "cobertura": 1.0, "sobra": 0.0209, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.517}
+{"imagem": "Midori-061.png", "gerador": "earcut", "ok": true, "triangulos": 156, "cobertura": 1.0, "sobra": 0.0571, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.022}
+{"imagem": "Midori-061.png", "gerador": "cdt", "ok": true, "triangulos": 156, "cobertura": 1.0, "sobra": 0.0571, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.333}
+{"imagem": "Midori-061.png", "gerador": "cdt-interno", "ok": true, "triangulos": 168, "cobertura": 1.0, "sobra": 0.0571, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.196}
+{"imagem": "Midori-061.png", "gerador": "clipper2", "ok": true, "triangulos": 156, "cobertura": 1.0, "sobra": 0.0571, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 2.062}
+{"imagem": "Midori-062.png", "gerador": "earcut", "ok": true, "triangulos": 22, "cobertura": 1.0, "sobra": 0.1779, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.42}
+{"imagem": "Midori-062.png", "gerador": "cdt", "ok": true, "triangulos": 22, "cobertura": 1.0, "sobra": 0.1779, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.475}
+{"imagem": "Midori-062.png", "gerador": "cdt-interno", "ok": true, "triangulos": 24, "cobertura": 1.0, "sobra": 0.1779, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.482}
+{"imagem": "Midori-062.png", "gerador": "clipper2", "ok": true, "triangulos": 22, "cobertura": 1.0, "sobra": 0.1779, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.448}
+{"imagem": "Midori-063.png", "gerador": "earcut", "ok": true, "triangulos": 22, "cobertura": 1.0, "sobra": 0.1711, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.413}
+{"imagem": "Midori-063.png", "gerador": "cdt", "ok": true, "triangulos": 22, "cobertura": 1.0, "sobra": 0.1711, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.475}
+{"imagem": "Midori-063.png", "gerador": "cdt-interno", "ok": true, "triangulos": 23, "cobertura": 1.0, "sobra": 0.1711, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.476}
+{"imagem": "Midori-063.png", "gerador": "clipper2", "ok": true, "triangulos": 22, "cobertura": 1.0, "sobra": 0.1711, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.445}
+{"imagem": "Midori-064.png", "gerador": "earcut", "ok": true, "triangulos": 30, "cobertura": 1.0, "sobra": 0.0356, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.951}
+{"imagem": "Midori-064.png", "gerador": "cdt", "ok": true, "triangulos": 30, "cobertura": 1.0, "sobra": 0.0356, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.022}
+{"imagem": "Midori-064.png", "gerador": "cdt-interno", "ok": true, "triangulos": 58, "cobertura": 1.0, "sobra": 0.0356, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.053}
+{"imagem": "Midori-064.png", "gerador": "clipper2", "ok": true, "triangulos": 30, "cobertura": 1.0, "sobra": 0.0356, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.992}
+{"imagem": "Midori-065.png", "gerador": "earcut", "ok": true, "triangulos": 105, "cobertura": 1.0, "sobra": 0.0264, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.864}
+{"imagem": "Midori-065.png", "gerador": "cdt", "ok": true, "triangulos": 105, "cobertura": 1.0, "sobra": 0.0264, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.054}
+{"imagem": "Midori-065.png", "gerador": "cdt-interno", "ok": true, "triangulos": 257, "cobertura": 1.0, "sobra": 0.0264, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.464}
+{"imagem": "Midori-065.png", "gerador": "clipper2", "ok": true, "triangulos": 105, "cobertura": 1.0, "sobra": 0.0264, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.955}
+{"imagem": "Midori-066.png", "gerador": "earcut", "ok": true, "triangulos": 88, "cobertura": 1.0, "sobra": 0.0771, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 0.962}
+{"imagem": "Midori-066.png", "gerador": "cdt", "ok": true, "triangulos": 88, "cobertura": 1.0, "sobra": 0.0771, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.161}
+{"imagem": "Midori-066.png", "gerador": "cdt-interno", "ok": true, "triangulos": 90, "cobertura": 1.0, "sobra": 0.0771, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.192}
+{"imagem": "Midori-066.png", "gerador": "clipper2", "ok": true, "triangulos": 88, "cobertura": 1.0, "sobra": 0.0771, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 1.095}
+{"imagem": "Midori-067.png", "gerador": "earcut", "ok": true, "triangulos": 219, "cobertura": 1.0, "sobra": 0.0061, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 16.341}
+{"imagem": "Midori-067.png", "gerador": "cdt", "ok": true, "triangulos": 222, "cobertura": 1.0, "sobra": 0.0061, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 16.81}
+{"imagem": "Midori-067.png", "gerador": "cdt-interno", "ok": true, "triangulos": 1975, "cobertura": 1.0, "sobra": 0.0061, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 21.027}
+{"imagem": "Midori-067.png", "gerador": "clipper2", "ok": true, "triangulos": 222, "cobertura": 1.0, "sobra": 0.0061, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 16.808}
+{"imagem": "Midori-068.png", "gerador": "earcut", "ok": true, "triangulos": 121, "cobertura": 1.0, "sobra": 0.0325, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.968}
+{"imagem": "Midori-068.png", "gerador": "cdt", "ok": true, "triangulos": 121, "cobertura": 1.0, "sobra": 0.0325, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.215}
+{"imagem": "Midori-068.png", "gerador": "cdt-interno", "ok": true, "triangulos": 192, "cobertura": 1.0, "sobra": 0.0325, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.354}
+{"imagem": "Midori-068.png", "gerador": "clipper2", "ok": true, "triangulos": 121, "cobertura": 1.0, "sobra": 0.0325, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.066}
+{"imagem": "Midori-069.png", "gerador": "earcut", "ok": true, "triangulos": 175, "cobertura": 1.0, "sobra": 0.0055, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.124}
+{"imagem": "Midori-069.png", "gerador": "cdt", "ok": true, "triangulos": 175, "cobertura": 1.0, "sobra": 0.0055, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.63}
+{"imagem": "Midori-069.png", "gerador": "cdt-interno", "ok": true, "triangulos": 1779, "cobertura": 1.0, "sobra": 0.0055, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 17.909}
+{"imagem": "Midori-069.png", "gerador": "clipper2", "ok": true, "triangulos": 175, "cobertura": 1.0, "sobra": 0.0055, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.457}
+{"imagem": "Midori-070.png", "gerador": "earcut", "ok": true, "triangulos": 115, "cobertura": 1.0, "sobra": 0.0276, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.134}
+{"imagem": "Midori-070.png", "gerador": "cdt", "ok": true, "triangulos": 115, "cobertura": 1.0, "sobra": 0.0276, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.491}
+{"imagem": "Midori-070.png", "gerador": "cdt-interno", "ok": true, "triangulos": 224, "cobertura": 1.0, "sobra": 0.0276, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.608}
+{"imagem": "Midori-070.png", "gerador": "clipper2", "ok": true, "triangulos": 115, "cobertura": 1.0, "sobra": 0.0276, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 3.275}
+{"imagem": "Midori-071.png", "gerador": "earcut", "ok": true, "triangulos": 122, "cobertura": 1.0, "sobra": 0.0216, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.4}
+{"imagem": "Midori-071.png", "gerador": "cdt", "ok": true, "triangulos": 123, "cobertura": 1.0, "sobra": 0.0216, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.822}
+{"imagem": "Midori-071.png", "gerador": "cdt-interno", "ok": true, "triangulos": 343, "cobertura": 1.0, "sobra": 0.0216, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 6.285}
+{"imagem": "Midori-071.png", "gerador": "clipper2", "ok": true, "triangulos": 123, "cobertura": 1.0, "sobra": 0.0216, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.49}
+{"imagem": "Midori-072.png", "gerador": "earcut", "ok": true, "triangulos": 196, "cobertura": 1.0, "sobra": 0.0051, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 15.68}
+{"imagem": "Midori-072.png", "gerador": "cdt", "ok": true, "triangulos": 196, "cobertura": 1.0, "sobra": 0.0051, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 16.044}
+{"imagem": "Midori-072.png", "gerador": "cdt-interno", "ok": true, "triangulos": 1704, "cobertura": 1.0, "sobra": 0.0051, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 19.872}
+{"imagem": "Midori-072.png", "gerador": "clipper2", "ok": true, "triangulos": 196, "cobertura": 1.0, "sobra": 0.0051, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 16.311}
+{"imagem": "Midori-073.png", "gerador": "earcut", "ok": true, "triangulos": 143, "cobertura": 1.0, "sobra": 0.0051, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 13.873}
+{"imagem": "Midori-073.png", "gerador": "cdt", "ok": true, "triangulos": 143, "cobertura": 1.0, "sobra": 0.0051, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 13.833}
+{"imagem": "Midori-073.png", "gerador": "cdt-interno", "ok": true, "triangulos": 1725, "cobertura": 1.0, "sobra": 0.0051, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 17.159}
+{"imagem": "Midori-073.png", "gerador": "clipper2", "ok": true, "triangulos": 143, "cobertura": 1.0, "sobra": 0.0051, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.145}
+{"imagem": "Midori-074.png", "gerador": "earcut", "ok": true, "triangulos": 239, "cobertura": 1.0, "sobra": 0.007, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 13.914}
+{"imagem": "Midori-074.png", "gerador": "cdt", "ok": true, "triangulos": 239, "cobertura": 1.0, "sobra": 0.007, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.407}
+{"imagem": "Midori-074.png", "gerador": "cdt-interno", "ok": true, "triangulos": 1356, "cobertura": 1.0, "sobra": 0.007, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 17.376}
+{"imagem": "Midori-074.png", "gerador": "clipper2", "ok": true, "triangulos": 239, "cobertura": 1.0, "sobra": 0.007, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.616}
+{"imagem": "Midori-075.png", "gerador": "earcut", "ok": true, "triangulos": 99, "cobertura": 1.0, "sobra": 0.0055, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 6.091}
+{"imagem": "Midori-075.png", "gerador": "cdt", "ok": true, "triangulos": 99, "cobertura": 1.0, "sobra": 0.0055, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 6.207}
+{"imagem": "Midori-075.png", "gerador": "cdt-interno", "ok": true, "triangulos": 866, "cobertura": 1.0, "sobra": 0.0055, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 7.537}
+{"imagem": "Midori-075.png", "gerador": "clipper2", "ok": true, "triangulos": 99, "cobertura": 1.0, "sobra": 0.0055, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 6.607}
+{"imagem": "Midori-076.png", "gerador": "earcut", "ok": true, "triangulos": 126, "cobertura": 1.0, "sobra": 0.012, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 7.005}
+{"imagem": "Midori-076.png", "gerador": "cdt", "ok": true, "triangulos": 126, "cobertura": 1.0, "sobra": 0.012, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 7.305}
+{"imagem": "Midori-076.png", "gerador": "cdt-interno", "ok": true, "triangulos": 647, "cobertura": 1.0, "sobra": 0.012, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 8.171}
+{"imagem": "Midori-076.png", "gerador": "clipper2", "ok": true, "triangulos": 126, "cobertura": 1.0, "sobra": 0.012, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 7.213}
+{"imagem": "Midori-077.png", "gerador": "earcut", "ok": true, "triangulos": 166, "cobertura": 1.0, "sobra": 0.0073, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.088}
+{"imagem": "Midori-077.png", "gerador": "cdt", "ok": true, "triangulos": 166, "cobertura": 1.0, "sobra": 0.0073, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.266}
+{"imagem": "Midori-077.png", "gerador": "cdt-interno", "ok": true, "triangulos": 1643, "cobertura": 1.0, "sobra": 0.0073, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 17.688}
+{"imagem": "Midori-077.png", "gerador": "clipper2", "ok": true, "triangulos": 166, "cobertura": 1.0, "sobra": 0.0073, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.585}
+{"imagem": "Midori-078.png", "gerador": "earcut", "ok": true, "triangulos": 120, "cobertura": 1.0, "sobra": 0.007, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.725}
+{"imagem": "Midori-078.png", "gerador": "cdt", "ok": true, "triangulos": 120, "cobertura": 1.0, "sobra": 0.007, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.935}
+{"imagem": "Midori-078.png", "gerador": "cdt-interno", "ok": true, "triangulos": 653, "cobertura": 1.0, "sobra": 0.007, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 6.032}
+{"imagem": "Midori-078.png", "gerador": "clipper2", "ok": true, "triangulos": 120, "cobertura": 1.0, "sobra": 0.007, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.984}
+{"imagem": "Midori-079.png", "gerador": "earcut", "ok": true, "triangulos": 170, "cobertura": 1.0, "sobra": 0.0068, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.368}
+{"imagem": "Midori-079.png", "gerador": "cdt", "ok": true, "triangulos": 170, "cobertura": 1.0, "sobra": 0.0068, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.867}
+{"imagem": "Midori-079.png", "gerador": "cdt-interno", "ok": true, "triangulos": 1645, "cobertura": 1.0, "sobra": 0.0068, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 18.082}
+{"imagem": "Midori-079.png", "gerador": "clipper2", "ok": true, "triangulos": 170, "cobertura": 1.0, "sobra": 0.0068, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 14.561}
+{"imagem": "Midori-080.png", "gerador": "earcut", "ok": true, "triangulos": 116, "cobertura": 1.0, "sobra": 0.0077, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.559}
+{"imagem": "Midori-080.png", "gerador": "cdt", "ok": true, "triangulos": 116, "cobertura": 1.0, "sobra": 0.0077, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.103}
+{"imagem": "Midori-080.png", "gerador": "cdt-interno", "ok": true, "triangulos": 598, "cobertura": 1.0, "sobra": 0.0077, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 5.882}
+{"imagem": "Midori-080.png", "gerador": "clipper2", "ok": true, "triangulos": 116, "cobertura": 1.0, "sobra": 0.0077, "pixels_sobrepostos": 0, "degenerados": 0, "tempo_ms": 4.745}
