@@ -77,7 +77,8 @@ def main() -> int:
     cmake_build = BUILD / "cmake"
     generator = ["-G", "Visual Studio 17 2022", "-A", "x64"] if WINDOWS else []
     run(["cmake", "-S", str(ROOT / "pilotos/p07-sequenciador"), "-B", str(cmake_build), *generator,
-         "-DCMAKE_BUILD_TYPE=Release", f"-DIMGUI_SOURCE={imgui}", f"-DIMGUIZMO_SOURCE={imguizmo}"])
+         "-DCMAKE_BUILD_TYPE=Release", f"-DIMGUI_SOURCE:PATH={imgui.as_posix()}",
+         f"-DIMGUIZMO_SOURCE:PATH={imguizmo.as_posix()}"])
     run(["cmake", "--build", str(cmake_build), "--config", "Release", "--parallel", "2"])
     comparison_result = json.loads(run([str(cmake_build / f"p07_imguizmo{extension}")], capture=True))
 
