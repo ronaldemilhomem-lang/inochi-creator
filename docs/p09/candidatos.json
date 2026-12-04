@@ -1,0 +1,56 @@
+{
+  "box2d": {
+    "name": "box2d",
+    "version": "3.1.1",
+    "tag": "v3.1.1",
+    "repository": "https://github.com/erincatto/box2d.git",
+    "commit": "8c661469c9507d3ad6fbd2fea3f1aa71669c2fe3",
+    "tree": "f411f5197e73db138a249525ad3f1315816a956b",
+    "role": "p09_comparison_only",
+    "license": "MIT",
+    "license_files": [
+      {"file": "LICENSE", "sha256": "68a3e676d7e94093b102d5cba0d4e04af812040d6f230c3db67a6664574e43d2"}
+    ],
+    "source_files": [
+      {"file": "CMakeLists.txt", "sha256": "3bd54df4670d9592c9f2837ea8431f201d1a7186cbe04be548dc3fb4537ac41e"},
+      {"file": "include/box2d/box2d.h", "sha256": "f84e07c7a7dd049acd734c9cb355f9d91e5eccca39aebfd4510b13dc7b48eb6f"}
+    ]
+  },
+  "positionbaseddynamics": {
+    "name": "positionbaseddynamics",
+    "version": "2.1.0",
+    "tag": "2.1.0",
+    "repository": "https://github.com/InteractiveComputerGraphics/PositionBasedDynamics.git",
+    "commit": "d2d1d7b48408e1c0e05e5cad5b3b0fa78da3b1eb",
+    "tree": "a7ec59b8d12b792c2418dcbb1526d2c45fa4617c",
+    "role": "p09_comparison_only",
+    "requires": ["eigen"],
+    "license": "MIT",
+    "license_files": [
+      {"file": "LICENSE", "sha256": "825d46292692c501a88ddd745cddf69e2198b8354f44ae1f192627d79bad2ae7"}
+    ],
+    "source_files": [
+      {"file": "PositionBasedDynamics/PositionBasedDynamics.cpp", "sha256": "9eab9c633258bb58bab99f9ed979da0ac9eb1499d86829b7637d28650eb84a52"},
+      {"file": "PositionBasedDynamics/XPBD.cpp", "sha256": "fb028c229c7074d8a729bdd9b931a7d957b9631095eaa81b8df858270917ed5b"},
+      {"file": "PositionBasedDynamics/MathFunctions.cpp", "sha256": "dbe0f1d0f70814e77197406b2fb40ea2cc06cdc8f91ba11238ab74de489663d9"}
+    ]
+  },
+  "eigen": {
+    "name": "eigen",
+    "version": "3.4.0",
+    "tag": "3.4.0",
+    "repository": "https://gitlab.com/libeigen/eigen.git",
+    "commit": "3147391d946bb4b6c68edd901f2add6ac1f31f8c",
+    "tree": "228ffa5204a0035e58a3e57798dcf23eda0134f2",
+    "role": "p09_comparison_only",
+    "license": "MPL-2.0 subset via EIGEN_MPL2_ONLY",
+    "license_files": [
+      {"file": "COPYING.MPL2", "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85"},
+      {"file": "COPYING.README", "sha256": "c83230b770f17ef1386ea1fd3681271dd98aa93646bdbfb5bff3a1b7050fff9d"}
+    ],
+    "source_files": [
+      {"file": "Eigen/Core", "sha256": "b8ae5f77a30d48bcaf622a56f7047baa8b2fb790f5db7361aa1d57f424fa3c1e"},
+      {"file": "Eigen/Dense", "sha256": "5325c9d4d693e504ee012c5275ad4b10b135a701cbd87c14466d2ea21ea22ee5"}
+    ]
+  }
+}
