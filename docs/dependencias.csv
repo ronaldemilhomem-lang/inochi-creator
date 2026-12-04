@@ -8,7 +8,7 @@ A06,Testar e empacotar baseline,A05;Q01;P01,Modelos de teste autorizados; instal
 P01,Auditar licenças e ativos,A01,"Inventário SPDX, dependências transitivas, modelos e avisos por revisão.",concluido,docs/evidencias/etapas/P01.md
 P02,Comparar editores de rigging,A01,"Mapa de classes/funções, maturidade e riscos; sem copiar código não aprovado.",concluido,docs/evidencias/etapas/P02.md
 P03,Testar ABI D/C++,A05;P01,"API C versionada, erros e propriedade da memória; teste de ida e volta.",concluido,docs/evidencias/etapas/P03.md
-P04,Comparar malhas,A06;P01,"Original, CDT e Earcut; imagens com buracos e ilhas, qualidade e tempo.",pendente,
+P04,Comparar malhas,A06;P01,"Original, CDT e Earcut; imagens com buracos e ilhas, qualidade e tempo.",em_andamento,docs/evidencias/etapas/P04.md
 P05,Comparar deformações,A06;P01,"libigl e original; pesos normalizados, inversão e custo.",pendente,
 P06,Prototipar ossos,P05;P03,"FK/IK FABRIK, limites, pesos, combinação de poses; comparar bake e runtime estendido.",pendente,
 P07,Prototipar sequenciador,A06;P01,"ImGuizmo/original; seleção, zoom, edição múltipla.",pendente,

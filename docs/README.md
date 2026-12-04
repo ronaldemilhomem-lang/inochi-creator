@@ -73,3 +73,4 @@ O job `repeat-build` (A05) compila duas vezes do zero e reprova se o Windows nã
 
 - [P02](evidencias/etapas/P02.md) e [catálogo](p02/catalogo.json): 17 editores e runtimes de rigging, 58 classes/funções fixadas por commit e SHA-256, maturidade medida no Git e riscos; nenhum código copiado. Concluída; CI 17/17 em Linux e Windows.
 - [A06](evidencias/etapas/A06.md), **concluída** em 03/12/2026: QC04 aprovado (25/25 aberturas); QC05 com os 5 modelos salvos e reabertos sem perda; QC09 com 16/18 inválidos recusados; QC06 exporta e reimporta Aka e Midori (Midori com 3 achados S3). Pacote de referência testado (uso interno). Falta a medição no notebook do dono; o Inochi Session fica para a P06.
+- [P04](evidencias/etapas/P04.md), em andamento: corpus de 12 imagens e linha de base dos geradores de malha do editor (sobram sobre buracos e concavidades e sobrepõem triângulos); seguem CDT e Earcut.
