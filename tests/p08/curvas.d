@@ -118,6 +118,16 @@ void checkEdit(Puppet puppet) {
     lane.frames[2].value = .3;
     auto changed = inToJson(*animation);
     enforce(!edit.apply(*animation, false) && inToJson(*animation) == changed, "undo replaced a newer change");
+
+    lane.interpolation = InterpolateMode.Cubic;
+    lane.frames[2].tension = 1.5;
+    const legacy = inToJson(*animation);
+    enforce(prepareCurveEdit(*animation, key, copy), "legacy curve should remain editable");
+    copy.mode = InterpolateMode.Bezier;
+    enforce(!copy.apply(*animation, true) && inToJson(*animation) == legacy, "inherited tension bypassed Bézier limits");
+    copy.tension = 1;
+    enforce(copy.apply(*animation, true) && copy.apply(*animation, false) && inToJson(*animation) == legacy,
+            "undo did not preserve the legacy tension");
 }
 
 void main() {
@@ -132,5 +142,5 @@ void main() {
     checkLegacy(model.getAnimations()["Animacao"]);
     auto error = checkBezier();
     checkEdit(model);
-    writefln(`{"legacy_sample_comparisons":340,"bezier_samples":1170,"max_error":%.10g,"handle_roundtrips":36,"inp_roundtrips":1,"undo_redo":true,"refusals":5}`, error);
+    writefln(`{"legacy_sample_comparisons":340,"bezier_samples":1170,"max_error":%.10g,"handle_roundtrips":36,"inp_roundtrips":1,"undo_redo":true,"refusals":6}`, error);
 }

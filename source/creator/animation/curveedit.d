@@ -69,8 +69,11 @@ struct CurveEdit {
 
     bool apply(ref Animation animation, bool forward) const {
         if (!changed || !curveModeSupported(mode)) return false;
-        if (tension != end.tension &&
-            (mode != InterpolateMode.Bezier || !isFinite(tension) || tension < 0 || tension > 1)) return false;
+        if (mode == InterpolateMode.Bezier) {
+            if (!isFinite(tension) || tension < 0 || tension > 1) return false;
+        } else if (tension != end.tension) {
+            return false;
+        }
         auto lane = findCurveLane(animation, key.lane);
         auto expectedMode = forward ? original.interpolation : mode;
         if (!lane || lane.interpolation != expectedMode || end.frame >= animation.length) return false;

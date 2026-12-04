@@ -9,7 +9,7 @@ import creator.animation.curveedit;
 import creator.widgets : incText, incTooltip;
 import i18n;
 import inochi2d.core : InterpolateMode;
-import std.algorithm : min, max;
+import std.algorithm : clamp, min, max;
 import std.format : format;
 import std.math : isFinite;
 
@@ -113,7 +113,6 @@ private void drawCurveGraph(ref CurveEdit edit, ref int draggedHandle) {
         ImDrawList_AddCircleFilled(list, right, 5, handleColor);
     }
     if (igIsItemHovered()) {
-        import std.algorithm : clamp;
         auto fraction = clamp((igGetIO().MousePos.x - origin.x) / width, 0, 1);
         auto frame = cast(float)(start.frame + (cast(double)end.frame - start.frame) * fraction);
         incTooltip(_("Frame %.2f  Value %.3f").format(frame, preview.get(frame)));
@@ -127,9 +126,9 @@ CurvePopupResult incCurveControls(ref CurveEdit edit, ref int draggedHandle) {
     if (igBeginCombo(__("Track interpolation"), curveModeLabel(edit.mode))) {
         foreach (mode; [InterpolateMode.Stepped, InterpolateMode.Linear, InterpolateMode.Bezier,
                         InterpolateMode.Nearest, InterpolateMode.Cubic]) {
-            if (igSelectable(curveModeLabel(mode), edit.mode == mode)) {
+            if (igSelectable(curveModeLabel(mode), edit.mode == mode) && mode != edit.mode) {
                 edit.mode = mode;
-                if (mode != InterpolateMode.Bezier) edit.tension = edit.end.tension;
+                edit.tension = mode == InterpolateMode.Bezier ? clamp(edit.end.tension, 0, 1) : edit.end.tension;
             }
         }
         igEndCombo();
