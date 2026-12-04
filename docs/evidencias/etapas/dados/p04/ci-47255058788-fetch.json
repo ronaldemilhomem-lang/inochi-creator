@@ -1,0 +1,55 @@
+{
+ "ferramenta": "tools/p04_candidates.py fetch",
+ "git": "git version 2.56.1.windows.1",
+ "bibliotecas": [
+  {
+   "id": "clipper2",
+   "commit": "4be4655694d7e15e76ac6bfe9024fa534eed3428",
+   "arquivos": 13,
+   "licencas": 1,
+   "maturidade_medida": {
+    "commits": 820,
+    "autores_total": 54,
+    "primeiro_commit": "2022-02-24T09:19:13+10:00",
+    "data_commit": "2026-10-29T08:04:17+10:00",
+    "commits_365d": 51,
+    "autores_365d": 7
+   },
+   "ok": true,
+   "problemas": []
+  },
+  {
+   "id": "cdt",
+   "commit": "2a67cbd0493f6162534f321599689a95a7b91461",
+   "arquivos": 11,
+   "licencas": 3,
+   "maturidade_medida": {
+    "commits": 483,
+    "autores_total": 15,
+    "primeiro_commit": "2019-01-31T11:01:37+01:00",
+    "data_commit": "2026-11-26T21:32:59+01:00",
+    "commits_365d": 33,
+    "autores_365d": 4
+   },
+   "ok": true,
+   "problemas": []
+  },
+  {
+   "id": "earcut",
+   "commit": "2fbafada15dbe5350c606426e17111b91a964e55",
+   "arquivos": 1,
+   "licencas": 1,
+   "maturidade_medida": {
+    "commits": 161,
+    "autores_total": 24,
+    "primeiro_commit": "2015-02-18T17:25:27-08:00",
+    "data_commit": "2026-10-31T10:51:05+02:00",
+    "commits_365d": 25,
+    "autores_365d": 6
+   },
+   "ok": true,
+   "problemas": []
+  }
+ ],
+ "reprovadas": []
+}

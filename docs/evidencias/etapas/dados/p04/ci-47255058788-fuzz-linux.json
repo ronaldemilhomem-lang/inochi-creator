@@ -1,0 +1,44 @@
+{
+ "mascaras": 400,
+ "semente": 20261204,
+ "execucoes_por_candidato": 800,
+ "problemas": {
+  "earcut": {},
+  "cdt": {},
+  "cdt-interno": {},
+  "clipper2": {
+   "sobreposicao": 17,
+   "cobertura": 1
+  }
+ },
+ "exemplos": {
+  "earcut": [],
+  "cdt": [],
+  "cdt-interno": [],
+  "clipper2": [
+   {
+    "mascara": 20,
+    "area_minima": 0.0,
+    "problemas": [
+     "sobreposicao"
+    ]
+   },
+   {
+    "mascara": 20,
+    "area_minima": 4.0,
+    "problemas": [
+     "sobreposicao"
+    ]
+   },
+   {
+    "mascara": 41,
+    "area_minima": 0.0,
+    "problemas": [
+     "sobreposicao",
+     "cobertura"
+    ]
+   }
+  ]
+ },
+ "sistema": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39"
+}

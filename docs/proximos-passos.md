@@ -16,6 +16,8 @@ P03 concluída: contrato da ABI C v1, ADR-005 e piloto verificado em Windows x64
 
 A06 liberada: Q01 concluída em 02/12/2026 com o perfil mínimo real (notebook Galaxy Book4 do dono, `dados/q01/perfil-minimo-galaxy-book4.json`), aceito por `tools/check_q01.py --require-ready`. O recomendado foi adiado até a P19 (ADR-006).
 
+P04 concluída em 04/12/2026 (`inochivtuber/p04-malhas`, CI 47255058788): **vencedor CDT com pontos internos**, sobre contorno por marching squares e Clipper2 (margem e Douglas–Peucker de 1 px, em 1/1024 px). No corpus de 12 imagens, nas 157 texturas reais de Aka e Midori e em 800 execuções de fuzz, nenhum índice inválido, degenerado ou triângulo sobreposto, com sobra mediana de 2,8%. O original de contorno sobrepõe triângulos em 62 texturas reais e deixa 8 peças do olho sem cobertura; o earcut não tem pontos internos; o `Triangulate` do Clipper2 (beta) sobrepõe triângulos no fuzz. A integração fica para a C03/C04, e a aprovação das bibliotecas (MPL-2.0 do CDT, BSL-1.0 do Clipper2), para a P20.
+
 Q01 unificada: `inochivtuber/q01-unificacao` incorpora o PR #2 (corpus procedural, ciclo no SDK, sonda OpenGL e sete casos críticos). O PR #2 pode ser fechado; a origem de cada parte está no relatório da Q01.
 
 Trabalho liberado que não depende disso: P02, Q03, Q07 e Q08.
