@@ -80,6 +80,18 @@ class SmoothingControls(unittest.TestCase):
         with patch.object(visual,"verified_models",side_effect=AssertionError("download")):
             self.assertEqual(0,smoothing.main(["check"]))
 
+    def test_unexpected_skip_or_nonboolean_backend_success_cannot_pass(self):
+        sdk={k:True for k in ("state_restored","rollback_pixels_identical","rollback_reload_pixels_identical",
+                             "rollback_inp_equal","mesh_uv_origin_indices_uuid_preserved","texture_pixels_preserved")}
+        sdk.update(preview_cancelled_by_control=False,preview_inp_exercised=True,final_state="original_pose_after_preview_cancel")
+        self.assertTrue(smoothing.backend_invariants(sdk,"native_proposal"))
+        for key,value in (("preview_inp_exercised",False),("preview_inp_exercised",1),("preview_cancelled_by_control",True),
+                          ("state_restored",1),("final_state","preview_left_active")):
+            self.assertFalse(smoothing.backend_invariants(dict(sdk,**{key:value}),"native_proposal"))
+        interrupted=dict(sdk,preview_cancelled_by_control=True,preview_inp_exercised=False)
+        self.assertTrue(smoothing.backend_invariants(interrupted,"interrupt_control"))
+        self.assertFalse(smoothing.backend_invariants(interrupted,"positive_control"))
+
 
 class SmoothingProvenance(unittest.TestCase):
     def report(self):

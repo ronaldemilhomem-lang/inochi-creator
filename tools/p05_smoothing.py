@@ -102,6 +102,15 @@ def unphysical(points, frame):
     return [[(p[k]-frame["center"][k])/frame["unit"] for k in (0,1)] for p in points]
 
 
+def backend_invariants(sdk, kind):
+    interrupted = kind == "interrupt_control"
+    return (all(sdk.get(k) is True for k in ("state_restored", "rollback_pixels_identical", "rollback_reload_pixels_identical",
+                "rollback_inp_equal", "mesh_uv_origin_indices_uuid_preserved", "texture_pixels_preserved"))
+            and sdk.get("preview_cancelled_by_control") is interrupted
+            and sdk.get("preview_inp_exercised") is (not interrupted)
+            and sdk.get("final_state") == "original_pose_after_preview_cancel")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("check","run"))
@@ -225,8 +234,7 @@ def main(argv=None):
                 tolerance=image_spec["normalized_coordinate_tolerance"]
                 errors={"rest":g.max_error(sdk_case["vertices"],item["case"]["vertices"]),
                         "before":g.max_error(sdk_before,item["before"]),"preview":g.max_error(sdk_after,item["proposal"])}
-                invariants=all(sdk[k] is True for k in ("state_restored","rollback_pixels_identical","rollback_reload_pixels_identical",
-                    "rollback_inp_equal","mesh_uv_origin_indices_uuid_preserved","texture_pixels_preserved"))
+                invariants=backend_invariants(sdk,item["kind"])
                 valid=(invariants and sdk["uuid"]==item["uuid"] and all(x["aprovado"] for x in fidelity.values())
                        and max(errors.values())<=tolerance and max(sdk[k] for k in ("before_coordinate_error","preview_coordinate_error","rollback_coordinate_error"))<=tolerance
                        and buffers["before"]==buffers["rollback"]==buffers["rollback-reloaded"])
