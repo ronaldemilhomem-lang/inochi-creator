@@ -8,7 +8,9 @@ Metrics, for a mesh in pixel coordinates over an RGBA image (alpha threshold 15,
 - spill: fraction of the pixels covered by the mesh that are transparent (mesh over holes,
   concavities or empty space);
 - overlap: covered pixels that fall inside more than one triangle;
-- shape: median minimum angle and fraction of triangles with a minimum angle below 20 degrees.
+- shape: median minimum angle and fraction of triangles with a minimum angle below 20 degrees;
+- deformation: interior vertices (used, and on no boundary edge, i.e. an edge of exactly one
+  triangle) and the longest triangle edge in pixels.
 
 `original` runs the editor's two generators (contour and grid, default settings) through the
 automation build, one process per image, and writes the meshes and their metrics.
@@ -17,6 +19,7 @@ SPDX-License-Identifier: BSD-2-Clause
 from __future__ import annotations
 
 import argparse
+from fractions import Fraction
 import json
 import math
 import os
@@ -89,6 +92,17 @@ def min_angle(a, b, c) -> float:
     return min(angle(a, b, c), angle(b, c, a), angle(c, a, b))
 
 
+def edge_function(p, q, px: float, py: float):
+    """Edge function of the pixel center (px, py) against p->q. Near zero, the float result can
+    have the wrong sign (CI: a center 5.7e-14 off a shared edge counted in both triangles), so
+    it is recomputed exactly: floats are exact rationals."""
+    w = (q[0] - p[0]) * (py - p[1]) - (q[1] - p[1]) * (px - p[0])
+    if abs(w) > 1e-6:
+        return w
+    p0, p1, q0, q1 = (Fraction(v) for v in (p[0], p[1], q[0], q[1]))
+    return (q0 - p0) * (Fraction(py) - p1) - (q1 - p1) * (Fraction(px) - p0)
+
+
 def inside(w: float, p, q) -> bool:
     """Edge test with a top-left style tie rule: a pixel center exactly on an edge shared by two
     triangles counts for only one of them (they traverse the edge in opposite directions)."""
@@ -126,13 +140,24 @@ def metrics(width: int, height: int, alpha: bytes, vertices: list, indices: list
             py = y + 0.5
             for x in range(x0, x1 + 1):
                 px = x + 0.5
-                w0 = (b[0] - a[0]) * (py - a[1]) - (b[1] - a[1]) * (px - a[0])
-                w1 = (c[0] - b[0]) * (py - b[1]) - (c[1] - b[1]) * (px - b[0])
-                w2 = (a[0] - c[0]) * (py - c[1]) - (a[1] - c[1]) * (px - c[0])
-                if inside(w0, a, b) and inside(w1, b, c) and inside(w2, c, a):
+                if inside(edge_function(a, b, px, py), a, b) and inside(edge_function(b, c, px, py), b, c) \
+                        and inside(edge_function(c, a, px, py), c, a):
                     index = y * width + x
                     if counts[index] < 255:
                         counts[index] += 1
+    edges: dict[tuple[int, int], int] = {}
+    longest = 0.0
+    for t in range(0, len(indices) - 2, 3):
+        tri = indices[t:t + 3]
+        if len(set(tri)) < 3:
+            continue
+        for u, v in ((tri[0], tri[1]), (tri[1], tri[2]), (tri[2], tri[0])):
+            edge = (min(u, v), max(u, v))
+            edges[edge] = edges.get(edge, 0) + 1
+            dx, dy = vertices[u][0] - vertices[v][0], vertices[u][1] - vertices[v][1]
+            longest = max(longest, math.sqrt(dx * dx + dy * dy))
+    used = {v for edge in edges for v in edge}
+    boundary = {v for edge, n in edges.items() if n == 1 for v in edge}
     covered = [i for i, n in enumerate(counts) if n]
     opaque_covered = sum(1 for i in covered if alpha[i] >= ALPHA_THRESHOLD)
     angles.sort()
@@ -143,6 +168,8 @@ def metrics(width: int, height: int, alpha: bytes, vertices: list, indices: list
         "pixels_sobrepostos": sum(1 for n in counts if n > 1),
         "angulo_minimo_mediano": round(angles[len(angles) // 2], 2) if angles else None,
         "fracao_angulo_menor_20": round(sum(1 for x in angles if x < THIN_ANGLE) / len(angles), 4) if angles else None,
+        "vertices_internos": len(used - boundary),
+        "aresta_maxima": round(longest, 2) if edges else None,
     })
     return result
 

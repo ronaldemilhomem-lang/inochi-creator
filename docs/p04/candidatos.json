@@ -1,0 +1,181 @@
+{
+ "schema_version": 1,
+ "etapa": "P04",
+ "descricao": "Bibliotecas dos candidatos a gerador de malha da P04, fixadas por commit. Nenhum arquivo delas fica neste repositório: tools/p04_candidates.py fetch busca cada uma no commit fixado e confere o SHA-256 de cada licença e de cada arquivo usado.",
+ "data_consulta": "2026-12-03",
+ "bibliotecas": [
+  {
+   "id": "clipper2",
+   "nome": "Clipper2",
+   "repositorio": "https://github.com/AngusJohnson/Clipper2",
+   "commit": "4be4655694d7e15e76ac6bfe9024fa534eed3428",
+   "versao": "tag Clipper2_2.0.1 mais 18 commits",
+   "papel": "Pré-processamento de todos os candidatos (Ramer–Douglas–Peucker e união com a regra Positive) e o candidato clipper2 (Triangulate).",
+   "licencas": [
+    {
+     "spdx": "BSL-1.0",
+     "categoria": "permissiva",
+     "arquivo": "LICENSE",
+     "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
+     "cobre": "todos os arquivos usados"
+    }
+   ],
+   "include": [
+    "CPP/Clipper2Lib/include"
+   ],
+   "fontes": [
+    "CPP/Clipper2Lib/src/clipper.engine.cpp",
+    "CPP/Clipper2Lib/src/clipper.offset.cpp",
+    "CPP/Clipper2Lib/src/clipper.rectclip.cpp",
+    "CPP/Clipper2Lib/src/clipper.triangulation.cpp"
+   ],
+   "arquivos": {
+    "CPP/Clipper2Lib/include/clipper2/clipper.core.h": "b667c2fe968344252e2c32c0cffc09cf6520164e272fcf63bf46eccc707b138f",
+    "CPP/Clipper2Lib/include/clipper2/clipper.engine.h": "e77185eb535cdae22feb85a045b6b90365f0cfd841bd7fb01714fc03a026fa09",
+    "CPP/Clipper2Lib/include/clipper2/clipper.export.h": "035e4257f1f127d6a17833331922f2b1b615371b64bb4cd625842102517793b0",
+    "CPP/Clipper2Lib/include/clipper2/clipper.h": "145efd001ef2f45ac5655a18e19d8a122efdf665c38d306a1fe91ce9e0d18450",
+    "CPP/Clipper2Lib/include/clipper2/clipper.minkowski.h": "6ea4f08d3e2561bdd4d95a548e1b5d7983100e317ed805616b8d602f03d3dbe3",
+    "CPP/Clipper2Lib/include/clipper2/clipper.offset.h": "147e5f4694327d62cec31fec55b69537f178e808a715a533bb42c01a85cc435a",
+    "CPP/Clipper2Lib/include/clipper2/clipper.rectclip.h": "2970dbe3f91d32e96abc3117240694fc09f354060ff84e4a95014ec510f4d8dd",
+    "CPP/Clipper2Lib/include/clipper2/clipper.triangulation.h": "a82d32e65583cce5a6d704796c54de3ddd2963d219057263a0f87f8d14a07d6c",
+    "CPP/Clipper2Lib/include/clipper2/clipper.version.h": "0d636f1599b09743496d5c15c7dcb5bc3101bd423d6745bf17e480edbffccdac",
+    "CPP/Clipper2Lib/src/clipper.engine.cpp": "7b2cc17d4debd3b5ee6bd2c592ecda5082253324c7dd514b5593ae1b2c7812b2",
+    "CPP/Clipper2Lib/src/clipper.offset.cpp": "ebc01258953212d20fed090a4a740f94926c3c6706a092fec4c5e9cb5292305a",
+    "CPP/Clipper2Lib/src/clipper.rectclip.cpp": "79c7d8d90dd3b577db77a152c4739f6f49bfda8727528291250d3d8e8d79e18c",
+    "CPP/Clipper2Lib/src/clipper.triangulation.cpp": "94e7449b9f278b71d86c3d493d40652bbfa1eae539c1c5b926b66977d82274bb"
+   },
+   "maturidade": {
+    "commits": 820,
+    "autores_total": 54,
+    "primeiro_commit": "2022-02-24T09:19:13+10:00",
+    "data_commit": "2026-10-29T08:04:17+10:00",
+    "commits_365d": 51,
+    "autores_365d": 7
+   },
+   "riscos": [
+    {
+     "id": "CLIP-TRI-BETA",
+     "severidade": "alto",
+     "descricao": "O módulo de triangulação foi adicionado em 10/12/2025, o cabeçalho ainda diz BETA RELEASE, e teve 6 correções até 22/02/2026. Não é candidato a vencedor sem histórico mais longo."
+    },
+    {
+     "id": "CLIP-CPP",
+     "severidade": "medio",
+     "descricao": "C++17 com fontes .cpp: no editor em D exige um shim C (extern \"C\") compilado com /MT, ou um porte."
+    }
+   ]
+  },
+  {
+   "id": "cdt",
+   "nome": "CDT",
+   "repositorio": "https://github.com/artem-ogre/CDT",
+   "commit": "2a67cbd0493f6162534f321599689a95a7b91461",
+   "versao": "tag 2.1.0 mais 6 commits",
+   "papel": "Candidatos cdt e cdt-interno (triangulação de Delaunay com restrições; o cdt-interno acrescenta pontos internos).",
+   "licencas": [
+    {
+     "spdx": "MPL-2.0",
+     "categoria": "copyleft_fraca",
+     "arquivo": "LICENSE",
+     "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+     "cobre": "CDT/include, exceto predicates.h e portable_nth_element.hpp"
+    },
+    {
+     "spdx": "BSD-3-Clause",
+     "categoria": "permissiva",
+     "arquivo": "CDT/LICENSE-predicates.txt",
+     "sha256": "3dd54af7e7efb401f43223277c8abdc77046cb70d50af814b93fb0c3a65f4a85",
+     "cobre": "CDT/include/predicates.h"
+    },
+    {
+     "spdx": "Apache-2.0 WITH LLVM-exception",
+     "categoria": "permissiva",
+     "arquivo": "CDT/LICENSE-LLVM.txt",
+     "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+     "cobre": "CDT/include/portable_nth_element.hpp"
+    }
+   ],
+   "include": [
+    "CDT/include"
+   ],
+   "fontes": [],
+   "arquivos": {
+    "CDT/include/CDT.h": "6041e6daa665b8a7dff63ec19403b31c48f4b28028687f0678eb9e1acf98b967",
+    "CDT/include/CDT.hpp": "0ebf62422d24f72a939d6a8c1a350a837ca0a936b0037c02bc621d721c18b440",
+    "CDT/include/CDTUtils.h": "f4f93a4aff571c8cc4111ec89edf313aac2c1b337397995ceece569f74e5f5ee",
+    "CDT/include/CDTUtils.hpp": "9a39de0ab6af89e54510b638de03d34e41398652dbc8d5c2f3149d5c42ae393c",
+    "CDT/include/KDTree.h": "f63fba08504451ddba36dd89cdef6dc96d5a1198cef4ff35daacf978ee908d99",
+    "CDT/include/LocatorKDTree.h": "e4bd046501dd339265ffb4541dfcb1b59771bf746d309864e606cf995e95ab8c",
+    "CDT/include/Triangulation.h": "fb94e54d806f248f62dcd1c5a16952ef840b03db332f3b15cca7833c70201d46",
+    "CDT/include/Triangulation.hpp": "265e2b37e352f9faca2747317168eb7f645f822fb6b8b6829f696e641852ae77",
+    "CDT/include/portable_nth_element.hpp": "fab9ccbd4cf6ec078d5ffca43277b7c5d4403e31716a4ec0e39b0857d4d4119e",
+    "CDT/include/predicates.h": "d9f8ac6a0fa510f88a9dff844e0ff371bc80abffd598b9f00a58e93ce7799863",
+    "CDT/include/remove_at.hpp": "9f7cf7d2a87a64f74dc924c2c8b8e3ec4ecb13b9b0e4452706da3efe2f5e485c"
+   },
+   "maturidade": {
+    "commits": 483,
+    "autores_total": 15,
+    "primeiro_commit": "2019-01-31T11:01:37+01:00",
+    "data_commit": "2026-11-26T21:32:59+01:00",
+    "commits_365d": 33,
+    "autores_365d": 4
+   },
+   "riscos": [
+    {
+     "id": "CDT-MPL",
+     "severidade": "medio",
+     "descricao": "MPL-2.0 é copyleft por arquivo: aceita pela C07/ADR-004, mas quem distribuir o binário precisa oferecer o fonte dos arquivos MPL (alterados ou não) e manter o aviso. Alterar CDT.h/Triangulation.hpp obriga publicar a alteração sob MPL."
+    },
+    {
+     "id": "CDT-CPP",
+     "severidade": "medio",
+     "descricao": "Biblioteca C++ só de cabeçalhos com templates: no editor em D exige um shim C compilado com /MT."
+    }
+   ]
+  },
+  {
+   "id": "earcut",
+   "nome": "earcut.hpp",
+   "repositorio": "https://github.com/mapbox/earcut.hpp",
+   "commit": "2fbafada15dbe5350c606426e17111b91a964e55",
+   "versao": "tag v3.2.4 mais 3 commits",
+   "papel": "Candidato earcut (triangulação por orelhas de polígonos com buracos).",
+   "licencas": [
+    {
+     "spdx": "ISC",
+     "categoria": "permissiva",
+     "arquivo": "LICENSE",
+     "sha256": "828f2aed51b6526881a236758ec9b08cd69928fbfc70346d9d44a0b3a3444fe1",
+     "cobre": "include/mapbox/earcut.hpp"
+    }
+   ],
+   "include": [
+    "include"
+   ],
+   "fontes": [],
+   "arquivos": {
+    "include/mapbox/earcut.hpp": "29091c0d7af22a2f985f5ebd9aedb1f1b056fe099d1d31395c393c5f1ecb8c52"
+   },
+   "maturidade": {
+    "commits": 161,
+    "autores_total": 24,
+    "primeiro_commit": "2015-02-18T17:25:27-08:00",
+    "data_commit": "2026-10-31T10:51:05+02:00",
+    "commits_365d": 25,
+    "autores_365d": 6
+   },
+   "riscos": [
+    {
+     "id": "EARCUT-STEINER",
+     "severidade": "alto",
+     "descricao": "Não aceita pontos internos: a malha só tem vértices no contorno, com triângulos longos e finos, o que limita a deformação."
+    },
+    {
+     "id": "EARCUT-CPP",
+     "severidade": "baixo",
+     "descricao": "Um único cabeçalho C++ (include/mapbox/earcut.hpp): shim C pequeno ou porte para D viável."
+    }
+   ]
+  }
+ ]
+}

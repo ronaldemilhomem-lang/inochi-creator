@@ -1,0 +1,276 @@
+#!/usr/bin/env python3
+"""P04: candidate mesh generators (Earcut, CDT, Clipper2) over the P04 corpus. Stdlib and Git only.
+
+`check`   validates docs/p04/candidatos.json without network: pinned commits, license entries
+          (SPDX, file, SHA-256), the list of files used with their SHA-256, and that none of
+          those files was copied into this repository.
+`fetch`   gets each library at its pinned commit (partial clone, history without trees), checks
+          the SHA-256 of every license and every file used, measures maturity from the history
+          up to that commit and writes only those files to --dest. Nothing is fetched by name
+          or branch.
+`build`   compiles tools/p04_harness.cpp against the fetched files (g++/clang++ on Linux,
+          cl.exe on Windows with the static CRT, as the editor).
+`run`     runs every candidate on every corpus image, one process per image and candidate,
+          and scores the meshes with tools/p04_mesh_metrics.py. Exit 1 if a process fails or
+          its output is missing; a candidate that reports an error on an image is a result
+          (recorded), not a failure of the step.
+`table`   prints the comparison table (original report and candidates report) in Markdown.
+SPDX-License-Identifier: BSD-2-Clause
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import p02_catalog  # noqa: E402  (git, measure: same maturity rules as the P02)
+import p04_mesh_metrics as mesh_metrics  # noqa: E402
+
+CATALOG = ROOT / "docs" / "p04" / "candidatos.json"
+HARNESS = ROOT / "tools" / "p04_harness.cpp"
+CANDIDATES = ("earcut", "cdt", "cdt-interno", "clipper2")
+CATEGORIES = ("permissiva", "copyleft_fraca")  # C07/ADR-004: MPL aceita com as obrigações dela
+HEX40 = re.compile(r"^[0-9a-f]{40}$")
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
+REPO = re.compile(r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+DEFAULTS = {"eps": 1.0, "margin": 1.0, "area_min": 4.0, "spacing": 32.0, "reps": 5}
+
+
+class CandidateError(ValueError):
+    pass
+
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def safe_path(text: str) -> bool:
+    path = Path(text)
+    return bool(text) and not path.is_absolute() and ".." not in path.parts and "\\" not in text
+
+
+def check(catalog: dict, root: Path = ROOT, allow_local: bool = False) -> dict:
+    if catalog.get("schema_version") != 1 or catalog.get("etapa") != "P04":
+        raise CandidateError("schema_version 1 e etapa P04 são obrigatórios")
+    libs = catalog.get("bibliotecas")
+    if not isinstance(libs, list) or not libs:
+        raise CandidateError("catálogo sem bibliotecas")
+    hashes, seen, files = {}, set(), 0
+    for lib in libs:
+        lid = lib.get("id", "")
+        if not re.fullmatch(r"[a-z0-9-]+", lid) or lid in seen:
+            raise CandidateError(f"id inválido ou duplicado: {lid!r}")
+        seen.add(lid)
+        if not (REPO.match(lib.get("repositorio", "")) or (allow_local and lib.get("repositorio", "").startswith("file://"))):
+            raise CandidateError(f"{lid}: repositório deve ser https://github.com/dono/nome")
+        if not HEX40.match(lib.get("commit", "")):
+            raise CandidateError(f"{lid}: commit deve ter 40 hexadecimais")
+        licenses = lib.get("licencas")
+        if not isinstance(licenses, list) or not licenses:
+            raise CandidateError(f"{lid}: sem licenças")
+        for lic in licenses:
+            if lic.get("categoria") not in CATEGORIES or not lic.get("spdx") or not lic.get("cobre"):
+                raise CandidateError(f"{lid}: licença sem SPDX, categoria aceita ou abrangência")
+            if not safe_path(lic.get("arquivo", "")) or not HEX64.match(lic.get("sha256", "")):
+                raise CandidateError(f"{lid}: licença sem arquivo/SHA-256")
+            hashes[lic["sha256"]] = f"{lid}:{lic['arquivo']}"
+        used = lib.get("arquivos")
+        if not isinstance(used, dict) or not used:
+            raise CandidateError(f"{lid}: lista de arquivos usados vazia")
+        for path, digest in used.items():
+            if not safe_path(path) or not HEX64.match(digest):
+                raise CandidateError(f"{lid}: arquivo inválido {path!r}")
+            hashes[digest] = f"{lid}:{path}"
+            files += 1
+        for key in ("include", "fontes"):
+            for path in lib.get(key, []):
+                if not safe_path(path):
+                    raise CandidateError(f"{lid}: caminho inválido em {key}: {path!r}")
+        for path in lib.get("fontes", []):
+            if path not in used:
+                raise CandidateError(f"{lid}: fonte compilada fora da lista de arquivos: {path}")
+        mat = lib.get("maturidade")
+        if not isinstance(mat, dict) or any(k not in mat for k in p02_catalog.MATURIDADE):
+            raise CandidateError(f"{lid}: maturidade incompleta")
+        if not lib.get("riscos") or any(not r.get("id") or not r.get("descricao") for r in lib["riscos"]):
+            raise CandidateError(f"{lid}: riscos não registrados")
+    copied = p02_catalog.copied_files(root, hashes)
+    if copied:
+        raise CandidateError("código externo copiado para o repositório: " + "; ".join(copied))
+    return {"bibliotecas": len(libs), "arquivos_fixados": files, "arquivos_externos_no_repositorio": 0}
+
+
+def fetch(catalog: dict, work: Path, dest: Path, metrics: bool = True) -> dict:
+    results = []
+    for lib in catalog["bibliotecas"]:
+        problems, measured = [], None
+        try:
+            repo = p02_catalog.fetch({"id": lib["id"], "repositorio": lib["repositorio"], "commit": lib["commit"]}, work)
+            entries = [(lic["arquivo"], lic["sha256"]) for lic in lib["licencas"]] + list(lib["arquivos"].items())
+            for path, digest in entries:
+                blob = p02_catalog.git(repo, "cat-file", "blob", f"{lib['commit']}:{path}", binary=True)
+                if sha256(blob) != digest:
+                    problems.append(f"SHA-256 divergente em {path}")
+                    continue
+                target = dest / lib["id"] / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(blob)
+            if metrics:
+                measured = p02_catalog.measure(repo, lib["commit"])
+                if measured != lib["maturidade"]:
+                    problems.append("maturidade divergente: " + json.dumps(
+                        {k: [lib["maturidade"].get(k), measured[k]] for k in measured if lib["maturidade"].get(k) != measured[k]}))
+        except (p02_catalog.CatalogError, subprocess.TimeoutExpired) as exc:
+            problems.append(str(exc))
+        results.append({"id": lib["id"], "commit": lib["commit"], "arquivos": len(lib["arquivos"]),
+                        "licencas": len(lib["licencas"]), "maturidade_medida": measured,
+                        "ok": not problems, "problemas": problems})
+    return {"ferramenta": "tools/p04_candidates.py fetch", "git": p02_catalog.git(Path("."), "--version").strip(),
+            "bibliotecas": results, "reprovadas": [r["id"] for r in results if not r["ok"]]}
+
+
+def build(catalog: dict, deps: Path, output: Path) -> dict:
+    includes, sources = [], []
+    for lib in catalog["bibliotecas"]:
+        includes += [deps / lib["id"] / p for p in lib.get("include", [])]
+        sources += [deps / lib["id"] / p for p in lib.get("fontes", [])]
+    output.parent.mkdir(parents=True, exist_ok=True)
+    if os.name == "nt":
+        version = subprocess.run(["cl"], capture_output=True, text=True).stderr.splitlines()[0].strip()
+        command = ["cl", "/nologo", "/O2", "/EHsc", "/std:c++17", "/MT", "/utf-8", f"/Fe:{output}",
+                   f"/Fo:{output.parent}\\", str(HARNESS), *map(str, sources)] + [f"/I{p}" for p in includes]
+    else:
+        compiler = os.environ.get("CXX", "g++")
+        version = subprocess.run([compiler, "--version"], capture_output=True, text=True).stdout.splitlines()[0].strip()
+        command = [compiler, "-O2", "-std=c++17", "-o", str(output), str(HARNESS), *map(str, sources)] + [f"-I{p}" for p in includes]
+    result = subprocess.run(command, capture_output=True, text=True)
+    log = (result.stdout + result.stderr).strip()
+    if result.returncode != 0:
+        raise CandidateError(f"compilação falhou ({result.returncode}): {log[-2000:]}")
+    return {"compilador": version, "comando": command[0], "sistema": platform.platform(),
+            "harness_sha256": sha256(HARNESS.read_bytes()), "executavel": output.name, "log": log[-2000:]}
+
+
+def write_pgm(path: Path, width: int, height: int, alpha: bytes) -> None:
+    path.write_bytes(f"P5 {width} {height} 255\n".encode("ascii") + alpha)
+
+
+def run_candidates(exe: Path, images: list[Path], work: Path, timeout: float, params: dict) -> list[dict]:
+    rows = []
+    options = ["--eps", str(params["eps"]), "--margin", str(params["margin"]), "--area-min", str(params["area_min"]),
+               "--spacing", str(params["spacing"]), "--reps", str(params["reps"])]
+    for image in images:
+        width, height, alpha = mesh_metrics.read_png_alpha(image)
+        pgm = work / f"{image.stem}.pgm"
+        write_pgm(pgm, width, height, alpha)
+        for name in CANDIDATES:
+            output = work / f"{image.stem}-{name}.json"
+            row = {"imagem": image.name, "gerador": name}
+            try:
+                proc = subprocess.run([str(exe), name, str(pgm), image.name, str(output), *options],
+                                      capture_output=True, text=True, timeout=timeout)
+                row["processo"] = {"exit_code": proc.returncode, "timeout": False, "stderr": proc.stderr.strip()[-500:]}
+            except subprocess.TimeoutExpired:
+                row["processo"] = {"exit_code": None, "timeout": True, "stderr": ""}
+            mesh = json.loads(output.read_text(encoding="utf-8")) if output.is_file() else None
+            row["ok"] = bool(mesh) and row["processo"]["exit_code"] == 0 and not mesh.get("erro")
+            row["erro"] = mesh.get("erro") if mesh else "sem saída"
+            if mesh:
+                row["tempo_ms"] = round(mesh["tempo_ms"], 3)
+                row["tempo_preparo_ms"] = round(mesh["tempo_preparo_ms"], 3)
+                row["tempos_ms"] = [round(t, 3) for t in mesh["tempos_ms"]]
+                row["contornos"] = mesh["contornos"]
+                row["parametros"] = mesh["parametros"]
+                row.update(mesh_metrics.metrics(width, height, alpha, mesh["vertices"], mesh["indices"]))
+            rows.append(row)
+            print(json.dumps({k: row.get(k) for k in ("imagem", "gerador", "ok", "triangulos", "cobertura", "sobra",
+                                                     "pixels_sobrepostos", "degenerados", "tempo_ms")}, ensure_ascii=False), flush=True)
+    return rows
+
+
+def fmt(value, digits=3):
+    if value is None:
+        return "—"
+    if isinstance(value, float):
+        return f"{value:.{digits}f}".replace(".", ",")
+    return str(value)
+
+
+def table(reports: list[dict]) -> str:
+    rows = [r for rep in reports for r in rep["resultados"]]
+    order = {name: i for i, name in enumerate(["original-contorno", "original-grade", *CANDIDATES])}
+    rows.sort(key=lambda r: (r["imagem"], order.get(r["gerador"], 99)))
+    lines = ["| Imagem | Gerador | Triângulos | Vértices internos | Cobertura | Sobra | Px sobrepostos | Degenerados | "
+             "Âng. mín. mediano | < 20° | Aresta máx. | ms |", "|" + "---|" * 12]
+    for r in rows:
+        if not r.get("ok"):
+            lines.append(f"| {r['imagem'].removesuffix('.png')} | {r['gerador']} | falhou: {r.get('erro')} |" + " |" * 9)
+            continue
+        lines.append("| " + " | ".join([
+            r["imagem"].removesuffix(".png"), r["gerador"], fmt(r.get("triangulos")), fmt(r.get("vertices_internos")),
+            fmt(r.get("cobertura")), fmt(r.get("sobra")), fmt(r.get("pixels_sobrepostos")), fmt(r.get("degenerados")),
+            fmt(r.get("angulo_minimo_mediano"), 1), fmt(r.get("fracao_angulo_menor_20"), 2),
+            fmt(r.get("aresta_maxima"), 1), fmt(r.get("tempo_ms"), 1)]) + " |")
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("command", choices=("check", "fetch", "build", "run", "table"))
+    parser.add_argument("--catalog", type=Path, default=CATALOG)
+    parser.add_argument("--work", type=Path, help="fetch: pasta dos clones parciais")
+    parser.add_argument("--deps", type=Path, help="fetch: destino dos arquivos conferidos; build: origem")
+    parser.add_argument("--exe", type=Path, help="build: executável a gerar; run: executável do harness")
+    parser.add_argument("--corpus", type=Path)
+    parser.add_argument("--timeout", type=float, default=300)
+    parser.add_argument("--no-metrics", action="store_true", help="fetch: não medir maturidade")
+    parser.add_argument("--report", type=Path, action="append", default=[], help="table: relatórios a juntar")
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args(argv)
+    catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
+    if args.command == "table":
+        print(table([json.loads(p.read_text(encoding="utf-8")) for p in args.report]))
+        return 0
+    if args.command == "check":
+        result, code = check(catalog), 0
+    elif args.command == "fetch":
+        result = fetch(catalog, args.work, args.deps, metrics=not args.no_metrics)
+        code = 1 if result["reprovadas"] else 0
+    elif args.command == "build":
+        result, code = build(catalog, args.deps, args.exe), 0
+    else:
+        images = sorted(p.resolve() for p in args.corpus.glob("*.png"))
+        with tempfile.TemporaryDirectory(prefix="ivt-p04c-") as temp:
+            rows = run_candidates(args.exe.resolve(), images, Path(temp), args.timeout, DEFAULTS)
+        failed = [f"{r['imagem']}/{r['gerador']}" for r in rows
+                  if r["processo"]["timeout"] or r["processo"]["exit_code"] != 0 or r.get("erro") == "sem saída"]
+        result = {"schema_version": 1, "stage": "P04", "harness_sha256": sha256(HARNESS.read_bytes()),
+                  "sistema": platform.platform(), "parametros": DEFAULTS, "limiar_alfa": mesh_metrics.ALPHA_THRESHOLD,
+                  "bibliotecas": {lib["id"]: lib["commit"] for lib in catalog["bibliotecas"]},
+                  "imagens": [i.name for i in images], "resultados": rows}
+        print("::notice title=p04_candidatos::" + json.dumps(
+            {"execucoes": len(rows), "ok": sum(r["ok"] for r in rows), "processos_com_falha": failed,
+             "erros": sorted({f"{r['gerador']}: {r['erro']}" for r in rows if r.get("erro")})[:8]}, ensure_ascii=False))
+        code = 1 if failed or not rows else 0
+    text = json.dumps(result, ensure_ascii=False, indent=1) + "\n"
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(text, encoding="utf-8")
+    if args.command != "run":
+        print(text, end="")
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

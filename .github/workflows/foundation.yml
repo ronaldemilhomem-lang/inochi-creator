@@ -60,6 +60,17 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tools/run_save_tests.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: P04 - candidatos de malha no Linux (g++), para comparar com o Windows
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          deps="${{ runner.temp }}/p04-deps"
+          python tools/p04_candidates.py fetch --work "${{ runner.temp }}/p04-git" --deps "$deps" --no-metrics --output artifacts/p04-fetch-linux.json > /dev/null
+          P04_DEPS="$deps" python -m unittest tests.foundation.test_p04_candidates -v
+          python tools/p04_corpus.py check --output artifacts/p04-corpus
+          python tools/p04_candidates.py build --deps "$deps" --exe "${{ runner.temp }}/p04-build/p04_harness" --output artifacts/p04-build-linux.json
+          python tools/p04_candidates.py run --exe "${{ runner.temp }}/p04-build/p04_harness" --corpus artifacts/p04-corpus --output artifacts/p04-candidatos-linux.json
+          echo "===== artifacts/p04-candidatos-linux.json"; cat artifacts/p04-candidatos-linux.json
       - name: Registrar ambiente sem aprovar build do editor
         run: python tools/baseline_probe.py --output artifacts/environment.json
       - name: Coletor de hardware no Windows PowerShell 5.1 (mesmo comando do dono)
@@ -372,11 +383,29 @@ jobs:
           path: artifacts/a06-medicao/
           retention-days: 7
           if-no-files-found: error
+      - name: P04 - candidatos Earcut, CDT e Clipper2 no mesmo runner (bibliotecas por commit fixado)
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          $deps = "${{ runner.temp }}/p04-deps"
+          $exe = "${{ runner.temp }}/p04-build/p04_harness.exe"
+          python tools/p04_candidates.py check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/p04_candidates.py fetch --work "${{ runner.temp }}/p04-git" --deps $deps --output artifacts/p04-fetch.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:P04_DEPS = $deps
+          python -m unittest tests.foundation.test_p04_candidates -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/p04_candidates.py build --deps $deps --exe $exe --output artifacts/p04-build.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/p04_candidates.py run --exe $exe --corpus artifacts/p04-corpus --output artifacts/p04-candidatos.json
+          exit $LASTEXITCODE
       - name: Exibir log integral do build (evidencia legivel no log do job)
         if: always()
         shell: bash
         run: |
-          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json artifacts/p04-original.json; do
+          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json artifacts/p04-original.json artifacts/p04-fetch.json artifacts/p04-build.json artifacts/p04-candidatos.json; do
             if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
           done
       - name: Guardar relatorios, log e saida do build

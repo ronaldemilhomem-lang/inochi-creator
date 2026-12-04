@@ -49,6 +49,22 @@ class MetricsTests(unittest.TestCase):
         outside = mm.metrics(8, 8, alpha, [[-5, 0], [1, 0], [0, 1]], [0, 1, 2])
         self.assertEqual(outside["vertices_fora_da_imagem"], 1)
 
+    def test_center_next_to_a_shared_edge_counts_once(self):
+        # Malha do cdt-interno na "grande": o centro (242,5; 748,5) fica a 5,7e-14 da aresta
+        # compartilhada; em ponto flutuante um triângulo dava 0,0 e o pixel contava duas vezes.
+        verts = [[228.5, 724.1], [260.25, 723.65], [240, 752], [272, 752]]
+        alpha = bytes(255 for _ in range(300 * 760))
+        result = mm.metrics(300, 760, alpha, verts, [0, 1, 2, 3, 2, 1])
+        self.assertEqual(result["pixels_sobrepostos"], 0)
+
+    def test_interior_vertices_and_longest_edge(self):
+        verts = [[0, 0], [8, 0], [8, 8], [0, 8], [4, 4]]
+        fan = [0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4]
+        result = mm.metrics(8, 8, square_alpha(), verts, fan)
+        self.assertEqual((result["vertices_internos"], result["aresta_maxima"]), (1, 8.0))
+        quad = mm.metrics(8, 8, square_alpha(), verts[:4], [0, 1, 2, 0, 2, 3])
+        self.assertEqual((quad["vertices_internos"], quad["aresta_maxima"]), (0, 11.31))
+
     def test_corpus_manifest_covers_every_case(self):
         manifest = json.loads((ROOT / "tests/fixtures/p04/manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(sorted(manifest["files"]), sorted(f"{n}.png" for n in corpus.CASES))
