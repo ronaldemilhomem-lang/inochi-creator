@@ -1,0 +1,24 @@
+{
+  "imguizmo_curve_sources": [
+    {"file": "ImCurveEdit.h", "sha256": "6457cfbf08b5e95e05c3786b35a4dedb52a745356ab00ab527bd214900e85e91"},
+    {"file": "ImCurveEdit.cpp", "sha256": "cc87963c2ce9d5403513a8687b676c4e09cb44d2b76e2a3665ecf36eb9457e51"}
+  ],
+  "implot": {
+    "name": "implot",
+    "version": "0.14",
+    "tag": "v0.14",
+    "repository": "https://github.com/epezent/implot.git",
+    "commit": "15e494b76a78b44ae2c1b76608ff9bc39a661409",
+    "tree": "6dca05449d89079e42330bb2378d0088c5497820",
+    "role": "p08_comparison_only",
+    "license": "MIT",
+    "license_files": [
+      {"file": "LICENSE", "sha256": "38bd30c2111fe7e3d8fb86d8607491239659eff1df1b1004b9a8349e20a91967"}
+    ],
+    "source_files": [
+      {"file": "implot.h", "sha256": "7a0bd0399eac1c7c1434b9ca076f5a548562e683daee4ae7209ebf35f692db51"},
+      {"file": "implot.cpp", "sha256": "21bcf651d208eebcfe2714792aaac25dfd03638a7e884880443d90e9cfaeb0a6"},
+      {"file": "implot_items.cpp", "sha256": "4f60ef1844bad230c6da2611915dc18e4f5256d26a8735d18b665e19dc0043d7"}
+    ]
+  }
+}

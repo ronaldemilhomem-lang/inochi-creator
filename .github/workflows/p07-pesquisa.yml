@@ -1,8 +1,8 @@
-name: P07 - Sequenciador
+name: P07 e P08 - Animação
 
 on:
   push:
-    branches: ['codex/p07-*']
+    branches: ['codex/p07-*', 'codex/p08-*']
   workflow_dispatch:
 
 permissions:
@@ -11,6 +11,9 @@ permissions:
 concurrency:
   group: p07-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  IVT_ANIM_PILOT: ${{ startsWith(github.ref_name, 'codex/p08-') && 'p08' || 'p07' }}
 
 jobs:
   sequenciador:
@@ -45,35 +48,35 @@ jobs:
         run: python tools/pinned_deps.py fetch --dub-home "${{ runner.temp }}/p07-dub" --report artifacts/deps-report.json
       - name: Compilar e testar o piloto no Linux
         if: runner.os == 'Linux'
-        run: python tools/p07_pilot.py
+        run: python tools/${{ env.IVT_ANIM_PILOT }}_pilot.py
       - name: Compilar e testar o piloto no Windows x64
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           . ./tools/windows_environment.ps1
           $env:PATH = (@($env:PATH -split ';' | Where-Object { $_ -notlike '*Strawberry*' })) -join ';'
-          python tools/p07_pilot.py
+          python tools/${{ env.IVT_ANIM_PILOT }}_pilot.py
           exit $LASTEXITCODE
       - name: Compilar editor completo no Linux
         if: runner.os == 'Linux'
-        run: python tools/baseline_probe.py --build --pinned-dub-home "${{ runner.temp }}/p07-dub" --output artifacts/p07-build.json --timeout 1200
+        run: python tools/baseline_probe.py --build --pinned-dub-home "${{ runner.temp }}/p07-dub" --output artifacts/${{ env.IVT_ANIM_PILOT }}-build.json --timeout 1200
       - name: Compilar editor completo no Windows x64
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           . ./tools/windows_environment.ps1
           $env:PATH = (@($env:PATH -split ';' | Where-Object { $_ -notlike '*Strawberry*' })) -join ';'
-          python tools/baseline_probe.py --build --pinned-dub-home "${{ runner.temp }}/p07-dub" --output artifacts/p07-build.json --timeout 1200
+          python tools/baseline_probe.py --build --pinned-dub-home "${{ runner.temp }}/p07-dub" --output artifacts/${{ env.IVT_ANIM_PILOT }}-build.json --timeout 1200
           exit $LASTEXITCODE
       - name: Executar os controles do painel em um contexto ImGui no Linux
         if: runner.os == 'Linux'
-        run: python tools/p07_panel.py --dub-home "${{ runner.temp }}/p07-dub"
+        run: python tools/p07_panel.py --stage "${{ env.IVT_ANIM_PILOT }}" --dub-home "${{ runner.temp }}/p07-dub"
       - name: Disponibilizar resultados do piloto
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: p07-resultados-${{ matrix.os }}
+          name: ${{ env.IVT_ANIM_PILOT }}-resultados-${{ matrix.os }}
           path: |
-            artifacts/p07.json
-            artifacts/p07-painel.json
+            artifacts/${{ env.IVT_ANIM_PILOT }}.json
+            artifacts/${{ env.IVT_ANIM_PILOT }}-painel.json
           if-no-files-found: ignore
