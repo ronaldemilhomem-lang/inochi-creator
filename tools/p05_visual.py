@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "tests/p05/visual_cases.json"
 MODES = ("manual", "idw4", "harmonic", "idw4-component", "harmonic4-component")
 SIZE = 256
+SHARED_SOURCES = ("pilotos/p05-deformacoes/visual_common.d", "pilotos/p05-deformacoes/visual_context.d")
 
 
 def sha(path):
@@ -177,6 +178,57 @@ def image_controls(data):
             for key, value in candidates.items()]
 
 
+def verified_sdk():
+    selected = {d["name"]: d for d in pinned.load_lock(ROOT / "BASE.lock")["dub_dependencies"]}
+    for name in unit.PACKAGES:
+        if not pinned.checkout_matches(ROOT / ".deps" / name, selected[name]):
+            raise ValueError("SDK dependency cache differs: " + name)
+    return selected
+
+
+def verified_models(directory, allow_download):
+    directory.mkdir(parents=True, exist_ok=True)
+    supplied = [directory / n for n in models.MODELS if (directory / n).is_file()]
+    if len(supplied) != 2 and not allow_download:
+        raise ValueError("verified Aka/Midori required; downloads need --prepare-deps")
+    found, notes = models.fetch_models(directory, supplied)
+    if len(found) != 2 or notes:
+        raise ValueError("official model download/hash verification failed: " + str(notes))
+    for path in found:
+        os.chmod(path, 0o444)
+    return found
+
+
+def build_host(work, source_name, step):
+    binary = work / (source_name + (".exe" if unit.WINDOWS else ""))
+    command = unit.build_command(binary, ROOT / ".deps", False)
+    sources = {str(p) for p in unit.SOURCES.glob("*.d")}
+    command = [x for x in command if x not in sources] + [f"-I{ROOT / 'pilotos/p05-deformacoes'}",
+        str(ROOT / ("pilotos/p05-deformacoes/" + source_name + ".d"))]
+    if unit.WINDOWS:
+        command += ["-Luser32.lib", "-Lgdi32.lib"]
+    step(source_name + "-build", command)
+    return binary
+
+
+def prepare_mesa(work, enabled, step, archive_source=None):
+    if not enabled:
+        return None
+    if not unit.WINDOWS:
+        raise ValueError("--mesa prepares Windows WGL only")
+    archive = archive_source if archive_source and archive_source.is_file() else work / "mesa.7z"
+    if not archive.is_file():
+        urllib.request.urlretrieve(windows.MESA_URL, archive)
+    if sha(archive) != windows.MESA_SHA256:
+        raise ValueError("pinned Windows Mesa archive hash differs")
+    step("mesa-extract", ["7z", "e", "-y", f"-o{work}", str(archive)]
+         + [f"x64\\{d}" for d in windows.MESA_DLLS])
+    for name in windows.MESA_DLLS:
+        if not (work/name).is_file():
+            raise ValueError("Mesa DLL absent")
+    return sha(archive)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("check", "run"))
@@ -198,7 +250,7 @@ def main(argv=None):
     report = {"schema_version": 1, "stage": "P05", "scope": spec["scope"],
               "source_commit": pinned.git(ROOT, "rev-parse", "HEAD"), "spec_sha256": sha(SPEC),
               "stage_complete": False, "production_dependencies_approved": False,
-              "source_sha256": {p: sha(ROOT/p) for p in ("tools/p05_visual.py", "pilotos/p05-deformacoes/visual_host.d", "pilotos/p05-deformacoes/visual_context.d", "tools/a06_roundtrip.py", "BASE.lock")},
+              "source_sha256": {p: sha(ROOT/p) for p in ("tools/p05_visual.py", "pilotos/p05-deformacoes/visual_host.d", "tools/a06_roundtrip.py", "BASE.lock") + SHARED_SOURCES},
               "models_commit": spec["models_commit"], "license": spec["license"], "attribution": spec["attribution"],
               "steps": {}, "models": [], "cases": [], "controls": [], "findings": [], "failures": [],
               "limits": ["Isolated diffuse textured Parts, neutral material; original masks, hierarchy, artist parameter rig/physics not replayed.",
@@ -219,47 +271,18 @@ def main(argv=None):
         if core.gate()["unmet"]:
             raise ValueError("P05 predecessors not complete")
         native = native_binary(args.core_report, args.native_host)
-        selected = {d["name"]: d for d in pinned.load_lock(ROOT / "BASE.lock")["dub_dependencies"]}
-        for name in unit.PACKAGES:
-            if not pinned.checkout_matches(ROOT / ".deps" / name, selected[name]):
-                raise ValueError("SDK dependency cache differs: " + name)
+        selected = verified_sdk()
         report["sdk_commit"] = selected["inochi2d"]["commit"]
         report["core_report_sha256"] = sha(args.core_report)
         core_provenance = json.loads(args.core_report.read_text(encoding="utf-8"))
         report["dependencies"] = core_provenance["dependencies"]
         report["original_dependencies"] = core_provenance["original_dependencies"]
         report["native_binary_sha256"] = sha(native)
-        args.models.mkdir(parents=True, exist_ok=True)
-        supplied = [args.models / n for n in models.MODELS if (args.models / n).is_file()]
-        if len(supplied) != 2 and not args.prepare_deps:
-            raise ValueError("verified Aka/Midori required; downloads need --prepare-deps")
-        found, notes = models.fetch_models(args.models, supplied)
-        if len(found) != 2 or notes:
-            raise ValueError("official model download/hash verification failed: " + str(notes))
-        for p in found:
-            os.chmod(p, 0o444)
-        binary = args.work / ("p05_visual.exe" if unit.WINDOWS else "p05_visual")
-        command = unit.build_command(binary, ROOT / ".deps", False)
-        sources = {str(p) for p in unit.SOURCES.glob("*.d")}
-        command = [x for x in command if x not in sources] + [f"-I{ROOT / 'pilotos/p05-deformacoes'}",
-            str(ROOT / "pilotos/p05-deformacoes/visual_host.d")]
-        if unit.WINDOWS:
-            command += ["-Luser32.lib", "-Lgdi32.lib"]
-        step("visual-build", command)
+        found = verified_models(args.models, args.prepare_deps)
+        binary = build_host(args.work, "visual_host", step)
         report["visual_binary_sha256"] = sha(binary)
         if args.mesa:
-            if not unit.WINDOWS:
-                raise ValueError("--mesa prepares Windows WGL only")
-            archive = args.work / "mesa.7z"
-            urllib.request.urlretrieve(windows.MESA_URL, archive)
-            if sha(archive) != windows.MESA_SHA256:
-                raise ValueError("pinned Windows Mesa archive hash differs")
-            step("mesa-extract", ["7z", "e", "-y", f"-o{args.work}", str(archive)]
-                 + [f"x64\\{d}" for d in windows.MESA_DLLS])
-            for name in windows.MESA_DLLS:
-                if not (args.work/name).is_file():
-                    raise ValueError("Mesa DLL absent")
-            report["mesa_archive_sha256"] = sha(archive)
+            report["mesa_archive_sha256"] = prepare_mesa(args.work, True, step)
         env = dict(os.environ, LIBGL_ALWAYS_SOFTWARE="1", GALLIUM_DRIVER="llvmpipe")
         for model in found:
             before = sha(model); content = read_model(model)

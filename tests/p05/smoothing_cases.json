@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "stage": "P05",
+  "audit": "R06",
+  "scope": "isolated SDK preview/cancel; not production UI or automatic repair",
+  "poses": ["local-half", "local-full"],
+  "modes": ["manual", "idw4", "harmonic", "idw4-component", "harmonic4-component"],
+  "bad_geometry_strengths": [0.125, 0.25, 0.5, 1.0],
+  "healthy_geometry_strengths": [1.0],
+  "real_proposals": 46,
+  "control_part": "VR01",
+  "controls": ["positive", "no-change", "anchor", "budget", "interrupt"],
+  "stage_complete": false,
+  "production_dependencies_approved": false
+}
