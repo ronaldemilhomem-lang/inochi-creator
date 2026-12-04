@@ -91,6 +91,8 @@ jobs:
           exit $LASTEXITCODE
       - name: Conferir suite existente com SDK preparado
         run: python -m unittest discover -s tests/foundation -v
+      - name: Medir continuidade das poses e edicao de pesos R08
+        run: python tools/p05_continuity.py
       - name: Exibir pesquisa sem aprovar P05 nem dependencias
         if: always()
         shell: python
@@ -157,5 +159,17 @@ jobs:
             tests/p05/visual_cases.json
             docs/p05/VISUAL.md
             build/p05/visual/campaign/**/*.png
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Guardar medidas R08 e capturas licenciadas
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p05-continuidade-${{ runner.os }}
+          path: |
+            artifacts/p05-continuity.json
+            docs/p05/CONTINUIDADE.md
+            build/p05/continuity/campaign/comparison-sheet.png
+            build/p05/continuity/campaign/**/host.json
           if-no-files-found: warn
           retention-days: 30
