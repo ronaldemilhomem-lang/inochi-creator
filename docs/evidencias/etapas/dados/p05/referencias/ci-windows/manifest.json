@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "run_id": 47229708456,
+  "job_id": 144693247946,
+  "code_commit": "60fe322af9a9ecfc4d890c53aab15203cbd59e4d",
+  "code_tree": "ad6231619325a4ee072763f3ef403f22691a72b2",
+  "artifact_id": 15785659555,
+  "representation": "Reviewed numeric reference report, curated core/test summaries; original complete archive/job logs are not republished",
+  "files": [
+    {
+      "file": "relatorio.json",
+      "bytes": 217798,
+      "sha256": "f88ea69b91d8ca587fdfa45241b847ee1fcae27f6082e4b496107c5595893301"
+    },
+    {
+      "file": "nucleo-resumo.json",
+      "bytes": 1638,
+      "sha256": "83859d2266a7ab9690126071e18584f7906d2fe1c1c5b62c39beef3033713ab6"
+    },
+    {
+      "file": "verificacoes.json",
+      "bytes": 559,
+      "sha256": "263a62afc23415e5b9de7ac74206c70bf95f804858ac3e1c38ffbaa069a80816"
+    }
+  ],
+  "stage_complete": false,
+  "selection_made": false,
+  "external_artifact_sha256": "c3a2e489190e066a31226e2ed9aba0aa3e5a0c1e1ff396147050cf9c73e5c45f"
+}

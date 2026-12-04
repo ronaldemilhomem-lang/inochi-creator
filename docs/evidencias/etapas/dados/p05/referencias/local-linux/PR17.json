@@ -1,0 +1,31 @@
+{
+  "protocol": "P05_REFS_RESULT_V1",
+  "node": "v24.22.3",
+  "weights": [
+    [
+      0,
+      0.5555555555555556,
+      0.4444444444444445
+    ]
+  ],
+  "orders": [
+    [
+      2,
+      1
+    ]
+  ],
+  "return_values": [],
+  "changed_indices": null,
+  "algorithm_ns_samples": [
+    10305,
+    9374,
+    5989,
+    8082,
+    5057,
+    2314,
+    3776
+  ],
+  "warmup_calls_discarded": 1,
+  "unique_outputs": 1,
+  "process_wall_ns": 59905517
+}

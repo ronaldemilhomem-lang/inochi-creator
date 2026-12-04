@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "source_commit": "60fe322af9a9ecfc4d890c53aab15203cbd59e4d",
+  "result": "research_executed_with_findings",
+  "cases": 66,
+  "expected_rejections": 3,
+  "host_controls": 51,
+  "host_controls_passed": 51,
+  "sdk_offset_roundtrips": 20,
+  "binary_sha256": {
+    "sdk-offsets": "0d7418f8d15f6999cc2b95b4c6b37eed78f6a7cfe3ad60c242401cd1f2e102c3",
+    "libigl-manual": "f0b24d30c6e99e63d5f8cd544911d49af8aaab5b31cfa513c0ecdfe416831c3c",
+    "libigl-idw4": "f0b24d30c6e99e63d5f8cd544911d49af8aaab5b31cfa513c0ecdfe416831c3c",
+    "libigl-harmonic": "f0b24d30c6e99e63d5f8cd544911d49af8aaab5b31cfa513c0ecdfe416831c3c",
+    "libigl-idw4-component": "f0b24d30c6e99e63d5f8cd544911d49af8aaab5b31cfa513c0ecdfe416831c3c",
+    "libigl-harmonic4-component": "f0b24d30c6e99e63d5f8cd544911d49af8aaab5b31cfa513c0ecdfe416831c3c"
+  },
+  "source_sha256": {
+    "tools/p05_deformations.py": "246dc31430235e0b07c2ddbd02113d6107c78b45c246ba796cd4294ebcb1d491",
+    "tools/p05_geometry.py": "445720649bafb0af1993976758ef2db4fb23fda9a15407a32b5fcb237fc39d21",
+    "pilotos/p05-deformacoes/driver.cpp": "1d4d0d55930234ebd7fea2002774234a2d51a5692c7fef56bf6a0710b9c8c7ef",
+    "pilotos/p05-deformacoes/original_host.d": "7f9b6dc5d0805fb4cce35571dc2ee7ec06487502770243a754fc0d8fcdd6cd0b",
+    "pilotos/p05-deformacoes/CMakeLists.txt": "b228878da0fceda253b4927deeea0c09feddaba7e3824bf4ee3fe9eb22ebe48c",
+    "BASE.lock": "8dde8c16a0a45c940c2d6d697e4adf2cb2fdf3b81f23b0368fd8fee22dd09eaa"
+  },
+  "original_report_sha256": "41b15308210a9c8b222a2e95bb4e6df7b33f2878978401ced55c1f3dff9c00da",
+  "stage_complete": false,
+  "selection_made": false
+}
