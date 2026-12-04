@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "run_id": 47320445431,
+  "job_id": 144998268745,
+  "source_commit": "00f076f1d920151e68bdba0ffae2c3781b168887",
+  "source_tree": "616618234ebac8d913c15406850eb34e3e97dceb",
+  "artifact": {
+    "id": 15833046997,
+    "name": "p05-visual-Linux",
+    "bytes": 3748669,
+    "sha256": "1d5a3a018c1c8be7242c1e77ad6d6f3c08957b085c00915b23e1bc064ad02218"
+  },
+  "all_241_png_hashes_verified": true,
+  "attribution": "Design e rigging: seagetch; modelos Inochi2D/example-models",
+  "license": "CC-BY-4.0",
+  "files": {
+    "comparison-sheet.png": {
+      "bytes": 199914,
+      "sha256": "fc387ed3c4f54c652f9244cc0bb43b1957f12a459006ffc62ba4d85ad8a4e448"
+    },
+    "relatorio.json": {
+      "bytes": 426153,
+      "sha256": "0e166518b6a8e1560f0990b1e2397b65756e7e732bf74231d5b2a84f9c266d5a"
+    },
+    "verificacoes.json": {
+      "bytes": 340,
+      "sha256": "dd81fe5cd66ea75cb59d0cfdf3d7212a39c4cc1b4720dd6751c934891ba978e5"
+    }
+  }
+}
