@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "stage": "Q03",
+  "finding": "Q03-ABI-FINITO-01",
+  "stage_complete": false,
+  "source_commit": "a99793f10f32c044f484db0d1565ba80d963415d",
+  "passed": 14,
+  "failed": 2,
+  "files": {
+    "casos.json": {
+      "sha256": "cfeeb3f79c7eb08ab721300a3159b5d443f9931c64c30e3bfff914cf174ce6f6",
+      "bytes": 3982
+    },
+    "configure.log": {
+      "sha256": "57aec78a4a4f0c28514f5357609121ab857c572ab3c5ef5b4c18055723bd5b76",
+      "bytes": 916
+    },
+    "d-build.log": {
+      "sha256": "2e3524b19b696d956f19fb4de0ba041755878fa0718b26c918b3823a7a8abe0a",
+      "bytes": 2381
+    },
+    "native-build.log": {
+      "sha256": "71bf9c75c5ccb5b5d87cf9cd49dfa5f87003090c34383b736f33b3da8e63004e",
+      "bytes": 981
+    },
+    "relatorio.json": {
+      "sha256": "4157a35c43189cbc4c4aa477ba0861e29e7faa6dd08d5a3412924f8f812c586c",
+      "bytes": 10700
+    },
+    "run.log": {
+      "sha256": "53f34416fd550153bb899f04332781e04db2f4e267ae3e12d5f26bd86ead1fd7",
+      "bytes": 1437
+    }
+  }
+}

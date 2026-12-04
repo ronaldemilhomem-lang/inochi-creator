@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "plataforma": "linux-x86_64",
+  "linha_de_base_aprovada": true,
+  "linha_de_base": {
+    "estatico": {
+      "compilou": true,
+      "codigo_saida": 0,
+      "relatorio_gravado": true,
+      "testes_reprovados": [],
+      "fatal": ""
+    },
+    "dinamico": {
+      "compilou": true,
+      "codigo_saida": 0,
+      "relatorio_gravado": true,
+      "testes_reprovados": [],
+      "fatal": ""
+    }
+  },
+  "mutacoes": [
+    {
+      "id": "M16",
+      "regra": "overflow do resultado recusado",
+      "modo": "estatico",
+      "resultado": "detectada",
+      "processo_abortou": false,
+      "compilou": true,
+      "codigo_saida": 1,
+      "relatorio_gravado": true,
+      "testes_reprovados": [
+        "T05"
+      ],
+      "fatal": ""
+    },
+    {
+      "id": "M17",
+      "regra": "overflow não escreve resultado parcial",
+      "modo": "estatico",
+      "resultado": "detectada",
+      "processo_abortou": false,
+      "compilou": true,
+      "codigo_saida": 1,
+      "relatorio_gravado": true,
+      "testes_reprovados": [
+        "T05"
+      ],
+      "fatal": ""
+    }
+  ],
+  "detectadas": 2,
+  "total": 2,
+  "resultado": "aprovado"
+}

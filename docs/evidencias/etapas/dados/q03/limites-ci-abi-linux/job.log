@@ -1,0 +1,1638 @@
+﻿2026-12-03T11:03:01.4799850Z Current runner version: '2.338.2'
+2026-12-03T11:03:01.4822373Z ##[group]Runner Image Provisioner
+2026-12-03T11:03:01.4823191Z Hosted Compute Agent
+2026-12-03T11:03:01.4823738Z Version: 20261111.635
+2026-12-03T11:03:01.4824323Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T11:03:01.4824967Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T11:03:01.4825521Z Worker ID: {e765e768-74bd-47bd-8b92-0f34e2c60816}
+2026-12-03T11:03:01.4826178Z Region: westus2
+2026-12-03T11:03:01.4826897Z Cloud: Azure
+2026-12-03T11:03:01.4827388Z ##[endgroup]
+2026-12-03T11:03:01.4828616Z ##[group]Operating System
+2026-12-03T11:03:01.4829143Z Ubuntu
+2026-12-03T11:03:01.4829655Z 24.04.5
+2026-12-03T11:03:01.4830147Z LTS
+2026-12-03T11:03:01.4830612Z ##[endgroup]
+2026-12-03T11:03:01.4831125Z ##[group]Runner Image
+2026-12-03T11:03:01.4831634Z Image: ubuntu-24.04
+2026-12-03T11:03:01.4832164Z Version: 20261122.23.1
+2026-12-03T11:03:01.4833224Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T11:03:01.4834523Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-12-03T11:03:01.4835324Z ##[endgroup]
+2026-12-03T11:03:01.4836493Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T11:03:01.4838017Z Contents: read
+2026-12-03T11:03:01.4838639Z Metadata: read
+2026-12-03T11:03:01.4839120Z ##[endgroup]
+2026-12-03T11:03:01.4840912Z Secret source: Actions
+2026-12-03T11:03:01.4841830Z Cache mode: write
+2026-12-03T11:03:01.4842402Z Prepare workflow directory
+2026-12-03T11:03:01.5163867Z Prepare all required actions
+2026-12-03T11:03:01.5243876Z Getting action download info
+2026-12-03T11:03:01.9685462Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T11:03:02.1330601Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T11:03:02.2681955Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T11:03:02.4631438Z Complete job name: ABI C D/C++ P03 - ubuntu-24.04
+2026-12-03T11:03:02.5368652Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T11:03:02.5369568Z with:
+2026-12-03T11:03:02.5369958Z   persist-credentials: false
+2026-12-03T11:03:02.5370457Z   repository: ronaldemilhomem-lang/inochi-creator
+2026-12-03T11:03:02.5373673Z   token: ***
+2026-12-03T11:03:02.5374049Z   ssh-strict: true
+2026-12-03T11:03:02.5374437Z   ssh-user: git
+2026-12-03T11:03:02.5374824Z   clean: true
+2026-12-03T11:03:02.5375226Z   sparse-checkout-cone-mode: true
+2026-12-03T11:03:02.5375692Z   fetch-depth: 1
+2026-12-03T11:03:02.5376070Z   fetch-tags: false
+2026-12-03T11:03:02.5376604Z   show-progress: true
+2026-12-03T11:03:02.5377007Z   lfs: false
+2026-12-03T11:03:02.5377376Z   submodules: false
+2026-12-03T11:03:02.5377762Z   set-safe-directory: true
+2026-12-03T11:03:02.5378230Z   allow-unsafe-pr-checkout: false
+2026-12-03T11:03:02.5378829Z env:
+2026-12-03T11:03:02.5379179Z   PYTHONUTF8: 1
+2026-12-03T11:03:02.5379542Z ##[endgroup]
+2026-12-03T11:03:02.7606782Z Syncing repository: ronaldemilhomem-lang/inochi-creator
+2026-12-03T11:03:02.7610188Z ##[group]Getting Git version info
+2026-12-03T11:03:02.7611884Z Working directory is '/home/runner/work/inochi-creator/inochi-creator'
+2026-12-03T11:03:02.7614410Z [command]/usr/bin/git version
+2026-12-03T11:03:02.7647787Z git version 2.56.1
+2026-12-03T11:03:02.7666237Z ##[endgroup]
+2026-12-03T11:03:02.7676603Z Temporarily overriding HOME='/home/runner/work/_temp/bfcbd48d-54e4-449c-b861-428400d99028' before making global git config changes
+2026-12-03T11:03:02.7680521Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T11:03:02.7684097Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/inochi-creator/inochi-creator
+2026-12-03T11:03:02.7723930Z Deleting the contents of '/home/runner/work/inochi-creator/inochi-creator'
+2026-12-03T11:03:02.7727931Z ##[group]Determining repository object format
+2026-12-03T11:03:02.7730584Z ##[endgroup]
+2026-12-03T11:03:02.7732810Z ##[group]Initializing the repository
+2026-12-03T11:03:02.7734862Z [command]/usr/bin/git init /home/runner/work/inochi-creator/inochi-creator
+2026-12-03T11:03:02.7814860Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T11:03:02.7817786Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T11:03:02.7820411Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T11:03:02.7822522Z hint: call:
+2026-12-03T11:03:02.7823667Z hint:
+2026-12-03T11:03:02.7825063Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T11:03:02.7826988Z hint:
+2026-12-03T11:03:02.7828658Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T11:03:02.7831114Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T11:03:02.7832698Z hint:
+2026-12-03T11:03:02.7833519Z hint: 	git branch -m <name>
+2026-12-03T11:03:02.7834926Z hint:
+2026-12-03T11:03:02.7836997Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T11:03:02.7839900Z Initialized empty Git repository in /home/runner/work/inochi-creator/inochi-creator/.git/
+2026-12-03T11:03:02.7844893Z [command]/usr/bin/git remote add origin https://github.com/ronaldemilhomem-lang/inochi-creator
+2026-12-03T11:03:02.7901961Z ##[endgroup]
+2026-12-03T11:03:02.7904358Z ##[group]Disabling automatic garbage collection
+2026-12-03T11:03:02.7906683Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T11:03:02.7927896Z ##[endgroup]
+2026-12-03T11:03:02.7930478Z ##[group]Setting up auth
+2026-12-03T11:03:02.7932064Z Removing SSH command configuration
+2026-12-03T11:03:02.7934448Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:03:02.7973876Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:03:02.8342696Z Removing HTTP extra header
+2026-12-03T11:03:02.8348035Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:03:02.8396813Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:03:02.8617619Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:03:02.8628787Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:03:02.8669008Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:03:02.8887761Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-e9ce0d56-70f3-434b-bd03-9509fddd9bd7.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T11:03:02.8932881Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git.path /home/runner/work/_temp/git-credentials-e9ce0d56-70f3-434b-bd03-9509fddd9bd7.config
+2026-12-03T11:03:02.8971931Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-e9ce0d56-70f3-434b-bd03-9509fddd9bd7.config
+2026-12-03T11:03:02.9012458Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-e9ce0d56-70f3-434b-bd03-9509fddd9bd7.config
+2026-12-03T11:03:02.9053382Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-e9ce0d56-70f3-434b-bd03-9509fddd9bd7.config
+2026-12-03T11:03:02.9093104Z ##[endgroup]
+2026-12-03T11:03:02.9099500Z ##[group]Fetching the repository
+2026-12-03T11:03:02.9103613Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +e5d3fd09c8be1153ace947d04f68de8f228642a6:refs/remotes/origin/inochivtuber/q03-parametros
+2026-12-03T11:03:04.7834996Z From https://github.com/ronaldemilhomem-lang/inochi-creator
+2026-12-03T11:03:04.7835893Z  * [new ref]         e5d3fd09c8be1153ace947d04f68de8f228642a6 -> origin/inochivtuber/q03-parametros
+2026-12-03T11:03:04.7842679Z [command]/usr/bin/git branch --list --remote origin/inochivtuber/q03-parametros
+2026-12-03T11:03:04.7885959Z   origin/inochivtuber/q03-parametros
+2026-12-03T11:03:04.7894169Z [command]/usr/bin/git rev-parse refs/remotes/origin/inochivtuber/q03-parametros
+2026-12-03T11:03:04.7925793Z e5d3fd09c8be1153ace947d04f68de8f228642a6
+2026-12-03T11:03:04.7930417Z ##[endgroup]
+2026-12-03T11:03:04.7931044Z ##[group]Determining the checkout info
+2026-12-03T11:03:04.7931785Z ##[endgroup]
+2026-12-03T11:03:04.7936409Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T11:03:04.7999373Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T11:03:04.8041260Z ##[group]Checking out the ref
+2026-12-03T11:03:04.8041916Z [command]/usr/bin/git checkout --progress --force -B inochivtuber/q03-parametros refs/remotes/origin/inochivtuber/q03-parametros
+2026-12-03T11:03:04.9786707Z Switched to a new branch 'inochivtuber/q03-parametros'
+2026-12-03T11:03:04.9789930Z branch 'inochivtuber/q03-parametros' set up to track 'origin/inochivtuber/q03-parametros'.
+2026-12-03T11:03:04.9801236Z ##[endgroup]
+2026-12-03T11:03:04.9851630Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T11:03:04.9885055Z e5d3fd09c8be1153ace947d04f68de8f228642a6
+2026-12-03T11:03:04.9894003Z ##[group]Removing auth
+2026-12-03T11:03:04.9894405Z Removing SSH command configuration
+2026-12-03T11:03:04.9897328Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:03:04.9936424Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:03:05.0147937Z Removing HTTP extra header
+2026-12-03T11:03:05.0150506Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:03:05.0191262Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:03:05.0404352Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:03:05.0407580Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:03:05.0446111Z includeif.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git.path
+2026-12-03T11:03:05.0447124Z includeif.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git/worktrees/*.path
+2026-12-03T11:03:05.0447674Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T11:03:05.0448089Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T11:03:05.0455265Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git.path
+2026-12-03T11:03:05.0486463Z /home/runner/work/_temp/git-credentials-e9ce0d56-70f3-434b-bd03-9509fddd9bd7.config
+2026-12-03T11:03:05.0502730Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-e9ce0d56\-70f3\-434b\-bd03\-9509fddd9bd7\.config
+2026-12-03T11:03:05.0548163Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git/worktrees/*.path
+2026-12-03T11:03:05.0580194Z /home/runner/work/_temp/git-credentials-e9ce0d56-70f3-434b-bd03-9509fddd9bd7.config
+2026-12-03T11:03:05.0588291Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/inochi-creator/inochi-creator/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-e9ce0d56\-70f3\-434b\-bd03\-9509fddd9bd7\.config
+2026-12-03T11:03:05.0716391Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T11:03:05.0750293Z /github/runner_temp/git-credentials-e9ce0d56-70f3-434b-bd03-9509fddd9bd7.config
+2026-12-03T11:03:05.0757422Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-e9ce0d56\-70f3\-434b\-bd03\-9509fddd9bd7\.config
+2026-12-03T11:03:05.0798467Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T11:03:05.0829061Z /github/runner_temp/git-credentials-e9ce0d56-70f3-434b-bd03-9509fddd9bd7.config
+2026-12-03T11:03:05.0836010Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-e9ce0d56\-70f3\-434b\-bd03\-9509fddd9bd7\.config
+2026-12-03T11:03:05.0876710Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:03:05.1085951Z Removing credentials config '/home/runner/work/_temp/git-credentials-e9ce0d56-70f3-434b-bd03-9509fddd9bd7.config'
+2026-12-03T11:03:05.1096860Z ##[endgroup]
+2026-12-03T11:03:05.1404463Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T11:03:05.1404858Z with:
+2026-12-03T11:03:05.1405124Z   python-version: 3.13.17
+2026-12-03T11:03:05.1405360Z   check-latest: false
+2026-12-03T11:03:05.1407449Z   token: ***
+2026-12-03T11:03:05.1407785Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T11:03:05.1408170Z   update-environment: true
+2026-12-03T11:03:05.1408417Z   allow-prereleases: false
+2026-12-03T11:03:05.1408649Z   freethreaded: false
+2026-12-03T11:03:05.1408890Z env:
+2026-12-03T11:03:05.1409097Z   PYTHONUTF8: 1
+2026-12-03T11:03:05.1409306Z ##[endgroup]
+2026-12-03T11:03:05.2377849Z ##[group]Installed versions
+2026-12-03T11:03:05.2476134Z Version 3.13.17 was not found in the local cache
+2026-12-03T11:03:05.8637422Z Version 3.13.17 is available for downloading
+2026-12-03T11:03:05.8638378Z Download from "https://github.com/actions/python-versions/releases/download/3.13.17-39711892467/python-3.13.17-linux-24.04-x64.tar.gz"
+2026-12-03T11:03:06.3907098Z Extract downloaded archive
+2026-12-03T11:03:06.4053734Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/e59a915f-1cd0-4ce6-8817-54c017593ae4 -f /home/runner/work/_temp/45bc6678-c1cc-4284-a3ac-15194647b0c7
+2026-12-03T11:03:08.1583486Z Execute installation script
+2026-12-03T11:03:08.1681478Z Check if Python hostedtoolcache folder exist...
+2026-12-03T11:03:08.1681987Z Create Python 3.13.17 folder
+2026-12-03T11:03:08.1693651Z Copy Python binaries to hostedtoolcache folder
+2026-12-03T11:03:08.5525799Z Create additional symlinks (Required for the UsePythonVersion Azure Pipelines task and the setup-python GitHub Action)
+2026-12-03T11:03:08.5563214Z Upgrading pip...
+2026-12-03T11:03:10.3753335Z Collecting pip
+2026-12-03T11:03:10.4256529Z Downloading pip-26.3-py3-none-any.whl.metadata (4.6 kB)
+2026-12-03T11:03:10.4378241Z Downloading pip-26.3-py3-none-any.whl (2.0 MB)
+2026-12-03T11:03:10.5597001Z ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 18.4 MB/s  0:00:00
+2026-12-03T11:03:10.5597351Z 
+2026-12-03T11:03:10.6339342Z Installing collected packages: pip
+2026-12-03T11:03:10.6339780Z Attempting uninstall: pip
+2026-12-03T11:03:10.6359828Z Found existing installation: pip 26.2.2
+2026-12-03T11:03:10.6599441Z Uninstalling pip-26.2.2:
+2026-12-03T11:03:10.6644666Z Successfully uninstalled pip-26.2.2
+2026-12-03T11:03:11.5020675Z Successfully installed pip-26.3
+2026-12-03T11:03:11.5638640Z Create complete file
+2026-12-03T11:03:11.5671320Z Successfully set up CPython (3.13.17)
+2026-12-03T11:03:11.5672706Z ##[endgroup]
+2026-12-03T11:03:11.5845909Z ##[group]Run python tools/setup_ldc.py --destination "/home/runner/work/_temp/ivt-ldc"
+2026-12-03T11:03:11.5846620Z [36;1mpython tools/setup_ldc.py --destination "/home/runner/work/_temp/ivt-ldc"[0m
+2026-12-03T11:03:11.5892154Z shell: /usr/bin/bash -e {0}
+2026-12-03T11:03:11.5892376Z env:
+2026-12-03T11:03:11.5892557Z   PYTHONUTF8: 1
+2026-12-03T11:03:11.5892799Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:03:11.5893169Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib/pkgconfig
+2026-12-03T11:03:11.5893511Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:03:11.5893817Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:03:11.5894127Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:03:11.5894437Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib
+2026-12-03T11:03:11.5894697Z ##[endgroup]
+2026-12-03T11:03:17.3279167Z {"compiler_bin": "/home/runner/work/_temp/ivt-ldc/ldc2-1.40.0-linux-x86_64/bin", "sha256": "0da61ed2ea96583aa0ccbeb00f8d78983b23d1e87b84a6f2098eb12059475b27", "version": "1.40.0", "production_approved": false}
+2026-12-03T11:03:17.3413730Z ##[group]Run python tools/pinned_deps.py fetch --only bindbc-loader --report artifacts/abi-deps-report.json
+2026-12-03T11:03:17.3414370Z [36;1mpython tools/pinned_deps.py fetch --only bindbc-loader --report artifacts/abi-deps-report.json[0m
+2026-12-03T11:03:17.3453594Z shell: /usr/bin/bash -e {0}
+2026-12-03T11:03:17.3453805Z env:
+2026-12-03T11:03:17.3453974Z   PYTHONUTF8: 1
+2026-12-03T11:03:17.3454219Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:03:17.3454578Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib/pkgconfig
+2026-12-03T11:03:17.3454920Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:03:17.3455227Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:03:17.3455526Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:03:17.3455844Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib
+2026-12-03T11:03:17.3456104Z ##[endgroup]
+2026-12-03T11:03:17.7281942Z ##[notice]{"result": "verified_subset", "packages": 1, "unpinned": [], "skipped": [], "error": null}
+2026-12-03T11:03:17.7289208Z {"result": "verified_subset", "packages": 1, "report": "artifacts/abi-deps-report.json"}
+2026-12-03T11:03:17.7365840Z ##[group]Run set +e
+2026-12-03T11:03:17.7366068Z [36;1mset +e[0m
+2026-12-03T11:03:17.7366829Z [36;1mpython tools/abi_pilot.py --dub-home "$RUNNER_TEMP/ivt-dub-abi" --output artifacts/abi-piloto.json --logs artifacts/abi-piloto-logs --measure --ambiente "runner GitHub ubuntu-24.04"[0m
+2026-12-03T11:03:17.7367413Z [36;1mpilot=$?[0m
+2026-12-03T11:03:17.7367987Z [36;1mpython tools/abi_pilot.py --dub-home "$RUNNER_TEMP/ivt-dub-abi" --output artifacts/abi-piloto-asan.json --logs artifacts/abi-piloto-asan-logs --sanitize --ambiente "runner GitHub ubuntu-24.04"[0m
+2026-12-03T11:03:17.7368603Z [36;1masan=$?[0m
+2026-12-03T11:03:17.7368979Z [36;1mpython tools/abi_pilot_mutations.py --dub-home "$RUNNER_TEMP/ivt-dub-mut" --output artifacts/abi-mutacoes.json[0m
+2026-12-03T11:03:17.7369402Z [36;1mmutations=$?[0m
+2026-12-03T11:03:17.7369645Z [36;1mecho "piloto=$pilot asan=$asan mutacoes=$mutations"[0m
+2026-12-03T11:03:17.7369927Z [36;1mexit $(( pilot || asan || mutations ))[0m
+2026-12-03T11:03:17.7408215Z shell: /usr/bin/bash -e {0}
+2026-12-03T11:03:17.7408436Z env:
+2026-12-03T11:03:17.7408612Z   PYTHONUTF8: 1
+2026-12-03T11:03:17.7408850Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:03:17.7409204Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib/pkgconfig
+2026-12-03T11:03:17.7409548Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:03:17.7409855Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:03:17.7410152Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:03:17.7410618Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib
+2026-12-03T11:03:17.7410887Z ##[endgroup]
+2026-12-03T11:03:37.9322184Z ##[notice]{"resultado": "aprovado", "plataforma": "linux-x86_64", "sanitizers": false, "aprovados/reprovados": {"estatico": "12/0", "dinamico": "17/0"}, "digests_iguais": true, "lnk4098": null, "falhas": []}
+2026-12-03T11:03:37.9325015Z {"resultado": "aprovado", "plataforma": "linux-x86_64", "sanitizers": false, "aprovados/reprovados": {"estatico": "12/0", "dinamico": "17/0"}, "digests_iguais": true, "lnk4098": null, "falhas": []}
+2026-12-03T11:03:50.5189385Z ##[notice]{"resultado": "aprovado", "plataforma": "linux-x86_64", "sanitizers": true, "aprovados/reprovados": {"estatico": "12/0", "dinamico": "17/0"}, "digests_iguais": true, "lnk4098": null, "falhas": []}
+2026-12-03T11:03:50.5192052Z {"resultado": "aprovado", "plataforma": "linux-x86_64", "sanitizers": true, "aprovados/reprovados": {"estatico": "12/0", "dinamico": "17/0"}, "digests_iguais": true, "lnk4098": null, "falhas": []}
+2026-12-03T11:05:13.8961887Z ##[notice]{"resultado": "aprovado", "linha_de_base": true, "detectadas": "17/17", "nao_detectadas": []}
+2026-12-03T11:05:13.8963581Z {"resultado": "aprovado", "linha_de_base": true, "detectadas": "17/17", "nao_detectadas": []}
+2026-12-03T11:05:13.8964582Z M01 detectada      reprovados=['T09'] abortou=False uma operação por handle (BUSY)
+2026-12-03T11:05:13.8965294Z M02 detectada      reprovados=['T04'] abortou=False buffer insuficiente não é escrito
+2026-12-03T11:05:13.8965992Z M03 detectada      reprovados=['T06', 'T09'] abortou=False saída anulada em falha
+2026-12-03T11:05:13.8967043Z M04 detectada      reprovados=['T03', 'T06', 'T07', 'T09', 'T10', 'T11', 'T12'] abortou=False nenhum objeto do módulo vaza
+2026-12-03T11:05:13.8967773Z M05 detectada      reprovados=['T08'] abortou=False mensagem de erro por thread
+2026-12-03T11:05:13.8968415Z M06 detectada      reprovados=['T09'] abortou=False sucesso termina com mensagem vazia
+2026-12-03T11:05:13.8969067Z M07 detectada      reprovados=['T09'] abortou=False cancelamento atendido
+2026-12-03T11:05:13.8969626Z M08 detectada      reprovados=['T04'] abortou=False UTF-8 validado
+2026-12-03T11:05:13.8970317Z M09 detectada      reprovados=[] abortou=True exceção de tipo desconhecido contida
+2026-12-03T11:05:13.8971048Z M10 detectada      reprovados=['T05'] abortou=False sobreposição parcial recusada
+2026-12-03T11:05:13.8972170Z M11 detectada      reprovados=['T05'] abortou=False valores não finitos recusados
+2026-12-03T11:05:13.8973020Z M12 detectada      reprovados=['T03'] abortou=False campos futuros não zerados recusados
+2026-12-03T11:05:13.8973817Z M13 detectada      reprovados=['T03', 'T06'] abortou=False limite de vértices do resultado
+2026-12-03T11:05:13.8974606Z M14 detectada      reprovados=['T10'] abortou=False exceção D volta ao chamador D
+2026-12-03T11:05:13.8975384Z M15 detectada      reprovados=['L02'] abortou=False versão maior conferida antes de ligar
+2026-12-03T11:05:13.8976054Z M16 detectada      reprovados=['T05'] abortou=False overflow do resultado recusado
+2026-12-03T11:05:13.8977056Z M17 detectada      reprovados=['T05'] abortou=False overflow não escreve resultado parcial
+2026-12-03T11:05:13.9025586Z piloto=0 asan=0 mutacoes=0
+2026-12-03T11:05:13.9063787Z ##[group]Run for f in artifacts/abi-*.json artifacts/abi-piloto-logs/*.log artifacts/abi-piloto-asan-logs/*.log; do
+2026-12-03T11:05:13.9064419Z [36;1mfor f in artifacts/abi-*.json artifacts/abi-piloto-logs/*.log artifacts/abi-piloto-asan-logs/*.log; do[0m
+2026-12-03T11:05:13.9064852Z [36;1m  if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi[0m
+2026-12-03T11:05:13.9065105Z [36;1mdone[0m
+2026-12-03T11:05:13.9123694Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T11:05:13.9124015Z env:
+2026-12-03T11:05:13.9124187Z   PYTHONUTF8: 1
+2026-12-03T11:05:13.9124429Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:05:13.9124785Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib/pkgconfig
+2026-12-03T11:05:13.9125397Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:05:13.9125711Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:05:13.9126063Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:05:13.9126549Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib
+2026-12-03T11:05:13.9126810Z ##[endgroup]
+2026-12-03T11:05:13.9186661Z ===== artifacts/abi-deps-report.json
+2026-12-03T11:05:13.9195662Z {
+2026-12-03T11:05:13.9195929Z   "schema_version": 1,
+2026-12-03T11:05:13.9196550Z   "lock_sha256": "88ce7c0785d6341d1558b0d3e2e70985aa285eb9f78cb15dcbb126a908feb0d1",
+2026-12-03T11:05:13.9197067Z   "alternatives": [],
+2026-12-03T11:05:13.9197380Z   "dub_registry_used": false,
+2026-12-03T11:05:13.9197740Z   "packages": [
+2026-12-03T11:05:13.9197994Z     {
+2026-12-03T11:05:13.9198243Z       "name": "bindbc-loader",
+2026-12-03T11:05:13.9198545Z       "version": "1.0.3",
+2026-12-03T11:05:13.9198831Z       "role": "linked_windows",
+2026-12-03T11:05:13.9199242Z       "expected_commit": "7a909f39681616399197511d0f002c405c386b5e",
+2026-12-03T11:05:13.9199747Z       "expected_tree": "f92e3ded27762d6f674ec20f6100e31e52bf9495",
+2026-12-03T11:05:13.9200061Z       "action": "fetched",
+2026-12-03T11:05:13.9200291Z       "actual_commit": "7a909f39681616399197511d0f002c405c386b5e",
+2026-12-03T11:05:13.9200600Z       "actual_tree": "f92e3ded27762d6f674ec20f6100e31e52bf9495",
+2026-12-03T11:05:13.9200893Z       "tag_commit": "7a909f39681616399197511d0f002c405c386b5e",
+2026-12-03T11:05:13.9201144Z       "describe": "v1.0.3",
+2026-12-03T11:05:13.9201350Z       "status": "verified",
+2026-12-03T11:05:13.9201547Z       "license_files_verified": 1
+2026-12-03T11:05:13.9201746Z     }
+2026-12-03T11:05:13.9201892Z   ],
+2026-12-03T11:05:13.9202051Z   "build_approved": false,
+2026-12-03T11:05:13.9202243Z   "skipped": [],
+2026-12-03T11:05:13.9202417Z   "only": [
+2026-12-03T11:05:13.9202584Z     "bindbc-loader"
+2026-12-03T11:05:13.9202798Z   ],
+2026-12-03T11:05:13.9202961Z   "unpinned": [],
+2026-12-03T11:05:13.9203148Z   "result": "verified_subset"
+2026-12-03T11:05:13.9203343Z }
+2026-12-03T11:05:13.9203515Z ===== artifacts/abi-mutacoes.json
+2026-12-03T11:05:13.9205925Z {
+2026-12-03T11:05:13.9206211Z   "schema_version": 1,
+2026-12-03T11:05:13.9206666Z   "plataforma": "linux-x86_64",
+2026-12-03T11:05:13.9206988Z   "linha_de_base_aprovada": true,
+2026-12-03T11:05:13.9207313Z   "linha_de_base": {
+2026-12-03T11:05:13.9207574Z     "estatico": {
+2026-12-03T11:05:13.9207752Z       "compilou": true,
+2026-12-03T11:05:13.9207940Z       "codigo_saida": 0,
+2026-12-03T11:05:13.9208141Z       "relatorio_gravado": true,
+2026-12-03T11:05:13.9208354Z       "testes_reprovados": [],
+2026-12-03T11:05:13.9208550Z       "fatal": ""
+2026-12-03T11:05:13.9208715Z     },
+2026-12-03T11:05:13.9208872Z     "dinamico": {
+2026-12-03T11:05:13.9209048Z       "compilou": true,
+2026-12-03T11:05:13.9209300Z       "codigo_saida": 0,
+2026-12-03T11:05:13.9209613Z       "relatorio_gravado": true,
+2026-12-03T11:05:13.9209933Z       "testes_reprovados": [],
+2026-12-03T11:05:13.9210220Z       "fatal": ""
+2026-12-03T11:05:13.9210390Z     }
+2026-12-03T11:05:13.9210549Z   },
+2026-12-03T11:05:13.9210699Z   "mutacoes": [
+2026-12-03T11:05:13.9211123Z     {
+2026-12-03T11:05:13.9211283Z       "id": "M01",
+2026-12-03T11:05:13.9211726Z       "regra": "uma operação por handle (BUSY)",
+2026-12-03T11:05:13.9211982Z       "modo": "estatico",
+2026-12-03T11:05:13.9212182Z       "resultado": "detectada",
+2026-12-03T11:05:13.9212392Z       "processo_abortou": false,
+2026-12-03T11:05:13.9212596Z       "compilou": true,
+2026-12-03T11:05:13.9212787Z       "codigo_saida": 1,
+2026-12-03T11:05:13.9212977Z       "relatorio_gravado": true,
+2026-12-03T11:05:13.9213182Z       "testes_reprovados": [
+2026-12-03T11:05:13.9213376Z         "T09"
+2026-12-03T11:05:13.9213536Z       ],
+2026-12-03T11:05:13.9213690Z       "fatal": ""
+2026-12-03T11:05:13.9213849Z     },
+2026-12-03T11:05:13.9213998Z     {
+2026-12-03T11:05:13.9214150Z       "id": "M02",
+2026-12-03T11:05:13.9214523Z       "regra": "buffer insuficiente não é escrito",
+2026-12-03T11:05:13.9214769Z       "modo": "estatico",
+2026-12-03T11:05:13.9214971Z       "resultado": "detectada",
+2026-12-03T11:05:13.9215194Z       "processo_abortou": false,
+2026-12-03T11:05:13.9215480Z       "compilou": true,
+2026-12-03T11:05:13.9215773Z       "codigo_saida": 1,
+2026-12-03T11:05:13.9216043Z       "relatorio_gravado": true,
+2026-12-03T11:05:13.9216463Z       "testes_reprovados": [
+2026-12-03T11:05:13.9216741Z         "T04"
+2026-12-03T11:05:13.9216968Z       ],
+2026-12-03T11:05:13.9217198Z       "fatal": ""
+2026-12-03T11:05:13.9217459Z     },
+2026-12-03T11:05:13.9217681Z     {
+2026-12-03T11:05:13.9217903Z       "id": "M03",
+2026-12-03T11:05:13.9218266Z       "regra": "saída anulada em falha",
+2026-12-03T11:05:13.9218614Z       "modo": "estatico",
+2026-12-03T11:05:13.9218926Z       "resultado": "detectada",
+2026-12-03T11:05:13.9219238Z       "processo_abortou": false,
+2026-12-03T11:05:13.9219559Z       "compilou": true,
+2026-12-03T11:05:13.9219832Z       "codigo_saida": 1,
+2026-12-03T11:05:13.9220117Z       "relatorio_gravado": true,
+2026-12-03T11:05:13.9220404Z       "testes_reprovados": [
+2026-12-03T11:05:13.9220607Z         "T06",
+2026-12-03T11:05:13.9220778Z         "T09"
+2026-12-03T11:05:13.9220938Z       ],
+2026-12-03T11:05:13.9221092Z       "fatal": ""
+2026-12-03T11:05:13.9221253Z     },
+2026-12-03T11:05:13.9221410Z     {
+2026-12-03T11:05:13.9221560Z       "id": "M04",
+2026-12-03T11:05:13.9221799Z       "regra": "nenhum objeto do módulo vaza",
+2026-12-03T11:05:13.9222032Z       "modo": "estatico",
+2026-12-03T11:05:13.9222221Z       "resultado": "detectada",
+2026-12-03T11:05:13.9222426Z       "processo_abortou": false,
+2026-12-03T11:05:13.9222623Z       "compilou": true,
+2026-12-03T11:05:13.9222807Z       "codigo_saida": 1,
+2026-12-03T11:05:13.9222996Z       "relatorio_gravado": true,
+2026-12-03T11:05:13.9223194Z       "testes_reprovados": [
+2026-12-03T11:05:13.9223378Z         "T03",
+2026-12-03T11:05:13.9223548Z         "T06",
+2026-12-03T11:05:13.9223706Z         "T07",
+2026-12-03T11:05:13.9223863Z         "T09",
+2026-12-03T11:05:13.9224016Z         "T10",
+2026-12-03T11:05:13.9224176Z         "T11",
+2026-12-03T11:05:13.9224346Z         "T12"
+2026-12-03T11:05:13.9224506Z       ],
+2026-12-03T11:05:13.9224659Z       "fatal": ""
+2026-12-03T11:05:13.9224819Z     },
+2026-12-03T11:05:13.9224969Z     {
+2026-12-03T11:05:13.9225120Z       "id": "M05",
+2026-12-03T11:05:13.9225313Z       "regra": "mensagem de erro por thread",
+2026-12-03T11:05:13.9225550Z       "modo": "estatico",
+2026-12-03T11:05:13.9225741Z       "resultado": "detectada",
+2026-12-03T11:05:13.9225949Z       "processo_abortou": false,
+2026-12-03T11:05:13.9226148Z       "compilou": true,
+2026-12-03T11:05:13.9226517Z       "codigo_saida": 1,
+2026-12-03T11:05:13.9226748Z       "relatorio_gravado": true,
+2026-12-03T11:05:13.9226953Z       "testes_reprovados": [
+2026-12-03T11:05:13.9227148Z         "T08"
+2026-12-03T11:05:13.9227412Z       ],
+2026-12-03T11:05:13.9227641Z       "fatal": ""
+2026-12-03T11:05:13.9227887Z     },
+2026-12-03T11:05:13.9228110Z     {
+2026-12-03T11:05:13.9228343Z       "id": "M06",
+2026-12-03T11:05:13.9228634Z       "regra": "sucesso termina com mensagem vazia",
+2026-12-03T11:05:13.9229227Z       "modo": "estatico",
+2026-12-03T11:05:13.9229517Z       "resultado": "detectada",
+2026-12-03T11:05:13.9229825Z       "processo_abortou": false,
+2026-12-03T11:05:13.9230150Z       "compilou": true,
+2026-12-03T11:05:13.9230447Z       "codigo_saida": 1,
+2026-12-03T11:05:13.9230739Z       "relatorio_gravado": true,
+2026-12-03T11:05:13.9231047Z       "testes_reprovados": [
+2026-12-03T11:05:13.9231327Z         "T09"
+2026-12-03T11:05:13.9231554Z       ],
+2026-12-03T11:05:13.9231774Z       "fatal": ""
+2026-12-03T11:05:13.9232009Z     },
+2026-12-03T11:05:13.9232228Z     {
+2026-12-03T11:05:13.9232385Z       "id": "M07",
+2026-12-03T11:05:13.9232567Z       "regra": "cancelamento atendido",
+2026-12-03T11:05:13.9232785Z       "modo": "estatico",
+2026-12-03T11:05:13.9233106Z       "resultado": "detectada",
+2026-12-03T11:05:13.9233303Z       "processo_abortou": false,
+2026-12-03T11:05:13.9233502Z       "compilou": true,
+2026-12-03T11:05:13.9233678Z       "codigo_saida": 1,
+2026-12-03T11:05:13.9233868Z       "relatorio_gravado": true,
+2026-12-03T11:05:13.9234067Z       "testes_reprovados": [
+2026-12-03T11:05:13.9234249Z         "T09"
+2026-12-03T11:05:13.9234401Z       ],
+2026-12-03T11:05:13.9234553Z       "fatal": ""
+2026-12-03T11:05:13.9234713Z     },
+2026-12-03T11:05:13.9234863Z     {
+2026-12-03T11:05:13.9235011Z       "id": "M08",
+2026-12-03T11:05:13.9235207Z       "regra": "UTF-8 validado",
+2026-12-03T11:05:13.9235403Z       "modo": "estatico",
+2026-12-03T11:05:13.9235583Z       "resultado": "detectada",
+2026-12-03T11:05:13.9235780Z       "processo_abortou": false,
+2026-12-03T11:05:13.9235977Z       "compilou": true,
+2026-12-03T11:05:13.9236160Z       "codigo_saida": 1,
+2026-12-03T11:05:13.9236597Z       "relatorio_gravado": true,
+2026-12-03T11:05:13.9236806Z       "testes_reprovados": [
+2026-12-03T11:05:13.9236995Z         "T04"
+2026-12-03T11:05:13.9237153Z       ],
+2026-12-03T11:05:13.9237308Z       "fatal": ""
+2026-12-03T11:05:13.9237472Z     },
+2026-12-03T11:05:13.9237620Z     {
+2026-12-03T11:05:13.9237772Z       "id": "M09",
+2026-12-03T11:05:13.9238164Z       "regra": "exceção de tipo desconhecido contida",
+2026-12-03T11:05:13.9238546Z       "modo": "estatico",
+2026-12-03T11:05:13.9238844Z       "resultado": "detectada",
+2026-12-03T11:05:13.9239149Z       "processo_abortou": true,
+2026-12-03T11:05:13.9239440Z       "compilou": true,
+2026-12-03T11:05:13.9239727Z       "codigo_saida": -6,
+2026-12-03T11:05:13.9240019Z       "relatorio_gravado": false,
+2026-12-03T11:05:13.9240343Z       "testes_reprovados": [],
+2026-12-03T11:05:13.9240650Z       "fatal": ""
+2026-12-03T11:05:13.9240900Z     },
+2026-12-03T11:05:13.9241120Z     {
+2026-12-03T11:05:13.9241338Z       "id": "M10",
+2026-12-03T11:05:13.9241713Z       "regra": "sobreposição parcial recusada",
+2026-12-03T11:05:13.9242090Z       "modo": "estatico",
+2026-12-03T11:05:13.9242370Z       "resultado": "detectada",
+2026-12-03T11:05:13.9242675Z       "processo_abortou": false,
+2026-12-03T11:05:13.9242978Z       "compilou": true,
+2026-12-03T11:05:13.9243212Z       "codigo_saida": 1,
+2026-12-03T11:05:13.9243407Z       "relatorio_gravado": true,
+2026-12-03T11:05:13.9243605Z       "testes_reprovados": [
+2026-12-03T11:05:13.9243790Z         "T05"
+2026-12-03T11:05:13.9243948Z       ],
+2026-12-03T11:05:13.9244102Z       "fatal": ""
+2026-12-03T11:05:13.9244266Z     },
+2026-12-03T11:05:13.9244416Z     {
+2026-12-03T11:05:13.9244563Z       "id": "M11",
+2026-12-03T11:05:13.9244798Z       "regra": "valores não finitos recusados",
+2026-12-03T11:05:13.9245026Z       "modo": "estatico",
+2026-12-03T11:05:13.9245212Z       "resultado": "detectada",
+2026-12-03T11:05:13.9245414Z       "processo_abortou": false,
+2026-12-03T11:05:13.9245609Z       "compilou": true,
+2026-12-03T11:05:13.9245786Z       "codigo_saida": 1,
+2026-12-03T11:05:13.9245976Z       "relatorio_gravado": true,
+2026-12-03T11:05:13.9246174Z       "testes_reprovados": [
+2026-12-03T11:05:13.9246543Z         "T05"
+2026-12-03T11:05:13.9246742Z       ],
+2026-12-03T11:05:13.9246900Z       "fatal": ""
+2026-12-03T11:05:13.9247202Z     },
+2026-12-03T11:05:13.9247410Z     {
+2026-12-03T11:05:13.9247632Z       "id": "M12",
+2026-12-03T11:05:13.9248009Z       "regra": "campos futuros não zerados recusados",
+2026-12-03T11:05:13.9248381Z       "modo": "estatico",
+2026-12-03T11:05:13.9248594Z       "resultado": "detectada",
+2026-12-03T11:05:13.9248799Z       "processo_abortou": false,
+2026-12-03T11:05:13.9249059Z       "compilou": true,
+2026-12-03T11:05:13.9249332Z       "codigo_saida": 1,
+2026-12-03T11:05:13.9249626Z       "relatorio_gravado": true,
+2026-12-03T11:05:13.9249947Z       "testes_reprovados": [
+2026-12-03T11:05:13.9250201Z         "T03"
+2026-12-03T11:05:13.9250360Z       ],
+2026-12-03T11:05:13.9250514Z       "fatal": ""
+2026-12-03T11:05:13.9250679Z     },
+2026-12-03T11:05:13.9250948Z     {
+2026-12-03T11:05:13.9251099Z       "id": "M13",
+2026-12-03T11:05:13.9251339Z       "regra": "limite de vértices do resultado",
+2026-12-03T11:05:13.9251577Z       "modo": "estatico",
+2026-12-03T11:05:13.9251772Z       "resultado": "detectada",
+2026-12-03T11:05:13.9251977Z       "processo_abortou": false,
+2026-12-03T11:05:13.9252174Z       "compilou": true,
+2026-12-03T11:05:13.9252354Z       "codigo_saida": 1,
+2026-12-03T11:05:13.9252543Z       "relatorio_gravado": true,
+2026-12-03T11:05:13.9252745Z       "testes_reprovados": [
+2026-12-03T11:05:13.9252930Z         "T03",
+2026-12-03T11:05:13.9253085Z         "T06"
+2026-12-03T11:05:13.9253239Z       ],
+2026-12-03T11:05:13.9253391Z       "fatal": ""
+2026-12-03T11:05:13.9253549Z     },
+2026-12-03T11:05:13.9253706Z     {
+2026-12-03T11:05:13.9253862Z       "id": "M14",
+2026-12-03T11:05:13.9254098Z       "regra": "exceção D volta ao chamador D",
+2026-12-03T11:05:13.9254336Z       "modo": "estatico",
+2026-12-03T11:05:13.9254526Z       "resultado": "detectada",
+2026-12-03T11:05:13.9254732Z       "processo_abortou": false,
+2026-12-03T11:05:13.9254930Z       "compilou": true,
+2026-12-03T11:05:13.9255110Z       "codigo_saida": 1,
+2026-12-03T11:05:13.9255297Z       "relatorio_gravado": true,
+2026-12-03T11:05:13.9255500Z       "testes_reprovados": [
+2026-12-03T11:05:13.9255684Z         "T10"
+2026-12-03T11:05:13.9255844Z       ],
+2026-12-03T11:05:13.9255998Z       "fatal": ""
+2026-12-03T11:05:13.9256164Z     },
+2026-12-03T11:05:13.9256460Z     {
+2026-12-03T11:05:13.9256652Z       "id": "M15",
+2026-12-03T11:05:13.9257014Z       "regra": "versão maior conferida antes de ligar",
+2026-12-03T11:05:13.9257388Z       "modo": "dinamico",
+2026-12-03T11:05:13.9257666Z       "resultado": "detectada",
+2026-12-03T11:05:13.9257862Z       "processo_abortou": false,
+2026-12-03T11:05:13.9258056Z       "compilou": true,
+2026-12-03T11:05:13.9258265Z       "codigo_saida": 1,
+2026-12-03T11:05:13.9258551Z       "relatorio_gravado": true,
+2026-12-03T11:05:13.9258862Z       "testes_reprovados": [
+2026-12-03T11:05:13.9259166Z         "L02"
+2026-12-03T11:05:13.9259408Z       ],
+2026-12-03T11:05:13.9259563Z       "fatal": ""
+2026-12-03T11:05:13.9259718Z     },
+2026-12-03T11:05:13.9259864Z     {
+2026-12-03T11:05:13.9260021Z       "id": "M16",
+2026-12-03T11:05:13.9260215Z       "regra": "overflow do resultado recusado",
+2026-12-03T11:05:13.9260444Z       "modo": "estatico",
+2026-12-03T11:05:13.9260631Z       "resultado": "detectada",
+2026-12-03T11:05:13.9260826Z       "processo_abortou": false,
+2026-12-03T11:05:13.9261017Z       "compilou": true,
+2026-12-03T11:05:13.9261201Z       "codigo_saida": 1,
+2026-12-03T11:05:13.9261384Z       "relatorio_gravado": true,
+2026-12-03T11:05:13.9261579Z       "testes_reprovados": [
+2026-12-03T11:05:13.9261768Z         "T05"
+2026-12-03T11:05:13.9261919Z       ],
+2026-12-03T11:05:13.9262069Z       "fatal": ""
+2026-12-03T11:05:13.9262234Z     },
+2026-12-03T11:05:13.9262378Z     {
+2026-12-03T11:05:13.9262526Z       "id": "M17",
+2026-12-03T11:05:13.9262773Z       "regra": "overflow não escreve resultado parcial",
+2026-12-03T11:05:13.9263023Z       "modo": "estatico",
+2026-12-03T11:05:13.9263215Z       "resultado": "detectada",
+2026-12-03T11:05:13.9263409Z       "processo_abortou": false,
+2026-12-03T11:05:13.9263727Z       "compilou": true,
+2026-12-03T11:05:13.9263910Z       "codigo_saida": 1,
+2026-12-03T11:05:13.9264092Z       "relatorio_gravado": true,
+2026-12-03T11:05:13.9264290Z       "testes_reprovados": [
+2026-12-03T11:05:13.9264472Z         "T05"
+2026-12-03T11:05:13.9264626Z       ],
+2026-12-03T11:05:13.9264772Z       "fatal": ""
+2026-12-03T11:05:13.9264932Z     }
+2026-12-03T11:05:13.9265080Z   ],
+2026-12-03T11:05:13.9265240Z   "detectadas": 17,
+2026-12-03T11:05:13.9265418Z   "total": 17,
+2026-12-03T11:05:13.9265586Z   "resultado": "aprovado"
+2026-12-03T11:05:13.9265824Z }
+2026-12-03T11:05:13.9266072Z ===== artifacts/abi-piloto-asan.json
+2026-12-03T11:05:13.9266491Z {
+2026-12-03T11:05:13.9266715Z   "schema_version": 1,
+2026-12-03T11:05:13.9266970Z   "plataforma": "linux-x86_64",
+2026-12-03T11:05:13.9267280Z   "sanitizers": true,
+2026-12-03T11:05:13.9267512Z   "ambiente": "runner GitHub ubuntu-24.04",
+2026-12-03T11:05:13.9267841Z   "coerencia": {
+2026-12-03T11:05:13.9268110Z     "constantes_comparadas": 22,
+2026-12-03T11:05:13.9268436Z     "divergentes": [],
+2026-12-03T11:05:13.9268720Z     "ausentes_em_d": [],
+2026-12-03T11:05:13.9268948Z     "funcoes_c": [
+2026-12-03T11:05:13.9269128Z       "ivt_piloto_abi_version",
+2026-12-03T11:05:13.9269331Z       "ivt_piloto_last_error",
+2026-12-03T11:05:13.9269529Z       "ivt_piloto_create",
+2026-12-03T11:05:13.9269717Z       "ivt_piloto_destroy",
+2026-12-03T11:05:13.9269910Z       "ivt_piloto_set_name",
+2026-12-03T11:05:13.9270101Z       "ivt_piloto_get_name",
+2026-12-03T11:05:13.9270296Z       "ivt_piloto_transform",
+2026-12-03T11:05:13.9270499Z       "ivt_piloto_subdivide",
+2026-12-03T11:05:13.9270698Z       "ivt_piloto_cancel",
+2026-12-03T11:05:13.9270885Z       "ivt_piloto_buffer_data",
+2026-12-03T11:05:13.9271087Z       "ivt_piloto_buffer_count",
+2026-12-03T11:05:13.9271297Z       "ivt_piloto_buffer_free",
+2026-12-03T11:05:13.9271502Z       "ivt_piloto_debug_live_objects",
+2026-12-03T11:05:13.9271726Z       "ivt_piloto_debug_fail_next"
+2026-12-03T11:05:13.9271923Z     ],
+2026-12-03T11:05:13.9272085Z     "funcoes_iguais": true,
+2026-12-03T11:05:13.9272273Z     "ok": true
+2026-12-03T11:05:13.9272431Z   },
+2026-12-03T11:05:13.9272584Z   "ferramentas": {
+2026-12-03T11:05:13.9272776Z     "cmake": "cmake version 3.31.6",
+2026-12-03T11:05:13.9273016Z     "ldc2": "LDC - the LLVM D compiler (1.40.0):",
+2026-12-03T11:05:13.9273295Z     "dub": "DUB version 1.39.0-beta.1, built on Dec 15 2024",
+2026-12-03T11:05:13.9273564Z     "python": "3.13.17",
+2026-12-03T11:05:13.9273772Z     "sistema": "Linux 7.0.0-1020-azure x86_64",
+2026-12-03T11:05:13.9274026Z     "cxx": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+2026-12-03T11:05:13.9274250Z   },
+2026-12-03T11:05:13.9274400Z   "exports": {
+2026-12-03T11:05:13.9274579Z     "ivt_piloto": {
+2026-12-03T11:05:13.9274772Z       "arquivo": "libivt_piloto.so",
+2026-12-03T11:05:13.9274995Z       "exportados": 14,
+2026-12-03T11:05:13.9275173Z       "extras": [],
+2026-12-03T11:05:13.9275347Z       "faltando": [],
+2026-12-03T11:05:13.9275579Z       "dependencias": [
+2026-12-03T11:05:13.9275866Z         "/lib64/ld-linux-x86-64.so.2",
+2026-12-03T11:05:13.9276187Z         "libasan.so.8",
+2026-12-03T11:05:13.9276543Z         "libc.so.6",
+2026-12-03T11:05:13.9276773Z         "libgcc_s.so.1",
+2026-12-03T11:05:13.9276955Z         "libm.so.6",
+2026-12-03T11:05:13.9277132Z         "libstdc++.so.6",
+2026-12-03T11:05:13.9277412Z         "libubsan.so.1",
+2026-12-03T11:05:13.9277696Z         "linux-vdso.so.1"
+2026-12-03T11:05:13.9277972Z       ],
+2026-12-03T11:05:13.9278214Z       "ok": true
+2026-12-03T11:05:13.9278423Z     },
+2026-12-03T11:05:13.9278582Z     "ivt_piloto_v2": {
+2026-12-03T11:05:13.9278780Z       "arquivo": "libivt_piloto_v2.so",
+2026-12-03T11:05:13.9278995Z       "exportados": 14,
+2026-12-03T11:05:13.9279174Z       "extras": [],
+2026-12-03T11:05:13.9279343Z       "faltando": [],
+2026-12-03T11:05:13.9279522Z       "dependencias": [
+2026-12-03T11:05:13.9279708Z         "/lib64/ld-linux-x86-64.so.2",
+2026-12-03T11:05:13.9279929Z         "libasan.so.8",
+2026-12-03T11:05:13.9280221Z         "libc.so.6",
+2026-12-03T11:05:13.9280393Z         "libgcc_s.so.1",
+2026-12-03T11:05:13.9280567Z         "libm.so.6",
+2026-12-03T11:05:13.9280740Z         "libstdc++.so.6",
+2026-12-03T11:05:13.9280934Z         "libubsan.so.1",
+2026-12-03T11:05:13.9281118Z         "linux-vdso.so.1"
+2026-12-03T11:05:13.9281296Z       ],
+2026-12-03T11:05:13.9281451Z       "ok": true
+2026-12-03T11:05:13.9281611Z     },
+2026-12-03T11:05:13.9281782Z     "ivt_piloto_incompleto": {
+2026-12-03T11:05:13.9282009Z       "arquivo": "libivt_piloto_incompleto.so",
+2026-12-03T11:05:13.9282251Z       "exportados": 13,
+2026-12-03T11:05:13.9282433Z       "extras": [],
+2026-12-03T11:05:13.9282604Z       "faltando": [],
+2026-12-03T11:05:13.9282784Z       "dependencias": [
+2026-12-03T11:05:13.9283070Z         "/lib64/ld-linux-x86-64.so.2",
+2026-12-03T11:05:13.9283279Z         "libasan.so.8",
+2026-12-03T11:05:13.9283451Z         "libc.so.6",
+2026-12-03T11:05:13.9283622Z         "libgcc_s.so.1",
+2026-12-03T11:05:13.9283804Z         "libm.so.6",
+2026-12-03T11:05:13.9283977Z         "libstdc++.so.6",
+2026-12-03T11:05:13.9284164Z         "libubsan.so.1",
+2026-12-03T11:05:13.9284354Z         "linux-vdso.so.1"
+2026-12-03T11:05:13.9284533Z       ],
+2026-12-03T11:05:13.9284767Z       "ok": true
+2026-12-03T11:05:13.9285006Z     }
+2026-12-03T11:05:13.9285221Z   },
+2026-12-03T11:05:13.9285455Z   "lnk4098_conflito_crt": null,
+2026-12-03T11:05:13.9285725Z   "sanitizer_ambiente": {
+2026-12-03T11:05:13.9286078Z     "LD_PRELOAD": "/usr/lib/gcc/x86_64-linux-gnu/13/libasan.so /usr/lib/x86_64-linux-gnu/libstdc++.so.6",
+2026-12-03T11:05:13.9286819Z     "ASAN_OPTIONS": "detect_leaks=1:abort_on_error=1",
+2026-12-03T11:05:13.9287534Z     "LSAN_OPTIONS": "suppressions=/home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/lsan.supp:print_suppressions=1",
+2026-12-03T11:05:13.9288048Z     "UBSAN_OPTIONS": "print_stacktrace=1:halt_on_error=1",
+2026-12-03T11:05:13.9288571Z     "LD_LIBRARY_PATH": "/home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/execução-ç"
+2026-12-03T11:05:13.9288935Z   },
+2026-12-03T11:05:13.9289088Z   "execucoes": {
+2026-12-03T11:05:13.9289258Z     "estatico": {
+2026-12-03T11:05:13.9289431Z       "abi_versao": "1.0",
+2026-12-03T11:05:13.9289616Z       "aprovados": 12,
+2026-12-03T11:05:13.9289807Z       "compilador_d": "LDC 2110",
+2026-12-03T11:05:13.9290104Z       "concorrencia_mesmo_handle": "mesmo handle: 34244 OK, 5756 BUSY em 40000",
+2026-12-03T11:05:13.9290526Z       "digest_sha256": "748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4",
+2026-12-03T11:05:13.9290851Z       "fatal": "",
+2026-12-03T11:05:13.9291025Z       "medicoes": null,
+2026-12-03T11:05:13.9291215Z       "modo": "estatico",
+2026-12-03T11:05:13.9291403Z       "observacoes": [],
+2026-12-03T11:05:13.9291611Z       "plataforma": "linux-x86_64",
+2026-12-03T11:05:13.9291820Z       "reprovados": 0,
+2026-12-03T11:05:13.9292005Z       "resultado": "aprovado",
+2026-12-03T11:05:13.9292210Z       "schema_version": 1,
+2026-12-03T11:05:13.9292394Z       "testes": [
+2026-12-03T11:05:13.9292595Z         {
+2026-12-03T11:05:13.9292757Z           "detalhe": "",
+2026-12-03T11:05:13.9292934Z           "id": "T01",
+2026-12-03T11:05:13.9293102Z           "ms": 0.004,
+2026-12-03T11:05:13.9293272Z           "nome": "versao",
+2026-12-03T11:05:13.9293469Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9293661Z         },
+2026-12-03T11:05:13.9293815Z         {
+2026-12-03T11:05:13.9294062Z           "detalhe": "",
+2026-12-03T11:05:13.9294333Z           "id": "T02",
+2026-12-03T11:05:13.9294586Z           "ms": 0.061,
+2026-12-03T11:05:13.9294850Z           "nome": "criar_destruir",
+2026-12-03T11:05:13.9295090Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9295279Z         },
+2026-12-03T11:05:13.9295474Z         {
+2026-12-03T11:05:13.9295710Z           "detalhe": "",
+2026-12-03T11:05:13.9295977Z           "id": "T03",
+2026-12-03T11:05:13.9296237Z           "ms": 6.128,
+2026-12-03T11:05:13.9296620Z           "nome": "configuracao_versionada",
+2026-12-03T11:05:13.9296987Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9297177Z         },
+2026-12-03T11:05:13.9297327Z         {
+2026-12-03T11:05:13.9297485Z           "detalhe": "",
+2026-12-03T11:05:13.9297663Z           "id": "T04",
+2026-12-03T11:05:13.9297830Z           "ms": 0.045,
+2026-12-03T11:05:13.9298009Z           "nome": "texto_utf8_ida_volta",
+2026-12-03T11:05:13.9298226Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9298411Z         },
+2026-12-03T11:05:13.9298561Z         {
+2026-12-03T11:05:13.9298714Z           "detalhe": "",
+2026-12-03T11:05:13.9298898Z           "id": "T05",
+2026-12-03T11:05:13.9299061Z           "ms": 0.235,
+2026-12-03T11:05:13.9299243Z           "nome": "transformacao_ida_volta",
+2026-12-03T11:05:13.9299567Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9299758Z         },
+2026-12-03T11:05:13.9299907Z         {
+2026-12-03T11:05:13.9300057Z           "detalhe": "",
+2026-12-03T11:05:13.9300233Z           "id": "T06",
+2026-12-03T11:05:13.9300404Z           "ms": 0.027,
+2026-12-03T11:05:13.9300600Z           "nome": "subdivisao_e_propriedade",
+2026-12-03T11:05:13.9300829Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9301016Z         },
+2026-12-03T11:05:13.9301162Z         {
+2026-12-03T11:05:13.9301315Z           "detalhe": "",
+2026-12-03T11:05:13.9301484Z           "id": "T07",
+2026-12-03T11:05:13.9301657Z           "ms": 0.032,
+2026-12-03T11:05:13.9301840Z           "nome": "excecoes_cpp_contidas",
+2026-12-03T11:05:13.9302057Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9302246Z         },
+2026-12-03T11:05:13.9302395Z         {
+2026-12-03T11:05:13.9302546Z           "detalhe": "",
+2026-12-03T11:05:13.9302719Z           "id": "T08",
+2026-12-03T11:05:13.9302882Z           "ms": 0.154,
+2026-12-03T11:05:13.9303064Z           "nome": "erro_por_thread",
+2026-12-03T11:05:13.9303352Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9303681Z         },
+2026-12-03T11:05:13.9303905Z         {
+2026-12-03T11:05:13.9304140Z           "detalhe": "",
+2026-12-03T11:05:13.9304374Z           "id": "T09",
+2026-12-03T11:05:13.9304540Z           "ms": 0.124,
+2026-12-03T11:05:13.9304766Z           "nome": "cancelamento_e_reentrancia",
+2026-12-03T11:05:13.9305125Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9305416Z         },
+2026-12-03T11:05:13.9305647Z         {
+2026-12-03T11:05:13.9305881Z           "detalhe": "",
+2026-12-03T11:05:13.9306076Z           "id": "T10",
+2026-12-03T11:05:13.9306246Z           "ms": 0.064,
+2026-12-03T11:05:13.9306573Z           "nome": "excecao_d_no_callback",
+2026-12-03T11:05:13.9306790Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9306990Z         },
+2026-12-03T11:05:13.9307136Z         {
+2026-12-03T11:05:13.9307289Z           "detalhe": "",
+2026-12-03T11:05:13.9307466Z           "id": "T11",
+2026-12-03T11:05:13.9307631Z           "ms": 10.173,
+2026-12-03T11:05:13.9307812Z           "nome": "concorrencia",
+2026-12-03T11:05:13.9308003Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9308191Z         },
+2026-12-03T11:05:13.9308342Z         {
+2026-12-03T11:05:13.9308507Z           "detalhe": "",
+2026-12-03T11:05:13.9308683Z           "id": "T12",
+2026-12-03T11:05:13.9308850Z           "ms": 0.427,
+2026-12-03T11:05:13.9309033Z           "nome": "gc_durante_callback",
+2026-12-03T11:05:13.9309248Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9309435Z         }
+2026-12-03T11:05:13.9309580Z       ]
+2026-12-03T11:05:13.9309728Z     },
+2026-12-03T11:05:13.9309880Z     "dinamico": {
+2026-12-03T11:05:13.9310058Z       "abi_versao": "1.0",
+2026-12-03T11:05:13.9310245Z       "aprovados": 17,
+2026-12-03T11:05:13.9310435Z       "compilador_d": "LDC 2110",
+2026-12-03T11:05:13.9310717Z       "concorrencia_mesmo_handle": "mesmo handle: 39290 OK, 710 BUSY em 40000",
+2026-12-03T11:05:13.9311140Z       "digest_sha256": "748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4",
+2026-12-03T11:05:13.9311479Z       "fatal": "",
+2026-12-03T11:05:13.9311653Z       "medicoes": null,
+2026-12-03T11:05:13.9311954Z       "modo": "dinamico",
+2026-12-03T11:05:13.9312141Z       "observacoes": [
+2026-12-03T11:05:13.9312306Z         {
+2026-12-03T11:05:13.9312498Z           "descricao": "bindbc_caminho_absoluto_unicode",
+2026-12-03T11:05:13.9312808Z           "id": "O01",
+2026-12-03T11:05:13.9313084Z           "resultado": "carregou"
+2026-12-03T11:05:13.9313372Z         }
+2026-12-03T11:05:13.9313587Z       ],
+2026-12-03T11:05:13.9313792Z       "plataforma": "linux-x86_64",
+2026-12-03T11:05:13.9314001Z       "reprovados": 0,
+2026-12-03T11:05:13.9314213Z       "resultado": "aprovado",
+2026-12-03T11:05:13.9314509Z       "schema_version": 1,
+2026-12-03T11:05:13.9314788Z       "testes": [
+2026-12-03T11:05:13.9315029Z         {
+2026-12-03T11:05:13.9315267Z           "detalhe": "",
+2026-12-03T11:05:13.9315610Z           "id": "L01",
+2026-12-03T11:05:13.9315776Z           "ms": 0.318,
+2026-12-03T11:05:13.9315972Z           "nome": "modulo_ausente_fallback",
+2026-12-03T11:05:13.9316195Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9316523Z         },
+2026-12-03T11:05:13.9316676Z         {
+2026-12-03T11:05:13.9316860Z           "detalhe": "",
+2026-12-03T11:05:13.9317050Z           "id": "L02",
+2026-12-03T11:05:13.9317219Z           "ms": 9.223,
+2026-12-03T11:05:13.9317411Z           "nome": "versao_maior_incompativel",
+2026-12-03T11:05:13.9317643Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9317840Z         },
+2026-12-03T11:05:13.9317993Z         {
+2026-12-03T11:05:13.9318158Z           "detalhe": "",
+2026-12-03T11:05:13.9318334Z           "id": "L03",
+2026-12-03T11:05:13.9318505Z           "ms": 0.418,
+2026-12-03T11:05:13.9318687Z           "nome": "simbolo_ausente",
+2026-12-03T11:05:13.9318898Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9319085Z         },
+2026-12-03T11:05:13.9319236Z         {
+2026-12-03T11:05:13.9319391Z           "detalhe": "",
+2026-12-03T11:05:13.9319563Z           "id": "L04",
+2026-12-03T11:05:13.9319768Z           "ms": 0.265,
+2026-12-03T11:05:13.9319972Z           "nome": "bindbc_nome_simples_pasta_unicode",
+2026-12-03T11:05:13.9320226Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9320427Z         },
+2026-12-03T11:05:13.9320583Z         {
+2026-12-03T11:05:13.9320746Z           "detalhe": "",
+2026-12-03T11:05:13.9320929Z           "id": "L05",
+2026-12-03T11:05:13.9321098Z           "ms": 0.252,
+2026-12-03T11:05:13.9321295Z           "nome": "nativo_caminho_absoluto_unicode",
+2026-12-03T11:05:13.9321536Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9321727Z         },
+2026-12-03T11:05:13.9321882Z         {
+2026-12-03T11:05:13.9322136Z           "detalhe": "",
+2026-12-03T11:05:13.9322413Z           "id": "T01",
+2026-12-03T11:05:13.9322662Z           "ms": 0.0,
+2026-12-03T11:05:13.9322917Z           "nome": "versao",
+2026-12-03T11:05:13.9323118Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9323314Z         },
+2026-12-03T11:05:13.9323503Z         {
+2026-12-03T11:05:13.9323728Z           "detalhe": "",
+2026-12-03T11:05:13.9323996Z           "id": "T02",
+2026-12-03T11:05:13.9324259Z           "ms": 0.727,
+2026-12-03T11:05:13.9324542Z           "nome": "criar_destruir",
+2026-12-03T11:05:13.9324758Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9324953Z         },
+2026-12-03T11:05:13.9325099Z         {
+2026-12-03T11:05:13.9325256Z           "detalhe": "",
+2026-12-03T11:05:13.9325429Z           "id": "T03",
+2026-12-03T11:05:13.9325602Z           "ms": 14.583,
+2026-12-03T11:05:13.9325802Z           "nome": "configuracao_versionada",
+2026-12-03T11:05:13.9326032Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9326221Z         },
+2026-12-03T11:05:13.9326526Z         {
+2026-12-03T11:05:13.9326679Z           "detalhe": "",
+2026-12-03T11:05:13.9326854Z           "id": "T04",
+2026-12-03T11:05:13.9327031Z           "ms": 0.714,
+2026-12-03T11:05:13.9327211Z           "nome": "texto_utf8_ida_volta",
+2026-12-03T11:05:13.9327426Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9327613Z         },
+2026-12-03T11:05:13.9327764Z         {
+2026-12-03T11:05:13.9328035Z           "detalhe": "",
+2026-12-03T11:05:13.9328210Z           "id": "T05",
+2026-12-03T11:05:13.9328380Z           "ms": 0.843,
+2026-12-03T11:05:13.9328565Z           "nome": "transformacao_ida_volta",
+2026-12-03T11:05:13.9328783Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9328972Z         },
+2026-12-03T11:05:13.9329123Z         {
+2026-12-03T11:05:13.9329278Z           "detalhe": "",
+2026-12-03T11:05:13.9329451Z           "id": "T06",
+2026-12-03T11:05:13.9329615Z           "ms": 0.291,
+2026-12-03T11:05:13.9329802Z           "nome": "subdivisao_e_propriedade",
+2026-12-03T11:05:13.9330029Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9330214Z         },
+2026-12-03T11:05:13.9330362Z         {
+2026-12-03T11:05:13.9330516Z           "detalhe": "",
+2026-12-03T11:05:13.9330786Z           "id": "T07",
+2026-12-03T11:05:13.9330951Z           "ms": 0.29,
+2026-12-03T11:05:13.9331207Z           "nome": "excecoes_cpp_contidas",
+2026-12-03T11:05:13.9331551Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9331841Z         },
+2026-12-03T11:05:13.9332054Z         {
+2026-12-03T11:05:13.9332240Z           "detalhe": "",
+2026-12-03T11:05:13.9332413Z           "id": "T08",
+2026-12-03T11:05:13.9332586Z           "ms": 0.54,
+2026-12-03T11:05:13.9333010Z           "nome": "erro_por_thread",
+2026-12-03T11:05:13.9333485Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9334003Z         },
+2026-12-03T11:05:13.9334270Z         {
+2026-12-03T11:05:13.9334548Z           "detalhe": "",
+2026-12-03T11:05:13.9334899Z           "id": "T09",
+2026-12-03T11:05:13.9335184Z           "ms": 0.728,
+2026-12-03T11:05:13.9347345Z           "nome": "cancelamento_e_reentrancia",
+2026-12-03T11:05:13.9347796Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9348087Z         },
+2026-12-03T11:05:13.9348295Z         {
+2026-12-03T11:05:13.9348523Z           "detalhe": "",
+2026-12-03T11:05:13.9348799Z           "id": "T10",
+2026-12-03T11:05:13.9349064Z           "ms": 4.677,
+2026-12-03T11:05:13.9349365Z           "nome": "excecao_d_no_callback",
+2026-12-03T11:05:13.9349717Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9350015Z         },
+2026-12-03T11:05:13.9350245Z         {
+2026-12-03T11:05:13.9350487Z           "detalhe": "",
+2026-12-03T11:05:13.9350767Z           "id": "T11",
+2026-12-03T11:05:13.9351034Z           "ms": 41.224,
+2026-12-03T11:05:13.9351311Z           "nome": "concorrencia",
+2026-12-03T11:05:13.9351606Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9351798Z         },
+2026-12-03T11:05:13.9351953Z         {
+2026-12-03T11:05:13.9352106Z           "detalhe": "",
+2026-12-03T11:05:13.9352290Z           "id": "T12",
+2026-12-03T11:05:13.9352478Z           "ms": 0.581,
+2026-12-03T11:05:13.9352665Z           "nome": "gc_durante_callback",
+2026-12-03T11:05:13.9352904Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9353109Z         }
+2026-12-03T11:05:13.9353263Z       ]
+2026-12-03T11:05:13.9353416Z     }
+2026-12-03T11:05:13.9353567Z   },
+2026-12-03T11:05:13.9353720Z   "digests": {
+2026-12-03T11:05:13.9354006Z     "estatico": "748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4",
+2026-12-03T11:05:13.9354423Z     "dinamico": "748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4"
+2026-12-03T11:05:13.9354745Z   },
+2026-12-03T11:05:13.9354919Z   "digests_iguais": true,
+2026-12-03T11:05:13.9355113Z   "passos": {
+2026-12-03T11:05:13.9355287Z     "cmake_configurar": {
+2026-12-03T11:05:13.9355960Z       "comando": "cmake -S /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/modulo -B /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/cmake -DCMAKE_BUILD_TYPE=Release -DIVT_SANITIZE=ON",
+2026-12-03T11:05:13.9356799Z       "codigo_saida": 0,
+2026-12-03T11:05:13.9356989Z       "segundos": 0.262,
+2026-12-03T11:05:13.9357244Z       "log": "artifacts/abi-piloto-asan-logs/cmake-configurar.log"
+2026-12-03T11:05:13.9357514Z     },
+2026-12-03T11:05:13.9357681Z     "cmake_compilar": {
+2026-12-03T11:05:13.9358234Z       "comando": "cmake --build /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/cmake --config Release",
+2026-12-03T11:05:13.9358662Z       "codigo_saida": 0,
+2026-12-03T11:05:13.9358847Z       "segundos": 4.006,
+2026-12-03T11:05:13.9359080Z       "log": "artifacts/abi-piloto-asan-logs/cmake-compilar.log"
+2026-12-03T11:05:13.9359339Z     },
+2026-12-03T11:05:13.9359498Z     "dub_estatico": {
+2026-12-03T11:05:13.9360035Z       "comando": "dub build --root /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/d --skip-registry=all --compiler=ldc2 --build=release --config=estatico --force",
+2026-12-03T11:05:13.9360598Z       "codigo_saida": 0,
+2026-12-03T11:05:13.9360785Z       "segundos": 3.5,
+2026-12-03T11:05:13.9361029Z       "log": "artifacts/abi-piloto-asan-logs/dub-estatico.log"
+2026-12-03T11:05:13.9361391Z     },
+2026-12-03T11:05:13.9361549Z     "dub_dinamico": {
+2026-12-03T11:05:13.9362061Z       "comando": "dub build --root /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/d --skip-registry=all --compiler=ldc2 --build=release --config=dinamico --force",
+2026-12-03T11:05:13.9362591Z       "codigo_saida": 0,
+2026-12-03T11:05:13.9362778Z       "segundos": 4.051,
+2026-12-03T11:05:13.9363006Z       "log": "artifacts/abi-piloto-asan-logs/dub-dinamico.log"
+2026-12-03T11:05:13.9363253Z     },
+2026-12-03T11:05:13.9363414Z     "executar_estatico": {
+2026-12-03T11:05:13.9364190Z       "comando": "/home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/d/ivt-abi-teste-estatico --relatorio /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/relatorio-estatico.json --ambiente runner GitHub ubuntu-24.04",
+2026-12-03T11:05:13.9364970Z       "codigo_saida": 0,
+2026-12-03T11:05:13.9365154Z       "segundos": 0.02,
+2026-12-03T11:05:13.9365400Z       "log": "artifacts/abi-piloto-asan-logs/executar-estatico.log"
+2026-12-03T11:05:13.9365666Z     },
+2026-12-03T11:05:13.9365827Z     "executar_dinamico": {
+2026-12-03T11:05:13.9367759Z       "comando": "/home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/execução-ç/ivt-abi-teste-dinamico --modulo libivt_piloto.so --variante-v2 libivt_piloto_v2.so --variante-incompleta libivt_piloto_incompleto.so --caminho-absoluto /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/módulos ação/libivt_piloto.so --relatorio /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/relatorio-dinamico.json --ambiente runner GitHub ubuntu-24.04",
+2026-12-03T11:05:13.9369194Z       "codigo_saida": 0,
+2026-12-03T11:05:13.9369382Z       "segundos": 0.541,
+2026-12-03T11:05:13.9369632Z       "log": "artifacts/abi-piloto-asan-logs/executar-dinamico.log"
+2026-12-03T11:05:13.9369899Z     }
+2026-12-03T11:05:13.9370049Z   },
+2026-12-03T11:05:13.9370204Z   "falhas": [],
+2026-12-03T11:05:13.9370388Z   "resultado": "aprovado"
+2026-12-03T11:05:13.9370585Z }
+2026-12-03T11:05:13.9370754Z ===== artifacts/abi-piloto.json
+2026-12-03T11:05:13.9370951Z {
+2026-12-03T11:05:13.9371112Z   "schema_version": 1,
+2026-12-03T11:05:13.9371303Z   "plataforma": "linux-x86_64",
+2026-12-03T11:05:13.9371508Z   "sanitizers": false,
+2026-12-03T11:05:13.9371707Z   "ambiente": "runner GitHub ubuntu-24.04",
+2026-12-03T11:05:13.9371935Z   "coerencia": {
+2026-12-03T11:05:13.9372118Z     "constantes_comparadas": 22,
+2026-12-03T11:05:13.9372319Z     "divergentes": [],
+2026-12-03T11:05:13.9372497Z     "ausentes_em_d": [],
+2026-12-03T11:05:13.9372676Z     "funcoes_c": [
+2026-12-03T11:05:13.9372853Z       "ivt_piloto_abi_version",
+2026-12-03T11:05:13.9373053Z       "ivt_piloto_last_error",
+2026-12-03T11:05:13.9373258Z       "ivt_piloto_create",
+2026-12-03T11:05:13.9373445Z       "ivt_piloto_destroy",
+2026-12-03T11:05:13.9373640Z       "ivt_piloto_set_name",
+2026-12-03T11:05:13.9373836Z       "ivt_piloto_get_name",
+2026-12-03T11:05:13.9374028Z       "ivt_piloto_transform",
+2026-12-03T11:05:13.9374234Z       "ivt_piloto_subdivide",
+2026-12-03T11:05:13.9374428Z       "ivt_piloto_cancel",
+2026-12-03T11:05:13.9374611Z       "ivt_piloto_buffer_data",
+2026-12-03T11:05:13.9374922Z       "ivt_piloto_buffer_count",
+2026-12-03T11:05:13.9375124Z       "ivt_piloto_buffer_free",
+2026-12-03T11:05:13.9375330Z       "ivt_piloto_debug_live_objects",
+2026-12-03T11:05:13.9375549Z       "ivt_piloto_debug_fail_next"
+2026-12-03T11:05:13.9375746Z     ],
+2026-12-03T11:05:13.9375907Z     "funcoes_iguais": true,
+2026-12-03T11:05:13.9376088Z     "ok": true
+2026-12-03T11:05:13.9376247Z   },
+2026-12-03T11:05:13.9376565Z   "ferramentas": {
+2026-12-03T11:05:13.9376748Z     "cmake": "cmake version 3.31.6",
+2026-12-03T11:05:13.9376988Z     "ldc2": "LDC - the LLVM D compiler (1.40.0):",
+2026-12-03T11:05:13.9377285Z     "dub": "DUB version 1.39.0-beta.1, built on Dec 15 2024",
+2026-12-03T11:05:13.9377547Z     "python": "3.13.17",
+2026-12-03T11:05:13.9377766Z     "sistema": "Linux 7.0.0-1020-azure x86_64",
+2026-12-03T11:05:13.9378132Z     "cxx": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+2026-12-03T11:05:13.9378363Z   },
+2026-12-03T11:05:13.9378523Z   "exports": {
+2026-12-03T11:05:13.9378700Z     "ivt_piloto": {
+2026-12-03T11:05:13.9378893Z       "arquivo": "libivt_piloto.so",
+2026-12-03T11:05:13.9379110Z       "exportados": 14,
+2026-12-03T11:05:13.9379287Z       "extras": [],
+2026-12-03T11:05:13.9379459Z       "faltando": [],
+2026-12-03T11:05:13.9379640Z       "dependencias": [
+2026-12-03T11:05:13.9379837Z         "/lib64/ld-linux-x86-64.so.2",
+2026-12-03T11:05:13.9380063Z         "libc.so.6",
+2026-12-03T11:05:13.9380242Z         "libgcc_s.so.1",
+2026-12-03T11:05:13.9380426Z         "libm.so.6",
+2026-12-03T11:05:13.9380602Z         "libstdc++.so.6",
+2026-12-03T11:05:13.9380790Z         "linux-vdso.so.1"
+2026-12-03T11:05:13.9380972Z       ],
+2026-12-03T11:05:13.9381127Z       "ok": true
+2026-12-03T11:05:13.9381289Z     },
+2026-12-03T11:05:13.9381451Z     "ivt_piloto_v2": {
+2026-12-03T11:05:13.9381647Z       "arquivo": "libivt_piloto_v2.so",
+2026-12-03T11:05:13.9381867Z       "exportados": 14,
+2026-12-03T11:05:13.9382053Z       "extras": [],
+2026-12-03T11:05:13.9382231Z       "faltando": [],
+2026-12-03T11:05:13.9382409Z       "dependencias": [
+2026-12-03T11:05:13.9382603Z         "/lib64/ld-linux-x86-64.so.2",
+2026-12-03T11:05:13.9382813Z         "libc.so.6",
+2026-12-03T11:05:13.9382987Z         "libgcc_s.so.1",
+2026-12-03T11:05:13.9383182Z         "libm.so.6",
+2026-12-03T11:05:13.9383354Z         "libstdc++.so.6",
+2026-12-03T11:05:13.9383538Z         "linux-vdso.so.1"
+2026-12-03T11:05:13.9383717Z       ],
+2026-12-03T11:05:13.9383869Z       "ok": true
+2026-12-03T11:05:13.9384034Z     },
+2026-12-03T11:05:13.9384206Z     "ivt_piloto_incompleto": {
+2026-12-03T11:05:13.9384433Z       "arquivo": "libivt_piloto_incompleto.so",
+2026-12-03T11:05:13.9384665Z       "exportados": 13,
+2026-12-03T11:05:13.9384844Z       "extras": [],
+2026-12-03T11:05:13.9385026Z       "faltando": [],
+2026-12-03T11:05:13.9385206Z       "dependencias": [
+2026-12-03T11:05:13.9385392Z         "/lib64/ld-linux-x86-64.so.2",
+2026-12-03T11:05:13.9385594Z         "libc.so.6",
+2026-12-03T11:05:13.9385764Z         "libgcc_s.so.1",
+2026-12-03T11:05:13.9385942Z         "libm.so.6",
+2026-12-03T11:05:13.9386115Z         "libstdc++.so.6",
+2026-12-03T11:05:13.9386478Z         "linux-vdso.so.1"
+2026-12-03T11:05:13.9386667Z       ],
+2026-12-03T11:05:13.9386816Z       "ok": true
+2026-12-03T11:05:13.9386978Z     }
+2026-12-03T11:05:13.9387128Z   },
+2026-12-03T11:05:13.9387291Z   "lnk4098_conflito_crt": null,
+2026-12-03T11:05:13.9387490Z   "execucoes": {
+2026-12-03T11:05:13.9387654Z     "estatico": {
+2026-12-03T11:05:13.9387829Z       "abi_versao": "1.0",
+2026-12-03T11:05:13.9388020Z       "aprovados": 12,
+2026-12-03T11:05:13.9388210Z       "compilador_d": "LDC 2110",
+2026-12-03T11:05:13.9388512Z       "concorrencia_mesmo_handle": "mesmo handle: 35543 OK, 4457 BUSY em 40000",
+2026-12-03T11:05:13.9388937Z       "digest_sha256": "748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4",
+2026-12-03T11:05:13.9389266Z       "fatal": "",
+2026-12-03T11:05:13.9389434Z       "medicoes": {
+2026-12-03T11:05:13.9389627Z         "ambiente": "runner GitHub ubuntu-24.04",
+2026-12-03T11:05:13.9389983Z         "chamada_trivial_abi_version": {
+2026-12-03T11:05:13.9390201Z           "amostras": 200,
+2026-12-03T11:05:13.9390382Z           "p50": 1.35,
+2026-12-03T11:05:13.9390562Z           "p95": 1.35,
+2026-12-03T11:05:13.9390745Z           "unidade": "ns/chamada"
+2026-12-03T11:05:13.9390949Z         },
+2026-12-03T11:05:13.9391114Z         "create_destroy": {
+2026-12-03T11:05:13.9391303Z           "amostras": 200,
+2026-12-03T11:05:13.9391483Z           "p50": 14.0,
+2026-12-03T11:05:13.9391651Z           "p95": 14.2,
+2026-12-03T11:05:13.9391828Z           "unidade": "ns/par"
+2026-12-03T11:05:13.9392014Z         },
+2026-12-03T11:05:13.9392347Z         "nota": "medição de diagnóstico; não é hardware de referência da Q01",
+2026-12-03T11:05:13.9392672Z         "subdivide_64x2^8_com_free": {
+2026-12-03T11:05:13.9393039Z           "amostras": 100,
+2026-12-03T11:05:13.9393226Z           "p50": 20.3,
+2026-12-03T11:05:13.9393413Z           "p95": 20.6,
+2026-12-03T11:05:13.9393631Z           "unidade": "us/operação"
+2026-12-03T11:05:13.9393838Z         },
+2026-12-03T11:05:13.9394010Z         "transform_4096_vertices": {
+2026-12-03T11:05:13.9394223Z           "amostras": 300,
+2026-12-03T11:05:13.9394407Z           "p50": 9.4,
+2026-12-03T11:05:13.9394583Z           "p95": 10.2,
+2026-12-03T11:05:13.9394797Z           "unidade": "us/operação"
+2026-12-03T11:05:13.9394995Z         }
+2026-12-03T11:05:13.9395147Z       },
+2026-12-03T11:05:13.9395310Z       "modo": "estatico",
+2026-12-03T11:05:13.9395507Z       "observacoes": [],
+2026-12-03T11:05:13.9395705Z       "plataforma": "linux-x86_64",
+2026-12-03T11:05:13.9395914Z       "reprovados": 0,
+2026-12-03T11:05:13.9396092Z       "resultado": "aprovado",
+2026-12-03T11:05:13.9396376Z       "schema_version": 1,
+2026-12-03T11:05:13.9396561Z       "testes": [
+2026-12-03T11:05:13.9396728Z         {
+2026-12-03T11:05:13.9396885Z           "detalhe": "",
+2026-12-03T11:05:13.9397064Z           "id": "T01",
+2026-12-03T11:05:13.9397237Z           "ms": 0.004,
+2026-12-03T11:05:13.9397414Z           "nome": "versao",
+2026-12-03T11:05:13.9397617Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9397808Z         },
+2026-12-03T11:05:13.9397958Z         {
+2026-12-03T11:05:13.9398114Z           "detalhe": "",
+2026-12-03T11:05:13.9398289Z           "id": "T02",
+2026-12-03T11:05:13.9398459Z           "ms": 0.058,
+2026-12-03T11:05:13.9398634Z           "nome": "criar_destruir",
+2026-12-03T11:05:13.9398840Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9399027Z         },
+2026-12-03T11:05:13.9399176Z         {
+2026-12-03T11:05:13.9399334Z           "detalhe": "",
+2026-12-03T11:05:13.9399514Z           "id": "T03",
+2026-12-03T11:05:13.9399679Z           "ms": 5.852,
+2026-12-03T11:05:13.9399864Z           "nome": "configuracao_versionada",
+2026-12-03T11:05:13.9400093Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9400284Z         },
+2026-12-03T11:05:13.9400436Z         {
+2026-12-03T11:05:13.9400585Z           "detalhe": "",
+2026-12-03T11:05:13.9400762Z           "id": "T04",
+2026-12-03T11:05:13.9400929Z           "ms": 0.049,
+2026-12-03T11:05:13.9401112Z           "nome": "texto_utf8_ida_volta",
+2026-12-03T11:05:13.9401328Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9401523Z         },
+2026-12-03T11:05:13.9401671Z         {
+2026-12-03T11:05:13.9401826Z           "detalhe": "",
+2026-12-03T11:05:13.9401997Z           "id": "T05",
+2026-12-03T11:05:13.9402167Z           "ms": 0.209,
+2026-12-03T11:05:13.9402359Z           "nome": "transformacao_ida_volta",
+2026-12-03T11:05:13.9402576Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9402764Z         },
+2026-12-03T11:05:13.9402912Z         {
+2026-12-03T11:05:13.9403066Z           "detalhe": "",
+2026-12-03T11:05:13.9403243Z           "id": "T06",
+2026-12-03T11:05:13.9403420Z           "ms": 0.018,
+2026-12-03T11:05:13.9403649Z           "nome": "subdivisao_e_propriedade",
+2026-12-03T11:05:13.9403881Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9404066Z         },
+2026-12-03T11:05:13.9404216Z         {
+2026-12-03T11:05:13.9404484Z           "detalhe": "",
+2026-12-03T11:05:13.9404661Z           "id": "T07",
+2026-12-03T11:05:13.9404832Z           "ms": 0.027,
+2026-12-03T11:05:13.9405030Z           "nome": "excecoes_cpp_contidas",
+2026-12-03T11:05:13.9405258Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9405460Z         },
+2026-12-03T11:05:13.9405623Z         {
+2026-12-03T11:05:13.9405783Z           "detalhe": "",
+2026-12-03T11:05:13.9405966Z           "id": "T08",
+2026-12-03T11:05:13.9406138Z           "ms": 0.14,
+2026-12-03T11:05:13.9406401Z           "nome": "erro_por_thread",
+2026-12-03T11:05:13.9406621Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9406817Z         },
+2026-12-03T11:05:13.9406968Z         {
+2026-12-03T11:05:13.9407125Z           "detalhe": "",
+2026-12-03T11:05:13.9407407Z           "id": "T09",
+2026-12-03T11:05:13.9407578Z           "ms": 0.097,
+2026-12-03T11:05:13.9407780Z           "nome": "cancelamento_e_reentrancia",
+2026-12-03T11:05:13.9408030Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9408300Z         },
+2026-12-03T11:05:13.9408453Z         {
+2026-12-03T11:05:13.9408614Z           "detalhe": "",
+2026-12-03T11:05:13.9408793Z           "id": "T10",
+2026-12-03T11:05:13.9408966Z           "ms": 0.042,
+2026-12-03T11:05:13.9409145Z           "nome": "excecao_d_no_callback",
+2026-12-03T11:05:13.9409362Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9409550Z         },
+2026-12-03T11:05:13.9409703Z         {
+2026-12-03T11:05:13.9409855Z           "detalhe": "",
+2026-12-03T11:05:13.9410040Z           "id": "T11",
+2026-12-03T11:05:13.9410208Z           "ms": 12.24,
+2026-12-03T11:05:13.9410382Z           "nome": "concorrencia",
+2026-12-03T11:05:13.9410580Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9410769Z         },
+2026-12-03T11:05:13.9410921Z         {
+2026-12-03T11:05:13.9411073Z           "detalhe": "",
+2026-12-03T11:05:13.9411248Z           "id": "T12",
+2026-12-03T11:05:13.9411418Z           "ms": 0.392,
+2026-12-03T11:05:13.9411600Z           "nome": "gc_durante_callback",
+2026-12-03T11:05:13.9411826Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9412020Z         }
+2026-12-03T11:05:13.9412168Z       ]
+2026-12-03T11:05:13.9412320Z     },
+2026-12-03T11:05:13.9412476Z     "dinamico": {
+2026-12-03T11:05:13.9412651Z       "abi_versao": "1.0",
+2026-12-03T11:05:13.9412843Z       "aprovados": 17,
+2026-12-03T11:05:13.9413025Z       "compilador_d": "LDC 2110",
+2026-12-03T11:05:13.9413312Z       "concorrencia_mesmo_handle": "mesmo handle: 35152 OK, 4848 BUSY em 40000",
+2026-12-03T11:05:13.9413732Z       "digest_sha256": "748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4",
+2026-12-03T11:05:13.9414060Z       "fatal": "",
+2026-12-03T11:05:13.9414241Z       "medicoes": {
+2026-12-03T11:05:13.9414440Z         "ambiente": "runner GitHub ubuntu-24.04",
+2026-12-03T11:05:13.9414689Z         "chamada_trivial_abi_version": {
+2026-12-03T11:05:13.9414907Z           "amostras": 200,
+2026-12-03T11:05:13.9415096Z           "p50": 2.16,
+2026-12-03T11:05:13.9415268Z           "p95": 2.16,
+2026-12-03T11:05:13.9415447Z           "unidade": "ns/chamada"
+2026-12-03T11:05:13.9415638Z         },
+2026-12-03T11:05:13.9415797Z         "create_destroy": {
+2026-12-03T11:05:13.9415993Z           "amostras": 200,
+2026-12-03T11:05:13.9416172Z           "p50": 18.9,
+2026-12-03T11:05:13.9416434Z           "p95": 18.9,
+2026-12-03T11:05:13.9416609Z           "unidade": "ns/par"
+2026-12-03T11:05:13.9416795Z         },
+2026-12-03T11:05:13.9417106Z         "nota": "medição de diagnóstico; não é hardware de referência da Q01",
+2026-12-03T11:05:13.9417405Z         "subdivide_64x2^8_com_free": {
+2026-12-03T11:05:13.9417694Z           "amostras": 100,
+2026-12-03T11:05:13.9417872Z           "p50": 20.3,
+2026-12-03T11:05:13.9418040Z           "p95": 20.5,
+2026-12-03T11:05:13.9418261Z           "unidade": "us/operação"
+2026-12-03T11:05:13.9418457Z         },
+2026-12-03T11:05:13.9418626Z         "transform_4096_vertices": {
+2026-12-03T11:05:13.9418845Z           "amostras": 300,
+2026-12-03T11:05:13.9419141Z           "p50": 10.2,
+2026-12-03T11:05:13.9419310Z           "p95": 10.2,
+2026-12-03T11:05:13.9419519Z           "unidade": "us/operação"
+2026-12-03T11:05:13.9419716Z         }
+2026-12-03T11:05:13.9419867Z       },
+2026-12-03T11:05:13.9420027Z       "modo": "dinamico",
+2026-12-03T11:05:13.9420212Z       "observacoes": [
+2026-12-03T11:05:13.9420383Z         {
+2026-12-03T11:05:13.9420571Z           "descricao": "bindbc_caminho_absoluto_unicode",
+2026-12-03T11:05:13.9420823Z           "id": "O01",
+2026-12-03T11:05:13.9421010Z           "resultado": "carregou"
+2026-12-03T11:05:13.9421200Z         }
+2026-12-03T11:05:13.9421350Z       ],
+2026-12-03T11:05:13.9421518Z       "plataforma": "linux-x86_64",
+2026-12-03T11:05:13.9421727Z       "reprovados": 0,
+2026-12-03T11:05:13.9422015Z       "resultado": "aprovado",
+2026-12-03T11:05:13.9422212Z       "schema_version": 1,
+2026-12-03T11:05:13.9422396Z       "testes": [
+2026-12-03T11:05:13.9422557Z         {
+2026-12-03T11:05:13.9422715Z           "detalhe": "",
+2026-12-03T11:05:13.9422901Z           "id": "L01",
+2026-12-03T11:05:13.9423078Z           "ms": 0.112,
+2026-12-03T11:05:13.9423267Z           "nome": "modulo_ausente_fallback",
+2026-12-03T11:05:13.9423496Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9423686Z         },
+2026-12-03T11:05:13.9423838Z         {
+2026-12-03T11:05:13.9423996Z           "detalhe": "",
+2026-12-03T11:05:13.9424173Z           "id": "L02",
+2026-12-03T11:05:13.9424344Z           "ms": 0.829,
+2026-12-03T11:05:13.9424536Z           "nome": "versao_maior_incompativel",
+2026-12-03T11:05:13.9424761Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9424949Z         },
+2026-12-03T11:05:13.9425101Z         {
+2026-12-03T11:05:13.9425256Z           "detalhe": "",
+2026-12-03T11:05:13.9425430Z           "id": "L03",
+2026-12-03T11:05:13.9425602Z           "ms": 0.076,
+2026-12-03T11:05:13.9425782Z           "nome": "simbolo_ausente",
+2026-12-03T11:05:13.9425993Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9426182Z         },
+2026-12-03T11:05:13.9426417Z         {
+2026-12-03T11:05:13.9426572Z           "detalhe": "",
+2026-12-03T11:05:13.9426747Z           "id": "L04",
+2026-12-03T11:05:13.9426922Z           "ms": 0.06,
+2026-12-03T11:05:13.9427133Z           "nome": "bindbc_nome_simples_pasta_unicode",
+2026-12-03T11:05:13.9427375Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9427562Z         },
+2026-12-03T11:05:13.9427712Z         {
+2026-12-03T11:05:13.9427865Z           "detalhe": "",
+2026-12-03T11:05:13.9428038Z           "id": "L05",
+2026-12-03T11:05:13.9428209Z           "ms": 0.041,
+2026-12-03T11:05:13.9428407Z           "nome": "nativo_caminho_absoluto_unicode",
+2026-12-03T11:05:13.9428643Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9428835Z         },
+2026-12-03T11:05:13.9428990Z         {
+2026-12-03T11:05:13.9429157Z           "detalhe": "",
+2026-12-03T11:05:13.9429329Z           "id": "T01",
+2026-12-03T11:05:13.9429498Z           "ms": 0.0,
+2026-12-03T11:05:13.9429573Z           "nome": "versao",
+2026-12-03T11:05:13.9429659Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9429724Z         },
+2026-12-03T11:05:13.9429798Z         {
+2026-12-03T11:05:13.9429877Z           "detalhe": "",
+2026-12-03T11:05:13.9429947Z           "id": "T02",
+2026-12-03T11:05:13.9430019Z           "ms": 0.043,
+2026-12-03T11:05:13.9430097Z           "nome": "criar_destruir",
+2026-12-03T11:05:13.9430180Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9430245Z         },
+2026-12-03T11:05:13.9430316Z         {
+2026-12-03T11:05:13.9430388Z           "detalhe": "",
+2026-12-03T11:05:13.9430465Z           "id": "T03",
+2026-12-03T11:05:13.9430542Z           "ms": 5.839,
+2026-12-03T11:05:13.9430629Z           "nome": "configuracao_versionada",
+2026-12-03T11:05:13.9430710Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9430778Z         },
+2026-12-03T11:05:13.9430846Z         {
+2026-12-03T11:05:13.9430917Z           "detalhe": "",
+2026-12-03T11:05:13.9430993Z           "id": "T04",
+2026-12-03T11:05:13.9431060Z           "ms": 0.038,
+2026-12-03T11:05:13.9431259Z           "nome": "texto_utf8_ida_volta",
+2026-12-03T11:05:13.9431344Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9431408Z         },
+2026-12-03T11:05:13.9431477Z         {
+2026-12-03T11:05:13.9431548Z           "detalhe": "",
+2026-12-03T11:05:13.9431623Z           "id": "T05",
+2026-12-03T11:05:13.9431691Z           "ms": 0.213,
+2026-12-03T11:05:13.9431788Z           "nome": "transformacao_ida_volta",
+2026-12-03T11:05:13.9431872Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9431935Z         },
+2026-12-03T11:05:13.9432007Z         {
+2026-12-03T11:05:13.9432077Z           "detalhe": "",
+2026-12-03T11:05:13.9432153Z           "id": "T06",
+2026-12-03T11:05:13.9432220Z           "ms": 0.018,
+2026-12-03T11:05:13.9432318Z           "nome": "subdivisao_e_propriedade",
+2026-12-03T11:05:13.9432490Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9432564Z         },
+2026-12-03T11:05:13.9432635Z         {
+2026-12-03T11:05:13.9432705Z           "detalhe": "",
+2026-12-03T11:05:13.9432782Z           "id": "T07",
+2026-12-03T11:05:13.9432849Z           "ms": 0.019,
+2026-12-03T11:05:13.9432942Z           "nome": "excecoes_cpp_contidas",
+2026-12-03T11:05:13.9433019Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9433093Z         },
+2026-12-03T11:05:13.9433161Z         {
+2026-12-03T11:05:13.9433231Z           "detalhe": "",
+2026-12-03T11:05:13.9433307Z           "id": "T08",
+2026-12-03T11:05:13.9433379Z           "ms": 0.144,
+2026-12-03T11:05:13.9433463Z           "nome": "erro_por_thread",
+2026-12-03T11:05:13.9433536Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9433612Z         },
+2026-12-03T11:05:13.9433679Z         {
+2026-12-03T11:05:13.9433766Z           "detalhe": "",
+2026-12-03T11:05:13.9433844Z           "id": "T09",
+2026-12-03T11:05:13.9433921Z           "ms": 0.1,
+2026-12-03T11:05:13.9434020Z           "nome": "cancelamento_e_reentrancia",
+2026-12-03T11:05:13.9434095Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9434166Z         },
+2026-12-03T11:05:13.9434233Z         {
+2026-12-03T11:05:13.9434311Z           "detalhe": "",
+2026-12-03T11:05:13.9434378Z           "id": "T10",
+2026-12-03T11:05:13.9434454Z           "ms": 0.048,
+2026-12-03T11:05:13.9434543Z           "nome": "excecao_d_no_callback",
+2026-12-03T11:05:13.9434619Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9434689Z         },
+2026-12-03T11:05:13.9434753Z         {
+2026-12-03T11:05:13.9434834Z           "detalhe": "",
+2026-12-03T11:05:13.9434902Z           "id": "T11",
+2026-12-03T11:05:13.9434979Z           "ms": 13.835,
+2026-12-03T11:05:13.9435061Z           "nome": "concorrencia",
+2026-12-03T11:05:13.9435139Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9435210Z         },
+2026-12-03T11:05:13.9435274Z         {
+2026-12-03T11:05:13.9435355Z           "detalhe": "",
+2026-12-03T11:05:13.9435423Z           "id": "T12",
+2026-12-03T11:05:13.9435498Z           "ms": 0.394,
+2026-12-03T11:05:13.9435582Z           "nome": "gc_durante_callback",
+2026-12-03T11:05:13.9435666Z           "resultado": "aprovado"
+2026-12-03T11:05:13.9435735Z         }
+2026-12-03T11:05:13.9435800Z       ]
+2026-12-03T11:05:13.9435873Z     }
+2026-12-03T11:05:13.9435939Z   },
+2026-12-03T11:05:13.9436015Z   "digests": {
+2026-12-03T11:05:13.9436193Z     "estatico": "748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4",
+2026-12-03T11:05:13.9436538Z     "dinamico": "748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4"
+2026-12-03T11:05:13.9436610Z   },
+2026-12-03T11:05:13.9436690Z   "digests_iguais": true,
+2026-12-03T11:05:13.9436766Z   "passos": {
+2026-12-03T11:05:13.9436842Z     "cmake_configurar": {
+2026-12-03T11:05:13.9437351Z       "comando": "cmake -S /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/modulo -B /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/cmake -DCMAKE_BUILD_TYPE=Release",
+2026-12-03T11:05:13.9437433Z       "codigo_saida": 0,
+2026-12-03T11:05:13.9437512Z       "segundos": 2.171,
+2026-12-03T11:05:13.9437755Z       "log": "artifacts/abi-piloto-logs/cmake-configurar.log"
+2026-12-03T11:05:13.9437825Z     },
+2026-12-03T11:05:13.9437911Z     "cmake_compilar": {
+2026-12-03T11:05:13.9438195Z       "comando": "cmake --build /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/cmake --config Release",
+2026-12-03T11:05:13.9438275Z       "codigo_saida": 0,
+2026-12-03T11:05:13.9438347Z       "segundos": 9.076,
+2026-12-03T11:05:13.9438480Z       "log": "artifacts/abi-piloto-logs/cmake-compilar.log"
+2026-12-03T11:05:13.9438553Z     },
+2026-12-03T11:05:13.9438627Z     "dub_estatico": {
+2026-12-03T11:05:13.9439052Z       "comando": "dub build --root /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/d --skip-registry=all --compiler=ldc2 --build=release --config=estatico --force",
+2026-12-03T11:05:13.9439216Z       "codigo_saida": 0,
+2026-12-03T11:05:13.9439295Z       "segundos": 3.884,
+2026-12-03T11:05:13.9439404Z       "log": "artifacts/abi-piloto-logs/dub-estatico.log"
+2026-12-03T11:05:13.9439478Z     },
+2026-12-03T11:05:13.9439562Z     "dub_dinamico": {
+2026-12-03T11:05:13.9439957Z       "comando": "dub build --root /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/d --skip-registry=all --compiler=ldc2 --build=release --config=dinamico --force",
+2026-12-03T11:05:13.9440039Z       "codigo_saida": 0,
+2026-12-03T11:05:13.9440107Z       "segundos": 4.024,
+2026-12-03T11:05:13.9440218Z       "log": "artifacts/abi-piloto-logs/dub-dinamico.log"
+2026-12-03T11:05:13.9440282Z     },
+2026-12-03T11:05:13.9440366Z     "executar_estatico": {
+2026-12-03T11:05:13.9441031Z       "comando": "/home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/d/ivt-abi-teste-estatico --relatorio /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/relatorio-estatico.json --ambiente runner GitHub ubuntu-24.04 --medir",
+2026-12-03T11:05:13.9441106Z       "codigo_saida": 0,
+2026-12-03T11:05:13.9441182Z       "segundos": 0.034,
+2026-12-03T11:05:13.9441303Z       "log": "artifacts/abi-piloto-logs/executar-estatico.log"
+2026-12-03T11:05:13.9441377Z     },
+2026-12-03T11:05:13.9441451Z     "executar_dinamico": {
+2026-12-03T11:05:13.9443035Z       "comando": "/home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/execução-ç/ivt-abi-teste-dinamico --modulo libivt_piloto.so --variante-v2 libivt_piloto_v2.so --variante-incompleta libivt_piloto_incompleto.so --caminho-absoluto /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/módulos ação/libivt_piloto.so --relatorio /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/relatorio-dinamico.json --ambiente runner GitHub ubuntu-24.04 --medir",
+2026-12-03T11:05:13.9443122Z       "codigo_saida": 0,
+2026-12-03T11:05:13.9443197Z       "segundos": 0.039,
+2026-12-03T11:05:13.9443325Z       "log": "artifacts/abi-piloto-logs/executar-dinamico.log"
+2026-12-03T11:05:13.9443397Z     }
+2026-12-03T11:05:13.9443472Z   },
+2026-12-03T11:05:13.9443549Z   "falhas": [],
+2026-12-03T11:05:13.9443626Z   "resultado": "aprovado"
+2026-12-03T11:05:13.9443699Z }
+2026-12-03T11:05:13.9443811Z ===== artifacts/abi-piloto-logs/cmake-compilar.log
+2026-12-03T11:05:13.9444137Z $ cmake --build /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/cmake --config Release
+2026-12-03T11:05:13.9444328Z [ 11%] Building CXX object CMakeFiles/ivt_piloto_estatico.dir/src/ivt_piloto.cpp.o
+2026-12-03T11:05:13.9444465Z [ 22%] Linking CXX static library saida/libivt_piloto_estatico.a
+2026-12-03T11:05:13.9444551Z [ 22%] Built target ivt_piloto_estatico
+2026-12-03T11:05:13.9444708Z [ 33%] Building CXX object CMakeFiles/ivt_piloto.dir/src/ivt_piloto.cpp.o
+2026-12-03T11:05:13.9444820Z [ 44%] Linking CXX shared library saida/libivt_piloto.so
+2026-12-03T11:05:13.9444909Z [ 44%] Built target ivt_piloto
+2026-12-03T11:05:13.9445065Z [ 55%] Building CXX object CMakeFiles/ivt_piloto_v2.dir/src/ivt_piloto.cpp.o
+2026-12-03T11:05:13.9445190Z [ 66%] Linking CXX shared library saida/libivt_piloto_v2.so
+2026-12-03T11:05:13.9445275Z [ 66%] Built target ivt_piloto_v2
+2026-12-03T11:05:13.9445530Z [ 77%] Building CXX object CMakeFiles/ivt_piloto_incompleto.dir/src/ivt_piloto.cpp.o
+2026-12-03T11:05:13.9445672Z [ 88%] Linking CXX shared library saida/libivt_piloto_incompleto.so
+2026-12-03T11:05:13.9445764Z [ 88%] Built target ivt_piloto_incompleto
+2026-12-03T11:05:13.9445945Z [100%] Building C object CMakeFiles/ivt_piloto_cabecalho_c.dir/src/cabecalho_c.c.o
+2026-12-03T11:05:13.9446040Z [100%] Built target ivt_piloto_cabecalho_c
+2026-12-03T11:05:13.9446049Z 
+2026-12-03T11:05:13.9446120Z [exit 0]
+2026-12-03T11:05:13.9446240Z ===== artifacts/abi-piloto-logs/cmake-configurar.log
+2026-12-03T11:05:13.9446804Z $ cmake -S /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/modulo -B /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/cmake -DCMAKE_BUILD_TYPE=Release
+2026-12-03T11:05:13.9447009Z -- The C compiler identification is GNU 13.3.0
+2026-12-03T11:05:13.9447110Z -- The CXX compiler identification is GNU 13.3.0
+2026-12-03T11:05:13.9447204Z -- Detecting C compiler ABI info
+2026-12-03T11:05:13.9447302Z -- Detecting C compiler ABI info - done
+2026-12-03T11:05:13.9447417Z -- Check for working C compiler: /usr/bin/cc - skipped
+2026-12-03T11:05:13.9447507Z -- Detecting C compile features
+2026-12-03T11:05:13.9447593Z -- Detecting C compile features - done
+2026-12-03T11:05:13.9447686Z -- Detecting CXX compiler ABI info
+2026-12-03T11:05:13.9447776Z -- Detecting CXX compiler ABI info - done
+2026-12-03T11:05:13.9447900Z -- Check for working CXX compiler: /usr/bin/c++ - skipped
+2026-12-03T11:05:13.9447986Z -- Detecting CXX compile features
+2026-12-03T11:05:13.9448073Z -- Detecting CXX compile features - done
+2026-12-03T11:05:13.9448159Z -- Configuring done (2.1s)
+2026-12-03T11:05:13.9448237Z -- Generating done (0.0s)
+2026-12-03T11:05:13.9448498Z -- Build files have been written to: /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/cmake
+2026-12-03T11:05:13.9448504Z 
+2026-12-03T11:05:13.9448571Z [exit 0]
+2026-12-03T11:05:13.9448681Z ===== artifacts/abi-piloto-logs/dub-dinamico.log
+2026-12-03T11:05:13.9449075Z $ dub build --root /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/d --skip-registry=all --compiler=ldc2 --build=release --config=dinamico --force
+2026-12-03T11:05:13.9449208Z     Starting Performing "release" build using ldc2 for x86_64.
+2026-12-03T11:05:13.9449346Z     Building bindbc-loader 1.0.3: building configuration [noBC]
+2026-12-03T11:05:13.9449492Z     Building ivt-abi-piloto ~master: building configuration [dinamico]
+2026-12-03T11:05:13.9449589Z      Linking ivt-abi-teste-dinamico
+2026-12-03T11:05:13.9449594Z 
+2026-12-03T11:05:13.9449666Z [exit 0]
+2026-12-03T11:05:13.9449762Z ===== artifacts/abi-piloto-logs/dub-estatico.log
+2026-12-03T11:05:13.9450131Z $ dub build --root /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/d --skip-registry=all --compiler=ldc2 --build=release --config=estatico --force
+2026-12-03T11:05:13.9450255Z     Starting Performing "release" build using ldc2 for x86_64.
+2026-12-03T11:05:13.9450403Z     Building ivt-abi-piloto ~master: building configuration [estatico]
+2026-12-03T11:05:13.9450491Z      Linking ivt-abi-teste-estatico
+2026-12-03T11:05:13.9450496Z 
+2026-12-03T11:05:13.9450562Z [exit 0]
+2026-12-03T11:05:13.9450677Z ===== artifacts/abi-piloto-logs/executar-dinamico.log
+2026-12-03T11:05:13.9452191Z $ /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/execução-ç/ivt-abi-teste-dinamico --modulo libivt_piloto.so --variante-v2 libivt_piloto_v2.so --variante-incompleta libivt_piloto_incompleto.so --caminho-absoluto /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/módulos ação/libivt_piloto.so --relatorio /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/relatorio-dinamico.json --ambiente runner GitHub ubuntu-24.04 --medir
+2026-12-03T11:05:13.9452320Z L01 modulo_ausente_fallback      aprovado      0.11 ms 
+2026-12-03T11:05:13.9452434Z L02 versao_maior_incompativel    aprovado      0.83 ms 
+2026-12-03T11:05:13.9452658Z L03 simbolo_ausente              aprovado      0.08 ms 
+2026-12-03T11:05:13.9452789Z L04 bindbc_nome_simples_pasta_unicode aprovado      0.06 ms 
+2026-12-03T11:05:13.9452906Z L05 nativo_caminho_absoluto_unicode aprovado      0.04 ms 
+2026-12-03T11:05:13.9453008Z T01 versao                       aprovado      0.00 ms 
+2026-12-03T11:05:13.9453113Z T02 criar_destruir               aprovado      0.04 ms 
+2026-12-03T11:05:13.9453217Z T03 configuracao_versionada      aprovado      5.84 ms 
+2026-12-03T11:05:13.9453324Z T04 texto_utf8_ida_volta         aprovado      0.04 ms 
+2026-12-03T11:05:13.9453426Z T05 transformacao_ida_volta      aprovado      0.21 ms 
+2026-12-03T11:05:13.9453533Z T06 subdivisao_e_propriedade     aprovado      0.02 ms 
+2026-12-03T11:05:13.9453632Z T07 excecoes_cpp_contidas        aprovado      0.02 ms 
+2026-12-03T11:05:13.9453821Z T08 erro_por_thread              aprovado      0.14 ms 
+2026-12-03T11:05:13.9453930Z T09 cancelamento_e_reentrancia   aprovado      0.10 ms 
+2026-12-03T11:05:13.9454034Z T10 excecao_d_no_callback        aprovado      0.05 ms 
+2026-12-03T11:05:13.9454139Z T11 concorrencia                 aprovado     13.84 ms 
+2026-12-03T11:05:13.9454238Z T12 gc_durante_callback          aprovado      0.39 ms 
+2026-12-03T11:05:13.9454412Z O01 bindbc_caminho_absoluto_unicode observação: carregou
+2026-12-03T11:05:13.9454674Z modo dinamico: 17 aprovados, 0 reprovados; digest 748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4
+2026-12-03T11:05:13.9454693Z 
+2026-12-03T11:05:13.9454762Z [exit 0]
+2026-12-03T11:05:13.9454878Z ===== artifacts/abi-piloto-logs/executar-estatico.log
+2026-12-03T11:05:13.9455510Z $ /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/d/ivt-abi-teste-estatico --relatorio /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/relatorio-estatico.json --ambiente runner GitHub ubuntu-24.04 --medir
+2026-12-03T11:05:13.9455620Z T01 versao                       aprovado      0.00 ms 
+2026-12-03T11:05:13.9455721Z T02 criar_destruir               aprovado      0.06 ms 
+2026-12-03T11:05:13.9455835Z T03 configuracao_versionada      aprovado      5.85 ms 
+2026-12-03T11:05:13.9455940Z T04 texto_utf8_ida_volta         aprovado      0.05 ms 
+2026-12-03T11:05:13.9456042Z T05 transformacao_ida_volta      aprovado      0.21 ms 
+2026-12-03T11:05:13.9456153Z T06 subdivisao_e_propriedade     aprovado      0.02 ms 
+2026-12-03T11:05:13.9456254Z T07 excecoes_cpp_contidas        aprovado      0.03 ms 
+2026-12-03T11:05:13.9456460Z T08 erro_por_thread              aprovado      0.14 ms 
+2026-12-03T11:05:13.9456565Z T09 cancelamento_e_reentrancia   aprovado      0.10 ms 
+2026-12-03T11:05:13.9456674Z T10 excecao_d_no_callback        aprovado      0.04 ms 
+2026-12-03T11:05:13.9456777Z T11 concorrencia                 aprovado     12.24 ms 
+2026-12-03T11:05:13.9456881Z T12 gc_durante_callback          aprovado      0.39 ms 
+2026-12-03T11:05:13.9457137Z modo estatico: 12 aprovados, 0 reprovados; digest 748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4
+2026-12-03T11:05:13.9457143Z 
+2026-12-03T11:05:13.9457210Z [exit 0]
+2026-12-03T11:05:13.9457327Z ===== artifacts/abi-piloto-asan-logs/cmake-compilar.log
+2026-12-03T11:05:13.9457582Z $ cmake --build /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/cmake --config Release
+2026-12-03T11:05:13.9457762Z [ 11%] Building CXX object CMakeFiles/ivt_piloto_estatico.dir/src/ivt_piloto.cpp.o
+2026-12-03T11:05:13.9457895Z [ 22%] Linking CXX static library saida/libivt_piloto_estatico.a
+2026-12-03T11:05:13.9457981Z [ 22%] Built target ivt_piloto_estatico
+2026-12-03T11:05:13.9458134Z [ 33%] Building CXX object CMakeFiles/ivt_piloto.dir/src/ivt_piloto.cpp.o
+2026-12-03T11:05:13.9458242Z [ 44%] Linking CXX shared library saida/libivt_piloto.so
+2026-12-03T11:05:13.9458333Z [ 44%] Built target ivt_piloto
+2026-12-03T11:05:13.9458499Z [ 55%] Building CXX object CMakeFiles/ivt_piloto_v2.dir/src/ivt_piloto.cpp.o
+2026-12-03T11:05:13.9458615Z [ 66%] Linking CXX shared library saida/libivt_piloto_v2.so
+2026-12-03T11:05:13.9458806Z [ 66%] Built target ivt_piloto_v2
+2026-12-03T11:05:13.9458982Z [ 77%] Building CXX object CMakeFiles/ivt_piloto_incompleto.dir/src/ivt_piloto.cpp.o
+2026-12-03T11:05:13.9459138Z [ 88%] Linking CXX shared library saida/libivt_piloto_incompleto.so
+2026-12-03T11:05:13.9459230Z [ 88%] Built target ivt_piloto_incompleto
+2026-12-03T11:05:13.9459405Z [100%] Building C object CMakeFiles/ivt_piloto_cabecalho_c.dir/src/cabecalho_c.c.o
+2026-12-03T11:05:13.9459506Z [100%] Built target ivt_piloto_cabecalho_c
+2026-12-03T11:05:13.9459511Z 
+2026-12-03T11:05:13.9459579Z [exit 0]
+2026-12-03T11:05:13.9459712Z ===== artifacts/abi-piloto-asan-logs/cmake-configurar.log
+2026-12-03T11:05:13.9460207Z $ cmake -S /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/modulo -B /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/cmake -DCMAKE_BUILD_TYPE=Release -DIVT_SANITIZE=ON
+2026-12-03T11:05:13.9460415Z -- The C compiler identification is GNU 13.3.0
+2026-12-03T11:05:13.9460518Z -- The CXX compiler identification is GNU 13.3.0
+2026-12-03T11:05:13.9460605Z -- Detecting C compiler ABI info
+2026-12-03T11:05:13.9460701Z -- Detecting C compiler ABI info - done
+2026-12-03T11:05:13.9460810Z -- Check for working C compiler: /usr/bin/cc - skipped
+2026-12-03T11:05:13.9460897Z -- Detecting C compile features
+2026-12-03T11:05:13.9460982Z -- Detecting C compile features - done
+2026-12-03T11:05:13.9461073Z -- Detecting CXX compiler ABI info
+2026-12-03T11:05:13.9461166Z -- Detecting CXX compiler ABI info - done
+2026-12-03T11:05:13.9461282Z -- Check for working CXX compiler: /usr/bin/c++ - skipped
+2026-12-03T11:05:13.9461371Z -- Detecting CXX compile features
+2026-12-03T11:05:13.9461458Z -- Detecting CXX compile features - done
+2026-12-03T11:05:13.9461547Z -- Configuring done (0.2s)
+2026-12-03T11:05:13.9461629Z -- Generating done (0.0s)
+2026-12-03T11:05:13.9461883Z -- Build files have been written to: /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/cmake
+2026-12-03T11:05:13.9461888Z 
+2026-12-03T11:05:13.9461962Z [exit 0]
+2026-12-03T11:05:13.9462073Z ===== artifacts/abi-piloto-asan-logs/dub-dinamico.log
+2026-12-03T11:05:13.9462462Z $ dub build --root /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/d --skip-registry=all --compiler=ldc2 --build=release --config=dinamico --force
+2026-12-03T11:05:13.9462595Z     Starting Performing "release" build using ldc2 for x86_64.
+2026-12-03T11:05:13.9462733Z     Building bindbc-loader 1.0.3: building configuration [noBC]
+2026-12-03T11:05:13.9462887Z     Building ivt-abi-piloto ~master: building configuration [dinamico]
+2026-12-03T11:05:13.9462974Z      Linking ivt-abi-teste-dinamico
+2026-12-03T11:05:13.9462979Z 
+2026-12-03T11:05:13.9463052Z [exit 0]
+2026-12-03T11:05:13.9463156Z ===== artifacts/abi-piloto-asan-logs/dub-estatico.log
+2026-12-03T11:05:13.9463529Z $ dub build --root /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/d --skip-registry=all --compiler=ldc2 --build=release --config=estatico --force
+2026-12-03T11:05:13.9463658Z     Starting Performing "release" build using ldc2 for x86_64.
+2026-12-03T11:05:13.9463797Z     Building ivt-abi-piloto ~master: building configuration [estatico]
+2026-12-03T11:05:13.9463886Z      Linking ivt-abi-teste-estatico
+2026-12-03T11:05:13.9463891Z 
+2026-12-03T11:05:13.9463954Z [exit 0]
+2026-12-03T11:05:13.9464083Z ===== artifacts/abi-piloto-asan-logs/executar-dinamico.log
+2026-12-03T11:05:13.9465566Z $ /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/execução-ç/ivt-abi-teste-dinamico --modulo libivt_piloto.so --variante-v2 libivt_piloto_v2.so --variante-incompleta libivt_piloto_incompleto.so --caminho-absoluto /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/módulos ação/libivt_piloto.so --relatorio /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/relatorio-dinamico.json --ambiente runner GitHub ubuntu-24.04
+2026-12-03T11:05:13.9465693Z L01 modulo_ausente_fallback      aprovado      0.32 ms 
+2026-12-03T11:05:13.9465878Z L02 versao_maior_incompativel    aprovado      9.22 ms 
+2026-12-03T11:05:13.9465983Z L03 simbolo_ausente              aprovado      0.42 ms 
+2026-12-03T11:05:13.9466121Z L04 bindbc_nome_simples_pasta_unicode aprovado      0.27 ms 
+2026-12-03T11:05:13.9466241Z L05 nativo_caminho_absoluto_unicode aprovado      0.25 ms 
+2026-12-03T11:05:13.9466527Z T01 versao                       aprovado      0.00 ms 
+2026-12-03T11:05:13.9466635Z T02 criar_destruir               aprovado      0.73 ms 
+2026-12-03T11:05:13.9466739Z T03 configuracao_versionada      aprovado     14.58 ms 
+2026-12-03T11:05:13.9466845Z T04 texto_utf8_ida_volta         aprovado      0.71 ms 
+2026-12-03T11:05:13.9466947Z T05 transformacao_ida_volta      aprovado      0.84 ms 
+2026-12-03T11:05:13.9467058Z T06 subdivisao_e_propriedade     aprovado      0.29 ms 
+2026-12-03T11:05:13.9467305Z T07 excecoes_cpp_contidas        aprovado      0.29 ms 
+2026-12-03T11:05:13.9467404Z T08 erro_por_thread              aprovado      0.54 ms 
+2026-12-03T11:05:13.9467520Z T09 cancelamento_e_reentrancia   aprovado      0.73 ms 
+2026-12-03T11:05:13.9467620Z T10 excecao_d_no_callback        aprovado      4.68 ms 
+2026-12-03T11:05:13.9467725Z T11 concorrencia                 aprovado     41.22 ms 
+2026-12-03T11:05:13.9467823Z T12 gc_durante_callback          aprovado      0.58 ms 
+2026-12-03T11:05:13.9467998Z O01 bindbc_caminho_absoluto_unicode observação: carregou
+2026-12-03T11:05:13.9468260Z modo dinamico: 17 aprovados, 0 reprovados; digest 748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4
+2026-12-03T11:05:13.9468356Z -----------------------------------------------------
+2026-12-03T11:05:13.9468442Z Suppressions used:
+2026-12-03T11:05:13.9468520Z   count      bytes template
+2026-12-03T11:05:13.9468628Z       2        117 _D6bindbc6loader9sharedlib6addErr
+2026-12-03T11:05:13.9468724Z -----------------------------------------------------
+2026-12-03T11:05:13.9468738Z 
+2026-12-03T11:05:13.9468742Z 
+2026-12-03T11:05:13.9468810Z [exit 0]
+2026-12-03T11:05:13.9468939Z ===== artifacts/abi-piloto-asan-logs/executar-estatico.log
+2026-12-03T11:05:13.9469541Z $ /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/d/ivt-abi-teste-estatico --relatorio /home/runner/work/inochi-creator/inochi-creator/pilotos/p03-abi/build/relatorio-estatico.json --ambiente runner GitHub ubuntu-24.04
+2026-12-03T11:05:13.9469646Z T01 versao                       aprovado      0.00 ms 
+2026-12-03T11:05:13.9469751Z T02 criar_destruir               aprovado      0.06 ms 
+2026-12-03T11:05:13.9469856Z T03 configuracao_versionada      aprovado      6.13 ms 
+2026-12-03T11:05:13.9469964Z T04 texto_utf8_ida_volta         aprovado      0.04 ms 
+2026-12-03T11:05:13.9470068Z T05 transformacao_ida_volta      aprovado      0.23 ms 
+2026-12-03T11:05:13.9470179Z T06 subdivisao_e_propriedade     aprovado      0.03 ms 
+2026-12-03T11:05:13.9470285Z T07 excecoes_cpp_contidas        aprovado      0.03 ms 
+2026-12-03T11:05:13.9470391Z T08 erro_por_thread              aprovado      0.15 ms 
+2026-12-03T11:05:13.9470505Z T09 cancelamento_e_reentrancia   aprovado      0.12 ms 
+2026-12-03T11:05:13.9470605Z T10 excecao_d_no_callback        aprovado      0.06 ms 
+2026-12-03T11:05:13.9470710Z T11 concorrencia                 aprovado     10.17 ms 
+2026-12-03T11:05:13.9470808Z T12 gc_durante_callback          aprovado      0.43 ms 
+2026-12-03T11:05:13.9471064Z modo estatico: 12 aprovados, 0 reprovados; digest 748E16F7DF3F222E5D53554390A943B5484A948350D7691EE69BD7E59C08D7A4
+2026-12-03T11:05:13.9471068Z 
+2026-12-03T11:05:13.9471134Z [exit 0]
+2026-12-03T11:05:13.9523875Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T11:05:13.9523972Z with:
+2026-12-03T11:05:13.9524066Z   name: abi-piloto-Linux
+2026-12-03T11:05:13.9524387Z   path: artifacts/abi-*.json
+artifacts/abi-piloto-logs/**
+artifacts/abi-piloto-asan-logs/**
+pilotos/p03-abi/build/cmake/saida/**
+
+2026-12-03T11:05:13.9524487Z   if-no-files-found: warn
+2026-12-03T11:05:13.9524563Z   retention-days: 30
+2026-12-03T11:05:13.9524649Z   compression-level: 6
+2026-12-03T11:05:13.9524720Z   overwrite: false
+2026-12-03T11:05:13.9524811Z   include-hidden-files: false
+2026-12-03T11:05:13.9524885Z   archive: true
+2026-12-03T11:05:13.9524949Z env:
+2026-12-03T11:05:13.9525028Z   PYTHONUTF8: 1
+2026-12-03T11:05:13.9525156Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:05:13.9525321Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib/pkgconfig
+2026-12-03T11:05:13.9525439Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:05:13.9525600Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:05:13.9525713Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.17/x64
+2026-12-03T11:05:13.9525843Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.17/x64/lib
+2026-12-03T11:05:13.9526044Z ##[endgroup]
+2026-12-03T11:05:14.0870793Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T11:05:14.0883460Z The least common ancestor is /home/runner/work/inochi-creator/inochi-creator. This will be the root directory of the artifact
+2026-12-03T11:05:14.0883658Z With the provided path, there will be 20 files uploaded
+2026-12-03T11:05:14.0883993Z Artifact name is valid!
+2026-12-03T11:05:14.0884136Z Root directory input is valid!
+2026-12-03T11:05:14.4912518Z Uploading artifact: abi-piloto-Linux.zip
+2026-12-03T11:05:14.4943573Z Beginning upload of artifact content to blob storage
+2026-12-03T11:05:15.0452856Z Uploaded bytes 167241
+2026-12-03T11:05:15.1226477Z Finished uploading artifact content to blob storage!
+2026-12-03T11:05:15.1227426Z SHA256 digest of uploaded artifact is 46c72995c41e93f2baa4ce80d86ec9051c65e64974c59b9336eb1eb913477bc8
+2026-12-03T11:05:15.1228168Z Finalizing artifact upload
+2026-12-03T11:05:15.7256051Z Artifact abi-piloto-Linux successfully finalized. Artifact ID 15711336402
+2026-12-03T11:05:15.7256900Z Artifact abi-piloto-Linux has been successfully uploaded! Final size is 167241 bytes. Artifact ID is 15711336402
+2026-12-03T11:05:15.7260592Z Artifact download URL: https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/47092086109/artifacts/15711336402
+2026-12-03T11:05:15.7457640Z Post job cleanup.
+2026-12-03T11:05:15.8626712Z Post job cleanup.
+2026-12-03T11:05:15.9403019Z [command]/usr/bin/git version
+2026-12-03T11:05:15.9444296Z git version 2.56.1
+2026-12-03T11:05:15.9477793Z Temporarily overriding HOME='/home/runner/work/_temp/c8925ff0-af4e-41ef-8da6-4f1fcf15e3bc' before making global git config changes
+2026-12-03T11:05:15.9478552Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T11:05:15.9483076Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/inochi-creator/inochi-creator
+2026-12-03T11:05:15.9520033Z Removing SSH command configuration
+2026-12-03T11:05:15.9526101Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:05:15.9560663Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:05:15.9796989Z Removing HTTP extra header
+2026-12-03T11:05:15.9800590Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:05:15.9849640Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:05:16.0089501Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:05:16.0095862Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:05:16.0136435Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:05:16.0532546Z Cleaning up orphan processes
+

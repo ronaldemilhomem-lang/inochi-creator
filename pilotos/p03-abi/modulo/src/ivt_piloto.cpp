@@ -288,6 +288,16 @@ IVT_PILOTO_API ivt_status IVT_CALL ivt_piloto_transform(ivt_piloto* handle, cons
         consume_fail_next(handle);
         const float a = matrix6[0], b = matrix6[1], c = matrix6[2];
         const float d = matrix6[3], tx = matrix6[4], ty = matrix6[5];
+        // Validate every result before writing, including when input and output alias.
+        // Finite inputs can still overflow float32; no partial result may escape.
+        for (std::uint64_t i = 0; i < count; ++i) {
+            const float x = in_xy[2 * i], y = in_xy[2 * i + 1];
+            const float next_x = a * x + c * y + tx;
+            const float next_y = b * x + d * y + ty;
+            if (!std::isfinite(next_x) || !std::isfinite(next_y)) {
+                fail(IVT_ERR_LIMIT_EXCEEDED, "resultado fora do intervalo float32 finito");
+            }
+        }
         for (std::uint64_t i = 0; i < count; ++i) {
             const float x = in_xy[2 * i];
             const float y = in_xy[2 * i + 1];

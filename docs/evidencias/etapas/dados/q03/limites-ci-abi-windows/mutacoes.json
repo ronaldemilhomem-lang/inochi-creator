@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "plataforma": "windows-x86_64",
+  "linha_de_base_aprovada": true,
+  "linha_de_base": {
+    "estatico": {
+      "compilou": true,
+      "codigo_saida": 0,
+      "relatorio_gravado": true,
+      "testes_reprovados": [],
+      "fatal": ""
+    },
+    "dinamico": {
+      "compilou": true,
+      "codigo_saida": 0,
+      "relatorio_gravado": true,
+      "testes_reprovados": [],
+      "fatal": ""
+    }
+  },
+  "mutacoes": [
+    {
+      "id": "M01",
+      "regra": "uma operação por handle (BUSY)",
+      "modo": "estatico",
+      "resultado": "detectada",
+      "processo_abortou": false,
+      "compilou": true,
+      "codigo_saida": 1,
+      "relatorio_gravado": true,
+      "testes_reprovados": [
+        "T09"
+      ],
+      "fatal": ""
+    },
+    {
+      "id": "M02",
+      "regra": "buffer insuficiente não é escrito",
+      "modo": "estatico",
+      "resultado": "detectada",
+      "processo_abortou": false,
+      "compilou": true,
+      "codigo_saida": 1,
+      "relatorio_gravado": true,
+      "testes_reprovados": [
+        "T04"
+      ],
+      "fatal": ""
+    },
+    {
+      "id": "M03",
+      "regra": "saída anulada em falha",
+      "modo": "estatico",
+      "resultado": "detectada",
+      "processo_abortou": false,
+      "compilou": true,
+      "codigo_saida": 1,
+      "relatorio_gravado": true,
+      "testes_reprovados": [
+        "T06",
+        "T09"
+      ],
+      "fatal": ""
+    },
+    {
+      "id": "M04",
+      "regra": "nenhum objeto do módulo vaza",
+      "modo": "estatico",
+      "resultado": "detectada",
+      "processo_abortou": false,
+      "compilou": true,
+      "codigo_saida": 1,
+      "relatorio_gravado": true,
+      "testes_reprovados": [
+        "T03",
+        "T06",
+        "T07",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "fatal": ""
+    },
+    {
+      "id": "M05",
+      "regra": "mensagem de erro por thread",
+      "modo": "estatico",
+      "resultado": "detectada",
+      "processo_abortou": false,
+      "compilou": true,
+      "codigo_saida": 1,
+      "relatorio_gravado": true,
+      "testes_reprovados": [
+        "T08"
+      ],
+      "fatal": ""
+    },
+    {
+      "id": "M06",
+      "regra": "sucesso termina com mensagem vazia",
+      "modo": "estatico",
+      "resultado": "detectada",
+      "processo_abortou": false,
+      "compilou": true,
+      "codigo_saida": 1,
+      "relatorio_gravado": true,
+      "testes_reprovados": [
+        "T09"
+      ],
+      "fatal": ""
+    },
+    {
+      "id": "M07",
+      "regra": "cancelamento atendido",
+      "modo": "estatico",
+      "resultado": "detectada",
+      "processo_abortou": false,
+      "compilou": true,
+      "codigo_saida": 1,
+      "relatorio_gravado": true,
+      "testes_reprovados": [
+        "T09"
+      ],
+      "fatal": ""
+    },
+    {
+      "id": "M08",
+      "regra": "UTF-8 validado",
+      "modo": "estatico",
+      "resultado": "detectada",
+      "processo_abortou": false,
+      "compilou": true,
+      "codigo_saida": 1,
+      "relatorio_gravado": true,
+      "testes_reprovados": [
+        "T04"
+      ],
+      "fatal": ""
+    },
+    {
+      "id": "M09",
+      "regra": "exceção de tipo desconhecido contida",
+      "modo": "estatico",
+      "resultado": "detectada",
+      "processo_abortou": true,
+      "compilou": true,
+      "codigo_saida": 3221226505,
+      "relatorio_gravado": false,
+      "testes_reprovados": [],
+      "fatal": ""
+    },
+    {
+      "id": "M10",
+      "regra": "sobreposição parcial recusada",
+      "modo": "estatico",
+      "resultado": "detectada",
+      "processo_abortou": false,
+      "compilou": true,
+      "codigo_saida": 1,
+      "relatorio_gravado": true,
+      "testes_reprovados": [
+        "T05"
+      ],
+      "fatal": ""
+    },
+    {
+      "id": "M11",
+      "regra": "valores não finitos recusados",
+      "modo": "estatico",
+      "resultado": "detectada",
+      "processo_abortou": false,
+      "compilou": true,
+      "codigo_saida": 1,
+      "relatorio_gravado": true,
+      "testes_reprovados": [
+        "T05"
+      ],
+      "fatal": ""
+    },
+    {
+      "id": "M12",
+      "regra": "campos futuros não zerados recusados",
+      "modo": "estatico",
+      "resultado": "detectada",
+      "processo_abortou": false,
+      "compilou": true,
+      "codigo_saida": 1,
+      "relatorio_gravado": true,
+      "testes_reprovados": [
+        "T03"
+      ],
+      "fatal": ""
+    },
+    {
+      "id": "M13",
+      "regra": "limite de vértices do resultado",
+      "modo": "estatico",
+      "resultado": "detectada",
+      "processo_abortou": false,
+      "compilou": true,
+      "codigo_saida": 1,
+      "relatorio_gravado": true,
+      "testes_reprovados": [
+        "T03",
+        "T06"
+      ],
+      "fatal": ""
+    },
+    {
+      "id": "M14",
+      "regra": "exceção D volta ao chamador D",
+      "modo": "estatico",
+      "resultado": "detectada",
+      "processo_abortou": false,
+      "compilou": true,
+      "codigo_saida": 1,
+      "relatorio_gravado": true,
+      "testes_reprovados": [
+        "T10"
+      ],
+      "fatal": ""
+    },
+    {
+      "id": "M15",
+      "regra": "versão maior conferida antes de ligar",
+      "modo": "dinamico",
+      "resultado": "detectada",
+      "processo_abortou": false,
+      "compilou": true,
+      "codigo_saida": 1,
+      "relatorio_gravado": true,
+      "testes_reprovados": [
+        "L02"
+      ],
+      "fatal": ""
+    },
+    {
+      "id": "M16",
+      "regra": "overflow do resultado recusado",
+      "modo": "estatico",
+      "resultado": "detectada",
+      "processo_abortou": false,
+      "compilou": true,
+      "codigo_saida": 1,
+      "relatorio_gravado": true,
+      "testes_reprovados": [
+        "T05"
+      ],
+      "fatal": ""
+    },
+    {
+      "id": "M17",
+      "regra": "overflow não escreve resultado parcial",
+      "modo": "estatico",
+      "resultado": "detectada",
+      "processo_abortou": false,
+      "compilou": true,
+      "codigo_saida": 1,
+      "relatorio_gravado": true,
+      "testes_reprovados": [
+        "T05"
+      ],
+      "fatal": ""
+    }
+  ],
+  "detectadas": 17,
+  "total": 17,
+  "resultado": "aprovado"
+}
+

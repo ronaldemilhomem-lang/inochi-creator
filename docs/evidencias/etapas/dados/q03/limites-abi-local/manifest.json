@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "stage": "Q03",
+  "finding": "Q03-ABI-FINITO-01",
+  "stage_complete": false,
+  "files": {
+    "cmake-compilar.log": {
+      "sha256": "b1c97446c3bd2cb785233609116478b7c5f55971dba1b9babab8c925dfe57de4",
+      "bytes": 968
+    },
+    "cmake-configurar.log": {
+      "sha256": "f7ec0da14105968d7103a61606aa291d869f0c556839d25f64bebf5845b9ff4a",
+      "bytes": 908
+    },
+    "dub-dinamico.log": {
+      "sha256": "46a035c3b0daff4c329803988b3d9f2b2c21a15f2b24db04ea7173a51c52e159",
+      "bytes": 414
+    },
+    "dub-estatico.log": {
+      "sha256": "e811b71bb7e7ac642e53b1d7e3c1ae4d8baa1c8a3dfb78f62a39d581377b46fd",
+      "bytes": 350
+    },
+    "executar-dinamico.log": {
+      "sha256": "c809890c2f67b00825c642d4c991a881928e83270eef93bd82b4b5cff14ab5a7",
+      "bytes": 1884
+    },
+    "executar-estatico.log": {
+      "sha256": "8943ea134d4334cf00d5ea008d8fd27ef7567e7f18e292651cf4ae5f80565d91",
+      "bytes": 1060
+    },
+    "relatorio.json": {
+      "sha256": "8d5bd01a087dd14b93e453db57c30d2612392b77840a630790a1eae6ac00784c",
+      "bytes": 11605
+    }
+  },
+  "result": "reprovado/incompleto: LSan abortou no host local; sem aprovação de vazamentos"
+}

@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "stage": "Q03",
+  "source_commit": "268ca7e836f82c7ae97c002becbec4debe1287c4",
+  "toolchain": {
+    "cmake": "cmake version 3.31.6",
+    "ldc2": "LDC - the LLVM D compiler (1.40.0):",
+    "dub": "DUB version 1.39.0-beta.1, built on Dec 15 2024",
+    "python": "3.13.17",
+    "sistema": "Windows 2022Server AMD64",
+    "cl": "19.44.35230 (x64)",
+    "vctools": "14.44.35207",
+    "windows_sdk": "10.0.26100.0"
+  },
+  "dependencies": {
+    "inochi2d": {
+      "commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+      "tree": "927985bfed8a7c438fc0c7fdbab67a1dfcee9bd4",
+      "patches": [
+        "d2442317d2b61d2b0c5e1d1967676f8a1d3b7fd39862f2363ac09eee248907a9",
+        "4741149321d5b1d0375445e089558d522f375a02ecf9b3b79c82a74bef9840c7",
+        "c445687ee91305aa8d22fbe7acb3c74effaf2395533ec9409b9e1271a1b7a9b4"
+      ]
+    },
+    "imagefmt": {
+      "commit": "6a3a974031843bb99048ab02f216435ceafec03d",
+      "tree": "c619ee4cda644c31ea3c856366375fc07404a65b",
+      "patches": []
+    },
+    "inmath": {
+      "commit": "c126d978e2034675dbd58eb110e735ba91b805ab",
+      "tree": "e7aee84fb8bf157ee47d99eeb87ecc60f655f402",
+      "patches": []
+    },
+    "i2d-opengl": {
+      "commit": "985ab89dd82aafc7f0733e855096a38b4a612762",
+      "tree": "a204d330f5140c504dd225e30bad3ca25990cf19",
+      "patches": []
+    },
+    "fghj": {
+      "commit": "cb73df65e289c820e801c62401c8048c03c806bf",
+      "tree": "f4db6e2e646db186faee9351c153d2522685e4dd",
+      "patches": []
+    },
+    "numem": {
+      "commit": "eec2a935d8cdcae32efce08f8e0023c69b2c38f7",
+      "tree": "3eda895830c8a3986a19177d8c386831d51832e8",
+      "patches": []
+    },
+    "bcaa": {
+      "commit": "88c9ca896e584ce4c25abc1a3b55d198df73daea",
+      "tree": "db10534853220acef8d917d71b8986ca39c43d1c",
+      "patches": []
+    },
+    "mir-core": {
+      "commit": "4397b03a804b0368100e99252016c7b32aa562d1",
+      "tree": "ba93f5ffaa80777aaf5afaa6faceafd754471d3d",
+      "patches": []
+    },
+    "mir-algorithm": {
+      "commit": "ba6d483de5024101d15e3609bd5f3461e4aa1d3a",
+      "tree": "777d1511e9ece4a1cdccc18a378f5faa1e723c30",
+      "patches": []
+    },
+    "bindbc-loader": {
+      "commit": "7a909f39681616399197511d0f002c405c386b5e",
+      "tree": "f92e3ded27762d6f674ec20f6100e31e52bf9495",
+      "patches": []
+    }
+  },
+  "steps": {
+    "configure": {
+      "comando": "cmake -S D:\\a\\inochi-creator\\inochi-creator\\pilotos\\p03-abi\\modulo -B D:\\a\\inochi-creator\\inochi-creator\\build\\integracao-q03\\cmake -G Visual Studio 17 2022 -A x64",
+      "codigo_saida": 0,
+      "segundos": 13.552,
+      "log": "D:/a/inochi-creator/inochi-creator/build/integracao-q03/logs/configure.log",
+      "log_sha256": "2ca20be963fa395da408f26b549698c61e75bde6190fce3ef5c9cd9cc2e1bc85"
+    },
+    "native-build": {
+      "comando": "cmake --build D:\\a\\inochi-creator\\inochi-creator\\build\\integracao-q03\\cmake --config Release",
+      "codigo_saida": 0,
+      "segundos": 7.799,
+      "log": "D:/a/inochi-creator/inochi-creator/build/integracao-q03/logs/native-build.log",
+      "log_sha256": "c568900933bb7348dc6166a9be835424b365872e6745f5808b3b7db5650e9c05"
+    },
+    "d-build": {
+      "comando": "ldc2 -i -release -O -of=D:\\a\\inochi-creator\\inochi-creator\\build\\integracao-q03\\contratos.exe -JD:\\a\\inochi-creator\\inochi-creator\\.deps\\inochi2d\\shaders -ID:\\a\\inochi-creator\\inochi-creator\\tests\\unidade\\source -d-version=InDoesRender -d-version=GL_32 -d-version=GL_ARB_gl_spirv -d-version=GL_KHR_blend_equation_advanced -d-version=GL_ARB_texture_filter_anisotropic -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\inochi2d -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\inochi2d\\source -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\imagefmt -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\inmath -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\i2d-opengl -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\i2d-opengl\\source -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\fghj -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\fghj\\source -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\numem -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\numem\\source -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\bcaa -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\bcaa\\source -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\mir-core -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\mir-core\\source -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\mir-algorithm -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\mir-algorithm\\source -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\bindbc-loader -ID:\\a\\inochi-creator\\inochi-creator\\.deps\\bindbc-loader\\source -ID:\\a\\inochi-creator\\inochi-creator\\pilotos\\p03-abi\\d\\source -d-version=IvtPilotoDinamico -mscrtlib=msvcrt D:\\a\\inochi-creator\\inochi-creator\\tests\\integracao\\source\\contratos.d",
+      "codigo_saida": 0,
+      "segundos": 27.55,
+      "log": "D:/a/inochi-creator/inochi-creator/build/integracao-q03/logs/d-build.log",
+      "log_sha256": "5e1ac7d26f083f73672e8efded46720b3998638ef5164cc8f1b9fef310ea042c"
+    },
+    "run": {
+      "comando": "D:\\a\\inochi-creator\\inochi-creator\\build\\integracao-q03\\contratos.exe --module D:\\a\\inochi-creator\\inochi-creator\\build\\integracao-q03\\módulos ação\\ivt_piloto.dll --v2 D:\\a\\inochi-creator\\inochi-creator\\build\\integracao-q03\\módulos ação\\ivt_piloto_v2.dll --incomplete D:\\a\\inochi-creator\\inochi-creator\\build\\integracao-q03\\módulos ação\\ivt_piloto_incompleto.dll --report D:\\a\\inochi-creator\\inochi-creator\\build\\integracao-q03\\cases.json",
+      "codigo_saida": 0,
+      "segundos": 0.02,
+      "log": "D:/a/inochi-creator/inochi-creator/build/integracao-q03/logs/run.log",
+      "log_sha256": "9eca183b46548c19b366e4f7ee199f53c1cf00b87272260bb7f338c5718d62bb"
+    }
+  },
+  "failures": [],
+  "gaps": [
+    "Production IPC not implemented: no IPC approval claimed.",
+    "Session/runtime integration awaits runtime selection and real model fixtures.",
+    "No UI, GPU, clean Windows or installation qualification."
+  ],
+  "source_sha256": {
+    "tests/integracao/source/contratos.d": "5c2d6684f7eca3ea6fe88916a9013c14e157ae8105e0dda8cfb0fa076b0f8b97",
+    "BASE.lock": "8dde8c16a0a45c940c2d6d697e4adf2cb2fdf3b81f23b0368fd8fee22dd09eaa"
+  },
+  "native_sha256": {
+    "ivt_piloto": "df5071efe6ced3e15ba0ffbbddd887e0a006e4e31e6ed58a6b65f5c8353902fd",
+    "ivt_piloto_v2": "2f3c5ffff5a373f716280bc998a9c5e8c3dcdd7f80fbf4c8587e71fa9d085f81",
+    "ivt_piloto_incompleto": "6f2a3834bb66727805585080d40900f1958eba0b9ae054aca5132bc0e91c951f"
+  },
+  "suite": {
+    "cases": [
+      {
+        "detail": "",
+        "id": "IN01",
+        "ms": 0.189,
+        "name": "sdk_abi_json",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN02",
+        "ms": 1.392,
+        "name": "buffer_falha_recupera",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN03",
+        "ms": 0.038,
+        "name": "excecao_cpp_recupera",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN04",
+        "ms": 0.076,
+        "name": "ownership_gc_serializacao",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN05",
+        "ms": 0.031,
+        "name": "cancelamento_sem_aplicar",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN06",
+        "ms": 0.074,
+        "name": "callback_falha_gc",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN07",
+        "ms": 0.084,
+        "name": "modulo_ausente_preserva_sdk",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN08",
+        "ms": 1.273,
+        "name": "abi_incompativel_recupera",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN09",
+        "ms": 1.161,
+        "name": "simbolo_ausente_recupera",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN10",
+        "ms": 0.031,
+        "name": "xy_impar_transformacao",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN11",
+        "ms": 0.022,
+        "name": "xy_impar_subdivisao",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN12",
+        "ms": 0.074,
+        "name": "pose_nativa_deformacao_sdk",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN13",
+        "ms": 0.252,
+        "name": "valores_nativos_parametro_recarregado",
+        "native_live_after": 0,
+        "passed": true
+      }
+    ],
+    "failed": 0,
+    "passed": 13,
+    "result": "aprovado",
+    "scope": "SDK MeshData / Deformation / Parameter / P03 ABI / JSON; no production IPC or Session runtime",
+    "stage": "Q03"
+  },
+  "result": "aprovado_no_escopo_atual",
+  "stage_complete": false
+}
+

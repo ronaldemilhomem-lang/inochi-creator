@@ -1,0 +1,113 @@
+{
+    "cases": [
+        {
+            "detail": "",
+            "id": "IN01",
+            "ms": 0.100000000000000006,
+            "name": "sdk_abi_json",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN02",
+            "ms": 0.151999999999999996,
+            "name": "buffer_falha_recupera",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN03",
+            "ms": 0.0179999999999999986,
+            "name": "excecao_cpp_recupera",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN04",
+            "ms": 0.0350000000000000033,
+            "name": "ownership_gc_serializacao",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN05",
+            "ms": 0.0120000000000000002,
+            "name": "cancelamento_sem_aplicar",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN06",
+            "ms": 0.0330000000000000016,
+            "name": "callback_falha_gc",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN07",
+            "ms": 0.0429999999999999966,
+            "name": "modulo_ausente_preserva_sdk",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN08",
+            "ms": 0.0729999999999999954,
+            "name": "abi_incompativel_recupera",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN09",
+            "ms": 0.0539999999999999994,
+            "name": "simbolo_ausente_recupera",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN10",
+            "ms": 0.0170000000000000012,
+            "name": "xy_impar_transformacao",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN11",
+            "ms": 0.00800000000000000017,
+            "name": "xy_impar_subdivisao",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN12",
+            "ms": 0.0420000000000000026,
+            "name": "pose_nativa_deformacao_sdk",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN13",
+            "ms": 0.086999999999999994,
+            "name": "valores_nativos_parametro_recarregado",
+            "native_live_after": 0,
+            "passed": true
+        }
+    ],
+    "failed": 0,
+    "passed": 13,
+    "result": "aprovado",
+    "scope": "SDK MeshData \/ Deformation \/ Parameter \/ P03 ABI \/ JSON; no production IPC or Session runtime",
+    "stage": "Q03"
+}

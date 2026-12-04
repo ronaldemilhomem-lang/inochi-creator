@@ -17,7 +17,7 @@ import abi_pilot as abi
 import run_unit_tests as unit
 
 ROOT = unit.ROOT
-CASE_IDS = tuple(f"IN{i:02}" for i in range(1, 12))
+CASE_IDS = tuple(f"IN{i:02}" for i in range(1, 17))
 
 
 def suite_failures(suite: dict | None) -> list[str]:
@@ -71,7 +71,11 @@ def main(argv: list[str] | None = None) -> int:
         report["dependencies"][name] = {"commit": commit, "tree": tree,
                                         "patches": [p["sha256"] for p in selected[name].get("patches", [])]}
     report["source_sha256"] = {path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
-                               for path in ("tests/integracao/source/contratos.d", "BASE.lock")}
+                               for path in ("tests/integracao/source/contratos.d", "BASE.lock",
+                                            "pilotos/p03-abi/modulo/src/ivt_piloto.cpp",
+                                            "pilotos/p03-abi/modulo/include/ivt_piloto.h",
+                                            "pilotos/p03-abi/d/source/ivt/piloto/package.d",
+                                            "tools/run_integration_tests.py")}
     logs = work / "logs"
 
     def step(name: str, cmd: list[str], **kwargs) -> bool:

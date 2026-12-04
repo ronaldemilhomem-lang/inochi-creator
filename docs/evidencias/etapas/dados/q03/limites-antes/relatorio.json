@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "stage": "Q03",
+  "source_commit": "a99793f10f32c044f484db0d1565ba80d963415d",
+  "toolchain": {
+    "cmake": "cmake version 3.31.6",
+    "ldc2": "LDC - the LLVM D compiler (1.40.0):",
+    "dub": "DUB version 1.39.0-beta.1, built on Dec 15 2024",
+    "python": "3.12.16",
+    "sistema": "Linux 6.18.64 x86_64",
+    "cxx": "c++ (Debian 14.2.0-19) 14.2.0"
+  },
+  "dependencies": {
+    "inochi2d": {
+      "commit": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+      "tree": "927985bfed8a7c438fc0c7fdbab67a1dfcee9bd4",
+      "patches": [
+        "d2442317d2b61d2b0c5e1d1967676f8a1d3b7fd39862f2363ac09eee248907a9",
+        "4741149321d5b1d0375445e089558d522f375a02ecf9b3b79c82a74bef9840c7",
+        "c445687ee91305aa8d22fbe7acb3c74effaf2395533ec9409b9e1271a1b7a9b4"
+      ]
+    },
+    "imagefmt": {
+      "commit": "6a3a974031843bb99048ab02f216435ceafec03d",
+      "tree": "c619ee4cda644c31ea3c856366375fc07404a65b",
+      "patches": []
+    },
+    "inmath": {
+      "commit": "c126d978e2034675dbd58eb110e735ba91b805ab",
+      "tree": "e7aee84fb8bf157ee47d99eeb87ecc60f655f402",
+      "patches": []
+    },
+    "i2d-opengl": {
+      "commit": "985ab89dd82aafc7f0733e855096a38b4a612762",
+      "tree": "a204d330f5140c504dd225e30bad3ca25990cf19",
+      "patches": []
+    },
+    "fghj": {
+      "commit": "cb73df65e289c820e801c62401c8048c03c806bf",
+      "tree": "f4db6e2e646db186faee9351c153d2522685e4dd",
+      "patches": []
+    },
+    "numem": {
+      "commit": "eec2a935d8cdcae32efce08f8e0023c69b2c38f7",
+      "tree": "3eda895830c8a3986a19177d8c386831d51832e8",
+      "patches": []
+    },
+    "bcaa": {
+      "commit": "88c9ca896e584ce4c25abc1a3b55d198df73daea",
+      "tree": "db10534853220acef8d917d71b8986ca39c43d1c",
+      "patches": []
+    },
+    "mir-core": {
+      "commit": "4397b03a804b0368100e99252016c7b32aa562d1",
+      "tree": "ba93f5ffaa80777aaf5afaa6faceafd754471d3d",
+      "patches": []
+    },
+    "mir-algorithm": {
+      "commit": "ba6d483de5024101d15e3609bd5f3461e4aa1d3a",
+      "tree": "777d1511e9ece4a1cdccc18a378f5faa1e723c30",
+      "patches": []
+    },
+    "bindbc-loader": {
+      "commit": "7a909f39681616399197511d0f002c405c386b5e",
+      "tree": "f92e3ded27762d6f674ec20f6100e31e52bf9495",
+      "patches": []
+    }
+  },
+  "steps": {
+    "configure": {
+      "comando": "cmake -S /workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/pilotos/p03-abi/modulo -B /workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/build/integracao-q03-limites-antes/cmake -DCMAKE_BUILD_TYPE=Release",
+      "codigo_saida": 0,
+      "segundos": 0.412,
+      "log": "/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/build/integracao-q03-limites-antes/logs/configure.log",
+      "log_sha256": "57aec78a4a4f0c28514f5357609121ab857c572ab3c5ef5b4c18055723bd5b76"
+    },
+    "native-build": {
+      "comando": "cmake --build /workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/build/integracao-q03-limites-antes/cmake --config Release",
+      "codigo_saida": 0,
+      "segundos": 2.316,
+      "log": "/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/build/integracao-q03-limites-antes/logs/native-build.log",
+      "log_sha256": "71bf9c75c5ccb5b5d87cf9cd49dfa5f87003090c34383b736f33b3da8e63004e"
+    },
+    "d-build": {
+      "comando": "ldc2 -i -release -O -of=/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/build/integracao-q03-limites-antes/contratos -J/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/.deps/inochi2d/shaders -I/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/tests/unidade/source -d-version=InDoesRender -d-version=GL_32 -d-version=GL_ARB_gl_spirv -d-version=GL_KHR_blend_equation_advanced -d-version=GL_ARB_texture_filter_anisotropic -I/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/.deps/inochi2d -I/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/.deps/inochi2d/source -I/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/.deps/imagefmt -I/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/.deps/inmath -I/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/.deps/i2d-opengl -I/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/.deps/i2d-opengl/source -I/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/.deps/fghj -I/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/.deps/fghj/source -I/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/.deps/numem -I/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/.deps/numem/source -I/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/.deps/bcaa -I/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/.deps/bcaa/source -I/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/.deps/mir-core -I/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/.deps/mir-core/source -I/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/.deps/mir-algorithm -I/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/.deps/mir-algorithm/source -I/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/.deps/bindbc-loader -I/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/.deps/bindbc-loader/source -I/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/pilotos/p03-abi/d/source -d-version=IvtPilotoDinamico -link-defaultlib-shared=false /workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/tests/integracao/source/contratos.d",
+      "codigo_saida": 0,
+      "segundos": 19.25,
+      "log": "/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/build/integracao-q03-limites-antes/logs/d-build.log",
+      "log_sha256": "2e3524b19b696d956f19fb4de0ba041755878fa0718b26c918b3823a7a8abe0a"
+    },
+    "run": {
+      "comando": "/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/build/integracao-q03-limites-antes/contratos --module /workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/build/integracao-q03-limites-antes/módulos ação/libivt_piloto.so --v2 /workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/build/integracao-q03-limites-antes/módulos ação/libivt_piloto_v2.so --incomplete /workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/build/integracao-q03-limites-antes/módulos ação/libivt_piloto_incompleto.so --report /workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/build/integracao-q03-limites-antes/cases.json",
+      "codigo_saida": 1,
+      "segundos": 0.005,
+      "log": "/workspace/scratch/4d010efdaf56/inochi-q03-recuperacao/build/integracao-q03-limites-antes/logs/run.log",
+      "log_sha256": "53f34416fd550153bb899f04332781e04db2f4e267ae3e12d5f26bd86ead1fd7"
+    }
+  },
+  "failures": [
+    "run",
+    "case failure or retained native allocation",
+    "inconsistent or failing summary"
+  ],
+  "gaps": [
+    "Production IPC not implemented: no IPC approval claimed.",
+    "Session/runtime integration awaits runtime selection and real model fixtures.",
+    "No UI, GPU, clean Windows or installation qualification."
+  ],
+  "source_sha256": {
+    "tests/integracao/source/contratos.d": "ea9dbbc8ce023c2952de9e1314cef6346d542e740c189daf170175dab015e12c",
+    "BASE.lock": "88ce7c0785d6341d1558b0d3e2e70985aa285eb9f78cb15dcbb126a908feb0d1"
+  },
+  "native_sha256": {
+    "ivt_piloto": "dc44cdab7ebd616e897dbfb01da3d0f9ab075e67ac759229436d675e4401ba28",
+    "ivt_piloto_v2": "123f3406620ae01fee6ba9b73e0a111cf4b2e73f426033881932d44cb8e595b6",
+    "ivt_piloto_incompleto": "9e584a0949a749e7f0f2f505e85a6ba3ca14deebb5844906f58b6994aac72b09"
+  },
+  "suite": {
+    "cases": [
+      {
+        "detail": "",
+        "id": "IN01",
+        "ms": 0.267,
+        "name": "sdk_abi_json",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN02",
+        "ms": 0.13,
+        "name": "buffer_falha_recupera",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN03",
+        "ms": 0.033,
+        "name": "excecao_cpp_recupera",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN04",
+        "ms": 0.031,
+        "name": "ownership_gc_serializacao",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN05",
+        "ms": 0.011,
+        "name": "cancelamento_sem_aplicar",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN06",
+        "ms": 0.032,
+        "name": "callback_falha_gc",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN07",
+        "ms": 0.041,
+        "name": "modulo_ausente_preserva_sdk",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN08",
+        "ms": 0.068,
+        "name": "abi_incompativel_recupera",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN09",
+        "ms": 0.081,
+        "name": "simbolo_ausente_recupera",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN10",
+        "ms": 0.016,
+        "name": "xy_impar_transformacao",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN11",
+        "ms": 0.01,
+        "name": "xy_impar_subdivisao",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN12",
+        "ms": 0.042,
+        "name": "pose_nativa_deformacao_sdk",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "",
+        "id": "IN13",
+        "ms": 0.12,
+        "name": "valores_nativos_parametro_recarregado",
+        "native_live_after": 0,
+        "passed": true
+      },
+      {
+        "detail": "resultado infinito deve ser recusado pela ABI: esperado 5, obtido 0 (contratos.d:275)",
+        "id": "IN14",
+        "ms": 0.014,
+        "name": "overflow_preserva_buffer",
+        "native_live_after": 0,
+        "passed": false
+      },
+      {
+        "detail": "overflow negativo retorna exceção D após sair do módulo C++ (contratos.d:291)",
+        "id": "IN15",
+        "ms": 0.005,
+        "name": "overflow_preserva_entrada_no_lugar",
+        "native_live_after": 0,
+        "passed": false
+      },
+      {
+        "detail": "",
+        "id": "IN16",
+        "ms": 0.021,
+        "name": "limite_float_finito_json",
+        "native_live_after": 0,
+        "passed": true
+      }
+    ],
+    "failed": 2,
+    "passed": 14,
+    "result": "reprovado",
+    "scope": "SDK MeshData / Deformation / Parameter / P03 ABI / JSON; no production IPC or Session runtime",
+    "stage": "Q03"
+  },
+  "result": "reprovado",
+  "stage_complete": false
+}

@@ -1,0 +1,137 @@
+{
+    "cases": [
+        {
+            "detail": "",
+            "id": "IN01",
+            "ms": 0.267000000000000015,
+            "name": "sdk_abi_json",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN02",
+            "ms": 0.130000000000000004,
+            "name": "buffer_falha_recupera",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN03",
+            "ms": 0.0330000000000000016,
+            "name": "excecao_cpp_recupera",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN04",
+            "ms": 0.0309999999999999998,
+            "name": "ownership_gc_serializacao",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN05",
+            "ms": 0.0109999999999999994,
+            "name": "cancelamento_sem_aplicar",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN06",
+            "ms": 0.0320000000000000007,
+            "name": "callback_falha_gc",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN07",
+            "ms": 0.0410000000000000017,
+            "name": "modulo_ausente_preserva_sdk",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN08",
+            "ms": 0.0680000000000000049,
+            "name": "abi_incompativel_recupera",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN09",
+            "ms": 0.0810000000000000026,
+            "name": "simbolo_ausente_recupera",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN10",
+            "ms": 0.0160000000000000003,
+            "name": "xy_impar_transformacao",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN11",
+            "ms": 0.0100000000000000002,
+            "name": "xy_impar_subdivisao",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN12",
+            "ms": 0.0420000000000000026,
+            "name": "pose_nativa_deformacao_sdk",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "",
+            "id": "IN13",
+            "ms": 0.119999999999999996,
+            "name": "valores_nativos_parametro_recarregado",
+            "native_live_after": 0,
+            "passed": true
+        },
+        {
+            "detail": "resultado infinito deve ser recusado pela ABI: esperado 5, obtido 0 (contratos.d:275)",
+            "id": "IN14",
+            "ms": 0.0140000000000000003,
+            "name": "overflow_preserva_buffer",
+            "native_live_after": 0,
+            "passed": false
+        },
+        {
+            "detail": "overflow negativo retorna exceção D após sair do módulo C++ (contratos.d:291)",
+            "id": "IN15",
+            "ms": 0.0050000000000000001,
+            "name": "overflow_preserva_entrada_no_lugar",
+            "native_live_after": 0,
+            "passed": false
+        },
+        {
+            "detail": "",
+            "id": "IN16",
+            "ms": 0.0210000000000000013,
+            "name": "limite_float_finito_json",
+            "native_live_after": 0,
+            "passed": true
+        }
+    ],
+    "failed": 2,
+    "passed": 14,
+    "result": "reprovado",
+    "scope": "SDK MeshData \/ Deformation \/ Parameter \/ P03 ABI \/ JSON; no production IPC or Session runtime",
+    "stage": "Q03"
+}

@@ -22,6 +22,17 @@ ROOT = Path(__file__).resolve().parents[1]
 WINDOWS = platform.system() == "Windows"
 CPP = "modulo/src/ivt_piloto.cpp"
 
+AFFINE_RESULT_PREFLIGHT = (
+    "        for (std::uint64_t i = 0; i < count; ++i) {\n"
+    "            const float x = in_xy[2 * i], y = in_xy[2 * i + 1];\n"
+    "            const float next_x = a * x + c * y + tx;\n"
+    "            const float next_y = b * x + d * y + ty;\n"
+    "            if (!std::isfinite(next_x) || !std::isfinite(next_y)) {\n"
+    "                fail(IVT_ERR_LIMIT_EXCEEDED, \"resultado fora do intervalo float32 finito\");\n"
+    "            }\n"
+    "        }\n"
+)
+
 MUTATIONS = [
     {"id": "M01", "regra": "uma operação por handle (BUSY)", "arquivo": CPP, "modo": "estatico",
      "de": '        require(matrix6 != nullptr, "matriz nula");\n        BusyScope busy(handle);\n',
@@ -73,6 +84,12 @@ MUTATIONS = [
     {"id": "M15", "regra": "versão maior conferida antes de ligar", "arquivo": "d/source/ivt/piloto/c.d",
      "modo": "dinamico",
      "de": "        if (!abiCompatible(found))\n", "para": "        if (found == 0)\n"},
+    {"id": "M16", "regra": "overflow do resultado recusado", "arquivo": CPP, "modo": "estatico",
+     "de": AFFINE_RESULT_PREFLIGHT, "para": ""},
+    {"id": "M17", "regra": "overflow não escreve resultado parcial", "arquivo": CPP, "modo": "estatico",
+     "de": "            if (!std::isfinite(next_x) || !std::isfinite(next_y)) {\n",
+     "para": "            out_xy[2 * i] = next_x;\n            out_xy[2 * i + 1] = next_y;\n"
+             "            if (!std::isfinite(next_x) || !std::isfinite(next_y)) {\n"},
 ]
 
 

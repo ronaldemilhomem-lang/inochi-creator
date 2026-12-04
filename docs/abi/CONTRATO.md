@@ -149,6 +149,11 @@ a mutação que prova que o teste consegue falhar (`tools/abi_pilot_mutations.py
 - Geometria recusa NaN e infinito (T05, M11) e recusa sobreposição parcial entre
   entrada e saída. Saída idêntica à entrada (operação no lugar) é permitida quando
   documentada (T05, M10).
+- A transformação afim recusa também o resultado que ultrapassa `float32` finito,
+  mesmo com entradas finitas: `IVT_ERR_LIMIT_EXCEEDED`, sem escrita parcial e sem
+  alterar a entrada na operação no lugar (T05, IN14/IN15, M16/M17). Valores extremos
+  com resultado finito continuam aceitos, sem clamp (IN16). A validação ocorre em
+  uma passagem anterior à escrita, sem buffer adicional; seu custo fica para P19.
 - Texto: UTF-8 estrito com comprimento explícito, sem NUL interno e com limite de bytes
   (T04, M08).
 

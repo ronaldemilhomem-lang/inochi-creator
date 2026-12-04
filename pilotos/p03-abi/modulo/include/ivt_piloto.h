@@ -72,7 +72,8 @@ IVT_PILOTO_API ivt_status IVT_CALL ivt_piloto_get_name(ivt_piloto* handle, char*
 
 /* Afim 2x3 [a b c d tx ty]: x' = a*x + c*y + tx; y' = b*x + d*y + ty.
    Saída do chamador (out_capacity em vértices). out_xy == in_xy é permitido;
-   sobreposição parcial não é. Valores não finitos são recusados. */
+   sobreposição parcial não é. Entradas não finitas: INVALID_ARGUMENT. Resultado
+   não finito por overflow: LIMIT_EXCEEDED, sem escrever nada em out_xy. */
 IVT_PILOTO_API ivt_status IVT_CALL ivt_piloto_transform(ivt_piloto* handle, const float* in_xy,
                                                         uint64_t count, const float* matrix6,
                                                         float* out_xy,
