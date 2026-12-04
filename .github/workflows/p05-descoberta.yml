@@ -1,0 +1,47 @@
+name: P05 - descoberta (temporario)
+
+on:
+  push:
+    branches: ['p05-tmp/**']
+
+permissions:
+  contents: read
+
+jobs:
+  descobrir:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Eigen e libigl (hashes e maturidade)
+        shell: bash
+        run: python tools/p05_candidates.py fetch --work "${{ runner.temp }}/p05-git" --deps "${{ runner.temp }}/p05-deps" --descobrir --output artifacts/p05-fetch.json
+      - name: Ls-remote do Eigen
+        shell: bash
+        run: git ls-remote https://gitlab.com/libeigen/eigen.git 'refs/tags/5.0*'
+      - name: Build Linux e cenarios
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/p05_candidates.py build --deps "${{ runner.temp }}/p05-deps" --exe "${{ runner.temp }}/p05/p05_harness" --output artifacts/p05-build.json
+          python tools/p04_candidates.py fetch --work "${{ runner.temp }}/p04-git" --deps "${{ runner.temp }}/p04-deps" --no-metrics > /dev/null
+          python tools/p04_candidates.py build --deps "${{ runner.temp }}/p04-deps" --exe "${{ runner.temp }}/p04/p04_harness" > /dev/null
+          python tools/p05_deform.py corpus --output artifacts/p05-corpus > /dev/null
+          python tools/p05_deform.py malhas --imagens artifacts/p05-corpus --eixos artifacts/p05-corpus/eixos.json --p04-harness "${{ runner.temp }}/p04/p04_harness" --output artifacts/p05-malhas
+          python tools/p05_deform.py candidatos --malhas artifacts/p05-malhas --harness "${{ runner.temp }}/p05/p05_harness" --output artifacts/p05-candidatos.json > /dev/null
+          python tools/p05_deform.py tabela --report artifacts/p05-candidatos.json
+      - name: Build Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          python tools/p05_candidates.py build --deps "${{ runner.temp }}/p05-deps" --exe "${{ runner.temp }}/p05/p05_harness.exe" --output artifacts/p05-build.json
+          exit $LASTEXITCODE

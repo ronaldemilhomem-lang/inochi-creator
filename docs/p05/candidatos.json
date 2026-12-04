@@ -1,0 +1,122 @@
+{
+ "schema_version": 1,
+ "etapa": "P05",
+ "bibliotecas": [
+  {
+   "id": "libigl",
+   "nome": "libigl",
+   "repositorio": "https://github.com/libigl/libigl",
+   "commit": "7100764c2a2833284a8bdfa9b948d2b3bf124624",
+   "versao": "tag v2.6.4",
+   "licencas": [
+    {
+     "spdx": "MPL-2.0",
+     "categoria": "copyleft_fraca",
+     "arquivo": "LICENSE.MPL2",
+     "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+     "cobre": "núcleo em include/igl (as subpastas copyleft, triangle e outras não são usadas)"
+    }
+   ],
+   "include": [
+    "include"
+   ],
+   "pastas": {
+    "include/igl": "697186e060b952e841e7030370953d098138ff6f3a2048a7e4d7a43d88b54997"
+   },
+   "permitidos": [
+    "include/igl/"
+   ],
+   "proibidos": [
+    "include/igl/copyleft/",
+    "include/igl/cycodebase/",
+    "include/igl/embree/",
+    "include/igl/matlab/",
+    "include/igl/mosek/",
+    "include/igl/opengl/",
+    "include/igl/predicates/",
+    "include/igl/spectra/",
+    "include/igl/stb/",
+    "include/igl/triangle/",
+    "include/igl/xml/"
+   ],
+   "maturidade": {
+    "commits": 5363,
+    "autores_total": 250,
+    "primeiro_commit": "2011-09-02T17:25:01+00:00",
+    "data_commit": "2026-09-04T17:02:34+00:00",
+    "commits_365d": 31,
+    "autores_365d": 9
+   },
+   "riscos": [
+    {
+     "id": "LIBIGL-MPL",
+     "severidade": "medio",
+     "descricao": "MPL-2.0 é copyleft por arquivo: aceita pela C07/ADR-004; quem distribuir oferece o fonte dos arquivos MPL usados e mantém o aviso."
+    },
+    {
+     "id": "LIBIGL-SUBPASTAS",
+     "severidade": "alto",
+     "descricao": "O repositório também tem código GPL (include/igl/copyleft) e de licença não livre (triangle). O build lista os cabeçalhos abertos e reprova qualquer um fora do núcleo."
+    },
+    {
+     "id": "LIBIGL-CPP",
+     "severidade": "medio",
+     "descricao": "Biblioteca C++ só de cabeçalhos (templates): no editor em D exige um shim C compilado com /MT; o build do harness leva cerca de 35 s."
+    }
+   ],
+   "papel": "Candidatos arap, biharmonica e bbw-lbs (pesos BBW); a skinning linear e o idw-lbs são código do harness."
+  },
+  {
+   "id": "eigen",
+   "nome": "Eigen",
+   "repositorio": "https://gitlab.com/libeigen/eigen",
+   "commit": "bc3b39870ecb690a623a3f49149a358b95c5781d",
+   "versao": "tag 5.0.1 (a versão que o libigl v2.6.4 baixa)",
+   "papel": "Álgebra linear do libigl.",
+   "licencas": [
+    {
+     "spdx": "MPL-2.0",
+     "categoria": "copyleft_fraca",
+     "arquivo": "COPYING.MPL2",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "cobre": "Eigen/ e unsupported/Eigen/ (o libigl inclui SparseExtra), compilados com EIGEN_MPL2_ONLY (recusa código fora da MPL)"
+    }
+   ],
+   "include": [
+    "."
+   ],
+   "pastas": {
+    "Eigen": "0000000000000000000000000000000000000000000000000000000000000000",
+    "unsupported": "0000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "permitidos": [
+    "Eigen/",
+    "unsupported/Eigen/"
+   ],
+   "proibidos": [],
+   "definicoes": [
+    "EIGEN_MPL2_ONLY"
+   ],
+   "maturidade": {
+    "commits": null,
+    "autores_total": null,
+    "primeiro_commit": null,
+    "data_commit": null,
+    "commits_365d": null,
+    "autores_365d": null
+   },
+   "riscos": [
+    {
+     "id": "EIGEN-MPL",
+     "severidade": "medio",
+     "descricao": "MPL-2.0, com EIGEN_MPL2_ONLY para recusar partes LGPL."
+    },
+    {
+     "id": "EIGEN-GITLAB",
+     "severidade": "baixo",
+     "descricao": "Fica no GitLab, não no GitHub: o fetch do CI depende de mais um host."
+    }
+   ]
+  }
+ ]
+}
