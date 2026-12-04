@@ -24,6 +24,13 @@
                                                   P04: cria uma Part com a imagem e roda o gerador
                                                   automático de malha do editor (configuração
                                                   padrão); grava vértices (pixels), índices e tempo
+      {"acao": "deformar_caminho", "entrada": "...json", "saida": "...json"}
+                                                  P05: deformação de caminho do editor (a mesma
+                                                  CatmullSpline da ferramenta Path Deform). A
+                                                  entrada tem vertices, indices, pontos_repouso e
+                                                  pontos_pose; a saída, os vértices deformados, os
+                                                  tempos de mapeamento e de pose e quantos vértices
+                                                  o mapeamento ignorou (fora das pontas do caminho)
     O relatório é regravado a cada passo, para sobrar evidência se o editor cair. Os diálogos
     abertos pelo editor (erro ao abrir, por exemplo) entram em cada passo.
 
@@ -40,11 +47,13 @@ import creator.core : incExit;
 import creator.io.inpexport : IncINPExportSettings, IncINPPreviewInfo, incINPExport, incINPExportGenPreview;
 import creator.viewport.common.automesh : AutoMeshProcessor, ContourAutoMeshProcessor, GridAutoMeshProcessor;
 import creator.viewport.common.mesh : IncMesh;
+import creator.viewport.common.spline : CatmullSpline, SplinePoint;
 import creator.widgets.dialog : incDialogTextosAutomacao;
 import inochi2d;
 import std.datetime.stopwatch : AutoStart, StopWatch;
 import std.file : readText, write;
 import std.json;
+import std.math : isFinite;
 import std.process : environment;
 
 private __gshared {
@@ -57,6 +66,12 @@ private __gshared {
     bool terminou;
     StopWatch relogio;
     double tempo = 0;
+}
+
+/// Número JSON inteiro ou com fração.
+private double numero(JSONValue v) {
+    return v.type == JSONType.integer ? cast(double) v.integer
+         : v.type == JSONType.uinteger ? cast(double) v.uinteger : v.floating;
 }
 
 /// Passo fixo de tempo do Inochi2D durante a automação.
@@ -191,6 +206,49 @@ void incAutomacaoPasso() {
                 r["vertices"] = dados.vertices.length;
                 r["triangulos"] = dados.indices.length / 3;
                 r["tempo_ms"] = ms;
+                r["ok"] = true;
+                break;
+            case "deformar_caminho":
+                JSONValue entrada = parseJSON(readText(passo["entrada"].str));
+                MeshData dados;
+                foreach (v; entrada["vertices"].array) {
+                    dados.vertices ~= vec2(cast(float) numero(v[0]), cast(float) numero(v[1]));
+                    dados.uvs ~= dados.vertices[$ - 1];
+                }
+                foreach (i; entrada["indices"].array)
+                    dados.indices ~= cast(ushort) i.integer;
+                IncMesh malha = new IncMesh(dados);
+                CatmullSpline caminho = new CatmullSpline;
+                foreach (q; entrada["pontos_repouso"].array)
+                    caminho.points ~= SplinePoint(vec2(cast(float) numero(q[0]), cast(float) numero(q[1])), 1, 1);
+                caminho.update();
+                // Como a ferramenta: o alvo nasce igual ao caminho e mapeia cada vértice no ponto
+                // mais próximo da curva (deslocamento ao longo dela e distância na normal).
+                auto mapear = StopWatch(AutoStart.yes);
+                caminho.createTarget(malha, mat4.identity);
+                double mapearMs = mapear.peek.total!"usecs" / 1000.0;
+                size_t ignorados;
+                foreach (rel; caminho.refOffsets)
+                    if (!isFinite(rel.z)) ignorados++;
+                foreach (k, q; entrada["pontos_pose"].array)
+                    caminho.target.points[k].position = vec2(cast(float) numero(q[0]), cast(float) numero(q[1]));
+                caminho.target.update();
+                vec2[] semDeformacao = new vec2[malha.vertices.length];
+                foreach (ref d; semDeformacao) d = vec2(0, 0);
+                auto posar = StopWatch(AutoStart.yes);
+                caminho.updateTarget(malha, null, mat4.identity, semDeformacao);
+                double posarMs = posar.peek.total!"usecs" / 1000.0;
+                JSONValue[] saidaVerts;
+                foreach (v; malha.vertices)
+                    saidaVerts ~= JSONValue([cast(double) v.position.x, cast(double) v.position.y]);
+                JSONValue res = JSONValue(string[string].init);
+                res["tempo_preparo_ms"] = mapearMs;
+                res["tempo_pose_ms"] = posarMs;
+                res["ignorados"] = ignorados;
+                res["vertices"] = JSONValue(saidaVerts);
+                write(passo["saida"].str, res.toString());
+                r["vertices"] = malha.vertices.length;
+                r["ignorados"] = ignorados;
                 r["ok"] = true;
                 break;
             case "parametro":

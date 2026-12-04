@@ -75,6 +75,21 @@ jobs:
           echo "===== artifacts/p04-candidatos-linux.json"; cat artifacts/p04-candidatos-linux.json
           echo "===== artifacts/p04-fuzz-linux.json"; cat artifacts/p04-fuzz-linux.json
           exit $fuzz
+      - name: P05 - candidatos de deformacao no Linux (g++), para comparar com o Windows
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          deps="${{ runner.temp }}/p05-deps"
+          python tools/p05_candidates.py fetch --work "${{ runner.temp }}/p05-git" --deps "$deps" --no-metrics --output artifacts/p05-fetch-linux.json > /dev/null
+          P05_DEPS="$deps" python -m unittest tests.foundation.test_p05_deform -v
+          python tools/p05_candidates.py build --deps "$deps" --exe "${{ runner.temp }}/p05-build/p05_harness" --output artifacts/p05-build-linux.json > /dev/null
+          python tools/p05_deform.py corpus --output artifacts/p05-corpus > /dev/null
+          python tools/p05_deform.py malhas --imagens artifacts/p05-corpus --eixos artifacts/p05-corpus/eixos.json \
+            --p04-harness "${{ runner.temp }}/p04-build/p04_harness" --output artifacts/p05-malhas
+          python tools/p05_deform.py candidatos --silencioso --malhas artifacts/p05-malhas --harness "${{ runner.temp }}/p05-build/p05_harness" \
+            --output artifacts/p05-candidatos-linux.json
+          echo "===== artifacts/p05-build-linux.json"; cat artifacts/p05-build-linux.json
+          echo "===== artifacts/p05-linhas-linux.jsonl"; python tools/p05_deform.py linhas --report artifacts/p05-candidatos-linux.json
       - name: Registrar ambiente sem aprovar build do editor
         run: python tools/baseline_probe.py --output artifacts/environment.json
       - name: Coletor de hardware no Windows PowerShell 5.1 (mesmo comando do dono)
@@ -430,11 +445,43 @@ jobs:
           python tools/p04_candidates.py resumo --report artifacts/p04-reais-original.json --report artifacts/p04-reais-candidatos.json `
             --report artifacts/p04-reais-area0.json --report artifacts/p04-reais-eps2.json --output artifacts/p04-reais-resumo.json > $null
           if ($original -or $candidatos -or $area0 -or $eps2) { exit 1 }
+      - name: P05 - deformacao (caminho original do editor e libigl) nas formas e nas pecas reais
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          $deps = "${{ runner.temp }}/p05-deps"
+          $exe = "${{ runner.temp }}/p05-build/p05_harness.exe"
+          $malha = "${{ runner.temp }}/p04-build/p04_harness.exe"
+          python tools/p05_candidates.py check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/p05_candidates.py fetch --work "${{ runner.temp }}/p05-git" --deps $deps --output artifacts/p05-fetch.json > $null
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:P05_DEPS = $deps
+          python -m unittest tests.foundation.test_p05_deform -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/p05_candidates.py build --deps $deps --exe $exe --output artifacts/p05-build.json > $null
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/p05_deform.py corpus --output artifacts/p05-corpus > $null
+          python tools/p05_deform.py reais --manifesto artifacts/p04-reais/manifest.json --imagens artifacts/p04-reais --output artifacts/p05-reais
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/p05_deform.py malhas --imagens artifacts/p05-corpus --eixos artifacts/p05-corpus/eixos.json --p04-harness $malha --output artifacts/p05-malhas
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/p05_deform.py malhas --imagens artifacts/p05-reais --p04-harness $malha --output artifacts/p05-malhas
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/p05_deform.py original --silencioso --malhas artifacts/p05-malhas --mesa --out-dir (Join-Path $env:SRC 'out') `
+            --timeout 3600 --output artifacts/p05-original.json
+          $original = $LASTEXITCODE
+          python tools/p05_deform.py candidatos --silencioso --malhas artifacts/p05-malhas --harness $exe --output artifacts/p05-candidatos.json
+          $candidatos = $LASTEXITCODE
+          python tools/p05_deform.py resumo --report artifacts/p05-original.json --report artifacts/p05-candidatos.json --output artifacts/p05-resumo.json > $null
+          python tools/p05_deform.py linhas --report artifacts/p05-original.json --report artifacts/p05-candidatos.json > artifacts/p05-linhas.jsonl
+          if ($original -or $candidatos) { exit 1 }
       - name: Exibir log integral do build (evidencia legivel no log do job)
         if: always()
         shell: bash
         run: |
-          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json artifacts/p04-original.json artifacts/p04-fetch.json artifacts/p04-build.json artifacts/p04-candidatos.json artifacts/p04-fuzz.json artifacts/p04-reais/manifest.json artifacts/p04-reais-resumo.json; do
+          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json artifacts/p04-original.json artifacts/p04-fetch.json artifacts/p04-build.json artifacts/p04-candidatos.json artifacts/p04-fuzz.json artifacts/p04-reais/manifest.json artifacts/p04-reais-resumo.json artifacts/p05-fetch.json artifacts/p05-build.json artifacts/p05-resumo.json artifacts/p05-linhas.jsonl; do
             if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
           done
       - name: Guardar relatorios, log e saida do build
