@@ -27,6 +27,7 @@ int main(string[] args) {
         enforce(entries.length > 0 && entries.length <= 100, "case count limit");
         // Validate complete request before loading OpenGL or the trusted model.
         bool[string] seen;
+        size_t totalSampleVertices;
         foreach (entry; entries) {
             auto id = identifier(entry["id"]);
             enforce(id !in seen, "duplicate identifier"); seen[id] = true;
@@ -42,6 +43,15 @@ int main(string[] args) {
             enforce(n >= 3 && n <= 1024 && entry["reference"].array.length == n, "vertex count limit");
             foreach (p; entry["target"].array) point(p);
             foreach (p; entry["reference"].array) point(p);
+            if (auto samples = "sample_alphas" in entry.object) {
+                enforce(samples.array.length > 0 && samples.array.length <= 65, "pose sample count");
+                totalSampleVertices += samples.array.length * n;
+                enforce(totalSampleVertices <= 32768, "pose sample vertex limit");
+                foreach (value; samples.array) {
+                    auto alpha = number(value);
+                    enforce(alpha >= 0 && alpha <= 1, "pose sample alpha");
+                }
+            }
         }
         phase = "OpenGL-context";
         auto renderer = createContext();
@@ -80,6 +90,21 @@ int main(string[] args) {
             puppet.rescanNodes();
             puppet.populateTextureSlots();
             param.value = vec2(cast(float)number(entry["alpha"]), 0);
+            JSONValue[] sampledPositions;
+            if (auto samples = "sample_alphas" in entry.object) {
+                auto selected = param.value;
+                scope(exit) param.value = selected;
+                foreach (value; samples.array) {
+                    param.value = vec2(cast(float)number(value), 0);
+                    puppet.update();
+                    JSONValue[] vertices;
+                    foreach (i, vertex; mesh.vertices) {
+                        auto posed = vertex + part.deformation[i];
+                        vertices ~= JSONValue([JSONValue(cast(double)posed.x), JSONValue(cast(double)posed.y)]);
+                    }
+                    sampledPositions ~= JSONValue(vertices);
+                }
+            }
             auto center = point(entry["center"]);
             auto zoom = cast(float)number(entry["zoom"]);
             capture(puppet, buildPath(args[3], id ~ "-binding.rgba"), center, zoom);
@@ -110,11 +135,13 @@ int main(string[] args) {
             enforce(reopened.parameters.length == 1, "parameter lost");
             reopened.parameters[0].value = param.value;
             capture(reopened, buildPath(args[3], id ~ "-reopened.rgba"), center, zoom);
-            results ~= JSONValue(["id":JSONValue(id), "uuid":JSONValue(uuid),
+            auto result = JSONValue(["id":JSONValue(id), "uuid":JSONValue(uuid),
                 "normalized_coordinate_error":JSONValue(maximumError / number(entry["unit"])),
                 "mesh_uv_origin_indices_uuid_preserved":JSONValue(true),
                 "texture_pixels_preserved":JSONValue(true), "inp_state_equal":JSONValue(true),
                 "serialized_bytes":JSONValue(encoded.length)]);
+            if (sampledPositions.length) result["sample_positions"] = JSONValue(sampledPositions);
+            results ~= result;
         }
         enforce(inToJson(source) == sourceState, "source model mutated");
         auto result = JSONValue(["protocol":JSONValue("P05_VISUAL_RESULT_V1"),

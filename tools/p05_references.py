@@ -134,6 +134,17 @@ def verify_core(work, report_path):
     return r,[str(native),"manual"],[str(sdk)]
 
 
+def reference_command(catalog, cache, prepare_deps):
+    """Find the original modules and pinned interpreter for P05 research."""
+    catalog_check(catalog)
+    paths = {r["name"]: ensure_candidate(r, cache.resolve(), prepare_deps) for r in catalog["references"]}
+    node = shutil.which("node")
+    if not node or subprocess.check_output([node, "--version"], text=True).strip() != catalog["node_version"]:
+        raise ValueError("Node v24.22.3 required; no implicit installation")
+    return [node, str(HOST)] + [str(paths[name] / next(r["module"] for r in catalog["references"] if r["name"] == name))
+                                for name in ("rigby2d", "openbone")]
+
+
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command",choices=("check","run"))
@@ -172,13 +183,9 @@ def main(argv=None):
         result=decode(r.stdout,n,req["handles"],args.repeat);result["process_wall_ns"]=time.perf_counter_ns()-start
         return result
     try:
-        paths={r["name"]:ensure_candidate(r,args.cache.resolve(),args.prepare_deps) for r in catalog["references"]}
-        node=shutil.which("node")
-        if not node or subprocess.check_output([node,"--version"],text=True).strip()!=catalog["node_version"]:raise ValueError("Node v24.22.3 required; no implicit installation")
-        report["node"]={"version":catalog["node_version"],"binary_sha256":sha(Path(node).resolve()),"scope":"research only"}
+        command=reference_command(catalog,args.cache,args.prepare_deps)
+        report["node"]={"version":catalog["node_version"],"binary_sha256":sha(Path(command[0]).resolve()),"scope":"research only"}
         report["references"]={r["name"]:{k:r[k] for k in ("commit","tree","module","license_spdx")} for r in catalog["references"]}
-        modules={r["name"]:r["module"] for r in catalog["references"]}
-        command=[node,str(HOST)]+[str(paths[name]/modules[name]) for name in ("rigby2d","openbone")]
         base,native,sdk=verify_core(args.core_work.resolve(),args.core_report.resolve())
         report["existing_core"]={"source_commit":base["source_commit"],"report_sha256":sha(args.core_report),"binary_sha256":base["binary_sha256"],"dependencies":base["dependencies"],"original_dependencies":base["original_dependencies"]}
         # A valid call after invalid inputs confirms only fresh-process recovery.
