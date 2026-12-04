@@ -23,7 +23,16 @@ def run(command: list[str], *, capture: bool = False) -> str:
 
 
 def verify_checkout(path: Path, spec: dict) -> None:
-    if not pinned_deps.checkout_matches(path, spec):
+    # The SDK has recorded patches. Other checkouts may be Git submodules
+    # whose .git is a file, so check the clean worktree with Git directly.
+    if spec.get("patches"):
+        matches = pinned_deps.checkout_matches(path, spec)
+    else:
+        git = pinned_deps.git
+        matches = (git(path, "rev-parse", "HEAD") == spec["commit"]
+                   and git(path, "rev-parse", "HEAD^{tree}") == spec["tree"]
+                   and not git(path, "status", "--porcelain", "--untracked-files=no"))
+    if not matches:
         raise RuntimeError(f"Revisão, árvore ou arquivos modificados em {path.name}")
     for item in spec.get("license_files", []) + spec.get("source_files", []):
         if pinned_deps.sha256(path / item["file"]) != item["sha256"]:
