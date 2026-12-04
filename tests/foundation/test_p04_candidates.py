@@ -49,6 +49,8 @@ class CatalogTests(unittest.TestCase):
             "licença sem abrangência": lambda lib: lib["licencas"][0].pop("cobre"),
             "arquivo absoluto": lambda lib: lib["arquivos"].update({"/etc/passwd": "0" * 64}),
             "arquivo com ..": lambda lib: lib["arquivos"].update({"../x.h": "0" * 64}),
+            "arquivo com unidade": lambda lib: lib["arquivos"].update({"C:/x.h": "0" * 64}),
+            "arquivo com barra invertida": lambda lib: lib["arquivos"].update({"a\\x.h": "0" * 64}),
             "fonte fora da lista": lambda lib: lib["fontes"].append("CPP/outro.cpp"),
             "maturidade": lambda lib: lib["maturidade"].pop("commits"),
             "riscos": lambda lib: lib.update(riscos=[]),
@@ -82,6 +84,18 @@ class PartsTests(unittest.TestCase):
         lines = pc.table([report]).splitlines()
         self.assertIn("| anel | original-contorno | falhou: x |", lines[2])
         self.assertIn("| anel | cdt | 81 | 0 | 1,000 | 0,019 |", lines[3])
+
+    def test_summary_counts_failures_overlap_and_worst_cases(self):
+        rows = [{"imagem": f"m-{i}.png", "gerador": "cdt", "ok": True, "indices_validos": True, "degenerados": 0,
+                 "pixels_sobrepostos": 3 if i == 2 else 0, "cobertura": [1.0, 0.9, 1.0][i], "sobra": 0.1 * i,
+                 "triangulos": 10 + i, "tempo_ms": float(i)} for i in range(3)]
+        rows.append({"imagem": "m-3.png", "gerador": "cdt", "ok": False, "erro": "x"})
+        result = pc.summary([{"resultados": rows}])["cdt"]
+        self.assertEqual((result["execucoes"], result["ok"], result["falhas"]), (4, 3, ["x"]))
+        self.assertEqual((result["malhas_com_sobreposicao"], result["malhas_com_cobertura_menor_que_1"]), (1, 1))
+        self.assertEqual(result["pior_cobertura"][0], ("m-1.png", 0.9))
+        self.assertEqual(result["mais_sobreposicao"], [("m-2.png", 3)])
+        self.assertEqual((result["triangulos_mediana"], pc.quantile([], 0.5)), (11, None))
 
 
 DEPS = os.environ.get("P04_DEPS")

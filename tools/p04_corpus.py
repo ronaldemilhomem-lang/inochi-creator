@@ -6,6 +6,10 @@ concave shapes, holes, islands, an island inside a hole, thin strokes, soft alph
 an empty and a full image, a tiny image and a large one. `generate` writes the PNGs and
 `check` compares them with tests/fixtures/p04/manifest.json.
 
+`modelos` writes the alpha of the albedo texture of every Part of real models (.inx, TGA
+slots), one PNG per slot, with a manifest of node names, sizes and pixel hashes. Used with the
+Aka and Midori fixtures (CC BY 4.0, test only, never committed).
+
 The recorded identity is the SHA-256 of the pixels (size + alpha rows), not of the PNG bytes:
 zlib versions compress the same pixels differently (Windows CI 47217611036). The pixels avoid
 libm differences: distances use math.sqrt (correctly rounded) and star vertices are rounded.
@@ -31,9 +35,10 @@ def png(width: int, height: int, alpha: list[bytes]) -> bytes:
     """RGBA PNG with a constant color and the given alpha rows (filter 0, zlib level 9)."""
     raw = bytearray()
     for row in alpha:
+        pixels = bytearray(bytes(COLOR) + b"\0") * width
+        pixels[3::4] = row
         raw.append(0)
-        for a in row:
-            raw += bytes(COLOR) + bytes([a])
+        raw += pixels
 
     def chunk(kind: bytes, data: bytes) -> bytes:
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
@@ -137,11 +142,65 @@ def generate(output: Path, only: list[str] | None = None) -> dict:
     return files
 
 
+def model_textures(inx: Path) -> list[dict]:
+    """Albedo texture (textures[0]) of each Part of an INX, one entry per slot used."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import a06_roundtrip
+    import inx_inspect
+    reader = inx_inspect.Reader(inx.read_bytes())
+    reader.take(8, "magic")
+    puppet = json.loads(reader.take(reader.u32("json"), "json"))
+    decoded = a06_roundtrip.decoded_textures(inx)
+    names: dict[int, list[str]] = {}
+    pending = [puppet.get("nodes") or {}]
+    while pending:
+        node = pending.pop()
+        refs = node.get("textures")
+        if node.get("type") == "Part" and isinstance(refs, list) and refs and isinstance(refs[0], int) \
+                and 0 <= refs[0] < len(decoded):
+            names.setdefault(refs[0], []).append(str(node.get("name", "")))
+        pending.extend(node.get("children") or [])
+    entries = []
+    for slot in sorted(names):
+        blob = decoded[slot]
+        if blob is None:
+            raise ValueError(f"{inx.name}: slot {slot} não é TGA de 24/32 bits")
+        width, height, size = struct.unpack("<HHB", blob[:5])
+        pixels = blob[5:]
+        alpha = pixels[3::4] if size == 4 else bytes([255]) * (width * height)
+        entries.append({"modelo": inx.stem, "slot": slot, "nos": sorted(names[slot]), "largura": width, "altura": height,
+                        "alpha": alpha})
+    return entries
+
+
+def write_models(inx_files: list[Path], output: Path) -> dict:
+    output.mkdir(parents=True, exist_ok=True)
+    files = {}
+    for inx in inx_files:
+        for entry in model_textures(inx):
+            width, height, alpha = entry.pop("largura"), entry.pop("altura"), entry.pop("alpha")
+            rows = [alpha[y * width:(y + 1) * width] for y in range(height)]
+            name = f"{entry['modelo']}-{entry['slot']:03d}.png"
+            (output / name).write_bytes(png(width, height, rows))
+            opaque = sum(1 for a in alpha if a >= 15)
+            files[name] = {**entry, "largura": width, "altura": height, "pixels_opacos": opaque,
+                           "sha256_pixels": hashlib.sha256(struct.pack(">II", width, height) + alpha).hexdigest()}
+    return files
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("generate", "check", "record"))
+    parser.add_argument("command", choices=("generate", "check", "record", "modelos"))
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/p04-corpus")
+    parser.add_argument("--inx", type=Path, action="append", default=[], help="modelos: arquivos .inx")
     args = parser.parse_args(argv)
+    if args.command == "modelos":
+        files = write_models(args.inx, args.output)
+        report = {"schema_version": 1, "modelos": [p.name for p in args.inx], "imagens": len(files), "files": files}
+        (args.output / "manifest.json").write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(json.dumps({"imagens": len(files), "pixels": sum(f["largura"] * f["altura"] for f in files.values()),
+                          "maior": max(((f["largura"], f["altura"]) for f in files.values()), default=None)}))
+        return 0 if files else 1
     files = generate(args.output)
     if args.command == "record":
         MANIFEST.parent.mkdir(parents=True, exist_ok=True)

@@ -401,11 +401,26 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python tools/p04_candidates.py run --exe $exe --corpus artifacts/p04-corpus --output artifacts/p04-candidatos.json
           exit $LASTEXITCODE
+      - name: P04 - texturas reais de Aka e Midori (originais e candidatos, uso so de teste)
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          python tools/p04_corpus.py modelos --inx fixtures/example-models/Aka.inx --inx fixtures/example-models/Midori.inx --output artifacts/p04-reais
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/p04_mesh_metrics.py original --out-dir (Join-Path $env:SRC 'out') --mesa --corpus artifacts/p04-reais `
+            --por-processo 20 --output artifacts/p04-reais-original.json
+          $original = $LASTEXITCODE
+          python tools/p04_candidates.py run --exe "${{ runner.temp }}/p04-build/p04_harness.exe" --corpus artifacts/p04-reais `
+            --output artifacts/p04-reais-candidatos.json
+          $candidatos = $LASTEXITCODE
+          python tools/p04_candidates.py resumo --report artifacts/p04-reais-original.json --report artifacts/p04-reais-candidatos.json `
+            --output artifacts/p04-reais-resumo.json > $null
+          if ($original -or $candidatos) { exit 1 }
       - name: Exibir log integral do build (evidencia legivel no log do job)
         if: always()
         shell: bash
         run: |
-          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json artifacts/p04-original.json artifacts/p04-fetch.json artifacts/p04-build.json artifacts/p04-candidatos.json; do
+          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json artifacts/p04-original.json artifacts/p04-fetch.json artifacts/p04-build.json artifacts/p04-candidatos.json artifacts/p04-reais/manifest.json artifacts/p04-reais-resumo.json; do
             if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
           done
       - name: Guardar relatorios, log e saida do build

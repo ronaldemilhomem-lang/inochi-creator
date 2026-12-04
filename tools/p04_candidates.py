@@ -15,6 +15,8 @@
           its output is missing; a candidate that reports an error on an image is a result
           (recorded), not a failure of the step.
 `table`   prints the comparison table (original report and candidates report) in Markdown.
+`resumo`  aggregates many images per generator (medians, worst cases, failures): used for the
+          real textures of the Aka and Midori fixtures.
 SPDX-License-Identifier: BSD-2-Clause
 """
 from __future__ import annotations
@@ -23,7 +25,7 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import platform
 import re
 import shutil
@@ -56,8 +58,11 @@ def sha256(data: bytes) -> str:
 
 
 def safe_path(text: str) -> bool:
-    path = Path(text)
-    return bool(text) and not path.is_absolute() and ".." not in path.parts and "\\" not in text
+    """Relative POSIX path inside the library. Checked by text, not by Path: on Windows
+    Path("/etc/passwd").is_absolute() is False (CI 47243309780)."""
+    if not text or text.startswith("/") or "\\" in text or ":" in text:
+        return False
+    return ".." not in PurePosixPath(text).parts
 
 
 def check(catalog: dict, root: Path = ROOT, allow_local: bool = False) -> dict:
@@ -225,9 +230,53 @@ def table(reports: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def quantile(values: list, q: float):
+    """Nearest-rank quantile (same rule as the A06); None for an empty list."""
+    values = sorted(v for v in values if v is not None)
+    if not values:
+        return None
+    return values[max(0, min(len(values) - 1, -(-int(q * 1000) * len(values) // 1000) - 1))]
+
+
+def summary(reports: list[dict]) -> dict:
+    """Per generator over many images: medians, worst cases and failure counts."""
+    groups: dict[str, list[dict]] = {}
+    for report in reports:
+        for row in report["resultados"]:
+            groups.setdefault(row["gerador"], []).append(row)
+    out = {}
+    for name, rows in sorted(groups.items()):
+        ok = [r for r in rows if r.get("ok")]
+        with_opaque = [r for r in ok if r.get("cobertura") is not None]
+        out[name] = {
+            "execucoes": len(rows), "ok": len(ok), "falhas": sorted({str(r.get("erro")) for r in rows if not r.get("ok")})[:5],
+            "malhas_com_indice_invalido": sum(1 for r in ok if not r.get("indices_validos")),
+            "degenerados_total": sum(r.get("degenerados") or 0 for r in ok),
+            "malhas_com_sobreposicao": sum(1 for r in ok if r.get("pixels_sobrepostos")),
+            "malhas_com_cobertura_menor_que_1": sum(1 for r in with_opaque if r["cobertura"] < 1),
+            "cobertura_mediana": quantile([r["cobertura"] for r in with_opaque], 0.5),
+            "cobertura_minima": min((r["cobertura"] for r in with_opaque), default=None),
+            "sobra_mediana": quantile([r.get("sobra") for r in ok], 0.5),
+            "sobra_p90": quantile([r.get("sobra") for r in ok], 0.9),
+            "triangulos_mediana": quantile([r.get("triangulos") for r in ok], 0.5),
+            "triangulos_maximo": max((r.get("triangulos") or 0 for r in ok), default=None),
+            "vertices_internos_mediana": quantile([r.get("vertices_internos") for r in ok], 0.5),
+            "angulo_minimo_mediano_mediana": quantile([r.get("angulo_minimo_mediano") for r in ok], 0.5),
+            "fracao_angulo_menor_20_mediana": quantile([r.get("fracao_angulo_menor_20") for r in ok], 0.5),
+            "tempo_ms_mediana": quantile([r.get("tempo_ms") for r in ok], 0.5),
+            "tempo_ms_p95": quantile([r.get("tempo_ms") for r in ok], 0.95),
+            "tempo_ms_maximo": max((r.get("tempo_ms") or 0 for r in ok), default=None),
+            "pior_cobertura": [(r["imagem"], r["cobertura"]) for r in sorted(with_opaque, key=lambda r: r["cobertura"])[:3]],
+            "pior_sobra": [(r["imagem"], r.get("sobra")) for r in sorted(ok, key=lambda r: -(r.get("sobra") or 0))[:3]],
+            "mais_sobreposicao": [(r["imagem"], r["pixels_sobrepostos"]) for r in
+                                  sorted(ok, key=lambda r: -(r.get("pixels_sobrepostos") or 0))[:3] if r["pixels_sobrepostos"]],
+        }
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("check", "fetch", "build", "run", "table"))
+    parser.add_argument("command", choices=("check", "fetch", "build", "run", "table", "resumo"))
     parser.add_argument("--catalog", type=Path, default=CATALOG)
     parser.add_argument("--work", type=Path, help="fetch: pasta dos clones parciais")
     parser.add_argument("--deps", type=Path, help="fetch: destino dos arquivos conferidos; build: origem")
@@ -241,6 +290,13 @@ def main(argv: list[str] | None = None) -> int:
     catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
     if args.command == "table":
         print(table([json.loads(p.read_text(encoding="utf-8")) for p in args.report]))
+        return 0
+    if args.command == "resumo":
+        result = summary([json.loads(p.read_text(encoding="utf-8")) for p in args.report])
+        text = json.dumps(result, ensure_ascii=False, indent=1) + "\n"
+        if args.output:
+            args.output.write_text(text, encoding="utf-8")
+        print(text, end="")
         return 0
     if args.command == "check":
         result, code = check(catalog), 0
