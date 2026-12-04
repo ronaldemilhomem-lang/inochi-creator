@@ -1,0 +1,277 @@
+{
+  "schema_version": 1,
+  "revision": "d75bf1d34b7a90821c4a5f92f57e34866d45c07f",
+  "run_id": 47444264262,
+  "result": "success",
+  "local": {
+    "foundation_tests": 183,
+    "sdk_tests": 77,
+    "opengl": "EGL software",
+    "pilot_library": {
+      "bytes": 439600,
+      "sha256": "31b95911f3eeca46eae4fdc1d8f151a9df2d95d5274d094c510b2d482a538c41"
+    }
+  },
+  "jobs": [
+    {
+      "runner": "ubuntu-24.04",
+      "job_id": 145429578209,
+      "artifact_id": 15899112491,
+      "artifact_digest": "sha256:ce05566a709df27a1b62bfbcdaaeeac6077cdc6275cb51511477b6f628edd4ad",
+      "pilot": {
+        "platform": "Linux",
+        "architecture": "x86_64",
+        "ldc": "LDC - the LLVM D compiler (1.40.0):",
+        "cmake": "cmake version 3.31.6",
+        "sdk": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+        "candidates": {
+          "box2d": "8c661469c9507d3ad6fbd2fea3f1aa71669c2fe3",
+          "positionbaseddynamics": "d2d1d7b48408e1c0e05e5cad5b3b0fa78da3b1eb",
+          "eigen": "3147391d946bb4b6c68edd901f2add6ac1f31f8c"
+        },
+        "manifest_sha256": "bf3eab49e821b1b3b207d56fda8ed61a3880fa195a8f999fcd3aa778402cc652",
+        "pilot_library": {
+          "bytes": 423512,
+          "sha256": "d2778e4aabd1e1bc41c2989164ea1199373e0d840e360be433e03587edf2f0e9"
+        },
+        "abi_rejected_calls": 7,
+        "legacy_spring_at_2s": [
+          -18241.251953125,
+          9043.916015625
+        ],
+        "engines": {
+          "box2d_rigid": {
+            "step_60fps_peak": 0.4637787504518893,
+            "step_60fps_end_peak": 0.0006895065669905524,
+            "step_max_delta": 0,
+            "motion_max_delta": 0.08728328904512511,
+            "motion_rms_vs_sdk": 0.021339025919720204,
+            "step_rms_vs_sdk": 0.0010196009159837295,
+            "jump_outside_frames": 38,
+            "jump_peak_after_reset": 0.0006895065307617188,
+            "output_after_pause": [
+              -2.2351741790771484e-7,
+              -0.0006895065307617188
+            ],
+            "repeat_60fps_identical": true
+          },
+          "box2d_spring": {
+            "step_60fps_peak": 0.49094989026496466,
+            "step_60fps_end_peak": 2.2114548205816492e-7,
+            "step_max_delta": 0,
+            "motion_max_delta": 0.08825132447492508,
+            "motion_rms_vs_sdk": 0.04922419024175674,
+            "step_rms_vs_sdk": 0.003099681035188452,
+            "jump_outside_frames": 118,
+            "jump_peak_after_reset": 0,
+            "output_after_pause": [
+              -1.862645149230957e-7,
+              -1.1920928955078125e-7
+            ],
+            "repeat_60fps_identical": true
+          },
+          "pbd_rigid": {
+            "step_60fps_peak": 0.4504938194590103,
+            "step_60fps_end_peak": 0.0000027194619178771973,
+            "step_max_delta": 0,
+            "motion_max_delta": 0.0731380124317023,
+            "motion_rms_vs_sdk": 0.009948775059191476,
+            "step_rms_vs_sdk": 0.0021052812985370177,
+            "jump_outside_frames": 1,
+            "jump_peak_after_reset": 0,
+            "output_after_pause": [
+              -0.0000027194619178771973,
+              0
+            ],
+            "repeat_60fps_identical": true
+          },
+          "sdk_rigid": {
+            "step_60fps_peak": 0.453903849427251,
+            "step_60fps_end_peak": 1.5258788721439487e-7,
+            "step_max_delta": 1.862645149230957e-7,
+            "motion_max_delta": 0.08434344892659568,
+            "motion_rms_vs_sdk": 0,
+            "step_rms_vs_sdk": 0,
+            "jump_outside_frames": 0,
+            "jump_peak_after_reset": 0,
+            "output_after_pause": [
+              -1.5258788721439487e-7,
+              0
+            ],
+            "repeat_60fps_identical": true
+          },
+          "sdk_spring": {
+            "step_60fps_peak": 0.4918133771754723,
+            "step_60fps_end_peak": 1.6381629040896205e-7,
+            "step_max_delta": 5.662931402224262e-7,
+            "motion_max_delta": 0.08802691612224728,
+            "motion_rms_vs_sdk": 0,
+            "step_rms_vs_sdk": 0,
+            "jump_outside_frames": 266,
+            "jump_peak_after_reset": 0,
+            "output_after_pause": [
+              -1.9073486612342094e-7,
+              1.7881393432617188e-7
+            ],
+            "repeat_60fps_identical": true
+          },
+          "xpbd_spring": {
+            "step_60fps_peak": 0.48773221540255157,
+            "step_60fps_end_peak": 0.000002735743219813281,
+            "step_max_delta": 0,
+            "motion_max_delta": 0.08386995694624409,
+            "motion_rms_vs_sdk": 0.0518112388608074,
+            "step_rms_vs_sdk": 0.0031255542786373797,
+            "jump_outside_frames": 51,
+            "jump_peak_after_reset": 0,
+            "output_after_pause": [
+              -0.0000027194619178771973,
+              2.980232238769531e-7
+            ],
+            "repeat_60fps_identical": true
+          }
+        }
+      },
+      "regression": {
+        "resultado": "aprovado",
+        "plataforma": "linux-x86_64",
+        "sem_gl": true,
+        "casos": "69/0",
+        "achados": 13,
+        "cobertura": {},
+        "mutacoes": null,
+        "falhas": []
+      }
+    },
+    {
+      "runner": "windows-2022",
+      "job_id": 145429577650,
+      "artifact_id": 15899232312,
+      "artifact_digest": "sha256:e4aa517c94df7043675a0306d4e51364554358094cffc3c65218105b92593fce",
+      "pilot": {
+        "platform": "Windows",
+        "architecture": "AMD64",
+        "ldc": "LDC - the LLVM D compiler (1.40.0):",
+        "cmake": "cmake version 3.31.6",
+        "sdk": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+        "candidates": {
+          "box2d": "8c661469c9507d3ad6fbd2fea3f1aa71669c2fe3",
+          "positionbaseddynamics": "d2d1d7b48408e1c0e05e5cad5b3b0fa78da3b1eb",
+          "eigen": "3147391d946bb4b6c68edd901f2add6ac1f31f8c"
+        },
+        "manifest_sha256": "bf3eab49e821b1b3b207d56fda8ed61a3880fa195a8f999fcd3aa778402cc652",
+        "pilot_library": {
+          "bytes": 190976,
+          "sha256": "79eb39fe156adc8d265e33a2d96f42ccc251e8e6e991dc49f2c53ea279999738"
+        },
+        "abi_rejected_calls": 7,
+        "legacy_spring_at_2s": [
+          -18241.251953125,
+          9043.916015625
+        ],
+        "engines": {
+          "box2d_rigid": {
+            "step_60fps_peak": 0.4637787504518893,
+            "step_60fps_end_peak": 0.0006895065669905524,
+            "step_max_delta": 0,
+            "motion_max_delta": 0.08728328904512511,
+            "motion_rms_vs_sdk": 0.021339025673701446,
+            "step_rms_vs_sdk": 0.0010196009159837295,
+            "jump_outside_frames": 38,
+            "jump_peak_after_reset": 0.0006895065307617188,
+            "output_after_pause": [
+              -2.2351741790771484e-7,
+              -0.0006895065307617188
+            ],
+            "repeat_60fps_identical": true
+          },
+          "box2d_spring": {
+            "step_60fps_peak": 0.49094989026496466,
+            "step_60fps_end_peak": 2.2114548205816492e-7,
+            "step_max_delta": 0,
+            "motion_max_delta": 0.08825132447492508,
+            "motion_rms_vs_sdk": 0.04922419024175674,
+            "step_rms_vs_sdk": 0.003099681035188452,
+            "jump_outside_frames": 118,
+            "jump_peak_after_reset": 0,
+            "output_after_pause": [
+              -1.862645149230957e-7,
+              -1.1920928955078125e-7
+            ],
+            "repeat_60fps_identical": true
+          },
+          "pbd_rigid": {
+            "step_60fps_peak": 0.4504938194590103,
+            "step_60fps_end_peak": 0.0000027194619178771973,
+            "step_max_delta": 0,
+            "motion_max_delta": 0.0731380124317023,
+            "motion_rms_vs_sdk": 0.009948762665768893,
+            "step_rms_vs_sdk": 0.0021052812985370177,
+            "jump_outside_frames": 1,
+            "jump_peak_after_reset": 0,
+            "output_after_pause": [
+              -0.0000027194619178771973,
+              0
+            ],
+            "repeat_60fps_identical": true
+          },
+          "sdk_rigid": {
+            "step_60fps_peak": 0.453903849427251,
+            "step_60fps_end_peak": 1.5258788721439487e-7,
+            "step_max_delta": 1.862645149230957e-7,
+            "motion_max_delta": 0.08434344892659568,
+            "motion_rms_vs_sdk": 0,
+            "step_rms_vs_sdk": 0,
+            "jump_outside_frames": 0,
+            "jump_peak_after_reset": 0,
+            "output_after_pause": [
+              -1.5258788721439487e-7,
+              0
+            ],
+            "repeat_60fps_identical": true
+          },
+          "sdk_spring": {
+            "step_60fps_peak": 0.4918133771754723,
+            "step_60fps_end_peak": 1.6381629040896205e-7,
+            "step_max_delta": 5.662931402224262e-7,
+            "motion_max_delta": 0.08802691612224728,
+            "motion_rms_vs_sdk": 0,
+            "step_rms_vs_sdk": 0,
+            "jump_outside_frames": 266,
+            "jump_peak_after_reset": 0,
+            "output_after_pause": [
+              -1.9073486612342094e-7,
+              1.7881393432617188e-7
+            ],
+            "repeat_60fps_identical": true
+          },
+          "xpbd_spring": {
+            "step_60fps_peak": 0.48773221540255157,
+            "step_60fps_end_peak": 0.000002735743219813281,
+            "step_max_delta": 0,
+            "motion_max_delta": 0.08386995694624409,
+            "motion_rms_vs_sdk": 0.0518112388608074,
+            "step_rms_vs_sdk": 0.0031255542786373797,
+            "jump_outside_frames": 51,
+            "jump_peak_after_reset": 0,
+            "output_after_pause": [
+              -0.0000027194619178771973,
+              2.980232238769531e-7
+            ],
+            "repeat_60fps_identical": true
+          }
+        }
+      },
+      "regression": {
+        "resultado": "aprovado",
+        "plataforma": "windows-x86_64",
+        "sem_gl": true,
+        "casos": "69/0",
+        "achados": 13,
+        "cobertura": {},
+        "mutacoes": null,
+        "falhas": []
+      }
+    }
+  ]
+}
