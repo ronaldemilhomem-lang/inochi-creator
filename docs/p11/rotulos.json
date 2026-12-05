@@ -1,0 +1,15 @@
+{
+  "image": "astronaut.png",
+  "image_width": 512,
+  "image_height": 512,
+  "method": "Anotação visual na fotografia original, antes de executar os rastreadores. As lateralidades seguem a imagem sem espelhamento.",
+  "points": [
+    {"name": "canto externo do olho à esquerda da imagem", "xy": [192, 100]},
+    {"name": "canto interno do olho à esquerda da imagem", "xy": [213, 103]},
+    {"name": "canto interno do olho à direita da imagem", "xy": [234, 104]},
+    {"name": "canto externo do olho à direita da imagem", "xy": [258, 106]},
+    {"name": "ponta do nariz", "xy": [223, 122]},
+    {"name": "canto da boca à esquerda da imagem", "xy": [204, 140]},
+    {"name": "canto da boca à direita da imagem", "xy": [243, 142]}
+  ]
+}

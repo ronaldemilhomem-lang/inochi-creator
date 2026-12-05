@@ -1,0 +1,63 @@
+name: P11 - Rastreamento facial em CPU
+
+on:
+  push:
+    branches: ['codex/p11-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p11-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rastreamento:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - name: Preparar checkout Windows
+        if: runner.os == 'Windows'
+        run: |
+          git config --global core.longpaths true
+          git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.16'
+      - name: Validar grafo, IDs e hashes do código
+        run: python tools/validate_plan.py
+      - name: Preparar runtimes do piloto no Ubuntu
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libgl1 libglib2.0-0t64 libportaudio2
+      - name: Instalar os wheels x64 com hashes fixados
+        run: |
+          python -m pip download --require-hashes --only-binary=:all: -r docs/p11/requirements.txt -d build/p11/wheels
+          python -m pip install --require-hashes --only-binary=:all: --no-index --find-links build/p11/wheels -r docs/p11/requirements.txt
+          python -m pip check
+      - name: Obter modelos, fontes e fotografia fixados
+        run: python tools/p11_pilot.py --prepare-only
+      - name: Executar os três perfis com rede isolada no Linux
+        if: runner.os == 'Linux'
+        run: |
+          p11_python=$(command -v python)
+          p11_runtime_lib=$(dirname "$p11_python")/../lib
+          sudo unshare --net -- runuser -u "$(id -un)" -- env "LD_LIBRARY_PATH=$p11_runtime_lib" "$p11_python" tools/p11_pilot.py --loopback-only
+      - name: Executar os três perfis com modelos locais no Windows x64
+        if: runner.os == 'Windows'
+        run: python tools/p11_pilot.py
+      - name: Disponibilizar as medições
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p11-resultados-${{ matrix.os }}
+          path: artifacts/p11.json
+          if-no-files-found: error
