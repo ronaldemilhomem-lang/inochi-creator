@@ -13,7 +13,7 @@ import platform
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 import pinned_deps
 from p07_pilot import ROOT, verify_checkout
@@ -28,8 +28,10 @@ RESOLUTIONS = ("640x480", "1280x720")
 def asset(cache: Path, spec: dict, prepare: bool) -> Path:
     path = cache / spec["file"]
     if prepare and not path.exists():
-        with urlopen(spec["url"], timeout=45) as reply:
-            data = reply.read(8 * 1024 * 1024 + 1)
+        request = Request(spec["url"], headers={
+            "User-Agent": "InochiVTuber-TrackingPilot/1.0 (https://github.com/ronaldemilhomem-lang/inochi-creator)"})
+        with urlopen(request, timeout=45) as reply:
+            data = reply.read(spec.get("bytes", 8 * 1024 * 1024) + 1)
         if sha256(data).hexdigest() != spec["sha256"]:
             raise RuntimeError(f"SHA-256 divergente no download de {path.name}")
         with TemporaryDirectory(prefix="p11-asset-", dir=cache) as work:
