@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "commit": "21bd7bb7431f0a84f79b91fd636eecebe0979a29",
+  "workflow_run": {
+    "id": 47455399473,
+    "url": "https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/47455399473",
+    "conclusion": "success"
+  },
+  "jobs": {
+    "ubuntu-24.04": {
+      "job_id": 145467461430,
+      "application_build": "compiled",
+      "pilot": {
+        "schema_version": 1,
+        "platform": "Linux",
+        "architecture": "x86_64",
+        "ldc": "LDC - the LLVM D compiler (1.40.0):",
+        "cmake": "cmake version 3.31.6",
+        "candidates_sha256": "4bc91091d5c2005d08fa6b9504a4a7353cb096f2ae6de967d723dd93509df0d4",
+        "sdk": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+        "candidate_commits": {
+          "raylib": "c1ab645ca298a2801097931d1079b10ff7eb9df8",
+          "fastgltf": "d4734a7e55d8d25155e755d895e018e423845cd0",
+          "simdjson": "1b23a77e0348aa212290e8acc5b1c509fb2a978e"
+        },
+        "candidates": {
+          "fastgltf_vertices_decoded": 3,
+          "raylib_gl_errors": [],
+          "raylib_opaque_pixels": 814,
+          "raylib_preserved_host_state": false
+        },
+        "native": {
+          "frames_with_same_2d": 96,
+          "gl_errors_sdk_draw": [],
+          "gl_errors_sdk_end": [
+            1282
+          ],
+          "gl_errors_sdk_init": [
+            1282
+          ],
+          "opaque_pixels_2d": 4836,
+          "opaque_pixels_3d": 7500,
+          "p50_ms_including_gl_finish": 1.314,
+          "p95_ms_including_gl_finish": 2.268,
+          "projection_changed_pixels": 5723,
+          "resizes_after_first_frame": 11,
+          "rgba_2d_sha256": "1cc64bf938ee013c6824e9b7445af25068a881ccfa4ea444eed7d9b72c6d973c",
+          "rotation_changed_pixels": {
+            "X": 7749,
+            "Y": 7298,
+            "Z": 9518
+          },
+          "vertices": 34560
+        },
+        "opengl": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+        "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)"
+      },
+      "artifact": {
+        "id": 15904078444,
+        "digest": "sha256:0af9e7faf5012c6949ed3495e503fb77df6092ab7f9e92ab0c8614ba8a733475"
+      }
+    },
+    "windows-2022": {
+      "job_id": 145467461888,
+      "application_build": "compiled",
+      "pilot": {
+        "schema_version": 1,
+        "platform": "Windows",
+        "architecture": "AMD64",
+        "ldc": "LDC - the LLVM D compiler (1.40.0):",
+        "cmake": "cmake version 3.31.6",
+        "candidates_sha256": "4bc91091d5c2005d08fa6b9504a4a7353cb096f2ae6de967d723dd93509df0d4",
+        "sdk": "e2235f6f29688d4013a0eec116a37ec8af8f1fb5",
+        "candidate_commits": {
+          "raylib": "c1ab645ca298a2801097931d1079b10ff7eb9df8",
+          "fastgltf": "d4734a7e55d8d25155e755d895e018e423845cd0",
+          "simdjson": "1b23a77e0348aa212290e8acc5b1c509fb2a978e"
+        },
+        "candidates": {
+          "fastgltf_vertices_decoded": 3,
+          "raylib_gl_errors": [],
+          "raylib_opaque_pixels": 814,
+          "raylib_preserved_host_state": false
+        },
+        "native": {
+          "frames_with_same_2d": 96,
+          "gl_errors_sdk_draw": [],
+          "gl_errors_sdk_end": [
+            1282
+          ],
+          "gl_errors_sdk_init": [
+            1282
+          ],
+          "opaque_pixels_2d": 4836,
+          "opaque_pixels_3d": 7500,
+          "p50_ms_including_gl_finish": 1.823,
+          "p95_ms_including_gl_finish": 2.602,
+          "projection_changed_pixels": 5723,
+          "resizes_after_first_frame": 11,
+          "rgba_2d_sha256": "1cc64bf938ee013c6824e9b7445af25068a881ccfa4ea444eed7d9b72c6d973c",
+          "rotation_changed_pixels": {
+            "X": 7749,
+            "Y": 7298,
+            "Z": 9518
+          },
+          "vertices": 34560
+        },
+        "opengl": "4.6 (Core Profile) Mesa 26.3.1 (git-f367ac0da2)",
+        "renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+        "mesa_sha256": "64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1"
+      },
+      "artifact": {
+        "id": 15904602858,
+        "digest": "sha256:262d01e6629409d3e9869a2eac9fd3f8a99eb35d1abe4fac79d054fb5229e540"
+      }
+    }
+  }
+}
