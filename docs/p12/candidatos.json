@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "runtime": "MediaPipe Tasks 0.10.35 (CPU, XNNPACK), OpenCV Contrib 4.12.0.88, NumPy 2.2.6",
+  "runtime_commit": "f8ef212d5c962c0e853db7e59d217056b187084b",
+  "requirements": "docs/p11/requirements.txt",
+  "assets": {
+    "pose_lite": {
+      "file": "pose_lite.task",
+      "url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+      "bytes": 5777746,
+      "sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+      "license": "Apache-2.0",
+      "license_source": "https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Lite#license-and-citation",
+      "revision": "FP16/1"
+    },
+    "pose_full": {
+      "file": "pose_full.task",
+      "url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task",
+      "bytes": 9398198,
+      "sha256": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
+      "license": "Apache-2.0",
+      "license_source": "https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Full#license-and-citation",
+      "revision": "FP16/1",
+      "model_card_asset_sha256": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad",
+      "model_card_revision": "e356612f3ba14ec42a14f14d0d7d0a14d450de59",
+      "shared_tflite_sha256": {
+        "pose_detector.tflite": "04f5a96483f8ce5913f8730ad2aa0c4c999c80a4b75653bc0e4712de18e104b2",
+        "pose_landmarks_detector.tflite": "82be6d591b9dad7d29fe21dc9fd892bf8b9602c458fb05209283de8282a0c488"
+      }
+    },
+    "hand": {
+      "file": "hand.task",
+      "url": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+      "bytes": 7819105,
+      "sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+      "license": "Apache-2.0",
+      "license_source": "https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full#license-and-citation",
+      "revision": "FP16/1"
+    },
+    "pose_photo": {
+      "file": "warrior.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Rocket-yoga-06-1200px.jpg",
+      "bytes": 270786,
+      "sha256": "c03b47d6d5fbc30e086b08882546882a315fa327128031556d6fa616c08ebd2f",
+      "credit": "Lilian White",
+      "license": "CC-BY-4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Rocket-yoga-06-1200px.jpg"
+    },
+    "hand_photo": {
+      "file": "cc0-hand.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Human_hand.jpg",
+      "bytes": 2535228,
+      "sha256": "db3f4e71440bab140ce5b6db2022990474bdc1e2d2afa851f5a975bf140456f9",
+      "credit": "FrognerSvart",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Human_hand.jpg"
+    },
+    "overlap_photo": {
+      "file": "hands.png",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Hands_with_Fingers_Outstretched.png",
+      "bytes": 3957678,
+      "sha256": "5b62cdc2930ea091eb92eecb648c5fc0d2348d94dc5353921f4a76d44c76372b",
+      "credit": "Eyefive45",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Hands_with_Fingers_Outstretched.png"
+    }
+  }
+}

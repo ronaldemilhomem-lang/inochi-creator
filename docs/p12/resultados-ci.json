@@ -1,0 +1,1246 @@
+{
+  "schema_version": 1,
+  "commit": "f460a06707dd6712d4bb43c301b29e90b695f8f0",
+  "workflow_run": {
+    "id": 47510755247,
+    "url": "https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/47510755247",
+    "conclusion": "success"
+  },
+  "jobs": {
+    "ubuntu-24.04": {
+      "job_id": 145645229270,
+      "artifact": {
+        "id": 15929181081,
+        "digest": "sha256:1a26535fb66b0d17154510bff337f4654b60ae600e78c852247319686a12748a"
+      },
+      "report": {
+        "schema_version": 1,
+        "platform": "Linux",
+        "architecture": "x86_64",
+        "python": "3.12.16",
+        "runtime_versions": {
+          "mediapipe": "0.10.35",
+          "numpy": "2.2.6",
+          "opencv-contrib-python": "4.12.0.88"
+        },
+        "local_models": true,
+        "loopback_only": true,
+        "input_px": [
+          640,
+          480
+        ],
+        "frame_timeline_hz": 30,
+        "candidate_manifest_sha256": "5b6562ee74a361b5cbb10dd855c5fa9ae4d97b5eec2b985fa6398d5be45bbccc",
+        "labels_sha256": "5266736166c206c5fc7068fb78310dc82670c97bb0b81f1a0dbe321e2f873daa",
+        "requirements_sha256": "be3244f19d6700ffa81b4a8999fefeaed0270dc6f2b72a69df891fa65c382506",
+        "calibration_checks": {
+          "normalized_anchor_transform_max_error": 8.886119947416683e-16,
+          "invalid_pose_rejected": 6,
+          "missing_ambiguous_hand_withheld": true,
+          "neutral_dropout_rejected": true
+        },
+        "results": [
+          {
+            "profile": "pose_lite",
+            "startup_ms": 2101.233,
+            "reference": {
+              "accepted_points": {
+                "body": 33
+              },
+              "raw_subjects": 1,
+              "raw_points": 33,
+              "world_points": 33,
+              "withheld_points": 0,
+              "point_confidence_reported": true
+            },
+            "manual_reference_error": {
+              "body": {
+                "annotated_points_detected": 12,
+                "annotated_anchor_span_px": 90.001,
+                "mean_error_pct_of_anchor_span": 6.9
+              }
+            },
+            "motion": {
+              "frames": 96,
+              "tracked_frames_by_subject": {
+                "body": 96
+              },
+              "p50_ms": 6.738,
+              "p95_ms": 6.912,
+              "cpu_ms_per_frame": 6.977
+            },
+            "occlusion": {
+              "antebraco": {
+                "accepted_points": {
+                  "body": 33
+                },
+                "raw_subjects": 1,
+                "raw_points": 33,
+                "world_points": 33,
+                "withheld_points": 0,
+                "point_confidence_reported": true,
+                "masked_reference_indices": {
+                  "body": [
+                    13,
+                    15
+                  ]
+                },
+                "masked_indices_still_returned": {
+                  "body": [
+                    13,
+                    15
+                  ]
+                }
+              },
+              "pernas": {
+                "accepted_points": {
+                  "body": 25
+                },
+                "raw_subjects": 1,
+                "raw_points": 33,
+                "world_points": 33,
+                "withheld_points": 8,
+                "point_confidence_reported": true,
+                "masked_reference_indices": {
+                  "body": [
+                    25,
+                    26,
+                    27,
+                    28
+                  ]
+                },
+                "masked_indices_still_returned": {
+                  "body": []
+                }
+              }
+            },
+            "loss": {
+              "body": {
+                "first_absent_frame": 1,
+                "frames_reported_in_blank": 0,
+                "first_reacquired_frame": 1
+              }
+            },
+            "mirror_compensation": {
+              "body": {
+                "compared_points": 12,
+                "mean_unit_error": 0.19958
+              }
+            },
+            "neutral_samples": 91,
+            "neutral_duration_ms": 3000,
+            "neutral": {
+              "body": {
+                "origin_px": [
+                  386.27696990966797,
+                  267.91465759277344
+                ],
+                "up": [
+                  0.01930850662467326,
+                  -0.9998135734085255
+                ],
+                "scale_px": 93.752793813505
+              }
+            },
+            "recalibration": {
+              "body": {
+                "compared_points": 12,
+                "mean_unit_error": 0.119366
+              }
+            }
+          },
+          {
+            "profile": "pose_full",
+            "startup_ms": 80.51,
+            "reference": {
+              "accepted_points": {
+                "body": 33
+              },
+              "raw_subjects": 1,
+              "raw_points": 33,
+              "world_points": 33,
+              "withheld_points": 0,
+              "point_confidence_reported": true
+            },
+            "manual_reference_error": {
+              "body": {
+                "annotated_points_detected": 12,
+                "annotated_anchor_span_px": 90.001,
+                "mean_error_pct_of_anchor_span": 4.847
+              }
+            },
+            "motion": {
+              "frames": 96,
+              "tracked_frames_by_subject": {
+                "body": 96
+              },
+              "p50_ms": 8.651,
+              "p95_ms": 8.788,
+              "cpu_ms_per_frame": 8.895
+            },
+            "occlusion": {
+              "antebraco": {
+                "accepted_points": {
+                  "body": 33
+                },
+                "raw_subjects": 1,
+                "raw_points": 33,
+                "world_points": 33,
+                "withheld_points": 0,
+                "point_confidence_reported": true,
+                "masked_reference_indices": {
+                  "body": [
+                    13,
+                    15
+                  ]
+                },
+                "masked_indices_still_returned": {
+                  "body": [
+                    13,
+                    15
+                  ]
+                }
+              },
+              "pernas": {
+                "accepted_points": {
+                  "body": 19
+                },
+                "raw_subjects": 1,
+                "raw_points": 33,
+                "world_points": 33,
+                "withheld_points": 14,
+                "point_confidence_reported": true,
+                "masked_reference_indices": {
+                  "body": [
+                    25,
+                    26,
+                    27,
+                    28
+                  ]
+                },
+                "masked_indices_still_returned": {
+                  "body": []
+                }
+              }
+            },
+            "loss": {
+              "body": {
+                "first_absent_frame": 1,
+                "frames_reported_in_blank": 0,
+                "first_reacquired_frame": 1
+              }
+            },
+            "mirror_compensation": {
+              "body": {
+                "compared_points": 12,
+                "mean_unit_error": 0.004473
+              }
+            },
+            "neutral_samples": 91,
+            "neutral_duration_ms": 3000,
+            "neutral": {
+              "body": {
+                "origin_px": [
+                  386.27607345581055,
+                  268.5954523086548
+                ],
+                "up": [
+                  -0.005385883285289404,
+                  -0.9999854960254361
+                ],
+                "scale_px": 95.62093663491447
+              }
+            },
+            "recalibration": {
+              "body": {
+                "compared_points": 12,
+                "mean_unit_error": 0.010361
+              }
+            }
+          },
+          {
+            "profile": "hand",
+            "startup_ms": 46.494,
+            "reference": {
+              "accepted_points": {
+                "Right": 21,
+                "Left": 21
+              },
+              "raw_subjects": 2,
+              "raw_points": 42,
+              "world_points": 42,
+              "withheld_points": 0,
+              "point_confidence_reported": false
+            },
+            "manual_reference_error": {
+              "Left": {
+                "annotated_points_detected": 7,
+                "annotated_anchor_span_px": 143.126,
+                "mean_error_pct_of_anchor_span": 6.478
+              },
+              "Right": {
+                "annotated_points_detected": 7,
+                "annotated_anchor_span_px": 143.126,
+                "mean_error_pct_of_anchor_span": 6.443
+              }
+            },
+            "motion": {
+              "frames": 96,
+              "tracked_frames_by_subject": {
+                "Left": 96,
+                "Right": 96
+              },
+              "p50_ms": 7.879,
+              "p95_ms": 8.793,
+              "cpu_ms_per_frame": 8.802
+            },
+            "occlusion": {
+              "dedos": {
+                "accepted_points": {
+                  "Right": 21,
+                  "Left": 21
+                },
+                "raw_subjects": 2,
+                "raw_points": 42,
+                "world_points": 42,
+                "withheld_points": 0,
+                "point_confidence_reported": false,
+                "masked_reference_indices": {
+                  "Left": [
+                    8,
+                    12,
+                    16,
+                    20
+                  ],
+                  "Right": []
+                },
+                "masked_indices_still_returned": {
+                  "Left": [
+                    8,
+                    12,
+                    16,
+                    20
+                  ],
+                  "Right": []
+                }
+              },
+              "mao_inteira": {
+                "accepted_points": {
+                  "Right": 21
+                },
+                "raw_subjects": 1,
+                "raw_points": 21,
+                "world_points": 21,
+                "withheld_points": 0,
+                "point_confidence_reported": false,
+                "masked_reference_indices": {
+                  "Left": [
+                    0,
+                    4,
+                    8,
+                    9,
+                    12,
+                    16,
+                    20
+                  ],
+                  "Right": []
+                },
+                "masked_indices_still_returned": {
+                  "Left": [],
+                  "Right": []
+                }
+              }
+            },
+            "loss": {
+              "Left": {
+                "first_absent_frame": 1,
+                "frames_reported_in_blank": 0,
+                "first_reacquired_frame": 1
+              },
+              "Right": {
+                "first_absent_frame": 1,
+                "frames_reported_in_blank": 0,
+                "first_reacquired_frame": 1
+              }
+            },
+            "mirror_compensation": {
+              "Left": {
+                "compared_points": 7,
+                "mean_unit_error": 0.006614
+              },
+              "Right": {
+                "compared_points": 7,
+                "mean_unit_error": 0.004471
+              }
+            },
+            "neutral_samples": 91,
+            "neutral_duration_ms": 3000,
+            "neutral": {
+              "Left": {
+                "origin_px": [
+                  92.11075782775879,
+                  392.80943870544434
+                ],
+                "up": [
+                  0.3965437057723642,
+                  -0.9180158437697687
+                ],
+                "scale_px": 129.75652680505283
+              },
+              "Right": {
+                "origin_px": [
+                  546.5531158447266,
+                  394.99053955078125
+                ],
+                "up": [
+                  -0.3747538391804122,
+                  -0.9271243498148141
+                ],
+                "scale_px": 129.75405858509347
+              }
+            },
+            "recalibration": {
+              "Left": {
+                "compared_points": 7,
+                "mean_unit_error": 0.012732
+              },
+              "Right": {
+                "compared_points": 7,
+                "mean_unit_error": 0.009777
+              }
+            },
+            "natural_touching_hands": {
+              "accepted_points": {},
+              "raw_subjects": 0,
+              "raw_points": 0,
+              "world_points": 0,
+              "withheld_points": 0,
+              "point_confidence_reported": false
+            }
+          }
+        ]
+      }
+    },
+    "windows-2022": {
+      "job_id": 145645229475,
+      "artifact": {
+        "id": 15928867355,
+        "digest": "sha256:e33e0c32029f13f3650c183564d0f7dfe6dc84616b80f49ed8af59273d944f87"
+      },
+      "report": {
+        "schema_version": 1,
+        "platform": "Windows",
+        "architecture": "AMD64",
+        "python": "3.12.10",
+        "runtime_versions": {
+          "mediapipe": "0.10.35",
+          "numpy": "2.2.6",
+          "opencv-contrib-python": "4.12.0.88"
+        },
+        "local_models": true,
+        "loopback_only": null,
+        "input_px": [
+          640,
+          480
+        ],
+        "frame_timeline_hz": 30,
+        "candidate_manifest_sha256": "5b6562ee74a361b5cbb10dd855c5fa9ae4d97b5eec2b985fa6398d5be45bbccc",
+        "labels_sha256": "5266736166c206c5fc7068fb78310dc82670c97bb0b81f1a0dbe321e2f873daa",
+        "requirements_sha256": "be3244f19d6700ffa81b4a8999fefeaed0270dc6f2b72a69df891fa65c382506",
+        "calibration_checks": {
+          "normalized_anchor_transform_max_error": 8.886119947416683e-16,
+          "invalid_pose_rejected": 6,
+          "missing_ambiguous_hand_withheld": true,
+          "neutral_dropout_rejected": true
+        },
+        "results": [
+          {
+            "profile": "pose_lite",
+            "startup_ms": 286.956,
+            "reference": {
+              "accepted_points": {
+                "body": 33
+              },
+              "raw_subjects": 1,
+              "raw_points": 33,
+              "world_points": 33,
+              "withheld_points": 0,
+              "point_confidence_reported": true
+            },
+            "manual_reference_error": {
+              "body": {
+                "annotated_points_detected": 12,
+                "annotated_anchor_span_px": 90.001,
+                "mean_error_pct_of_anchor_span": 11.874
+              }
+            },
+            "motion": {
+              "frames": 96,
+              "tracked_frames_by_subject": {
+                "body": 96
+              },
+              "p50_ms": 11,
+              "p95_ms": 11.371,
+              "cpu_ms_per_frame": 11.719
+            },
+            "occlusion": {
+              "antebraco": {
+                "accepted_points": {
+                  "body": 32
+                },
+                "raw_subjects": 1,
+                "raw_points": 33,
+                "world_points": 33,
+                "withheld_points": 1,
+                "point_confidence_reported": true,
+                "masked_reference_indices": {
+                  "body": [
+                    13,
+                    15
+                  ]
+                },
+                "masked_indices_still_returned": {
+                  "body": [
+                    13,
+                    15
+                  ]
+                }
+              },
+              "pernas": {
+                "accepted_points": {
+                  "body": 23
+                },
+                "raw_subjects": 1,
+                "raw_points": 33,
+                "world_points": 33,
+                "withheld_points": 10,
+                "point_confidence_reported": true,
+                "masked_reference_indices": {
+                  "body": [
+                    25,
+                    26,
+                    27,
+                    28
+                  ]
+                },
+                "masked_indices_still_returned": {
+                  "body": []
+                }
+              }
+            },
+            "loss": {
+              "body": {
+                "first_absent_frame": 1,
+                "frames_reported_in_blank": 0,
+                "first_reacquired_frame": 1
+              }
+            },
+            "mirror_compensation": {
+              "body": {
+                "compared_points": 12,
+                "mean_unit_error": 0.44238
+              }
+            },
+            "neutral_samples": 91,
+            "neutral_duration_ms": 3000,
+            "neutral": {
+              "body": {
+                "origin_px": [
+                  386.24216079711914,
+                  267.94355392456055
+                ],
+                "up": [
+                  0.017328355367245408,
+                  -0.9998498527780392
+                ],
+                "scale_px": 93.88942434652766
+              }
+            },
+            "recalibration": {
+              "body": {
+                "compared_points": 12,
+                "mean_unit_error": 0.0369
+              }
+            }
+          },
+          {
+            "profile": "pose_full",
+            "startup_ms": 145.165,
+            "reference": {
+              "accepted_points": {
+                "body": 33
+              },
+              "raw_subjects": 1,
+              "raw_points": 33,
+              "world_points": 33,
+              "withheld_points": 0,
+              "point_confidence_reported": true
+            },
+            "manual_reference_error": {
+              "body": {
+                "annotated_points_detected": 12,
+                "annotated_anchor_span_px": 90.001,
+                "mean_error_pct_of_anchor_span": 4.781
+              }
+            },
+            "motion": {
+              "frames": 96,
+              "tracked_frames_by_subject": {
+                "body": 96
+              },
+              "p50_ms": 16.227,
+              "p95_ms": 17.034,
+              "cpu_ms_per_frame": 16.602
+            },
+            "occlusion": {
+              "antebraco": {
+                "accepted_points": {
+                  "body": 33
+                },
+                "raw_subjects": 1,
+                "raw_points": 33,
+                "world_points": 33,
+                "withheld_points": 0,
+                "point_confidence_reported": true,
+                "masked_reference_indices": {
+                  "body": [
+                    13,
+                    15
+                  ]
+                },
+                "masked_indices_still_returned": {
+                  "body": [
+                    13,
+                    15
+                  ]
+                }
+              },
+              "pernas": {
+                "accepted_points": {
+                  "body": 21
+                },
+                "raw_subjects": 1,
+                "raw_points": 33,
+                "world_points": 33,
+                "withheld_points": 12,
+                "point_confidence_reported": true,
+                "masked_reference_indices": {
+                  "body": [
+                    25,
+                    26,
+                    27,
+                    28
+                  ]
+                },
+                "masked_indices_still_returned": {
+                  "body": []
+                }
+              }
+            },
+            "loss": {
+              "body": {
+                "first_absent_frame": 1,
+                "frames_reported_in_blank": 0,
+                "first_reacquired_frame": 1
+              }
+            },
+            "mirror_compensation": {
+              "body": {
+                "compared_points": 12,
+                "mean_unit_error": 0.005482
+              }
+            },
+            "neutral_samples": 91,
+            "neutral_duration_ms": 3000,
+            "neutral": {
+              "body": {
+                "origin_px": [
+                  386.28456115722656,
+                  268.56974601745605
+                ],
+                "up": [
+                  -0.005811770370887075,
+                  -0.9999831115199678
+                ],
+                "scale_px": 95.56483015413747
+              }
+            },
+            "recalibration": {
+              "body": {
+                "compared_points": 12,
+                "mean_unit_error": 0.011795
+              }
+            }
+          },
+          {
+            "profile": "hand",
+            "startup_ms": 52.152,
+            "reference": {
+              "accepted_points": {
+                "Right": 21,
+                "Left": 21
+              },
+              "raw_subjects": 2,
+              "raw_points": 42,
+              "world_points": 42,
+              "withheld_points": 0,
+              "point_confidence_reported": false
+            },
+            "manual_reference_error": {
+              "Left": {
+                "annotated_points_detected": 7,
+                "annotated_anchor_span_px": 143.126,
+                "mean_error_pct_of_anchor_span": 6.249
+              },
+              "Right": {
+                "annotated_points_detected": 7,
+                "annotated_anchor_span_px": 143.126,
+                "mean_error_pct_of_anchor_span": 6.521
+              }
+            },
+            "motion": {
+              "frames": 96,
+              "tracked_frames_by_subject": {
+                "Left": 96,
+                "Right": 96
+              },
+              "p50_ms": 20.169,
+              "p95_ms": 20.762,
+              "cpu_ms_per_frame": 21.81
+            },
+            "occlusion": {
+              "dedos": {
+                "accepted_points": {
+                  "Right": 21,
+                  "Left": 21
+                },
+                "raw_subjects": 2,
+                "raw_points": 42,
+                "world_points": 42,
+                "withheld_points": 0,
+                "point_confidence_reported": false,
+                "masked_reference_indices": {
+                  "Left": [
+                    8,
+                    12,
+                    16,
+                    20
+                  ],
+                  "Right": []
+                },
+                "masked_indices_still_returned": {
+                  "Left": [
+                    8,
+                    12,
+                    16,
+                    20
+                  ],
+                  "Right": []
+                }
+              },
+              "mao_inteira": {
+                "accepted_points": {
+                  "Right": 21
+                },
+                "raw_subjects": 1,
+                "raw_points": 21,
+                "world_points": 21,
+                "withheld_points": 0,
+                "point_confidence_reported": false,
+                "masked_reference_indices": {
+                  "Left": [
+                    0,
+                    4,
+                    8,
+                    9,
+                    12,
+                    16,
+                    20
+                  ],
+                  "Right": []
+                },
+                "masked_indices_still_returned": {
+                  "Left": [],
+                  "Right": []
+                }
+              }
+            },
+            "loss": {
+              "Left": {
+                "first_absent_frame": 1,
+                "frames_reported_in_blank": 0,
+                "first_reacquired_frame": 1
+              },
+              "Right": {
+                "first_absent_frame": 1,
+                "frames_reported_in_blank": 0,
+                "first_reacquired_frame": 1
+              }
+            },
+            "mirror_compensation": {
+              "Left": {
+                "compared_points": 7,
+                "mean_unit_error": 0.002379
+              },
+              "Right": {
+                "compared_points": 7,
+                "mean_unit_error": 0.00871
+              }
+            },
+            "neutral_samples": 91,
+            "neutral_duration_ms": 3000,
+            "neutral": {
+              "Left": {
+                "origin_px": [
+                  92.63581275939941,
+                  392.70689964294434
+                ],
+                "up": [
+                  0.3931142869552221,
+                  -0.9194896178814024
+                ],
+                "scale_px": 129.64780869013705
+              },
+              "Right": {
+                "origin_px": [
+                  546.5778350830078,
+                  395.0614356994629
+                ],
+                "up": [
+                  -0.3747670835254427,
+                  -0.9271189961951128
+                ],
+                "scale_px": 129.63791287362173
+              }
+            },
+            "recalibration": {
+              "Left": {
+                "compared_points": 7,
+                "mean_unit_error": 0.007546
+              },
+              "Right": {
+                "compared_points": 7,
+                "mean_unit_error": 0.011344
+              }
+            },
+            "natural_touching_hands": {
+              "accepted_points": {},
+              "raw_subjects": 0,
+              "raw_points": 0,
+              "world_points": 0,
+              "withheld_points": 0,
+              "point_confidence_reported": false
+            }
+          }
+        ]
+      }
+    }
+  },
+  "local": {
+    "schema_version": 1,
+    "platform": "Linux",
+    "architecture": "x86_64",
+    "python": "3.12.16",
+    "runtime_versions": {
+      "mediapipe": "0.10.35",
+      "numpy": "2.2.6",
+      "opencv-contrib-python": "4.12.0.88"
+    },
+    "local_models": true,
+    "loopback_only": true,
+    "input_px": [
+      640,
+      480
+    ],
+    "frame_timeline_hz": 30,
+    "candidate_manifest_sha256": "5b6562ee74a361b5cbb10dd855c5fa9ae4d97b5eec2b985fa6398d5be45bbccc",
+    "labels_sha256": "5266736166c206c5fc7068fb78310dc82670c97bb0b81f1a0dbe321e2f873daa",
+    "requirements_sha256": "be3244f19d6700ffa81b4a8999fefeaed0270dc6f2b72a69df891fa65c382506",
+    "calibration_checks": {
+      "normalized_anchor_transform_max_error": 8.886119947416683e-16,
+      "invalid_pose_rejected": 6,
+      "missing_ambiguous_hand_withheld": true,
+      "neutral_dropout_rejected": true
+    },
+    "results": [
+      {
+        "profile": "pose_lite",
+        "startup_ms": 99.078,
+        "reference": {
+          "accepted_points": {
+            "body": 33
+          },
+          "raw_subjects": 1,
+          "raw_points": 33,
+          "world_points": 33,
+          "withheld_points": 0,
+          "point_confidence_reported": true
+        },
+        "manual_reference_error": {
+          "body": {
+            "annotated_points_detected": 12,
+            "annotated_anchor_span_px": 90.001,
+            "mean_error_pct_of_anchor_span": 9.797
+          }
+        },
+        "motion": {
+          "frames": 96,
+          "tracked_frames_by_subject": {
+            "body": 96
+          },
+          "p50_ms": 14.012,
+          "p95_ms": 14.928,
+          "cpu_ms_per_frame": 14.557
+        },
+        "occlusion": {
+          "antebraco": {
+            "accepted_points": {
+              "body": 33
+            },
+            "raw_subjects": 1,
+            "raw_points": 33,
+            "world_points": 33,
+            "withheld_points": 0,
+            "point_confidence_reported": true,
+            "masked_reference_indices": {
+              "body": [
+                13,
+                15
+              ]
+            },
+            "masked_indices_still_returned": {
+              "body": [
+                13,
+                15
+              ]
+            }
+          },
+          "pernas": {
+            "accepted_points": {
+              "body": 25
+            },
+            "raw_subjects": 1,
+            "raw_points": 33,
+            "world_points": 33,
+            "withheld_points": 8,
+            "point_confidence_reported": true,
+            "masked_reference_indices": {
+              "body": [
+                25,
+                26,
+                27,
+                28
+              ]
+            },
+            "masked_indices_still_returned": {
+              "body": []
+            }
+          }
+        },
+        "loss": {
+          "body": {
+            "first_absent_frame": 1,
+            "frames_reported_in_blank": 0,
+            "first_reacquired_frame": 1
+          }
+        },
+        "mirror_compensation": {
+          "body": {
+            "compared_points": 12,
+            "mean_unit_error": 0.0362
+          }
+        },
+        "neutral_samples": 91,
+        "neutral_duration_ms": 3000,
+        "neutral": {
+          "body": {
+            "origin_px": [
+              386.10645294189453,
+              267.9136848449707
+            ],
+            "up": [
+              0.02024040644170364,
+              -0.9997951419901352
+            ],
+            "scale_px": 93.88132006698542
+          }
+        },
+        "recalibration": {
+          "body": {
+            "compared_points": 12,
+            "mean_unit_error": 0.036654
+          }
+        }
+      },
+      {
+        "profile": "pose_full",
+        "startup_ms": 102.213,
+        "reference": {
+          "accepted_points": {
+            "body": 33
+          },
+          "raw_subjects": 1,
+          "raw_points": 33,
+          "world_points": 33,
+          "withheld_points": 0,
+          "point_confidence_reported": true
+        },
+        "manual_reference_error": {
+          "body": {
+            "annotated_points_detected": 12,
+            "annotated_anchor_span_px": 90.001,
+            "mean_error_pct_of_anchor_span": 4.421
+          }
+        },
+        "motion": {
+          "frames": 96,
+          "tracked_frames_by_subject": {
+            "body": 96
+          },
+          "p50_ms": 17.765,
+          "p95_ms": 18.819,
+          "cpu_ms_per_frame": 18.29
+        },
+        "occlusion": {
+          "antebraco": {
+            "accepted_points": {
+              "body": 33
+            },
+            "raw_subjects": 1,
+            "raw_points": 33,
+            "world_points": 33,
+            "withheld_points": 0,
+            "point_confidence_reported": true,
+            "masked_reference_indices": {
+              "body": [
+                13,
+                15
+              ]
+            },
+            "masked_indices_still_returned": {
+              "body": [
+                13,
+                15
+              ]
+            }
+          },
+          "pernas": {
+            "accepted_points": {
+              "body": 23
+            },
+            "raw_subjects": 1,
+            "raw_points": 33,
+            "world_points": 33,
+            "withheld_points": 10,
+            "point_confidence_reported": true,
+            "masked_reference_indices": {
+              "body": [
+                25,
+                26,
+                27,
+                28
+              ]
+            },
+            "masked_indices_still_returned": {
+              "body": []
+            }
+          }
+        },
+        "loss": {
+          "body": {
+            "first_absent_frame": 1,
+            "frames_reported_in_blank": 0,
+            "first_reacquired_frame": 1
+          }
+        },
+        "mirror_compensation": {
+          "body": {
+            "compared_points": 12,
+            "mean_unit_error": 0.007638
+          }
+        },
+        "neutral_samples": 91,
+        "neutral_duration_ms": 3000,
+        "neutral": {
+          "body": {
+            "origin_px": [
+              386.2811088562012,
+              268.5959529876709
+            ],
+            "up": [
+              -0.005181946185480774,
+              -0.9999865736267316
+            ],
+            "scale_px": 95.65184034480617
+          }
+        },
+        "recalibration": {
+          "body": {
+            "compared_points": 12,
+            "mean_unit_error": 0.009308
+          }
+        }
+      },
+      {
+        "profile": "hand",
+        "startup_ms": 67.947,
+        "reference": {
+          "accepted_points": {
+            "Right": 21,
+            "Left": 21
+          },
+          "raw_subjects": 2,
+          "raw_points": 42,
+          "world_points": 42,
+          "withheld_points": 0,
+          "point_confidence_reported": false
+        },
+        "manual_reference_error": {
+          "Left": {
+            "annotated_points_detected": 7,
+            "annotated_anchor_span_px": 143.126,
+            "mean_error_pct_of_anchor_span": 5.905
+          },
+          "Right": {
+            "annotated_points_detected": 7,
+            "annotated_anchor_span_px": 143.126,
+            "mean_error_pct_of_anchor_span": 6.565
+          }
+        },
+        "motion": {
+          "frames": 96,
+          "tracked_frames_by_subject": {
+            "Left": 96,
+            "Right": 96
+          },
+          "p50_ms": 17.374,
+          "p95_ms": 18.196,
+          "cpu_ms_per_frame": 18.731
+        },
+        "occlusion": {
+          "dedos": {
+            "accepted_points": {
+              "Right": 21,
+              "Left": 21
+            },
+            "raw_subjects": 2,
+            "raw_points": 42,
+            "world_points": 42,
+            "withheld_points": 0,
+            "point_confidence_reported": false,
+            "masked_reference_indices": {
+              "Left": [
+                8,
+                12,
+                16,
+                20
+              ],
+              "Right": []
+            },
+            "masked_indices_still_returned": {
+              "Left": [
+                8,
+                12,
+                16,
+                20
+              ],
+              "Right": []
+            }
+          },
+          "mao_inteira": {
+            "accepted_points": {
+              "Right": 21
+            },
+            "raw_subjects": 1,
+            "raw_points": 21,
+            "world_points": 21,
+            "withheld_points": 0,
+            "point_confidence_reported": false,
+            "masked_reference_indices": {
+              "Left": [
+                0,
+                4,
+                8,
+                9,
+                12,
+                16,
+                20
+              ],
+              "Right": []
+            },
+            "masked_indices_still_returned": {
+              "Left": [],
+              "Right": []
+            }
+          }
+        },
+        "loss": {
+          "Left": {
+            "first_absent_frame": 1,
+            "frames_reported_in_blank": 0,
+            "first_reacquired_frame": 1
+          },
+          "Right": {
+            "first_absent_frame": 1,
+            "frames_reported_in_blank": 0,
+            "first_reacquired_frame": 1
+          }
+        },
+        "mirror_compensation": {
+          "Left": {
+            "compared_points": 7,
+            "mean_unit_error": 0.007408
+          },
+          "Right": {
+            "compared_points": 7,
+            "mean_unit_error": 0.002828
+          }
+        },
+        "neutral_samples": 91,
+        "neutral_duration_ms": 3000,
+        "neutral": {
+          "Left": {
+            "origin_px": [
+              92.54112243652344,
+              392.6736259460449
+            ],
+            "up": [
+              0.39394974467803046,
+              -0.9191319810930934
+            ],
+            "scale_px": 129.4779972145426
+          },
+          "Right": {
+            "origin_px": [
+              546.4791488647461,
+              394.89755630493164
+            ],
+            "up": [
+              -0.3743024030293927,
+              -0.9273066974234696
+            ],
+            "scale_px": 129.70916775605806
+          }
+        },
+        "recalibration": {
+          "Left": {
+            "compared_points": 7,
+            "mean_unit_error": 0.006842
+          },
+          "Right": {
+            "compared_points": 7,
+            "mean_unit_error": 0.012296
+          }
+        },
+        "natural_touching_hands": {
+          "accepted_points": {},
+          "raw_subjects": 0,
+          "raw_points": 0,
+          "world_points": 0,
+          "withheld_points": 0,
+          "point_confidence_reported": false
+        }
+      }
+    ]
+  }
+}
