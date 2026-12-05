@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "openseeface": {
+    "name": "openseeface",
+    "version": "1.20.5",
+    "tag": "v1.20.5",
+    "repository": "https://github.com/emilianavt/OpenSeeFace.git",
+    "commit": "e09301e6e0cd214cdf16334178b4d3c916c0ca69",
+    "tree": "38cf6c00d258becd6d73e1f5eec943548b343216",
+    "role": "p11_comparison_only",
+    "license": "BSD-2-Clause",
+    "dependencies": [
+      "onnxruntime",
+      "numpy",
+      "opencv-contrib-python"
+    ],
+    "license_files": [
+      {
+        "file": "LICENSE",
+        "sha256": "28612834d7ca038a9009550e3869a67e6be3a87c238d997f58c0907e08744146"
+      }
+    ],
+    "source_files": [
+      {
+        "file": "tracker.py",
+        "sha256": "1d2d42b4b5d7c56799d2f3aeb5eb76473683c2b9d5da991cea8ba7ccbcedde69"
+      },
+      {
+        "file": "retinaface.py",
+        "sha256": "90d10a28944b13f6f3400f923d3f0e401e0be25131b6a189e2bc1719cfc8a494"
+      },
+      {
+        "file": "similaritytransform.py",
+        "sha256": "819f20d8c49f3c5687f007e1a6ee5ba9c915315893cc6233712165b73ab9ada3"
+      },
+      {
+        "file": "remedian.py",
+        "sha256": "62d067c519031227185ea8685226337b855fadebb4450901645d3f45d866e73c"
+      },
+      {
+        "file": "models/lm_model0_opt.onnx",
+        "sha256": "43c9c58f03701cc15b8423c49b78af348a6397334d348887e0fda59013275c29"
+      },
+      {
+        "file": "models/lm_model3_opt.onnx",
+        "sha256": "5aa0ab2594acaf2e1d3916a8de592cffeb1f1a7a7f778cad2f37948bff6549d1"
+      },
+      {
+        "file": "models/mnv3_gaze32_split_opt.onnx",
+        "sha256": "1d49e9675cfda0cc26a2e7758af2105c50141753c6e538f0dbafcf651a03a6c0"
+      },
+      {
+        "file": "models/mnv3_detection_opt.onnx",
+        "sha256": "0e8e4806766d85ab067a52c7af0dcb59eb7f9dfe580b44f20a8e6ab712d89809"
+      },
+      {
+        "file": "models/retinaface_640x640_opt.onnx",
+        "sha256": "c8672bf91ca858d7b51e258ac39e41eb2a03309502ccb868e4fa1e4354dd0f89"
+      },
+      {
+        "file": "models/priorbox_640x640.json",
+        "sha256": "cd4f52b281b509ee8e4f056cc49842c52dc35baa71e15a61b93182f0ae6d4763"
+      }
+    ]
+  },
+  "mediapipe": {
+    "name": "mediapipe",
+    "version": "0.10.35",
+    "tag": "v0.10.35",
+    "repository": "https://github.com/google-ai-edge/mediapipe.git",
+    "commit": "f8ef212d5c962c0e853db7e59d217056b187084b",
+    "package": "https://pypi.org/project/mediapipe/0.10.35/",
+    "license": "Apache-2.0",
+    "dependencies": [
+      "LiteRT/XNNPACK",
+      "opencv-contrib-python",
+      "numpy"
+    ],
+    "license_file": {
+      "file": "mediapipe-LICENSE",
+      "url": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/f8ef212d5c962c0e853db7e59d217056b187084b/LICENSE",
+      "sha256": "8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8"
+    },
+    "model": {
+      "file": "face_landmarker.task",
+      "url": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+      "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+      "license": "Apache-2.0",
+      "license_source": "https://huggingface.co/litert-community/MediaPipe-FaceLandmarker#license-and-citation"
+    }
+  },
+  "fixture": {
+    "file": "astronaut.png",
+    "source": "NASA, via scikit-image v0.24.0",
+    "license": "Public domain according to the scikit-image data documentation",
+    "url": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/astronaut.png",
+    "sha256": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5"
+  },
+  "python": "3.12",
+  "requirements": "requirements.txt"
+}
