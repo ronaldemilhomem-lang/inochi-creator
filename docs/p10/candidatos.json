@@ -1,0 +1,54 @@
+{
+  "raylib": {
+    "name": "raylib",
+    "version": "5.5",
+    "tag": "5.5",
+    "repository": "https://github.com/raysan5/raylib.git",
+    "commit": "c1ab645ca298a2801097931d1079b10ff7eb9df8",
+    "tree": "510a637fd9efb28809f5bb60cc2852bb8cebbe63",
+    "role": "p10_comparison_only",
+    "license": "Zlib",
+    "requires": ["rlgl", "GLAD included in raylib", "OpenGL 3.3 core"],
+    "license_files": [
+      {"file": "LICENSE", "sha256": "355bdd50936805f62f091da289f7ba467ea0711586a464ad755dcc73dcfb52a8"}
+    ],
+    "source_files": [
+      {"file": "src/rlgl.h", "sha256": "c6c516d3751fd1547866a9f4b6d0c71cd41c54d0d37b981fec7fc62794ba5be1"},
+      {"file": "src/external/glad.h", "sha256": "220b47282d4aee2c9cd2cba21943c29c0684f1bd489ff66d36d7ea1d2e9418c3"}
+    ]
+  },
+  "fastgltf": {
+    "name": "fastgltf",
+    "version": "0.8.0",
+    "tag": "v0.8.0",
+    "repository": "https://github.com/spnda/fastgltf.git",
+    "commit": "d4734a7e55d8d25155e755d895e018e423845cd0",
+    "tree": "3c1cecb7f67fabf8c4142f9c0441e27f98bc1df2",
+    "role": "p10_comparison_only",
+    "license": "MIT",
+    "requires": ["C++17", "simdjson"],
+    "license_files": [
+      {"file": "LICENSE.md", "sha256": "047e1b541a76a51acdd382a80383c334c9b0d7e4ad156507c13c1927497a27c5"}
+    ],
+    "source_files": [
+      {"file": "CMakeLists.txt", "sha256": "8ad2e19dcbe595afc8d5ec003d7413ce0164689fd84b7aa65d8939eadcd08d5e"},
+      {"file": "include/fastgltf/tools.hpp", "sha256": "87bd0e007a66e42b353625a33fc4f16a6b0fae748e3d797e87f5236485423d2a"}
+    ]
+  },
+  "simdjson": {
+    "name": "simdjson",
+    "version": "3.11.6",
+    "tag": "v3.11.6",
+    "repository": "https://github.com/simdjson/simdjson.git",
+    "commit": "1b23a77e0348aa212290e8acc5b1c509fb2a978e",
+    "tree": "c11b4ebb4f0e2481cd3ddc105288e9ada2aaa192",
+    "role": "p10_comparison_only",
+    "license": "Apache-2.0",
+    "license_files": [
+      {"file": "LICENSE", "sha256": "d5f231d9e73f82689c562cc457112ef33097bf3e4294ae33e59a5e18d1ba1620"}
+    ],
+    "source_files": [
+      {"file": "CMakeLists.txt", "sha256": "0472a73861d35d1945033b21a9032156f11ebbb3065eb172a54c65ceda14c7b5"}
+    ]
+  }
+}

@@ -57,6 +57,7 @@ protected:
     }
 
     void onInit() { }
+    void onFinalize() { }
 
 public:
 
@@ -122,6 +123,10 @@ public:
         this.onEndUpdate();
     }
 
+    final void finalize_() {
+        onFinalize();
+    }
+
     final bool getDefaultVisibility() {
         return defaultVisibility;
     }
@@ -166,6 +171,11 @@ void incInitPanels() {
     foreach(panel; incPanels) {
         panel.init_();
     }
+}
+
+/// Release panel resources before deleting the active OpenGL context.
+void incFinalizePanels() {
+    foreach (panel; incPanels) panel.finalize_();
 }
 
 /**
