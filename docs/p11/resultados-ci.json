@@ -1,0 +1,577 @@
+{
+  "schema_version": 1,
+  "commit": "d9ab69e22e70a2f25b2cc8e426be833b408ab69e",
+  "workflow_run": {
+    "id": 47508199440,
+    "url": "https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/47508199440",
+    "conclusion": "success"
+  },
+  "jobs": {
+    "ubuntu-24.04": {
+      "job_id": 145637227812,
+      "report": {
+        "schema_version": 1,
+        "platform": "Linux",
+        "architecture": "x86_64",
+        "python": "3.12.16",
+        "runtime_versions": {
+          "mediapipe": "0.10.35",
+          "onnxruntime": "1.23.2",
+          "numpy": "2.2.6",
+          "opencv-contrib-python": "4.12.0.88"
+        },
+        "candidate_manifest_sha256": "db6a548c3f18260e75febcc0ba5609526bd1461ab890a9e9a34a4a5032cd3557",
+        "requirements_sha256": "be3244f19d6700ffa81b4a8999fefeaed0270dc6f2b72a69df891fa65c382506",
+        "labels_sha256": "d881d7c71f29233d7b78060f190040f72829ad7b4ef719c1f5cae4c275323ff7",
+        "local_models": true,
+        "loopback_only": true,
+        "results": [
+          {
+            "provider": "osf0",
+            "input_px": [
+              640,
+              480
+            ],
+            "frame_timeline_hz": 30,
+            "frames": 96,
+            "tracked_frames": 96,
+            "startup_ms": 111.379,
+            "inference_ms_p50": 4.064,
+            "inference_ms_p95": 4.257,
+            "cpu_ms_per_frame": 4.079,
+            "cpu_utilization_one_core_pct_unpaced": 100,
+            "annotated_variants_tracked": 7,
+            "mean_landmark_error_pct_interocular": 7.376,
+            "landmark_error_pct_interocular_by_variant": {
+              "frontal": 7.258,
+              "pouca_luz_simulada": 7.356,
+              "deslocamento": 7.197,
+              "roll_menos15": 7.436,
+              "roll_mais15": 7.624,
+              "afastamento": 7.292,
+              "espelho": 7.468
+            },
+            "loss": {
+              "first_absent_frame": 1,
+              "reported_face_on_blank_frames": 0,
+              "final_blank_frame_had_face": false,
+              "first_reacquired_frame": 1,
+              "final_recovery_frame_had_face": true
+            },
+            "signals": {
+              "landmarks": 68,
+              "expression_channels": 14,
+              "pose_quaternion_components": 4
+            }
+          },
+          {
+            "provider": "osf3",
+            "input_px": [
+              640,
+              480
+            ],
+            "frame_timeline_hz": 30,
+            "frames": 96,
+            "tracked_frames": 96,
+            "startup_ms": 134.971,
+            "inference_ms_p50": 7.744,
+            "inference_ms_p95": 8.161,
+            "cpu_ms_per_frame": 7.751,
+            "cpu_utilization_one_core_pct_unpaced": 99.98,
+            "annotated_variants_tracked": 7,
+            "mean_landmark_error_pct_interocular": 7.981,
+            "landmark_error_pct_interocular_by_variant": {
+              "frontal": 7.999,
+              "pouca_luz_simulada": 8.059,
+              "deslocamento": 7.99,
+              "roll_menos15": 7.766,
+              "roll_mais15": 7.97,
+              "afastamento": 8.091,
+              "espelho": 7.993
+            },
+            "loss": {
+              "first_absent_frame": 1,
+              "reported_face_on_blank_frames": 0,
+              "final_blank_frame_had_face": false,
+              "first_reacquired_frame": 1,
+              "final_recovery_frame_had_face": true
+            },
+            "signals": {
+              "landmarks": 68,
+              "expression_channels": 14,
+              "pose_quaternion_components": 4
+            }
+          },
+          {
+            "provider": "mediapipe",
+            "input_px": [
+              640,
+              480
+            ],
+            "frame_timeline_hz": 30,
+            "frames": 96,
+            "tracked_frames": 96,
+            "startup_ms": 637.799,
+            "inference_ms_p50": 5.138,
+            "inference_ms_p95": 5.365,
+            "cpu_ms_per_frame": 5.603,
+            "cpu_utilization_one_core_pct_unpaced": 108.7,
+            "annotated_variants_tracked": 7,
+            "mean_landmark_error_pct_interocular": 5.107,
+            "landmark_error_pct_interocular_by_variant": {
+              "frontal": 5.137,
+              "pouca_luz_simulada": 5.157,
+              "deslocamento": 5.171,
+              "roll_menos15": 5.18,
+              "roll_mais15": 5.011,
+              "afastamento": 5.219,
+              "espelho": 4.875
+            },
+            "loss": {
+              "first_absent_frame": 1,
+              "reported_face_on_blank_frames": 0,
+              "final_blank_frame_had_face": false,
+              "first_reacquired_frame": 1,
+              "final_recovery_frame_had_face": true
+            },
+            "signals": {
+              "landmarks": 478,
+              "expression_channels": 52,
+              "pose_matrix_shape": [
+                4,
+                4
+              ]
+            },
+            "detection_confidence_threshold": 0.5
+          },
+          {
+            "provider": "osf0",
+            "input_px": [
+              1280,
+              720
+            ],
+            "frame_timeline_hz": 30,
+            "frames": 96,
+            "tracked_frames": 96,
+            "startup_ms": 117.162,
+            "inference_ms_p50": 4.458,
+            "inference_ms_p95": 4.727,
+            "cpu_ms_per_frame": 4.486,
+            "cpu_utilization_one_core_pct_unpaced": 100,
+            "annotated_variants_tracked": 7,
+            "mean_landmark_error_pct_interocular": 7.335,
+            "landmark_error_pct_interocular_by_variant": {
+              "frontal": 7.229,
+              "pouca_luz_simulada": 7.296,
+              "deslocamento": 7.248,
+              "roll_menos15": 7.386,
+              "roll_mais15": 7.572,
+              "afastamento": 7.185,
+              "espelho": 7.426
+            },
+            "loss": {
+              "first_absent_frame": 1,
+              "reported_face_on_blank_frames": 0,
+              "final_blank_frame_had_face": false,
+              "first_reacquired_frame": 1,
+              "final_recovery_frame_had_face": true
+            },
+            "signals": {
+              "landmarks": 68,
+              "expression_channels": 14,
+              "pose_quaternion_components": 4
+            }
+          },
+          {
+            "provider": "osf3",
+            "input_px": [
+              1280,
+              720
+            ],
+            "frame_timeline_hz": 30,
+            "frames": 96,
+            "tracked_frames": 96,
+            "startup_ms": 140.136,
+            "inference_ms_p50": 8.038,
+            "inference_ms_p95": 8.479,
+            "cpu_ms_per_frame": 8.071,
+            "cpu_utilization_one_core_pct_unpaced": 100,
+            "annotated_variants_tracked": 7,
+            "mean_landmark_error_pct_interocular": 7.829,
+            "landmark_error_pct_interocular_by_variant": {
+              "frontal": 7.813,
+              "pouca_luz_simulada": 7.866,
+              "deslocamento": 7.812,
+              "roll_menos15": 7.716,
+              "roll_mais15": 7.849,
+              "afastamento": 7.897,
+              "espelho": 7.85
+            },
+            "loss": {
+              "first_absent_frame": 1,
+              "reported_face_on_blank_frames": 0,
+              "final_blank_frame_had_face": false,
+              "first_reacquired_frame": 1,
+              "final_recovery_frame_had_face": true
+            },
+            "signals": {
+              "landmarks": 68,
+              "expression_channels": 14,
+              "pose_quaternion_components": 4
+            }
+          },
+          {
+            "provider": "mediapipe",
+            "input_px": [
+              1280,
+              720
+            ],
+            "frame_timeline_hz": 30,
+            "frames": 96,
+            "tracked_frames": 96,
+            "startup_ms": 280.889,
+            "inference_ms_p50": 5.064,
+            "inference_ms_p95": 5.249,
+            "cpu_ms_per_frame": 5.473,
+            "cpu_utilization_one_core_pct_unpaced": 108.42,
+            "annotated_variants_tracked": 5,
+            "mean_landmark_error_pct_interocular": 5.106,
+            "landmark_error_pct_interocular_by_variant": {
+              "frontal": 5.211,
+              "pouca_luz_simulada": 5.225,
+              "deslocamento": null,
+              "roll_menos15": null,
+              "roll_mais15": 5.082,
+              "afastamento": 5.161,
+              "espelho": 4.851
+            },
+            "loss": {
+              "first_absent_frame": 1,
+              "reported_face_on_blank_frames": 0,
+              "final_blank_frame_had_face": false,
+              "first_reacquired_frame": 1,
+              "final_recovery_frame_had_face": true
+            },
+            "signals": {
+              "landmarks": 478,
+              "expression_channels": 52,
+              "pose_matrix_shape": [
+                4,
+                4
+              ]
+            },
+            "detection_confidence_threshold": 0.5
+          }
+        ]
+      },
+      "artifact": {
+        "id": 15927289854,
+        "digest": "sha256:5c78700470ddb5b91c465df760e10389de997b4c721dc7b1667e17668aff17f1"
+      }
+    },
+    "windows-2022": {
+      "job_id": 145637228054,
+      "report": {
+        "schema_version": 1,
+        "platform": "Windows",
+        "architecture": "AMD64",
+        "python": "3.12.10",
+        "runtime_versions": {
+          "mediapipe": "0.10.35",
+          "onnxruntime": "1.23.2",
+          "numpy": "2.2.6",
+          "opencv-contrib-python": "4.12.0.88"
+        },
+        "candidate_manifest_sha256": "db6a548c3f18260e75febcc0ba5609526bd1461ab890a9e9a34a4a5032cd3557",
+        "requirements_sha256": "be3244f19d6700ffa81b4a8999fefeaed0270dc6f2b72a69df891fa65c382506",
+        "labels_sha256": "d881d7c71f29233d7b78060f190040f72829ad7b4ef719c1f5cae4c275323ff7",
+        "local_models": true,
+        "loopback_only": null,
+        "results": [
+          {
+            "provider": "osf0",
+            "input_px": [
+              640,
+              480
+            ],
+            "frame_timeline_hz": 30,
+            "frames": 96,
+            "tracked_frames": 96,
+            "startup_ms": 396.596,
+            "inference_ms_p50": 8.789,
+            "inference_ms_p95": 9.047,
+            "cpu_ms_per_frame": 8.789,
+            "cpu_utilization_one_core_pct_unpaced": 99.98,
+            "annotated_variants_tracked": 7,
+            "mean_landmark_error_pct_interocular": 7.376,
+            "landmark_error_pct_interocular_by_variant": {
+              "frontal": 7.258,
+              "pouca_luz_simulada": 7.356,
+              "deslocamento": 7.197,
+              "roll_menos15": 7.436,
+              "roll_mais15": 7.624,
+              "afastamento": 7.292,
+              "espelho": 7.468
+            },
+            "loss": {
+              "first_absent_frame": 1,
+              "reported_face_on_blank_frames": 0,
+              "final_blank_frame_had_face": false,
+              "first_reacquired_frame": 1,
+              "final_recovery_frame_had_face": true
+            },
+            "signals": {
+              "landmarks": 68,
+              "expression_channels": 14,
+              "pose_quaternion_components": 4
+            }
+          },
+          {
+            "provider": "osf3",
+            "input_px": [
+              640,
+              480
+            ],
+            "frame_timeline_hz": 30,
+            "frames": 96,
+            "tracked_frames": 96,
+            "startup_ms": 282.046,
+            "inference_ms_p50": 15.627,
+            "inference_ms_p95": 16.17,
+            "cpu_ms_per_frame": 15.625,
+            "cpu_utilization_one_core_pct_unpaced": 99.59,
+            "annotated_variants_tracked": 7,
+            "mean_landmark_error_pct_interocular": 7.981,
+            "landmark_error_pct_interocular_by_variant": {
+              "frontal": 7.999,
+              "pouca_luz_simulada": 8.059,
+              "deslocamento": 7.99,
+              "roll_menos15": 7.766,
+              "roll_mais15": 7.97,
+              "afastamento": 8.091,
+              "espelho": 7.993
+            },
+            "loss": {
+              "first_absent_frame": 1,
+              "reported_face_on_blank_frames": 0,
+              "final_blank_frame_had_face": false,
+              "first_reacquired_frame": 1,
+              "final_recovery_frame_had_face": true
+            },
+            "signals": {
+              "landmarks": 68,
+              "expression_channels": 14,
+              "pose_quaternion_components": 4
+            }
+          },
+          {
+            "provider": "mediapipe",
+            "input_px": [
+              640,
+              480
+            ],
+            "frame_timeline_hz": 30,
+            "frames": 96,
+            "tracked_frames": 96,
+            "startup_ms": 3575,
+            "inference_ms_p50": 7.92,
+            "inference_ms_p95": 8.287,
+            "cpu_ms_per_frame": 8.789,
+            "cpu_utilization_one_core_pct_unpaced": 110.31,
+            "annotated_variants_tracked": 7,
+            "mean_landmark_error_pct_interocular": 5.107,
+            "landmark_error_pct_interocular_by_variant": {
+              "frontal": 5.138,
+              "pouca_luz_simulada": 5.157,
+              "deslocamento": 5.174,
+              "roll_menos15": 5.179,
+              "roll_mais15": 5.011,
+              "afastamento": 5.217,
+              "espelho": 4.876
+            },
+            "loss": {
+              "first_absent_frame": 1,
+              "reported_face_on_blank_frames": 0,
+              "final_blank_frame_had_face": false,
+              "first_reacquired_frame": 1,
+              "final_recovery_frame_had_face": true
+            },
+            "signals": {
+              "landmarks": 478,
+              "expression_channels": 52,
+              "pose_matrix_shape": [
+                4,
+                4
+              ]
+            },
+            "detection_confidence_threshold": 0.5
+          },
+          {
+            "provider": "osf0",
+            "input_px": [
+              1280,
+              720
+            ],
+            "frame_timeline_hz": 30,
+            "frames": 96,
+            "tracked_frames": 96,
+            "startup_ms": 233.303,
+            "inference_ms_p50": 8.766,
+            "inference_ms_p95": 10.327,
+            "cpu_ms_per_frame": 8.952,
+            "cpu_utilization_one_core_pct_unpaced": 100.24,
+            "annotated_variants_tracked": 7,
+            "mean_landmark_error_pct_interocular": 7.335,
+            "landmark_error_pct_interocular_by_variant": {
+              "frontal": 7.229,
+              "pouca_luz_simulada": 7.296,
+              "deslocamento": 7.248,
+              "roll_menos15": 7.386,
+              "roll_mais15": 7.572,
+              "afastamento": 7.185,
+              "espelho": 7.426
+            },
+            "loss": {
+              "first_absent_frame": 1,
+              "reported_face_on_blank_frames": 0,
+              "final_blank_frame_had_face": false,
+              "first_reacquired_frame": 1,
+              "final_recovery_frame_had_face": true
+            },
+            "signals": {
+              "landmarks": 68,
+              "expression_channels": 14,
+              "pose_quaternion_components": 4
+            }
+          },
+          {
+            "provider": "osf3",
+            "input_px": [
+              1280,
+              720
+            ],
+            "frame_timeline_hz": 30,
+            "frames": 96,
+            "tracked_frames": 96,
+            "startup_ms": 278.979,
+            "inference_ms_p50": 16.072,
+            "inference_ms_p95": 16.493,
+            "cpu_ms_per_frame": 16.113,
+            "cpu_utilization_one_core_pct_unpaced": 99.94,
+            "annotated_variants_tracked": 7,
+            "mean_landmark_error_pct_interocular": 7.829,
+            "landmark_error_pct_interocular_by_variant": {
+              "frontal": 7.813,
+              "pouca_luz_simulada": 7.866,
+              "deslocamento": 7.812,
+              "roll_menos15": 7.716,
+              "roll_mais15": 7.849,
+              "afastamento": 7.897,
+              "espelho": 7.85
+            },
+            "loss": {
+              "first_absent_frame": 1,
+              "reported_face_on_blank_frames": 0,
+              "final_blank_frame_had_face": false,
+              "first_reacquired_frame": 1,
+              "final_recovery_frame_had_face": true
+            },
+            "signals": {
+              "landmarks": 68,
+              "expression_channels": 14,
+              "pose_quaternion_components": 4
+            }
+          },
+          {
+            "provider": "mediapipe",
+            "input_px": [
+              1280,
+              720
+            ],
+            "frame_timeline_hz": 30,
+            "frames": 96,
+            "tracked_frames": 96,
+            "startup_ms": 402.861,
+            "inference_ms_p50": 9.109,
+            "inference_ms_p95": 9.475,
+            "cpu_ms_per_frame": 9.766,
+            "cpu_utilization_one_core_pct_unpaced": 106.88,
+            "annotated_variants_tracked": 5,
+            "mean_landmark_error_pct_interocular": 5.105,
+            "landmark_error_pct_interocular_by_variant": {
+              "frontal": 5.211,
+              "pouca_luz_simulada": 5.225,
+              "deslocamento": null,
+              "roll_menos15": null,
+              "roll_mais15": 5.08,
+              "afastamento": 5.157,
+              "espelho": 4.851
+            },
+            "loss": {
+              "first_absent_frame": 1,
+              "reported_face_on_blank_frames": 0,
+              "final_blank_frame_had_face": false,
+              "first_reacquired_frame": 1,
+              "final_recovery_frame_had_face": true
+            },
+            "signals": {
+              "landmarks": 478,
+              "expression_channels": 52,
+              "pose_matrix_shape": [
+                4,
+                4
+              ]
+            },
+            "detection_confidence_threshold": 0.5
+          }
+        ]
+      },
+      "artifact": {
+        "id": 15927856641,
+        "digest": "sha256:43a7873485782a153ec81c2e6b5f50a174d49dec001b29c1213576d405335660"
+      }
+    }
+  },
+  "local_diagnostic_mediapipe_threshold_060": {
+    "provider": "mediapipe",
+    "input_px": [
+      1280,
+      720
+    ],
+    "frame_timeline_hz": 30,
+    "frames": 96,
+    "tracked_frames": 93,
+    "startup_ms": 342.092,
+    "inference_ms_p50": 8.669,
+    "inference_ms_p95": 14.137,
+    "cpu_ms_per_frame": 10.037,
+    "cpu_utilization_one_core_pct_unpaced": 107.51,
+    "annotated_variants_tracked": 1,
+    "mean_landmark_error_pct_interocular": 4.872,
+    "landmark_error_pct_interocular_by_variant": {
+      "frontal": null,
+      "pouca_luz_simulada": null,
+      "deslocamento": null,
+      "roll_menos15": null,
+      "roll_mais15": null,
+      "afastamento": null,
+      "espelho": 4.872
+    },
+    "loss": {
+      "first_absent_frame": 1,
+      "reported_face_on_blank_frames": 0,
+      "final_blank_frame_had_face": false,
+      "first_reacquired_frame": null,
+      "final_recovery_frame_had_face": false
+    },
+    "signals": {
+      "landmarks": 478,
+      "expression_channels": 52,
+      "pose_matrix_shape": [
+        4,
+        4
+      ]
+    },
+    "detection_confidence_threshold": 0.6
+  }
+}
