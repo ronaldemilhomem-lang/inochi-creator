@@ -38,7 +38,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q libgl1 libglib2.0-0t64 libportaudio2
+          sudo apt-get install -y -q libgl1 libegl1 libgles2 libglib2.0-0t64 libportaudio2
       - name: Instalar os wheels x64 com hashes fixados
         run: |
           python -m pip download --require-hashes --only-binary=:all: -r docs/p11/requirements.txt -d build/p11/wheels
