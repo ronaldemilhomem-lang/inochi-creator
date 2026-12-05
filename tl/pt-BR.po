@@ -2169,7 +2169,7 @@ msgstr "Resetar Layout"
 
 #: source/creator/widgets/mainmenu.d:378
 msgid "Panels"
-msgstr "Panels"
+msgstr "Painéis"
 
 #: source/creator/widgets/mainmenu.d:396
 msgid "Panel is not visible in current edit mode."
@@ -3051,3 +3051,30 @@ msgstr "Editar curva de animação"
 
 msgid "Restore animation curve"
 msgstr "Restaurar curva de animação"
+
+msgid "3D Reference"
+msgstr "Referência 3D"
+
+msgid "3D Reference requires OpenGL 3.2."
+msgstr "A referência 3D requer OpenGL 3.2."
+
+msgid "Could not render the 3D reference."
+msgstr "Falha ao renderizar a referência 3D."
+
+msgid "Retry"
+msgstr "Tentar novamente"
+
+msgid "Yaw (Y)"
+msgstr "Giro (Y)"
+
+msgid "Pitch (X)"
+msgstr "Inclinação (X)"
+
+msgid "Roll (Z)"
+msgstr "Rolagem (Z)"
+
+msgid "Perspective"
+msgstr "Perspectiva"
+
+msgid "Reset Pose"
+msgstr "Restaurar pose"

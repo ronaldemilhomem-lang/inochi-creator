@@ -174,6 +174,8 @@ void incFinalize() {
     igSaveIniSettingsToDisk(igGetIO().IniFilename);
 
     // Cleanup
+    import creator.panels : incFinalizePanels;
+    incFinalizePanels();
     incGLBackendShutdown();
     ImGui_ImplSDL2_Shutdown();
     igDestroyContext(null);
