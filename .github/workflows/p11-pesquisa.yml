@@ -31,7 +31,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.12.16'
+          python-version: ${{ runner.os == 'Windows' && '3.12.10' || '3.12.16' }}
       - name: Validar grafo, IDs e hashes do código
         run: python tools/validate_plan.py
       - name: Preparar runtimes do piloto no Ubuntu
