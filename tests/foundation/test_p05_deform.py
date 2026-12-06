@@ -96,6 +96,22 @@ class MetricsTests(unittest.TestCase):
         self.assertEqual((result["vertices_sem_alca"], result["deslocamento_sem_alca_max"]), (3, 0.0))
         self.assertEqual(result["erro_ideal_max"], 0.0)
 
+    def test_loose_policy_moves_islands_with_the_nearest_frame(self):
+        strip = [[34.0 + 37 * i, 76.0 + 20 * j] for j in range(3) for i in range(13)]
+        tris = [k for j in range(2) for i in range(12)
+                for k in (j * 13 + i, j * 13 + i + 1, (j + 1) * 13 + i + 1, j * 13 + i, (j + 1) * 13 + i + 1, (j + 1) * 13 + i)]
+        island = [[470.0, 200.0], [480.0, 200.0], [470.0, 210.0]]
+        mesh = {"malha": "ilha", "vertices": strip + island, "indices": tris + [39, 40, 41],
+                "eixo": {"raiz": [34.0, 96.0], "ponta": [478.0, 96.0]}}
+        sub, keep, groups = pd.split_loose(mesh)
+        self.assertEqual((len(sub["vertices"]), len(sub["indices"])), (39, len(tris)))
+        self.assertEqual([(m, k) for m, k in groups], [([39, 40, 41], pd.CONTROL_POINTS - 1)])
+        task = pd.Task("girar45", [34.0, 96.0], [478.0, 96.0])
+        out = pd.compose(mesh, keep, groups, [list(task.map(v)) for v in sub["vertices"]], "girar45", 1.0)
+        # Rotação rígida: a ilha acompanha o quadro do último ponto, que gira 45° como o resto.
+        for v, r in zip(out[39:], island):
+            self.assertAlmostEqual(math.dist(v, task.map(r)), 0.0, places=6)
+
     def test_principal_axis_root_is_the_upper_end(self):
         width, height = 20, 60
         alpha = bytes(255 if 5 <= x < 15 else 0 for y in range(height) for x in range(width))
@@ -127,7 +143,14 @@ class CatalogTests(unittest.TestCase):
         return json.loads(pc.CATALOG.read_text(encoding="utf-8"))
 
     def test_repository_catalog_passes(self):
-        self.assertEqual(pc.check(self.catalog()), {"bibliotecas": 2, "pastas": 3})
+        self.assertEqual(pc.check(self.catalog()), {"bibliotecas": 2, "pastas": 3, "adaptados": 1})
+
+    def test_adapted_file_must_keep_the_notice(self):
+        root = Path(tempfile.mkdtemp())
+        (root / "tools").mkdir()
+        (root / "tools/p05_plastic.hpp").write_text("// SPDX-License-Identifier: BSD-3-Clause\n", encoding="utf-8")
+        with self.assertRaisesRegex(pc.CandidateError, "aviso"):
+            pc.check(self.catalog(), root=root)
 
     def test_rejections(self):
         cases = {
@@ -192,7 +215,7 @@ class HarnessTests(unittest.TestCase):
         rows = pd.run_harness(self.exe, [self.mesh], self.temp / "run")
         self.assertTrue(all(r["ok"] for r in rows), [r["erro"] for r in rows if not r["ok"]][:3])
         for r in rows:
-            if r["quadro"] == "pose" and r["tarefa"] in ("transladar", "girar45") and r["metodo"] in ("arap", "bbw-lbs", "idw-lbs"):
+            if r["quadro"] == "pose" and r["tarefa"] in ("transladar", "girar45") and r["metodo"] in ("arap", "bbw-lbs", "idw-lbs", "plastic"):
                 with self.subTest(f"{r['metodo']} {r['tarefa']}"):
                     self.assertLess(r["erro_ideal_max"], 1e-6)
         weights = next(r["pesos"] for r in rows if r["metodo"] == "bbw-lbs")

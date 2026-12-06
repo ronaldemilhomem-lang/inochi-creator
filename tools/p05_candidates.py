@@ -48,7 +48,7 @@ def safe_path(text: str) -> bool:
     return ".." not in PurePosixPath(text).parts
 
 
-def check(catalog: dict) -> dict:
+def check(catalog: dict, root: Path = ROOT) -> dict:
     if catalog.get("schema_version") != 1 or catalog.get("etapa") != "P05":
         raise CandidateError("schema_version 1 e etapa P05 são obrigatórios")
     libs = catalog.get("bibliotecas")
@@ -87,7 +87,21 @@ def check(catalog: dict) -> dict:
             raise CandidateError(f"{lid}: maturidade incompleta")
         if not lib.get("riscos") or any(not r.get("id") or not r.get("descricao") for r in lib["riscos"]):
             raise CandidateError(f"{lid}: riscos não registrados")
-    return {"bibliotecas": len(libs), "pastas": sum(len(lib["pastas"]) for lib in libs)}
+    adapted = catalog.get("adaptados", [])
+    for item in adapted:
+        aid = item.get("id", "?")
+        if not HEX40.match(item.get("commit", "")) or not HEX64.match(item.get("sha256_original", "")):
+            raise CandidateError(f"{aid}: commit e SHA-256 do arquivo original são obrigatórios")
+        lic = item.get("licenca") or {}
+        if not lic.get("spdx") or not HEX64.match(lic.get("sha256", "")):
+            raise CandidateError(f"{aid}: licença sem SPDX/SHA-256")
+        local = root / item.get("arquivo_local", "")
+        if not safe_path(item.get("arquivo_local", "")) or not local.is_file():
+            raise CandidateError(f"{aid}: arquivo adaptado ausente")
+        text = local.read_text(encoding="utf-8")
+        if f"SPDX-License-Identifier: {lic['spdx']}" not in text or item.get("aviso", "\0") not in text:
+            raise CandidateError(f"{aid}: o arquivo adaptado precisa manter o aviso e o SPDX da origem")
+    return {"bibliotecas": len(libs), "pastas": sum(len(lib["pastas"]) for lib in libs), "adaptados": len(adapted)}
 
 
 def blobs(repo: Path, commit: str, folder: str) -> list[tuple[str, str]]:

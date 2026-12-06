@@ -1,0 +1,45 @@
+{
+ "ferramenta": "tools/p05_candidates.py fetch",
+ "git": "git version 2.56.1.windows.1",
+ "descoberta": false,
+ "bibliotecas": [
+  {
+   "id": "libigl",
+   "commit": "7100764c2a2833284a8bdfa9b948d2b3bf124624",
+   "hashes_encontrados": {
+    "LICENSE.MPL2": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+    "include/igl": "697186e060b952e841e7030370953d098138ff6f3a2048a7e4d7a43d88b54997"
+   },
+   "maturidade_medida": {
+    "commits": 5363,
+    "autores_total": 250,
+    "primeiro_commit": "2011-09-02T17:25:01+00:00",
+    "data_commit": "2026-09-04T17:02:34+00:00",
+    "commits_365d": 31,
+    "autores_365d": 9
+   },
+   "ok": true,
+   "problemas": []
+  },
+  {
+   "id": "eigen",
+   "commit": "bc3b39870ecb690a623a3f49149a358b95c5781d",
+   "hashes_encontrados": {
+    "COPYING.MPL2": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172",
+    "Eigen": "91fe9a5cc7f2e3884615d80ecde7a7fc1601d599f3f3ea6e64922eb0018b83cc",
+    "unsupported": "ab474c432c27127015f1aef080aba623cfb9b503c88e35ee43c6d1c9953aa19e"
+   },
+   "maturidade_medida": {
+    "commits": 12861,
+    "autores_total": 574,
+    "primeiro_commit": "2007-05-30T06:24:51+00:00",
+    "data_commit": "2025-11-08T12:44:56-08:00",
+    "commits_365d": 279,
+    "autores_365d": 43
+   },
+   "ok": true,
+   "problemas": []
+  }
+ ],
+ "reprovadas": []
+}

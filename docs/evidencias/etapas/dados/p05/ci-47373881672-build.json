@@ -1,0 +1,36 @@
+{
+ "compilador": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64",
+ "sistema": "Windows-2022Server-10.0.20348-SP0",
+ "definicoes": [
+  "EIGEN_MPL2_ONLY"
+ ],
+ "harness_sha256": "db0ac0012b0a211856a82554c1072efe53686ced8b3d53ed65cce765bd7b9cdb",
+ "executavel": "p05_harness.exe",
+ "cabecalhos": {
+  "libigl": 137,
+  "eigen": 281
+ },
+ "violacoes": [],
+ "avisos": [
+  "Note: including file:  D:\\a\\_temp\\p05-deps\\eigen\\Eigen\\src/Core/util/DisableStupidWarnings.h",
+  "Note: including file:  D:\\a\\_temp\\p05-deps\\eigen\\Eigen\\src/Core/util/ReenableStupidWarnings.h",
+  "Note: including file:   D:\\a\\_temp\\p05-deps\\eigen\\Eigen\\src/Core/util/DisableStupidWarnings.h",
+  "Note: including file:   D:\\a\\_temp\\p05-deps\\eigen\\Eigen\\src/Core/util/ReenableStupidWarnings.h",
+  "Note: including file:   D:\\a\\_temp\\p05-deps\\eigen\\Eigen\\src/Core/util/DisableStupidWarnings.h",
+  "Note: including file:   D:\\a\\_temp\\p05-deps\\eigen\\Eigen\\src/Core/util/ReenableStupidWarnings.h",
+  "Note: including file:   D:\\a\\_temp\\p05-deps\\eigen\\Eigen\\src/Core/util/DisableStupidWarnings.h",
+  "Note: including file:   D:\\a\\_temp\\p05-deps\\eigen\\Eigen\\src/Core/util/ReenableStupidWarnings.h",
+  "Note: including file:   D:\\a\\_temp\\p05-deps\\eigen\\Eigen\\src/Core/util/DisableStupidWarnings.h",
+  "Note: including file:   D:\\a\\_temp\\p05-deps\\eigen\\Eigen\\src/Core/util/ReenableStupidWarnings.h",
+  "Note: including file:   D:\\a\\_temp\\p05-deps\\eigen\\Eigen\\src/Core/util/DisableStupidWarnings.h",
+  "Note: including file:   D:\\a\\_temp\\p05-deps\\eigen\\Eigen\\src/Core/util/ReenableStupidWarnings.h",
+  "Note: including file:   D:\\a\\_temp\\p05-deps\\eigen\\Eigen\\src/Core/util/DisableStupidWarnings.h",
+  "Note: including file:   D:\\a\\_temp\\p05-deps\\eigen\\Eigen\\src/Core/util/ReenableStupidWarnings.h",
+  "Note: including file:     D:\\a\\_temp\\p05-deps\\eigen\\Eigen\\src/Core/util/DisableStupidWarnings.h",
+  "Note: including file:     D:\\a\\_temp\\p05-deps\\eigen\\Eigen\\src/Core/util/ReenableStupidWarnings.h",
+  "Note: including file:      D:\\a\\_temp\\p05-deps\\eigen\\Eigen\\src/Core/util/DisableStupidWarnings.h",
+  "Note: including file:      D:\\a\\_temp\\p05-deps\\eigen\\Eigen\\src/Core/util/ReenableStupidWarnings.h",
+  "Note: including file:     D:\\a\\_temp\\p05-deps\\eigen\\Eigen\\src/Core/util/DisableStupidWarnings.h",
+  "Note: including file:     D:\\a\\_temp\\p05-deps\\eigen\\Eigen\\src/Core/util/ReenableStupidWarnings.h"
+ ]
+}

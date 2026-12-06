@@ -120,5 +120,24 @@
   }
  ],
  "descricao": "Bibliotecas dos candidatos de deformação da P05, fixadas por commit. Nenhum arquivo delas fica neste repositório: tools/p05_candidates.py fetch baixa só o commit fixado e confere o SHA-256 de cada licença e o manifesto de cada pasta; o build reprova cabeçalhos fora das pastas permitidas.",
- "data_consulta": "2026-12-04"
+ "data_consulta": "2026-12-04",
+ "adaptados": [
+  {
+   "id": "opentoonz-plastic",
+   "nome": "PlasticDeformer do OpenToonz",
+   "repositorio": "https://github.com/opentoonz/opentoonz",
+   "commit": "7dc554613a3a2254128cc854c61d0db152143743",
+   "arquivo_original": "toonz/sources/tnzext/plasticdeformer.cpp",
+   "sha256_original": "0cab636cc7bc6a0027e2dc74808345d24b898b6682284ad74027b2e8e31ad51d",
+   "licenca": {
+    "spdx": "BSD-3-Clause",
+    "arquivo": "LICENSE.txt",
+    "sha256": "0d25442ea242187a08fea3ef810fe702031d55f15bb81a4f4f97b148df988f59"
+   },
+   "arquivo_local": "tools/p05_plastic.hpp",
+   "aviso": "Copyright (c) 2016 - 2026, DWANGO Co., Ltd.",
+   "mudancas": "tlin/SuperLU trocados por Eigen (SparseLU e LU 4x4); alças em vértices; rigidez 1; falha de fatoração vira erro.",
+   "origem_p02": "docs/p02/catalogo.json, candidato opentoonz, símbolos PlasticDeformer::compile e ::deform (adaptar, P05)"
+  }
+ ]
 }

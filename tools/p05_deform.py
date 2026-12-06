@@ -426,6 +426,7 @@ def evaluate(mesh: dict, deformed: list, reference: Task) -> dict:
 
 
 def score(method: str, meshes: list[dict], outputs: dict, process: dict) -> list[dict]:
+    """`process` is one dict for the whole run (editor) or a dict per mesh name (harness)."""
     """Rows of one method: for each mesh and task, the full pose, the method at half strength
     and the linear blend at half (the runtime between rest and the full-pose keypoint)."""
     rows = []
@@ -440,7 +441,8 @@ def score(method: str, meshes: list[dict], outputs: dict, process: dict) -> list
             for frame, out, error, reference in frames:
                 row = {"imagem": mesh["imagem"], "malha": mesh["malha"], "tarefa": name, "metodo": method,
                        "quadro": frame, "ok": out is not None and not out.get("erro"),
-                       "erro": error or (out or {}).get("erro"), "processo": process}
+                       "erro": error or (out or {}).get("erro"),
+                       "processo": process[mesh["malha"]] if mesh["malha"] in process else process}
                 if row["ok"]:
                     deformed = out["vertices"] if frame != "meio_linear" else linear_blend(mesh["vertices"], out["vertices"], 0.5)
                     row.update(evaluate(mesh, deformed, reference))
@@ -454,7 +456,7 @@ def score(method: str, meshes: list[dict], outputs: dict, process: dict) -> list
     return rows
 
 
-HARNESS_METHODS = ("arap", "biharmonica", "bbw-lbs", "bbw-lbs4", "idw-lbs")
+HARNESS_METHODS = ("arap", "biharmonica", "bbw-lbs", "bbw-lbs4", "idw-lbs", "plastic")
 
 
 def harness_input(mesh: dict) -> str:
@@ -483,39 +485,89 @@ def harness_input(mesh: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def run_harness(exe: Path, meshes: list[dict], work: Path, methods=HARNESS_METHODS, timeout: float = 900) -> list[dict]:
+def split_loose(mesh: dict) -> tuple[dict, list[int], list[tuple[list[int], int]]]:
+    """Loose-component policy of the solvers: the components with a handle form the submesh
+    given to the method; every component without a handle moves rigidly with the frame of the
+    control point nearest to its centroid. Returns (submesh, submesh -> mesh vertex index,
+    [(loose vertex indices, control point)])."""
+    rest = mesh["vertices"]
+    reference = Task(TASKS[0], mesh["eixo"]["raiz"], mesh["eixo"]["ponta"])
+    regions = handles(rest, reference.spec())
+    comp = components(len(rest), mesh["indices"])
+    anchored = {comp[i] for region in regions for i in region}
+    keep = [i for i in range(len(rest)) if comp[i] in anchored]
+    index = {old: new for new, old in enumerate(keep)}
+    tris = [index[i] for t in range(0, len(mesh["indices"]) - 2, 3) for i in mesh["indices"][t:t + 3]
+            if comp[mesh["indices"][t]] in anchored]
+    loose: dict[int, list[int]] = {}
+    for i in range(len(rest)):
+        if comp[i] not in anchored:
+            loose.setdefault(comp[i], []).append(i)
+    groups = []
+    for members in loose.values():
+        cx = sum(rest[i][0] for i in members) / len(members)
+        cy = sum(rest[i][1] for i in members) / len(members)
+        k = min(range(CONTROL_POINTS), key=lambda j: math.dist((cx, cy), reference.spec()["repouso"][j]))
+        groups.append((members, k))
+    sub = dict(mesh, vertices=[rest[i] for i in keep], indices=tris)
+    return sub, keep, groups
+
+
+def compose(mesh: dict, keep: list[int], groups: list, sub_vertices: list, name: str, strength: float) -> list:
+    spec = Task(name, mesh["eixo"]["raiz"], mesh["eixo"]["ponta"], strength).spec()
+    out = [None] * len(mesh["vertices"])
+    for new, old in enumerate(keep):
+        out[old] = sub_vertices[new]
+    for members, k in groups:
+        p, q, a = spec["repouso"][k], spec["pose"][k], spec["angulos"][k]
+        for i in members:
+            v = rotate((mesh["vertices"][i][0] - p[0], mesh["vertices"][i][1] - p[1]), a)
+            out[i] = [q[0] + v[0], q[1] + v[1]]
+    return out
+
+
+def run_harness(exe: Path, meshes: list[dict], work: Path, methods=HARNESS_METHODS, timeout: float = 900,
+                loose_policy: bool = True) -> list[dict]:
+    """Every method on every mesh. With `loose_policy` (default) the methods get only the
+    components that have a handle (split_loose); without it, the whole mesh, as the CI
+    47373881672 measured."""
     work.mkdir(parents=True, exist_ok=True)
     rows = []
+    prepared = {}
+    for mesh in meshes:
+        sub, keep, groups = split_loose(mesh) if loose_policy else (mesh, list(range(len(mesh["vertices"]))), [])
+        source = work / f"{mesh['malha']}.txt"
+        source.write_text(harness_input(sub), encoding="utf-8")
+        prepared[mesh["malha"]] = (source, keep, groups)
     for method in methods:
-        outputs = {}
-        process = {"exit_code": 0, "timeout": False}
+        outputs, processes = {}, {}
         for mesh in meshes:
-            source, target = work / f"{mesh['malha']}.txt", work / f"{mesh['malha']}-{method}.json"
-            if not source.is_file():
-                source.write_text(harness_input(mesh), encoding="utf-8")
+            source, keep, groups = prepared[mesh["malha"]]
+            target = work / f"{mesh['malha']}-{method}.json"
             target.unlink(missing_ok=True)
             try:
-                proc = subprocess.run([str(exe), method, str(source), str(target)], capture_output=True, text=True,
-                                      timeout=timeout)
-                code = proc.returncode
+                code = subprocess.run([str(exe), method, str(source), str(target)], capture_output=True, text=True,
+                                      timeout=timeout).returncode
             except subprocess.TimeoutExpired:
                 code = None
+            processes[mesh["malha"]] = {"exit_code": code, "timeout": code is None,
+                                        "vertices_soltos": sum(len(m) for m, _k in groups)}
             if code != 0 or not target.is_file():
-                process = {"exit_code": code, "timeout": code is None}
                 for name in TASKS:
                     for strength in (1.0, 0.5):
                         outputs[(mesh["malha"], name, strength)] = (None, f"processo: {code}")
                 continue
             data = json.loads(target.read_text(encoding="utf-8"))
             for pose in data["poses"]:
+                vertices = compose(mesh, keep, groups, pose["vertices"], pose["nome"], pose["intensidade"])
                 outputs[(mesh["malha"], pose["nome"], pose["intensidade"])] = (
-                    {"vertices": pose["vertices"], "tempo_pose_ms": pose["tempo_pose_ms"],
+                    {"vertices": vertices, "tempo_pose_ms": pose["tempo_pose_ms"],
                      "tempo_preparo_ms": data["tempo_preparo_ms"], "pesos": data["pesos"]}, None)
             if data["erro"]:
                 for name in TASKS:
                     for strength in (1.0, 0.5):
                         outputs[(mesh["malha"], name, strength)] = (None, data["erro"])
-        rows += score(method, meshes, outputs, process)
+        rows += score(method, meshes, outputs, processes)
     return rows
 
 
@@ -604,6 +656,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--manifesto", type=Path, help="reais: manifest.json de p04_corpus.py modelos")
     parser.add_argument("--harness", type=Path, help="candidatos: executável de tools/p05_harness.cpp")
     parser.add_argument("--metodos", default=",".join(HARNESS_METHODS))
+    parser.add_argument("--sem-politica", action="store_true",
+                        help="candidatos: a malha inteira, sem tratar componentes sem alça")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--imagens", type=Path, help="malhas: pasta de PNGs")
     parser.add_argument("--eixos", type=Path, help="malhas: eixos conhecidos (eixos.json do corpus)")
@@ -654,17 +708,21 @@ def main(argv: list[str] | None = None) -> int:
               "extensao_caminho": PATH_EXTENSION}
     if args.command == "candidatos":
         with tempfile.TemporaryDirectory(prefix="ivt-p05c-") as temp:
-            rows = run_harness(args.harness.resolve(), meshes, Path(temp), tuple(args.metodos.split(",")), args.timeout)
+            rows = run_harness(args.harness.resolve(), meshes, Path(temp), tuple(args.metodos.split(",")), args.timeout,
+                               not args.sem_politica)
         failed = [f"{r['malha']}/{r['tarefa']}/{r['metodo']}" for r in rows if not r["ok"] and r["quadro"] == "pose"]
-        crashed = [r for r in rows if r["processo"]["exit_code"] != 0]
+        crashed = sorted({f"{r['metodo']}/{r['malha']}: {r['processo']['exit_code']}" for r in rows
+                          if r["processo"]["exit_code"] != 0})
         report = {"schema_version": 1, "stage": "P05", "sistema": platform.platform(), "metodo": args.metodos,
                   "parametros": params, "malhas": [m["malha"] for m in meshes], "resultados": rows}
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print("::notice title=p05_candidatos::" + json.dumps(
-            {"linhas": len(rows), "poses_com_falha": len(failed), "exemplos": sorted(set(
+            {"linhas": len(rows), "poses_com_falha": len(failed), "processos_abortados": crashed[:8], "exemplos": sorted(set(
                 f"{r['metodo']}: {r['erro']}" for r in rows if not r["ok"]))[:8]}, ensure_ascii=False))
-        return 1 if crashed else 0
+        # Um método que aborta numa malha é resultado (registrado), não falha do passo; o passo
+        # reprova se o harness não rodar em nenhuma malha.
+        return 1 if not any(r["ok"] for r in rows) else 0
     windows = platform.system() == "Windows"
     exe = args.exe or ("inochi-creator-automacao.exe" if windows else "inochi-creator-automacao")
     with tempfile.TemporaryDirectory(prefix="ivt-p05-") as temp:

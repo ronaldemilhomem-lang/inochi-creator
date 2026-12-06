@@ -18,7 +18,10 @@
 //   bbw-lbs       bounded biharmonic weights (igl::bbw, rows normalized after) of the k control
 //                 points, then linear blend skinning with each control point's frame;
 //   bbw-lbs4      the same weights cut to the 4 largest per vertex and renormalized;
-//   idw-lbs       inverse squared distance weights (Shepard), then the same skinning.
+//   idw-lbs       inverse squared distance weights (Shepard), then the same skinning;
+//   plastic       the Plastic deformer of OpenToonz adapted to Eigen (tools/p05_plastic.hpp,
+//                 BSD-3-Clause): Igarashi's ARAP in three linear steps, the handle vertices as
+//                 point handles.
 // Output: JSON with the precomputation time, one entry per pose (time, vertices) and, for the
 // weight methods, weight statistics. A failure (singular system, solver refusal) is an "erro".
 // SPDX-License-Identifier: BSD-2-Clause
@@ -40,6 +43,8 @@
 #include <igl/invert_diag.h>
 #include <igl/massmatrix.h>
 #include <igl/min_quad_with_fixed.h>
+
+#include "p05_plastic.hpp"
 
 namespace {
 
@@ -262,6 +267,23 @@ Result run_idw(const Problem& p) {
     return r;
 }
 
+Result run_plastic(const Problem& p) {
+    Result r;
+    Eigen::VectorXi b = handle_vertices(p);
+    std::vector<int> handles(b.data(), b.data() + b.size());
+    auto t0 = std::chrono::steady_clock::now();
+    plastic::Deformer deformer(p.V, p.F, handles);
+    r.prep_ms = ms_since(t0);
+    for (const auto& pose : p.poses) {
+        auto t1 = std::chrono::steady_clock::now();
+        Eigen::MatrixXd U = deformer.deform(pose.target);
+        r.pose_ms.push_back(ms_since(t1));
+        check_finite(U, "plastic");
+        r.U.push_back(U);
+    }
+    return r;
+}
+
 void write(const char* path, const std::string& method, const Problem& p, const Result& r) {
     FILE* f = std::fopen(path, "wb");
     if (!f) throw std::runtime_error("cannot write output");
@@ -292,7 +314,8 @@ int main(int argc, char** argv) {
         return 2;
     }
     std::string method = argv[1];
-    if (method != "arap" && method != "biharmonica" && method != "bbw-lbs" && method != "bbw-lbs4" && method != "idw-lbs") {
+    if (method != "arap" && method != "biharmonica" && method != "bbw-lbs" && method != "bbw-lbs4" && method != "idw-lbs" &&
+        method != "plastic") {
         std::fprintf(stderr, "unknown method %s\n", argv[1]);
         return 2;
     }
@@ -304,6 +327,7 @@ int main(int argc, char** argv) {
             else if (method == "biharmonica") r = run_biharmonic(p);
             else if (method == "bbw-lbs") r = run_bbw(p, 0);
             else if (method == "bbw-lbs4") r = run_bbw(p, 4);
+            else if (method == "plastic") r = run_plastic(p);
             else r = run_idw(p);
         } catch (const std::exception& e) {  // the method failed on this mesh: recorded
             r = Result();
