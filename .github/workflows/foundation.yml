@@ -474,9 +474,13 @@ jobs:
           $original = $LASTEXITCODE
           python tools/p05_deform.py candidatos --silencioso --malhas artifacts/p05-malhas --harness $exe --output artifacts/p05-candidatos.json
           $candidatos = $LASTEXITCODE
-          python tools/p05_deform.py resumo --report artifacts/p05-original.json --report artifacts/p05-candidatos.json --output artifacts/p05-resumo.json > $null
-          python tools/p05_deform.py linhas --report artifacts/p05-original.json --report artifacts/p05-candidatos.json > artifacts/p05-linhas.jsonl
-          if ($original -or $candidatos) { exit 1 }
+          python tools/p05_deform.py transferencia --silencioso --malhas artifacts/p05-malhas --output artifacts/p05-transferencia.json
+          $transferencia = $LASTEXITCODE
+          python tools/p05_deform.py resumo --report artifacts/p05-original.json --report artifacts/p05-candidatos.json `
+            --report artifacts/p05-transferencia.json --output artifacts/p05-resumo.json > $null
+          python tools/p05_deform.py linhas --report artifacts/p05-original.json --report artifacts/p05-candidatos.json `
+            --report artifacts/p05-transferencia.json > artifacts/p05-linhas.jsonl
+          if ($original -or $candidatos -or $transferencia) { exit 1 }
       - name: Exibir log integral do build (evidencia legivel no log do job)
         if: always()
         shell: bash

@@ -112,6 +112,23 @@ class MetricsTests(unittest.TestCase):
         for v, r in zip(out[39:], island):
             self.assertAlmostEqual(math.dist(v, task.map(r)), 0.0, places=6)
 
+    def test_cage_transfers_reproduce_rigid_motion_and_leave_unmasked_vertices(self):
+        mesh = {"malha": "c", "vertices": [[40.0 + 30 * i, 80.0 + 16 * j] for j in range(3) for i in range(14)],
+                "indices": [], "eixo": {"raiz": [34.0, 96.0], "ponta": [478.0, 96.0]}}
+        task = pd.Task("girar45", [34.0, 96.0], [478.0, 96.0])
+        for size in pd.CAGE_SIZES:
+            grid = pd.transfer_grid(pd.grid_weights(mesh, size), task)
+            group = pd.transfer_meshgroup(pd.meshgroup_lookup(mesh, size), mesh, task)
+            for out in (grid, group):
+                self.assertLess(max(math.dist(v, task.map(r)) for v, r in zip(out, mesh["vertices"])), 1e-9)
+        # No MeshGroup, um vértice cujo pixel não tem triângulo fica parado. A gaiola passa 1 px
+        # de cada vértice, então isso só acontece se o dono faltar: simulado aqui.
+        nodes, tris, owner = pd.meshgroup_lookup(mesh, 3)
+        self.assertNotIn(-1, owner)
+        owner[0] = -1
+        moved = pd.transfer_meshgroup((nodes, tris, owner), mesh, task)
+        self.assertEqual(moved[0], mesh["vertices"][0])
+
     def test_principal_axis_root_is_the_upper_end(self):
         width, height = 20, 60
         alpha = bytes(255 if 5 <= x < 15 else 0 for y in range(height) for x in range(width))

@@ -582,6 +582,121 @@ def run_harness(exe: Path, meshes: list[dict], work: Path, methods=HARNESS_METHO
     return rows
 
 
+CAGE_SIZES = (3, 5, 9)  # cage nodes per axis
+
+
+def cage(mesh: dict, n: int) -> tuple[list[float], list[float]]:
+    """Axes of an n x n regular cage over the mesh bounding box, 1 px beyond it."""
+    xs = [v[0] for v in mesh["vertices"]]
+    ys = [v[1] for v in mesh["vertices"]]
+    x0, x1, y0, y1 = min(xs) - 1, max(xs) + 1, min(ys) - 1, max(ys) + 1
+    return [x0 + (x1 - x0) * i / (n - 1) for i in range(n)], [y0 + (y1 - y0) * j / (n - 1) for j in range(n)]
+
+
+def grid_weights(mesh: dict, n: int) -> tuple:
+    """nijilive GridDeformer (adapted, BSD-2-Clause; source/nijilive/core/nodes/deformer/grid.d at
+    0d9589a0): each vertex, clamped to the cage, gets its cell and bilinear weights once."""
+    ax, ay = cage(mesh, n)
+    cells = []
+    for vx, vy in mesh["vertices"]:
+        cx, cy = min(max(vx, ax[0]), ax[-1]), min(max(vy, ay[0]), ay[-1])
+        i = next(k for k in range(n - 1) if cx <= ax[k + 1] or k == n - 2)
+        j = next(k for k in range(n - 1) if cy <= ay[k + 1] or k == n - 2)
+        u = (cx - ax[i]) / (ax[i + 1] - ax[i])
+        v = (cy - ay[j]) / (ay[j + 1] - ay[j])
+        cells.append((i, j, ((1 - u) * (1 - v), u * (1 - v), (1 - u) * v, u * v)))
+    return ax, ay, cells
+
+
+def transfer_grid(prepared: tuple, reference: Task) -> list:
+    """Bilinear blend of the posed cage nodes. The cage nodes are posed by the reference: this
+    measures the transfer from a coarse cage to the part, not a solver."""
+    ax, ay, cells = prepared
+    posed = [[reference.map((x, y)) for x in ax] for y in ay]
+    out = []
+    for i, j, w in cells:
+        p00, p10, p01, p11 = posed[j][i], posed[j][i + 1], posed[j + 1][i], posed[j + 1][i + 1]
+        out.append([w[0] * p00[0] + w[1] * p10[0] + w[2] * p01[0] + w[3] * p11[0],
+                    w[0] * p00[1] + w[1] * p10[1] + w[2] * p01[1] + w[3] * p11[1]])
+    return out
+
+
+def meshgroup_lookup(mesh: dict, n: int) -> tuple:
+    """Inochi2D MeshGroup (SDK 0.8.7, core/nodes/meshgroup): the cage cells split in two
+    triangles; a pixel mask at integer points says which triangle owns each pixel (the last
+    one drawn wins); each vertex takes the triangle of its pixel, or none."""
+    ax, ay = cage(mesh, n)
+    nodes = [(x, y) for y in ay for x in ax]
+    tris = []
+    for j in range(n - 1):
+        for i in range(n - 1):
+            a, b, c, d = j * n + i, j * n + i + 1, (j + 1) * n + i, (j + 1) * n + i + 1
+            tris += [(a, b, d), (a, d, c)]
+    bx0, by0 = math.floor(min(ax)), math.floor(min(ay))
+    bx1, by1 = math.ceil(max(ax)), math.ceil(max(ay))
+    width = bx1 - bx0 + 1
+    wanted = {}
+    for index, (vx, vy) in enumerate(mesh["vertices"]):
+        if bx0 <= vx < bx1 and by0 <= vy < by1:
+            wanted.setdefault(int(vy - by0) * width + int(vx - bx0), []).append(index)
+    owner = [-1] * len(mesh["vertices"])
+    for k, t in enumerate(tris):
+        (ax_, ay_), (bx, by), (cx, cy) = (nodes[q] for q in t)
+        for key, members in wanted.items():
+            x, y = bx0 + key % width, by0 + key // width
+            d1 = (x - bx) * (ay_ - by) - (ax_ - bx) * (y - by)
+            d2 = (x - cx) * (by - cy) - (bx - cx) * (y - cy)
+            d3 = (x - ax_) * (cy - ay_) - (cx - ax_) * (y - ay_)
+            if not ((d1 < 0 or d2 < 0 or d3 < 0) and (d1 > 0 or d2 > 0 or d3 > 0)):
+                for i in members:
+                    owner[i] = k
+    return nodes, tris, owner
+
+
+def transfer_meshgroup(prepared: tuple, mesh: dict, reference: Task) -> list:
+    """Affine map of each vertex's triangle, rest cage to posed cage; a vertex without a
+    triangle stays where it is."""
+    nodes, tris, owner = prepared
+    posed = [reference.map(p) for p in nodes]
+    affine = []
+    for t in tris:
+        (a, b, c), (p, q, r) = [nodes[k] for k in t], [posed[k] for k in t]
+        u = (b[0] - a[0], b[1] - a[1], c[0] - a[0], c[1] - a[1])
+        det = u[0] * u[3] - u[2] * u[1]
+        inv = (u[3] / det, -u[2] / det, -u[1] / det, u[0] / det)
+        w = (q[0] - p[0], q[1] - p[1], r[0] - p[0], r[1] - p[1])
+        affine.append((a, p, (w[0] * inv[0] + w[2] * inv[2], w[0] * inv[1] + w[2] * inv[3],
+                              w[1] * inv[0] + w[3] * inv[2], w[1] * inv[1] + w[3] * inv[3])))
+    out = []
+    for (vx, vy), k in zip(mesh["vertices"], owner):
+        if k < 0:
+            out.append([vx, vy])
+            continue
+        a, p, j = affine[k]
+        dx, dy = vx - a[0], vy - a[1]
+        out.append([p[0] + j[0] * dx + j[1] * dy, p[1] + j[2] * dx + j[3] * dy])
+    return out
+
+
+def run_transfer(meshes: list[dict]) -> list[dict]:
+    rows = []
+    for size in CAGE_SIZES:
+        grids = {m["malha"]: grid_weights(m, size) for m in meshes}
+        groups = {m["malha"]: meshgroup_lookup(m, size) for m in meshes}
+        for method in (f"grade-nijilive-{size}", f"meshgroup-original-{size}"):
+            outputs = {}
+            for mesh in meshes:
+                root, tip = mesh["eixo"]["raiz"], mesh["eixo"]["ponta"]
+                for name in TASKS:
+                    for strength in (1.0, 0.5):
+                        reference = Task(name, root, tip, strength)
+                        out = transfer_grid(grids[mesh["malha"]], reference) if method.startswith("grade") \
+                            else transfer_meshgroup(groups[mesh["malha"]], mesh, reference)
+                        outputs[(mesh["malha"], name, strength)] = ({"vertices": out}, None)
+            rows += score(method, meshes, outputs, {"exit_code": 0, "timeout": False})
+    return rows
+
+
 REAL_PARTS = re.compile(r"^(Front Hair::|Side Hair::|Back Side:: Hair::|Arm::|Leg::|Tail)")
 REAL_SKIP = re.compile(r"Shadow|Light|Ligth")
 
@@ -662,7 +777,8 @@ def table(reports: list[dict], frame: str = "pose") -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("corpus", "reais", "malhas", "original", "candidatos", "tabela", "resumo", "linhas"))
+    parser.add_argument("command", choices=("corpus", "reais", "malhas", "original", "candidatos", "transferencia", "tabela",
+                                            "resumo", "linhas"))
     parser.add_argument("--silencioso", action="store_true", help="original/candidatos: sem uma linha por resultado")
     parser.add_argument("--manifesto", type=Path, help="reais: manifest.json de p04_corpus.py modelos")
     parser.add_argument("--harness", type=Path, help="candidatos: executável de tools/p05_harness.cpp")
@@ -717,6 +833,14 @@ def main(argv: list[str] | None = None) -> int:
               if not p.name.startswith("eixos")]
     params = {"pontos_controle": CONTROL_POINTS, "recuo": INSET, "raio_alca": HANDLE_RADIUS,
               "extensao_caminho": PATH_EXTENSION}
+    if args.command == "transferencia":
+        rows = run_transfer(meshes)
+        report = {"schema_version": 1, "stage": "P05", "sistema": platform.platform(), "metodo": "transferencia",
+                  "parametros": dict(params, gaiolas=CAGE_SIZES), "malhas": [m["malha"] for m in meshes], "resultados": rows}
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print("::notice title=p05_transferencia::" + json.dumps({"linhas": len(rows)}))
+        return 0
     if args.command == "candidatos":
         with tempfile.TemporaryDirectory(prefix="ivt-p05c-") as temp:
             rows = run_harness(args.harness.resolve(), meshes, Path(temp), tuple(args.metodos.split(",")), args.timeout,
