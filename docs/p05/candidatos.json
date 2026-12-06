@@ -138,6 +138,27 @@
    "aviso": "Copyright (c) 2016 - 2026, DWANGO Co., Ltd.",
    "mudancas": "tlin/SuperLU trocados por Eigen (SparseLU e LU 4x4); alças em vértices; rigidez 1; falha de fatoração vira erro.",
    "origem_p02": "docs/p02/catalogo.json, candidato opentoonz, símbolos PlasticDeformer::compile e ::deform (adaptar, P05)"
+  },
+  {
+   "id": "nijilive-path",
+   "nome": "PathDeformer do nijilive",
+   "repositorio": "https://github.com/nijigenerate/nijilive",
+   "commit": "0d9589a0e53343f158925adfbd5218d5014aaee0",
+   "arquivo_original": "source/nijilive/core/nodes/deformer/path.d",
+   "sha256_original": "1faf853344995bfe224e98f0f774ab3596f210c27eab8815d6db21e0616a2a4e",
+   "outros_arquivos": {
+    "source/nijilive/core/nodes/deformer/curve.d": "ab848d229c1d3ed8399ae3dd5cde08d2db8be5b2f595a16a44b33c65c6756ae7",
+    "source/nijilive/math/veca_ops.d": "8f5ef309d5e483dd54429c8f71dd4a7471a5df6d3ddd8c4a68ab7bf3acb01b4e"
+   },
+   "licenca": {
+    "spdx": "BSD-2-Clause",
+    "arquivo": "LICENSE",
+    "sha256": "67b9e131c694cb3af3dc7d055b951c11ff71a9273d668431e7d2600b7764767c"
+   },
+   "arquivo_local": "tools/p05_nijilive_path.hpp",
+   "aviso": "Copyright (c) 2024, nijigenerate Project",
+   "mudancas": "código escalar no lugar das faixas SIMD; minimizador de Brent escrito a partir do algoritmo (o findLocalMin do Phobos não foi copiado); sem transformações de nó.",
+   "origem_p02": "docs/p02/catalogo.json, candidato nijilive, símbolo PathDeformer (adaptar, P05)"
   }
  ]
 }

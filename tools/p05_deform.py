@@ -456,7 +456,8 @@ def score(method: str, meshes: list[dict], outputs: dict, process: dict) -> list
     return rows
 
 
-HARNESS_METHODS = ("arap", "biharmonica", "bbw-lbs", "bbw-lbs4", "idw-lbs", "plastic")
+HARNESS_METHODS = ("arap", "biharmonica", "bbw-lbs", "bbw-lbs4", "idw-lbs", "plastic", "nijilive-caminho")
+PATH_METHODS = ("nijilive-caminho",)  # get the whole mesh, like the editor's Path Deform
 
 
 def harness_input(mesh: dict) -> str:
@@ -473,6 +474,9 @@ def harness_input(mesh: dict) -> str:
     lines.append(f"H {len(regions)}")
     for point, region in zip(reference.spec()["repouso"], regions):
         lines.append(f"{point[0]!r} {point[1]!r} {len(region)} " + " ".join(map(str, region)))
+    rest_path, _pose = path_points(reference.spec())
+    lines.append(f"C {len(rest_path)}")
+    lines += [f"{c[0]!r} {c[1]!r}" for c in rest_path]
     poses = [(name, strength) for name in TASKS for strength in (1.0, 0.5)]
     lines.append(f"P {len(poses)}")
     for name, strength in poses:
@@ -482,6 +486,7 @@ def harness_input(mesh: dict) -> str:
         lines += [f"{q[0]!r} {q[1]!r} {a!r}" for q, a in zip(spec["pose"], spec["angulos"])]
         lines.append(str(len(order)))
         lines += [f"{i} {x!r} {y!r}" for i in order for x, y in [t.map(rest[i])]]
+        lines += [f"{c[0]!r} {c[1]!r}" for c in path_points(spec)[1]]
     return "\n".join(lines) + "\n"
 
 
@@ -535,14 +540,20 @@ def run_harness(exe: Path, meshes: list[dict], work: Path, methods=HARNESS_METHO
     rows = []
     prepared = {}
     for mesh in meshes:
-        sub, keep, groups = split_loose(mesh) if loose_policy else (mesh, list(range(len(mesh["vertices"]))), [])
-        source = work / f"{mesh['malha']}.txt"
-        source.write_text(harness_input(sub), encoding="utf-8")
-        prepared[mesh["malha"]] = (source, keep, groups)
+        whole = (work / f"{mesh['malha']}-inteira.txt", list(range(len(mesh["vertices"]))), [])
+        whole[0].write_text(harness_input(mesh), encoding="utf-8")
+        if loose_policy:
+            sub, keep, groups = split_loose(mesh)
+            source = work / f"{mesh['malha']}.txt"
+            source.write_text(harness_input(sub), encoding="utf-8")
+            prepared[mesh["malha"]] = ((source, keep, groups), whole)
+        else:
+            prepared[mesh["malha"]] = (whole, whole)
     for method in methods:
         outputs, processes = {}, {}
         for mesh in meshes:
-            source, keep, groups = prepared[mesh["malha"]]
+            solver, path = prepared[mesh["malha"]]
+            source, keep, groups = path if method in PATH_METHODS else solver
             target = work / f"{mesh['malha']}-{method}.json"
             target.unlink(missing_ok=True)
             try:

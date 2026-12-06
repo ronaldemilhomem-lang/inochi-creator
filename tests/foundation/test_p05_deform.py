@@ -143,7 +143,7 @@ class CatalogTests(unittest.TestCase):
         return json.loads(pc.CATALOG.read_text(encoding="utf-8"))
 
     def test_repository_catalog_passes(self):
-        self.assertEqual(pc.check(self.catalog()), {"bibliotecas": 2, "pastas": 3, "adaptados": 1})
+        self.assertEqual(pc.check(self.catalog()), {"bibliotecas": 2, "pastas": 3, "adaptados": 2})
 
     def test_adapted_file_must_keep_the_notice(self):
         root = Path(tempfile.mkdtemp())
@@ -215,9 +215,10 @@ class HarnessTests(unittest.TestCase):
         rows = pd.run_harness(self.exe, [self.mesh], self.temp / "run")
         self.assertTrue(all(r["ok"] for r in rows), [r["erro"] for r in rows if not r["ok"]][:3])
         for r in rows:
-            if r["quadro"] == "pose" and r["tarefa"] in ("transladar", "girar45") and r["metodo"] in ("arap", "bbw-lbs", "idw-lbs", "plastic"):
+            if r["quadro"] == "pose" and r["tarefa"] in ("transladar", "girar45") and r["metodo"] in ("arap", "bbw-lbs", "idw-lbs", "plastic", "nijilive-caminho"):
                 with self.subTest(f"{r['metodo']} {r['tarefa']}"):
-                    self.assertLess(r["erro_ideal_max"], 1e-6)
+                    # O caminho do nijilive calcula em float, como o original: erro de 1e-4 px.
+                    self.assertLess(r["erro_ideal_max"], 0.01 if r["metodo"] == "nijilive-caminho" else 1e-6)
         weights = next(r["pesos"] for r in rows if r["metodo"] == "bbw-lbs")
         self.assertLessEqual(weights["desvio_soma_final"], 1e-3)
         self.assertGreaterEqual(weights["peso_minimo_final"], 0)

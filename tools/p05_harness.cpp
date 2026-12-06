@@ -6,10 +6,12 @@
 //   F m            then m lines "a b c"          triangles
 //   H k            then k blocks:                control points
 //     "px py c" and c vertex indices             rest position and handle vertices
+//   C m            then m lines "x y"            rest curve (the path given to path deformers)
 //   P q            then q blocks:                poses
 //     "name strength"
 //     k lines "qx qy theta"                      posed control point and frame angle
 //     "t" and t lines "i x y"                    target of each handle vertex
+//     m lines "x y"                              posed curve
 // Methods:
 //   arap          igl::arap (2D, default energy, 30 iterations from the rest mesh), handle
 //                 vertices fixed at their targets;
@@ -21,7 +23,9 @@
 //   idw-lbs       inverse squared distance weights (Shepard), then the same skinning;
 //   plastic       the Plastic deformer of OpenToonz adapted to Eigen (tools/p05_plastic.hpp,
 //                 BSD-3-Clause): Igarashi's ARAP in three linear steps, the handle vertices as
-//                 point handles.
+//                 point handles;
+//   nijilive-caminho  the path deformer of nijilive (tools/p05_nijilive_path.hpp, BSD-2-Clause)
+//                 on the same curve given to the editor's Path Deform.
 // Output: JSON with the precomputation time, one entry per pose (time, vertices) and, for the
 // weight methods, weight statistics. A failure (singular system, solver refusal) is an "erro".
 // SPDX-License-Identifier: BSD-2-Clause
@@ -44,6 +48,7 @@
 #include <igl/massmatrix.h>
 #include <igl/min_quad_with_fixed.h>
 
+#include "p05_nijilive_path.hpp"
 #include "p05_plastic.hpp"
 
 namespace {
@@ -54,6 +59,7 @@ struct Pose {
     Eigen::MatrixXd frames;  // k x 3: qx qy theta
     Eigen::VectorXi targetIndex;
     Eigen::MatrixXd target;  // t x 2
+    Eigen::MatrixXd curve;   // m x 2, posed path
 };
 
 struct Problem {
@@ -61,6 +67,7 @@ struct Problem {
     Eigen::MatrixXi F;
     Eigen::MatrixXd P;                     // k x 2
     std::vector<std::vector<int>> regions;  // handle vertices per control point
+    Eigen::MatrixXd curve;                  // m x 2, rest path
     std::vector<Pose> poses;
 };
 
@@ -85,6 +92,11 @@ Problem read(const char* path) {
         p.regions[j].resize(c);
         for (int& v : p.regions[j]) in >> v;
     }
+    int mc;
+    in >> tag >> mc;
+    if (tag != "C") throw std::runtime_error("expected the curve block C");
+    p.curve.resize(mc, 2);
+    for (int i = 0; i < mc; ++i) in >> p.curve(i, 0) >> p.curve(i, 1);
     in >> tag >> q;
     p.poses.resize(q);
     for (auto& pose : p.poses) {
@@ -96,6 +108,8 @@ Problem read(const char* path) {
         pose.targetIndex.resize(t);
         pose.target.resize(t, 2);
         for (int i = 0; i < t; ++i) in >> pose.targetIndex(i) >> pose.target(i, 0) >> pose.target(i, 1);
+        pose.curve.resize(mc, 2);
+        for (int i = 0; i < mc; ++i) in >> pose.curve(i, 0) >> pose.curve(i, 1);
     }
     if (!in) throw std::runtime_error("truncated input");
     return p;
@@ -284,6 +298,29 @@ Result run_plastic(const Problem& p) {
     return r;
 }
 
+std::vector<nijilive::V2> to_v2(const Eigen::MatrixXd& M) {
+    std::vector<nijilive::V2> out(M.rows());
+    for (int i = 0; i < M.rows(); ++i) out[i] = {float(M(i, 0)), float(M(i, 1))};
+    return out;
+}
+
+Result run_nijilive_path(const Problem& p) {
+    Result r;
+    if (p.curve.rows() < 2) throw std::runtime_error("nijilive-caminho: path with fewer than 2 points");
+    auto t0 = std::chrono::steady_clock::now();
+    nijilive::PathDeformer deformer(to_v2(p.V), to_v2(p.curve));
+    r.prep_ms = ms_since(t0);
+    for (const auto& pose : p.poses) {
+        auto t1 = std::chrono::steady_clock::now();
+        std::vector<nijilive::V2> out = deformer.deform(to_v2(pose.curve));
+        Eigen::MatrixXd U(p.V.rows(), 2);
+        for (int i = 0; i < p.V.rows(); ++i) U(i, 0) = out[i].x, U(i, 1) = out[i].y;
+        r.pose_ms.push_back(ms_since(t1));
+        r.U.push_back(U);  // non-finite vertices are measured, not refused
+    }
+    return r;
+}
+
 void write(const char* path, const std::string& method, const Problem& p, const Result& r) {
     FILE* f = std::fopen(path, "wb");
     if (!f) throw std::runtime_error("cannot write output");
@@ -315,7 +352,7 @@ int main(int argc, char** argv) {
     }
     std::string method = argv[1];
     if (method != "arap" && method != "biharmonica" && method != "bbw-lbs" && method != "bbw-lbs4" && method != "idw-lbs" &&
-        method != "plastic") {
+        method != "plastic" && method != "nijilive-caminho") {
         std::fprintf(stderr, "unknown method %s\n", argv[1]);
         return 2;
     }
@@ -328,6 +365,7 @@ int main(int argc, char** argv) {
             else if (method == "bbw-lbs") r = run_bbw(p, 0);
             else if (method == "bbw-lbs4") r = run_bbw(p, 4);
             else if (method == "plastic") r = run_plastic(p);
+            else if (method == "nijilive-caminho") r = run_nijilive_path(p);
             else r = run_idw(p);
         } catch (const std::exception& e) {  // the method failed on this mesh: recorded
             r = Result();

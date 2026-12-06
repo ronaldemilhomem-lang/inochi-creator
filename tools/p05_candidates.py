@@ -92,6 +92,8 @@ def check(catalog: dict, root: Path = ROOT) -> dict:
         aid = item.get("id", "?")
         if not HEX40.match(item.get("commit", "")) or not HEX64.match(item.get("sha256_original", "")):
             raise CandidateError(f"{aid}: commit e SHA-256 do arquivo original são obrigatórios")
+        if any(not safe_path(k) or not HEX64.match(v) for k, v in item.get("outros_arquivos", {}).items()):
+            raise CandidateError(f"{aid}: outro arquivo de origem sem caminho ou SHA-256")
         lic = item.get("licenca") or {}
         if not lic.get("spdx") or not HEX64.match(lic.get("sha256", "")):
             raise CandidateError(f"{aid}: licença sem SPDX/SHA-256")
