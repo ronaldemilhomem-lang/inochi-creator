@@ -54,7 +54,7 @@ FRAMES = ("pose", "meio_metodo", "meio_linear")
 VERBOSE = True  # one line per mesh, task and method on stdout (off with --silencioso)
 LINE_FIELDS = ("malha", "tarefa", "metodo", "quadro", "ok", "erro", "invertidos", "razao_area_total", "conformal_p95",
                "isometrica_p95", "erro_ideal_p95", "erro_ideal_max", "erro_alvo_max", "vertices_sem_alca",
-               "deslocamento_sem_alca_max", "ignorados", "tempo_preparo_ms", "tempo_pose_ms")
+               "deslocamento_sem_alca_max", "ignorados", "tempo_preparo_ms", "tempo_pose_ms", "pesos")
 
 
 # ---------------------------------------------------------------- shapes
@@ -679,7 +679,17 @@ def transfer_meshgroup(prepared: tuple, mesh: dict, reference: Task) -> list:
 
 
 def run_transfer(meshes: list[dict]) -> list[dict]:
-    rows = []
+    """Cage transfers, plus the reference itself ("referencia"): a control that says whether
+    the task can be done without folding the part at all (a part wider than the bend radius
+    folds even in the reference)."""
+    outputs = {}
+    for mesh in meshes:
+        root, tip = mesh["eixo"]["raiz"], mesh["eixo"]["ponta"]
+        for name in TASKS:
+            for strength in (1.0, 0.5):
+                reference = Task(name, root, tip, strength)
+                outputs[(mesh["malha"], name, strength)] = ({"vertices": [list(reference.map(v)) for v in mesh["vertices"]]}, None)
+    rows = score("referencia", meshes, outputs, {"exit_code": 0, "timeout": False})
     for size in CAGE_SIZES:
         grids = {m["malha"]: grid_weights(m, size) for m in meshes}
         groups = {m["malha"]: meshgroup_lookup(m, size) for m in meshes}
