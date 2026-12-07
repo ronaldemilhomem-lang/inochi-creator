@@ -1,0 +1,111 @@
+{
+ "schema_version": 1,
+ "stage": "P07",
+ "sistema": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+ "commits": {
+  "compativel_1_88": {
+   "commit": "308daa584c22357a41ce3a1b8240edec740640fa",
+   "sha256_ok": true,
+   "arquivos": {
+    "ImSequencer.cpp": true,
+    "ImSequencer.h": true,
+    "LICENSE": true
+   },
+   "compilou": true,
+   "resultado": {
+    "imgui": "1.88 WIP",
+    "interacao": {
+     "clique": 2,
+     "shift_clique": 4,
+     "ctrl_clique": 6,
+     "arraste_45px": {
+      "inicio": 24,
+      "fim": 64
+     },
+     "outra_trilha": {
+      "inicio": 20,
+      "fim": 60
+     },
+     "arraste_45px_depois_da_roda": 4
+    },
+    "desenho": [
+     {
+      "trilhas": 1,
+      "quadros": 600,
+      "vertices": 904
+     },
+     {
+      "trilhas": 1,
+      "quadros": 3600,
+      "vertices": 904
+     },
+     {
+      "trilhas": 1,
+      "quadros": 36000,
+      "vertices": 880
+     },
+     {
+      "trilhas": 1,
+      "quadros": 72000,
+      "vertices": 880
+     },
+     {
+      "trilhas": 8,
+      "quadros": 600,
+      "vertices": 1436
+     },
+     {
+      "trilhas": 8,
+      "quadros": 3600,
+      "vertices": 1436
+     },
+     {
+      "trilhas": 8,
+      "quadros": 36000,
+      "vertices": 1412
+     },
+     {
+      "trilhas": 8,
+      "quadros": 72000,
+      "vertices": 1412
+     },
+     {
+      "trilhas": 32,
+      "quadros": 600,
+      "vertices": 3260
+     },
+     {
+      "trilhas": 32,
+      "quadros": 3600,
+      "vertices": 3260
+     },
+     {
+      "trilhas": 32,
+      "quadros": 36000,
+      "vertices": 3236
+     },
+     {
+      "trilhas": 32,
+      "quadros": 72000,
+      "vertices": 3236
+     }
+    ]
+   }
+  },
+  "atual": {
+   "commit": "5b473bc30438dc128520b90b688745bca85c4a91",
+   "sha256_ok": true,
+   "arquivos": {
+    "src/ImSequencer.cpp": true,
+    "src/ImSequencer.h": true,
+    "LICENSE": true
+   },
+   "compilou": false,
+   "erros": [
+    "/tmp/ivt-p07g-vpe5s4wm/atual/src/ImSequencer.cpp:165:49: error: ‘ImGuiChildFlags_FrameStyle’ was not declared in this scope"
+   ]
+  }
+ },
+ "imgui_licenca_ok": true,
+ "compilador": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+}

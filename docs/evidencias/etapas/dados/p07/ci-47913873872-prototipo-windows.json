@@ -1,0 +1,710 @@
+{
+ "schema_version": 1,
+ "stage": "P07",
+ "sistema": "Windows-2022Server-10.0.20348-SP0",
+ "compilador": "LDC - the LLVM D compiler (1.40.0):",
+ "unittest_ok": true,
+ "unittest_saida": "1 modules passed unittests",
+ "executavel_ok": true,
+ "executavel_erro": "",
+ "exit_code": 0,
+ "desenho": [
+  {
+   "chaves_por_trilha": 10,
+   "fps": 60,
+   "linhas": 74,
+   "losangos": 2,
+   "ms_max": 0.0051,
+   "ms_mediana": 0.0003,
+   "quadros": 600,
+   "retangulos": 1,
+   "trilhas": 1,
+   "zoom": "padrao"
+  },
+  {
+   "chaves_por_trilha": 10,
+   "fps": 60,
+   "linhas": 120,
+   "losangos": 10,
+   "ms_max": 0.0007,
+   "ms_mediana": 0.0005,
+   "quadros": 600,
+   "retangulos": 1,
+   "trilhas": 1,
+   "zoom": "tudo"
+  },
+  {
+   "chaves_por_trilha": 10,
+   "fps": 60,
+   "linhas": 19,
+   "losangos": 1,
+   "ms_max": 0.0002,
+   "ms_mediana": 0.0002,
+   "quadros": 600,
+   "retangulos": 1,
+   "trilhas": 1,
+   "zoom": "maximo"
+  },
+  {
+   "chaves_por_trilha": 10,
+   "fps": 60,
+   "linhas": 74,
+   "losangos": 16,
+   "ms_max": 0.0006,
+   "ms_mediana": 0.0005,
+   "quadros": 600,
+   "retangulos": 8,
+   "trilhas": 8,
+   "zoom": "padrao"
+  },
+  {
+   "chaves_por_trilha": 10,
+   "fps": 60,
+   "linhas": 120,
+   "losangos": 80,
+   "ms_max": 0.0013,
+   "ms_mediana": 0.0009,
+   "quadros": 600,
+   "retangulos": 8,
+   "trilhas": 8,
+   "zoom": "tudo"
+  },
+  {
+   "chaves_por_trilha": 10,
+   "fps": 60,
+   "linhas": 19,
+   "losangos": 8,
+   "ms_max": 0.0004,
+   "ms_mediana": 0.0003,
+   "quadros": 600,
+   "retangulos": 8,
+   "trilhas": 8,
+   "zoom": "maximo"
+  },
+  {
+   "chaves_por_trilha": 60,
+   "fps": 60,
+   "linhas": 74,
+   "losangos": 16,
+   "ms_max": 0.0009,
+   "ms_mediana": 0.0005,
+   "quadros": 3600,
+   "retangulos": 8,
+   "trilhas": 8,
+   "zoom": "padrao"
+  },
+  {
+   "chaves_por_trilha": 60,
+   "fps": 60,
+   "linhas": 72,
+   "losangos": 480,
+   "ms_max": 0.0022,
+   "ms_mediana": 0.0021,
+   "quadros": 3600,
+   "retangulos": 8,
+   "trilhas": 8,
+   "zoom": "tudo"
+  },
+  {
+   "chaves_por_trilha": 60,
+   "fps": 60,
+   "linhas": 19,
+   "losangos": 8,
+   "ms_max": 0.0007,
+   "ms_mediana": 0.0003,
+   "quadros": 3600,
+   "retangulos": 8,
+   "trilhas": 8,
+   "zoom": "maximo"
+  },
+  {
+   "chaves_por_trilha": 600,
+   "fps": 60,
+   "linhas": 74,
+   "losangos": 16,
+   "ms_max": 0.0008,
+   "ms_mediana": 0.0005,
+   "quadros": 36000,
+   "retangulos": 8,
+   "trilhas": 8,
+   "zoom": "padrao"
+  },
+  {
+   "chaves_por_trilha": 600,
+   "fps": 60,
+   "linhas": 72,
+   "losangos": 4800,
+   "ms_max": 0.0205,
+   "ms_mediana": 0.0161,
+   "quadros": 36000,
+   "retangulos": 8,
+   "trilhas": 8,
+   "zoom": "tudo"
+  },
+  {
+   "chaves_por_trilha": 600,
+   "fps": 60,
+   "linhas": 19,
+   "losangos": 8,
+   "ms_max": 0.0004,
+   "ms_mediana": 0.0003,
+   "quadros": 36000,
+   "retangulos": 8,
+   "trilhas": 8,
+   "zoom": "maximo"
+  },
+  {
+   "chaves_por_trilha": 600,
+   "fps": 60,
+   "linhas": 74,
+   "losangos": 24,
+   "ms_max": 0.0009,
+   "ms_mediana": 0.0006,
+   "quadros": 36000,
+   "retangulos": 12,
+   "trilhas": 32,
+   "zoom": "padrao"
+  },
+  {
+   "chaves_por_trilha": 600,
+   "fps": 60,
+   "linhas": 72,
+   "losangos": 7200,
+   "ms_max": 0.0247,
+   "ms_mediana": 0.024,
+   "quadros": 36000,
+   "retangulos": 12,
+   "trilhas": 32,
+   "zoom": "tudo"
+  },
+  {
+   "chaves_por_trilha": 600,
+   "fps": 60,
+   "linhas": 19,
+   "losangos": 12,
+   "ms_max": 0.0018,
+   "ms_mediana": 0.0006,
+   "quadros": 36000,
+   "retangulos": 12,
+   "trilhas": 32,
+   "zoom": "maximo"
+  },
+  {
+   "chaves_por_trilha": 600,
+   "fps": 120,
+   "linhas": 74,
+   "losangos": 8,
+   "ms_max": 0.0028,
+   "ms_mediana": 0.0009,
+   "quadros": 72000,
+   "retangulos": 8,
+   "trilhas": 8,
+   "zoom": "padrao"
+  },
+  {
+   "chaves_por_trilha": 600,
+   "fps": 120,
+   "linhas": 72,
+   "losangos": 4800,
+   "ms_max": 0.0257,
+   "ms_mediana": 0.0162,
+   "quadros": 72000,
+   "retangulos": 8,
+   "trilhas": 8,
+   "zoom": "tudo"
+  },
+  {
+   "chaves_por_trilha": 600,
+   "fps": 120,
+   "linhas": 19,
+   "losangos": 8,
+   "ms_max": 0.0004,
+   "ms_mediana": 0.0003,
+   "quadros": 72000,
+   "retangulos": 8,
+   "trilhas": 8,
+   "zoom": "maximo"
+  },
+  {
+   "chaves_por_trilha": 36000,
+   "fps": 60,
+   "linhas": 74,
+   "losangos": 888,
+   "ms_max": 0.013,
+   "ms_mediana": 0.0035,
+   "quadros": 36000,
+   "retangulos": 12,
+   "trilhas": 32,
+   "zoom": "padrao"
+  },
+  {
+   "chaves_por_trilha": 36000,
+   "fps": 60,
+   "linhas": 72,
+   "losangos": 13500,
+   "ms_max": 0.5893,
+   "ms_mediana": 0.5487,
+   "quadros": 36000,
+   "retangulos": 12,
+   "trilhas": 32,
+   "zoom": "tudo"
+  },
+  {
+   "chaves_por_trilha": 36000,
+   "fps": 60,
+   "linhas": 19,
+   "losangos": 228,
+   "ms_max": 0.0069,
+   "ms_mediana": 0.0011,
+   "quadros": 36000,
+   "retangulos": 12,
+   "trilhas": 32,
+   "zoom": "maximo"
+  }
+ ],
+ "exportacao": {
+  "chaves": 4000,
+  "deslocadas": 4000,
+  "fundidas": 76,
+  "maior_deslocamento_quadros": 0.49980030173907725
+ },
+ "interacao": [
+  {
+   "caso": "clique seleciona uma chave",
+   "ok": true
+  },
+  {
+   "caso": "Shift soma",
+   "ok": true
+  },
+  {
+   "caso": "Ctrl alterna",
+   "ok": true
+  },
+  {
+   "caso": "clique no vazio limpa",
+   "ok": true
+  },
+  {
+   "caso": "caixa entre trilhas",
+   "dados": 24,
+   "ok": true
+  },
+  {
+   "caso": "mover 24 chaves de 4 trilhas, presas ao quadro",
+   "dados": {
+    "ms_max": 0.0041,
+    "ms_mediana": 0.0007
+   },
+   "ok": true
+  },
+  {
+   "caso": "colisão recusada, fica no último passo válido",
+   "dados": 69.0,
+   "ok": true
+  },
+  {
+   "caso": "Alt solta do quadro",
+   "dados": 18.5,
+   "ok": true
+  },
+  {
+   "caso": "zoom ancorado no cursor (desvio em px)",
+   "dados": 0.0,
+   "ok": true
+  },
+  {
+   "caso": "Delete apaga as 24 selecionadas",
+   "ok": true
+  },
+  {
+   "caso": "mover 19.168 chaves de uma vez",
+   "dados": {
+    "ms": 0.3596
+   },
+   "ok": true
+  }
+ ],
+ "tempo": [
+  {
+   "exata": true,
+   "fps": 12.0,
+   "ida_volta_errada": 0,
+   "quadros_testados": 7201,
+   "reproducao": [
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 30
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 60
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 75
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 144
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 240
+    }
+   ],
+   "taxa": [
+    12,
+    1
+   ],
+   "tiques_por_quadro": 58800000
+  },
+  {
+   "exata": true,
+   "fps": 23.976,
+   "ida_volta_errada": 0,
+   "quadros_testados": 14386,
+   "reproducao": [
+    {
+     "erro_quadro_max": 1.8189894035458565e-12,
+     "quadros_errados": 0,
+     "taxa_app": 30
+    },
+    {
+     "erro_quadro_max": 1.8189894035458565e-12,
+     "quadros_errados": 0,
+     "taxa_app": 60
+    },
+    {
+     "erro_quadro_max": 1.8189894035458565e-12,
+     "quadros_errados": 0,
+     "taxa_app": 75
+    },
+    {
+     "erro_quadro_max": 1.8189894035458565e-12,
+     "quadros_errados": 0,
+     "taxa_app": 144
+    },
+    {
+     "erro_quadro_max": 1.8189894035458565e-12,
+     "quadros_errados": 0,
+     "taxa_app": 240
+    }
+   ],
+   "taxa": [
+    24000,
+    1001
+   ],
+   "tiques_por_quadro": 29429400
+  },
+  {
+   "exata": true,
+   "fps": 24.0,
+   "ida_volta_errada": 0,
+   "quadros_testados": 14401,
+   "reproducao": [
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 30
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 60
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 75
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 144
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 240
+    }
+   ],
+   "taxa": [
+    24,
+    1
+   ],
+   "tiques_por_quadro": 29400000
+  },
+  {
+   "exata": true,
+   "fps": 25.0,
+   "ida_volta_errada": 0,
+   "quadros_testados": 15001,
+   "reproducao": [
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 30
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 60
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 75
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 144
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 240
+    }
+   ],
+   "taxa": [
+    25,
+    1
+   ],
+   "tiques_por_quadro": 28224000
+  },
+  {
+   "exata": true,
+   "fps": 29.97,
+   "ida_volta_errada": 0,
+   "quadros_testados": 17983,
+   "reproducao": [
+    {
+     "erro_quadro_max": 3.637978807091713e-12,
+     "quadros_errados": 0,
+     "taxa_app": 30
+    },
+    {
+     "erro_quadro_max": 3.637978807091713e-12,
+     "quadros_errados": 0,
+     "taxa_app": 60
+    },
+    {
+     "erro_quadro_max": 3.637978807091713e-12,
+     "quadros_errados": 0,
+     "taxa_app": 75
+    },
+    {
+     "erro_quadro_max": 3.637978807091713e-12,
+     "quadros_errados": 0,
+     "taxa_app": 144
+    },
+    {
+     "erro_quadro_max": 3.637978807091713e-12,
+     "quadros_errados": 0,
+     "taxa_app": 240
+    }
+   ],
+   "taxa": [
+    30000,
+    1001
+   ],
+   "tiques_por_quadro": 23543520
+  },
+  {
+   "exata": true,
+   "fps": 30.0,
+   "ida_volta_errada": 0,
+   "quadros_testados": 18001,
+   "reproducao": [
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 30
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 60
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 75
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 144
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 240
+    }
+   ],
+   "taxa": [
+    30,
+    1
+   ],
+   "tiques_por_quadro": 23520000
+  },
+  {
+   "exata": true,
+   "fps": 48.0,
+   "ida_volta_errada": 0,
+   "quadros_testados": 28801,
+   "reproducao": [
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 30
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 60
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 75
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 144
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 240
+    }
+   ],
+   "taxa": [
+    48,
+    1
+   ],
+   "tiques_por_quadro": 14700000
+  },
+  {
+   "exata": true,
+   "fps": 50.0,
+   "ida_volta_errada": 0,
+   "quadros_testados": 30001,
+   "reproducao": [
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 30
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 60
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 75
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 144
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 240
+    }
+   ],
+   "taxa": [
+    50,
+    1
+   ],
+   "tiques_por_quadro": 14112000
+  },
+  {
+   "exata": true,
+   "fps": 60.0,
+   "ida_volta_errada": 0,
+   "quadros_testados": 36001,
+   "reproducao": [
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 30
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 60
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 75
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 144
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 240
+    }
+   ],
+   "taxa": [
+    60,
+    1
+   ],
+   "tiques_por_quadro": 11760000
+  },
+  {
+   "exata": true,
+   "fps": 120.0,
+   "ida_volta_errada": 0,
+   "quadros_testados": 72001,
+   "reproducao": [
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 30
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 60
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 75
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 144
+    },
+    {
+     "erro_quadro_max": 0.0,
+     "quadros_errados": 0,
+     "taxa_app": 240
+    }
+   ],
+   "taxa": [
+    120,
+    1
+   ],
+   "tiques_por_quadro": 5880000
+  }
+ ]
+}
