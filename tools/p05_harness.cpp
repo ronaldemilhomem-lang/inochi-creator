@@ -26,7 +26,9 @@
 //                 BSD-3-Clause): Igarashi's ARAP in three linear steps, the handle vertices as
 //                 point handles;
 //   nijilive-caminho  the path deformer of nijilive (tools/p05_nijilive_path.hpp, BSD-2-Clause)
-//                 on the same curve given to the editor's Path Deform.
+//                 on the same curve given to the editor's Path Deform;
+//   pesos-bbw4    only the bbw-lbs4 weights, written as "matriz_pesos" (one row per vertex, one
+//                 column per handle); used by the P06 bone rigs (the handles are the bones).
 // Output: JSON with the precomputation time, one entry per pose (time, vertices) and, for the
 // weight methods, weight statistics. A failure (singular system, solver refusal) is an "erro".
 // SPDX-License-Identifier: BSD-2-Clause
@@ -126,6 +128,7 @@ struct Result {
     std::vector<double> pose_ms;
     std::vector<Eigen::MatrixXd> U;
     std::string weights;  // JSON object or empty
+    Eigen::MatrixXd W;    // weights, kept by the weight methods
 };
 
 // Handle vertices (each pose fixes the same ones, in the same order).
@@ -262,6 +265,7 @@ Result run_bbw(const Problem& p, int keep) {
     Eigen::MatrixXd W = keep > 0 ? keep_largest(raw, keep) : normalize_rows(raw);
     r.prep_ms = ms_since(t0);
     r.weights = weight_stats(raw, W);
+    r.W = W;
     skin(p, W, r);
     return r;
 }
@@ -340,7 +344,17 @@ void write(const char* path, const std::string& method, const Problem& p, const 
             std::fprintf(f, "%s[%.17g, %.17g]", i ? ", " : "", r.U[k](i, 0), r.U[k](i, 1));
         std::fprintf(f, "]}");
     }
-    std::fprintf(f, "]}\n");
+    std::fprintf(f, "]");
+    if (method == "pesos-bbw4" && r.error.empty()) {
+        std::fprintf(f, ", \"matriz_pesos\": [");
+        for (int i = 0; i < r.W.rows(); ++i) {
+            std::fprintf(f, "%s[", i ? ",\n" : "");
+            for (int j = 0; j < r.W.cols(); ++j) std::fprintf(f, "%s%.17g", j ? ", " : "", r.W(i, j));
+            std::fprintf(f, "]");
+        }
+        std::fprintf(f, "]");
+    }
+    std::fprintf(f, "}\n");
     std::fclose(f);
 }
 
@@ -353,7 +367,7 @@ int main(int argc, char** argv) {
     }
     std::string method = argv[1];
     if (method != "arap" && method != "biharmonica" && method != "bbw-lbs" && method != "bbw-lbs4" && method != "idw-lbs" &&
-        method != "plastic" && method != "nijilive-caminho") {
+        method != "plastic" && method != "nijilive-caminho" && method != "pesos-bbw4") {
         std::fprintf(stderr, "unknown method %s\n", argv[1]);
         return 2;
     }
@@ -364,7 +378,7 @@ int main(int argc, char** argv) {
             if (method == "arap") r = run_arap(p);
             else if (method == "biharmonica") r = run_biharmonic(p);
             else if (method == "bbw-lbs") r = run_bbw(p, 0);
-            else if (method == "bbw-lbs4") r = run_bbw(p, 4);
+            else if (method == "bbw-lbs4" || method == "pesos-bbw4") r = run_bbw(p, 4);
             else if (method == "plastic") r = run_plastic(p);
             else if (method == "nijilive-caminho") r = run_nijilive_path(p);
             else r = run_idw(p);

@@ -116,6 +116,14 @@ jobs:
             --output artifacts/p05-candidatos-linux.json
           echo "===== artifacts/p05-build-linux.json"; cat artifacts/p05-build-linux.json
           echo "===== artifacts/p05-linhas-linux.jsonl"; python tools/p05_deform.py linhas --report artifacts/p05-candidatos-linux.json
+      - name: P06 - bake de ossos contra runtime estendido nas formas sinteticas (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          python tools/p06_ossos.py bake --malhas artifacts/p05-malhas --harness "${{ runner.temp }}/p05-build/p05_harness" \
+            --exe "${{ runner.temp }}/p06-build/p06_ossos" --output artifacts/p06-bake-linux.json
+          python tools/p06_ossos.py resumo --report artifacts/p06-bake-linux.json --output artifacts/p06-bake-resumo-linux.json > /dev/null
+          echo "===== artifacts/p06-bake-resumo-linux.json"; cat artifacts/p06-bake-resumo-linux.json
       - name: Registrar ambiente sem aprovar build do editor
         run: python tools/baseline_probe.py --output artifacts/environment.json
       - name: Coletor de hardware no Windows PowerShell 5.1 (mesmo comando do dono)
@@ -509,11 +517,27 @@ jobs:
           python tools/p05_deform.py comparar --linhas artifacts/p05-linhas.jsonl --output artifacts/p05-comparar.json > $null
           $comparar = $LASTEXITCODE
           if ($original -or $candidatos -or $transferencia -or $comparar) { exit 1 }
+      - name: P06 - bake de ossos contra runtime estendido nas formas e nas pecas reais, e conferencia no SDK
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          $p06 = "${{ runner.temp }}/p06-build/p06_ossos"
+          python tools/p06_ossos.py build --exe $p06 --output artifacts/p06-build.json > $null
+          if ($LASTEXITCODE) { Get-Content artifacts/p06-build.json; exit $LASTEXITCODE }
+          python tools/p06_ossos.py bake --malhas artifacts/p05-malhas --harness "${{ runner.temp }}/p05-build/p05_harness.exe" `
+            --exe $p06 --exportar "mecha-e16,Aka-003-e32" --exportacao artifacts/p06-exportacao --output artifacts/p06-bake.json
+          $bake = $LASTEXITCODE
+          python tools/p06_ossos.py resumo --report artifacts/p06-bake.json --output artifacts/p06-bake-resumo.json > $null
+          python tools/p06_ossos.py sdk --exportacao artifacts/p06-exportacao --mesa --out-dir (Join-Path $env:SRC 'out') `
+            --timeout 1800 --output artifacts/p06-sdk.json
+          $sdk = $LASTEXITCODE
+          if ($bake -or $sdk) { exit 1 }
       - name: Exibir log integral do build (evidencia legivel no log do job)
         if: always()
         shell: bash
         run: |
-          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json artifacts/p04-original.json artifacts/p04-fetch.json artifacts/p04-build.json artifacts/p04-candidatos.json artifacts/p04-fuzz.json artifacts/p04-reais/manifest.json artifacts/p04-reais-resumo.json artifacts/p05-fetch.json artifacts/p05-build.json artifacts/p05-resumo.json artifacts/p05-comparar.json artifacts/p05-linhas.jsonl; do
+          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json artifacts/p04-original.json artifacts/p04-fetch.json artifacts/p04-build.json artifacts/p04-candidatos.json artifacts/p04-fuzz.json artifacts/p04-reais/manifest.json artifacts/p04-reais-resumo.json artifacts/p05-fetch.json artifacts/p05-build.json artifacts/p05-resumo.json artifacts/p05-comparar.json artifacts/p05-linhas.jsonl artifacts/p06-build.json artifacts/p06-bake-resumo.json artifacts/p06-sdk.json; do
             if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
           done
       - name: Guardar relatorios, log e saida do build

@@ -31,6 +31,13 @@
                                                   pontos_pose; a saída, os vértices deformados, os
                                                   tempos de mapeamento e de pose e quantos vértices
                                                   o mapeamento ignorou (fora das pontas do caminho)
+      {"acao": "avaliar_parametros", "entrada": "...json", "saida": "...json"}
+                                                  P06: cria uma Part com a malha e parâmetros com
+                                                  ligações de deformação (eixos, faixa, modo de
+                                                  interpolação e o deslocamento de cada chave), põe
+                                                  cada amostra de valores e chama Parameter.update(),
+                                                  como o runtime; grava a soma dos deslocamentos
+                                                  (Drawable.deformation) de cada amostra
     O relatório é regravado a cada passo, para sobrar evidência se o editor cair. Os diálogos
     abertos pelo editor (erro ao abrir, por exemplo) entram em cada passo.
 
@@ -249,6 +256,59 @@ void incAutomacaoPasso() {
                 write(passo["saida"].str, res.toString());
                 r["vertices"] = malha.vertices.length;
                 r["ignorados"] = ignorados;
+                r["ok"] = true;
+                break;
+            case "avaliar_parametros":
+                JSONValue entrada = parseJSON(readText(passo["entrada"].str));
+                MeshData dados;
+                foreach (v; entrada["vertices"].array) {
+                    dados.vertices ~= vec2(cast(float) numero(v[0]), cast(float) numero(v[1]));
+                    dados.uvs ~= dados.vertices[$ - 1];
+                }
+                foreach (i; entrada["indices"].array)
+                    dados.indices ~= cast(ushort) i.integer;
+                Part parte = new Part(dados, [], null);
+                Parameter[] params;
+                foreach (pj; entrada["parametros"].array) {
+                    bool doisD = pj["vec2"].boolean;
+                    Parameter param = new Parameter(pj["nome"].str, doisD);
+                    param.min = vec2(cast(float) numero(pj["min"][0]), cast(float) numero(pj["min"][1]));
+                    param.max = vec2(cast(float) numero(pj["max"][0]), cast(float) numero(pj["max"][1]));
+                    foreach (eixo; 0 .. 2) {
+                        float[] pontos;
+                        foreach (x; pj["eixos"][eixo].array)
+                            pontos ~= cast(float) numero(x);
+                        param.axisPoints[eixo] = pontos;
+                    }
+                    auto ligacao = cast(DeformationParameterBinding) param.createBinding(parte, "deform", false);
+                    ligacao.interpolateMode = pj["cubico"].boolean ? InterpolateMode.Cubic : InterpolateMode.Linear;
+                    foreach (chave; pj["chaves"].array) {
+                        vec2[] desloc;
+                        foreach (d; chave["deslocamentos"].array)
+                            desloc ~= vec2(cast(float) numero(d[0]), cast(float) numero(d[1]));
+                        ligacao.update(vec2u(cast(uint) chave["x"].integer, cast(uint) chave["y"].integer), desloc);
+                    }
+                    param.addBinding(ligacao);
+                    params ~= param;
+                }
+                JSONValue[] amostras;
+                auto avaliar = StopWatch(AutoStart.yes);
+                foreach (aj; entrada["amostras"].array) {
+                    parte.deformStack.preUpdate();
+                    foreach (k, param; params) {
+                        param.value = vec2(cast(float) numero(aj[k][0]), cast(float) numero(aj[k][1]));
+                        param.update();
+                    }
+                    JSONValue[] ds;
+                    foreach (d; parte.deformation)
+                        ds ~= JSONValue([cast(double) d.x, cast(double) d.y]);
+                    amostras ~= JSONValue(ds);
+                }
+                JSONValue res = JSONValue(string[string].init);
+                res["deformacoes"] = JSONValue(amostras);
+                res["tempo_ms"] = avaliar.peek.total!"usecs" / 1000.0;
+                write(passo["saida"].str, res.toString());
+                r["amostras"] = amostras.length;
                 r["ok"] = true;
                 break;
             case "parametro":

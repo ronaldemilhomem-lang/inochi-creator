@@ -18,7 +18,16 @@ compila, roda os testes do D e mede os cenários.
            de 30° e o tremor da ponta com o alvo parado;
          - excesso sobre os limites, iterações e tempo por solução.
          A FK do Python refaz as juntas a partir dos desvios e confere com as do D.
-`resumo` agrega um relatório por esqueleto, método e limites.
+`bake`   em cada malha da P05 (`p05_deform.py malhas`), um rig de 3 ossos ao longo do eixo e
+         3 parâmetros, um por osso (±45° na raiz, ±90° nos outros). Pesos BBW de 4 influências
+         (decisão da P05, pelo harness da P05 com `pesos-bbw4`), com os componentes sem alça
+         presos ao osso mais próximo. Compara o skinning exato (o runtime estendido) com o bake
+         em ligações de deformação do Inochi2D: uma ligação 1D por parâmetro, somadas, ou a
+         grade 2D dos dois primeiros mais a 1D do terceiro; interpolação linear ou cúbica; 3,
+         5, 9 ou 17 chaves por eixo. Amostras: cada parâmetro sozinho, dois juntos e três
+         juntos. Mede erro até a pose exata, triângulos invertidos a mais que a exata, razão de
+         área, bytes das chaves e tempo.
+`resumo` agrega um relatório (de `ik` ou de `bake`).
 SPDX-License-Identifier: BSD-2-Clause
 """
 from __future__ import annotations
@@ -34,7 +43,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = [ROOT / "tools" / "p06" / name for name in ("ivt_ossos.d", "ivt_ik_godot.d", "p06_ossos.d")]
+SOURCES = [ROOT / "tools" / "p06" / name for name in ("ivt_ossos.d", "ivt_ik_godot.d", "ivt_bake.d", "p06_ossos.d")]
 DEG = math.pi / 180
 FPS = 60
 JUMP_DEG = 30.0
@@ -52,7 +61,7 @@ def build(exe: Path) -> dict:
     exe.parent.mkdir(parents=True, exist_ok=True)
     version = subprocess.run([compiler, "--version"], capture_output=True, text=True).stdout.splitlines()[0]
     tests = exe.with_name(exe.stem + "_unittest" + exe.suffix)
-    lib = SOURCES[:2]
+    lib = SOURCES[:3]
     unit = subprocess.run([compiler, "-unittest", "-main", f"-of={tests}", *map(str, lib)], capture_output=True, text=True)
     run = subprocess.run([str(tests)], capture_output=True, text=True) if unit.returncode == 0 else None
     main = subprocess.run([compiler, "-O", "-release", f"-of={exe}", *map(str, SOURCES)], capture_output=True, text=True)
@@ -324,9 +333,367 @@ def summary(report: dict) -> dict:
     return {"grade": grid, "ao_vivo": live}
 
 
+# --- bake contra runtime estendido ---------------------------------------------------------
+
+BAKE_PARAMS = ((0, -45.0, 45.0), (1, -90.0, 90.0), (2, -90.0, 90.0))  # osso, mínimo, máximo (graus)
+BAKE_KEYS = (3, 5, 9, 17)
+BAKE_SWEEP = 13
+BAKE_RANDOM = 32
+BAKE_SEED = 606
+HANDLE_RADIUS = 0.03  # fração do comprimento do eixo, como a P05
+HANDLE_CORE = (0.15, 0.85)  # parte de cada osso que vira alça; as juntas ficam livres para misturar
+
+
+def bake_variants() -> list[dict]:
+    return [{"nome": f"{kind}-{'cubico' if cubic else 'linear'}-{k}", "tipo": kind, "chaves": k, "cubico": cubic}
+            for kind in ("1d", "2d+1d") for cubic in (False, True) for k in BAKE_KEYS]
+
+
+def bake_samples() -> dict:
+    import random
+    rng = random.Random(BAKE_SEED)
+    ranges = [(lo * DEG, hi * DEG) for _b, lo, hi in BAKE_PARAMS]
+    one = []
+    for p, (lo, hi) in enumerate(ranges):
+        for j in range(BAKE_SWEEP):
+            v = [0.0, 0.0, 0.0]
+            v[p] = lo + (hi - lo) * j / (BAKE_SWEEP - 1)
+            one.append(v)
+    two = [[rng.uniform(*ranges[0]), rng.uniform(*ranges[1]), 0.0] for _ in range(BAKE_RANDOM)]
+    three = [[rng.uniform(*r) for r in ranges] for _ in range(BAKE_RANDOM)]
+    return {"um_parametro": one, "dois_parametros": two, "tres_parametros": three}
+
+
+def segment_distance(p, a, b) -> float:
+    ax, ay, bx, by = a[0], a[1], b[0], b[1]
+    dx, dy = bx - ax, by - ay
+    t = ((p[0] - ax) * dx + (p[1] - ay) * dy) / (dx * dx + dy * dy or 1.0)
+    t = min(1.0, max(0.0, t))
+    return math.hypot(p[0] - ax - t * dx, p[1] - ay - t * dy)
+
+
+def mesh_rig(mesh: dict) -> tuple[dict, list[tuple[tuple, tuple]]]:
+    """Três ossos iguais ao longo do eixo da P05 (raiz para ponta)."""
+    root, end = mesh["eixo"]["raiz"], mesh["eixo"]["ponta"]
+    length = math.dist(root, end)
+    angle = math.atan2(end[1] - root[1], end[0] - root[0])
+    skel = chain_skeleton([length / 3] * 3, [None] * 3, root=tuple(root), rest0=angle)
+    segments = []
+    for k in range(3):
+        a = (root[0] + (end[0] - root[0]) * k / 3, root[1] + (end[1] - root[1]) * k / 3)
+        b = (root[0] + (end[0] - root[0]) * (k + 1) / 3, root[1] + (end[1] - root[1]) * (k + 1) / 3)
+        segments.append((a, b))
+    return skel, segments
+
+
+def bone_handles(mesh: dict, segments) -> list[list[int]]:
+    """Alça de cada osso: os vértices a até 3% do eixo do miolo do osso (15% a 85% dele), cada
+    um no osso mais próximo; no mínimo os 3 mais próximos do meio do osso."""
+    rest = mesh["vertices"]
+    length = math.dist(mesh["eixo"]["raiz"], mesh["eixo"]["ponta"])
+    radius = HANDLE_RADIUS * length
+    cores = []
+    for a, b in segments:
+        lo, hi = HANDLE_CORE
+        cores.append(((a[0] + (b[0] - a[0]) * lo, a[1] + (b[1] - a[1]) * lo), (a[0] + (b[0] - a[0]) * hi, a[1] + (b[1] - a[1]) * hi)))
+    regions = [[] for _ in segments]
+    for i, p in enumerate(rest):
+        d = [segment_distance(p, a, b) for a, b in cores]
+        k = min(range(len(d)), key=d.__getitem__)
+        if d[k] <= radius:
+            regions[k].append(i)
+    for k, (a, b) in enumerate(cores):
+        if len(regions[k]) < 3:
+            mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+            taken = {i for r in regions for i in r}
+            near = sorted((i for i in range(len(rest)) if i not in taken), key=lambda i: math.dist(rest[i], mid))
+            regions[k] += near[:3 - len(regions[k])]
+    return regions
+
+
+def bone_weights(mesh: dict, segments, harness: Path, temp: Path) -> tuple[list[list[float]] | None, dict]:
+    """Pesos BBW de 4 influências (harness da P05) nos componentes com alça; cada componente sem
+    alça fica inteiro no osso mais próximo do seu centro (política da P05)."""
+    import p05_deform as pd
+    rest, indices = mesh["vertices"], mesh["indices"]
+    regions = bone_handles(mesh, segments)
+    comp = pd.components(len(rest), indices)
+    anchored = {comp[i] for r in regions for i in r}
+    keep = [i for i in range(len(rest)) if comp[i] in anchored]
+    local = {g: j for j, g in enumerate(keep)}
+    tris = [indices[t:t + 3] for t in range(0, len(indices) - 2, 3) if comp[indices[t]] in anchored]
+    lines = [f"V {len(keep)}"] + [f"{rest[i][0]!r} {rest[i][1]!r}" for i in keep]
+    lines += [f"F {len(tris)}"] + [" ".join(str(local[i]) for i in t) for t in tris]
+    lines.append(f"H {len(regions)}")
+    for (a, b), region in zip(segments, regions):
+        mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        lines.append(f"{mid[0]!r} {mid[1]!r} {len(region)} " + " ".join(str(local[i]) for i in region))
+    lines += ["C 0", "P 0"]
+    source, target = temp / f"{mesh['malha']}-pesos.txt", temp / f"{mesh['malha']}-pesos.json"
+    source.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    done = subprocess.run([str(harness), "pesos-bbw4", str(source), str(target)], capture_output=True, text=True, timeout=600)
+    info = {"vertices_soltos": len(rest) - len(keep), "alcas": [len(r) for r in regions], "exit_code": done.returncode}
+    if done.returncode != 0 or not target.is_file():
+        info["erro"] = f"processo {done.returncode}"
+        return None, info
+    data = json.loads(target.read_text(encoding="utf-8"))
+    if data["erro"]:
+        info["erro"] = data["erro"]
+        return None, info
+    info["pesos"] = data["pesos"]
+    info["tempo_preparo_ms"] = data["tempo_preparo_ms"]
+    weights = [[0.0] * len(segments) for _ in rest]
+    for j, g in enumerate(keep):
+        weights[g] = data["matriz_pesos"][j]
+    loose = {}
+    for i in range(len(rest)):
+        if comp[i] not in anchored:
+            loose.setdefault(comp[i], []).append(i)
+    for members in loose.values():
+        cx = sum(rest[i][0] for i in members) / len(members)
+        cy = sum(rest[i][1] for i in members) / len(members)
+        k = min(range(len(segments)), key=lambda s: segment_distance((cx, cy), *segments[s]))
+        for i in members:
+            weights[i] = [1.0 if s == k else 0.0 for s in range(len(segments))]
+    return weights, info
+
+
+def python_lbs(skel: dict, rest: list, weights: list, values: list[float]) -> list[tuple[float, float]]:
+    """Skinning de conferência, independente do D."""
+    frames0 = fk(skel, [0.0] * len(skel["ossos"]))
+    deltas = [0.0] * len(skel["ossos"])
+    for (bone, _lo, _hi), v in zip(BAKE_PARAMS, values):
+        deltas[bone] += v
+    frames1 = fk(skel, deltas)
+    out = []
+    for p, w in zip(rest, weights):
+        x = y = 0.0
+        for (x0, y0, a0), (x1, y1, a1), wj in zip(frames0, frames1, w):
+            if wj == 0:
+                continue
+            lx = math.cos(-a0) * (p[0] - x0) - math.sin(-a0) * (p[1] - y0)
+            ly = math.sin(-a0) * (p[0] - x0) + math.cos(-a0) * (p[1] - y0)
+            x += wj * (x1 + math.cos(a1) * lx - math.sin(a1) * ly)
+            y += wj * (y1 + math.sin(a1) * lx + math.cos(a1) * ly)
+        out.append((x, y))
+    return out
+
+
+def python_1d_linear(skel: dict, rest: list, weights: list, values: list[float], keys: int) -> list[tuple[float, float]]:
+    """Bake "1d" linear de conferência: soma de uma ligação por parâmetro, como o runtime."""
+    out = [list(p) for p in rest]
+    for p, (_bone, lo, hi) in enumerate(BAKE_PARAMS):
+        lo, hi = lo * DEG, hi * DEG
+        t = min(1.0, max(0.0, (values[p] - lo) / (hi - lo)))
+        axis = [j / (keys - 1) for j in range(keys)]
+        i = next(i for i in range(keys - 1) if axis[i + 1] > t or i == keys - 2)
+        f = (t - axis[i]) / (axis[i + 1] - axis[i])
+        def at(j):
+            v = [0.0, 0.0, 0.0]
+            v[p] = lo + (hi - lo) * j / (keys - 1)
+            return python_lbs(skel, rest, weights, v)
+        a, b = at(i), at(i + 1)
+        for n, (pa, pb, r) in enumerate(zip(a, b, rest)):
+            out[n][0] += (pa[0] - r[0]) + ((pb[0] - r[0]) - (pa[0] - r[0])) * f
+            out[n][1] += (pa[1] - r[1]) + ((pb[1] - r[1]) - (pa[1] - r[1])) * f
+    return [tuple(p) for p in out]
+
+
+SDK_VARIANTS = ("1d-linear-5", "1d-cubico-5", "2d+1d-linear-5", "2d+1d-cubico-5")
+SDK_SET = "tres_parametros"
+
+
+def run_bake(meshes_dir: Path, harness: Path, exe: Path, timeout: float = 900,
+             export: tuple[list[str], Path] | None = None) -> dict:
+    import p05_deform as pd
+    meshes = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(meshes_dir.glob("*.json")) if not p.name.startswith("eixos")]
+    rows = []
+    with tempfile.TemporaryDirectory(prefix="ivt-p06b-") as temp:
+        temp = Path(temp)
+        for mesh in meshes:
+            row = {"malha": mesh["malha"], "grupo": pd.mesh_group(mesh["malha"]), "vertices": len(mesh["vertices"]),
+                   "triangulos": len(mesh["indices"]) // 3}
+            skel, segments = mesh_rig(mesh)
+            weights, info = bone_weights(mesh, segments, harness, temp)
+            row["pesos"] = info
+            if weights is None:
+                row["erro"] = info.get("erro")
+                rows.append(row)
+                continue
+            payload = {"esqueleto": skel, "bake": {
+                "vertices": mesh["vertices"], "indices": mesh["indices"], "pesos": weights,
+                "parametros": [{"osso": b, "min": lo * DEG, "max": hi * DEG} for b, lo, hi in BAKE_PARAMS],
+                "variantes": bake_variants(), "amostras": bake_samples(), "repeticoes_tempo": 20}}
+            exporting = export is not None and mesh["malha"] in export[0]
+            if exporting:
+                payload["bake"]["exportar"] = {"variantes": list(SDK_VARIANTS), "conjunto": SDK_SET}
+            source, target = temp / f"{mesh['malha']}-bake.json", temp / f"{mesh['malha']}-bake-saida.json"
+            source.write_text(json.dumps(payload), encoding="utf-8")
+            done = subprocess.run([str(exe), str(source), str(target)], capture_output=True, text=True, timeout=timeout)
+            if done.returncode != 0:
+                row["erro"] = f"processo {done.returncode}: {done.stderr.strip()[-300:]}"
+                rows.append(row)
+                continue
+            out = json.loads(target.read_text(encoding="utf-8"))["bake"]
+            if exporting:
+                export[1].mkdir(parents=True, exist_ok=True)
+                (export[1] / f"{mesh['malha']}.json").write_text(json.dumps(
+                    {"malha": mesh["malha"], "vertices": mesh["vertices"], "indices": mesh["indices"],
+                     "exportacao": out.pop("exportacao")}), encoding="utf-8")
+            conf = out["conferencia"]
+            exact_py = python_lbs(skel, mesh["vertices"], weights, conf["valores"])
+            row["conferencia_lbs_px"] = max(math.dist(a, b) for a, b in zip(exact_py, conf["exata"]))
+            lin_py = python_1d_linear(skel, mesh["vertices"], weights, conf["valores"], 5)
+            row["conferencia_bake_px"] = max(math.dist(a, b) for a, b in zip(lin_py, conf["variantes"]["1d-linear-5"]))
+            row["ns_exata"] = out["ns_exata_mediana"]
+            row["exata"] = {s: {"invertidos": [m[2] for m in ms], "razao_area": [m[3] for m in ms]}
+                            for s, ms in out["exata"].items()}
+            row["variantes"] = {}
+            for name, data in out["variantes"].items():
+                entry = {"chaves": data["chaves"], "bytes": data["bytes"], "ns": data["ns_mediana"]}
+                for s, ms in data.items():
+                    if not isinstance(ms, list):
+                        continue
+                    ex = out["exata"][s]
+                    entry[s] = {"erro_max": [m[0] for m in ms], "erro_p95": [m[1] for m in ms],
+                                "invertidos_a_mais": [max(0, m[2] - e[2]) for m, e in zip(ms, ex)],
+                                "razao_area": [m[3] for m in ms]}
+                row["variantes"][name] = entry
+            rows.append(row)
+    return {"schema_version": 1, "stage": "P06", "sistema": platform.platform(),
+            "parametros": {"ossos": 3, "parametros_graus": BAKE_PARAMS, "chaves": BAKE_KEYS, "varredura": BAKE_SWEEP,
+                           "sorteios": BAKE_RANDOM, "semente": BAKE_SEED, "raio_alca": HANDLE_RADIUS,
+                           "miolo_alca": HANDLE_CORE},
+            "resultados": rows}
+
+
+def bake_summary(report: dict) -> dict:
+    """Por grupo de malhas (sintéticas, reais), variante e conjunto de amostras: o pior erro e o
+    p95 do erro máximo entre amostras, amostras com triângulos invertidos a mais que a pose exata,
+    a menor razão de área; e os bytes e o tempo medianos por malha."""
+    out: dict = {}
+    for row in report["resultados"]:
+        if "erro" in row:
+            out.setdefault("falhas", []).append(f"{row['malha']}: {row['erro']}")
+            continue
+        g = row["grupo"]
+        w = out.setdefault(f"{g}|pesos", {"malhas": 0, "peso_minimo_final": None, "desvio_soma_final_max": 0.0,
+                                           "vertices_sem_influencia": 0, "vertices_com_mais_de_4": 0, "vertices_soltos": 0,
+                                           "tempo_preparo_ms": []})
+        stats = row["pesos"]["pesos"]
+        w["malhas"] += 1
+        w["peso_minimo_final"] = stats["peso_minimo_final"] if w["peso_minimo_final"] is None else \
+            min(w["peso_minimo_final"], stats["peso_minimo_final"])
+        w["desvio_soma_final_max"] = max(w["desvio_soma_final_max"], stats["desvio_soma_final"])
+        w["vertices_sem_influencia"] += stats["vertices_sem_influencia"]
+        w["vertices_com_mais_de_4"] += stats["vertices_com_mais_de_4"]
+        w["vertices_soltos"] += row["pesos"]["vertices_soltos"]
+        w["tempo_preparo_ms"].append(row["pesos"]["tempo_preparo_ms"])
+        base = out.setdefault(f"{g}|exata", {"malhas": 0, "ns": [], "conferencia_lbs_px": 0.0, "conferencia_bake_px": 0.0,
+                                               "amostras_com_invertidos": 0, "amostras": 0})
+        base["malhas"] += 1
+        base["ns"].append(row["ns_exata"])
+        base["conferencia_lbs_px"] = max(base["conferencia_lbs_px"], row["conferencia_lbs_px"])
+        base["conferencia_bake_px"] = max(base["conferencia_bake_px"], row["conferencia_bake_px"])
+        for s, data in row["exata"].items():
+            base["amostras"] += len(data["invertidos"])
+            base["amostras_com_invertidos"] += sum(1 for x in data["invertidos"] if x)
+        for name, data in row["variantes"].items():
+            for s, m in data.items():
+                if not isinstance(m, dict):
+                    continue
+                e = out.setdefault(f"{g}|{name}|{s}", {"erro_max": [], "erro_p95": [], "com_invertidos": 0, "amostras": 0,
+                                                        "razao_area_min": None, "bytes": [], "ns": []})
+                e["erro_max"] += m["erro_max"]
+                e["erro_p95"] += m["erro_p95"]
+                e["com_invertidos"] += sum(1 for x in m["invertidos_a_mais"] if x)
+                e["amostras"] += len(m["erro_max"])
+                low = min(m["razao_area"])
+                e["razao_area_min"] = low if e["razao_area_min"] is None else min(e["razao_area_min"], low)
+                e["bytes"].append(data["bytes"])
+                e["ns"].append(data["ns"])
+    for key, e in out.items():
+        if key == "falhas":
+            continue
+        if key.endswith("|exata"):
+            e["ns"] = [quantile(e["ns"], 0.5), max(e["ns"])]
+            continue
+        if key.endswith("|pesos"):
+            e["tempo_preparo_ms"] = [quantile(e["tempo_preparo_ms"], 0.5), max(e["tempo_preparo_ms"])]
+            continue
+        e["erro_max_px"] = [quantile(e["erro_max"], 0.5), quantile(e["erro_max"], 0.95), max(e["erro_max"])]
+        e["erro_p95_px"] = quantile(e["erro_p95"], 0.5)
+        e["bytes"] = [quantile(e["bytes"], 0.5), max(e["bytes"])]
+        e["ns"] = [quantile(e["ns"], 0.5), max(e["ns"])]
+        del e["erro_max"], e["erro_p95"]
+    return out
+
+
+# --- conferência da réplica no SDK -----------------------------------------------------------
+
+def sdk_input(export: dict, variant: str) -> dict:
+    """Entrada da ação `avaliar_parametros`: um parâmetro do Inochi2D por ligação da variante."""
+    ranges = [(lo * DEG, hi * DEG) for _b, lo, hi in BAKE_PARAMS]
+    data = export["exportacao"]["variantes"][variant]
+    params = []
+    for n, lig in enumerate(data["ligacoes"]):
+        used = lig["usa"]
+        two = len(used) == 2
+        lo = [ranges[used[0]][0], ranges[used[1]][0] if two else 0.0]
+        hi = [ranges[used[0]][1], ranges[used[1]][1] if two else 1.0]
+        keys = [{"x": x, "y": y, "deslocamentos": lig["valores"][x][y]}
+                for x in range(len(lig["valores"])) for y in range(len(lig["valores"][x]))]
+        params.append({"nome": f"p{n}", "vec2": two, "min": lo, "max": hi, "eixos": [lig["eixoX"], lig["eixoY"]],
+                       "cubico": lig["cubico"], "chaves": keys})
+    samples = [[[v[lig["usa"][0]], v[lig["usa"][1]] if len(lig["usa"]) == 2 else 0.0] for lig in data["ligacoes"]]
+               for v in export["exportacao"]["amostras"]]
+    return {"vertices": export["vertices"], "indices": export["indices"], "parametros": params, "amostras": samples}
+
+
+def run_sdk(app: Path, exe: str, exports: list[dict], work: Path, timeout: float, xvfb: bool) -> list[dict]:
+    import a06_roundtrip as roundtrip
+    work.mkdir(parents=True, exist_ok=True)
+    jobs = []
+    for export in exports:
+        for variant in export["exportacao"]["variantes"]:
+            stem = f"{export['malha']}-{variant}".replace("+", "_")
+            source, target = work / f"{stem}-entrada.json", work / f"{stem}-saida.json"
+            source.write_text(json.dumps(sdk_input(export, variant)), encoding="utf-8")
+            jobs.append((export, variant, source, target))
+    run = roundtrip.run_script(app, exe, work / "processo", [
+        {"acao": "avaliar_parametros", "entrada": str(source), "saida": str(target)} for *_x, source, target in jobs],
+        timeout, xvfb)
+    steps = [s for s in run["passos"] if s.get("acao") == "avaliar_parametros"]
+    rows = []
+    for index, (export, variant, _source, target) in enumerate(jobs):
+        step = steps[index] if index < len(steps) else {}
+        row = {"malha": export["malha"], "variante": variant, "ok": bool(step.get("ok")) and target.is_file(),
+               "excecao": step.get("excecao")}
+        if row["ok"]:
+            got = json.loads(target.read_text(encoding="utf-8"))
+            want = export["exportacao"]["variantes"][variant]["avaliacoes"]
+            rest = export["vertices"]
+            diffs = [max(math.dist((r[0] + d[0], r[1] + d[1]), w) for r, d, w in zip(rest, deform, expected))
+                     for deform, expected in zip(got["deformacoes"], want)]
+            row.update({"amostras": len(diffs), "diferenca_max_px": max(diffs), "diferenca_mediana_px": quantile(diffs, 0.5),
+                        "tempo_sdk_ms": got["tempo_ms"]})
+        rows.append(row)
+    process = {k: run.get(k) for k in ("exit_code", "timeout", "concluido")}
+    return [dict(r, processo=process) for r in rows]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("build", "ik", "resumo"))
+    parser.add_argument("command", choices=("build", "ik", "bake", "sdk", "resumo"))
+    parser.add_argument("--exportar", default="", help="bake: malhas (vírgulas) exportadas para a conferência no SDK")
+    parser.add_argument("--exportacao", type=Path, help="bake/sdk: pasta das exportações")
+    parser.add_argument("--out-dir", type=Path, default=ROOT / "out", help="sdk: saída do build de automação")
+    parser.add_argument("--app-exe", default=None, help="sdk: nome do executável de automação")
+    parser.add_argument("--mesa", action="store_true", help="sdk no Windows: Mesa llvmpipe (como a A06)")
+    parser.add_argument("--xvfb", action="store_true")
+    parser.add_argument("--timeout", type=float, default=900)
+    parser.add_argument("--malhas", type=Path, help="bake: malhas da P05 (p05_deform.py malhas)")
+    parser.add_argument("--harness", type=Path, help="bake: harness da P05 (pesos-bbw4)")
     parser.add_argument("--exe", type=Path)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--output", type=Path)
@@ -346,8 +713,41 @@ def main(argv: list[str] | None = None) -> int:
         failed = [r for r in report["resultados"] if "erro" in r]
         print("::notice title=p06_ik::" + json.dumps({"linhas": len(report["resultados"]), "falhas": len(failed)}))
         return 1 if failed else 0
+    if args.command == "bake":
+        names = [n for n in args.exportar.split(",") if n]
+        report = run_bake(args.malhas, executable(args.harness).resolve(), executable(args.exe).resolve(),
+                          export=(names, args.exportacao) if names else None)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(report, ensure_ascii=False) + "\n", encoding="utf-8")
+        failed = [r for r in report["resultados"] if "erro" in r]
+        print("::notice title=p06_bake::" + json.dumps({"malhas": len(report["resultados"]), "falhas": len(failed),
+                                                        "exemplos": [f"{r['malha']}: {r['erro']}" for r in failed][:3]}))
+        return 1 if failed or not report["resultados"] else 0
+    if args.command == "sdk":
+        exports = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(args.exportacao.glob("*.json"))]
+        windows = platform.system() == "Windows"
+        app_exe = args.app_exe or ("inochi-creator-automacao.exe" if windows else "inochi-creator-automacao")
+        with tempfile.TemporaryDirectory(prefix="ivt-p06s-") as temp:
+            work = Path(temp)
+            if windows:
+                import a06_open_models
+                a06_open_models.prepare_app(args.out_dir, work, args.mesa, exe=app_exe)
+            else:
+                shutil.copytree(args.out_dir, work / "app")
+            rows = run_sdk(work / "app", app_exe, exports, work / "avaliar", args.timeout, args.xvfb)
+        report = {"schema_version": 1, "stage": "P06", "sistema": platform.platform(), "acao": "avaliar_parametros",
+                  "resultados": rows}
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        failed = [f"{r['malha']}/{r['variante']}: {r.get('excecao')}" for r in rows if not r["ok"]]
+        worst = max((r["diferenca_max_px"] for r in rows if r["ok"]), default=None)
+        print("::notice title=p06_sdk::" + json.dumps({"linhas": len(rows), "falhas": failed[:6], "diferenca_max_px": worst},
+                                                       ensure_ascii=False))
+        return 1 if failed or not rows else 0
     if args.command == "resumo":
-        result = summary(json.loads(args.report.read_text(encoding="utf-8")))
+        report = json.loads(args.report.read_text(encoding="utf-8"))
+        result = bake_summary(report) if report["resultados"] and "variantes" in report["resultados"][0] or \
+            any("grupo" in r for r in report["resultados"]) else summary(report)
         text = json.dumps(result, ensure_ascii=False, indent=1)
         if args.output:
             args.output.write_text(text + "\n", encoding="utf-8")
