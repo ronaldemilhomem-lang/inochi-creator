@@ -75,9 +75,9 @@ configuration "linux-automacao" {
 	targetName "inochi-creator-automacao"
 	subConfiguration "i2d-imgui" "static_dynamicCRT"
 	versions "InBranding" "InAutomation"
-	// P07: protótipo do sequenciador, só no build de automação
-	sourceFiles "tools/p07/ivt_sequenciador.d"
-	importPaths "tools/p07"
+	// P07 e P08: protótipos do sequenciador e das curvas, só no build de automação
+	sourceFiles "tools/p07/ivt_sequenciador.d" "tools/p08/ivt_curvas.d"
+	importPaths "tools/p07" "tools/p08"
 }
 
 configuration "win32-automacao" {
@@ -88,9 +88,9 @@ configuration "win32-automacao" {
 	lflags "/SUBSYSTEM:windows" "/ENTRY:mainCRTStartup" platform="windows-dmd"
 	sourceFiles "build-aux\\windows\\inochi-creator.res"
 	versions "InBranding" "InAutomation"
-	// P07: protótipo do sequenciador, só no build de automação
-	sourceFiles "tools/p07/ivt_sequenciador.d"
-	importPaths "tools/p07"
+	// P07 e P08: protótipos do sequenciador e das curvas, só no build de automação
+	sourceFiles "tools/p07/ivt_sequenciador.d" "tools/p08/ivt_curvas.d"
+	importPaths "tools/p07" "tools/p08"
 }
 
 configuration "linux-full" {

@@ -106,6 +106,26 @@ jobs:
           $p = $LASTEXITCODE
           Write-Output "===== artifacts/p07-prototipo-windows.json"; Get-Content artifacts/p07-prototipo-windows.json
           if ($p) { exit $p }
+      - name: P08 - prototipo de curvas (D), ImCurveEdit e ImPlot no imgui do editor (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          python -m unittest tests.foundation.test_p08_curvas -v
+          python tools/p08_curvas.py prototipo --exe "${{ runner.temp }}/p08-build/p08_curvas" --output artifacts/p08-prototipo-linux.json
+          python tools/p08_curvas.py imgui --output artifacts/p08-imgui-linux.json
+          echo "===== artifacts/p08-prototipo-linux.json"; cat artifacts/p08-prototipo-linux.json
+          echo "===== artifacts/p08-imgui-linux.json"; cat artifacts/p08-imgui-linux.json
+      - name: P08 - prototipo de curvas (D) no Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          python -m unittest tests.foundation.test_p08_curvas -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/p08_curvas.py prototipo --exe (Join-Path $env:RUNNER_TEMP 'p08-build/p08_curvas') --output artifacts/p08-prototipo-windows.json
+          $p = $LASTEXITCODE
+          Write-Output "===== artifacts/p08-prototipo-windows.json"; Get-Content artifacts/p08-prototipo-windows.json
+          if ($p) { exit $p }
       - name: P04 - candidatos de malha no Linux (g++), para comparar com o Windows
         if: runner.os == 'Linux'
         run: |
@@ -561,11 +581,23 @@ jobs:
           $orig = $LASTEXITCODE
           python tools/p07_sequenciador.py resumo --report artifacts/p07-original.json --output artifacts/p07-original-resumo.json > $null
           if ($orig) { exit 1 }
+      - name: P08 - curvas no editor - replica contra o SDK, conversao conferida no player, painel do prototipo e Timeline
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          $cli = "${{ runner.temp }}/p08-build/p08_curvas"
+          python tools/p08_curvas.py prototipo --exe $cli --output artifacts/p08-prototipo-fork.json > $null
+          if ($LASTEXITCODE) { Get-Content artifacts/p08-prototipo-fork.json; exit $LASTEXITCODE }
+          python tools/p08_curvas.py original --mesa --out-dir (Join-Path $env:SRC 'out') --cli $cli --timeout 2400 --output artifacts/p08-original.json
+          $orig = $LASTEXITCODE
+          python tools/p08_curvas.py resumo --report artifacts/p08-original.json --output artifacts/p08-original-resumo.json > $null
+          if ($orig) { exit 1 }
       - name: Exibir log integral do build (evidencia legivel no log do job)
         if: always()
         shell: bash
         run: |
-          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json artifacts/p04-original.json artifacts/p04-fetch.json artifacts/p04-build.json artifacts/p04-candidatos.json artifacts/p04-fuzz.json artifacts/p04-reais/manifest.json artifacts/p04-reais-resumo.json artifacts/p05-fetch.json artifacts/p05-build.json artifacts/p05-resumo.json artifacts/p05-comparar.json artifacts/p05-linhas.jsonl artifacts/p06-build.json artifacts/p06-bake-resumo.json artifacts/p06-sdk.json artifacts/p07-original-resumo.json; do
+          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json artifacts/p04-original.json artifacts/p04-fetch.json artifacts/p04-build.json artifacts/p04-candidatos.json artifacts/p04-fuzz.json artifacts/p04-reais/manifest.json artifacts/p04-reais-resumo.json artifacts/p05-fetch.json artifacts/p05-build.json artifacts/p05-resumo.json artifacts/p05-comparar.json artifacts/p05-linhas.jsonl artifacts/p06-build.json artifacts/p06-bake-resumo.json artifacts/p06-sdk.json artifacts/p07-original-resumo.json artifacts/p08-original-resumo.json; do
             if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
           done
       - name: Guardar relatorios, log e saida do build

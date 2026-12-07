@@ -66,6 +66,32 @@
                                                   arredondadas ao quadro
       {"acao": "animacao_estado", "nome": "..."}  P07: timestep, duração e quadros das chaves de uma
                                                   animação do projeto aberto
+      {"acao": "curvas_original", "entrada": "...json", "saida": "...json"}
+                                                  P08: AnimationLane.get do Inochi2D nos casos dados
+                                                  (modo, chaves, amostras, "travar no FPS"), em bits
+                                                  do float, para conferir a réplica
+                                                  (tools/p08/ivt_curvas.d)
+      {"acao": "curvas_animacao", "nome": "...", "fps": F, "quadros": L, "trilhas": [{"modo": "...", "chaves": [[q, v, τ]...]}]}
+                                                  P08: cria parâmetros e uma animação com essas
+                                                  trilhas (ou "gerar": {"trilhas", "chaves",
+                                                  "passo", "modo"}) e a abre no modo Animação
+      {"acao": "curvas", "abrir": bool, "original": bool, "conferir": bool}
+                                                  P08: converte as trilhas da animação atual para o
+                                                  protótipo de curvas, confere a conversão contra o
+                                                  player do Inochi2D e abre o painel do protótipo
+      {"acao": "curvas_entrada", "eventos": [...]}
+                                                  P08: um evento por quadro para o protótipo ("chave":
+                                                  [curva, índice], "alca": [curva, índice, "saida"],
+                                                  "q" ou x, "v", "yf" ou y, ou "ancora" (relativo
+                                                  à última chave ou alça referida); "dx", "dq"
+                                                  (quadros) e "dy"; botao, shift, ctrl,
+                                                  alt, roda, apagar; e os comandos desfazer, refazer,
+                                                  interp, modo, enquadrar)
+      {"acao": "curvas_estado"}                   P08: seleção, vista, primitivas, pilhas de desfazer e
+                                                  as chaves (até 4 curvas e 64 chaves cada)
+      {"acao": "medir", "quadros": N, "janela": "..."}
+                                                  com "janela", traz essa janela para a frente em vez
+                                                  do painel Timeline
     O relatório é regravado a cada passo, para sobrar evidência se o editor cair. Os diálogos
     abertos pelo editor (erro ao abrir, por exemplo) entram em cada passo.
 
@@ -88,6 +114,7 @@ import inochi2d;
 import inochi2d.core.animation.player : AnimationPlayer;
 import creator.panels : incPanels, incAddPanel, Panel;
 import ivt_sequenciador;
+import ivt_curvas;
 import bindbc.imgui;
 import core.time : MonoTime;
 import std.datetime.stopwatch : AutoStart, StopWatch;
@@ -117,6 +144,15 @@ private __gshared {
     Sequenciador seqProto;
     PainelSequenciador seqPainel;
     JSONValue[] seqFila;
+    string medJanela = "Timeline###Timeline";
+    // curvas (P08)
+    EditorCurvas curProto;
+    PainelCurvas curPainel;
+    JSONValue[] curFila;
+    float curAltura = 380;
+    float curAncX = 0, curAncY = 0; // posição da última chave ou alça referida, para arrastes
+    EntradaQuadro curUltima;          // repetida (sem roda nem apagar) enquanto a fila está vazia
+    double[] curTempos;               // ms de cada quadro do protótipo
 }
 
 /// P07: desenha as primitivas do protótipo com o ImDrawList da janela.
@@ -197,6 +233,293 @@ private EntradaQuadro eventoSequenciador(JSONValue ev) {
     return e;
 }
 
+/// P08: painel do protótipo de curvas; a entrada vem da fila do roteiro, um evento por quadro.
+private final class PainelCurvas : Panel {
+    PincelImGui pincel;
+    bool enquadrar;
+    this() {
+        super("CurvasIVT", "Curvas IVT", false);
+        pincel = new PincelImGui;
+    }
+    override void onBeginUpdate() {
+        // Tamanho fixo para as medidas: a largura do painel Timeline na disposição padrão e
+        // altura de um editor de curvas.
+        igSetNextWindowPos(ImVec2(40, 120), ImGuiCond.Always);
+        igSetNextWindowSize(ImVec2(1190, 420), ImGuiCond.Always);
+        super.onBeginUpdate();
+    }
+    override void onUpdate() {
+        if (curProto is null) return;
+        ImVec2 pos, livre;
+        igGetCursorScreenPos(&pos);
+        igGetContentRegionAvail(&livre);
+        curAltura = livre.y;
+        if (enquadrar) {
+            curProto.enquadrar(livre.x, livre.y);
+            enquadrar = false;
+        }
+        EntradaQuadro e;
+        if (curFila.length) {
+            e = eventoCurvas(curFila[0], livre.y);
+            curFila = curFila[1 .. $];
+            curUltima = e;
+            curUltima.roda = 0;
+            curUltima.apagar = false;
+        } else e = curUltima; // o mouse fica onde estava, com o botão como estava
+        auto dl = igGetWindowDrawList();
+        pincel.dl = dl;
+        pincel.o = pos;
+        ImDrawList_PushClipRect(dl, pos, ImVec2(pos.x + livre.x, pos.y + livre.y), true);
+        auto sw = StopWatch(AutoStart.yes);
+        curProto.quadro(e, livre.x, livre.y, pincel);
+        curTempos ~= sw.peek.total!"usecs" / 1000.0;
+        if (curTempos.length > 64) curTempos = curTempos[$ - 64 .. $];
+        ImDrawList_PopClipRect(dl);
+        igDummy(livre);
+    }
+}
+
+/// Evento do roteiro -> entrada do protótipo de curvas (os comandos rodam antes do quadro).
+private EntradaQuadro eventoCurvas(JSONValue ev, float altura) {
+    import std.conv : to;
+    EntradaQuadro e;
+    bool b(string k) { return (k in ev.object) !is null && ev[k].boolean; }
+    double n(string k, double padrao) { return (k in ev.object) ? numero(ev[k]) : padrao; }
+    if (b("desfazer")) curProto.desfazer();
+    if (b("refazer")) curProto.refazer();
+    if (auto i = "interp" in ev.object) curProto.definirInterp((*i).str.to!Interp);
+    if (auto m = "modo" in ev.object) curProto.definirModo((*m).str.to!ModoAlca);
+    if (b("enquadrar")) curPainel.enquadrar = true;
+    // "dq": deslocamento em quadros, somado a "dx"
+    immutable double dx = n("dx", 0) + n("dq", 0) * curProto.taxa.tiquesPorQuadro / curProto.tpp;
+    if (auto ch = "chave" in ev.object) {
+        const k = curProto.curvas[cast(size_t) (*ch)[0].integer].chaves[cast(size_t) (*ch)[1].integer];
+        curAncX = curProto.xDe(k.tique);
+        curAncY = curProto.yDe(k.valor, altura);
+        e.mx = curAncX + dx;
+        e.my = curAncY + n("dy", 0);
+    } else if (auto al = "alca" in ev.object) {
+        const k = curProto.curvas[cast(size_t) (*al)[0].integer].chaves[cast(size_t) (*al)[1].integer];
+        const a = (*al)[2].str == "saida" ? k.saida : k.entrada;
+        curAncX = curProto.xDe(k.tique + a.dt);
+        curAncY = curProto.yDe(k.valor + a.dv, altura);
+        e.mx = curAncX + dx;
+        e.my = curAncY + n("dy", 0);
+    } else if (b("ancora")) {
+        // relativo à última chave ou alça referida (que pode ter andado no arraste)
+        e.mx = curAncX + dx;
+        e.my = curAncY + n("dy", 0);
+    } else {
+        // x pelo quadro ("q") ou em pixels; y pelo valor ("v"), em pixels ou em fração da altura ("yf")
+        e.mx = ("q" in ev.object) ? curProto.xDe(numero(ev["q"]) * curProto.taxa.tiquesPorQuadro) + dx : n("x", -1);
+        e.my = ("v" in ev.object) ? curProto.yDe(numero(ev["v"]), altura) + n("dy", 0)
+             : ("yf" in ev.object) ? n("yf", 0) * altura : n("y", -1);
+    }
+    e.botao = b("botao");
+    e.shift = b("shift");
+    e.ctrl = b("ctrl");
+    e.alt = b("alt");
+    e.apagar = b("apagar");
+    e.roda = n("roda", 0);
+    return e;
+}
+
+/// P08: AnimationLane.get nos casos do roteiro, em bits do float.
+private JSONValue curvasOriginal(JSONValue entrada) {
+    import std.conv : to;
+    JSONValue[] casos;
+    long total;
+    auto sw = StopWatch(AutoStart.yes);
+    foreach (cj; entrada["casos"].array) {
+        AnimationLane lane;
+        lane.interpolation = cj["modo"].str.to!InterpolateMode;
+        foreach (k; cj["chaves"].array)
+            lane.frames ~= Keyframe(cast(int) numero(k[0]), cast(float) numero(k[1]), cast(float) numero(k[2]));
+        immutable bool snap = cj["snap"].boolean;
+        JSONValue[] bs;
+        foreach (a; cj["amostras"].array) {
+            float v = lane.get(cast(float) numero(a), snap);
+            bs ~= JSONValue(*cast(uint*) &v);
+        }
+        total += bs.length;
+        JSONValue c = JSONValue(string[string].init);
+        c["bits"] = JSONValue(bs);
+        casos ~= c;
+    }
+    JSONValue r = JSONValue(string[string].init);
+    r["casos"] = JSONValue(casos);
+    r["amostras"] = total;
+    r["tempo_ms"] = sw.peek.total!"usecs" / 1000.0;
+    return r;
+}
+
+/// P08: animação com as trilhas do roteiro, aberta no modo Animação.
+private void curvasAnimacao(JSONValue passo, ref JSONValue r) {
+    import std.conv : to;
+    import std.format : format;
+    Puppet p = incActivePuppet();
+    Animation a;
+    a.timestep = 1.0 / cast(float) numero(passo["fps"]);
+    a.length = cast(int) passo["quadros"].integer;
+    a.leadIn = 0;
+    a.leadOut = a.length;
+    a.animationWeight = 1;
+    // "gerar": {"trilhas": T, "chaves": K, "passo": P, "modo": "..."} cria T trilhas com K chaves a
+    // cada P quadros e valores de um padrão fixo, sem passar as chaves pelo roteiro
+    JSONValue[] trilhas = ("trilhas" in passo.object) ? passo["trilhas"].array : [];
+    if (auto g = "gerar" in passo.object) {
+        import std.math : sin;
+        foreach (t; 0 .. (*g)["trilhas"].integer) {
+            JSONValue[] ks;
+            foreach (k; 0 .. (*g)["chaves"].integer)
+                ks ~= JSONValue([JSONValue(k * (*g)["passo"].integer), JSONValue(sin(k * 0.37 + t * 1.3) * 0.8 + sin(k * 2.1) * 0.2),
+                                 JSONValue(0.5)]);
+            JSONValue tj = JSONValue(string[string].init);
+            tj["modo"] = (*g)["modo"].str;
+            tj["chaves"] = JSONValue(ks);
+            trilhas ~= tj;
+        }
+    }
+    foreach (i, tj; trilhas) {
+        string nome = "ivt_p08_%d".format(i);
+        Parameter param;
+        foreach (q; p.parameters)
+            if (q.name == nome) param = q;
+        if (param is null) {
+            param = new Parameter(nome, false);
+            param.min = vec2(-100, -100);
+            param.max = vec2(100, 100);
+            p.parameters ~= param;
+        }
+        Keyframe[] ks;
+        foreach (k; tj["chaves"].array)
+            ks ~= Keyframe(cast(int) numero(k[0]), cast(float) numero(k[1]), cast(float) numero(k[2]));
+        a.lanes ~= AnimationLane(param.uuid, new AnimationParameterRef(param, 0), ks, tj["modo"].str.to!InterpolateMode);
+    }
+    string nome = passo["nome"].str;
+    p.getAnimations()[nome] = a;
+    incSetEditMode(EditMode.AnimEdit); // antes: trocar de modo zera a animação atual
+    incAnimationChange(nome);
+    r["animacao"] = nome;
+    r["trilhas"] = a.lanes.length;
+    r["ok"] = incAnimationGet() !is null;
+}
+
+/// P08: converte as trilhas da animação atual, confere contra o player e abre o painel.
+private void curvas(JSONValue passo, ref JSONValue r) {
+    import std.conv : to;
+    import std.math : floor;
+    if ("original" in passo.object)
+        foreach (panel; incPanels)
+            if (panel.name == "Timeline") panel.visible = passo["original"].boolean;
+    if ("abrir" in passo.object && !passo["abrir"].boolean) {
+        curPainel.visible = false;
+        r["ok"] = true;
+        return;
+    }
+    auto ref_ = incAnimationGet();
+    r["ok"] = ref_ !is null;
+    if (ref_ is null) return;
+    auto anim = ref_.animation;
+    Taxa taxa = taxaDoTimestep(anim.timestep);
+    immutable double tpq = taxa.tiquesPorQuadro;
+    Curva[] cs;
+    JSONValue[] conf;
+    double tOrig = 0, tNova = 0;
+    long nAmostras;
+    foreach (ref lane; anim.lanes) {
+        ChaveLegada[] fr;
+        foreach (k; lane.frames) fr ~= ChaveLegada(k.frame, k.value, k.tension);
+        auto c = doLegado(fr, cast(ModoLegado) lane.interpolation, taxa);
+        c.nome = lane.paramRef && lane.paramRef.targetParam ? lane.paramRef.targetParam.name : "";
+        // mesmas amostras no player do SDK (contínuo e "travar no FPS") e na curva convertida
+        long diferentes, diferentesTravado, amostras;
+        double erroMax = 0, erroMaxTravado = 0;
+        immutable bool conferir = !("conferir" in passo.object) || passo["conferir"].boolean;
+        immutable int fim = conferir ? anim.length * 8 + 9 : -8;
+        // tempo das duas avaliações em bloco, antes da comparação
+        {
+            float soma = 0;
+            auto sw = StopWatch(AutoStart.yes);
+            foreach (j; -8 .. fim) soma += lane.get(j / 8.0f, false);
+            tOrig += sw.peek.total!"nsecs";
+            sw.reset();
+            foreach (j; -8 .. fim) soma += avaliar(c, cast(double)(j / 8.0f) * tpq);
+            tNova += sw.peek.total!"nsecs";
+            r["_"] = soma; // o laço não some
+        }
+        foreach (j; -8 .. fim) {
+            immutable float f = j / 8.0f;
+            immutable float o = lane.get(f, false), ot = lane.get(f, true);
+            immutable double nv = avaliar(c, cast(double) f * tpq), nt = avaliar(c, floor(f) * tpq);
+            ++amostras;
+            immutable double e1 = abs(nv - o), e2 = abs(nt - ot);
+            diferentes += e1 > 1e-5;
+            diferentesTravado += e2 > 1e-5;
+            erroMax = max(erroMax, e1);
+            erroMaxTravado = max(erroMaxTravado, e2);
+        }
+        nAmostras += amostras;
+        JSONValue l = JSONValue(string[string].init);
+        l["modo"] = lane.interpolation.to!string;
+        l["chaves_originais"] = fr.length;
+        l["chaves_novas"] = c.chaves.length;
+        l["amostras"] = amostras;
+        l["diferentes"] = diferentes;
+        l["erro_max"] = erroMax;
+        l["diferentes_travado"] = diferentesTravado;
+        l["erro_max_travado"] = erroMaxTravado;
+        conf ~= l;
+        cs ~= c;
+    }
+    curProto = new EditorCurvas(cs, taxa, 1174, curAltura);
+    curUltima = EntradaQuadro.init;
+    curTempos = [];
+    curPainel.enquadrar = true;
+    curPainel.visible = true;
+    igSetWindowFocus_Str("Curvas IVT###CurvasIVT");
+    r["taxa"] = [taxa.num, taxa.den];
+    r["curvas"] = cs.length;
+    r["conferencia"] = JSONValue(conf);
+    r.object.remove("_");
+    r["ns_por_amostra_original"] = nAmostras ? tOrig / nAmostras : 0;
+    r["ns_por_amostra_nova"] = nAmostras ? tNova / nAmostras : 0;
+}
+
+/// P08: estado do protótipo de curvas.
+private void curvasEstado(ref JSONValue r) {
+    import std.conv : to;
+    r["ok"] = curProto !is null;
+    if (curProto is null) return;
+    r["selecionadas"] = curProto.selecionadas;
+    r["vista"] = ["t0": curProto.t0, "tpp": curProto.tpp, "v0": curProto.v0, "vpp": curProto.vpp];
+    r["altura"] = curAltura;
+    r["primitivas"] = ["linhas": curProto.ultimo.linhas, "losangos": curProto.ultimo.losangos,
+                       "retangulos": curProto.ultimo.retangulos];
+    r["desfazer"] = curProto.desfazerPilha.length;
+    r["refazer"] = curProto.refazerPilha.length;
+    r["recalculos"] = curProto.recalculos;
+    r["repeticoes"] = curProto.repeticoes;
+    r["ms_prototipo"] = JSONValue(curTempos[$ - min(16, $) .. $]);
+    curTempos = [];
+    immutable double tpq = curProto.taxa.tiquesPorQuadro;
+    JSONValue[] cs;
+    foreach (ref c; curProto.curvas[0 .. min(4, $)]) {
+        JSONValue[] ks;
+        foreach (ref k; c.chaves[0 .. min(64, $)])
+            ks ~= JSONValue(["q": JSONValue(k.tique / tpq), "v": JSONValue(k.valor), "interp": JSONValue(k.interp.to!string),
+                             "modo": JSONValue(k.modo.to!string), "sel": JSONValue(k.sel),
+                             "entrada": JSONValue([k.entrada.dt / tpq, k.entrada.dv]),
+                             "saida": JSONValue([k.saida.dt / tpq, k.saida.dv])]);
+        JSONValue cj = JSONValue(string[string].init);
+        cj["nome"] = c.nome;
+        cj["total"] = c.chaves.length;
+        cj["chaves"] = JSONValue(ks);
+        cs ~= cj;
+    }
+    r["curvas"] = JSONValue(cs);
+}
+
 /// Número JSON inteiro ou com fração.
 private double numero(JSONValue v) {
     return v.type == JSONType.integer ? cast(double) v.integer
@@ -225,6 +548,9 @@ void incAutomacaoIniciar() {
     seqPainel = new PainelSequenciador;
     seqPainel.init_();
     incAddPanel(seqPainel);
+    curPainel = new PainelCurvas;
+    curPainel.init_();
+    incAddPanel(curPainel);
     ativo = true;
     gravar();
 }
@@ -233,7 +559,7 @@ void incAutomacaoIniciar() {
 void incAutomacaoPasso() {
     if (!ativo || terminou) return;
     tempo += PASSO_TEMPO;
-    if (seqFila.length) return; // o painel consome um evento por quadro
+    if (seqFila.length || curFila.length) return; // o painel consome um evento por quadro
     if (medindo > 0) {
         auto agora = MonoTime.currTime;
         auto io = igGetIO();
@@ -242,9 +568,9 @@ void incAutomacaoPasso() {
         medIndices ~= io.MetricsRenderIndices;
         medUltimo = agora;
         if (medTempos.length == 1)
-            igSetWindowFocus_Str("Timeline###Timeline"); // traz a aba do painel para a frente, se estiver numa doca
+            igSetWindowFocus_Str(medJanela.ptr); // traz a aba do painel para a frente, se estiver numa doca
         if (--medindo == 0) {
-            ImGuiWindow* w = igFindWindowByName("Timeline###Timeline");
+            ImGuiWindow* w = igFindWindowByName(medJanela.ptr);
             if (w !is null) {
                 registros[medIndice]["timeline_tamanho"] = [w.Size.x, w.Size.y];
                 registros[medIndice]["timeline_pula_itens"] = w.SkipItems;
@@ -467,6 +793,7 @@ void incAutomacaoPasso() {
                 linhaDoTempo(passo, r);
                 break;
             case "medir":
+                medJanela = ("janela" in passo.object) ? passo["janela"].str ~ "\0" : "Timeline###Timeline\0";
                 medindo = cast(int) passo["quadros"].integer;
                 medIndice = registros.length;
                 medUltimo = MonoTime.currTime;
@@ -542,6 +869,25 @@ void incAutomacaoPasso() {
                     r["quadros"] = JSONValue(trs);
                     r["trilhas"] = a.lanes.length;
                 }
+                break;
+            case "curvas_original":
+                write(passo["saida"].str, curvasOriginal(parseJSON(readText(passo["entrada"].str))).toString());
+                r["ok"] = true;
+                break;
+            case "curvas_animacao":
+                curvasAnimacao(passo, r);
+                break;
+            case "curvas":
+                curvas(passo, r);
+                break;
+            case "curvas_entrada":
+                curFila = passo["eventos"].array.dup;
+                espera = 0;
+                r["eventos"] = curFila.length;
+                r["ok"] = curProto !is null;
+                break;
+            case "curvas_estado":
+                curvasEstado(r);
                 break;
             case "parametro":
                 string nome = passo["nome"].str;

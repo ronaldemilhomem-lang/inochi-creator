@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "stage": "P08",
+  "nota": "Candidatos de editor de curvas comparados ao protótipo em D (tools/p08). Nenhum entra no editor nesta etapa: são compilados só num teste sem janela (tools/p08/p08_imgui.cpp), contra o imgui fixado no BASE.lock. 'esperado' diz se o commit deve compilar contra o imgui 1.88.",
+  "imgui": {
+    "repositorio": "https://github.com/Inochi2D/imgui.git",
+    "commit": "dd5b7c6847372016f45d5b5abda687bd5cd19224",
+    "versao": "1.88 WIP",
+    "origem": "BASE.lock: i2d-imgui v0.8.1 > deps/cimgui/imgui",
+    "licenca": "MIT",
+    "arquivos": {"LICENSE.txt": "1b64b23b817e547982a86984685f5e9337695caa542753fb6f08d502d5208e38"}
+  },
+  "candidatos": {
+    "imcurveedit_308daa5": {
+      "repositorio": "https://github.com/CedricGuillemet/ImGuizmo.git",
+      "commit": "308daa584c22357a41ce3a1b8240edec740640fa",
+      "data": "2024-09-20",
+      "licenca": "MIT",
+      "harness": "imcurveedit",
+      "esperado": "compila",
+      "nota": "mesmo commit do ImSequencer compatível na P07; o ImCurveEdit.cpp ainda usa BeginChildFrame",
+      "arquivos": {"ImCurveEdit.cpp": "4bfc0f0801f528d0e9cde6a13aebe2ea0d96785ba21dc789ddabdc7485d4b2ea",
+                   "ImCurveEdit.h": "cd7cd837a8f1b5ba500d0330a6432352fdd8f96f0a394855be44a34505094c8c",
+                   "LICENSE": "b957968be18bbc4fde7705cfcbda10bea1a71614e62361ace0473bb97dd0b700"}
+    },
+    "imcurveedit_atual": {
+      "repositorio": "https://github.com/CedricGuillemet/ImGuizmo.git",
+      "commit": "5b473bc30438dc128520b90b688745bca85c4a91",
+      "data": "2026-11-24",
+      "licenca": "MIT",
+      "harness": "imcurveedit",
+      "esperado": "falha",
+      "nota": "usa ImGuiChildFlags_FrameStyle (imgui 1.90)",
+      "arquivos": {"src/ImCurveEdit.cpp": "055597bff482369dcd397cc23d72b13f113dc9c34486e6cdf9f219b69965f944",
+                   "src/ImCurveEdit.h": "8a1f7ea8b8050b29b6934bacf81cb91601b1cf8c9eb89bbadf255d0e57ac5c19",
+                   "LICENSE": "b957968be18bbc4fde7705cfcbda10bea1a71614e62361ace0473bb97dd0b700"}
+    },
+    "implot_v0_16": {
+      "repositorio": "https://github.com/epezent/implot.git",
+      "commit": "18c72431f8265e2b0b5378a3a73d8a883b2175ff",
+      "data": "2023-08-19",
+      "licenca": "MIT",
+      "harness": "implot",
+      "esperado": "compila",
+      "nota": "última versão marcada que compila com o imgui 1.88",
+      "maturidade": {"data": "2026-12-07", "commits": 777, "autores": 68, "primeiro_commit": "2020-04-21",
+                     "commits_365_dias": 125, "autores_365_dias": 16},
+      "arquivos": {"implot.cpp": "5cde82830aef66e142419c88bbecb838913d49d2ef1fb25a0f7113d869067a41",
+                   "implot.h": "d7c67b201b82e4a5ada9d26430799cb0acda916a05dd782a6764ede2b661b05d",
+                   "implot_internal.h": "cb7143465228cebd50aaa25e7c2f4a10579ae1c2dff81ffc677e006df85c048a",
+                   "implot_items.cpp": "ffb86555fe2de5046d0ecacf9486ee159f878033d583e32cab157fc28901331d",
+                   "LICENSE": "38bd30c2111fe7e3d8fb86d8607491239659eff1df1b1004b9a8349e20a91967"}
+    },
+    "implot_v0_17": {
+      "repositorio": "https://github.com/epezent/implot.git",
+      "commit": "4707b245fbcd69075b1a8a74fa8d2435561b3134",
+      "data": "2025-11-30",
+      "licenca": "MIT",
+      "harness": "implot",
+      "esperado": "falha",
+      "nota": "usa ImGui::SetKeyOwner e ImGuiKey_MouseWheelY (imgui 1.89+)",
+      "arquivos": {"implot.cpp": "9eeba30e78edf439d38f2eb62645486eb424080f19fabca3fa9a20d871ad8ddd",
+                   "implot.h": "8b5f27fb7344ddd6ed200b51ed65fb5a95b49498972c020ae32d9d930b8f291a",
+                   "implot_internal.h": "063b951626d47fcf574c7123aa56a768199a245958a85e0851f7ea57540a711a",
+                   "implot_items.cpp": "e03e18b9aefd0c8cd5b075d24a1b2dfb91be9a838da6cc1efa2e280fb0cf5356",
+                   "LICENSE": "38bd30c2111fe7e3d8fb86d8607491239659eff1df1b1004b9a8349e20a91967"}
+    }
+  }
+}
