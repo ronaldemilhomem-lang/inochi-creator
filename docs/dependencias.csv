@@ -10,7 +10,7 @@ P02,Comparar editores de rigging,A01,"Mapa de classes/funções, maturidade e ri
 P03,Testar ABI D/C++,A05;P01,"API C versionada, erros e propriedade da memória; teste de ida e volta.",concluido,docs/evidencias/etapas/P03.md
 P04,Comparar malhas,A06;P01,"Original, CDT e Earcut; imagens com buracos e ilhas, qualidade e tempo.",concluido,docs/evidencias/etapas/P04.md
 P05,Comparar deformações,A06;P01,"libigl e original; pesos normalizados, inversão e custo.",concluido,docs/evidencias/etapas/P05.md
-P06,Prototipar ossos,P05;P03,"FK/IK FABRIK, limites, pesos, combinação de poses; comparar bake e runtime estendido.",em_andamento,docs/evidencias/etapas/P06.md
+P06,Prototipar ossos,P05;P03,"FK/IK FABRIK, limites, pesos, combinação de poses; comparar bake e runtime estendido.",concluido,docs/evidencias/etapas/P06.md
 P07,Prototipar sequenciador,A06;P01,"ImGuizmo/original; seleção, zoom, edição múltipla.",pendente,
 P08,Prototipar curvas,P07,"Interpolação, tangentes e gráficos; testes numéricos.",pendente,
 P09,Comparar física,A06;P01,Original versus PBD/Box2D; estabilidade com diferentes FPS.,pendente,

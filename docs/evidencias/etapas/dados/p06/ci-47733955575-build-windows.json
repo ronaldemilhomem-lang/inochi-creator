@@ -1,0 +1,8 @@
+{
+ "compilador": "LDC - the LLVM D compiler (1.40.0):",
+ "unittest_compilou": true,
+ "unittest_saida": "3 modules passed unittests",
+ "unittest_ok": true,
+ "executavel_ok": true,
+ "executavel_erro": ""
+}

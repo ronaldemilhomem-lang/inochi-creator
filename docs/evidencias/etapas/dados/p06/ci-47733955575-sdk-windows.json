@@ -1,0 +1,128 @@
+{
+ "schema_version": 1,
+ "stage": "P06",
+ "sistema": "Windows-2022Server-10.0.20348-SP0",
+ "acao": "avaliar_parametros",
+ "resultados": [
+  {
+   "malha": "Aka-003-e32",
+   "variante": "1d-cubico-5",
+   "ok": true,
+   "excecao": null,
+   "amostras": 32,
+   "diferenca_max_px": 0.0007139689321399669,
+   "diferenca_mediana_px": 0.00039489731702224516,
+   "tempo_sdk_ms": 18.58,
+   "processo": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true
+   }
+  },
+  {
+   "malha": "Aka-003-e32",
+   "variante": "1d-linear-5",
+   "ok": true,
+   "excecao": null,
+   "amostras": 32,
+   "diferenca_max_px": 0.0005602397688736823,
+   "diferenca_mediana_px": 0.0002925006031624019,
+   "tempo_sdk_ms": 5.962,
+   "processo": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true
+   }
+  },
+  {
+   "malha": "Aka-003-e32",
+   "variante": "2d+1d-cubico-5",
+   "ok": true,
+   "excecao": null,
+   "amostras": 32,
+   "diferenca_max_px": 0.000672538520124577,
+   "diferenca_mediana_px": 0.0004023070103372858,
+   "tempo_sdk_ms": 37.563,
+   "processo": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true
+   }
+  },
+  {
+   "malha": "Aka-003-e32",
+   "variante": "2d+1d-linear-5",
+   "ok": true,
+   "excecao": null,
+   "amostras": 32,
+   "diferenca_max_px": 0.0005494507744521183,
+   "diferenca_mediana_px": 0.00028862061191195753,
+   "tempo_sdk_ms": 13.805,
+   "processo": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true
+   }
+  },
+  {
+   "malha": "mecha-e16",
+   "variante": "1d-cubico-5",
+   "ok": true,
+   "excecao": null,
+   "amostras": 32,
+   "diferenca_max_px": 0.00011889506919100416,
+   "diferenca_mediana_px": 5.529715612951562e-05,
+   "tempo_sdk_ms": 1.576,
+   "processo": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true
+   }
+  },
+  {
+   "malha": "mecha-e16",
+   "variante": "1d-linear-5",
+   "ok": true,
+   "excecao": null,
+   "amostras": 32,
+   "diferenca_max_px": 9.964587849184116e-05,
+   "diferenca_mediana_px": 5.221046007715182e-05,
+   "tempo_sdk_ms": 1.196,
+   "processo": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true
+   }
+  },
+  {
+   "malha": "mecha-e16",
+   "variante": "2d+1d-cubico-5",
+   "ok": true,
+   "excecao": null,
+   "amostras": 32,
+   "diferenca_max_px": 9.902744932661198e-05,
+   "diferenca_mediana_px": 6.446593896878956e-05,
+   "tempo_sdk_ms": 2.712,
+   "processo": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true
+   }
+  },
+  {
+   "malha": "mecha-e16",
+   "variante": "2d+1d-linear-5",
+   "ok": true,
+   "excecao": null,
+   "amostras": 32,
+   "diferenca_max_px": 8.795003797905441e-05,
+   "diferenca_mediana_px": 4.3895871724964415e-05,
+   "tempo_sdk_ms": 0.695,
+   "processo": {
+    "exit_code": 0,
+    "timeout": false,
+    "concluido": true
+   }
+  }
+ ]
+}
