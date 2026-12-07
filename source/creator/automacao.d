@@ -38,6 +38,34 @@
                                                   cada amostra de valores e chama Parameter.update(),
                                                   como o runtime; grava a soma dos deslocamentos
                                                   (Drawable.deformation) de cada amostra
+      {"acao": "animacao_original", "entrada": "...json", "saida": "...json"}
+                                                  P07: o tempo do Inochi2D sem a interface. Para
+                                                  cada FPS, cria uma Animation como a janela do
+                                                  editor (timestep = 1.0/fps) e toca com o
+                                                  AnimationPlayer em várias taxas de atualização,
+                                                  comparando hframe/frame com o tempo exato; e
+                                                  serializa e lê de volta uma animação com chaves
+      {"acao": "linha_do_tempo", "trilhas": T, "quadros": L, "fps": F, "chaves_por_trilha": K}
+                                                  P07: cria T parâmetros e uma animação de L quadros
+                                                  com uma trilha por parâmetro, abre no modo
+                                                  Animação com o painel Timeline visível
+      {"acao": "medir", "quadros": N}             P07: nos N quadros seguintes, tempo de cada quadro
+                                                  e vértices e índices desenhados pelo ImGui
+      {"acao": "sequenciador", "abrir": bool, "original": bool}
+                                                  P07: o protótipo do sequenciador
+                                                  (tools/p07/ivt_sequenciador.d) num painel
+                                                  próprio, sobre a animação atual; "original"
+                                                  mostra ou esconde o painel Timeline do editor
+      {"acao": "sequenciador_entrada", "eventos": [...]}
+                                                  P07: um evento por quadro, entregue ao protótipo
+                                                  (x/y no widget, ou "chave": [trilha, índice] e
+                                                  "dx"; botao, shift, ctrl, alt, roda, apagar)
+      {"acao": "sequenciador_estado"}             P07: seleção, zoom, primitivas do último quadro e
+                                                  os quadros das chaves (até 8 trilhas)
+      {"acao": "sequenciador_aplicar"}            P07: grava as chaves de volta na animação atual,
+                                                  arredondadas ao quadro
+      {"acao": "animacao_estado", "nome": "..."}  P07: timestep, duração e quadros das chaves de uma
+                                                  animação do projeto aberto
     O relatório é regravado a cada passo, para sobrar evidência se o editor cair. Os diálogos
     abertos pelo editor (erro ao abrir, por exemplo) entram em cada passo.
 
@@ -57,10 +85,16 @@ import creator.viewport.common.mesh : IncMesh;
 import creator.viewport.common.spline : CatmullSpline, SplinePoint;
 import creator.widgets.dialog : incDialogTextosAutomacao;
 import inochi2d;
+import inochi2d.core.animation.player : AnimationPlayer;
+import creator.panels : incPanels, incAddPanel, Panel;
+import ivt_sequenciador;
+import bindbc.imgui;
+import core.time : MonoTime;
 import std.datetime.stopwatch : AutoStart, StopWatch;
 import std.file : readText, write;
 import std.json;
-import std.math : isFinite;
+import std.math : abs, isFinite;
+import std.algorithm : min, max;
 import std.process : environment;
 
 private __gshared {
@@ -73,6 +107,94 @@ private __gshared {
     bool terminou;
     StopWatch relogio;
     double tempo = 0;
+    // medir (P07)
+    int medindo;
+    size_t medIndice;
+    MonoTime medUltimo;
+    double[] medTempos;
+    long[] medVertices, medIndices;
+    // sequenciador (P07)
+    Sequenciador seqProto;
+    PainelSequenciador seqPainel;
+    JSONValue[] seqFila;
+}
+
+/// P07: desenha as primitivas do protótipo com o ImDrawList da janela.
+private final class PincelImGui : Pincel {
+    ImDrawList* dl;
+    ImVec2 o;
+    void linha(float x0, float y0, float x1, float y1, uint cor) {
+        ImDrawList_AddLine(dl, ImVec2(o.x + x0, o.y + y0), ImVec2(o.x + x1, o.y + y1), cor, 1);
+    }
+    void losango(float cx, float cy, float r, uint cor, bool selecionado) {
+        auto a = ImVec2(o.x + cx, o.y + cy - r), b = ImVec2(o.x + cx + r, o.y + cy), c = ImVec2(o.x + cx, o.y + cy + r),
+             d = ImVec2(o.x + cx - r, o.y + cy);
+        ImDrawList_AddQuadFilled(dl, a, b, c, d, cor);
+        if (selecionado) ImDrawList_AddQuad(dl, a, b, c, d, 0xFFFFFFFF, 2);
+    }
+    void retangulo(float x0, float y0, float x1, float y1, uint cor, bool cheio) {
+        if (cheio) ImDrawList_AddRectFilled(dl, ImVec2(o.x + x0, o.y + y0), ImVec2(o.x + x1, o.y + y1), cor);
+        else ImDrawList_AddRect(dl, ImVec2(o.x + x0, o.y + y0), ImVec2(o.x + x1, o.y + y1), cor);
+    }
+}
+
+/// P07: painel do protótipo; a entrada vem da fila do roteiro, um evento por quadro.
+private final class PainelSequenciador : Panel {
+    PincelImGui pincel;
+    this() {
+        super("SequenciadorIVT", "Sequenciador IVT", false);
+        pincel = new PincelImGui;
+    }
+    override void onBeginUpdate() {
+        // Tamanho fixo para as medidas: a largura do painel Timeline na disposição padrão
+        // (1174 px) e altura para 8 trilhas.
+        igSetNextWindowPos(ImVec2(40, 120), ImGuiCond.Always);
+        igSetNextWindowSize(ImVec2(1190, 260), ImGuiCond.Always);
+        super.onBeginUpdate();
+    }
+    override void onUpdate() {
+        if (seqProto is null) return;
+        ImVec2 pos, livre;
+        igGetCursorScreenPos(&pos);
+        igGetContentRegionAvail(&livre);
+        EntradaQuadro e;
+        if (seqFila.length) {
+            e = eventoSequenciador(seqFila[0]);
+            seqFila = seqFila[1 .. $];
+        }
+        auto dl = igGetWindowDrawList();
+        pincel.dl = dl;
+        pincel.o = pos;
+        ImDrawList_PushClipRect(dl, pos, ImVec2(pos.x + livre.x, pos.y + livre.y), true);
+        seqProto.quadro(e, livre.x, livre.y, pincel);
+        ImDrawList_PopClipRect(dl);
+        igDummy(livre);
+    }
+}
+
+/// Evento do roteiro -> entrada do protótipo, em coordenadas do widget.
+private EntradaQuadro eventoSequenciador(JSONValue ev) {
+    EntradaQuadro e;
+    bool b(string k) { return (k in ev.object) !is null && ev[k].boolean; }
+    double n(string k, double padrao) { return (k in ev.object) ? numero(ev[k]) : padrao; }
+    if (auto ch = "chave" in ev.object) {
+        immutable ti = cast(size_t) (*ch)[0].integer, ki = cast(size_t) (*ch)[1].integer;
+        e.mx = seqProto.xDe(seqProto.trilhas[ti].chaves[ki].tique) + n("dx", 0);
+        e.my = ti * seqProto.alturaTrilha - seqProto.topo + seqProto.alturaTrilha / 2 + n("dy", 0);
+    } else if (auto q = "quadro" in ev.object) {
+        e.mx = seqProto.xDe(quadroParaTique(cast(long) numero(*q), seqProto.taxa)) + n("dx", 0);
+        e.my = n("trilha", 0) * seqProto.alturaTrilha - seqProto.topo + seqProto.alturaTrilha / 2 + n("dy", 0);
+    } else {
+        e.mx = n("x", -1);
+        e.my = n("y", -1);
+    }
+    e.botao = b("botao");
+    e.shift = b("shift");
+    e.ctrl = b("ctrl");
+    e.alt = b("alt");
+    e.apagar = b("apagar");
+    e.roda = n("roda", 0);
+    return e;
 }
 
 /// Número JSON inteiro ou com fração.
@@ -100,6 +222,9 @@ void incAutomacaoIniciar() {
     espera = cast(int) ("quadros_iniciais" in doc ? doc["quadros_iniciais"].integer : 30);
     relogio = StopWatch(AutoStart.yes);
     inSetTimingFunc(&tempoFixo);
+    seqPainel = new PainelSequenciador;
+    seqPainel.init_();
+    incAddPanel(seqPainel);
     ativo = true;
     gravar();
 }
@@ -108,6 +233,29 @@ void incAutomacaoIniciar() {
 void incAutomacaoPasso() {
     if (!ativo || terminou) return;
     tempo += PASSO_TEMPO;
+    if (seqFila.length) return; // o painel consome um evento por quadro
+    if (medindo > 0) {
+        auto agora = MonoTime.currTime;
+        auto io = igGetIO();
+        medTempos ~= (agora - medUltimo).total!"usecs" / 1000.0;
+        medVertices ~= io.MetricsRenderVertices;
+        medIndices ~= io.MetricsRenderIndices;
+        medUltimo = agora;
+        if (medTempos.length == 1)
+            igSetWindowFocus_Str("Timeline###Timeline"); // traz a aba do painel para a frente, se estiver numa doca
+        if (--medindo == 0) {
+            ImGuiWindow* w = igFindWindowByName("Timeline###Timeline");
+            if (w !is null) {
+                registros[medIndice]["timeline_tamanho"] = [w.Size.x, w.Size.y];
+                registros[medIndice]["timeline_pula_itens"] = w.SkipItems;
+            }
+            registros[medIndice]["quadros_ms"] = JSONValue(medTempos);
+            registros[medIndice]["vertices"] = JSONValue(medVertices);
+            registros[medIndice]["indices"] = JSONValue(medIndices);
+            gravar();
+        }
+        return;
+    }
     if (espera > 0) {
         espera--;
         return;
@@ -311,6 +459,90 @@ void incAutomacaoPasso() {
                 r["amostras"] = amostras.length;
                 r["ok"] = true;
                 break;
+            case "animacao_original":
+                write(passo["saida"].str, animacaoOriginal(parseJSON(readText(passo["entrada"].str))).toString());
+                r["ok"] = true;
+                break;
+            case "linha_do_tempo":
+                linhaDoTempo(passo, r);
+                break;
+            case "medir":
+                medindo = cast(int) passo["quadros"].integer;
+                medIndice = registros.length;
+                medUltimo = MonoTime.currTime;
+                medTempos = [];
+                medVertices = [];
+                medIndices = [];
+                espera = 0;
+                r["ok"] = true;
+                break;
+            case "sequenciador":
+                sequenciador(passo, r);
+                break;
+            case "sequenciador_entrada":
+                seqFila = passo["eventos"].array.dup;
+                espera = 0;
+                r["eventos"] = seqFila.length;
+                r["ok"] = seqProto !is null;
+                break;
+            case "sequenciador_estado":
+                r["ok"] = seqProto !is null;
+                if (seqProto !is null) {
+                    r["selecionadas"] = seqProto.selecionadas;
+                    r["tiques_por_pixel"] = seqProto.tpp;
+                    r["inicio"] = seqProto.inicio;
+                    r["primitivas"] = ["linhas": seqProto.ultimo.linhas, "losangos": seqProto.ultimo.losangos,
+                                       "retangulos": seqProto.ultimo.retangulos];
+                    JSONValue[] trs;
+                    foreach (t; seqProto.trilhas[0 .. min(8, $)]) {
+                        JSONValue[] qs;
+                        foreach (k; t.chaves)
+                            qs ~= JSONValue(tiqueParaQuadro(k.tique, seqProto.taxa));
+                        trs ~= JSONValue(qs);
+                    }
+                    r["quadros"] = JSONValue(trs);
+                }
+                break;
+            case "sequenciador_aplicar":
+                long[][] quadros;
+                auto ex = paraQuadros(seqProto.trilhas, seqProto.taxa, quadros);
+                auto anim = incAnimationGet().animation;
+                foreach (ti, ref lane; anim.lanes) {
+                    Keyframe[] ks;
+                    size_t j;
+                    foreach (k; seqProto.trilhas[ti].chaves) {
+                        immutable q = quadroMaisProximo(k.tique, seqProto.taxa);
+                        if (ks.length && ks[$ - 1].frame == q) {
+                            ks[$ - 1] = Keyframe(cast(int) q, k.valor, k.tensao);
+                            continue;
+                        }
+                        ks ~= Keyframe(cast(int) q, k.valor, k.tensao);
+                    }
+                    lane.frames = ks;
+                }
+                r["chaves"] = ex.chaves;
+                r["deslocadas"] = ex.deslocadas;
+                r["fundidas"] = ex.fundidas;
+                r["ok"] = true;
+                break;
+            case "animacao_estado":
+                auto anims = incActivePuppet().getAnimations();
+                string nomeA = passo["nome"].str;
+                r["ok"] = (nomeA in anims) !is null;
+                if (auto a = nomeA in anims) {
+                    r["timestep"] = cast(double) a.timestep;
+                    r["quadros_total"] = a.length;
+                    JSONValue[] trs;
+                    foreach (lane; a.lanes[0 .. min(8, $)]) {
+                        JSONValue[] qs;
+                        foreach (k; lane.frames)
+                            qs ~= JSONValue(k.frame);
+                        trs ~= JSONValue(qs);
+                    }
+                    r["quadros"] = JSONValue(trs);
+                    r["trilhas"] = a.lanes.length;
+                }
+                break;
             case "parametro":
                 string nome = passo["nome"].str;
                 r["nome"] = nome;
@@ -340,6 +572,163 @@ void incAutomacaoPasso() {
     r["dialogos"] = incDialogTextosAutomacao();
     registros ~= r;
     gravar();
+}
+
+/// P07: o tempo do Inochi2D como o editor o usa, sem a interface.
+private JSONValue animacaoOriginal(JSONValue entrada) {
+    import std.math : round;
+    JSONValue[] tocar, serial;
+    immutable duracao = numero(entrada["duracao_s"]);
+    foreach (fj; entrada["fps"].array) {
+        immutable double fps = numero(fj);
+        foreach (rj; entrada["taxas_app"].array) {
+            immutable double taxa = numero(rj);
+            Puppet p = new Puppet();
+            Animation a;
+            a.timestep = 1.0 / cast(float) fps; // como a janela de animação (float[] de FPS)
+            a.length = cast(int)(duracao * fps * 1.1) + 10; // folga: o relógio em float pode adiantar
+            a.leadIn = 0;
+            a.leadOut = 0;
+            a.animationWeight = 1;
+            p.getAnimations()["t"] = a;
+            auto player = new AnimationPlayer(p);
+            auto ref_ = player.play("t");
+            immutable float dt = cast(float)(1.0 / taxa);
+            immutable long passos = cast(long) round(duracao * taxa);
+            double erroMax = 0, erroFinal = 0, tempoErroMaxMs = 0;
+            long quadroErrado = 0, pontos = 0;
+            foreach (k; 1 .. passos + 1) {
+                player.update(dt);
+                if (k % cast(long) taxa != 0 && k != passos) continue;
+                immutable double t = k / taxa;
+                immutable double esperado = t * fps;
+                immutable double erro = ref_.hframe - esperado;
+                if (abs(erro) > abs(erroMax)) erroMax = erro;
+                immutable double tSdk = ref_.seconds + ref_.miliseconds / 1000.0;
+                if (abs(tSdk - t) * 1000 > abs(tempoErroMaxMs)) tempoErroMaxMs = (tSdk - t) * 1000;
+                if (ref_.frame != cast(long) round(esperado)) ++quadroErrado;
+                ++pontos;
+                erroFinal = erro;
+            }
+            JSONValue linha = JSONValue(string[string].init);
+            linha["fps"] = fps;
+            linha["taxa_app"] = taxa;
+            linha["timestep"] = cast(double) a.timestep;
+            linha["fps_reportado"] = ref_.fps();
+            linha["pontos"] = pontos;
+            linha["erro_hframe_max"] = erroMax;
+            linha["erro_hframe_final"] = erroFinal;
+            linha["quadro_diferente_do_arredondado"] = quadroErrado;
+            linha["erro_relogio_max_ms"] = tempoErroMaxMs;
+            tocar ~= linha;
+        }
+        // Serializar e ler de volta uma animação com uma trilha
+        Puppet p = new Puppet();
+        Parameter param = new Parameter("ivt_p07", false);
+        p.parameters ~= param;
+        Animation a;
+        a.timestep = 1.0 / cast(float) fps;
+        a.length = 100;
+        a.leadIn = 3;
+        a.leadOut = 97;
+        a.animationWeight = 1;
+        a.lanes ~= AnimationLane(param.uuid, new AnimationParameterRef(param, 0),
+            [Keyframe(0, 0.0f, 0.5f), Keyframe(37, 0.25f, 0.3f), Keyframe(99, 1.0f, 0.5f)], InterpolateMode.Cubic);
+        string json = inToJson(a);
+        Animation b = inLoadJsonDataFromMemory!Animation(json);
+        b.finalize(p);
+        JSONValue linha = JSONValue(string[string].init);
+        linha["fps"] = fps;
+        linha["json"] = json;
+        linha["timestep_igual"] = a.timestep == b.timestep;
+        linha["campos_iguais"] = a.length == b.length && a.leadIn == b.leadIn && a.leadOut == b.leadOut
+            && a.additive == b.additive && a.animationWeight == b.animationWeight;
+        bool chaves = b.lanes.length == 1 && b.lanes[0].frames.length == 3 && b.lanes[0].interpolation == InterpolateMode.Cubic
+            && b.lanes[0].paramRef !is null && b.lanes[0].paramRef.targetParam is param;
+        if (chaves)
+            foreach (i, k; a.lanes[0].frames)
+                chaves = chaves && k.frame == b.lanes[0].frames[i].frame && k.value == b.lanes[0].frames[i].value
+                    && k.tension == b.lanes[0].frames[i].tension;
+        linha["chaves_iguais"] = chaves;
+        linha["json_igual_ao_reescrito"] = json == inToJson(b);
+        serial ~= linha;
+    }
+    JSONValue saida = JSONValue(string[string].init);
+    saida["tocar"] = JSONValue(tocar);
+    saida["serializar"] = JSONValue(serial);
+    return saida;
+}
+
+/// P07: abre ou fecha o protótipo do sequenciador sobre a animação atual.
+private void sequenciador(JSONValue passo, ref JSONValue r) {
+    if ("original" in passo.object)
+        foreach (panel; incPanels)
+            if (panel.name == "Timeline") panel.visible = passo["original"].boolean;
+    if ("abrir" in passo.object && !passo["abrir"].boolean) {
+        seqPainel.visible = false;
+        r["ok"] = true;
+        return;
+    }
+    auto ref_ = incAnimationGet();
+    r["ok"] = ref_ !is null;
+    if (ref_ is null) return;
+    auto anim = ref_.animation;
+    Taxa taxa = taxaDoTimestep(anim.timestep);
+    Trilha[] trilhas;
+    foreach (lane; anim.lanes) {
+        Trilha t;
+        t.nome = lane.paramRef && lane.paramRef.targetParam ? lane.paramRef.targetParam.name : "";
+        foreach (k; lane.frames)
+            t.chaves ~= Chave(quadroParaTique(k.frame, taxa), k.value, k.tension);
+        trilhas ~= t;
+    }
+    seqProto = new Sequenciador(trilhas, taxa, quadroParaTique(max(anim.length - 1, 0), taxa));
+    seqPainel.visible = true;
+    igSetWindowFocus_Str("Sequenciador IVT###SequenciadorIVT");
+    r["taxa"] = [taxa.num, taxa.den];
+    r["trilhas"] = trilhas.length;
+}
+
+/// P07: animação de teste aberta no modo Animação com o painel Timeline visível.
+private void linhaDoTempo(JSONValue passo, ref JSONValue r) {
+    Puppet p = incActivePuppet();
+    immutable trilhas = cast(int) passo["trilhas"].integer;
+    immutable chaves = cast(int) passo["chaves_por_trilha"].integer;
+    Animation a;
+    a.timestep = 1.0 / cast(float) numero(passo["fps"]);
+    a.length = cast(int) passo["quadros"].integer;
+    a.leadIn = 0;
+    a.leadOut = a.length;
+    a.animationWeight = 1;
+    foreach (i; 0 .. trilhas) {
+        import std.format : format;
+        string nome = "ivt_p07_%d".format(i);
+        Parameter param;
+        foreach (q; p.parameters)
+            if (q.name == nome) param = q;
+        if (param is null) {
+            param = new Parameter(nome, false);
+            p.parameters ~= param;
+        }
+        Keyframe[] ks;
+        foreach (k; 0 .. chaves)
+            ks ~= Keyframe(chaves > 1 ? cast(int)(cast(long) k * (a.length - 1) / (chaves - 1)) : 0, (k % 2) * 1.0f, 0.5f);
+        a.lanes ~= AnimationLane(param.uuid, new AnimationParameterRef(param, 0), ks, InterpolateMode.Linear);
+    }
+    import std.format : format;
+    string nome = "ivt_p07_%d_%d".format(trilhas, a.length);
+    p.getAnimations()[nome] = a;
+    incSetEditMode(EditMode.AnimEdit); // antes: trocar de modo zera a animação atual
+    incAnimationChange(nome);
+    bool painel = false;
+    foreach (panel; incPanels)
+        if (panel.name == "Timeline") {
+            panel.visible = true;
+            painel = true;
+        }
+    r["animacao"] = nome;
+    r["painel_timeline"] = painel;
+    r["ok"] = painel;
 }
 
 private size_t contarNos(Node no) {

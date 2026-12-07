@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "stage": "P07",
+  "nota": "Candidatos de sequenciador comparados ao painel Timeline original. O ImSequencer não entra no editor nesta etapa: é compilado só num teste sem janela, contra o imgui fixado no BASE.lock.",
+  "imgui": {
+    "repositorio": "https://github.com/Inochi2D/imgui.git",
+    "commit": "dd5b7c6847372016f45d5b5abda687bd5cd19224",
+    "versao": "1.88 WIP",
+    "origem": "BASE.lock: i2d-imgui v0.8.1 > deps/cimgui/imgui",
+    "licenca": "MIT",
+    "arquivos": {"LICENSE.txt": "1b64b23b817e547982a86984685f5e9337695caa542753fb6f08d502d5208e38"}
+  },
+  "imguizmo": {
+    "repositorio": "https://github.com/CedricGuillemet/ImGuizmo.git",
+    "licenca": "MIT",
+    "maturidade": {"data": "2026-12-07", "commits": 411, "autores": 73, "primeiro_commit": "2016-08-16",
+                   "commits_365_dias": 40, "autores_365_dias": 8},
+    "commits": {
+      "compativel_1_88": {
+        "commit": "308daa584c22357a41ce3a1b8240edec740640fa",
+        "data": "2024-09-20",
+        "nota": "último ImSequencer.cpp que usa BeginChildFrame; o seguinte (bcdae2a) exige ImGuiChildFlags_FrameStyle (imgui 1.90)",
+        "arquivos": {"ImSequencer.cpp": "919499bf4e683926bc6122b7e01feab731fce7256bdc1c68479adcc7b8fd4784",
+                     "ImSequencer.h": "0d6bf22327ba3b7531b7e4e903cf1e46fde7e6599a6f8aa0f74bde844329df92",
+                     "LICENSE": "b957968be18bbc4fde7705cfcbda10bea1a71614e62361ace0473bb97dd0b700"}
+      },
+      "atual": {
+        "commit": "5b473bc30438dc128520b90b688745bca85c4a91",
+        "data": "2026-11-24",
+        "nota": "cabeçalho v1.92.5 WIP",
+        "arquivos": {"src/ImSequencer.cpp": "cd5f985a30a704f120d69d17f28742d83c46ee47ea070d1bc924feed4c636dc7",
+                     "src/ImSequencer.h": "fd4461a181200a7239e4ac40ca6391d1e2e2eb6154fa90d7ef9922ae13d129fc",
+                     "LICENSE": "b957968be18bbc4fde7705cfcbda10bea1a71614e62361ace0473bb97dd0b700"}
+      }
+    }
+  }
+}

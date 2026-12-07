@@ -86,6 +86,26 @@ jobs:
           python tools/p06_ossos.py resumo --report artifacts/p06-ik-windows.json --output artifacts/p06-resumo-windows.json > $null
           Write-Output "===== artifacts/p06-build-windows.json"; Get-Content artifacts/p06-build-windows.json
           Write-Output "===== artifacts/p06-resumo-windows.json"; Get-Content artifacts/p06-resumo-windows.json
+      - name: P07 - prototipo do sequenciador (D) e ImSequencer no imgui do editor (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          python -m unittest tests.foundation.test_p07_sequenciador -v
+          python tools/p07_sequenciador.py prototipo --exe "${{ runner.temp }}/p07-build/p07_seq" --output artifacts/p07-prototipo-linux.json
+          python tools/p07_sequenciador.py imguizmo --output artifacts/p07-imguizmo-linux.json
+          echo "===== artifacts/p07-prototipo-linux.json"; cat artifacts/p07-prototipo-linux.json
+          echo "===== artifacts/p07-imguizmo-linux.json"; cat artifacts/p07-imguizmo-linux.json
+      - name: P07 - prototipo do sequenciador (D) no Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          python -m unittest tests.foundation.test_p07_sequenciador -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/p07_sequenciador.py prototipo --exe (Join-Path $env:RUNNER_TEMP 'p07-build/p07_seq') --output artifacts/p07-prototipo-windows.json
+          $p = $LASTEXITCODE
+          Write-Output "===== artifacts/p07-prototipo-windows.json"; Get-Content artifacts/p07-prototipo-windows.json
+          if ($p) { exit $p }
       - name: P04 - candidatos de malha no Linux (g++), para comparar com o Windows
         if: runner.os == 'Linux'
         run: |
@@ -533,11 +553,19 @@ jobs:
             --timeout 1800 --output artifacts/p06-sdk.json
           $sdk = $LASTEXITCODE
           if ($bake -or $sdk) { exit 1 }
+      - name: P07 - painel Timeline original e prototipo do sequenciador no editor, e o tempo do Inochi2D
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          python tools/p07_sequenciador.py original --mesa --out-dir (Join-Path $env:SRC 'out') --timeout 2400 --output artifacts/p07-original.json
+          $orig = $LASTEXITCODE
+          python tools/p07_sequenciador.py resumo --report artifacts/p07-original.json --output artifacts/p07-original-resumo.json > $null
+          if ($orig) { exit 1 }
       - name: Exibir log integral do build (evidencia legivel no log do job)
         if: always()
         shell: bash
         run: |
-          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json artifacts/p04-original.json artifacts/p04-fetch.json artifacts/p04-build.json artifacts/p04-candidatos.json artifacts/p04-fuzz.json artifacts/p04-reais/manifest.json artifacts/p04-reais-resumo.json artifacts/p05-fetch.json artifacts/p05-build.json artifacts/p05-resumo.json artifacts/p05-comparar.json artifacts/p05-linhas.jsonl artifacts/p06-build.json artifacts/p06-bake-resumo.json artifacts/p06-sdk.json; do
+          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json artifacts/p04-original.json artifacts/p04-fetch.json artifacts/p04-build.json artifacts/p04-candidatos.json artifacts/p04-fuzz.json artifacts/p04-reais/manifest.json artifacts/p04-reais-resumo.json artifacts/p05-fetch.json artifacts/p05-build.json artifacts/p05-resumo.json artifacts/p05-comparar.json artifacts/p05-linhas.jsonl artifacts/p06-build.json artifacts/p06-bake-resumo.json artifacts/p06-sdk.json artifacts/p07-original-resumo.json; do
             if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
           done
       - name: Guardar relatorios, log e saida do build
