@@ -60,6 +60,32 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tools/run_save_tests.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: P06 - prototipo de ossos em D (FK, FABRIK, dois ossos, CCD e limites) no Linux
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          exe="${{ runner.temp }}/p06-build/p06_ossos"
+          python -m unittest tests.foundation.test_p06_ossos -v
+          python tools/p06_ossos.py build --exe "$exe" --output artifacts/p06-build-linux.json > /dev/null
+          python tools/p06_ossos.py ik --exe "$exe" --output artifacts/p06-ik-linux.json
+          python tools/p06_ossos.py resumo --report artifacts/p06-ik-linux.json --output artifacts/p06-resumo-linux.json > /dev/null
+          echo "===== artifacts/p06-build-linux.json"; cat artifacts/p06-build-linux.json
+          echo "===== artifacts/p06-resumo-linux.json"; cat artifacts/p06-resumo-linux.json
+      - name: P06 - prototipo de ossos em D (FK, FABRIK, dois ossos, CCD e limites) no Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          $exe = Join-Path $env:RUNNER_TEMP 'p06-build/p06_ossos'
+          python -m unittest tests.foundation.test_p06_ossos -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/p06_ossos.py build --exe $exe --output artifacts/p06-build-windows.json > $null
+          if ($LASTEXITCODE -ne 0) { Get-Content artifacts/p06-build-windows.json; exit $LASTEXITCODE }
+          python tools/p06_ossos.py ik --exe $exe --output artifacts/p06-ik-windows.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/p06_ossos.py resumo --report artifacts/p06-ik-windows.json --output artifacts/p06-resumo-windows.json > $null
+          Write-Output "===== artifacts/p06-build-windows.json"; Get-Content artifacts/p06-build-windows.json
+          Write-Output "===== artifacts/p06-resumo-windows.json"; Get-Content artifacts/p06-resumo-windows.json
       - name: P04 - candidatos de malha no Linux (g++), para comparar com o Windows
         if: runner.os == 'Linux'
         run: |
