@@ -19,7 +19,8 @@
 //                 Voronoi mass), handle vertices fixed: igl::min_quad_with_fixed;
 //   bbw-lbs       bounded biharmonic weights (igl::bbw, rows normalized after) of the k control
 //                 points, then linear blend skinning with each control point's frame;
-//   bbw-lbs4      the same weights cut to the 4 largest per vertex and renormalized;
+//   bbw-lbs4      the same weights cut to the 4 largest per vertex, negatives set to zero and
+//                 renormalized (the R08 form: non-negative, sum 1, at most 4 influences);
 //   idw-lbs       inverse squared distance weights (Shepard), then the same skinning;
 //   plastic       the Plastic deformer of OpenToonz adapted to Eigen (tools/p05_plastic.hpp,
 //                 BSD-3-Clause): Igarashi's ARAP in three linear steps, the handle vertices as
@@ -236,7 +237,7 @@ Eigen::MatrixXd keep_largest(const Eigen::MatrixXd& W, int keep) {
         std::vector<int> order(W.cols());
         for (int j = 0; j < W.cols(); ++j) order[j] = j;
         std::sort(order.begin(), order.end(), [&](int a, int b) { return W(i, a) > W(i, b) || (W(i, a) == W(i, b) && a < b); });
-        for (int j = 0; j < std::min<int>(keep, int(W.cols())); ++j) out(i, order[j]) = W(i, order[j]);
+        for (int j = 0; j < std::min<int>(keep, int(W.cols())); ++j) out(i, order[j]) = std::max(0.0, W(i, order[j]));
     }
     return normalize_rows(out);
 }

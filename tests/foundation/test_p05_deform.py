@@ -236,9 +236,14 @@ class HarnessTests(unittest.TestCase):
                 with self.subTest(f"{r['metodo']} {r['tarefa']}"):
                     # O caminho do nijilive calcula em float, como o original: erro de 1e-4 px.
                     self.assertLess(r["erro_ideal_max"], 0.01 if r["metodo"] == "nijilive-caminho" else 1e-6)
-        weights = next(r["pesos"] for r in rows if r["metodo"] == "bbw-lbs")
-        self.assertLessEqual(weights["desvio_soma_final"], 1e-3)
-        self.assertGreaterEqual(weights["peso_minimo_final"], 0)
+        # R08 na forma escolhida (bbw-lbs4): pesos não negativos, soma 1, até 4 influências.
+        chosen = [r["pesos"] for r in rows if r["metodo"] == "bbw-lbs4" and r.get("pesos")]
+        self.assertTrue(chosen)
+        for weights in chosen:
+            self.assertLessEqual(weights["desvio_soma_final"], 1e-3)
+            self.assertGreaterEqual(weights["peso_minimo_final"], 0)
+            self.assertEqual(weights["vertices_com_mais_de_4"], 0)
+            self.assertEqual(weights["vertices_sem_influencia"], 0)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,1712 @@
+{
+ "arap|meio_linear": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 74,
+  "invertidos_total": 1571,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.1569,
+  "conformal_p95_pior": 4.8517,
+  "erro_ideal_p95_mediana": 51.29,
+  "erro_ideal_max_pior": 1141.522,
+  "erro_alca_max_mediana": 46.625,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    1141.522,
+    127
+   ],
+   [
+    "Aka-003-e32",
+    "dobrar180",
+    1128.034,
+    29
+   ],
+   [
+    "Aka-074-e32",
+    "dobrar180",
+    1017.589,
+    31
+   ]
+  ]
+ },
+ "arap|meio_metodo": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 7,
+  "invertidos_total": 10,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.1129,
+  "conformal_p95_pior": 1.4416,
+  "erro_ideal_p95_mediana": 9.967,
+  "erro_ideal_max_pior": 463.016,
+  "erro_alca_max_mediana": 0.0,
+  "tempo_pose_ms_mediana": 7.4754,
+  "tempo_pose_ms_max": 121.4566,
+  "tempo_preparo_ms_mediana": 3.2291,
+  "tempo_preparo_ms_max": 45.6362,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    463.016,
+    3
+   ],
+   [
+    "Aka-003-e32",
+    "dobrar180",
+    460.893,
+    1
+   ],
+   [
+    "Aka-048-e16",
+    "dobrar180",
+    249.733,
+    0
+   ]
+  ]
+ },
+ "arap|pose": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 46,
+  "invertidos_total": 69,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.2565,
+  "conformal_p95_pior": 2.1593,
+  "erro_ideal_p95_mediana": 20.496,
+  "erro_ideal_max_pior": 946.036,
+  "erro_alca_max_mediana": 0.0,
+  "tempo_pose_ms_mediana": 7.4029,
+  "tempo_pose_ms_max": 122.1287,
+  "tempo_preparo_ms_mediana": 3.2291,
+  "tempo_preparo_ms_max": 45.6362,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    946.036,
+    4
+   ],
+   [
+    "Aka-003-e32",
+    "dobrar180",
+    919.599,
+    3
+   ],
+   [
+    "Aka-003-e16",
+    "dobrar90",
+    463.016,
+    3
+   ]
+  ]
+ },
+ "bbw-lbs|meio_linear": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 54,
+  "invertidos_total": 7530,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.2029,
+  "conformal_p95_pior": 39.3876,
+  "erro_ideal_p95_mediana": 51.646,
+  "erro_ideal_max_pior": 1113.795,
+  "erro_alca_max_mediana": 47.299,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    1113.795,
+    307
+   ],
+   [
+    "Aka-003-e32",
+    "dobrar180",
+    1096.955,
+    65
+   ],
+   [
+    "Aka-074-e16",
+    "dobrar180",
+    1032.129,
+    587
+   ]
+  ]
+ },
+ "bbw-lbs|meio_metodo": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.1769,
+  "conformal_p95_pior": 1.59,
+  "erro_ideal_p95_mediana": 6.835,
+  "erro_ideal_max_pior": 268.196,
+  "erro_alca_max_mediana": 1.218,
+  "tempo_pose_ms_mediana": 0.0093,
+  "tempo_pose_ms_max": 0.1727,
+  "tempo_preparo_ms_mediana": 29.1329,
+  "tempo_preparo_ms_max": 525.8477,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    268.196,
+    0
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    242.279,
+    0
+   ],
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    114.894,
+    0
+   ]
+  ]
+ },
+ "bbw-lbs|pose": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.3849,
+  "conformal_p95_pior": 3.1496,
+  "erro_ideal_p95_mediana": 14.222,
+  "erro_ideal_max_pior": 532.473,
+  "erro_alca_max_mediana": 2.431,
+  "tempo_pose_ms_mediana": 0.0099,
+  "tempo_pose_ms_max": 0.2238,
+  "tempo_preparo_ms_mediana": 29.1329,
+  "tempo_preparo_ms_max": 525.8477,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    532.473,
+    0
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    482.054,
+    0
+   ],
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    232.053,
+    0
+   ]
+  ]
+ },
+ "bbw-lbs4|meio_linear": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 54,
+  "invertidos_total": 7532,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.2029,
+  "conformal_p95_pior": 14.8495,
+  "erro_ideal_p95_mediana": 51.646,
+  "erro_ideal_max_pior": 1113.795,
+  "erro_alca_max_mediana": 47.299,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    1113.795,
+    307
+   ],
+   [
+    "Aka-003-e32",
+    "dobrar180",
+    1096.955,
+    65
+   ],
+   [
+    "Aka-074-e16",
+    "dobrar180",
+    1032.129,
+    587
+   ]
+  ]
+ },
+ "bbw-lbs4|meio_metodo": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.1769,
+  "conformal_p95_pior": 1.59,
+  "erro_ideal_p95_mediana": 6.835,
+  "erro_ideal_max_pior": 268.196,
+  "erro_alca_max_mediana": 1.218,
+  "tempo_pose_ms_mediana": 0.0095,
+  "tempo_pose_ms_max": 0.1695,
+  "tempo_preparo_ms_mediana": 31.5719,
+  "tempo_preparo_ms_max": 535.8446,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    268.196,
+    0
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    242.279,
+    0
+   ],
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    114.894,
+    0
+   ]
+  ]
+ },
+ "bbw-lbs4|pose": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.3849,
+  "conformal_p95_pior": 3.1496,
+  "erro_ideal_p95_mediana": 14.222,
+  "erro_ideal_max_pior": 532.473,
+  "erro_alca_max_mediana": 2.431,
+  "tempo_pose_ms_mediana": 0.0099,
+  "tempo_pose_ms_max": 0.1826,
+  "tempo_preparo_ms_mediana": 31.5719,
+  "tempo_preparo_ms_max": 535.8446,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    532.473,
+    0
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    482.054,
+    0
+   ],
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    232.053,
+    0
+   ]
+  ]
+ },
+ "biharmonica|meio_linear": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 56,
+  "invertidos_total": 3963,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.5377,
+  "conformal_p95_pior": 19.7199,
+  "erro_ideal_p95_mediana": 55.472,
+  "erro_ideal_max_pior": 1541.085,
+  "erro_alca_max_mediana": 46.625,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e32",
+    "dobrar180",
+    1541.085,
+    212
+   ],
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    1512.95,
+    789
+   ],
+   [
+    "Aka-074-e32",
+    "dobrar180",
+    1052.551,
+    92
+   ]
+  ]
+ },
+ "biharmonica|meio_metodo": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 43,
+  "invertidos_total": 758,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.5201,
+  "conformal_p95_pior": 13.79,
+  "erro_ideal_p95_mediana": 28.437,
+  "erro_ideal_max_pior": 801.099,
+  "erro_alca_max_mediana": 0.0,
+  "tempo_pose_ms_mediana": 0.0501,
+  "tempo_pose_ms_max": 1.4745,
+  "tempo_preparo_ms_mediana": 2.8294,
+  "tempo_preparo_ms_max": 48.3481,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e32",
+    "dobrar180",
+    801.099,
+    43
+   ],
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    753.539,
+    138
+   ],
+   [
+    "Aka-003-e32",
+    "dobrar90",
+    420.133,
+    0
+   ]
+  ]
+ },
+ "biharmonica|pose": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 105,
+  "invertidos_total": 21365,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 2.5268,
+  "conformal_p95_pior": 47.8255,
+  "erro_ideal_p95_mediana": 51.346,
+  "erro_ideal_max_pior": 1283.431,
+  "erro_alca_max_mediana": 0.0,
+  "tempo_pose_ms_mediana": 0.0556,
+  "tempo_pose_ms_max": 1.7078,
+  "tempo_preparo_ms_mediana": 2.8294,
+  "tempo_preparo_ms_max": 48.3481,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e32",
+    "dobrar180",
+    1283.431,
+    642
+   ],
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    1218.578,
+    2360
+   ],
+   [
+    "Aka-003-e32",
+    "dobrar90",
+    801.099,
+    43
+   ]
+  ]
+ },
+ "grade-nijilive-3|meio_linear": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.15,
+  "conformal_p95_pior": 23.3885,
+  "erro_ideal_p95_mediana": 53.825,
+  "erro_ideal_max_pior": 1079.658,
+  "erro_alca_max_mediana": 47.466,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    1079.658,
+    0
+   ],
+   [
+    "Aka-003-e32",
+    "dobrar180",
+    1079.658,
+    0
+   ],
+   [
+    "Aka-074-e16",
+    "dobrar180",
+    1037.785,
+    0
+   ]
+  ]
+ },
+ "grade-nijilive-3|meio_metodo": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.15,
+  "conformal_p95_pior": 2.3211,
+  "erro_ideal_p95_mediana": 13.224,
+  "erro_ideal_max_pior": 203.855,
+  "erro_alca_max_mediana": 12.903,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    203.855,
+    0
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    203.843,
+    0
+   ],
+   [
+    "Midori-067-e16",
+    "onda",
+    181.536,
+    0
+   ]
+  ]
+ },
+ "grade-nijilive-3|pose": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 7,
+  "invertidos_total": 1588,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.3,
+  "conformal_p95_pior": 6.6578,
+  "erro_ideal_p95_mediana": 27.748,
+  "erro_ideal_max_pior": 485.162,
+  "erro_alca_max_mediana": 25.85,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    485.162,
+    0
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    485.162,
+    0
+   ],
+   [
+    "Midori-067-e16",
+    "onda",
+    350.811,
+    0
+   ]
+  ]
+ },
+ "grade-nijilive-5|meio_linear": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 2,
+  "invertidos_total": 3,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.15,
+  "conformal_p95_pior": 73.86,
+  "erro_ideal_p95_mediana": 50.828,
+  "erro_ideal_max_pior": 1044.801,
+  "erro_alca_max_mediana": 48.127,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    1044.801,
+    0
+   ],
+   [
+    "Aka-003-e32",
+    "dobrar180",
+    1044.801,
+    0
+   ],
+   [
+    "Aka-074-e16",
+    "dobrar180",
+    1033.702,
+    0
+   ]
+  ]
+ },
+ "grade-nijilive-5|meio_metodo": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 2,
+  "invertidos_total": 11,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.15,
+  "conformal_p95_pior": 2.7568,
+  "erro_ideal_p95_mediana": 5.3,
+  "erro_ideal_max_pior": 99.505,
+  "erro_alca_max_mediana": 5.149,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    99.505,
+    0
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    99.405,
+    0
+   ],
+   [
+    "Aka-008-e16",
+    "onda",
+    65.453,
+    0
+   ]
+  ]
+ },
+ "grade-nijilive-5|pose": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 30,
+  "invertidos_total": 1569,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.3,
+  "conformal_p95_pior": 7.7619,
+  "erro_ideal_p95_mediana": 10.729,
+  "erro_ideal_max_pior": 216.655,
+  "erro_alca_max_mediana": 10.425,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    216.655,
+    7
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    216.655,
+    2
+   ],
+   [
+    "Midori-067-e16",
+    "onda",
+    144.894,
+    62
+   ]
+  ]
+ },
+ "grade-nijilive-9|meio_linear": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 22,
+  "invertidos_total": 1009,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.15,
+  "conformal_p95_pior": 76.5551,
+  "erro_ideal_p95_mediana": 48.564,
+  "erro_ideal_max_pior": 1044.565,
+  "erro_alca_max_mediana": 47.71,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    1044.565,
+    597
+   ],
+   [
+    "Aka-003-e32",
+    "dobrar180",
+    1044.41,
+    149
+   ],
+   [
+    "Aka-074-e16",
+    "dobrar180",
+    1032.325,
+    0
+   ]
+  ]
+ },
+ "grade-nijilive-9|meio_metodo": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 8,
+  "invertidos_total": 82,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.15,
+  "conformal_p95_pior": 3.0664,
+  "erro_ideal_p95_mediana": 1.872,
+  "erro_ideal_max_pior": 54.938,
+  "erro_alca_max_mediana": 1.73,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    54.938,
+    0
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    54.442,
+    0
+   ],
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    26.758,
+    0
+   ]
+  ]
+ },
+ "grade-nijilive-9|pose": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 33,
+  "invertidos_total": 2317,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.3,
+  "conformal_p95_pior": 7.2995,
+  "erro_ideal_p95_mediana": 4.056,
+  "erro_ideal_max_pior": 109.582,
+  "erro_alca_max_mediana": 3.619,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    109.582,
+    257
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    108.746,
+    63
+   ],
+   [
+    "Aka-008-e16",
+    "onda",
+    53.516,
+    3
+   ]
+  ]
+ },
+ "idw-lbs|meio_linear": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 54,
+  "invertidos_total": 4675,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.2708,
+  "conformal_p95_pior": 14.4868,
+  "erro_ideal_p95_mediana": 51.484,
+  "erro_ideal_max_pior": 1015.669,
+  "erro_alca_max_mediana": 47.365,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-074-e16",
+    "dobrar180",
+    1015.669,
+    318
+   ],
+   [
+    "Aka-074-e32",
+    "dobrar180",
+    1015.669,
+    81
+   ],
+   [
+    "Midori-079-e16",
+    "dobrar180",
+    1015.669,
+    318
+   ]
+  ]
+ },
+ "idw-lbs|meio_metodo": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.2534,
+  "conformal_p95_pior": 1.6305,
+  "erro_ideal_p95_mediana": 13.75,
+  "erro_ideal_max_pior": 461.844,
+  "erro_alca_max_mediana": 2.561,
+  "tempo_pose_ms_mediana": 0.0146,
+  "tempo_pose_ms_max": 0.2644,
+  "tempo_preparo_ms_mediana": 0.0372,
+  "tempo_preparo_ms_max": 0.4182,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    461.844,
+    0
+   ],
+   [
+    "Aka-003-e32",
+    "dobrar180",
+    461.844,
+    0
+   ],
+   [
+    "Aka-003-e16",
+    "onda",
+    367.982,
+    0
+   ]
+  ]
+ },
+ "idw-lbs|pose": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.5419,
+  "conformal_p95_pior": 2.8385,
+  "erro_ideal_p95_mediana": 26.608,
+  "erro_ideal_max_pior": 853.942,
+  "erro_alca_max_mediana": 4.824,
+  "tempo_pose_ms_mediana": 0.0154,
+  "tempo_pose_ms_max": 0.2307,
+  "tempo_preparo_ms_mediana": 0.0372,
+  "tempo_preparo_ms_max": 0.4182,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    853.942,
+    0
+   ],
+   [
+    "Aka-003-e32",
+    "dobrar180",
+    853.942,
+    0
+   ],
+   [
+    "Aka-003-e16",
+    "onda",
+    687.552,
+    0
+   ]
+  ]
+ },
+ "meshgroup-original-3|meio_linear": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 51,
+  "invertidos_total": 16379,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.15,
+  "conformal_p95_pior": 263.6668,
+  "erro_ideal_p95_mediana": 53.321,
+  "erro_ideal_max_pior": 1079.664,
+  "erro_alca_max_mediana": 46.92,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    1079.664,
+    1813
+   ],
+   [
+    "Aka-003-e32",
+    "dobrar180",
+    1079.664,
+    436
+   ],
+   [
+    "Aka-074-e16",
+    "dobrar180",
+    1037.332,
+    1081
+   ]
+  ]
+ },
+ "meshgroup-original-3|meio_metodo": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 1,
+  "invertidos_total": 1,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.15,
+  "conformal_p95_pior": 10.4455,
+  "erro_ideal_p95_mediana": 15.019,
+  "erro_ideal_max_pior": 330.412,
+  "erro_alca_max_mediana": 13.394,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    330.412,
+    0
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    329.526,
+    0
+   ],
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    210.031,
+    0
+   ]
+  ]
+ },
+ "meshgroup-original-3|pose": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 33,
+  "invertidos_total": 1752,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.3,
+  "conformal_p95_pior": 63.0076,
+  "erro_ideal_p95_mediana": 30.868,
+  "erro_ideal_max_pior": 657.815,
+  "erro_alca_max_mediana": 26.957,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    657.815,
+    8
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    652.749,
+    6
+   ],
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    476.389,
+    258
+   ]
+  ]
+ },
+ "meshgroup-original-5|meio_linear": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 54,
+  "invertidos_total": 6671,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.15,
+  "conformal_p95_pior": 31.7372,
+  "erro_ideal_p95_mediana": 47.108,
+  "erro_ideal_max_pior": 1045.217,
+  "erro_alca_max_mediana": 47.383,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    1045.217,
+    694
+   ],
+   [
+    "Aka-003-e32",
+    "dobrar180",
+    1045.217,
+    155
+   ],
+   [
+    "Aka-074-e16",
+    "dobrar180",
+    1033.768,
+    406
+   ]
+  ]
+ },
+ "meshgroup-original-5|meio_metodo": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 2,
+  "invertidos_total": 184,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.15,
+  "conformal_p95_pior": 2.678,
+  "erro_ideal_p95_mediana": 5.692,
+  "erro_ideal_max_pior": 128.466,
+  "erro_alca_max_mediana": 5.489,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    128.466,
+    0
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    125.536,
+    0
+   ],
+   [
+    "Aka-006-e16",
+    "onda",
+    81.789,
+    0
+   ]
+  ]
+ },
+ "meshgroup-original-5|pose": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 37,
+  "invertidos_total": 1819,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.3,
+  "conformal_p95_pior": 20.6081,
+  "erro_ideal_p95_mediana": 11.494,
+  "erro_ideal_max_pior": 283.968,
+  "erro_alca_max_mediana": 11.046,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e32",
+    "onda",
+    283.968,
+    8
+   ],
+   [
+    "Aka-003-e16",
+    "onda",
+    283.713,
+    11
+   ],
+   [
+    "Midori-067-e16",
+    "onda",
+    181.452,
+    2
+   ]
+  ]
+ },
+ "meshgroup-original-9|meio_linear": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 59,
+  "invertidos_total": 3371,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.15,
+  "conformal_p95_pior": 62.1428,
+  "erro_ideal_p95_mediana": 48.47,
+  "erro_ideal_max_pior": 1044.557,
+  "erro_alca_max_mediana": 47.451,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    1044.557,
+    1045
+   ],
+   [
+    "Aka-003-e32",
+    "dobrar180",
+    1044.331,
+    240
+   ],
+   [
+    "Aka-074-e16",
+    "dobrar180",
+    1032.367,
+    139
+   ]
+  ]
+ },
+ "meshgroup-original-9|meio_metodo": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 7,
+  "invertidos_total": 74,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.15,
+  "conformal_p95_pior": 3.9006,
+  "erro_ideal_p95_mediana": 2.012,
+  "erro_ideal_max_pior": 56.046,
+  "erro_alca_max_mediana": 1.929,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    56.046,
+    0
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    55.061,
+    0
+   ],
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    27.396,
+    0
+   ]
+  ]
+ },
+ "meshgroup-original-9|pose": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 35,
+  "invertidos_total": 2576,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.3,
+  "conformal_p95_pior": 6.4803,
+  "erro_ideal_p95_mediana": 4.089,
+  "erro_ideal_max_pior": 111.717,
+  "erro_alca_max_mediana": 3.971,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    111.717,
+    276
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    109.751,
+    60
+   ],
+   [
+    "Aka-006-e16",
+    "onda",
+    55.848,
+    65
+   ]
+  ]
+ },
+ "nijilive-caminho|meio_linear": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 27,
+  "invertidos_total": 445,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.165,
+  "conformal_p95_pior": 17.5599,
+  "erro_ideal_p95_mediana": 48.483,
+  "erro_ideal_max_pior": 1040.05,
+  "erro_alca_max_mediana": 48.856,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    1040.05,
+    21
+   ],
+   [
+    "Aka-003-e32",
+    "dobrar180",
+    1040.05,
+    5
+   ],
+   [
+    "Aka-074-e16",
+    "dobrar180",
+    1022.808,
+    0
+   ]
+  ]
+ },
+ "nijilive-caminho|meio_metodo": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 12,
+  "invertidos_total": 246,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.1642,
+  "conformal_p95_pior": 3.2601,
+  "erro_ideal_p95_mediana": 2.431,
+  "erro_ideal_max_pior": 129.806,
+  "erro_alca_max_mediana": 1.415,
+  "tempo_pose_ms_mediana": 0.0137,
+  "tempo_pose_ms_max": 0.2049,
+  "tempo_preparo_ms_mediana": 0.1444,
+  "tempo_preparo_ms_max": 1.4745,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    129.806,
+    0
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    129.806,
+    1
+   ],
+   [
+    "Midori-073-e16",
+    "onda",
+    75.419,
+    135
+   ]
+  ]
+ },
+ "nijilive-caminho|pose": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 56,
+  "invertidos_total": 3596,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.329,
+  "conformal_p95_pior": 5.1803,
+  "erro_ideal_p95_mediana": 4.989,
+  "erro_ideal_max_pior": 257.968,
+  "erro_alca_max_mediana": 2.91,
+  "tempo_pose_ms_mediana": 0.0139,
+  "tempo_pose_ms_max": 0.2089,
+  "tempo_preparo_ms_mediana": 0.1444,
+  "tempo_preparo_ms_max": 1.4745,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    257.968,
+    217
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    257.968,
+    57
+   ],
+   [
+    "Midori-073-e16",
+    "onda",
+    150.336,
+    496
+   ]
+  ]
+ },
+ "original-caminho|meio_linear": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 87,
+  "invertidos_total": 710,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.1654,
+  "conformal_p95_pior": 23.331,
+  "erro_ideal_p95_mediana": 48.509,
+  "erro_ideal_max_pior": 1037.899,
+  "erro_alca_max_mediana": 48.941,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    1037.899,
+    88
+   ],
+   [
+    "Aka-003-e32",
+    "dobrar180",
+    1037.899,
+    13
+   ],
+   [
+    "Aka-074-e16",
+    "dobrar180",
+    1022.931,
+    0
+   ]
+  ]
+ },
+ "original-caminho|meio_metodo": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 76,
+  "invertidos_total": 444,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.1657,
+  "conformal_p95_pior": 11.8593,
+  "erro_ideal_p95_mediana": 2.652,
+  "erro_ideal_max_pior": 134.165,
+  "erro_alca_max_mediana": 1.398,
+  "tempo_pose_ms_mediana": 0.025,
+  "tempo_pose_ms_max": 0.528,
+  "tempo_preparo_ms_mediana": 0.547,
+  "tempo_preparo_ms_max": 6.241,
+  "ignorados_total": 162,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    134.165,
+    5
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    134.165,
+    3
+   ],
+   [
+    "Midori-073-e16",
+    "onda",
+    75.058,
+    138
+   ]
+  ]
+ },
+ "original-caminho|pose": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 105,
+  "invertidos_total": 3830,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.3304,
+  "conformal_p95_pior": 6.2186,
+  "erro_ideal_p95_mediana": 5.08,
+  "erro_ideal_max_pior": 262.472,
+  "erro_alca_max_mediana": 2.855,
+  "tempo_pose_ms_mediana": 0.025,
+  "tempo_pose_ms_max": 0.318,
+  "tempo_preparo_ms_mediana": 0.542,
+  "tempo_preparo_ms_max": 6.434,
+  "ignorados_total": 162,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    262.472,
+    225
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    262.472,
+    57
+   ],
+   [
+    "Midori-073-e16",
+    "onda",
+    150.886,
+    508
+   ]
+  ]
+ },
+ "plastic|meio_linear": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 90,
+  "invertidos_total": 2379,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.1921,
+  "conformal_p95_pior": 6.1448,
+  "erro_ideal_p95_mediana": 51.782,
+  "erro_ideal_max_pior": 1054.646,
+  "erro_alca_max_mediana": 46.625,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    1054.646,
+    290
+   ],
+   [
+    "Aka-003-e32",
+    "dobrar180",
+    1041.359,
+    66
+   ],
+   [
+    "Aka-074-e16",
+    "dobrar180",
+    1033.26,
+    147
+   ]
+  ]
+ },
+ "plastic|meio_metodo": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 62,
+  "invertidos_total": 173,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.1396,
+  "conformal_p95_pior": 2.0833,
+  "erro_ideal_p95_mediana": 4.599,
+  "erro_ideal_max_pior": 276.08,
+  "erro_alca_max_mediana": 0.0,
+  "tempo_pose_ms_mediana": 0.2414,
+  "tempo_pose_ms_max": 5.6577,
+  "tempo_preparo_ms_mediana": 13.3041,
+  "tempo_preparo_ms_max": 283.1567,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    276.08,
+    2
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    229.575,
+    0
+   ],
+   [
+    "Midori-073-e16",
+    "onda",
+    158.974,
+    9
+   ]
+  ]
+ },
+ "plastic|pose": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 101,
+  "invertidos_total": 381,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.3104,
+  "conformal_p95_pior": 2.4261,
+  "erro_ideal_p95_mediana": 9.292,
+  "erro_ideal_max_pior": 530.864,
+  "erro_alca_max_mediana": 0.0,
+  "tempo_pose_ms_mediana": 0.2419,
+  "tempo_pose_ms_max": 6.1903,
+  "tempo_preparo_ms_mediana": 13.3041,
+  "tempo_preparo_ms_max": 283.1567,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "onda",
+    530.864,
+    8
+   ],
+   [
+    "Aka-003-e32",
+    "onda",
+    435.004,
+    3
+   ],
+   [
+    "Midori-073-e16",
+    "onda",
+    383.302,
+    22
+   ]
+  ]
+ },
+ "referencia|meio_linear": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 60,
+  "invertidos_total": 3862,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.15,
+  "conformal_p95_pior": 45.4087,
+  "erro_ideal_p95_mediana": 47.645,
+  "erro_ideal_max_pior": 1040.736,
+  "erro_alca_max_mediana": 46.625,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "dobrar180",
+    1040.736,
+    565
+   ],
+   [
+    "Aka-003-e32",
+    "dobrar180",
+    1040.736,
+    148
+   ],
+   [
+    "Aka-074-e16",
+    "dobrar180",
+    1032.129,
+    216
+   ]
+  ]
+ },
+ "referencia|meio_metodo": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 6,
+  "invertidos_total": 74,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.15,
+  "conformal_p95_pior": 2.9239,
+  "erro_ideal_p95_mediana": 0.0,
+  "erro_ideal_max_pior": 0.0,
+  "erro_alca_max_mediana": 0.0,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "transladar",
+    0.0,
+    0
+   ],
+   [
+    "Aka-003-e16",
+    "girar45",
+    0.0,
+    0
+   ],
+   [
+    "Aka-003-e16",
+    "dobrar90",
+    0.0,
+    0
+   ]
+  ]
+ },
+ "referencia|pose": {
+  "linhas": 324,
+  "ok": 324,
+  "falhas": [],
+  "linhas_com_invertidos": 30,
+  "invertidos_total": 2726,
+  "vertices_nao_finitos": 0,
+  "conformal_p95_mediana": 1.3,
+  "conformal_p95_pior": 6.8271,
+  "erro_ideal_p95_mediana": 0.0,
+  "erro_ideal_max_pior": 0.0,
+  "erro_alca_max_mediana": 0.0,
+  "tempo_pose_ms_mediana": null,
+  "tempo_pose_ms_max": null,
+  "tempo_preparo_ms_mediana": null,
+  "tempo_preparo_ms_max": null,
+  "ignorados_total": 0,
+  "piores": [
+   [
+    "Aka-003-e16",
+    "transladar",
+    0.0,
+    0
+   ],
+   [
+    "Aka-003-e16",
+    "girar45",
+    0.0,
+    0
+   ],
+   [
+    "Aka-003-e16",
+    "dobrar90",
+    0.0,
+    0
+   ]
+  ]
+ }
+}
