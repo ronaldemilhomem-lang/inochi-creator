@@ -155,6 +155,36 @@ class MetricsTests(unittest.TestCase):
         self.assertEqual(chosen, ["m-0.png", "m-2.png"])
 
 
+class CompareTests(unittest.TestCase):
+    def row(self, malha, metodo, tarefa, invertidos, quadro="pose", **extra):
+        base = {"malha": malha, "tarefa": tarefa, "metodo": metodo, "quadro": quadro, "ok": True, "invertidos": invertidos,
+                "razao_area_total": 1.0, "conformal_p95": 1.2, "erro_ideal_p95": 2.0, "erro_alvo_max": 0.5,
+                "tempo_pose_ms": 1.0, "tempo_preparo_ms": 3.0}
+        base.update(extra)
+        return base
+
+    def test_feasible_rows_follow_the_reference_and_groups_split_by_mesh_name(self):
+        weights = {"peso_minimo_bruto": -0.01, "desvio_soma_bruto": 0.2, "desvio_soma_final": 0.0, "peso_minimo_final": 0.0,
+                   "vertices_sem_influencia": 0, "vertices_com_mais_de_4": 0, "alcas": 5}
+        rows = [self.row("Aka-001-e16", "referencia", "dobrar180", 4), self.row("Aka-001-e16", "referencia", "dobrar90", 0),
+                self.row("Aka-001-e16", "m", "dobrar180", 9, pesos=weights), self.row("Aka-001-e16", "m", "dobrar90", 1, pesos=weights),
+                self.row("faixa-e16", "m", "dobrar90", 0)]
+        with tempfile.TemporaryDirectory() as temp:
+            import gzip
+            path = Path(temp) / "l.jsonl.gz"
+            with gzip.open(path, "wt", encoding="utf-8") as handle:
+                handle.write("\n".join(json.dumps(r) for r in rows) + "\n")
+            result = pd.compare(pd.read_lines(path))
+        real = result["reais|m"]
+        self.assertEqual((real["linhas"], real["linhas_com_invertidos"], real["invertidos_total"]), (2, 2, 10))
+        self.assertEqual((real["linhas_viaveis"], real["viaveis_com_invertidos"], real["invertidos_viaveis"]), (1, 1, 1))
+        self.assertEqual(real["malhas_com_invertidos_por_tarefa"]["dobrar180"], 1)
+        self.assertEqual(real["pesos"]["malhas"], 1)
+        self.assertEqual(real["pesos"]["malhas_com_peso_final_negativo"], 0)
+        self.assertEqual(result["sinteticas|m"]["linhas"], 1)
+        self.assertNotIn("pesos", result["sinteticas|m"])
+
+
 class CatalogTests(unittest.TestCase):
     def catalog(self):
         return json.loads(pc.CATALOG.read_text(encoding="utf-8"))

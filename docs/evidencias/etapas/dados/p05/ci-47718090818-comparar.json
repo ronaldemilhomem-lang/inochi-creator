@@ -1,0 +1,2156 @@
+{
+ "reais|arap": {
+  "linhas": 276,
+  "falhas": 0,
+  "linhas_com_invertidos": 46,
+  "invertidos_total": 69,
+  "linhas_viaveis": 246,
+  "viaveis_com_invertidos": 28,
+  "invertidos_viaveis": 38,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 1,
+   "dobrar90": 7,
+   "dobrar180": 21,
+   "esticar": 0,
+   "onda": 17
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.3884,
+   "erro_ideal_p95_mediana": 38.236,
+   "erro_alca_max_mediana": 0.0
+  },
+  "tempo_pose_ms": [
+   8.0638,
+   122.1287
+  ],
+  "tempo_preparo_ms": [
+   3.4328,
+   45.6362
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 2.628
+   },
+   "girar45|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 1,
+    "razao_area_mediana": 0.8558,
+    "erro_ideal_p95_mediana": 85.978
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9981,
+    "erro_ideal_p95_mediana": 13.316
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 8,
+    "razao_area_mediana": 0.8214,
+    "erro_ideal_p95_mediana": 123.817
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 7,
+    "razao_area_mediana": 0.9917,
+    "erro_ideal_p95_mediana": 27.895
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 44,
+    "razao_area_mediana": 0.5076,
+    "erro_ideal_p95_mediana": 426.311
+   }
+  }
+ },
+ "reais|bbw-lbs": {
+  "linhas": 276,
+  "falhas": 0,
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "linhas_viaveis": 246,
+  "viaveis_com_invertidos": 0,
+  "invertidos_viaveis": 0,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 0,
+   "esticar": 0,
+   "onda": 0
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.5024,
+   "erro_ideal_p95_mediana": 30.847,
+   "erro_alca_max_mediana": 5.179
+  },
+  "tempo_pose_ms": [
+   0.0127,
+   0.2238
+  ],
+  "tempo_preparo_ms": [
+   37.9701,
+   525.8477
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 67.701
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9986,
+    "erro_ideal_p95_mediana": 12.731
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8075,
+    "erro_ideal_p95_mediana": 108.383
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9978,
+    "erro_ideal_p95_mediana": 26.729
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 46,
+    "razao_area_mediana": 0.4834,
+    "erro_ideal_p95_mediana": 398.549
+   }
+  },
+  "pesos": {
+   "malhas": 46,
+   "peso_minimo_bruto": -0.00228836657,
+   "desvio_soma_bruto": [
+    0.0516643768,
+    0.932296142
+   ],
+   "peso_minimo_final": -0.0022936152,
+   "malhas_com_peso_final_negativo": 22,
+   "desvio_soma_final_max": 3.33066907e-16,
+   "vertices_sem_influencia": 0,
+   "vertices_com_mais_de_4": 0,
+   "malhas_com_mais_de_4": 0
+  }
+ },
+ "reais|bbw-lbs4": {
+  "linhas": 276,
+  "falhas": 0,
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "linhas_viaveis": 246,
+  "viaveis_com_invertidos": 0,
+  "invertidos_viaveis": 0,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 0,
+   "esticar": 0,
+   "onda": 0
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.5024,
+   "erro_ideal_p95_mediana": 30.847,
+   "erro_alca_max_mediana": 5.179
+  },
+  "tempo_pose_ms": [
+   0.0139,
+   0.1826
+  ],
+  "tempo_preparo_ms": [
+   38.0543,
+   535.8446
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 67.701
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9986,
+    "erro_ideal_p95_mediana": 12.731
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8075,
+    "erro_ideal_p95_mediana": 108.383
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9978,
+    "erro_ideal_p95_mediana": 26.729
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 46,
+    "razao_area_mediana": 0.4834,
+    "erro_ideal_p95_mediana": 398.549
+   }
+  },
+  "pesos": {
+   "malhas": 46,
+   "peso_minimo_bruto": -0.00228836657,
+   "desvio_soma_bruto": [
+    0.0516643768,
+    0.932296142
+   ],
+   "peso_minimo_final": -3.64247153e-08,
+   "malhas_com_peso_final_negativo": 1,
+   "desvio_soma_final_max": 3.33066907e-16,
+   "vertices_sem_influencia": 0,
+   "vertices_com_mais_de_4": 0,
+   "malhas_com_mais_de_4": 0
+  }
+ },
+ "reais|biharmonica": {
+  "linhas": 276,
+  "falhas": 0,
+  "linhas_com_invertidos": 94,
+  "invertidos_total": 20929,
+  "linhas_viaveis": 246,
+  "viaveis_com_invertidos": 83,
+  "invertidos_viaveis": 17095,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 4,
+   "dobrar90": 39,
+   "dobrar180": 46,
+   "esticar": 0,
+   "onda": 5
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 3.1535,
+   "erro_ideal_p95_mediana": 85.62,
+   "erro_alca_max_mediana": 0.0
+  },
+  "tempo_pose_ms": [
+   0.0711,
+   1.7078
+  ],
+  "tempo_preparo_ms": [
+   3.2849,
+   48.3481
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9584,
+    "erro_ideal_p95_mediana": 43.705
+   },
+   "girar45|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8585,
+    "erro_ideal_p95_mediana": 99.651
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 1,
+    "razao_area_mediana": 0.9459,
+    "erro_ideal_p95_mediana": 57.369
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 2,
+    "razao_area_mediana": 0.8209,
+    "erro_ideal_p95_mediana": 144.358
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 39,
+    "razao_area_mediana": 0.7985,
+    "erro_ideal_p95_mediana": 110.341
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 46,
+    "razao_area_mediana": 0.5407,
+    "erro_ideal_p95_mediana": 458.016
+   }
+  }
+ },
+ "reais|grade-nijilive-3": {
+  "linhas": 276,
+  "falhas": 0,
+  "linhas_com_invertidos": 7,
+  "invertidos_total": 1588,
+  "linhas_viaveis": 246,
+  "viaveis_com_invertidos": 2,
+  "invertidos_viaveis": 147,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 4,
+   "esticar": 0,
+   "onda": 3
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.9163,
+   "erro_ideal_p95_mediana": 71.778,
+   "erro_alca_max_mediana": 53.44
+  },
+  "tempo_pose_ms": [
+   null,
+   null
+  ],
+  "tempo_preparo_ms": [
+   null,
+   null
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 67.701
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9734,
+    "erro_ideal_p95_mediana": 25.81
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.7765,
+    "erro_ideal_p95_mediana": 111.89
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8971,
+    "erro_ideal_p95_mediana": 53.365
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.3933,
+    "erro_ideal_p95_mediana": 405.804
+   }
+  }
+ },
+ "reais|grade-nijilive-5": {
+  "linhas": 276,
+  "falhas": 0,
+  "linhas_com_invertidos": 30,
+  "invertidos_total": 1569,
+  "linhas_viaveis": 246,
+  "viaveis_com_invertidos": 4,
+  "invertidos_viaveis": 59,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 10,
+   "esticar": 0,
+   "onda": 20
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.5267,
+   "erro_ideal_p95_mediana": 28.935,
+   "erro_alca_max_mediana": 23.201
+  },
+  "tempo_pose_ms": [
+   null,
+   null
+  ],
+  "tempo_preparo_ms": [
+   null,
+   null
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 67.701
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9934,
+    "erro_ideal_p95_mediana": 6.937
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8004,
+    "erro_ideal_p95_mediana": 110.007
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9734,
+    "erro_ideal_p95_mediana": 14.471
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.4567,
+    "erro_ideal_p95_mediana": 399.798
+   }
+  }
+ },
+ "reais|grade-nijilive-9": {
+  "linhas": 276,
+  "falhas": 0,
+  "linhas_com_invertidos": 33,
+  "invertidos_total": 2317,
+  "linhas_viaveis": 246,
+  "viaveis_com_invertidos": 3,
+  "invertidos_viaveis": 20,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 10,
+   "esticar": 0,
+   "onda": 23
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.432,
+   "erro_ideal_p95_mediana": 8.848,
+   "erro_alca_max_mediana": 7.137
+  },
+  "tempo_pose_ms": [
+   null,
+   null
+  ],
+  "tempo_preparo_ms": [
+   null,
+   null
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 67.701
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9986,
+    "erro_ideal_p95_mediana": 2.153
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8055,
+    "erro_ideal_p95_mediana": 108.741
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9937,
+    "erro_ideal_p95_mediana": 4.371
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 12,
+    "razao_area_mediana": 0.4775,
+    "erro_ideal_p95_mediana": 397.228
+   }
+  }
+ },
+ "reais|idw-lbs": {
+  "linhas": 276,
+  "falhas": 0,
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "linhas_viaveis": 246,
+  "viaveis_com_invertidos": 0,
+  "invertidos_viaveis": 0,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 0,
+   "esticar": 0,
+   "onda": 0
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.6305,
+   "erro_ideal_p95_mediana": 53.176,
+   "erro_alca_max_mediana": 8.215
+  },
+  "tempo_pose_ms": [
+   0.0187,
+   0.2307
+  ],
+  "tempo_preparo_ms": [
+   0.0405,
+   0.4182
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 67.701
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9948,
+    "erro_ideal_p95_mediana": 32.635
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.7998,
+    "erro_ideal_p95_mediana": 105.089
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9721,
+    "erro_ideal_p95_mediana": 65.117
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 46,
+    "razao_area_mediana": 0.4443,
+    "erro_ideal_p95_mediana": 372.748
+   }
+  },
+  "pesos": {
+   "malhas": 46,
+   "peso_minimo_bruto": 3.27486916e-07,
+   "desvio_soma_bruto": [
+    3.33066907e-16,
+    4.4408921e-16
+   ],
+   "peso_minimo_final": 3.27486916e-07,
+   "malhas_com_peso_final_negativo": 0,
+   "desvio_soma_final_max": 4.4408921e-16,
+   "vertices_sem_influencia": 0,
+   "vertices_com_mais_de_4": 54034,
+   "malhas_com_mais_de_4": 46
+  }
+ },
+ "reais|meshgroup-original-3": {
+  "linhas": 276,
+  "falhas": 0,
+  "linhas_com_invertidos": 31,
+  "invertidos_total": 1750,
+  "linhas_viaveis": 246,
+  "viaveis_com_invertidos": 16,
+  "invertidos_viaveis": 488,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 1,
+   "dobrar180": 21,
+   "esticar": 0,
+   "onda": 9
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 2.0074,
+   "erro_ideal_p95_mediana": 79.247,
+   "erro_alca_max_mediana": 57.642
+  },
+  "tempo_pose_ms": [
+   null,
+   null
+  ],
+  "tempo_preparo_ms": [
+   null,
+   null
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 67.701
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9746,
+    "erro_ideal_p95_mediana": 28.155
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.7773,
+    "erro_ideal_p95_mediana": 109.826
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 1,
+    "razao_area_mediana": 0.8985,
+    "erro_ideal_p95_mediana": 58.179
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 43,
+    "razao_area_mediana": 0.397,
+    "erro_ideal_p95_mediana": 404.57
+   }
+  }
+ },
+ "reais|meshgroup-original-5": {
+  "linhas": 276,
+  "falhas": 0,
+  "linhas_com_invertidos": 37,
+  "invertidos_total": 1819,
+  "linhas_viaveis": 246,
+  "viaveis_com_invertidos": 9,
+  "invertidos_viaveis": 332,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 11,
+   "esticar": 0,
+   "onda": 26
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.6615,
+   "erro_ideal_p95_mediana": 29.89,
+   "erro_alca_max_mediana": 26.145
+  },
+  "tempo_pose_ms": [
+   null,
+   null
+  ],
+  "tempo_preparo_ms": [
+   null,
+   null
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 67.701
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9933,
+    "erro_ideal_p95_mediana": 7.873
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8005,
+    "erro_ideal_p95_mediana": 109.363
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9726,
+    "erro_ideal_p95_mediana": 16.053
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 45,
+    "razao_area_mediana": 0.4535,
+    "erro_ideal_p95_mediana": 400.098
+   }
+  }
+ },
+ "reais|meshgroup-original-9": {
+  "linhas": 276,
+  "falhas": 0,
+  "linhas_com_invertidos": 35,
+  "invertidos_total": 2576,
+  "linhas_viaveis": 246,
+  "viaveis_com_invertidos": 5,
+  "invertidos_viaveis": 91,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 10,
+   "esticar": 0,
+   "onda": 25
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.4609,
+   "erro_ideal_p95_mediana": 9.671,
+   "erro_alca_max_mediana": 8.071
+  },
+  "tempo_pose_ms": [
+   null,
+   null
+  ],
+  "tempo_preparo_ms": [
+   null,
+   null
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 67.701
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9986,
+    "erro_ideal_p95_mediana": 2.051
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8053,
+    "erro_ideal_p95_mediana": 108.681
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9936,
+    "erro_ideal_p95_mediana": 4.378
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 46,
+    "razao_area_mediana": 0.4768,
+    "erro_ideal_p95_mediana": 397.331
+   }
+  }
+ },
+ "reais|nijilive-caminho": {
+  "linhas": 276,
+  "falhas": 0,
+  "linhas_com_invertidos": 51,
+  "invertidos_total": 3586,
+  "linhas_viaveis": 246,
+  "viaveis_com_invertidos": 21,
+  "invertidos_viaveis": 388,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 1,
+   "dobrar180": 17,
+   "esticar": 1,
+   "onda": 32
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.4329,
+   "erro_ideal_p95_mediana": 12.281,
+   "erro_alca_max_mediana": 7.997
+  },
+  "tempo_pose_ms": [
+   0.0165,
+   0.2089
+  ],
+  "tempo_preparo_ms": [
+   0.1815,
+   1.4745
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 67.701
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9996,
+    "erro_ideal_p95_mediana": 4.908
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8067,
+    "erro_ideal_p95_mediana": 108.211
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 1,
+    "razao_area_mediana": 0.9981,
+    "erro_ideal_p95_mediana": 10.149
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 12,
+    "razao_area_mediana": 0.4828,
+    "erro_ideal_p95_mediana": 390.512
+   }
+  }
+ },
+ "reais|original-caminho": {
+  "linhas": 276,
+  "falhas": 0,
+  "linhas_com_invertidos": 90,
+  "invertidos_total": 3764,
+  "linhas_viaveis": 246,
+  "viaveis_com_invertidos": 61,
+  "invertidos_viaveis": 527,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 8,
+   "girar45": 8,
+   "dobrar90": 12,
+   "dobrar180": 18,
+   "esticar": 12,
+   "onda": 32
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.4582,
+   "erro_ideal_p95_mediana": 12.247,
+   "erro_alca_max_mediana": 7.922
+  },
+  "tempo_pose_ms": [
+   0.034,
+   0.318
+  ],
+  "tempo_preparo_ms": [
+   0.649,
+   6.434
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 8,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.166
+   },
+   "girar45|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 8,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 67.671
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 10,
+    "razao_area_mediana": 0.9996,
+    "erro_ideal_p95_mediana": 4.9
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 10,
+    "razao_area_mediana": 0.8067,
+    "erro_ideal_p95_mediana": 108.157
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 12,
+    "razao_area_mediana": 0.9981,
+    "erro_ideal_p95_mediana": 10.286
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 30,
+    "razao_area_mediana": 0.483,
+    "erro_ideal_p95_mediana": 390.848
+   }
+  }
+ },
+ "reais|plastic": {
+  "linhas": 276,
+  "falhas": 0,
+  "linhas_com_invertidos": 101,
+  "invertidos_total": 381,
+  "linhas_viaveis": 246,
+  "viaveis_com_invertidos": 77,
+  "invertidos_viaveis": 217,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 19,
+   "dobrar180": 33,
+   "esticar": 14,
+   "onda": 35
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.4559,
+   "erro_ideal_p95_mediana": 20.096,
+   "erro_alca_max_mediana": 0.0
+  },
+  "tempo_pose_ms": [
+   0.2852,
+   6.1903
+  ],
+  "tempo_preparo_ms": [
+   15.2003,
+   283.1567
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 67.701
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 12,
+    "razao_area_mediana": 0.998,
+    "erro_ideal_p95_mediana": 5.532
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 11,
+    "razao_area_mediana": 0.8075,
+    "erro_ideal_p95_mediana": 108.358
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 19,
+    "razao_area_mediana": 0.9933,
+    "erro_ideal_p95_mediana": 11.204
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 46,
+    "razao_area_mediana": 0.4779,
+    "erro_ideal_p95_mediana": 394.137
+   }
+  }
+ },
+ "reais|referencia": {
+  "linhas": 276,
+  "falhas": 0,
+  "linhas_com_invertidos": 30,
+  "invertidos_total": 2726,
+  "linhas_viaveis": 246,
+  "viaveis_com_invertidos": 0,
+  "invertidos_viaveis": 0,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 8,
+   "esticar": 0,
+   "onda": 22
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.3976,
+   "erro_ideal_p95_mediana": 0.0,
+   "erro_alca_max_mediana": 0.0
+  },
+  "tempo_pose_ms": [
+   null,
+   null
+  ],
+  "tempo_preparo_ms": [
+   null,
+   null
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 67.701
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0004,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8068,
+    "erro_ideal_p95_mediana": 108.383
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 46,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0003,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 46,
+    "com_invertidos": 46,
+    "razao_area_mediana": 0.4856,
+    "erro_ideal_p95_mediana": 398.549
+   }
+  }
+ },
+ "sinteticas|arap": {
+  "linhas": 48,
+  "falhas": 0,
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "linhas_viaveis": 48,
+  "viaveis_com_invertidos": 0,
+  "invertidos_viaveis": 0,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 0,
+   "esticar": 0,
+   "onda": 0
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.3622,
+   "erro_ideal_p95_mediana": 6.591,
+   "erro_alca_max_mediana": 0.0
+  },
+  "tempo_pose_ms": [
+   0.945,
+   2.8021
+  ],
+  "tempo_preparo_ms": [
+   0.4552,
+   1.412
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.023
+   },
+   "girar45|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 30.217
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9978,
+    "erro_ideal_p95_mediana": 1.825
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8095,
+    "erro_ideal_p95_mediana": 41.837
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9916,
+    "erro_ideal_p95_mediana": 3.622
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 8,
+    "razao_area_mediana": 0.4915,
+    "erro_ideal_p95_mediana": 147.912
+   }
+  }
+ },
+ "sinteticas|bbw-lbs": {
+  "linhas": 48,
+  "falhas": 0,
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "linhas_viaveis": 48,
+  "viaveis_com_invertidos": 0,
+  "invertidos_viaveis": 0,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 0,
+   "esticar": 0,
+   "onda": 0
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.5186,
+   "erro_ideal_p95_mediana": 7.515,
+   "erro_alca_max_mediana": 2.979
+  },
+  "tempo_pose_ms": [
+   0.0027,
+   0.0066
+  ],
+  "tempo_preparo_ms": [
+   2.8418,
+   9.4165
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 30.217
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9979,
+    "erro_ideal_p95_mediana": 2.569
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8088,
+    "erro_ideal_p95_mediana": 41.387
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9942,
+    "erro_ideal_p95_mediana": 5.328
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 8,
+    "razao_area_mediana": 0.4947,
+    "erro_ideal_p95_mediana": 149.285
+   }
+  },
+  "pesos": {
+   "malhas": 8,
+   "peso_minimo_bruto": 0,
+   "desvio_soma_bruto": [
+    0.0693732256,
+    0.186090572
+   ],
+   "peso_minimo_final": 0,
+   "malhas_com_peso_final_negativo": 0,
+   "desvio_soma_final_max": 2.22044605e-16,
+   "vertices_sem_influencia": 0,
+   "vertices_com_mais_de_4": 0,
+   "malhas_com_mais_de_4": 0
+  }
+ },
+ "sinteticas|bbw-lbs4": {
+  "linhas": 48,
+  "falhas": 0,
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "linhas_viaveis": 48,
+  "viaveis_com_invertidos": 0,
+  "invertidos_viaveis": 0,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 0,
+   "esticar": 0,
+   "onda": 0
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.5186,
+   "erro_ideal_p95_mediana": 7.515,
+   "erro_alca_max_mediana": 2.979
+  },
+  "tempo_pose_ms": [
+   0.0028,
+   0.0153
+  ],
+  "tempo_preparo_ms": [
+   2.9164,
+   9.6581
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 30.217
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9979,
+    "erro_ideal_p95_mediana": 2.569
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8088,
+    "erro_ideal_p95_mediana": 41.387
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9942,
+    "erro_ideal_p95_mediana": 5.328
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 8,
+    "razao_area_mediana": 0.4947,
+    "erro_ideal_p95_mediana": 149.285
+   }
+  },
+  "pesos": {
+   "malhas": 8,
+   "peso_minimo_bruto": 0,
+   "desvio_soma_bruto": [
+    0.0693732256,
+    0.186090572
+   ],
+   "peso_minimo_final": 0,
+   "malhas_com_peso_final_negativo": 0,
+   "desvio_soma_final_max": 2.22044605e-16,
+   "vertices_sem_influencia": 0,
+   "vertices_com_mais_de_4": 0,
+   "malhas_com_mais_de_4": 0
+  }
+ },
+ "sinteticas|biharmonica": {
+  "linhas": 48,
+  "falhas": 0,
+  "linhas_com_invertidos": 11,
+  "invertidos_total": 436,
+  "linhas_viaveis": 48,
+  "viaveis_com_invertidos": 11,
+  "invertidos_viaveis": 436,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 3,
+   "dobrar180": 8,
+   "esticar": 0,
+   "onda": 0
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 3.3134,
+   "erro_ideal_p95_mediana": 28.302,
+   "erro_alca_max_mediana": 0.0
+  },
+  "tempo_pose_ms": [
+   0.012,
+   0.0425
+  ],
+  "tempo_preparo_ms": [
+   0.421,
+   1.104
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.953,
+    "erro_ideal_p95_mediana": 10.998
+   },
+   "girar45|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8574,
+    "erro_ideal_p95_mediana": 30.638
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9246,
+    "erro_ideal_p95_mediana": 15.511
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.812,
+    "erro_ideal_p95_mediana": 43.275
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 3,
+    "razao_area_mediana": 0.7572,
+    "erro_ideal_p95_mediana": 30.24
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 8,
+    "razao_area_mediana": 0.4908,
+    "erro_ideal_p95_mediana": 149.399
+   }
+  }
+ },
+ "sinteticas|grade-nijilive-3": {
+  "linhas": 48,
+  "falhas": 0,
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "linhas_viaveis": 48,
+  "viaveis_com_invertidos": 0,
+  "invertidos_viaveis": 0,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 0,
+   "esticar": 0,
+   "onda": 0
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.5844,
+   "erro_ideal_p95_mediana": 30.061,
+   "erro_alca_max_mediana": 23.41
+  },
+  "tempo_pose_ms": [
+   null,
+   null
+  ],
+  "tempo_preparo_ms": [
+   null,
+   null
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 30.217
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9588,
+    "erro_ideal_p95_mediana": 12.429
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.7794,
+    "erro_ideal_p95_mediana": 45.351
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8608,
+    "erro_ideal_p95_mediana": 25.876
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.405,
+    "erro_ideal_p95_mediana": 152.797
+   }
+  }
+ },
+ "sinteticas|grade-nijilive-5": {
+  "linhas": 48,
+  "falhas": 0,
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "linhas_viaveis": 48,
+  "viaveis_com_invertidos": 0,
+  "invertidos_viaveis": 0,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 0,
+   "esticar": 0,
+   "onda": 0
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.3,
+   "erro_ideal_p95_mediana": 7.831,
+   "erro_alca_max_mediana": 7.55
+  },
+  "tempo_pose_ms": [
+   null,
+   null
+  ],
+  "tempo_preparo_ms": [
+   null,
+   null
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 30.217
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9874,
+    "erro_ideal_p95_mediana": 3.108
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.801,
+    "erro_ideal_p95_mediana": 43.265
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9573,
+    "erro_ideal_p95_mediana": 6.378
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.473,
+    "erro_ideal_p95_mediana": 150.891
+   }
+  }
+ },
+ "sinteticas|grade-nijilive-9": {
+  "linhas": 48,
+  "falhas": 0,
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "linhas_viaveis": 48,
+  "viaveis_com_invertidos": 0,
+  "invertidos_viaveis": 0,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 0,
+   "esticar": 0,
+   "onda": 0
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.3,
+   "erro_ideal_p95_mediana": 3.588,
+   "erro_alca_max_mediana": 3.196
+  },
+  "tempo_pose_ms": [
+   null,
+   null
+  ],
+  "tempo_preparo_ms": [
+   null,
+   null
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 30.217
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9976,
+    "erro_ideal_p95_mediana": 0.896
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8064,
+    "erro_ideal_p95_mediana": 42.068
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9904,
+    "erro_ideal_p95_mediana": 1.787
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 2,
+    "razao_area_mediana": 0.4913,
+    "erro_ideal_p95_mediana": 149.473
+   }
+  }
+ },
+ "sinteticas|idw-lbs": {
+  "linhas": 48,
+  "falhas": 0,
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "linhas_viaveis": 48,
+  "viaveis_com_invertidos": 0,
+  "invertidos_viaveis": 0,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 0,
+   "esticar": 0,
+   "onda": 0
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.5662,
+   "erro_ideal_p95_mediana": 13.645,
+   "erro_alca_max_mediana": 3.934
+  },
+  "tempo_pose_ms": [
+   0.004,
+   0.0089
+  ],
+  "tempo_preparo_ms": [
+   0.0053,
+   0.0161
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 30.217
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9939,
+    "erro_ideal_p95_mediana": 6.699
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.7929,
+    "erro_ideal_p95_mediana": 40.8
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9745,
+    "erro_ideal_p95_mediana": 12.866
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 8,
+    "razao_area_mediana": 0.4724,
+    "erro_ideal_p95_mediana": 145.892
+   }
+  },
+  "pesos": {
+   "malhas": 8,
+   "peso_minimo_bruto": 7.03472043e-06,
+   "desvio_soma_bruto": [
+    2.22044605e-16,
+    4.4408921e-16
+   ],
+   "peso_minimo_final": 7.03472043e-06,
+   "malhas_com_peso_final_negativo": 0,
+   "desvio_soma_final_max": 4.4408921e-16,
+   "vertices_sem_influencia": 0,
+   "vertices_com_mais_de_4": 858,
+   "malhas_com_mais_de_4": 8
+  }
+ },
+ "sinteticas|meshgroup-original-3": {
+  "linhas": 48,
+  "falhas": 0,
+  "linhas_com_invertidos": 2,
+  "invertidos_total": 2,
+  "linhas_viaveis": 48,
+  "viaveis_com_invertidos": 2,
+  "invertidos_viaveis": 2,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 2,
+   "esticar": 0,
+   "onda": 0
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.7207,
+   "erro_ideal_p95_mediana": 31.115,
+   "erro_alca_max_mediana": 24.205
+  },
+  "tempo_pose_ms": [
+   null,
+   null
+  ],
+  "tempo_preparo_ms": [
+   null,
+   null
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 30.217
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.957,
+    "erro_ideal_p95_mediana": 12.512
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.7801,
+    "erro_ideal_p95_mediana": 45.753
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8573,
+    "erro_ideal_p95_mediana": 25.973
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 8,
+    "razao_area_mediana": 0.4057,
+    "erro_ideal_p95_mediana": 153.619
+   }
+  }
+ },
+ "sinteticas|meshgroup-original-5": {
+  "linhas": 48,
+  "falhas": 0,
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "linhas_viaveis": 48,
+  "viaveis_com_invertidos": 0,
+  "invertidos_viaveis": 0,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 0,
+   "esticar": 0,
+   "onda": 0
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.4065,
+   "erro_ideal_p95_mediana": 8.444,
+   "erro_alca_max_mediana": 8.37
+  },
+  "tempo_pose_ms": [
+   null,
+   null
+  ],
+  "tempo_preparo_ms": [
+   null,
+   null
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 30.217
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9879,
+    "erro_ideal_p95_mediana": 3.155
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8011,
+    "erro_ideal_p95_mediana": 43.3
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9582,
+    "erro_ideal_p95_mediana": 6.422
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 7,
+    "razao_area_mediana": 0.4736,
+    "erro_ideal_p95_mediana": 150.892
+   }
+  }
+ },
+ "sinteticas|meshgroup-original-9": {
+  "linhas": 48,
+  "falhas": 0,
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "linhas_viaveis": 48,
+  "viaveis_com_invertidos": 0,
+  "invertidos_viaveis": 0,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 0,
+   "esticar": 0,
+   "onda": 0
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.3,
+   "erro_ideal_p95_mediana": 3.588,
+   "erro_alca_max_mediana": 3.256
+  },
+  "tempo_pose_ms": [
+   null,
+   null
+  ],
+  "tempo_preparo_ms": [
+   null,
+   null
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 30.217
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9975,
+    "erro_ideal_p95_mediana": 0.878
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8065,
+    "erro_ideal_p95_mediana": 42.125
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9903,
+    "erro_ideal_p95_mediana": 1.791
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 5,
+    "razao_area_mediana": 0.4916,
+    "erro_ideal_p95_mediana": 149.406
+   }
+  }
+ },
+ "sinteticas|nijilive-caminho": {
+  "linhas": 48,
+  "falhas": 0,
+  "linhas_com_invertidos": 5,
+  "invertidos_total": 10,
+  "linhas_viaveis": 48,
+  "viaveis_com_invertidos": 5,
+  "invertidos_viaveis": 10,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 0,
+   "esticar": 0,
+   "onda": 5
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.3306,
+   "erro_ideal_p95_mediana": 3.332,
+   "erro_alca_max_mediana": 2.219
+  },
+  "tempo_pose_ms": [
+   0.0031,
+   0.0087
+  ],
+  "tempo_preparo_ms": [
+   0.0385,
+   0.0648
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 30.217
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.999,
+    "erro_ideal_p95_mediana": 1.507
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8092,
+    "erro_ideal_p95_mediana": 42.042
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.996,
+    "erro_ideal_p95_mediana": 3.037
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 2,
+    "razao_area_mediana": 0.4959,
+    "erro_ideal_p95_mediana": 148.393
+   }
+  }
+ },
+ "sinteticas|original-caminho": {
+  "linhas": 48,
+  "falhas": 0,
+  "linhas_com_invertidos": 15,
+  "invertidos_total": 66,
+  "linhas_viaveis": 48,
+  "viaveis_com_invertidos": 15,
+  "invertidos_viaveis": 66,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 2,
+   "girar45": 2,
+   "dobrar90": 2,
+   "dobrar180": 2,
+   "esticar": 2,
+   "onda": 5
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.3392,
+   "erro_ideal_p95_mediana": 3.267,
+   "erro_alca_max_mediana": 2.176
+  },
+  "tempo_pose_ms": [
+   0.006,
+   0.01
+  ],
+  "tempo_preparo_ms": [
+   0.132,
+   0.22
+  ],
+  "ignorados_total": 162,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 2,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.067
+   },
+   "girar45|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 2,
+    "razao_area_mediana": 0.8535,
+    "erro_ideal_p95_mediana": 30.203
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 2,
+    "razao_area_mediana": 0.999,
+    "erro_ideal_p95_mediana": 1.457
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 2,
+    "razao_area_mediana": 0.8142,
+    "erro_ideal_p95_mediana": 42.031
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 2,
+    "razao_area_mediana": 0.9961,
+    "erro_ideal_p95_mediana": 3.052
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 2,
+    "razao_area_mediana": 0.4973,
+    "erro_ideal_p95_mediana": 148.4
+   }
+  }
+ },
+ "sinteticas|plastic": {
+  "linhas": 48,
+  "falhas": 0,
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "linhas_viaveis": 48,
+  "viaveis_com_invertidos": 0,
+  "invertidos_viaveis": 0,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 0,
+   "esticar": 0,
+   "onda": 0
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.4341,
+   "erro_ideal_p95_mediana": 4.165,
+   "erro_alca_max_mediana": 0.0
+  },
+  "tempo_pose_ms": [
+   0.0521,
+   0.1169
+  ],
+  "tempo_preparo_ms": [
+   1.9254,
+   4.9645
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 30.217
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9978,
+    "erro_ideal_p95_mediana": 0.956
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8072,
+    "erro_ideal_p95_mediana": 41.658
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9909,
+    "erro_ideal_p95_mediana": 1.93
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 8,
+    "razao_area_mediana": 0.4913,
+    "erro_ideal_p95_mediana": 148.688
+   }
+  }
+ },
+ "sinteticas|referencia": {
+  "linhas": 48,
+  "falhas": 0,
+  "linhas_com_invertidos": 0,
+  "invertidos_total": 0,
+  "linhas_viaveis": 48,
+  "viaveis_com_invertidos": 0,
+  "invertidos_viaveis": 0,
+  "malhas_com_invertidos_por_tarefa": {
+   "transladar": 0,
+   "girar45": 0,
+   "dobrar90": 0,
+   "dobrar180": 0,
+   "esticar": 0,
+   "onda": 0
+  },
+  "nao_rigidas": {
+   "conformal_p95_mediana": 1.3,
+   "erro_ideal_p95_mediana": 0.0,
+   "erro_alca_max_mediana": 0.0
+  },
+  "tempo_pose_ms": [
+   null,
+   null
+  ],
+  "tempo_preparo_ms": [
+   null,
+   null
+  ],
+  "ignorados_total": 0,
+  "meia_pose": {
+   "girar45|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 1.0,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "girar45|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8536,
+    "erro_ideal_p95_mediana": 30.217
+   },
+   "dobrar90|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9994,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "dobrar90|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.8079,
+    "erro_ideal_p95_mediana": 41.387
+   },
+   "dobrar180|meio_metodo": {
+    "linhas": 8,
+    "com_invertidos": 0,
+    "razao_area_mediana": 0.9977,
+    "erro_ideal_p95_mediana": 0.0
+   },
+   "dobrar180|meio_linear": {
+    "linhas": 8,
+    "com_invertidos": 8,
+    "razao_area_mediana": 0.498,
+    "erro_ideal_p95_mediana": 149.274
+   }
+  }
+ }
+}

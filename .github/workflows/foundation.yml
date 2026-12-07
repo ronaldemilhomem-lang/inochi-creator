@@ -480,12 +480,14 @@ jobs:
             --report artifacts/p05-transferencia.json --output artifacts/p05-resumo.json > $null
           python tools/p05_deform.py linhas --report artifacts/p05-original.json --report artifacts/p05-candidatos.json `
             --report artifacts/p05-transferencia.json > artifacts/p05-linhas.jsonl
-          if ($original -or $candidatos -or $transferencia) { exit 1 }
+          python tools/p05_deform.py comparar --linhas artifacts/p05-linhas.jsonl --output artifacts/p05-comparar.json > $null
+          $comparar = $LASTEXITCODE
+          if ($original -or $candidatos -or $transferencia -or $comparar) { exit 1 }
       - name: Exibir log integral do build (evidencia legivel no log do job)
         if: always()
         shell: bash
         run: |
-          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json artifacts/p04-original.json artifacts/p04-fetch.json artifacts/p04-build.json artifacts/p04-candidatos.json artifacts/p04-fuzz.json artifacts/p04-reais/manifest.json artifacts/p04-reais-resumo.json artifacts/p05-fetch.json artifacts/p05-build.json artifacts/p05-resumo.json artifacts/p05-linhas.jsonl; do
+          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json artifacts/p04-original.json artifacts/p04-fetch.json artifacts/p04-build.json artifacts/p04-candidatos.json artifacts/p04-fuzz.json artifacts/p04-reais/manifest.json artifacts/p04-reais-resumo.json artifacts/p05-fetch.json artifacts/p05-build.json artifacts/p05-resumo.json artifacts/p05-comparar.json artifacts/p05-linhas.jsonl; do
             if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
           done
       - name: Guardar relatorios, log e saida do build

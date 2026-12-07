@@ -17,6 +17,10 @@ of the task (class Task).
             automation build. The path is the centerline extended by 15% of its length beyond
             both ends, as a user would draw it so that the whole part lies along the curve.
 `tabela`    prints a Markdown table of a report.
+`comparar`  the decision tables from saved lines (`linhas`, plain or .gz): per mesh group
+            (synthetic, real) and method, inversions overall and where the reference itself does
+            not invert, distortion, error and time on the non-rigid tasks, the method's half pose
+            against the linear blend, and the R08 weight checks.
 
 Metrics per deformed mesh (`metrics`): inverted triangles, area ratio, conformal distortion
 (sigma1/sigma2 of each triangle's linear map) and isometric distortion (max(sigma1, 1/sigma2)),
@@ -28,6 +32,7 @@ SPDX-License-Identifier: BSD-2-Clause
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import math
 from pathlib import Path
@@ -760,6 +765,79 @@ def summary(reports: list[dict]) -> dict:
     return out
 
 
+NON_RIGID = ("dobrar90", "dobrar180", "esticar", "onda")
+
+
+def read_lines(path: Path) -> list[dict]:
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt", encoding="utf-8-sig") as handle:
+        return [json.loads(line) for line in handle if line.startswith("{")]
+
+
+def mesh_group(name: str) -> str:
+    return "sinteticas" if name.rsplit("-e", 1)[0] in SHAPES else "reais"
+
+
+def compare(rows: list[dict]) -> dict:
+    """Decision tables. A row is feasible when the reference deformation of the same mesh, task
+    and frame has no inverted triangle (the "referencia" rows of `transferencia`)."""
+    reference = {(r["malha"], r["tarefa"], r["quadro"]): r for r in rows if r["metodo"] == "referencia" and r["ok"]}
+    out: dict = {}
+    groups: dict[tuple, list] = {}
+    for r in rows:
+        groups.setdefault((mesh_group(r["malha"]), r["metodo"]), []).append(r)
+    for (group, method), items in sorted(groups.items()):
+        pose = [r for r in items if r["quadro"] == "pose"]
+        ok = [r for r in pose if r["ok"]]
+        feasible = [r for r in ok if (r["malha"], r["tarefa"], "pose") in reference
+                    and not reference[(r["malha"], r["tarefa"], "pose")]["invertidos"]]
+        bent = [r for r in ok if r["tarefa"] in NON_RIGID]
+        entry = {
+            "linhas": len(pose), "falhas": len(pose) - len(ok),
+            "linhas_com_invertidos": sum(1 for r in ok if r["invertidos"]),
+            "invertidos_total": sum(r["invertidos"] or 0 for r in ok),
+            "linhas_viaveis": len(feasible),
+            "viaveis_com_invertidos": sum(1 for r in feasible if r["invertidos"]),
+            "invertidos_viaveis": sum(r["invertidos"] or 0 for r in feasible),
+            "malhas_com_invertidos_por_tarefa": {t: len({r["malha"] for r in ok if r["tarefa"] == t and r["invertidos"]})
+                                                 for t in TASKS},
+            "nao_rigidas": {
+                "conformal_p95_mediana": quantile([r["conformal_p95"] for r in bent if r.get("conformal_p95")], 0.5),
+                "erro_ideal_p95_mediana": quantile([r["erro_ideal_p95"] for r in bent if r.get("erro_ideal_p95") is not None], 0.5),
+                "erro_alca_max_mediana": quantile([r["erro_alvo_max"] for r in bent if r.get("erro_alvo_max") is not None], 0.5),
+            },
+            "tempo_pose_ms": [quantile([r["tempo_pose_ms"] for r in ok if r.get("tempo_pose_ms") is not None], q) for q in (0.5, 1.0)],
+            "tempo_preparo_ms": [quantile([r["tempo_preparo_ms"] for r in ok if r.get("tempo_preparo_ms") is not None], q)
+                                 for q in (0.5, 1.0)],
+            "ignorados_total": sum(r.get("ignorados") or 0 for r in ok),
+        }
+        half = {}
+        for task in ("girar45", "dobrar90", "dobrar180"):
+            for frame in ("meio_metodo", "meio_linear"):
+                sel = [r for r in items if r["quadro"] == frame and r["tarefa"] == task and r["ok"]]
+                half[f"{task}|{frame}"] = {
+                    "linhas": len(sel), "com_invertidos": sum(1 for r in sel if r["invertidos"]),
+                    "razao_area_mediana": quantile([r["razao_area_total"] for r in sel if r.get("razao_area_total") is not None], 0.5),
+                    "erro_ideal_p95_mediana": quantile([r["erro_ideal_p95"] for r in sel if r.get("erro_ideal_p95") is not None], 0.5)}
+        entry["meia_pose"] = half
+        weights = {r["malha"]: r["pesos"] for r in items if r.get("pesos")}
+        if weights:
+            w = list(weights.values())
+            entry["pesos"] = {
+                "malhas": len(w),
+                "peso_minimo_bruto": min(x["peso_minimo_bruto"] for x in w),
+                "desvio_soma_bruto": [quantile([x["desvio_soma_bruto"] for x in w], 0.5), max(x["desvio_soma_bruto"] for x in w)],
+                "peso_minimo_final": min(x["peso_minimo_final"] for x in w),
+                "malhas_com_peso_final_negativo": sum(1 for x in w if x["peso_minimo_final"] < 0),
+                "desvio_soma_final_max": max(x["desvio_soma_final"] for x in w),
+                "vertices_sem_influencia": sum(x["vertices_sem_influencia"] for x in w),
+                "vertices_com_mais_de_4": sum(x["vertices_com_mais_de_4"] for x in w),
+                "malhas_com_mais_de_4": sum(1 for x in w if x["vertices_com_mais_de_4"]),
+            }
+        out[f"{group}|{method}"] = entry
+    return out
+
+
 def fmt(value, digits=3):
     if value is None:
         return "—"
@@ -788,7 +866,7 @@ def table(reports: list[dict], frame: str = "pose") -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=("corpus", "reais", "malhas", "original", "candidatos", "transferencia", "tabela",
-                                            "resumo", "linhas"))
+                                            "resumo", "linhas", "comparar"))
     parser.add_argument("--silencioso", action="store_true", help="original/candidatos: sem uma linha por resultado")
     parser.add_argument("--manifesto", type=Path, help="reais: manifest.json de p04_corpus.py modelos")
     parser.add_argument("--harness", type=Path, help="candidatos: executável de tools/p05_harness.cpp")
@@ -807,6 +885,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--timeout", type=float, default=900)
     parser.add_argument("--report", type=Path, action="append", default=[])
     parser.add_argument("--quadro", default="pose", choices=FRAMES)
+    parser.add_argument("--linhas", type=Path, action="append", default=[], help="comparar: saída de `linhas` (.jsonl ou .gz)")
     args = parser.parse_args(argv)
     global VERBOSE
     VERBOSE = not args.silencioso
@@ -829,6 +908,13 @@ def main(argv: list[str] | None = None) -> int:
             args.output.write_text(text, encoding="utf-8")
         print(text, end="")
         return 0
+    if args.command == "comparar":
+        result = compare([row for path in args.linhas for row in read_lines(path)])
+        text = json.dumps(result, ensure_ascii=False, indent=1) + "\n"
+        if args.output:
+            args.output.write_text(text, encoding="utf-8")
+        print(text, end="")
+        return 0 if result else 1
     if args.command == "tabela":
         print(table([json.loads(p.read_text(encoding="utf-8")) for p in args.report], args.quadro))
         return 0
