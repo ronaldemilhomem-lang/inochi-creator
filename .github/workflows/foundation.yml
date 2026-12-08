@@ -262,6 +262,38 @@ jobs:
               sys.exit("perfil Python sem campos exigidos pelo portao: " + str(blockers))
           if not blockers:
               sys.exit("o runner de CI nao pode qualificar como maquina de referencia")
+      # no fim do job: instala numpy e pillow no Python do runner, e nada depois depende disso
+      - name: P11 - rastreamento facial - OpenSeeFace e MediaPipe nas cenas com pose conhecida (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          set -uo pipefail
+          python -m pip install -q --disable-pip-version-check numpy==2.5.5 pillow==13.0.0
+          rc=0
+          python -m unittest tests.foundation.test_p11_rastreamento -v || rc=1
+          python tools/p11_rastreamento.py comparar --previa artifacts/p11-previa --output artifacts/p11-comparar-linux.json || rc=1
+          if [ -f artifacts/p11-comparar-linux.json ]; then
+            python tools/p11_rastreamento.py resumo --report artifacts/p11-comparar-linux.json --output artifacts/p11-resumo-linux.json > /dev/null
+            echo "===== artifacts/p11-comparar-linux.json"; cat artifacts/p11-comparar-linux.json
+          fi
+          if [ -f artifacts/p11-previa/p11-cenas.png ]; then
+            echo "===== artifacts/p11-previa/p11-cenas.png.b64"; base64 -w0 artifacts/p11-previa/p11-cenas.png; echo
+          fi
+          exit $rc
+      - name: P11 - rastreamento facial - OpenSeeFace e MediaPipe nas cenas com pose conhecida (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          python -m pip install -q --disable-pip-version-check numpy==2.5.5 pillow==13.0.0
+          python -m unittest tests.foundation.test_p11_rastreamento -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/p11_rastreamento.py comparar --output artifacts/p11-comparar-windows.json
+          $c = $LASTEXITCODE
+          if (Test-Path artifacts/p11-comparar-windows.json) {
+            python tools/p11_rastreamento.py resumo --report artifacts/p11-comparar-windows.json --output artifacts/p11-resumo-windows.json > $null
+            Write-Output "===== artifacts/p11-comparar-windows.json"; Get-Content artifacts/p11-comparar-windows.json
+          }
+          if ($c) { exit $c }
       - name: Guardar evidencias da fundacao
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24

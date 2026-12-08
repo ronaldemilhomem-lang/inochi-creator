@@ -1,0 +1,59 @@
+{
+ "schema_version": 1,
+ "stage": "P11",
+ "descricao": "Fontes fixadas da comparação de rastreamento facial: baixadas só durante o teste (nada entra no repositório). Commit do Git ou URL, e SHA-256 dos arquivos usados; cada rastreador roda num ambiente Python só dele, com as versões abaixo.",
+ "fontes": {
+  "cabeca": {
+   "repositorio": "https://github.com/mrdoob/three.js.git",
+   "commit": "8407ba10221c0d78b7bfe3b76e93334447bd4dd0",
+   "licenca": "CC BY 3.0 — \"Infinite, 3D Head Scan\" de Lee Perry-Smith (www.ir-ltd.net), baseado em trabalho de www.triplegangers.com",
+   "sparse": ["/examples/models/gltf/LeePerrySmith/LeePerrySmith.glb", "/examples/models/gltf/LeePerrySmith/Map-COL.jpg",
+              "/examples/models/gltf/LeePerrySmith/LeePerrySmith_License.txt"],
+   "arquivos": {
+    "examples/models/gltf/LeePerrySmith/LeePerrySmith.glb": "402b8a8ac9f03232e6d64b5962929703a069daf99d3c49ac8eb0e48bedc9c576",
+    "examples/models/gltf/LeePerrySmith/Map-COL.jpg": "e976d73b31407f8d0967412bf468019ed26a5d5a32cf5811aabff7e816458a65",
+    "examples/models/gltf/LeePerrySmith/LeePerrySmith_License.txt": "7cf4da43a6ae6d32f7f7d063fe129a19468af6f4fe7c53b937f83959709fcb50"
+   }
+  },
+  "openseeface": {
+   "repositorio": "https://github.com/emilianavt/OpenSeeFace.git",
+   "versao": "1.20.4 (pyproject)",
+   "commit": "50c09741897010faad721a218b2bbe14ecad6251",
+   "licenca": "BSD-2-Clause (código e modelos); pasta Licenses com as de terceiros",
+   "sparse": ["/LICENSE", "/Licenses/", "/tracker.py", "/retinaface.py", "/remedian.py", "/similaritytransform.py", "/models/"],
+   "pip": ["onnxruntime==1.32.0", "opencv-python-headless==4.14.0.94", "numpy==2.5.5"],
+   "arquivos": {
+    "LICENSE": "28612834d7ca038a9009550e3869a67e6be3a87c238d997f58c0907e08744146",
+    "tracker.py": "1d2d42b4b5d7c56799d2f3aeb5eb76473683c2b9d5da991cea8ba7ccbcedde69",
+    "retinaface.py": "90d10a28944b13f6f3400f923d3f0e401e0be25131b6a189e2bc1719cfc8a494",
+    "remedian.py": "62d067c519031227185ea8685226337b855fadebb4450901645d3f45d866e73c",
+    "similaritytransform.py": "819f20d8c49f3c5687f007e1a6ee5ba9c915315893cc6233712165b73ab9ada3",
+    "models/lm_model0_opt.onnx": "43c9c58f03701cc15b8423c49b78af348a6397334d348887e0fda59013275c29",
+    "models/lm_model1_opt.onnx": "5bec42b298a24142cdb249a7256d65bc3fc0fbc673fa1752a64f4d7164719c9f",
+    "models/lm_model2_opt.onnx": "16b33ba7d854a0643875ab3da3a620b4b650f2a7f032dd6f634f881cac108304",
+    "models/lm_model3_opt.onnx": "5aa0ab2594acaf2e1d3916a8de592cffeb1f1a7a7f778cad2f37948bff6549d1",
+    "models/lm_modelT_opt.onnx": "b8cc2242b10ff9297cfe1b93a61c1517c79e5c89b0726b0007f91f893c8dadaa",
+    "models/mnv3_detection_opt.onnx": "0e8e4806766d85ab067a52c7af0dcb59eb7f9dfe580b44f20a8e6ab712d89809",
+    "models/mnv3_gaze32_split_opt.onnx": "1d49e9675cfda0cc26a2e7758af2105c50141753c6e538f0dbafcf651a03a6c0",
+    "models/retinaface_640x640_opt.onnx": "c8672bf91ca858d7b51e258ac39e41eb2a03309502ccb868e4fa1e4354dd0f89",
+    "models/priorbox_640x640.json": "cd4f52b281b509ee8e4f056cc49842c52dc35baa71e15a61b93182f0ae6d4763"
+   }
+  },
+  "mediapipe": {
+   "versao": "1.3.0",
+   "licenca": "Apache-2.0",
+   "pip": ["mediapipe==1.3.0"]
+  },
+  "mediapipe_modelo": {
+   "versao": "face_landmarker float16/1",
+   "licenca": "Apache-2.0 (cartões dos modelos)",
+   "baixar": {
+    "face_landmarker.task": {"url": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+                             "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"}
+   }
+  },
+  "cenas_python": {
+   "pip": ["numpy==2.5.5", "pillow==13.0.0"]
+  }
+ }
+}
