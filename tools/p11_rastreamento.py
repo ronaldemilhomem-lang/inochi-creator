@@ -58,7 +58,8 @@ def git_fetch(repo: str, commit: str, paths: list[str] | None, dest: Path) -> No
         subprocess.run(["git", *args], cwd=dest, check=True, capture_output=True, text=True, timeout=900)
     dest.mkdir(parents=True)
     git("init", "-q")
-    git("config", "core.autocrlf", "false")
+    git("config", "core.autocrlf", "false")   # o SHA-256 é dos bytes do repositório, também no Windows
+    git("config", "core.eol", "lf")           # o three.js marca texto com text=auto
     git("remote", "add", "origin", repo)
     if paths:
         git("config", "core.sparseCheckout", "true")
@@ -586,7 +587,8 @@ def main(argv: list[str] | None = None) -> int:
                                                             for k, v in summ["rastreadores"].items()}, ensure_ascii=False))
         ok = (all("erro" not in v for v in report["rastreadores"].values())
               and all("erro" not in v for k, v in report.get("campo_teste", {}).items() if isinstance(v, dict))
-              and all(v.get("fonte", {}).get("sha256_ok") for v in report["rastreadores"].values()))
+              and all(v.get("fonte", {}).get("sha256_ok") for v in report["rastreadores"].values())
+              and report.get("cenas", {}).get("cabeca", {}).get("sha256_ok", True))
         return 0 if ok else 1
     if args.command == "resumo":
         text = json.dumps(summary(json.loads(args.report.read_text(encoding="utf-8"))), ensure_ascii=False, indent=1)
