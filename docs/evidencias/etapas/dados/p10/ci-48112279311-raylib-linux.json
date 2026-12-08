@@ -1,0 +1,68 @@
+{
+ "schema_version": 1,
+ "stage": "P10",
+ "sistema": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+ "raylib": {
+  "repositorio": "https://github.com/raysan5/raylib.git",
+  "commit": "02566453880e06bec97f5b8160fa6fe1e98397ca",
+  "versao": "6.2",
+  "sha256_ok": true,
+  "arquivos": {
+   "LICENSE": true,
+   "src/raylib.h": true,
+   "src/rlgl.h": true,
+   "src/rcore.c": true,
+   "src/rmodels.c": true,
+   "src/rshapes.c": true,
+   "src/rtextures.c": true,
+   "src/rtext.c": true,
+   "src/rglfw.c": true,
+   "src/external/cgltf.h": true
+  }
+ },
+ "compilador": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+ "s_compilar": 19.3,
+ "compilou": true,
+ "tamanho_executavel": 1400792,
+ "linhas_fonte": 325470,
+ "saida_codigo": 0,
+ "ms_iniciar": 4400.214,
+ "ms_carregar": 12.857,
+ "malhas": 8,
+ "gl": {
+  "versao": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+  "renderizador": "llvmpipe (LLVM 20.1.2, 256 bits)"
+ },
+ "memoria": {
+  "antes": 3764224,
+  "depois_de_iniciar": 103448576,
+  "depois_de_carregar": 106524672,
+  "depois_dos_casos": 115965952
+ },
+ "projecao": {
+  "marcos_inteiros_erro_max_px": 0.17091086899271965,
+  "marcos_inteiros_erro_medio_px": 0.06385290812061463,
+  "marcos_inteiros_erro_p95_px": 0.12446357841201912,
+  "area_medida_sobre_esperada": [
+   0.9685950837337481,
+   1.0144767351482462
+  ],
+  "pior": {
+   "erro_px": 0.17091086899271965,
+   "angulos": [
+    -45,
+    0,
+    -20
+   ],
+   "perspectiva": true,
+   "marco": "olho_direito"
+  },
+  "inteiro": 429,
+  "inteiro_sem_pixel": 0,
+  "parcial": 55,
+  "oculto_ok": 34,
+  "oculto_aparece": 0,
+  "ms_render_primeiro": 337.444,
+  "ms_render_mediana": 2.045
+ }
+}

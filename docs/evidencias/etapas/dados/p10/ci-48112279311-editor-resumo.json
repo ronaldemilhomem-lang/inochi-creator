@@ -1,0 +1,239 @@
+{
+ "processo": {
+  "exit_code": 0,
+  "timeout": false,
+  "concluido": true,
+  "crashdumps": [],
+  "relatorios_de_erro": []
+ },
+ "falhas": [],
+ "mensagens_do_mesa": {
+  "Mesa: error: GL_INVALID_OPERATION in glDrawBuffers(unsupported buffer GL_COLOR_ATTACHMENT0)": 22,
+  "Mesa: error: 7 similar GL_INVALID_OPERATION errors": 2,
+  "Mesa: error: GL_INVALID_OPERATION in glFramebufferTexture2D(window-system framebuffer)": 1,
+  "Mesa: error: GL_INVALID_OPERATION in glFramebufferTexture2D(non-existent texture 1)": 1
+ },
+ "boneco": "Aka.inx",
+ "carga": {
+  "vertices": 2818,
+  "triangulos": 5088,
+  "primitivas": 8,
+  "ms_leitura": 0.532,
+  "ms_envio": 2.648,
+  "memoria_antes": 614281216,
+  "memoria_depois": 616808448
+ },
+ "projecao": {
+  "marcos_inteiros_erro_max_px": 0.17095749975860933,
+  "marcos_inteiros_erro_medio_px": 0.06385375022453353,
+  "marcos_inteiros_erro_p95_px": 0.12451168912836597,
+  "area_medida_sobre_esperada": [
+   0.9685950837337481,
+   1.0144767351482462
+  ],
+  "pior": {
+   "erro_px": 0.17095749975860933,
+   "angulos": [
+    45,
+    0,
+    20
+   ],
+   "perspectiva": true,
+   "marco": "olho_esquerdo"
+  },
+  "inteiro": 429,
+  "inteiro_sem_pixel": 0,
+  "parcial": 55,
+  "oculto_ok": 34,
+  "oculto_aparece": 0,
+  "ms_render_mediana": 1.15,
+  "ms_leitura_mediana": 0.686,
+  "erros_antes": [
+   1282
+  ],
+  "erros_gl": []
+ },
+ "conflito": {
+  "casos": 5,
+  "iguais": 5,
+  "estados_conferidos": 58,
+  "pixels_da_cena": 192030,
+  "viewport": [
+   917,
+   689
+  ],
+  "base_bytes_diferentes": 0,
+  "fisica_parada": true,
+  "automacoes_paradas": 0,
+  "bytes_diferentes": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "estado_diferente": [],
+  "erros_antes": [
+   1282
+  ],
+  "erros_inochi2d": [
+   1282,
+   1282,
+   1282,
+   1282,
+   1282,
+   1282,
+   1282,
+   1282,
+   1282,
+   1282,
+   1282
+  ],
+  "erros_captura": [],
+  "erros_ref3d": []
+ },
+ "controle": {
+  "bytes_diferentes": 513770,
+  "estado_diferente": [
+   "POLYGON_MODE"
+  ]
+ },
+ "ciclos_aquecimento": {
+  "ms_por_ciclo": 2.9153033333333336,
+  "memoria_antes": 635506688,
+  "memoria_por_25_ciclos": [
+   637616128,
+   637620224,
+   637624320,
+   637624320,
+   637624320,
+   637624320,
+   637624320,
+   637628416,
+   637628416,
+   637628416,
+   637628416,
+   637624320
+  ],
+  "heap_gc_por_25_ciclos": [
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400
+  ],
+  "objetos_criados": 9900,
+  "objetos_vivos": 0,
+  "erros_antes": [
+   1282
+  ],
+  "erros_gl": [],
+  "kb_por_ciclo": 6.8933333333333335
+ },
+ "ciclos_programa_proprio": {
+  "ms_por_ciclo": 47.60201333333333,
+  "memoria_antes": 635514880,
+  "memoria_por_25_ciclos": [
+   638996480,
+   639516672,
+   639516672,
+   639516672,
+   639516672,
+   639516672,
+   639516672,
+   639516672,
+   639516672,
+   639512576,
+   639516672,
+   639512576
+  ],
+  "heap_gc_por_25_ciclos": [
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400
+  ],
+  "objetos_criados": 10800,
+  "objetos_vivos": 0,
+  "erros_antes": [
+   1282
+  ],
+  "erros_gl": [],
+  "kb_por_ciclo": 13.013333333333334
+ },
+ "ciclos": {
+  "ms_por_ciclo": 2.727123333333333,
+  "memoria_antes": 637075456,
+  "memoria_por_25_ciclos": [
+   639184896,
+   639184896,
+   639184896,
+   639188992,
+   639184896,
+   639188992,
+   639184896,
+   639184896,
+   639184896,
+   639184896,
+   639184896,
+   639188992
+  ],
+  "heap_gc_por_25_ciclos": [
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400,
+   26214400
+  ],
+  "objetos_criados": 9900,
+  "objetos_vivos": 0,
+  "erros_antes": [
+   1282
+  ],
+  "erros_gl": [],
+  "kb_por_ciclo": 6.88
+ },
+ "vazamento": {
+  "kb_alocados_por_ciclo": 2729.703125,
+  "kb_crescidos_por_ciclo_depois_do_aquecimento": 9.946666666666667,
+  "fracao": 0.003643863896982082
+ },
+ "quadro_sem_painel": {
+  "ms_mediana": 48.906,
+  "ms_max": 51.144,
+  "vertices": 8796
+ },
+ "quadro_com_painel": {
+  "ms_mediana": 52.556,
+  "ms_max": 53.568,
+  "vertices": 8968
+ },
+ "painel_ms_render_mediana": 0.522,
+ "fim": {
+  "objetos_vivos": 0,
+  "programa_comum_vivo": false,
+  "erros_gl": []
+ }
+}

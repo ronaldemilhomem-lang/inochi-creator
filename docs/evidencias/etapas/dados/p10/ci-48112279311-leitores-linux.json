@@ -1,0 +1,455 @@
+{
+ "schema_version": 1,
+ "stage": "P10",
+ "sistema": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+ "leitores": {
+  "fastgltf": {
+   "repositorio": "https://github.com/spnda/fastgltf.git",
+   "commit": "b19b9b410bfe17be11cb64819b59ad1f6a9a18e2",
+   "versao": "v1.0.2",
+   "sha256_ok": true,
+   "arquivos": {
+    "LICENSE.md": true,
+    "src/base64.cpp": true,
+    "src/io.cpp": true,
+    "src/parser.cpp": true,
+    "src/uri.cpp": true,
+    "src/validate.cpp": true,
+    "src/crc32.cpp": true,
+    "include/fastgltf/core.hpp": true,
+    "include/fastgltf/tools.hpp": true,
+    "include/fastgltf/types.hpp": true
+   },
+   "simdjson": {
+    "versao": "5.3.0",
+    "sha256_ok": true,
+    "arquivos": {
+     "simdjson.h": true,
+     "simdjson.cpp": true
+    }
+   },
+   "simdutf": {
+    "versao": "9.3.3",
+    "sha256_ok": true,
+    "arquivos": {
+     "simdutf.h": true,
+     "simdutf.cpp": true
+    }
+   },
+   "compilou": true,
+   "s_compilar": 84.2,
+   "linhas_fonte": {
+    "biblioteca": 12351,
+    "simdjson": 338489,
+    "simdutf": 88306
+   },
+   "tamanho_executavel": 1512400,
+   "leitura": [
+    {
+     "arquivo": "cabeca.glb",
+     "leitor": "fastgltf",
+     "ok": true,
+     "vertices": 2818,
+     "triangulos": 5088,
+     "primitivas": 8,
+     "ms": 0.0971
+    },
+    {
+     "arquivo": "Box.glb",
+     "leitor": "fastgltf",
+     "ok": true,
+     "vertices": 24,
+     "triangulos": 12,
+     "primitivas": 1,
+     "ms": 0.0071
+    },
+    {
+     "arquivo": "Duck.glb",
+     "leitor": "fastgltf",
+     "ok": true,
+     "vertices": 2399,
+     "triangulos": 4212,
+     "primitivas": 1,
+     "ms": 0.1571
+    },
+    {
+     "arquivo": "DamagedHelmet.glb",
+     "leitor": "fastgltf",
+     "ok": true,
+     "vertices": 14556,
+     "triangulos": 15452,
+     "primitivas": 1,
+     "ms": 3.6421
+    },
+    {
+     "arquivo": "Fox.glb",
+     "leitor": "fastgltf",
+     "ok": true,
+     "vertices": 1728,
+     "triangulos": 576,
+     "primitivas": 1,
+     "ms": 0.0567
+    },
+    {
+     "arquivo": "BoxInterleaved.gltf",
+     "leitor": "fastgltf",
+     "ok": true,
+     "vertices": 24,
+     "triangulos": 12,
+     "primitivas": 1,
+     "ms": 0.0174
+    },
+    {
+     "arquivo": "SimpleSparseAccessor.gltf",
+     "leitor": "fastgltf",
+     "ok": true,
+     "vertices": 14,
+     "triangulos": 12,
+     "primitivas": 1,
+     "ms": 0.0151
+    }
+   ],
+   "hostis": {
+    "ok": 4,
+    "erro": 12,
+    "falha": 0,
+    "queda": 3,
+    "quedas": [
+     "h_no_em_ciclo.gltf",
+     "h_filho_inexistente.gltf",
+     "h_cadeia_de_nos_longa.gltf"
+    ],
+    "por_arquivo": {
+     "h_valido.gltf": "ok",
+     "h_no_em_ciclo.gltf": "queda",
+     "h_filho_inexistente.gltf": "queda",
+     "h_malha_inexistente.gltf": "erro",
+     "h_acessor_alem_da_vista.gltf": "erro",
+     "h_vista_alem_do_buffer.gltf": "erro",
+     "h_contagem_enorme.gltf": "erro",
+     "h_indice_alem_dos_vertices.gltf": "erro",
+     "h_deslocamento_desalinhado.gltf": "erro",
+     "h_passo_menor_que_o_elemento.gltf": "ok",
+     "h_esparso_fora.gltf": "ok",
+     "h_base64_quebrado.gltf": "erro",
+     "h_tipo_errado_em_position.gltf": "erro",
+     "h_cena_inexistente.gltf": "erro",
+     "h_chave_repetida.gltf": "ok",
+     "h_lixo_depois_do_json.gltf": "erro",
+     "h_json_aninhado_fundo.gltf": "erro",
+     "h_cadeia_de_nos_longa.gltf": "queda",
+     "h_glb_tamanho_mentido.glb": "erro"
+    },
+    "arquivos": 19,
+    "veredito": {
+     "aceitou_invalido": [
+      "h_chave_repetida.gltf",
+      "h_esparso_fora.gltf",
+      "h_passo_menor_que_o_elemento.gltf"
+     ],
+     "recusou_valido": [
+      "h_json_aninhado_fundo.gltf"
+     ],
+     "quedas_ou_falhas": [
+      "h_cadeia_de_nos_longa.gltf",
+      "h_filho_inexistente.gltf",
+      "h_no_em_ciclo.gltf"
+     ]
+    }
+   },
+   "fuzz": {
+    "ok": 70,
+    "erro": 430,
+    "falha": 0,
+    "queda": 0,
+    "quedas": [],
+    "arquivos": 500
+   }
+  },
+  "cgltf": {
+   "repositorio": "https://github.com/jkuhlmann/cgltf.git",
+   "commit": "360db1a95480fe102ae9c69b27c5d101167ff5ba",
+   "versao": "v1.15",
+   "sha256_ok": true,
+   "arquivos": {
+    "LICENSE": true,
+    "cgltf.h": true
+   },
+   "compilou": true,
+   "s_compilar": 3.5,
+   "linhas_fonte": {
+    "biblioteca": 7175
+   },
+   "tamanho_executavel": 112760,
+   "leitura": [
+    {
+     "arquivo": "cabeca.glb",
+     "leitor": "cgltf",
+     "ok": true,
+     "vertices": 2818,
+     "triangulos": 5088,
+     "primitivas": 8,
+     "ms": 0.0614
+    },
+    {
+     "arquivo": "Box.glb",
+     "leitor": "cgltf",
+     "ok": true,
+     "vertices": 24,
+     "triangulos": 12,
+     "primitivas": 1,
+     "ms": 0.0075
+    },
+    {
+     "arquivo": "Duck.glb",
+     "leitor": "cgltf",
+     "ok": true,
+     "vertices": 2399,
+     "triangulos": 4212,
+     "primitivas": 1,
+     "ms": 0.0413
+    },
+    {
+     "arquivo": "DamagedHelmet.glb",
+     "leitor": "cgltf",
+     "ok": true,
+     "vertices": 14556,
+     "triangulos": 15452,
+     "primitivas": 1,
+     "ms": 0.1167
+    },
+    {
+     "arquivo": "Fox.glb",
+     "leitor": "cgltf",
+     "ok": true,
+     "vertices": 1728,
+     "triangulos": 576,
+     "primitivas": 1,
+     "ms": 0.097
+    },
+    {
+     "arquivo": "BoxInterleaved.gltf",
+     "leitor": "cgltf",
+     "ok": true,
+     "vertices": 24,
+     "triangulos": 12,
+     "primitivas": 1,
+     "ms": 0.0214
+    },
+    {
+     "arquivo": "SimpleSparseAccessor.gltf",
+     "leitor": "cgltf",
+     "ok": true,
+     "vertices": 14,
+     "triangulos": 12,
+     "primitivas": 1,
+     "ms": 0.0144
+    }
+   ],
+   "hostis": {
+    "ok": 6,
+    "erro": 13,
+    "falha": 0,
+    "queda": 0,
+    "quedas": [],
+    "por_arquivo": {
+     "h_valido.gltf": "ok",
+     "h_no_em_ciclo.gltf": "erro",
+     "h_filho_inexistente.gltf": "erro",
+     "h_malha_inexistente.gltf": "erro",
+     "h_acessor_alem_da_vista.gltf": "erro",
+     "h_vista_alem_do_buffer.gltf": "erro",
+     "h_contagem_enorme.gltf": "erro",
+     "h_indice_alem_dos_vertices.gltf": "erro",
+     "h_deslocamento_desalinhado.gltf": "erro",
+     "h_passo_menor_que_o_elemento.gltf": "ok",
+     "h_esparso_fora.gltf": "erro",
+     "h_base64_quebrado.gltf": "erro",
+     "h_tipo_errado_em_position.gltf": "erro",
+     "h_cena_inexistente.gltf": "erro",
+     "h_chave_repetida.gltf": "ok",
+     "h_lixo_depois_do_json.gltf": "ok",
+     "h_json_aninhado_fundo.gltf": "ok",
+     "h_cadeia_de_nos_longa.gltf": "ok",
+     "h_glb_tamanho_mentido.glb": "erro"
+    },
+    "arquivos": 19,
+    "veredito": {
+     "aceitou_invalido": [
+      "h_chave_repetida.gltf",
+      "h_lixo_depois_do_json.gltf",
+      "h_passo_menor_que_o_elemento.gltf"
+     ],
+     "recusou_valido": [],
+     "quedas_ou_falhas": []
+    }
+   },
+   "fuzz": {
+    "ok": 85,
+    "erro": 415,
+    "falha": 0,
+    "queda": 0,
+    "quedas": [],
+    "arquivos": 500
+   }
+  },
+  "d": {
+   "compilador": "LDC - the LLVM D compiler (1.40.0):",
+   "compilou": true,
+   "unittest_ok": true,
+   "s_compilar": 4.0,
+   "linhas_fonte": {
+    "biblioteca": 471
+   },
+   "tamanho_executavel": 1417688,
+   "leitura": [
+    {
+     "arquivo": "cabeca.glb",
+     "ok": true,
+     "vertices": 2818,
+     "triangulos": 5088,
+     "primitivas": 8,
+     "ms": 0.242,
+     "ignorados": []
+    },
+    {
+     "arquivo": "Box.glb",
+     "ok": true,
+     "vertices": 24,
+     "triangulos": 12,
+     "primitivas": 1,
+     "ms": 0.042,
+     "ignorados": []
+    },
+    {
+     "arquivo": "Duck.glb",
+     "ok": true,
+     "vertices": 2399,
+     "triangulos": 4212,
+     "primitivas": 1,
+     "ms": 0.207,
+     "ignorados": [
+      "cameras",
+      "textures",
+      "images"
+     ]
+    },
+    {
+     "arquivo": "DamagedHelmet.glb",
+     "ok": true,
+     "vertices": 14556,
+     "triangulos": 15452,
+     "primitivas": 1,
+     "ms": 0.717,
+     "ignorados": [
+      "textures",
+      "images"
+     ]
+    },
+    {
+     "arquivo": "Fox.glb",
+     "ok": true,
+     "vertices": 1728,
+     "triangulos": 576,
+     "primitivas": 1,
+     "ms": 0.543,
+     "ignorados": [
+      "animations",
+      "skins",
+      "textures",
+      "images"
+     ]
+    },
+    {
+     "arquivo": "BoxInterleaved.gltf",
+     "ok": true,
+     "vertices": 24,
+     "triangulos": 12,
+     "primitivas": 1,
+     "ms": 0.064,
+     "ignorados": []
+    },
+    {
+     "arquivo": "SimpleSparseAccessor.gltf",
+     "ok": true,
+     "vertices": 14,
+     "triangulos": 12,
+     "primitivas": 1,
+     "ms": 0.047,
+     "ignorados": []
+    }
+   ],
+   "hostis": {
+    "ok": 1,
+    "erro": 18,
+    "falha": 0,
+    "queda": 0,
+    "quedas": [],
+    "por_arquivo": {
+     "h_valido.gltf": "ok",
+     "h_no_em_ciclo.gltf": "erro",
+     "h_filho_inexistente.gltf": "erro",
+     "h_malha_inexistente.gltf": "erro",
+     "h_acessor_alem_da_vista.gltf": "erro",
+     "h_vista_alem_do_buffer.gltf": "erro",
+     "h_contagem_enorme.gltf": "erro",
+     "h_indice_alem_dos_vertices.gltf": "erro",
+     "h_deslocamento_desalinhado.gltf": "erro",
+     "h_passo_menor_que_o_elemento.gltf": "erro",
+     "h_esparso_fora.gltf": "erro",
+     "h_base64_quebrado.gltf": "erro",
+     "h_tipo_errado_em_position.gltf": "erro",
+     "h_cena_inexistente.gltf": "erro",
+     "h_chave_repetida.gltf": "erro",
+     "h_lixo_depois_do_json.gltf": "erro",
+     "h_json_aninhado_fundo.gltf": "erro",
+     "h_cadeia_de_nos_longa.gltf": "erro",
+     "h_glb_tamanho_mentido.glb": "erro"
+    },
+    "arquivos": 19,
+    "veredito": {
+     "aceitou_invalido": [],
+     "recusou_valido": [
+      "h_cadeia_de_nos_longa.gltf",
+      "h_json_aninhado_fundo.gltf"
+     ],
+     "quedas_ou_falhas": []
+    }
+   },
+   "fuzz": {
+    "ok": 67,
+    "erro": 433,
+    "falha": 0,
+    "queda": 0,
+    "quedas": [],
+    "arquivos": 500
+   }
+  }
+ },
+ "compilador": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+ "modelos_exemplo": {
+  "repositorio": "https://github.com/KhronosGroup/glTF-Sample-Assets.git",
+  "commit": "e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea",
+  "versao": null,
+  "sha256_ok": true,
+  "arquivos": {
+   "Models/Box/glTF-Binary/Box.glb": true,
+   "Models/Duck/glTF-Binary/Duck.glb": true,
+   "Models/DamagedHelmet/glTF-Binary/DamagedHelmet.glb": true,
+   "Models/Fox/glTF-Binary/Fox.glb": true,
+   "Models/BoxInterleaved/glTF/BoxInterleaved.gltf": true,
+   "Models/BoxInterleaved/glTF/BoxInterleaved.bin": true,
+   "Models/SimpleSparseAccessor/glTF/SimpleSparseAccessor.gltf": true,
+   "Models/SimpleSparseAccessor/glTF/SimpleSparseAccessor.bin": true
+  }
+ },
+ "fuzz_comparacao": {
+  "aceitos_por_todos": 63,
+  "so_fastgltf_aceita": 0,
+  "so_cgltf_aceita": 11,
+  "so_d_aceita": 0,
+  "fastgltf_recusa_e_outro_aceita": 15,
+  "cgltf_recusa_e_outro_aceita": 0,
+  "d_recusa_e_outro_aceita": 18
+ }
+}
