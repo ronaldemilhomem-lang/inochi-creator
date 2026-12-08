@@ -484,3 +484,25 @@ unittest {
     foreach (i; 0 .. 121) maior = max(maior, abs(a[i].x - b[2 * i].x), abs(a[i].y - b[2 * i].y));
     assert(maior < 1e-3, "passo fixo depende do FPS");
 }
+
+unittest {
+    // XPBD: gravidade inclinada 30° e vento lateral: a corrente para no ângulo da força resultante
+    import std.math : atan, tan;
+    Config c;
+    c.amortAngulo = 1;
+    Quadro[] qs;
+    foreach (i; 0 .. 60 * 8 + 1) qs ~= Quadro(i / 60.0, V2(0, 0));
+    double anguloFinal(Xpbd x) {
+        auto out_ = passoFixo(x, qs, 1.0 / 480);
+        return atan2(cast(double) out_[$ - 1].x, cast(double) out_[$ - 1].y) * 180 / PI;
+    }
+    assert(abs(anguloFinal(new Xpbd(c, V2(0, 0), 1, sin(PI / 6), cos(PI / 6))) - 30) < 0.5);
+    auto v = new Xpbd(c, V2(0, 0), 4);
+    v.ventoX = c.g() * tan(20 * PI / 180);
+    assert(abs(anguloFinal(v) - 20) < 0.5, "vento");
+    // rajada: oscila em volta e não diverge
+    auto r = new Xpbd(c, V2(0, 0), 4);
+    r.ventoX = c.g() * 0.3;
+    r.rajada = 0.5;
+    foreach (p; passoFixo(r, qs, 1.0 / 480)) assert(isFinite(p.x) && abs(p.x) < c.L() && p.y > 0);
+}
