@@ -29,11 +29,12 @@ class PlanValidationTests(unittest.TestCase):
         result = validate(self.steps, self.audit, ROOT)
         self.assertEqual((result["etapas"], result["pendencias"]), (100, 89))
         # Q01 concluída em 02/12/2026 e A06 em 03/12/2026: os protótipos P05 a P19 e a Q04 ficam
-        # liberados. A P04 foi concluída em 04/12/2026, a P05 e a P06 em 06/12/2026 e a P07 em
-        # 07/12/2026; elas saem da lista, e a P08 (curvas, depende da P07) entra.
-        for stage in ("P08", "P19", "Q04"):
+        # liberados. A P04 foi concluída em 04/12/2026, a P05 e a P06 em 06/12/2026 e a P07 e a
+        # P08 em 07/12/2026; elas saem da lista. A P08 não libera etapa nova (a G03 também
+        # depende da G02).
+        for stage in ("P09", "P19", "Q04"):
             self.assertIn(stage, result["liberadas"])
-        for stage in ("Q01", "A06", "P04", "P05", "P06", "P07"):
+        for stage in ("Q01", "A06", "P04", "P05", "P06", "P07", "P08", "G03"):
             self.assertNotIn(stage, result["liberadas"])
 
     def test_rejects_missing_roadmap_step(self):

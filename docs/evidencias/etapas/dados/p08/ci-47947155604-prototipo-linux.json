@@ -1,0 +1,573 @@
+{
+ "schema_version": 1,
+ "stage": "P08",
+ "sistema": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+ "compilador": "LDC - the LLVM D compiler (1.40.0):",
+ "unittest_ok": true,
+ "unittest_saida": "2 modules passed unittests",
+ "executavel_ok": true,
+ "executavel_erro": "",
+ "analise": {
+  "bezier_limiar_monotonia": 1.500000029997116,
+  "bezier_limiar_saturacao": 4.500000000005333,
+  "bezier_tensao": [
+   {
+    "desvio_max_do_linear": 0.09622514247894287,
+    "fracao_presa": 0.0,
+    "h_max": 1.0,
+    "h_min": 0.0,
+    "monotona": true,
+    "satura": false,
+    "tensao": 0.0
+   },
+   {
+    "desvio_max_do_linear": 0.048112571239471436,
+    "fracao_presa": 0.0,
+    "h_max": 1.0,
+    "h_min": 0.0,
+    "monotona": true,
+    "satura": false,
+    "tensao": 0.25
+   },
+   {
+    "desvio_max_do_linear": 1.1920928955078125e-07,
+    "fracao_presa": 0.0,
+    "h_max": 1.0,
+    "h_min": 0.0,
+    "monotona": true,
+    "satura": false,
+    "tensao": 0.5
+   },
+   {
+    "desvio_max_do_linear": 0.04811263084411621,
+    "fracao_presa": 0.0,
+    "h_max": 1.0,
+    "h_min": 0.0,
+    "monotona": true,
+    "satura": false,
+    "tensao": 0.75
+   },
+   {
+    "desvio_max_do_linear": 0.09622514247894287,
+    "fracao_presa": 0.0,
+    "h_max": 1.0,
+    "h_min": 0.0,
+    "monotona": true,
+    "satura": false,
+    "tensao": 1.0
+   },
+   {
+    "desvio_max_do_linear": 0.1924501657485962,
+    "fracao_presa": 0.0,
+    "h_max": 1.0,
+    "h_min": 0.0,
+    "monotona": true,
+    "satura": false,
+    "tensao": 1.5
+   },
+   {
+    "desvio_max_do_linear": 0.24056273698806763,
+    "fracao_presa": 0.0,
+    "h_max": 1.0,
+    "h_min": 0.0,
+    "monotona": false,
+    "satura": false,
+    "tensao": 1.75
+   },
+   {
+    "desvio_max_do_linear": 0.2886751890182495,
+    "fracao_presa": 0.0,
+    "h_max": 1.0,
+    "h_min": 0.0,
+    "monotona": false,
+    "satura": false,
+    "tensao": 2.0
+   },
+   {
+    "desvio_max_do_linear": 0.4811252951622009,
+    "fracao_presa": 0.0,
+    "h_max": 1.0,
+    "h_min": 0.0,
+    "monotona": false,
+    "satura": false,
+    "tensao": 3.0
+   },
+   {
+    "desvio_max_do_linear": 0.7698005437850952,
+    "fracao_presa": 0.0,
+    "h_max": 1.0,
+    "h_min": 0.0,
+    "monotona": false,
+    "satura": false,
+    "tensao": 4.5
+   },
+   {
+    "desvio_max_do_linear": 0.833299994468689,
+    "fracao_presa": 0.33336666333366666,
+    "h_max": 1.0940375328063965,
+    "h_min": -0.09403860569000244,
+    "monotona": false,
+    "satura": true,
+    "tensao": 5.0
+   },
+   {
+    "desvio_max_do_linear": 0.8805000185966492,
+    "fracao_presa": 0.5221477852214779,
+    "h_max": 1.2833493947982788,
+    "h_min": -0.2833503484725952,
+    "monotona": false,
+    "satura": true,
+    "tensao": 6.0
+   },
+   {
+    "desvio_max_do_linear": 0.9401999711990356,
+    "fracao_presa": 0.7609239076092391,
+    "h_max": 2.0473363399505615,
+    "h_min": -1.047337532043457,
+    "monotona": false,
+    "satura": true,
+    "tensao": 10.0
+   }
+  ],
+  "bordas": {
+   "antes_da_primeira": 0.0,
+   "depois_da_ultima": 2.0,
+   "nearest_em_5": 0.0,
+   "nearest_em_5_001": 1.0,
+   "stepped_continuo_q_valor_em_q_e_q_mais_0_001": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ],
+    [
+     9.0,
+     0.0,
+     0.0
+    ],
+    [
+     10.0,
+     0.0,
+     1.0
+    ],
+    [
+     11.0,
+     1.0,
+     1.0
+    ],
+    [
+     12.0,
+     1.0,
+     1.0
+    ]
+   ],
+   "stepped_travado_q_valor": [
+    [
+     8.0,
+     0.0
+    ],
+    [
+     9.0,
+     0.0
+    ],
+    [
+     10.0,
+     0.0
+    ],
+    [
+     11.0,
+     1.0
+    ],
+    [
+     12.0,
+     1.0
+    ]
+   ],
+   "stepped_ultima_chave_em_20": 1.0
+  },
+  "cubic_espacamento": {
+   "chaves": "0, 10, 100, 110 com valor = quadro (uma reta)",
+   "maior_desvio_da_reta": 6.313905715942383,
+   "nova_automatica_maior_desvio": 4.263256414560601e-14,
+   "velocidade_antes_10": 4.814689636230469,
+   "velocidade_depois_10": 0.5592460632324219,
+   "velocidade_meio_10_100": 1.220703125
+  },
+  "ultrapassagem": {
+   "automatica_excesso_max": 13.103353810911925,
+   "automatica_fora": 5983,
+   "cubic_original_excesso_max": 0.21507084369659424,
+   "cubic_original_fora": 5716,
+   "limitada_excesso_max": 0.0,
+   "limitada_fora": 0,
+   "trechos": 11000
+  }
+ },
+ "conversao": {
+  "do_original": [
+   {
+    "amostras": 458324,
+    "chaves_novas": 3950,
+    "chaves_originais": 2125,
+    "diferentes_continuo": 0,
+    "diferentes_travado": 0,
+    "erro_max_continuo": 0.0,
+    "erro_max_travado": 0.0,
+    "modo": "Nearest",
+    "tensao": [
+     0.0,
+     1.0
+    ],
+    "trilhas": 300
+   },
+   {
+    "amostras": 431540,
+    "chaves_novas": 1999,
+    "chaves_originais": 1999,
+    "diferentes_continuo": 0,
+    "diferentes_travado": 0,
+    "erro_max_continuo": 1.1881715367145773e-07,
+    "erro_max_travado": 1.0927518201420128e-07,
+    "modo": "Linear",
+    "tensao": [
+     0.0,
+     1.0
+    ],
+    "trilhas": 300
+   },
+   {
+    "amostras": 448588,
+    "chaves_novas": 2098,
+    "chaves_originais": 2098,
+    "diferentes_continuo": 0,
+    "diferentes_travado": 0,
+    "erro_max_continuo": 0.0,
+    "erro_max_travado": 0.0,
+    "modo": "Stepped",
+    "tensao": [
+     0.0,
+     1.0
+    ],
+    "trilhas": 300
+   },
+   {
+    "amostras": 469556,
+    "chaves_novas": 2153,
+    "chaves_originais": 2153,
+    "diferentes_continuo": 0,
+    "diferentes_travado": 0,
+    "erro_max_continuo": 6.821286381297753e-07,
+    "erro_max_travado": 6.491136198549796e-07,
+    "modo": "Cubic",
+    "tensao": [
+     0.0,
+     1.0
+    ],
+    "trilhas": 300
+   },
+   {
+    "amostras": 456628,
+    "chaves_novas": 2146,
+    "chaves_originais": 2146,
+    "diferentes_continuo": 0,
+    "diferentes_travado": 0,
+    "erro_max_continuo": 2.04770846223834e-06,
+    "erro_max_travado": 1.7018693279080566e-06,
+    "modo": "Bezier",
+    "tensao": [
+     0.0,
+     4.5
+    ],
+    "trilhas": 300
+   },
+   {
+    "amostras": 452636,
+    "chaves_novas": 9390,
+    "chaves_originais": 2118,
+    "diferentes_continuo": 0,
+    "diferentes_travado": 0,
+    "erro_max_continuo": 5.351449585633272e-06,
+    "erro_max_travado": 3.837650454308061e-06,
+    "modo": "Bezier",
+    "tensao": [
+     4.5,
+     10.0
+    ],
+    "trilhas": 300
+   },
+   {
+    "amostras": 463876,
+    "chaves_novas": 9775,
+    "chaves_originais": 2195,
+    "diferentes_continuo": 341,
+    "diferentes_travado": 8,
+    "erro_max_continuo": 3.564379624515501e-05,
+    "erro_max_travado": 1.112432992367296e-05,
+    "modo": "Bezier",
+    "tensao": [
+     10.0,
+     100.0
+    ],
+    "trilhas": 300
+   }
+  ],
+  "para_original": [
+   {
+    "chaves_antes": 616,
+    "chaves_depois": 616,
+    "curvas": 100,
+    "erro_entre_quadros_max": 1.238398412706232e-07,
+    "erro_entre_quadros_mediana": 8.561752373736908e-08,
+    "erro_max_nos_quadros": 1.1352416706689183e-07,
+    "exatas": 100,
+    "tipo": "linear_em_quadros"
+   },
+   {
+    "chaves_antes": 659,
+    "chaves_depois": 659,
+    "curvas": 100,
+    "erro_entre_quadros_max": 2.972273249746138e-08,
+    "erro_entre_quadros_mediana": 2.4107967400155417e-08,
+    "erro_max_nos_quadros": 2.972273249746138e-08,
+    "exatas": 100,
+    "tipo": "constante_em_quadros"
+   },
+   {
+    "chaves_antes": 699,
+    "chaves_depois": 18647,
+    "curvas": 100,
+    "erro_entre_quadros_max": 0.4304493200015018,
+    "erro_entre_quadros_mediana": 0.03871211949996112,
+    "erro_max_nos_quadros": 5.914079381774684e-08,
+    "exatas": 0,
+    "tipo": "bezier_em_quadros"
+   },
+   {
+    "chaves_antes": 686,
+    "chaves_depois": 17534,
+    "curvas": 100,
+    "erro_entre_quadros_max": 0.8239431331181377,
+    "erro_entre_quadros_mediana": 0.06402801553206838,
+    "erro_max_nos_quadros": 5.923619972314498e-08,
+    "exatas": 0,
+    "tipo": "bezier_fora_do_quadro"
+   }
+  ],
+  "stepped_semantica_nova": {
+   "chaves": 670,
+   "quadros_que_mudam": 570,
+   "quadros_travados": 18568,
+   "trilhas": 100
+  }
+ },
+ "modelo": {
+  "auto_chaves_internas": 8000,
+  "auto_salto_max_inclinacao_por_megatique": 4.2351647362715017e-16,
+  "bezier_no_tempo": {
+   "erro_max_tempo_tiques": 0.0078125,
+   "iteracoes_max": 17,
+   "iteracoes_media": 5.471307,
+   "resolucoes": 1000000
+  },
+  "custo_por_amostra": [
+   {
+    "chaves": 10,
+    "nova_bezier_ns": 20.17,
+    "nova_linear_ns": 27.765,
+    "original_cubic_ns": 14.5,
+    "soma": 21428.143436361133
+   },
+   {
+    "chaves": 100,
+    "nova_bezier_ns": 24.82,
+    "nova_linear_ns": 34.12,
+    "original_cubic_ns": 66.985,
+    "soma": 25328.3577388504
+   },
+   {
+    "chaves": 1000,
+    "nova_bezier_ns": 46.635,
+    "nova_linear_ns": 55.205,
+    "original_cubic_ns": 249.795,
+    "soma": 25708.929179350976
+   },
+   {
+    "chaves": 10000,
+    "nova_bezier_ns": 147.74,
+    "nova_linear_ns": 166.66,
+    "original_cubic_ns": 2126.71,
+    "soma": 25709.786310241558
+   },
+   {
+    "chaves": 36000,
+    "nova_bezier_ns": 222.185,
+    "nova_linear_ns": 235.165,
+    "original_cubic_ns": 7528.12,
+    "soma": 25713.013733372056
+   }
+  ]
+ },
+ "editor": {
+  "aprovados": 11,
+  "casos": [
+   {
+    "caso": "clique_shift_ctrl_e_vazio",
+    "ok": true
+   },
+   {
+    "caso": "caixa_e_caixa_com_shift",
+    "dados": {
+     "caixa": 20,
+     "com_shift": 24
+    },
+    "ok": true
+   },
+   {
+    "caso": "arrastar_preso_ao_quadro_e_alt_livre",
+    "dados": {
+     "quadro": 43.0,
+     "quadro_com_alt": 43.50000119047619
+    },
+    "ok": true
+   },
+   {
+    "caso": "colisao_recusada",
+    "dados": {
+     "quadro": 49.0
+    },
+    "ok": true
+   },
+   {
+    "caso": "alca_alinhada_livre_e_sem_cruzar",
+    "ok": true
+   },
+   {
+    "caso": "trocar_interpolacao_e_desfazer",
+    "dados": {
+     "constantes": 12
+    },
+    "ok": true
+   },
+   {
+    "caso": "modo_automatico_recalcula",
+    "ok": true
+   },
+   {
+    "caso": "apagar_desfazer_refazer",
+    "dados": {
+     "apagadas": 12
+    },
+    "ok": true
+   },
+   {
+    "caso": "zoom_valor_tempo_e_rolagem_ancorados",
+    "ok": true
+   },
+   {
+    "caso": "desfazer_e_refazer_cinco_passos",
+    "dados": {
+     "passos": 5
+    },
+    "ok": true
+   },
+   {
+    "caso": "linear_editada_volta_ao_original",
+    "ok": true
+   }
+  ],
+  "total": 11
+ },
+ "desenho": {
+  "altura": 380.0,
+  "cenarios": [
+   {
+    "chaves_por_curva": 600,
+    "curvas": 8,
+    "linhas": 4945,
+    "losangos": 1200,
+    "ms_parado": 0.024149999999999998,
+    "ms_rolando": 0.23420000000000002,
+    "quadros": 6000,
+    "retangulos": 0,
+    "vista": "tudo"
+   },
+   {
+    "chaves_por_curva": 600,
+    "curvas": 8,
+    "linhas": 2750,
+    "losangos": 80,
+    "ms_parado": 0.011949999999999999,
+    "ms_rolando": 0.0757,
+    "quadros": 6000,
+    "retangulos": 0,
+    "vista": "zoom_64x"
+   },
+   {
+    "chaves_por_curva": 600,
+    "curvas": 8,
+    "ms_arrastando": 0.26389999999999997,
+    "selecionadas": 1,
+    "vista": "tudo_arrastando_uma_chave"
+   },
+   {
+    "chaves_por_curva": 3600,
+    "curvas": 32,
+    "linhas": 150,
+    "losangos": 5760,
+    "ms_parado": 0.19435,
+    "ms_rolando": 3.1528,
+    "quadros": 36000,
+    "retangulos": 35712,
+    "vista": "tudo"
+   },
+   {
+    "chaves_por_curva": 3600,
+    "curvas": 32,
+    "linhas": 9890,
+    "losangos": 1920,
+    "ms_parado": 0.0451,
+    "ms_rolando": 0.3283,
+    "quadros": 36000,
+    "retangulos": 0,
+    "vista": "zoom_64x"
+   },
+   {
+    "chaves_por_curva": 3600,
+    "curvas": 32,
+    "ms_arrastando": 3.2790999999999997,
+    "selecionadas": 1,
+    "vista": "tudo_arrastando_uma_chave"
+   },
+   {
+    "chaves_por_curva": 36000,
+    "curvas": 32,
+    "linhas": 150,
+    "losangos": 5888,
+    "ms_parado": 0.2204,
+    "ms_rolando": 14.40755,
+    "quadros": 36000,
+    "retangulos": 35712,
+    "vista": "tudo"
+   },
+   {
+    "chaves_por_curva": 36000,
+    "curvas": 32,
+    "linhas": 19106,
+    "losangos": 4768,
+    "ms_parado": 0.09125,
+    "ms_rolando": 0.9298500000000001,
+    "quadros": 36000,
+    "retangulos": 0,
+    "vista": "zoom_64x"
+   },
+   {
+    "chaves_por_curva": 36000,
+    "curvas": 32,
+    "ms_arrastando": 15.912799999999999,
+    "selecionadas": 1,
+    "vista": "tudo_arrastando_uma_chave"
+   }
+  ],
+  "largura": 1174.0
+ }
+}

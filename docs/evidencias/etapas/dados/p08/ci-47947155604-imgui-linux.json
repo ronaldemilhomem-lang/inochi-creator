@@ -1,0 +1,261 @@
+{
+ "schema_version": 1,
+ "stage": "P08",
+ "sistema": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+ "candidatos": {
+  "imcurveedit_308daa5": {
+   "repositorio": "https://github.com/CedricGuillemet/ImGuizmo.git",
+   "commit": "308daa584c22357a41ce3a1b8240edec740640fa",
+   "sha256_ok": true,
+   "arquivos": {
+    "ImCurveEdit.cpp": true,
+    "ImCurveEdit.h": true,
+    "LICENSE": true
+   },
+   "esperado": "compila",
+   "compilou": true,
+   "resultado": {
+    "imgui": "1.88 WIP",
+    "widget": "ImCurveEdit",
+    "recursos": {
+     "ctrl_alterna": false,
+     "chave_acompanha_o_cursor": false,
+     "prende_ao_quadro": false,
+     "ganchos_de_desfazer": true,
+     "impede_passar_da_vizinha": false,
+     "delete_apaga": false,
+     "zoom_no_valor": true,
+     "zoom_no_tempo": false,
+     "ctrl_roda_no_tempo": false,
+     "alcas_de_tangente": false,
+     "selecao_compartilhada_entre_editores": true,
+     "bezier_desenha_curva": false
+    },
+    "desenho": [
+     {
+      "cenario": "8x60_smooth",
+      "vertices": 52548,
+      "indices": 126870,
+      "ms_por_quadro": 0.419
+     },
+     {
+      "cenario": "8x600_smooth",
+      "vertices": 532068,
+      "indices": 1283550,
+      "ms_por_quadro": 4.183
+     },
+     {
+      "cenario": "32x3600_smooth",
+      "vertices": 16613524,
+      "indices": 39454026,
+      "ms_por_quadro": 120.726
+     },
+     {
+      "cenario": "32x3600_linear",
+      "vertices": 2620612,
+      "indices": 7969974,
+      "ms_por_quadro": 18.768
+     },
+     {
+      "cenario": "32x36000_linear",
+      "vertices": 26207812,
+      "indices": 79703574,
+      "ms_por_quadro": 188.502
+     }
+    ],
+    "aprovados": 8,
+    "total": 8,
+    "casos": [
+     {
+      "caso": "clique_seleciona_1",
+      "ok": true
+     },
+     {
+      "caso": "shift_clique_soma",
+      "ok": true
+     },
+     {
+      "caso": "caixa_e_caixa_com_shift",
+      "ok": true,
+      "dados": {
+       "caixa": 20,
+       "com_shift": 24
+      }
+     },
+     {
+      "caso": "vazio_limpa",
+      "ok": true
+     },
+     {
+      "caso": "arrastar_chave",
+      "ok": true,
+      "dados": {
+       "quadro": 41.9165,
+       "valor": 0.0868,
+       "begin_edit": 1,
+       "end_edit": 1
+      }
+     },
+     {
+      "caso": "passar_da_vizinha_registrado",
+      "ok": true,
+      "dados": {
+       "quadro": 53.948,
+       "indice": 5
+      }
+     },
+     {
+      "caso": "dois_editores",
+      "ok": true,
+      "dados": {
+       "primeiro": 1,
+       "segundo": 1
+      }
+     },
+     {
+      "caso": "vertices_por_tipo",
+      "ok": true,
+      "dados": {
+       "linear": 332,
+       "bezier": 236,
+       "none": 28,
+       "smooth": 2060
+      }
+     }
+    ]
+   }
+  },
+  "imcurveedit_atual": {
+   "repositorio": "https://github.com/CedricGuillemet/ImGuizmo.git",
+   "commit": "5b473bc30438dc128520b90b688745bca85c4a91",
+   "sha256_ok": true,
+   "arquivos": {
+    "src/ImCurveEdit.cpp": true,
+    "src/ImCurveEdit.h": true,
+    "LICENSE": true
+   },
+   "esperado": "falha",
+   "compilou": false,
+   "erros": [
+    "‘ImGuiChildFlags_FrameStyle’ was not declared in this scope"
+   ]
+  },
+  "implot_v0_16": {
+   "repositorio": "https://github.com/epezent/implot.git",
+   "commit": "18c72431f8265e2b0b5378a3a73d8a883b2175ff",
+   "sha256_ok": true,
+   "arquivos": {
+    "implot.cpp": true,
+    "implot.h": true,
+    "implot_internal.h": true,
+    "implot_items.cpp": true,
+    "LICENSE": true
+   },
+   "esperado": "compila",
+   "compilou": true,
+   "resultado": {
+    "imgui": "1.88 WIP",
+    "widget": "ImPlot 0.16",
+    "recursos": {
+     "prende_ao_quadro": false,
+     "impede_passar_da_vizinha": false,
+     "selecao_de_varias_chaves": false,
+     "zoom_no_tempo": true,
+     "zoom_no_valor": true,
+     "arraste_no_vazio_rola": true,
+     "caixa_com_botao_direito_faz_zoom": true,
+     "caixa_seleciona_chaves": false,
+     "delete_apaga": false,
+     "ganchos_de_desfazer": false,
+     "alcas_de_tangente": false
+    },
+    "desenho": [
+     {
+      "cenario": "8x60_dragpoint",
+      "vertices": 13768,
+      "indices": 52344,
+      "ms_por_quadro": 0.129
+     },
+     {
+      "cenario": "8x600_dragpoint",
+      "vertices": 134776,
+      "indices": 518976,
+      "ms_por_quadro": 1.088
+     },
+     {
+      "cenario": "32x3600_linha",
+      "vertices": 461280,
+      "indices": 691932,
+      "ms_por_quadro": 1.872
+     },
+     {
+      "cenario": "32x3600_dragpoint",
+      "vertices": 3226080,
+      "indices": 12442332,
+      "ms_por_quadro": 25.691
+     },
+     {
+      "cenario": "32x36000_linha",
+      "vertices": 4608480,
+      "indices": 6912732,
+      "ms_por_quadro": 18.566
+     }
+    ],
+    "aprovados": 3,
+    "total": 3,
+    "casos": [
+     {
+      "caso": "arrastar_chave",
+      "ok": true,
+      "dados": {
+       "quadro": 43.3524,
+       "valor": 0.1491,
+       "retornos_modificado": 2
+      }
+     },
+     {
+      "caso": "passar_da_vizinha_registrado",
+      "ok": true,
+      "dados": {
+       "quadro": 55.2988
+      }
+     },
+     {
+      "caso": "roda",
+      "ok": true,
+      "dados": {
+       "x": [
+        3.015,
+        116.681
+       ],
+       "y": [
+        -0.635,
+        0.878
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "implot_v0_17": {
+   "repositorio": "https://github.com/epezent/implot.git",
+   "commit": "4707b245fbcd69075b1a8a74fa8d2435561b3134",
+   "sha256_ok": true,
+   "arquivos": {
+    "implot.cpp": true,
+    "implot.h": true,
+    "implot_internal.h": true,
+    "implot_items.cpp": true,
+    "LICENSE": true
+   },
+   "esperado": "falha",
+   "compilou": false,
+   "erros": [
+    "‘ImGuiKey_MouseWheelY’ was not declared in this scope",
+    "‘SetKeyOwner’ is not a member of ‘ImGui’"
+   ]
+  }
+ },
+ "imgui_licenca_ok": true,
+ "compilador": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+}
