@@ -95,6 +95,25 @@
                                                   dados pelo roteiro; grava a saída do pêndulo e o
                                                   valor do parâmetro em bits do float, para conferir
                                                   a réplica (tools/p09/ivt_fisica.d)
+      {"acao": "ref3d", "modelo": "...glb", "largura": L, "altura": A}
+                                                  P10: lê o glTF (tools/p10/ivt_gltf.d) e cria o
+                                                  render offscreen no contexto do editor
+      {"acao": "ref3d_projecao", "casos": [{"angulos": [x, y, z], "perspectiva": bool}], "cores": [[r, g, b]...], "saida": "...json", "salvar": {"0": "...rgba"}}
+                                                  P10: renderiza cada caso, lê os pixels e mede
+                                                  quantidade e centroide de cada cor (marcos)
+      {"acao": "ref3d_conflito", "casos": [[x, y, z]...], "controle": bool}
+                                                  P10: viewport do Inochi2D antes e depois do
+                                                  render 3D (pixels e estado do OpenGL iguais);
+                                                  "controle" deixa polígonos em linhas de propósito
+                                                  (prova que a comparação pega estado vazado)
+      {"acao": "ref3d_ciclos", "n": N, "largura": L, "altura": A, "programa_proprio": bool}
+                                                  P10: cria, renderiza, redimensiona e apaga N vezes;
+                                                  objetos do OpenGL que sobraram e memória (com
+                                                  "programa_proprio", cada um compila o seu shader)
+      {"acao": "ref3d_fim"}                       P10: apaga a referência 3D (e o programa comum)
+      {"acao": "ref3d_painel", "abrir": bool, "angulos": [x, y, z], "perspectiva": bool}
+                                                  P10: painel com a imagem 3D renderizada a cada
+                                                  quadro
       {"acao": "medir", "quadros": N, "janela": "..."}
                                                   com "janela", traz essa janela para a frente em vez
                                                   do painel Timeline
@@ -121,7 +140,11 @@ import inochi2d.core.animation.player : AnimationPlayer;
 import creator.panels : incPanels, incAddPanel, Panel;
 import ivt_sequenciador;
 import ivt_curvas;
+import ivt_gltf : lerGltf, Cena;
+import ivt_proj : Camera, cabeca;
+import ivt_render3d;
 import bindbc.imgui;
+import bindbc.opengl;
 import core.time : MonoTime;
 import std.datetime.stopwatch : AutoStart, StopWatch;
 import std.file : readText, write;
@@ -151,6 +174,13 @@ private __gshared {
     PainelSequenciador seqPainel;
     JSONValue[] seqFila;
     string medJanela = "Timeline###Timeline";
+    // referência 3D (P10)
+    Ref3D r3d;
+    Cena r3dCena;
+    PainelRef3D r3dPainel;
+    double[3] r3dAngulos = [0, 0, 0];
+    Camera r3dCamera;
+    double[] r3dTempos;
     // curvas (P08)
     EditorCurvas curProto;
     PainelCurvas curPainel;
@@ -526,6 +556,248 @@ private void curvasEstado(ref JSONValue r) {
     r["curvas"] = JSONValue(cs);
 }
 
+/// P10: painel com a referência 3D renderizada a cada quadro (offscreen, no contexto do editor).
+private final class PainelRef3D : Panel {
+    this() { super("Ref3DIVT", "Referencia 3D IVT", false); }
+    override void onBeginUpdate() {
+        igSetNextWindowPos(ImVec2(40, 120), ImGuiCond.Always);
+        igSetNextWindowSize(ImVec2(560, 600), ImGuiCond.Always);
+        super.onBeginUpdate();
+    }
+    override void onUpdate() {
+        if (r3d is null) return;
+        auto sw = StopWatch(AutoStart.yes);
+        r3d.render(r3dCamera, cabeca(r3dAngulos[0], r3dAngulos[1], r3dAngulos[2]), [0.12f, 0.12f, 0.14f, 1]);
+        r3dTempos ~= sw.peek.total!"usecs" / 1000.0;
+        if (r3dTempos.length > 64) r3dTempos = r3dTempos[$ - 64 .. $];
+        igImage(cast(void*) cast(size_t) r3d.cor, ImVec2(r3d.largura, r3d.altura), ImVec2(0, 1), ImVec2(1, 0),
+                ImVec4(1, 1, 1, 1), ImVec4(0, 0, 0, 0));
+    }
+}
+
+/// Memória do processo (bytes residentes), para o teste de vazamento.
+private long memoriaProcesso() {
+    version (linux) {
+        import std.file : readText;
+        import std.string : split;
+        import std.conv : to;
+        try return readText("/proc/self/statm").split[1].to!long * 4096;
+        catch (Exception) return -1;
+    } else version (Windows) {
+        import core.sys.windows.windows;
+        struct Contadores {
+            DWORD cb;
+            DWORD PageFaultCount;
+            size_t PeakWorkingSetSize, WorkingSetSize, QuotaPeakPagedPoolUsage, QuotaPagedPoolUsage,
+                   QuotaPeakNonPagedPoolUsage, QuotaNonPagedPoolUsage, PagefileUsage, PeakPagefileUsage;
+        }
+        alias Fn = extern (Windows) BOOL function(HANDLE, Contadores*, DWORD);
+        auto f = cast(Fn) GetProcAddress(GetModuleHandleA("kernel32.dll"), "K32GetProcessMemoryInfo");
+        if (f is null) return -1;
+        Contadores c;
+        c.cb = Contadores.sizeof;
+        return f(GetCurrentProcess(), &c, c.cb) ? cast(long) c.PagefileUsage : -1;
+    } else return -1;
+}
+
+/// Esvazia a fila de erros do OpenGL (no máximo 16, para não travar se o contexto se perder).
+private int[] errosGL() {
+    int[] r;
+    foreach (_; 0 .. 16) {
+        immutable e = glGetError();
+        if (e == GL_NO_ERROR) break;
+        r ~= cast(int) e;
+    }
+    return r;
+}
+
+/// P10: ações da referência 3D.
+private void acaoRef3D(string acao, JSONValue passo, ref JSONValue r) {
+    import std.conv : to;
+    import std.file : read;
+    import creator.viewport : incViewportDraw;
+    import std.functional : toDelegate;
+    double num(string k, double p) { return (k in passo.object) ? numero(passo[k]) : p; }
+    final switch (acao) {
+        case "ref3d":
+            auto sw = StopWatch(AutoStart.yes);
+            ubyte[] lerArquivo(string p) { return cast(ubyte[]) read(p); }
+            r3dCena = lerGltf(lerArquivo(passo["modelo"].str), ".", &lerArquivo);
+            r["ms_leitura"] = sw.peek.total!"usecs" / 1000.0;
+            if (r3d !is null) r3d.destruir();
+            r["memoria_antes"] = memoriaProcesso();
+            sw.reset();
+            r3d = new Ref3D(r3dCena, cast(int) num("largura", 512), cast(int) num("altura", 512));
+            glFinish();
+            r["ms_envio"] = sw.peek.total!"usecs" / 1000.0;
+            r["memoria_depois"] = memoriaProcesso();
+            r["vertices"] = r3dCena.vertices;
+            r["triangulos"] = r3dCena.triangulos;
+            r["primitivas"] = r3dCena.primitivas.length;
+            r["ok"] = true;
+            break;
+        case "ref3d_projecao":
+            ubyte[3][] cores;
+            foreach (c; passo["cores"].array) cores ~= [cast(ubyte) c[0].integer, cast(ubyte) c[1].integer, cast(ubyte) c[2].integer];
+            JSONValue[] casos;
+            auto antesProj = errosGL();
+            int[] errosProj;
+            foreach (i, cj; passo["casos"].array) {
+                Camera cam;
+                cam.perspectiva = !("perspectiva" in cj.object) || cj["perspectiva"].boolean;
+                auto a = cj["angulos"].array;
+                auto sw = StopWatch(AutoStart.yes);
+                r3d.render(cam, cabeca(numero(a[0]), numero(a[1]), numero(a[2])));
+                glFinish();
+                immutable double msRender = sw.peek.total!"usecs" / 1000.0;
+                errosProj ~= errosGL();
+                sw.reset();
+                auto px = r3d.lerPixels();
+                immutable double msLeitura = sw.peek.total!"usecs" / 1000.0;
+                if (auto sv = "salvar" in passo.object)
+                    if (auto arq = i.to!string in sv.object) write(arq.str, px);
+                JSONValue[] ms;
+                foreach (m; marcas(px, r3d.largura, r3d.altura, cores)) ms ~= JSONValue([m.pixels, m.x, m.y]);
+                long fundo, frente;
+                foreach (k; 0 .. px.length / 4) (px[k * 4 + 3] == 0 ? fundo : frente)++;
+                JSONValue c = JSONValue(string[string].init);
+                c["marcas"] = JSONValue(ms);
+                c["pixels_desenhados"] = frente;
+                c["ms_render"] = msRender;
+                c["ms_leitura"] = msLeitura;
+                casos ~= c;
+            }
+            JSONValue o = JSONValue(string[string].init);
+            o["casos"] = JSONValue(casos);
+            o["largura"] = r3d.largura;
+            o["altura"] = r3d.altura;
+            errosProj ~= errosGL();
+            o["erros_antes"] = JSONValue(antesProj);
+            o["erros_gl"] = JSONValue(errosProj);
+            write(passo["saida"].str, o.toString());
+            r["casos"] = casos.length;
+            r["ok"] = true;
+            break;
+        case "ref3d_conflito":
+            int w, h;
+            inGetViewport(w, h);
+            ubyte[] antes = new ubyte[inViewportDataLength()], depois = new ubyte[inViewportDataLength()];
+            immutable bool controle = ("controle" in passo.object) && passo["controle"].boolean;
+            JSONValue[] casos;
+            long iguais;
+            // erros do OpenGL separados por quem os gerou
+            JSONValue errosInochi = JSONValue(int[].init), errosEstado = JSONValue(int[].init),
+                      errosRef3d = JSONValue(int[].init);
+            r["erros_antes"] = JSONValue(errosGL());
+            foreach (aj; passo["casos"].array) {
+                incViewportDraw();
+                inDumpViewport(antes);
+                foreach (e; errosGL()) errosInochi.array ~= JSONValue(e);
+                auto e0 = capturarEstado();
+                foreach (e; errosGL()) errosEstado.array ~= JSONValue(e);
+                r3d.render(r3dCamera, cabeca(numero(aj[0]), numero(aj[1]), numero(aj[2])));
+                foreach (e; errosGL()) errosRef3d.array ~= JSONValue(e);
+                // controle: um estado que o Inochi2D não redefine (polígonos em linhas) fica de propósito
+                if (controle) glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+                auto e1 = capturarEstado();
+                incViewportDraw();
+                inDumpViewport(depois);
+                if (controle) glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+                foreach (e; errosGL()) errosInochi.array ~= JSONValue(e);
+                long diferentes;
+                foreach (k; 0 .. antes.length) diferentes += antes[k] != depois[k];
+                long naoVazio;
+                foreach (k; 0 .. antes.length / 4) naoVazio += antes[k * 4 + 3] != 0;
+                JSONValue c = JSONValue(string[string].init);
+                c["bytes_diferentes"] = diferentes;
+                c["pixels_da_cena"] = naoVazio;
+                JSONValue[] dif;
+                foreach (d; e0.diferencas(e1)) dif ~= JSONValue(d);
+                c["estado_diferente"] = JSONValue(dif);
+                casos ~= c;
+                iguais += diferentes == 0 && dif.length == 0;
+            }
+            r["viewport"] = [w, h];
+            r["estados_conferidos"] = capturarEstado().nomes.length;
+            r["casos"] = JSONValue(casos);
+            r["iguais"] = iguais;
+            r["erros_inochi2d"] = errosInochi;
+            r["erros_captura"] = errosEstado;
+            r["erros_ref3d"] = errosRef3d;
+            r["ok"] = true;
+            break;
+        case "ref3d_ciclos":
+            import core.memory : GC;
+            immutable int n = cast(int) num("n", 100), L = cast(int) num("largura", 512), A = cast(int) num("altura", 512);
+            immutable bool proprio = ("programa_proprio" in passo.object) && passo["programa_proprio"].boolean;
+            GC.collect();
+            r["erros_antes"] = JSONValue(errosGL());
+            immutable long mem0 = memoriaProcesso();
+            Objetos todos;
+            auto sw = StopWatch(AutoStart.yes);
+            long[] memorias, heapGC;
+            foreach (i; 0 .. n) {
+                auto x = new Ref3D(r3dCena, L, A, proprio);
+                x.render(r3dCamera, cabeca(i, 0, 0));
+                x.redimensionar(L / 2, A / 2);
+                x.render(r3dCamera, cabeca(0, i, 0));
+                x.redimensionar(L, A);
+                auto o = x.destruir();
+                todos.texturas ~= o.texturas;
+                todos.framebuffers ~= o.framebuffers;
+                todos.renderbuffers ~= o.renderbuffers;
+                todos.buffers ~= o.buffers;
+                todos.vaos ~= o.vaos;
+                todos.programas ~= o.programas;
+                todos.shaders ~= o.shaders;
+                if (i % 25 == 24) {
+                    glFinish();
+                    GC.collect();
+                    memorias ~= memoriaProcesso();
+                    // o que o coletor do D reservou (usado + livre): separa o D do driver
+                    heapGC ~= cast(long) (GC.stats().usedSize + GC.stats().freeSize);
+                }
+            }
+            glFinish();
+            r["ms_por_ciclo"] = sw.peek.total!"usecs" / 1000.0 / n;
+            GC.collect();
+            r["memoria_antes"] = mem0;
+            r["memoria_por_25_ciclos"] = JSONValue(memorias);
+            r["heap_gc_por_25_ciclos"] = JSONValue(heapGC);
+            r["objetos_criados"] = todos.texturas.length + todos.framebuffers.length + todos.renderbuffers.length
+                + todos.buffers.length + todos.vaos.length + todos.programas.length + todos.shaders.length;
+            r["objetos_vivos"] = vivos(todos);
+            r["erros_gl"] = JSONValue(errosGL());
+            r["ok"] = true;
+            break;
+        case "ref3d_fim":
+            r3dPainel.visible = false;
+            r["erros_antes"] = JSONValue(errosGL());
+            auto o = r3d.destruir();
+            r3d = null;
+            r["objetos_vivos"] = vivos(o);
+            r["programa_comum_vivo"] = programaComumVivo();
+            r["erros_gl"] = JSONValue(errosGL());
+            r["ok"] = true;
+            break;
+        case "ref3d_painel":
+            if ("angulos" in passo.object)
+                foreach (k; 0 .. 3) r3dAngulos[k] = numero(passo["angulos"][k]);
+            if ("perspectiva" in passo.object) r3dCamera.perspectiva = passo["perspectiva"].boolean;
+            r3dPainel.visible = !("abrir" in passo.object) || passo["abrir"].boolean;
+            if (r3dPainel.visible) igSetWindowFocus_Str("Referencia 3D IVT###Ref3DIVT");
+            r["ms_render_mediana"] = () {
+                import std.algorithm : sort;
+                auto t = r3dTempos.dup;
+                sort(t);
+                return t.length ? t[$ / 2] : -1.0;
+            }();
+            r3dTempos = [];
+            r["ok"] = true;
+            break;
+    }
+}
+
 /// P09: relógio do Inochi2D durante a simulação da física (o roteiro dá o tempo de cada quadro).
 private __gshared double fisTempo = 0;
 private double tempoFisica() { return fisTempo; }
@@ -622,6 +894,9 @@ void incAutomacaoIniciar() {
     curPainel = new PainelCurvas;
     curPainel.init_();
     incAddPanel(curPainel);
+    r3dPainel = new PainelRef3D;
+    r3dPainel.init_();
+    incAddPanel(r3dPainel);
     ativo = true;
     gravar();
 }
@@ -940,6 +1215,9 @@ void incAutomacaoPasso() {
                     r["quadros"] = JSONValue(trs);
                     r["trilhas"] = a.lanes.length;
                 }
+                break;
+            case "ref3d", "ref3d_projecao", "ref3d_conflito", "ref3d_ciclos", "ref3d_painel", "ref3d_fim":
+                acaoRef3D(passo["acao"].str, passo, r);
                 break;
             case "fisica_original":
                 write(passo["saida"].str, fisicaOriginal(parseJSON(readText(passo["entrada"].str))).toString());

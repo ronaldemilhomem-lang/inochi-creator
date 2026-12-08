@@ -27,7 +27,7 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
         with:
@@ -145,6 +145,32 @@ jobs:
           python tools/p09_fisica.py prototipo --exe (Join-Path $env:RUNNER_TEMP 'p09-build/p09_fisica') --output artifacts/p09-prototipo-windows.json
           $p = $LASTEXITCODE
           Write-Output "===== artifacts/p09-prototipo-windows.json"; Get-Content artifacts/p09-prototipo-windows.json
+          if ($p) { exit $p }
+      - name: P10 - referencia 3D - leitor glTF em D, fastgltf, cgltf e Raylib (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          set -uo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y -q libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl-dev libgl1-mesa-dri xvfb
+          rc=0
+          python -m unittest tests.foundation.test_p10_ref3d -v || rc=1
+          python tools/p10_ref3d.py prototipo --exe "${{ runner.temp }}/p10-build/p10_gltf" --output artifacts/p10-prototipo-linux.json || rc=1
+          python tools/p10_ref3d.py leitores --output artifacts/p10-leitores-linux.json || rc=1
+          xvfb-run -a -s "-screen 0 1024x768x24" python tools/p10_ref3d.py raylib --output artifacts/p10-raylib-linux.json || rc=1
+          for f in artifacts/p10-prototipo-linux.json artifacts/p10-leitores-linux.json artifacts/p10-raylib-linux.json; do
+            if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
+          done
+          exit $rc
+      - name: P10 - referencia 3D - leitor glTF em D no Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          python -m unittest tests.foundation.test_p10_ref3d -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/p10_ref3d.py prototipo --exe (Join-Path $env:RUNNER_TEMP 'p10-build/p10_gltf') --output artifacts/p10-prototipo-windows.json
+          $p = $LASTEXITCODE
+          Write-Output "===== artifacts/p10-prototipo-windows.json"; Get-Content artifacts/p10-prototipo-windows.json
           if ($p) { exit $p }
       - name: P04 - candidatos de malha no Linux (g++), para comparar com o Windows
         if: runner.os == 'Linux'
@@ -626,11 +652,25 @@ jobs:
           $orig = $LASTEXITCODE
           python tools/p09_fisica.py resumo --report artifacts/p09-original.json --output artifacts/p09-original-resumo.json > $null
           if ($orig) { exit 1 }
+      - name: P10 - referencia 3D no contexto OpenGL do editor - projecao, cena do Inochi2D intacta, ciclos e painel
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          python tools/p10_ref3d.py editor --mesa --out-dir (Join-Path $env:SRC 'out') --timeout 1800 `
+            --inx fixtures/example-models/Aka.inx --imagens artifacts/p10-imagens --output artifacts/p10-editor.json
+          $ed = $LASTEXITCODE
+          python tools/p10_ref3d.py resumo --report artifacts/p10-editor.json --output artifacts/p10-editor-resumo.json > $null
+          foreach ($png in Get-ChildItem artifacts/p10-imagens -Filter *.png -ErrorAction SilentlyContinue) {
+            Write-Output "===== $($png.FullName).b64"
+            [Convert]::ToBase64String([IO.File]::ReadAllBytes($png.FullName))
+          }
+          if ($ed) { exit 1 }
       - name: Exibir log integral do build (evidencia legivel no log do job)
         if: always()
         shell: bash
         run: |
-          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json artifacts/p04-original.json artifacts/p04-fetch.json artifacts/p04-build.json artifacts/p04-candidatos.json artifacts/p04-fuzz.json artifacts/p04-reais/manifest.json artifacts/p04-reais-resumo.json artifacts/p05-fetch.json artifacts/p05-build.json artifacts/p05-resumo.json artifacts/p05-comparar.json artifacts/p05-linhas.jsonl artifacts/p06-build.json artifacts/p06-bake-resumo.json artifacts/p06-sdk.json artifacts/p07-original-resumo.json artifacts/p08-original-resumo.json artifacts/p09-original-resumo.json; do
+          for f in artifacts/pinned-build.log artifacts/pe-inventory.txt artifacts/windows-smoke.json artifacts/a06-qc04.json artifacts/a06-pacote.json artifacts/a06-instalacao.json artifacts/a06-qc05-qc09.json artifacts/a06-medicao-ci.json artifacts/p04-original.json artifacts/p04-fetch.json artifacts/p04-build.json artifacts/p04-candidatos.json artifacts/p04-fuzz.json artifacts/p04-reais/manifest.json artifacts/p04-reais-resumo.json artifacts/p05-fetch.json artifacts/p05-build.json artifacts/p05-resumo.json artifacts/p05-comparar.json artifacts/p05-linhas.jsonl artifacts/p06-build.json artifacts/p06-bake-resumo.json artifacts/p06-sdk.json artifacts/p07-original-resumo.json artifacts/p08-original-resumo.json artifacts/p09-original-resumo.json artifacts/p10-editor-resumo.json; do
             if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
           done
       - name: Guardar relatorios, log e saida do build

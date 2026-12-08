@@ -1,0 +1,102 @@
+{
+ "schema_version": 1,
+ "stage": "P10",
+ "descricao": "Fontes fixadas para a referência 3D: baixadas só durante o teste (nada entra no repositório). Commit do Git e SHA-256 dos arquivos usados; os arquivos baixados por URL conferem com o SHA-256 que o próprio fastgltf v1.0.2 fixa em cmake/dependencies.cmake.",
+ "fontes": {
+  "modelos_exemplo": {
+   "repositorio": "https://github.com/KhronosGroup/glTF-Sample-Assets.git",
+   "commit": "e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea",
+   "licenca": "por modelo (Box, BoxInterleaved, DamagedHelmet, SimpleSparseAccessor: CC-BY 4.0; Fox: CC0; Duck: SCEA Shared Source 1.0); só lidos no teste",
+   "sparse": ["Models/Box/glTF-Binary/", "Models/Duck/glTF-Binary/", "Models/DamagedHelmet/glTF-Binary/", "Models/Fox/glTF-Binary/",
+              "Models/BoxInterleaved/glTF/", "Models/SimpleSparseAccessor/glTF/"],
+   "modelos": ["Models/Box/glTF-Binary/Box.glb", "Models/Duck/glTF-Binary/Duck.glb", "Models/DamagedHelmet/glTF-Binary/DamagedHelmet.glb",
+               "Models/Fox/glTF-Binary/Fox.glb", "Models/BoxInterleaved/glTF/BoxInterleaved.gltf",
+               "Models/SimpleSparseAccessor/glTF/SimpleSparseAccessor.gltf"],
+   "arquivos": {
+    "Models/Box/glTF-Binary/Box.glb": "ed52f7192b8311d700ac0ce80644e3852cd01537e4d62241b9acba023da3d54e",
+    "Models/Duck/glTF-Binary/Duck.glb": "65bf938f54d6073e619e76e007820bbf980cdc3dc0daec0d94830ffc4ae54ab5",
+    "Models/DamagedHelmet/glTF-Binary/DamagedHelmet.glb": "a1e3b04de97b11de564ce6e53b95f02954a297f0008183ac63a4f5974f6b32d8",
+    "Models/Fox/glTF-Binary/Fox.glb": "d97044e701822bac5a62696459b27d7b375aada5de8574ed4362edbba94771f7",
+    "Models/BoxInterleaved/glTF/BoxInterleaved.gltf": "b69bec5fa3a8f0331743ae5591af14fe5ab41ebc657c7447cfbb996a8b4aa325",
+    "Models/BoxInterleaved/glTF/BoxInterleaved.bin": "e4e58932bd0772677b557b9aa06ba84ce0b41efdd853645c140ea69f0aece9ed",
+    "Models/SimpleSparseAccessor/glTF/SimpleSparseAccessor.gltf": "852cea1ab8665caca6bee912422ed246feb42819c9905ba17a542937e058825a",
+    "Models/SimpleSparseAccessor/glTF/SimpleSparseAccessor.bin": "8b01fde2d485b480626115ff804f972edb4ef87f23d2600054bcc859cee38f92"
+   }
+  },
+  "fastgltf": {
+   "repositorio": "https://github.com/spnda/fastgltf.git",
+   "versao": "v1.0.2",
+   "commit": "b19b9b410bfe17be11cb64819b59ad1f6a9a18e2",
+   "licenca": "MIT",
+   "linguagem": "C++20",
+   "sparse": ["/LICENSE.md", "/src/", "/include/"],
+   "fontes_compiladas": ["src/base64.cpp", "src/io.cpp", "src/parser.cpp", "src/uri.cpp", "src/validate.cpp", "src/crc32.cpp"],
+   "arquivos": {
+    "LICENSE.md": "3b46ffb0349f0fcf6c6d26fcb0d7d98f89f42285adff866f9fc94c7a3029a043",
+    "src/base64.cpp": "a52f75bd601e2654adbb05a3e26e1924d0cd246a30cd9da24333d63ee883657d",
+    "src/io.cpp": "9a984a908d7c2cd924323994d9b27b543bed642adc0bf9169480c1fb4616717b",
+    "src/parser.cpp": "1802cc5012af756a4e53a998574cec864369189b0693d6884802ff1b935dcca1",
+    "src/uri.cpp": "23ac6f0e18d4bf11e19c73f36b3bcc0c05328bef2db1d50da3ec20c365450f52",
+    "src/validate.cpp": "03825efd2ccdeda62012148742f7ecfe7cd42b263af436dc9cbd8fd8b6de67ef",
+    "src/crc32.cpp": "bec118aacd7af39ec4a7f781c725d81aa214807e8d517b57c74c4c391cee3f09",
+    "include/fastgltf/core.hpp": "035d8e24f6019ba21a25c86de3b384f15a7554a00ebc894802339c96fa8ad8d9",
+    "include/fastgltf/tools.hpp": "35ef781ba94651f6354adb4f87e5de1f310304bd5e7ae2d1709d0a5211bc7289",
+    "include/fastgltf/types.hpp": "8e8800ecfca22844f82714f6d361c07f7efd18e86b138485f55f3a5a8c25ad9b"
+   }
+  },
+  "simdjson": {
+   "versao": "5.3.0",
+   "licenca": "Apache-2.0 ou MIT",
+   "usado_por": "fastgltf",
+   "baixar": {
+    "simdjson.h": {"url": "https://github.com/simdjson/simdjson/releases/download/v5.3.0/simdjson.h",
+                   "sha256": "d2a524c7614cb841b7d4d64576990c7adebc7075fa2ca46b7da2e3390e32f48d"},
+    "simdjson.cpp": {"url": "https://github.com/simdjson/simdjson/releases/download/v5.3.0/simdjson.cpp",
+                     "sha256": "dc1fbb68da44d1886e2c44451650f2082e7afca2f504f1bdffbef3d0634c71bf"}
+   }
+  },
+  "simdutf": {
+   "versao": "9.3.3",
+   "licenca": "Apache-2.0 ou MIT",
+   "usado_por": "fastgltf",
+   "baixar": {
+    "simdutf.h": {"url": "https://github.com/simdutf/simdutf/releases/download/v9.3.3/simdutf.h",
+                  "sha256": "90d39faf26030d18a6caec00b34a09ca4855804e7c2a9d59bf93d5d506347486"},
+    "simdutf.cpp": {"url": "https://github.com/simdutf/simdutf/releases/download/v9.3.3/simdutf.cpp",
+                    "sha256": "566033aa28edfaaa12aff8dfcfc720bc0dea0af1c0a0462bbd903c4cba1814b7"}
+   }
+  },
+  "cgltf": {
+   "repositorio": "https://github.com/jkuhlmann/cgltf.git",
+   "versao": "v1.15",
+   "commit": "360db1a95480fe102ae9c69b27c5d101167ff5ba",
+   "licenca": "MIT",
+   "linguagem": "C99 (um cabeçalho)",
+   "sparse": ["/LICENSE", "/cgltf.h"],
+   "arquivos": {
+    "LICENSE": "f619925f80ef862497aaf8e8155ef218fa6a2190055129523ca3df9119a9ba95",
+    "cgltf.h": "e378a21c084bf1f288bb799de827bb26906efb024255f1ecf1705ea13f11c6ec"
+   }
+  },
+  "raylib": {
+   "repositorio": "https://github.com/raysan5/raylib.git",
+   "versao": "6.2",
+   "commit": "02566453880e06bec97f5b8160fa6fe1e98397ca",
+   "licenca": "zlib",
+   "linguagem": "C99",
+   "sparse": ["/LICENSE", "/src/"],
+   "arquivos": {
+    "LICENSE": "882a5a819cf562aa3583aae3af3f2211dda15c63de9fc8cc4b399a2f9e78d799",
+    "src/raylib.h": "7cb38915fa10786af6284abb68d56f1508bf3da2e74d93b9874950981c1fbab9",
+    "src/rlgl.h": "424d6d7ac018d94cc137b2b489b004aa6ac20045955ebef1c9d2ccfd3ee9bc8e",
+    "src/rcore.c": "2991a940d801bd2e08be7dd714e5fbc2d0307f0fd8e0fe8ea5d685df5bdae109",
+    "src/rmodels.c": "9d27260c8d568ee4f50b5daf48c51daed7b93794f0496cab2946dd4ce9828e67",
+    "src/rshapes.c": "928085d04b8fa375f870a33a4f32f9a3ff192c70a694ea39af72a569a1887522",
+    "src/rtextures.c": "97910f71e21f1941df38e081f0533b434763b21e32d07231d03abb5e02cc701e",
+    "src/rtext.c": "7423be247f06660d2a61bcf9dabb8afe8b9c5529aaf4ee173226e0916ee621d7",
+    "src/rglfw.c": "c08ac11de7c6938ce356f1491331456b80ff7a623ce60c80e29a6785522caa04",
+    "src/external/cgltf.h": "efb169dee911696b5d35fc8e3f7ea0c56d679debc529eba9ca6aa6443ba9d5e9"
+   }
+  }
+ }
+}
