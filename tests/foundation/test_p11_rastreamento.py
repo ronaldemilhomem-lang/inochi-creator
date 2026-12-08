@@ -141,6 +141,14 @@ class EvaluateTests(unittest.TestCase):
         out = pr.avaliar(self.meta, falso(self.meta, self.C, perde={"grade_0_0_0"}))
         self.assertIn("erro", out)
 
+    def test_compare_outputs(self):
+        a = falso(self.meta, self.C)
+        self.assertLess(pr.comparar_saidas(a, a)["graus_max"], 1e-4)
+        b = falso(self.meta, self.C, ruido_geo=2.0, perde={"grade_0_0_0"})
+        c = pr.comparar_saidas(a, b)
+        self.assertEqual(c["detecao_diferente"], pr.REPETE)
+        self.assertAlmostEqual(c["graus_max"], 2.0, places=4)
+
     def test_summary(self):
         rel = {"cenas": {"quadros": 1000}, "rastreadores": {"x": {"ambiente": {"mb_instalados": 10.0},
                                                                    **pr.avaliar(self.meta, falso(self.meta, self.C))},

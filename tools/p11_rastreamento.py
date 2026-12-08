@@ -33,6 +33,7 @@ CATALOG = ROOT / "docs" / "p11" / "candidatos.json"
 RUNNER = ROOT / "tools" / "p11" / "rodar_rastreador.py"
 CAMPO = ROOT / "tools" / "p11" / "campo.py"
 D_SRC = ROOT / "tools" / "p11" / "p11_cena.d"
+D_MP = ROOT / "tools" / "p11" / "p11_mp_c.d"
 
 # poses da grade (graus): ax vira (nariz para a direita da tela), ay acena (sobe), az inclina
 GRADE_AX = (-60, -40, -20, 0, 20, 40, 60)
@@ -404,6 +405,20 @@ def avaliar(meta: dict, res: dict) -> dict:
     return out
 
 
+def comparar_saidas(a: dict, b: dict) -> dict:
+    """Quadro a quadro: o mesmo rastreador por dois caminhos deve dar a mesma pose."""
+    difs, detecao_diferente, n = [], 0, 0
+    for sa, sb in zip(a["sequencias"], b["sequencias"]):
+        for la, lb in zip(sa["quadros"], sb["quadros"]):
+            n += 1
+            if la[0] != lb[0]:
+                detecao_diferente += 1
+            elif la[0]:
+                difs.append(angulo(mm(mt(mat(la[1])), mat(lb[1]))))
+    return {"quadros": n, "detecao_diferente": detecao_diferente, "graus_max": max(difs) if difs else None,
+            "graus_p50": pct(difs, 0.5)}
+
+
 # --------------------------------------------------------------------------------------------
 # ambientes
 
@@ -491,6 +506,30 @@ def run_compare(work: Path, cenas_dir: Path | None, osf_modelos: list[int], prev
     else:
         row.update(avaliar(meta, json.loads(saida.read_text(encoding="utf-8"))))
     report["rastreadores"]["mediapipe"] = row
+    # a mesma biblioteca do pacote, chamada direto do D pela API C (sem Python)
+    lib = next((p for p in (work / "venv-mp").rglob("libmediapipe.*") if p.suffix in (".so", ".dll")), None)
+    exe = work / ("p11_mp_c.exe" if platform.system() == "Windows" else "p11_mp_c")
+    t0 = time.perf_counter()
+    b = subprocess.run([shutil.which("ldc2"), "-O", f"-of={exe}", str(D_MP)], capture_output=True, text=True, timeout=900)
+    rowc = {"fonte": mp_info, "s_compilar": round(time.perf_counter() - t0, 1)}
+    if lib is None or b.returncode:
+        rowc["erro"] = "sem libmediapipe" if lib is None else b.stderr[-1500:]
+    else:
+        rowc["ambiente"] = {"mb_instalados": round((lib.stat().st_size + (mp_dir / "face_landmarker.task").stat().st_size) / 2 ** 20, 1),
+                            "biblioteca": lib.name, "mb_executavel": round(exe.stat().st_size / 2 ** 20, 2)}
+        saidac = work / "mp_c.json"
+        t0 = time.perf_counter()
+        r = subprocess.run([str(exe), str(lib), str(mp_dir / "face_landmarker.task"), str(cenas_dir), str(saidac)],
+                           capture_output=True, text=True, timeout=3600)
+        rowc["s_rodar"] = round(time.perf_counter() - t0, 1)
+        if r.returncode:
+            rowc["erro"] = r.stderr[-2000:]
+        else:
+            resc = json.loads(saidac.read_text(encoding="utf-8"))
+            rowc.update(avaliar(meta, resc))
+            if "erro" not in row:
+                rowc["diferenca_do_python"] = comparar_saidas(json.loads(saida.read_text(encoding="utf-8")), resc)
+    report["rastreadores"]["mediapipe_c_d"] = rowc
     if report["campo_teste"]["video_ok"]:
         report["campo_teste"]["mediapipe"] = campo(pym, "mediapipe", str(mp_dir / "face_landmarker.task"), "-", video, work)
     return report
@@ -511,7 +550,7 @@ def summary(report: dict) -> dict:
             "cpu_ms_por_quadro": v["tempo_640x480"]["cpu_ms_por_quadro"], "nucleos": v["tempo_640x480"]["nucleos_em_uso"],
             "memoria_mb": v["memoria_mb"]["rastreador"],
             "ganho": v["grade"]["ganho_por_eixo"],
-            "mb_instalados": v["ambiente"]["mb_instalados"],
+            "mb_instalados": v.get("ambiente", {}).get("mb_instalados"),
             "degradacoes": {t: f'{v[t]["detectadas"]}/{v[t]["poses"]}' for t in ("escuro", "jpeg", "longe", "deslocado", "hd")}}
     return out
 
