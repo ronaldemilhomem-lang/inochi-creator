@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "stage": "P09",
+  "nota": "Motores de física comparados à física do Inochi2D (SimplePhysics) e ao protótipo nativo em D (tools/p09). Nenhum entra no editor nesta etapa: são compilados só no teste tools/p09/p09_motores.cpp. 'sparse' são os caminhos baixados do commit; 'arquivos', os SHA-256 conferidos.",
+  "candidatos": {
+    "box2d": {
+      "repositorio": "https://github.com/erincatto/box2d.git",
+      "commit": "178495ba35695aefe9c321e569d2277f06db3b90",
+      "versao": "v3.2.0",
+      "data": "2026-10-18",
+      "licenca": "MIT",
+      "linguagem": "C17",
+      "sparse": ["include", "src", "LICENSE"],
+      "arquivos": {"include/box2d/box2d.h": "1478d258e626cbe90c357bc59b5679e40096d50e20e5ef03b54fbf0dc0d828e1",
+                   "include/box2d/types.h": "2d7672b1ec93db45f60fb4f24e560e3e40f15fa28c459865f86bbd9743707125",
+                   "src/solver.c": "3e4128edaf7f48d65c3ec564653e077da6ccbb86dae95efdf69abf5ccdf170d3",
+                   "src/distance_joint.c": "8d6b93f0aac3dc443bb08bbae5baae8fe0d408ec13b3869e76b68065107182b9",
+                   "LICENSE": "68a3e676d7e94093b102d5cba0d4e04af812040d6f230c3db67a6664574e43d2"}
+    },
+    "pbd": {
+      "repositorio": "https://github.com/InteractiveComputerGraphics/PositionBasedDynamics.git",
+      "commit": "10a70bc146a97873dc3c8fef372f5217e010542e",
+      "versao": "2.2.2",
+      "data": "2026-09-01",
+      "licenca": "MIT (Eigen 3.4.0 embutido: MPL-2.0)",
+      "linguagem": "C++ (Eigen)",
+      "sparse": ["PositionBasedDynamics", "Common", "LICENSE", "extern/eigen/Eigen", "extern/eigen/COPYING.MPL2"],
+      "arquivos": {"PositionBasedDynamics/XPBD.cpp": "884158fcf17cbc7498f5ca0e8f52f936f1dbc33906d1cb4723807889c671b791",
+                   "PositionBasedDynamics/XPBD.h": "71bbab9c1c5e7d9c97aff65e0cc918793beed1a15bf17c9a617718af6533ca09",
+                   "PositionBasedDynamics/TimeIntegration.cpp": "62c48db3ab27cead080faaac5fe225d8e1b618b2fb455769fc3a7a36e756af0a",
+                   "PositionBasedDynamics/PositionBasedDynamics.cpp": "9eab9c633258bb58bab99f9ed979da0ac9eb1499d86829b7637d28650eb84a52",
+                   "PositionBasedDynamics/MathFunctions.cpp": "dbe0f1d0f70814e77197406b2fb40ea2cc06cdc8f91ba11238ab74de489663d9",
+                   "Common/Common.h": "f8e31d1f067a6d15aed61cdfc61794f52a93a08adc22a0c27f3320262dde6737",
+                   "LICENSE": "825d46292692c501a88ddd745cddf69e2198b8354f44ae1f192627d79bad2ae7",
+                   "extern/eigen/COPYING.MPL2": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+                   "extern/eigen/Eigen/src/Core/util/Macros.h": "8d73259b4ba482e6dbd11b31d8887fd350dfb0836700d32793446bba6ab1ae7a"}
+    }
+  }
+}

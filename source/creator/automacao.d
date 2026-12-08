@@ -89,6 +89,12 @@
                                                   interp, modo, enquadrar)
       {"acao": "curvas_estado"}                   P08: seleção, vista, primitivas, pilhas de desfazer e
                                                   as chaves (até 4 curvas e 64 chaves cada)
+      {"acao": "fisica_original", "entrada": "...json", "saida": "...json"}
+                                                  P09: SimplePhysics do Inochi2D num boneco de teste,
+                                                  com o tempo de cada quadro e a posição da âncora
+                                                  dados pelo roteiro; grava a saída do pêndulo e o
+                                                  valor do parâmetro em bits do float, para conferir
+                                                  a réplica (tools/p09/ivt_fisica.d)
       {"acao": "medir", "quadros": N, "janela": "..."}
                                                   com "janela", traz essa janela para a frente em vez
                                                   do painel Timeline
@@ -520,6 +526,71 @@ private void curvasEstado(ref JSONValue r) {
     r["curvas"] = JSONValue(cs);
 }
 
+/// P09: relógio do Inochi2D durante a simulação da física (o roteiro dá o tempo de cada quadro).
+private __gshared double fisTempo = 0;
+private double tempoFisica() { return fisTempo; }
+
+/// P09: SimplePhysics do SDK em bonecos de teste; cada caso tem a configuração do nó e os quadros
+/// [t, x, y] (tempo em segundos e posição da âncora em pixels).
+private JSONValue fisicaOriginal(JSONValue entrada) {
+    JSONValue[] casos;
+    long quadros;
+    double nsTotal = 0;
+    double num(JSONValue o, string k, double padrao) { return (k in o.object) ? numero(o[k]) : padrao; }
+    inSetTimingFunc(&tempoFisica);
+    foreach (cj; entrada["casos"].array) {
+        auto cfg = cj["config"];
+        auto p = new Puppet();
+        auto ancora = new Node(p.root);
+        ancora.name = "ancora";
+        auto fis = new SimplePhysics(ancora);
+        fis.name = "fisica";
+        auto param = new Parameter("ivt_p09", true);
+        p.parameters ~= param;
+        fis.param = param;
+        fis.modelType_ = ("mola" in cfg.object) && cfg["mola"].boolean ? PhysicsModel.SpringPendulum : PhysicsModel.Pendulum;
+        fis.mapMode = ParamMapMode.AngleLength;
+        fis.gravity = cast(float) num(cfg, "gravidade", 1);
+        fis.length = cast(float) num(cfg, "comprimento", 100);
+        fis.frequency = cast(float) num(cfg, "frequencia", 1);
+        fis.angleDamping = cast(float) num(cfg, "amort_angulo", 0.5);
+        fis.lengthDamping = cast(float) num(cfg, "amort_comprimento", 0.5);
+        p.physics.gravity = cast(float) num(cfg, "gravidade_boneco", 9.8);
+        p.physics.pixelsPerMeter = cast(float) num(cfg, "pixels_por_metro", 1000);
+        p.rescanNodes();
+        auto qs = cj["quadros"].array;
+        ancora.localTransform.translation = vec3(cast(float) numero(qs[0][1]), cast(float) numero(qs[0][2]), 0);
+        p.root.transformChanged();
+        fis.reset();
+        fisTempo = numero(qs[0][0]);
+        inUpdate(); // o primeiro quadro tem passo zero
+        JSONValue[] bits;
+        auto sw = StopWatch(AutoStart.yes);
+        foreach (q; qs) {
+            fisTempo = numero(q[0]);
+            inUpdate();
+            ancora.localTransform.translation = vec3(cast(float) numero(q[1]), cast(float) numero(q[2]), 0);
+            p.update();
+            float[4] v = [fis.output.x, fis.output.y, param.value.x, param.value.y];
+            foreach (f; v) bits ~= JSONValue(*cast(uint*) &f);
+        }
+        nsTotal += sw.peek.total!"nsecs";
+        quadros += qs.length;
+        JSONValue c = JSONValue(string[string].init);
+        c["bits"] = JSONValue(bits);
+        casos ~= c;
+    }
+    // devolve o relógio ao roteiro: o próximo quadro do editor volta a ter passo de 1/60 s
+    fisTempo = tempo;
+    inUpdate();
+    inSetTimingFunc(&tempoFixo);
+    JSONValue r = JSONValue(string[string].init);
+    r["casos"] = JSONValue(casos);
+    r["quadros"] = quadros;
+    r["us_por_quadro"] = quadros ? nsTotal / 1000.0 / quadros : 0;
+    return r;
+}
+
 /// Número JSON inteiro ou com fração.
 private double numero(JSONValue v) {
     return v.type == JSONType.integer ? cast(double) v.integer
@@ -869,6 +940,10 @@ void incAutomacaoPasso() {
                     r["quadros"] = JSONValue(trs);
                     r["trilhas"] = a.lanes.length;
                 }
+                break;
+            case "fisica_original":
+                write(passo["saida"].str, fisicaOriginal(parseJSON(readText(passo["entrada"].str))).toString());
+                r["ok"] = true;
                 break;
             case "curvas_original":
                 write(passo["saida"].str, curvasOriginal(parseJSON(readText(passo["entrada"].str))).toString());
