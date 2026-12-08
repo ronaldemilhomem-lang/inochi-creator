@@ -270,6 +270,18 @@ def build_d(exe: Path) -> dict:
             "executavel_ok": main.returncode == 0, "executavel_erro": main.stderr.strip()[-2000:]}
 
 
+def build_cgltf_d(exe: Path, cg: Path) -> dict:
+    """cgltf compilado pelo próprio LDC (ImportC): sem compilador de C no build do editor."""
+    import time
+    exe = executable(exe)
+    exe.parent.mkdir(parents=True, exist_ok=True)
+    t = time.perf_counter()
+    r = subprocess.run([shutil.which("ldc2"), "-O", f"-P-I{cg}", f"-I{D_DIR}", f"-of={exe}", str(D_DIR / "p10_cgltf_d.d"),
+                        str(D_DIR / "cgltf_impl.c")], capture_output=True, text=True, timeout=900)
+    return {"exe": exe, "compilou": r.returncode == 0, "s_compilar": round(time.perf_counter() - t, 1),
+            "erro": r.stderr.strip()[-1500:] if r.returncode else ""}
+
+
 def read_models(cmd: list[str], models: list[Path]) -> list[dict]:
     run = subprocess.run([*cmd, "ler", *map(str, models)], capture_output=True, text=True, timeout=900)
     if run.returncode != 0:
@@ -291,10 +303,24 @@ def run_prototype(exe: Path, fuzz_n: int) -> dict:
             report["modelos_exemplo"] = info
             report["leitura"] = read_models([str(built["exe"])], models)
             seeds = [models[0], *[m for m in models if m.name in ("Box.glb", "BoxInterleaved.gltf", "Duck.glb", "SimpleSparseAccessor.gltf")]]
-            report["hostis"] = run_batch([str(built["exe"])], hostile(work / "hostis"), work)
+            hostile_files = hostile(work / "hostis")
+            fuzz_files = mutations(seeds, fuzz_n, work / "fuzz")
+            report["hostis"] = run_batch([str(built["exe"])], hostile_files, work)
             report["hostis"]["veredito"] = hostile_verdict(report["hostis"])
-            report["fuzz"] = run_batch([str(built["exe"])], mutations(seeds, fuzz_n, work / "fuzz"), work)
+            report["fuzz"] = run_batch([str(built["exe"])], fuzz_files, work)
             del report["fuzz"]["por_arquivo"]
+            # cgltf chamado do D (ImportC): a mesma leitura, no mesmo compilador do editor
+            cg, cg_info = fetch_entry("cgltf", work)
+            ci = build_cgltf_d(work / "cgltf_d" / "p10_cgltf_d", cg)
+            row = {"fonte": cg_info, **{k: v for k, v in ci.items() if k != "exe"}}
+            if ci["compilou"]:
+                row["tamanho_executavel"] = Path(ci["exe"]).stat().st_size
+                row["leitura"] = read_models([str(ci["exe"])], models)
+                row["hostis"] = run_batch([str(ci["exe"])], hostile_files, work)
+                row["hostis"]["veredito"] = hostile_verdict(row["hostis"])
+                row["fuzz"] = run_batch([str(ci["exe"])], fuzz_files, work)
+                del row["fuzz"]["por_arquivo"]
+            report["cgltf_importc"] = row
     return report
 
 
@@ -715,6 +741,13 @@ def main(argv: list[str] | None = None) -> int:
                   "hostis_nenhum_invalido_passa": bool(hs) and not hs["veredito"]["aceitou_invalido"]
                   and hs["por_arquivo"].get("h_valido.gltf") == "ok" and not hs["veredito"]["quedas_ou_falhas"],
                   "fuzz_sem_falha_nem_queda": bool(fz) and fz["falha"] == 0 and fz["queda"] == 0}
+        ci = report.get("cgltf_importc", {})
+        checks["cgltf_importc"] = bool(ci.get("compilou") and ci.get("fonte", {}).get("sha256_ok")
+                                       and all(r.get("ok") for r in ci.get("leitura", [{}]))
+                                       and [(r.get("vertices"), r.get("triangulos")) for r in ci.get("leitura", [])]
+                                       == [(r.get("vertices"), r.get("triangulos")) for r in report.get("leitura", [])]
+                                       and not ci.get("hostis", {}).get("veredito", {}).get("quedas_ou_falhas", [1])
+                                       and ci.get("fuzz", {}).get("queda", 1) == 0 and ci.get("fuzz", {}).get("falha", 1) == 0)
         print("::notice title=p10_prototipo::" + json.dumps(checks, ensure_ascii=False))
         return 0 if all(checks.values()) else 1
     if args.command == "leitores":

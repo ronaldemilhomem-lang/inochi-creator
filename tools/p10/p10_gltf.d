@@ -39,13 +39,15 @@ int main(string[] args) {
                 }
                 import std.format : format;
                 import std.array : join;
+                import std.string : replace;
                 res = format(`{"arquivo": "%s", "ok": true, "vertices": %d, "triangulos": %d, "primitivas": %d, "ms": %.4f, "ignorados": [%s]}`,
-                             arq, c.vertices, c.triangulos, c.primitivas.length, melhor,
+                             arq.replace(`\`, `/`), c.vertices, c.triangulos, c.primitivas.length, melhor,
                              c.ignorados.length ? `"` ~ c.ignorados.join(`", "`) ~ `"` : "");
             } catch (Exception e) {
                 import std.format : format;
                 import std.string : replace;
-                res = format(`{"arquivo": "%s", "ok": false, "erro": "%s"}`, arq, e.msg.replace(`"`, `'`));
+                res = format(`{"arquivo": "%s", "ok": false, "erro": "%s"}`, arq.replace(`\`, `/`),
+                             e.msg.replace(`\`, `/`).replace(`"`, `'`));
             }
             writeln(res, i + 3 < args.length ? "," : "");
         }
