@@ -689,6 +689,28 @@ private void acaoRef3D(string acao, JSONValue passo, ref JSONValue r) {
             JSONValue errosInochi = JSONValue(int[].init), errosEstado = JSONValue(int[].init),
                       errosRef3d = JSONValue(int[].init);
             r["erros_antes"] = JSONValue(errosGL());
+            // a física do boneco anda a cada desenho (o tempo corre 1/60 s por chamada): parada aqui,
+            // dois desenhos seguidos têm de dar a mesma imagem (a base), senão a comparação não vale
+            immutable bool drivers0 = incActivePuppet().enableDrivers;
+            auto automacoes0 = incActivePuppet().automation;
+            incActivePuppet().enableDrivers = false;
+            incActivePuppet().automation = null;
+            scope (exit) {
+                incActivePuppet().enableDrivers = drivers0;
+                incActivePuppet().automation = automacoes0;
+            }
+            r["fisica_parada"] = JSONValue(drivers0);
+            r["automacoes_paradas"] = automacoes0.length;
+            {
+                incViewportDraw();
+                inDumpViewport(antes);
+                incViewportDraw();
+                inDumpViewport(depois);
+                long base;
+                foreach (k; 0 .. antes.length) base += antes[k] != depois[k];
+                r["base_bytes_diferentes"] = base;
+                foreach (e; errosGL()) errosInochi.array ~= JSONValue(e);
+            }
             foreach (aj; passo["casos"].array) {
                 incViewportDraw();
                 inDumpViewport(antes);

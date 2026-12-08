@@ -135,7 +135,7 @@ class CheckTests(unittest.TestCase):
     def test_summary_and_editor_ok(self):
         steps = [{"acao": "ref3d", "ok": True, "vertices": 1, "triangulos": 1, "primitivas": 1, "ms_leitura": 0.1, "ms_envio": 1.0},
                  {"acao": "ref3d_conflito", "ok": True, "casos": [{"bytes_diferentes": 0, "pixels_da_cena": 10, "estado_diferente": []}],
-                  "iguais": 1, "estados_conferidos": 58, "viewport": [8, 8], "erros_antes": [1282], "erros_inochi2d": [1282],
+                  "iguais": 1, "base_bytes_diferentes": 0, "estados_conferidos": 58, "viewport": [8, 8], "erros_antes": [1282], "erros_inochi2d": [1282],
                   "erros_captura": [], "erros_ref3d": []},
                  {"acao": "ref3d_conflito", "ok": True, "casos": [{"bytes_diferentes": 9, "pixels_da_cena": 10,
                                                                    "estado_diferente": ["POLYGON_MODE"]}], "iguais": 0}]
@@ -154,6 +154,9 @@ class CheckTests(unittest.TestCase):
         steps[1]["erros_ref3d"] = [1282]
         self.assertFalse(pr.editor_ok(pr.summary(report)))
         steps[1]["erros_ref3d"] = []
+        steps[1]["base_bytes_diferentes"] = 5   # a cena muda sozinha entre dois desenhos: não vale
+        self.assertFalse(pr.editor_ok(pr.summary(report)))
+        steps[1]["base_bytes_diferentes"] = 0
         steps[2]["casos"][0]["bytes_diferentes"] = 0   # o controle não pegou: a comparação não vale
         self.assertFalse(pr.editor_ok(pr.summary(report)))
 

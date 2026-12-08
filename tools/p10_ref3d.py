@@ -622,6 +622,10 @@ def summary(report: dict) -> dict:
     if conf:
         out["conflito"] = {"casos": len(conf[0]["casos"]), "iguais": conf[0]["iguais"], "estados_conferidos": conf[0]["estados_conferidos"],
                            "pixels_da_cena": conf[0]["casos"][0]["pixels_da_cena"], "viewport": conf[0]["viewport"],
+                           "base_bytes_diferentes": conf[0].get("base_bytes_diferentes"),
+                           "fisica_parada": conf[0].get("fisica_parada"), "automacoes_paradas": conf[0].get("automacoes_paradas"),
+                           "bytes_diferentes": [c["bytes_diferentes"] for c in conf[0]["casos"]],
+                           "estado_diferente": sorted({d for c in conf[0]["casos"] for d in c["estado_diferente"]}),
                            **{k: conf[0].get(k) for k in ("erros_antes", "erros_inochi2d", "erros_captura", "erros_ref3d")}}
         if len(conf) > 1:
             out["controle"] = {"bytes_diferentes": conf[1]["casos"][0]["bytes_diferentes"],
@@ -665,6 +669,7 @@ def editor_ok(summ: dict) -> bool:
     return bool(summ["processo"]["concluido"] and not summ["falhas"]
                 and p.get("marcos_inteiros_erro_max_px") is not None and p["marcos_inteiros_erro_max_px"] <= 0.5
                 and p.get("inteiro_sem_pixel") == 0 and p.get("oculto_aparece") == 0 and not p.get("erros_gl")
+                and c.get("base_bytes_diferentes") == 0
                 and c.get("iguais") == c.get("casos") and c.get("pixels_da_cena", 0) > 0
                 and not c.get("erros_ref3d") and not c.get("erros_captura")
                 and ctrl.get("bytes_diferentes", 0) > 0
