@@ -15,7 +15,7 @@ P07,Prototipar sequenciador,A06;P01,"ImGuizmo/original; seleção, zoom, ediçã
 P08,Prototipar curvas,P07,"Interpolação, tangentes e gráficos; testes numéricos.",concluido,docs/evidencias/etapas/P08.md
 P09,Comparar física,A06;P01,Original versus PBD/Box2D; estabilidade com diferentes FPS.,concluido,docs/evidencias/etapas/P09.md
 P10,Prototipar referência 3D,A06;P03,"Render offscreen, projeção e contexto GPU sem conflitos.",concluido,docs/evidencias/etapas/P10.md
-P11,Comparar rastreamento facial,A06;P01,"OpenSeeFace/MediaPipe; CPU, precisão e latência.",em_andamento,
+P11,Comparar rastreamento facial,A06;P01,"OpenSeeFace/MediaPipe; CPU, precisão e latência.",concluido,docs/evidencias/etapas/P11.md
 P12,Testar pose e mãos,P11,"MediaPipe com oclusão, perda de pontos e calibração.",pendente,
 P13,Comparar filtros,P11,One Euro Filter; ruído versus latência.,pendente,
 P14,Prototipar celular,A06;P01,"Pareamento LAN, autenticação/bridge quando necessário, reconexão e compatibilidade real Android/iOS.",pendente,

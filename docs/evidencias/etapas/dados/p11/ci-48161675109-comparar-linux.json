@@ -1,0 +1,1303 @@
+{
+ "schema_version": 1,
+ "stage": "P11",
+ "sistema": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+ "python": "3.13.17",
+ "rastreadores": {
+  "openseeface_-1": {
+   "fonte": {
+    "repositorio": "https://github.com/emilianavt/OpenSeeFace.git",
+    "commit": "50c09741897010faad721a218b2bbe14ecad6251",
+    "sha256_ok": true,
+    "arquivos": {
+     "LICENSE": true,
+     "tracker.py": true,
+     "retinaface.py": true,
+     "remedian.py": true,
+     "similaritytransform.py": true,
+     "models/lm_model0_opt.onnx": true,
+     "models/lm_model1_opt.onnx": true,
+     "models/lm_model2_opt.onnx": true,
+     "models/lm_model3_opt.onnx": true,
+     "models/lm_modelT_opt.onnx": true,
+     "models/mnv3_detection_opt.onnx": true,
+     "models/mnv3_gaze32_split_opt.onnx": true,
+     "models/retinaface_640x640_opt.onnx": true,
+     "models/priorbox_640x640.json": true
+    }
+   },
+   "ambiente": {
+    "s_instalar": 7.9,
+    "pacotes": [
+     "flatbuffers==25.12.19",
+     "numpy==2.5.5",
+     "onnxruntime==1.32.0",
+     "opencv-python-headless==4.14.0.94",
+     "packaging==26.4",
+     "protobuf==7.36.2"
+    ],
+    "mb_instalados": 302.6
+   },
+   "mb_modelos_onnx": 76.4,
+   "s_rodar": 66.2,
+   "convencao": [
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "grade": {
+    "poses": 105,
+    "detectadas": 87,
+    "erro_geo_p50": 10.335592072821763,
+    "erro_geo_p95": 16.914414877511543,
+    "ganho_por_eixo": [
+     1.1612494757895169,
+     1.0203373019486714,
+     1.070454874197884
+    ],
+    "sobra_rms_por_eixo": [
+     5.274799910217297,
+     5.739542628565969,
+     7.23544846196412
+    ],
+    "erro_geo_max": 18.598514403315775,
+    "erro_medio_por_eixo": [
+     6.95330128946363,
+     4.548619569137646,
+     5.8947131866611615
+    ],
+    "por_faixa": {
+     "alem_de_30": {
+      "poses": 60,
+      "detectadas": 43,
+      "erro_geo_p50": 13.26825976672429,
+      "erro_geo_p95": 17.25759885428883
+     },
+     "ate_30": {
+      "poses": 45,
+      "detectadas": 44,
+      "erro_geo_p50": 8.756634550463254,
+      "erro_geo_p95": 13.590359714201663
+     }
+    }
+   },
+   "escuro": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 10.95895988670443,
+    "erro_geo_max": 12.619091273855451
+   },
+   "jpeg": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 11.262837419047148,
+    "erro_geo_max": 13.829647452728544
+   },
+   "longe": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 6.618808218801827,
+    "erro_geo_max": 8.910199015183947
+   },
+   "deslocado": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 29.547280593286978,
+    "erro_geo_max": 37.69533595321405
+   },
+   "hd": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 8.61975229321326,
+    "erro_geo_max": 18.843620293416482
+   },
+   "parado": {
+    "quadros": 110,
+    "detectados": 110,
+    "tremor_graus": [
+     0.08487649456053854,
+     0.12162527086615867,
+     0.0924130638210418
+    ],
+    "tremor_nariz_px": [
+     0.10571554691484063,
+     0.15269277207722798
+    ]
+   },
+   "movimento": {
+    "quadros": 140,
+    "detectados": 140,
+    "erro_geo_p50": 11.16152093934484,
+    "erro_geo_p95": 14.064047308471434,
+    "atraso_quadros": 0,
+    "atraso_ms": 0.0
+   },
+   "perda": {
+    "quadros_sem_rosto": 30,
+    "falsos_positivos": 0,
+    "quadros_para_voltar": 0,
+    "ms_para_voltar": 33.3,
+    "detectados_depois": 60,
+    "quadros_depois": 60
+   },
+   "tempo_640x480": {
+    "quadros": 964,
+    "ms_p50": 8.279,
+    "ms_p95": 30.083799999999993,
+    "cpu_ms_por_quadro": 46.85383609958506,
+    "nucleos_em_uso": 3.7790201292395804
+   },
+   "tempo_1280x720": {
+    "quadros": 36,
+    "ms_p50": 17.4265,
+    "ms_p95": 39.291,
+    "cpu_ms_por_quadro": 89.55036111111112,
+    "nucleos_em_uso": 4.075606635634297
+   },
+   "ms_criar_mediana": 348.57384099996125,
+   "memoria_mb": {
+    "rastreador": 157.4,
+    "fim": 1492.2,
+    "pico": 1492.1
+   },
+   "expressao_neutra": {
+    "conf": 0.9653,
+    "olho_e": 0.0,
+    "olho_d": 0.0,
+    "boca_abre": -0.192
+   }
+  },
+  "openseeface_0": {
+   "fonte": {
+    "repositorio": "https://github.com/emilianavt/OpenSeeFace.git",
+    "commit": "50c09741897010faad721a218b2bbe14ecad6251",
+    "sha256_ok": true,
+    "arquivos": {
+     "LICENSE": true,
+     "tracker.py": true,
+     "retinaface.py": true,
+     "remedian.py": true,
+     "similaritytransform.py": true,
+     "models/lm_model0_opt.onnx": true,
+     "models/lm_model1_opt.onnx": true,
+     "models/lm_model2_opt.onnx": true,
+     "models/lm_model3_opt.onnx": true,
+     "models/lm_modelT_opt.onnx": true,
+     "models/mnv3_detection_opt.onnx": true,
+     "models/mnv3_gaze32_split_opt.onnx": true,
+     "models/retinaface_640x640_opt.onnx": true,
+     "models/priorbox_640x640.json": true
+    }
+   },
+   "ambiente": {
+    "s_instalar": 7.9,
+    "pacotes": [
+     "flatbuffers==25.12.19",
+     "numpy==2.5.5",
+     "onnxruntime==1.32.0",
+     "opencv-python-headless==4.14.0.94",
+     "packaging==26.4",
+     "protobuf==7.36.2"
+    ],
+    "mb_instalados": 302.6
+   },
+   "mb_modelos_onnx": 76.4,
+   "s_rodar": 65.7,
+   "convencao": [
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "grade": {
+    "poses": 105,
+    "detectadas": 90,
+    "erro_geo_p50": 12.316722769282686,
+    "erro_geo_p95": 19.61275176944044,
+    "ganho_por_eixo": [
+     1.2049308032842432,
+     0.9735882241304943,
+     1.0293675411668433
+    ],
+    "sobra_rms_por_eixo": [
+     5.353920175622346,
+     6.555386893679161,
+     7.658517478288893
+    ],
+    "erro_geo_max": 23.147005482645813,
+    "erro_medio_por_eixo": [
+     8.373825438978132,
+     4.9466365630081635,
+     6.4650920699134895
+    ],
+    "por_faixa": {
+     "alem_de_30": {
+      "poses": 60,
+      "detectadas": 45,
+      "erro_geo_p50": 14.443297176620687,
+      "erro_geo_p95": 20.940341788132663
+     },
+     "ate_30": {
+      "poses": 45,
+      "detectadas": 45,
+      "erro_geo_p50": 9.329709363438841,
+      "erro_geo_p95": 14.067272542966972
+     }
+    }
+   },
+   "escuro": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 11.384101370149857,
+    "erro_geo_max": 15.969515543236373
+   },
+   "jpeg": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 11.751371777549354,
+    "erro_geo_max": 15.254359323946469
+   },
+   "longe": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 6.451863202943239,
+    "erro_geo_max": 10.718224645506595
+   },
+   "deslocado": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 33.171128737222105,
+    "erro_geo_max": 168.93212522764782
+   },
+   "hd": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 8.313439171404074,
+    "erro_geo_max": 20.03062174254597
+   },
+   "parado": {
+    "quadros": 110,
+    "detectados": 110,
+    "tremor_graus": [
+     0.0957699733161999,
+     0.21279953064254659,
+     0.2009822988354312
+    ],
+    "tremor_nariz_px": [
+     0.06853701418977498,
+     0.03244181059035208
+    ]
+   },
+   "movimento": {
+    "quadros": 140,
+    "detectados": 140,
+    "erro_geo_p50": 11.426297864758439,
+    "erro_geo_p95": 16.3488034168052,
+    "atraso_quadros": 0,
+    "atraso_ms": 0.0
+   },
+   "perda": {
+    "quadros_sem_rosto": 30,
+    "falsos_positivos": 0,
+    "quadros_para_voltar": 0,
+    "ms_para_voltar": 33.3,
+    "detectados_depois": 60,
+    "quadros_depois": 60
+   },
+   "tempo_640x480": {
+    "quadros": 964,
+    "ms_p50": 14.121500000000001,
+    "ms_p95": 45.826699999999995,
+    "cpu_ms_por_quadro": 67.15953838174273,
+    "nucleos_em_uso": 3.6996799756973084
+   },
+   "tempo_1280x720": {
+    "quadros": 36,
+    "ms_p50": 23.732,
+    "ms_p95": 56.136,
+    "cpu_ms_por_quadro": 121.12861111111111,
+    "nucleos_em_uso": 4.001334197105141
+   },
+   "ms_criar_mediana": 311.6863559999956,
+   "memoria_mb": {
+    "rastreador": 140.2,
+    "fim": 1213.9,
+    "pico": 1213.9
+   },
+   "expressao_neutra": {
+    "conf": 0.8415,
+    "olho_e": 0.0,
+    "olho_d": 0.0,
+    "boca_abre": 0.0
+   }
+  },
+  "openseeface_1": {
+   "fonte": {
+    "repositorio": "https://github.com/emilianavt/OpenSeeFace.git",
+    "commit": "50c09741897010faad721a218b2bbe14ecad6251",
+    "sha256_ok": true,
+    "arquivos": {
+     "LICENSE": true,
+     "tracker.py": true,
+     "retinaface.py": true,
+     "remedian.py": true,
+     "similaritytransform.py": true,
+     "models/lm_model0_opt.onnx": true,
+     "models/lm_model1_opt.onnx": true,
+     "models/lm_model2_opt.onnx": true,
+     "models/lm_model3_opt.onnx": true,
+     "models/lm_modelT_opt.onnx": true,
+     "models/mnv3_detection_opt.onnx": true,
+     "models/mnv3_gaze32_split_opt.onnx": true,
+     "models/retinaface_640x640_opt.onnx": true,
+     "models/priorbox_640x640.json": true
+    }
+   },
+   "ambiente": {
+    "s_instalar": 7.9,
+    "pacotes": [
+     "flatbuffers==25.12.19",
+     "numpy==2.5.5",
+     "onnxruntime==1.32.0",
+     "opencv-python-headless==4.14.0.94",
+     "packaging==26.4",
+     "protobuf==7.36.2"
+    ],
+    "mb_instalados": 302.6
+   },
+   "mb_modelos_onnx": 76.4,
+   "s_rodar": 67.4,
+   "convencao": [
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "grade": {
+    "poses": 105,
+    "detectadas": 90,
+    "erro_geo_p50": 13.58326383704479,
+    "erro_geo_p95": 19.734146885265933,
+    "ganho_por_eixo": [
+     1.2104995599308725,
+     1.0565794895658622,
+     1.0443526329363162
+    ],
+    "sobra_rms_por_eixo": [
+     6.1056691958371925,
+     6.7700163021859,
+     8.073428734094648
+    ],
+    "erro_geo_max": 21.099741012763257,
+    "erro_medio_por_eixo": [
+     8.752391614381473,
+     5.325886902607345,
+     6.967497420092191
+    ],
+    "por_faixa": {
+     "alem_de_30": {
+      "poses": 60,
+      "detectadas": 45,
+      "erro_geo_p50": 15.337978193581987,
+      "erro_geo_p95": 19.95983954683456
+     },
+     "ate_30": {
+      "poses": 45,
+      "detectadas": 45,
+      "erro_geo_p50": 9.96168269016289,
+      "erro_geo_p95": 17.379888451410594
+     }
+    }
+   },
+   "escuro": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 12.449914194263878,
+    "erro_geo_max": 15.12765623724639
+   },
+   "jpeg": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 12.370847624012402,
+    "erro_geo_max": 15.14347280052668
+   },
+   "longe": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 6.6559895171685595,
+    "erro_geo_max": 9.597610045280993
+   },
+   "deslocado": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 31.334531546854667,
+    "erro_geo_max": 152.89037406633886
+   },
+   "hd": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 11.461514787802907,
+    "erro_geo_max": 19.595454619555518
+   },
+   "parado": {
+    "quadros": 110,
+    "detectados": 110,
+    "tremor_graus": [
+     0.07337737599348462,
+     0.25299790385029747,
+     0.35401645197667564
+    ],
+    "tremor_nariz_px": [
+     0.028647761079639886,
+     0.023615550276795547
+    ]
+   },
+   "movimento": {
+    "quadros": 140,
+    "detectados": 140,
+    "erro_geo_p50": 12.19695448632124,
+    "erro_geo_p95": 17.014572375625736,
+    "atraso_quadros": 0,
+    "atraso_ms": 0.0
+   },
+   "perda": {
+    "quadros_sem_rosto": 30,
+    "falsos_positivos": 0,
+    "quadros_para_voltar": 0,
+    "ms_para_voltar": 33.3,
+    "detectados_depois": 60,
+    "quadros_depois": 60
+   },
+   "tempo_640x480": {
+    "quadros": 964,
+    "ms_p50": 16.0785,
+    "ms_p95": 46.705949999999994,
+    "cpu_ms_por_quadro": 70.29535788381743,
+    "nucleos_em_uso": 3.6486836686916098
+   },
+   "tempo_1280x720": {
+    "quadros": 36,
+    "ms_p50": 27.112000000000002,
+    "ms_p95": 57.86525,
+    "cpu_ms_por_quadro": 132.57794444444443,
+    "nucleos_em_uso": 4.03939693491
+   },
+   "ms_criar_mediana": 305.94382200001746,
+   "memoria_mb": {
+    "rastreador": 146.2,
+    "fim": 1306.5,
+    "pico": 1306.3
+   },
+   "expressao_neutra": {
+    "conf": 0.8756,
+    "olho_e": 0.0,
+    "olho_d": 0.0,
+    "boca_abre": -0.96
+   }
+  },
+  "openseeface_2": {
+   "fonte": {
+    "repositorio": "https://github.com/emilianavt/OpenSeeFace.git",
+    "commit": "50c09741897010faad721a218b2bbe14ecad6251",
+    "sha256_ok": true,
+    "arquivos": {
+     "LICENSE": true,
+     "tracker.py": true,
+     "retinaface.py": true,
+     "remedian.py": true,
+     "similaritytransform.py": true,
+     "models/lm_model0_opt.onnx": true,
+     "models/lm_model1_opt.onnx": true,
+     "models/lm_model2_opt.onnx": true,
+     "models/lm_model3_opt.onnx": true,
+     "models/lm_modelT_opt.onnx": true,
+     "models/mnv3_detection_opt.onnx": true,
+     "models/mnv3_gaze32_split_opt.onnx": true,
+     "models/retinaface_640x640_opt.onnx": true,
+     "models/priorbox_640x640.json": true
+    }
+   },
+   "ambiente": {
+    "s_instalar": 7.9,
+    "pacotes": [
+     "flatbuffers==25.12.19",
+     "numpy==2.5.5",
+     "onnxruntime==1.32.0",
+     "opencv-python-headless==4.14.0.94",
+     "packaging==26.4",
+     "protobuf==7.36.2"
+    ],
+    "mb_instalados": 302.6
+   },
+   "mb_modelos_onnx": 76.4,
+   "s_rodar": 70.7,
+   "convencao": [
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "grade": {
+    "poses": 105,
+    "detectadas": 90,
+    "erro_geo_p50": 12.353175827005227,
+    "erro_geo_p95": 18.876614387006907,
+    "ganho_por_eixo": [
+     1.2031819611643761,
+     1.0410425002768793,
+     1.0631434350205766
+    ],
+    "sobra_rms_por_eixo": [
+     5.731069058191793,
+     6.980051775540537,
+     8.327201054474713
+    ],
+    "erro_geo_max": 23.90806047143629,
+    "erro_medio_por_eixo": [
+     8.384342396133722,
+     5.197334007782712,
+     7.133180065414898
+    ],
+    "por_faixa": {
+     "alem_de_30": {
+      "poses": 60,
+      "detectadas": 45,
+      "erro_geo_p50": 14.493277340380992,
+      "erro_geo_p95": 19.618050957999834
+     },
+     "ate_30": {
+      "poses": 45,
+      "detectadas": 45,
+      "erro_geo_p50": 10.190193946493627,
+      "erro_geo_p95": 16.88783570024963
+     }
+    }
+   },
+   "escuro": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 11.516971521407983,
+    "erro_geo_max": 14.543305704383496
+   },
+   "jpeg": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 11.380040459834373,
+    "erro_geo_max": 14.770393348122097
+   },
+   "longe": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 5.119514650979902,
+    "erro_geo_max": 10.051870359811286
+   },
+   "deslocado": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 30.848785581316406,
+    "erro_geo_max": 152.97588208522868
+   },
+   "hd": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 8.876875303334655,
+    "erro_geo_max": 18.659241899873468
+   },
+   "parado": {
+    "quadros": 110,
+    "detectados": 110,
+    "tremor_graus": [
+     0.18013628136555568,
+     0.322269666784197,
+     0.2971684175138066
+    ],
+    "tremor_nariz_px": [
+     0.03282007045686571,
+     0.026263917994648597
+    ]
+   },
+   "movimento": {
+    "quadros": 140,
+    "detectados": 140,
+    "erro_geo_p50": 11.889704823024811,
+    "erro_geo_p95": 15.37722873383846,
+    "atraso_quadros": 0,
+    "atraso_ms": 0.0
+   },
+   "perda": {
+    "quadros_sem_rosto": 30,
+    "falsos_positivos": 0,
+    "quadros_para_voltar": 0,
+    "ms_para_voltar": 33.3,
+    "detectados_depois": 60,
+    "quadros_depois": 60
+   },
+   "tempo_640x480": {
+    "quadros": 964,
+    "ms_p50": 17.277,
+    "ms_p95": 53.88984999999997,
+    "cpu_ms_por_quadro": 78.22646265560165,
+    "nucleos_em_uso": 3.560223258742375
+   },
+   "tempo_1280x720": {
+    "quadros": 36,
+    "ms_p50": 30.472,
+    "ms_p95": 64.56225,
+    "cpu_ms_por_quadro": 145.26,
+    "nucleos_em_uso": 4.011599005799503
+   },
+   "ms_criar_mediana": 318.1964650000282,
+   "memoria_mb": {
+    "rastreador": 153.8,
+    "fim": 1433.2,
+    "pico": 1433.1
+   },
+   "expressao_neutra": {
+    "conf": 0.8847,
+    "olho_e": 0.0,
+    "olho_d": 0.0,
+    "boca_abre": 0.928
+   }
+  },
+  "openseeface_3": {
+   "fonte": {
+    "repositorio": "https://github.com/emilianavt/OpenSeeFace.git",
+    "commit": "50c09741897010faad721a218b2bbe14ecad6251",
+    "sha256_ok": true,
+    "arquivos": {
+     "LICENSE": true,
+     "tracker.py": true,
+     "retinaface.py": true,
+     "remedian.py": true,
+     "similaritytransform.py": true,
+     "models/lm_model0_opt.onnx": true,
+     "models/lm_model1_opt.onnx": true,
+     "models/lm_model2_opt.onnx": true,
+     "models/lm_model3_opt.onnx": true,
+     "models/lm_modelT_opt.onnx": true,
+     "models/mnv3_detection_opt.onnx": true,
+     "models/mnv3_gaze32_split_opt.onnx": true,
+     "models/retinaface_640x640_opt.onnx": true,
+     "models/priorbox_640x640.json": true
+    }
+   },
+   "ambiente": {
+    "s_instalar": 7.9,
+    "pacotes": [
+     "flatbuffers==25.12.19",
+     "numpy==2.5.5",
+     "onnxruntime==1.32.0",
+     "opencv-python-headless==4.14.0.94",
+     "packaging==26.4",
+     "protobuf==7.36.2"
+    ],
+    "mb_instalados": 302.6
+   },
+   "mb_modelos_onnx": 76.4,
+   "s_rodar": 71.3,
+   "convencao": [
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "grade": {
+    "poses": 105,
+    "detectadas": 90,
+    "erro_geo_p50": 12.552053964662836,
+    "erro_geo_p95": 18.09517862801369,
+    "ganho_por_eixo": [
+     1.215566134907143,
+     1.0445891420997573,
+     1.0467438195972012
+    ],
+    "sobra_rms_por_eixo": [
+     6.086630121224097,
+     5.339866906229762,
+     7.719143599299954
+    ],
+    "erro_geo_max": 20.89909132757887,
+    "erro_medio_por_eixo": [
+     8.916265385082303,
+     4.236586843140489,
+     6.498993463813187
+    ],
+    "por_faixa": {
+     "alem_de_30": {
+      "poses": 60,
+      "detectadas": 45,
+      "erro_geo_p50": 14.119495091015374,
+      "erro_geo_p95": 18.464762395297385
+     },
+     "ate_30": {
+      "poses": 45,
+      "detectadas": 45,
+      "erro_geo_p50": 9.603888537456037,
+      "erro_geo_p95": 14.97555033742112
+     }
+    }
+   },
+   "escuro": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 12.4947678654351,
+    "erro_geo_max": 16.155442678806306
+   },
+   "jpeg": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 12.096692427948586,
+    "erro_geo_max": 14.61635904652145
+   },
+   "longe": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 5.373159369083139,
+    "erro_geo_max": 9.233008151707194
+   },
+   "deslocado": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 30.725730332320506,
+    "erro_geo_max": 153.95299270483244
+   },
+   "hd": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 9.647500140454273,
+    "erro_geo_max": 18.090337351037864
+   },
+   "parado": {
+    "quadros": 110,
+    "detectados": 110,
+    "tremor_graus": [
+     0.07855376201306433,
+     0.27319953468713454,
+     0.2349393012945472
+    ],
+    "tremor_nariz_px": [
+     0.09429337023047794,
+     0.029424226820207063
+    ]
+   },
+   "movimento": {
+    "quadros": 140,
+    "detectados": 140,
+    "erro_geo_p50": 11.847372529767568,
+    "erro_geo_p95": 16.151227983034975,
+    "atraso_quadros": 0,
+    "atraso_ms": 0.0
+   },
+   "perda": {
+    "quadros_sem_rosto": 30,
+    "falsos_positivos": 0,
+    "quadros_para_voltar": 0,
+    "ms_para_voltar": 33.3,
+    "detectados_depois": 60,
+    "quadros_depois": 60
+   },
+   "tempo_640x480": {
+    "quadros": 964,
+    "ms_p50": 13.732,
+    "ms_p95": 50.63474999999999,
+    "cpu_ms_por_quadro": 78.05348132780082,
+    "nucleos_em_uso": 3.4997732045765417
+   },
+   "tempo_1280x720": {
+    "quadros": 36,
+    "ms_p50": 34.285,
+    "ms_p95": 72.05175,
+    "cpu_ms_por_quadro": 159.32119444444444,
+    "nucleos_em_uso": 3.9973704275198383
+   },
+   "ms_criar_mediana": 316.8684199999916,
+   "memoria_mb": {
+    "rastreador": 165.7,
+    "fim": 1581.7,
+    "pico": 1581.4
+   },
+   "expressao_neutra": {
+    "conf": 0.9469,
+    "olho_e": 0.0,
+    "olho_d": 0.0,
+    "boca_abre": 0.0
+   }
+  },
+  "mediapipe": {
+   "fonte": {
+    "versao": "face_landmarker float16/1",
+    "sha256_ok": true,
+    "arquivos": {
+     "face_landmarker.task": true
+    },
+    "sha256": {
+     "face_landmarker.task": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"
+    }
+   },
+   "ambiente": {
+    "s_instalar": 11.2,
+    "pacotes": [
+     "absl-py==2.5.1",
+     "certifi==2026.11.20",
+     "cffi==2.1.1",
+     "contourpy==1.4.0",
+     "cycler==0.12.1",
+     "flatbuffers==25.12.19",
+     "fonttools==4.69.1",
+     "kiwisolver==1.5.1",
+     "matplotlib==3.11.2",
+     "mediapipe==1.3.0",
+     "numpy==2.5.5",
+     "opencv-contrib-python==5.1.0.95",
+     "packaging==26.4",
+     "pillow==13.0.0",
+     "pycparser==3.12",
+     "pyparsing==3.3.3",
+     "python-dateutil==4.0.0",
+     "sounddevice==0.5.6",
+     "tzdata==2026.6"
+    ],
+    "mb_instalados": 607.9
+   },
+   "s_rodar": 18.9,
+   "convencao": [
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "grade": {
+    "poses": 105,
+    "detectadas": 88,
+    "erro_geo_p50": 5.314725414945094,
+    "erro_geo_p95": 17.629986344410973,
+    "ganho_por_eixo": [
+     0.8904667266482379,
+     0.8552052397721002,
+     1.0218674019725729
+    ],
+    "sobra_rms_por_eixo": [
+     9.505559438698464,
+     6.041062698483454,
+     5.488213758282933
+    ],
+    "erro_geo_max": 61.31110117121476,
+    "erro_medio_por_eixo": [
+     4.362753527602371,
+     4.229200898301933,
+     3.1886231681869006
+    ],
+    "por_faixa": {
+     "alem_de_30": {
+      "poses": 60,
+      "detectadas": 43,
+      "erro_geo_p50": 8.89197064125659,
+      "erro_geo_p95": 22.40070365405095
+     },
+     "ate_30": {
+      "poses": 45,
+      "detectadas": 45,
+      "erro_geo_p50": 3.1135674750874993,
+      "erro_geo_p95": 6.095025593996642
+     }
+    }
+   },
+   "escuro": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 2.8488508881641312,
+    "erro_geo_max": 5.19662948788029
+   },
+   "jpeg": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 3.0380948294073695,
+    "erro_geo_max": 5.375472163260954
+   },
+   "longe": {
+    "poses": 9,
+    "detectadas": 8,
+    "erro_geo_p50": 3.5429502354496902,
+    "erro_geo_max": 4.57767161299691
+   },
+   "deslocado": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 7.446528675042409,
+    "erro_geo_max": 10.164966007442155
+   },
+   "hd": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 3.3597082930783815,
+    "erro_geo_max": 5.60080694115708
+   },
+   "parado": {
+    "quadros": 110,
+    "detectados": 110,
+    "tremor_graus": [
+     0.021126043506026027,
+     0.03529961941352616,
+     0.01142295184781174
+    ],
+    "tremor_nariz_px": [
+     0.03590632900771199,
+     0.02647250249654723
+    ]
+   },
+   "movimento": {
+    "quadros": 140,
+    "detectados": 140,
+    "erro_geo_p50": 3.922573002000261,
+    "erro_geo_p95": 9.245321770434058,
+    "atraso_quadros": 0,
+    "atraso_ms": 0.0
+   },
+   "perda": {
+    "quadros_sem_rosto": 30,
+    "falsos_positivos": 0,
+    "quadros_para_voltar": 0,
+    "ms_para_voltar": 33.3,
+    "detectados_depois": 60,
+    "quadros_depois": 60
+   },
+   "tempo_640x480": {
+    "quadros": 964,
+    "ms_p50": 6.2,
+    "ms_p95": 11.2255,
+    "cpu_ms_por_quadro": 7.070342323651452,
+    "nucleos_em_uso": 1.0475975441022274
+   },
+   "tempo_1280x720": {
+    "quadros": 36,
+    "ms_p50": 6.5344999999999995,
+    "ms_p95": 11.94225,
+    "cpu_ms_por_quadro": 8.11913888888889,
+    "nucleos_em_uso": 1.0519290290074137
+   },
+   "ms_criar_mediana": 9.910003999948458,
+   "memoria_mb": {
+    "rastreador": 214.6,
+    "fim": 694.2,
+    "pico": 811.7
+   },
+   "expressao_neutra": {
+    "olho_e": 0.7578,
+    "olho_d": 0.7272,
+    "boca_abre": 0.0155
+   }
+  },
+  "mediapipe_c_d": {
+   "fonte": {
+    "versao": "face_landmarker float16/1",
+    "sha256_ok": true,
+    "arquivos": {
+     "face_landmarker.task": true
+    },
+    "sha256": {
+     "face_landmarker.task": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"
+    }
+   },
+   "s_compilar": 1.8,
+   "ambiente": {
+    "mb_instalados": 128.2,
+    "biblioteca": "libmediapipe.so",
+    "mb_executavel": 1.34
+   },
+   "s_rodar": 15.8,
+   "convencao": [
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "grade": {
+    "poses": 105,
+    "detectadas": 88,
+    "erro_geo_p50": 5.314989081083905,
+    "erro_geo_p95": 17.630105065322972,
+    "ganho_por_eixo": [
+     0.8904664925926493,
+     0.8552045975725053,
+     1.021867374978775
+    ],
+    "sobra_rms_por_eixo": [
+     9.505555183471271,
+     6.041061096282962,
+     5.488221168421902
+    ],
+    "erro_geo_max": 61.31111102156373,
+    "erro_medio_por_eixo": [
+     4.362747324383801,
+     4.229213194913085,
+     3.188634032692377
+    ],
+    "por_faixa": {
+     "alem_de_30": {
+      "poses": 60,
+      "detectadas": 43,
+      "erro_geo_p50": 8.892427741528897,
+      "erro_geo_p95": 22.400741497872282
+     },
+     "ate_30": {
+      "poses": 45,
+      "detectadas": 45,
+      "erro_geo_p50": 3.1130928929309527,
+      "erro_geo_p95": 6.0954751317520035
+     }
+    }
+   },
+   "escuro": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 2.84966915466347,
+    "erro_geo_max": 5.196974995460353
+   },
+   "jpeg": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 3.038883158697928,
+    "erro_geo_max": 5.375481463539124
+   },
+   "longe": {
+    "poses": 9,
+    "detectadas": 8,
+    "erro_geo_p50": 3.543424136315335,
+    "erro_geo_max": 4.5777457001571396
+   },
+   "deslocado": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 7.447457898233998,
+    "erro_geo_max": 10.165285416543863
+   },
+   "hd": {
+    "poses": 9,
+    "detectadas": 9,
+    "erro_geo_p50": 3.359683040834338,
+    "erro_geo_max": 5.601303995505114
+   },
+   "parado": {
+    "quadros": 110,
+    "detectados": 110,
+    "tremor_graus": [
+     0.021125288287193143,
+     0.035298982559083224,
+     0.011421088493686884
+    ],
+    "tremor_nariz_px": [
+     0.036005953465946004,
+     0.026101701176877618
+    ]
+   },
+   "movimento": {
+    "quadros": 140,
+    "detectados": 140,
+    "erro_geo_p50": 3.9229523019327237,
+    "erro_geo_p95": 9.245518893821341,
+    "atraso_quadros": 0,
+    "atraso_ms": 0.0
+   },
+   "perda": {
+    "quadros_sem_rosto": 30,
+    "falsos_positivos": 0,
+    "quadros_para_voltar": 0,
+    "ms_para_voltar": 33.3,
+    "detectados_depois": 60,
+    "quadros_depois": 60
+   },
+   "tempo_640x480": {
+    "quadros": 964,
+    "ms_p50": 5.455500000000001,
+    "ms_p95": 10.20125,
+    "cpu_ms_por_quadro": 6.353920124481328,
+    "nucleos_em_uso": 1.0583422404269047
+   },
+   "tempo_1280x720": {
+    "quadros": 36,
+    "ms_p50": 5.7435,
+    "ms_p95": 11.280750000000001,
+    "cpu_ms_por_quadro": 7.294916666666672,
+    "nucleos_em_uso": 1.0576004574852815
+   },
+   "ms_criar_mediana": 9.434,
+   "memoria_mb": {
+    "rastreador": 41.7,
+    "fim": 587.9,
+    "pico": 811.7
+   },
+   "expressao_neutra": {
+    "boca_abre": 0.015541897155344486,
+    "olho_d": 0.7272059917449951,
+    "olho_e": 0.757839560508728
+   },
+   "diferenca_do_python": {
+    "quadros": 1000,
+    "detecao_diferente": 0,
+    "graus_max": 0.11633825199076084,
+    "graus_p50": 0.006380859059330373
+   }
+  }
+ },
+ "cenas": {
+  "quadros": 1000,
+  "quadros_renderizados": 347,
+  "quadros_distintos": 506,
+  "s_cenas": 22.3,
+  "malha": {
+   "vertices": 9279,
+   "triangulos": 17684,
+   "escala": 0.04941044357102751,
+   "caixa_m": [
+    0.42260000109672546,
+    0.39259999990463257,
+    0.25600001215934753
+   ],
+   "nariz": [
+    -0.004339999984949827,
+    0.017170000821352005,
+    0.14528000354766846
+   ]
+  },
+  "cabeca": {
+   "repositorio": "https://github.com/mrdoob/three.js.git",
+   "commit": "8407ba10221c0d78b7bfe3b76e93334447bd4dd0",
+   "sha256_ok": true,
+   "arquivos": {
+    "examples/models/gltf/LeePerrySmith/LeePerrySmith.glb": true,
+    "examples/models/gltf/LeePerrySmith/Map-COL.jpg": true,
+    "examples/models/gltf/LeePerrySmith/LeePerrySmith_License.txt": true
+   }
+  },
+  "fov": 44.0
+ },
+ "campo_teste": {
+  "video_ok": true,
+  "openseeface_3": {
+   "schema_version": 1,
+   "rastreador": "osf",
+   "modelo": "3",
+   "fonte": "video",
+   "sistema": "Linux",
+   "resolucao": [
+    640,
+    480
+   ],
+   "segundos": 2.0,
+   "quadros": 149,
+   "qps": 74.57,
+   "ms_criar": 195.6,
+   "ms_captura_ate_resultado_p50": 12.241586999834908,
+   "ms_captura_ate_resultado_p95": 14.230840599884687,
+   "cpu_porcento": 169.0,
+   "detectados": 149,
+   "tremor_nariz_px_parado": [
+    79.31136358092022,
+    22.98596387115754
+   ],
+   "memoria_mb": 215.9
+  },
+  "mediapipe": {
+   "schema_version": 1,
+   "rastreador": "mediapipe",
+   "modelo": "-",
+   "fonte": "video",
+   "sistema": "Linux",
+   "resolucao": [
+    640,
+    480
+   ],
+   "segundos": 1.03,
+   "quadros": 149,
+   "qps": 144.1,
+   "ms_criar": 340.4,
+   "ms_captura_ate_resultado_p50": 6.185786999822085,
+   "ms_captura_ate_resultado_p95": 6.472058999997898,
+   "cpu_porcento": 120.3,
+   "detectados": 149,
+   "tremor_nariz_px_parado": [
+    77.93202444364206,
+    22.78291609852855
+   ],
+   "memoria_mb": 273.9
+  }
+ }
+}
