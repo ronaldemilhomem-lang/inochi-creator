@@ -30,10 +30,10 @@ class PlanValidationTests(unittest.TestCase):
         self.assertEqual((result["etapas"], result["pendencias"]), (100, 89))
         # Q01 concluída em 02/12/2026 e A06 em 03/12/2026: os protótipos P05 a P19 e a Q04 ficam
         # liberados. A P04 foi concluída em 04/12/2026, a P05 e a P06 em 06/12/2026, a P07 e a
-        # P08 em 07/12/2026, a P09, a P10 e a P11 em 08/12/2026; elas saem da lista. Nenhuma delas
-        # libera etapa nova (a G03 também depende da G02, a F01 da D06, a E01 da B04 e a I01 da
-        # H01 e da P14).
-        for stage in ("P14", "P19", "Q04"):
+        # P08 em 07/12/2026, a P09, a P10 e a P11 em 08/12/2026; elas saem da lista. A P11 libera
+        # a P12 e a P13; as outras não liberam etapa nova (a G03 também depende da G02, a F01 da
+        # D06, a E01 da B04 e a I01 da H01 e da P14).
+        for stage in ("P12", "P13", "P14", "P19", "Q04"):
             self.assertIn(stage, result["liberadas"])
         for stage in ("Q01", "A06", "P04", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "G03", "F01", "E01", "I01"):
             self.assertNotIn(stage, result["liberadas"])
