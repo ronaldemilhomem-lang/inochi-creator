@@ -387,9 +387,13 @@ def avaliar(meta: dict, res: dict) -> dict:
     # tempo e CPU
     for res_nome, filtro in (("tempo_640x480", lambda s: s["W"] == 640), ("tempo_1280x720", lambda s: s["W"] == 1280)):
         ms = [l[3] for n, qq in rs.items() if filtro(seqs[n]) for l in qq]
-        cpu = [l[4] for n, qq in rs.items() if filtro(seqs[n]) for l in qq]
-        out[res_nome] = {"quadros": len(ms), "ms_p50": pct(ms, 0.5), "ms_p95": pct(ms, 0.95), "cpu_ms_p50": pct(cpu, 0.5),
-                         "cpu_ms_p95": pct(cpu, 0.95)}
+        tot = [s_ for s_ in res["sequencias"] if filtro(seqs[s_["nome"]])]
+        cpu_total = sum(s_.get("cpu_ms", 0) for s_ in tot)
+        ms_total = sum(s_.get("ms", 0) for s_ in tot)
+        # CPU por quadro pela soma da sequência (o relógio de CPU do Windows anda em passos de 15,6 ms)
+        out[res_nome] = {"quadros": len(ms), "ms_p50": pct(ms, 0.5), "ms_p95": pct(ms, 0.95),
+                         "cpu_ms_por_quadro": cpu_total / len(ms) if ms else None,
+                         "nucleos_em_uso": cpu_total / ms_total if ms_total else None}
     out["ms_criar_mediana"] = pct(res["ms_criar"], 0.5)
     m = res["memoria"]
     out["memoria_mb"] = {"rastreador": round((m["com_rastreador"] - m["antes"]) / 2 ** 20, 1),
@@ -504,7 +508,8 @@ def summary(report: dict) -> dict:
             "movimento_p95": v["movimento"]["erro_geo_p95"], "atraso_ms": v["movimento"]["atraso_ms"],
             "ms_para_voltar": v["perda"]["ms_para_voltar"], "falsos_positivos": v["perda"]["falsos_positivos"],
             "ms_p50": v["tempo_640x480"]["ms_p50"], "ms_p95": v["tempo_640x480"]["ms_p95"],
-            "cpu_ms_p50": v["tempo_640x480"]["cpu_ms_p50"], "memoria_mb": v["memoria_mb"]["rastreador"],
+            "cpu_ms_por_quadro": v["tempo_640x480"]["cpu_ms_por_quadro"], "nucleos": v["tempo_640x480"]["nucleos_em_uso"],
+            "memoria_mb": v["memoria_mb"]["rastreador"],
             "ganho": v["grade"]["ganho_por_eixo"],
             "mb_instalados": v["ambiente"]["mb_instalados"],
             "degradacoes": {t: f'{v[t]["detectadas"]}/{v[t]["poses"]}' for t in ("escuro", "jpeg", "longe", "deslocado", "hd")}}

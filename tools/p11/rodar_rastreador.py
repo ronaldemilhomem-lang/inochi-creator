@@ -43,9 +43,13 @@ def memoria(pico: bool = True) -> int:
         c = PMC()
         c.cb = ctypes.sizeof(c)
         k = ctypes.WinDLL("kernel32")
-        h = k.GetCurrentProcess()
-        f = getattr(ctypes.WinDLL("psapi"), "GetProcessMemoryInfo")
-        f(h, ctypes.byref(c), c.cb)
+        # tipos explícitos: sem eles o pseudo-handle -1 vira 32 bits e a chamada falha em silêncio
+        k.GetCurrentProcess.restype = wintypes.HANDLE
+        f = k.K32GetProcessMemoryInfo
+        f.argtypes = [wintypes.HANDLE, ctypes.POINTER(PMC), wintypes.DWORD]
+        f.restype = wintypes.BOOL
+        if not f(k.GetCurrentProcess(), ctypes.byref(c), c.cb):
+            return -1
         return int(c.PeakWorkingSetSize if pico else c.WorkingSetSize)
     import resource
     return int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) * 1024
@@ -133,6 +137,7 @@ def main() -> int:
         r = OSF(fonte, int(modelo), w, h) if tipo == "osf" else MP(fonte, w, h)
         criar.append((time.perf_counter() - t0) * 1000)
         linhas = []
+        cpu_seq, ms_seq = time.process_time(), time.perf_counter()
         for q in quadros:
             c0, p0 = time.process_time(), time.perf_counter()
             res = r.quadro(q)
@@ -143,12 +148,15 @@ def main() -> int:
                 R, nariz, extra = res
                 linhas.append([1, [round(float(v), 6) for v in R.reshape(9)], [round(v, 2) for v in nariz], round(ms, 3),
                                round(cpu, 3), {k: (None if v != v else round(v, 4)) for k, v in extra.items()}])
+        cpu_seq, ms_seq = time.process_time() - cpu_seq, time.perf_counter() - ms_seq
         if "com_rastreador" not in mem:
             mem["com_rastreador"] = memoria(pico=False)   # um rastreador vivo, depois de uma sequência
         if hasattr(r, "fechar"):
             r.fechar()
         del r
-        out["sequencias"].append({"nome": seq["nome"], "quadros": linhas})
+        # o relógio de CPU do Windows anda em passos de 15,6 ms: por quadro não serve, a soma serve
+        out["sequencias"].append({"nome": seq["nome"], "quadros": linhas, "cpu_ms": round(cpu_seq * 1000, 3),
+                                  "ms": round(ms_seq * 1000, 3)})
     out["ms_criar"] = criar
     out["memoria"] = {**mem, "fim": memoria(pico=False), "pico": memoria()}
     Path(saida).write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")

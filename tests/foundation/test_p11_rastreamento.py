@@ -42,7 +42,7 @@ def falso(meta, C, ruido_geo=0.0, perde=(), atraso=0, nariz_dx=0.0):
                 R = pr.mm(R, pr.rot(ruido_geo, 0, 0))
             Rc = pr.mm(C, pr.mm(R, pr.mt(C)))
             linhas.append([1, matriz(Rc), [fonte["nariz_px"][0] + nariz_dx, fonte["nariz_px"][1]], 2.0, 1.5, {"boca_abre": 0.0}])
-        seqs.append({"nome": s["nome"], "quadros": linhas})
+        seqs.append({"nome": s["nome"], "quadros": linhas, "cpu_ms": 1.5 * len(linhas), "ms": 2.0 * len(linhas)})
     return {"sequencias": seqs, "ms_criar": [10.0, 12.0], "memoria": {"antes": 100 << 20, "com_rastreador": 150 << 20,
                                                                          "fim": 160 << 20, "pico": 170 << 20}}
 
@@ -119,6 +119,8 @@ class EvaluateTests(unittest.TestCase):
         self.assertEqual(out["movimento"]["atraso_quadros"], 0)
         self.assertEqual(out["memoria_mb"]["rastreador"], 50.0)
         self.assertEqual(out["tempo_640x480"]["ms_p50"], 2.0)
+        self.assertAlmostEqual(out["tempo_640x480"]["cpu_ms_por_quadro"], 1.5)
+        self.assertAlmostEqual(out["tempo_640x480"]["nucleos_em_uso"], 0.75)
         for t in ("escuro", "jpeg", "longe", "deslocado", "hd"):
             self.assertEqual(out[t]["detectadas"], 9)
 

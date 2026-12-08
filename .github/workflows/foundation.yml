@@ -267,6 +267,8 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           set -uo pipefail
+          # o MediaPipe no Linux carrega libEGL e libGLESv2 mesmo rodando na CPU
+          sudo apt-get install -y -q libegl1 libgles2
           python -m pip install -q --disable-pip-version-check numpy==2.5.5 pillow==13.0.0
           rc=0
           python -m unittest tests.foundation.test_p11_rastreamento -v || rc=1
