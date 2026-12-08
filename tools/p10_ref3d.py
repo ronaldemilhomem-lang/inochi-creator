@@ -55,6 +55,7 @@ def git_fetch(repo: str, commit: str, paths: list[str] | None, dest: Path) -> No
         subprocess.run(["git", *args], cwd=dest, check=True, capture_output=True, text=True, timeout=900)
     dest.mkdir(parents=True)
     git("init", "-q")
+    git("config", "core.autocrlf", "false")   # no Windows, o SHA-256 é dos bytes do repositório
     git("remote", "add", "origin", repo)
     if paths:
         git("config", "core.sparseCheckout", "true")
@@ -568,7 +569,23 @@ def run_editor(out_dir: Path, exe: str, mesa: bool, xvfb: bool, timeout: float, 
         else:
             shutil.copytree(out_dir, work / "app")
         steps, out, saved = editor_script(work, puppet)
-        run = roundtrip.run_script(work / "app", exe, work / "processo", steps, timeout, xvfb)
+        # o Mesa (llvmpipe) diz no log qual chamada do OpenGL deu erro: aponta a origem do erro
+        # que o editor original gera
+        old = os.environ.get("MESA_DEBUG")
+        os.environ["MESA_DEBUG"] = "1"
+        try:
+            run = roundtrip.run_script(work / "app", exe, work / "processo", steps, timeout, xvfb)
+        finally:
+            if old is None:
+                del os.environ["MESA_DEBUG"]
+            else:
+                os.environ["MESA_DEBUG"] = old
+        log = work / "processo" / "saida.log"
+        mesa = {}
+        if log.is_file():
+            for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+                if "Mesa" in line and ("error" in line.lower() or "warning" in line.lower()):
+                    mesa[line.strip()] = mesa.get(line.strip(), 0) + 1
         measured = json.loads(out.read_text(encoding="utf-8")) if out.is_file() else None
         if images:
             images.mkdir(parents=True, exist_ok=True)
@@ -577,6 +594,7 @@ def run_editor(out_dir: Path, exe: str, mesa: bool, xvfb: bool, timeout: float, 
                     (images / f"p10-cabeca-{i}.png").write_bytes(png(p.read_bytes(), SIZE, SIZE))
     report = {"schema_version": 1, "stage": "P10", "sistema": platform.platform(), "boneco": puppet.name,
               "processo": {k: run.get(k) for k in ("exit_code", "timeout", "concluido", "crashdumps", "relatorios_de_erro")},
+              "mensagens_do_mesa": dict(sorted(mesa.items(), key=lambda kv: -kv[1])[:20]),
               "passos": run["passos"]}
     if measured:
         report["projecao"] = check_projection(projection_cases(), measured["casos"], measured["largura"], measured["altura"])
@@ -597,6 +615,7 @@ def summary(report: dict) -> dict:
     meds = by("medir")
     pan = by("ref3d_painel")
     out = {"processo": report["processo"], "falhas": [s.get("acao") for s in steps if not s.get("ok")],
+           "mensagens_do_mesa": report.get("mensagens_do_mesa"),
            "boneco": report.get("boneco"), "carga": {k: by("ref3d")[0].get(k) for k in ("vertices", "triangulos", "primitivas", "ms_leitura", "ms_envio", "memoria_antes",
                                                          "memoria_depois")} if by("ref3d") else None,
            "projecao": report.get("projecao")}
