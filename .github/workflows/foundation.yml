@@ -327,6 +327,41 @@ jobs:
             Write-Output "===== artifacts/p13-filtros-windows.json"; Get-Content artifacts/p13-filtros-windows.json
           }
           if ($c) { exit $c }
+      - name: P12 - pose do corpo e maos - MediaPipe com oclusao, perda e calibracao (Linux)
+        if: runner.os == 'Linux' && !cancelled()
+        run: |
+          set -uo pipefail
+          # libEGL/GLES para o MediaPipe e strace para ver as conexões que a biblioteca tenta abrir
+          sudo apt-get install -y -q libegl1 libgles2 strace
+          python -m pip install -q --disable-pip-version-check numpy==2.5.5 pillow==13.0.0
+          rc=0
+          python -m unittest tests.foundation.test_p12_pose_maos -v || rc=1
+          python tools/p12_pose_maos.py comparar --previa artifacts/p12-previa --output artifacts/p12-pose-maos-linux.json || rc=1
+          if [ -f artifacts/p12-pose-maos-linux.json ]; then
+            python tools/p12_pose_maos.py resumo --report artifacts/p12-pose-maos-linux.json --output artifacts/p12-resumo-linux.json > /dev/null
+            echo "===== artifacts/p12-resumo-linux.json"; cat artifacts/p12-resumo-linux.json
+            echo "===== artifacts/p12-pose-maos-linux.json"; cat artifacts/p12-pose-maos-linux.json
+          fi
+          if [ -f artifacts/p12-previa/p12-cenas.png ]; then
+            echo "===== artifacts/p12-previa/p12-cenas.png.b64"; base64 -w0 artifacts/p12-previa/p12-cenas.png; echo
+          fi
+          exit $rc
+      - name: P12 - pose do corpo e maos - MediaPipe com oclusao, perda e calibracao (Windows)
+        if: runner.os == 'Windows' && !cancelled()
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          python -m pip install -q --disable-pip-version-check numpy==2.5.5 pillow==13.0.0
+          python -m unittest tests.foundation.test_p12_pose_maos -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/p12_pose_maos.py comparar --output artifacts/p12-pose-maos-windows.json
+          $c = $LASTEXITCODE
+          if (Test-Path artifacts/p12-pose-maos-windows.json) {
+            python tools/p12_pose_maos.py resumo --report artifacts/p12-pose-maos-windows.json --output artifacts/p12-resumo-windows.json > $null
+            Write-Output "===== artifacts/p12-resumo-windows.json"; Get-Content artifacts/p12-resumo-windows.json
+            Write-Output "===== artifacts/p12-pose-maos-windows.json"; Get-Content artifacts/p12-pose-maos-windows.json
+          }
+          if ($c) { exit $c }
       - name: Guardar evidencias da fundacao
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
