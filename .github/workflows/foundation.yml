@@ -150,7 +150,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           set -uo pipefail
-          sudo apt-get update -q
+          { sudo apt-get update -q || echo '::warning::apt-get update falhou em algum repositório do runner; seguindo com as listas que vieram'; }
           sudo apt-get install -y -q libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl-dev libgl1-mesa-dri xvfb
           rc=0
           python -m unittest tests.foundation.test_p10_ref3d -v || rc=1
@@ -424,7 +424,7 @@ jobs:
       - name: Pacotes de sistema Linux (SDL2/FreeType de desenvolvimento)
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get update -q
+          { sudo apt-get update -q || echo '::warning::apt-get update falhou em algum repositório do runner; seguindo com as listas que vieram'; }
           sudo apt-get install -y -q libsdl2-dev libfreetype-dev
           echo "::notice title=linux_system_packages::$(dpkg-query -W -f='${Package}=${Version} ' libsdl2-dev libfreetype-dev)"
       - name: Obter dependencias por SHA, sem registro DUB
@@ -780,7 +780,9 @@ jobs:
         run: python tools/setup_ldc.py --destination "${{ runner.temp }}/ivt-ldc"
       - name: Pacotes de sistema Linux
         if: runner.os == 'Linux'
-        run: sudo apt-get update -q && sudo apt-get install -y -q libsdl2-dev libfreetype-dev
+        run: |
+          { sudo apt-get update -q || echo '::warning::apt-get update falhou em algum repositório do runner; seguindo com as listas que vieram'; }
+          sudo apt-get install -y -q libsdl2-dev libfreetype-dev
       - name: Builds 1 e 2 (Linux)
         if: runner.os == 'Linux'
         run: |
@@ -896,7 +898,7 @@ jobs:
       - name: EGL por software (somente teste)
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get update -q
+          { sudo apt-get update -q || echo '::warning::apt-get update falhou em algum repositório do runner; seguindo com as listas que vieram'; }
           sudo apt-get install -y -q libegl1 libgl1 libgl1-mesa-dri
       - name: Calibrar ASan, UBSan e LSan e reaproveitar Q02 (Linux)
         if: runner.os == 'Linux'
@@ -1095,7 +1097,7 @@ jobs:
         run: python tools/setup_ldc.py --destination "${{ runner.temp }}/ivt-ldc"
       - name: Contexto EGL de teste por software (somente teste)
         run: |
-          sudo apt-get update -q
+          { sudo apt-get update -q || echo '::warning::apt-get update falhou em algum repositório do runner; seguindo com as listas que vieram'; }
           sudo apt-get install -y -q libegl1 libgl1 libgl1-mesa-dri
           echo "::notice title=q01_egl::$(dpkg-query -W -f='${Package}=${Version} ' libegl1 libgl1 libgl1-mesa-dri)"
       - name: SDK fixado - carregar, salvar em copia e reabrir (corpus + Aka/Midori)
@@ -1206,7 +1208,7 @@ jobs:
       - name: Contexto EGL de teste por software (somente teste)
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get update -q
+          { sudo apt-get update -q || echo '::warning::apt-get update falhou em algum repositório do runner; seguindo com as listas que vieram'; }
           sudo apt-get install -y -q libegl1 libgl1 libgl1-mesa-dri
           echo "::notice title=q02_egl::$(dpkg-query -W -f='${Package}=${Version} ' libegl1 libgl1 libgl1-mesa-dri)"
       - name: Suite com OpenGL por software, cobertura e linha de base (Linux)
