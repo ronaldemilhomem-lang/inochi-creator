@@ -226,8 +226,11 @@ def sonda_rede(exe: Path, lib: Path, modelo: Path, cenas_dir: Path, work: Path) 
     """Só no Linux: conta as conexões de rede que a libmediapipe tenta abrir (strace) e roda de
     novo sem rede nenhuma (unshare -n) para ver se o resultado muda."""
     out: dict = {"sistema": platform.system()}
+    # o endereço do envio de uso (Clearcut) está dentro da própria biblioteca?
+    dados = lib.read_bytes()
+    out["url_de_registro_na_biblioteca"] = b"https://play.googleapis.com/log" in dados
     if platform.system() != "Linux":
-        out["nota"] = "medido só no Linux"
+        out["nota"] = "conexões medidas só no Linux (strace e unshare)"
         return out
     mini = work / "cenas_sonda"
     mini.mkdir(exist_ok=True)
@@ -770,6 +773,8 @@ def summary(rep: dict) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")   # o console do Windows não é UTF-8
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("comparar")
@@ -793,7 +798,25 @@ def main(argv: list[str] | None = None) -> int:
     Path(a.output).parent.mkdir(parents=True, exist_ok=True)
     Path(a.output).write_text(json.dumps(rep, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(summary(rep), indent=1, ensure_ascii=False))
-    return 0
+    problemas = falhas(rep)
+    for p in problemas:
+        print("::error title=P12::" + p)
+    return 1 if problemas else 0
+
+
+def falhas(rep: dict) -> list[str]:
+    """O que faz o comando sair com erro: fonte com SHA-256 diferente ou rastreador que não rodou."""
+    out = []
+    if not rep["cenas"]["corpo"].get("sha256_ok"):
+        out.append("MakeHuman com SHA-256 diferente: " + json.dumps(rep["cenas"]["corpo"].get("arquivos")))
+    if not rep["modelos"].get("sha256_ok"):
+        out.append("modelo do MediaPipe com SHA-256 diferente: " + json.dumps(rep["modelos"].get("sha256")))
+    for m, v in rep["pose"].items():
+        if "erro" in v:
+            out.append(f"{m} não rodou")
+    if "erro" in rep["maos"]:
+        out.append("hand não rodou")
+    return out
 
 
 if __name__ == "__main__":

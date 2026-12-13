@@ -339,8 +339,8 @@ jobs:
           python tools/p12_pose_maos.py comparar --previa artifacts/p12-previa --output artifacts/p12-pose-maos-linux.json || rc=1
           if [ -f artifacts/p12-pose-maos-linux.json ]; then
             python tools/p12_pose_maos.py resumo --report artifacts/p12-pose-maos-linux.json --output artifacts/p12-resumo-linux.json > /dev/null
-            echo "===== artifacts/p12-resumo-linux.json"; cat artifacts/p12-resumo-linux.json
-            echo "===== artifacts/p12-pose-maos-linux.json"; cat artifacts/p12-pose-maos-linux.json
+            echo "===== artifacts/p12-resumo-linux.json"; cat artifacts/p12-resumo-linux.json; echo
+            echo "===== artifacts/p12-pose-maos-linux.json"; cat artifacts/p12-pose-maos-linux.json; echo
           fi
           if [ -f artifacts/p12-previa/p12-cenas.png ]; then
             echo "===== artifacts/p12-previa/p12-cenas.png.b64"; base64 -w0 artifacts/p12-previa/p12-cenas.png; echo
