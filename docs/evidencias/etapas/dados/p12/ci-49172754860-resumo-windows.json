@@ -1,0 +1,130 @@
+{
+ "cenas": 2730,
+ "escolha_pose": {
+  "escolha": "pose_lite",
+  "regra": "o mais barato com detecção ≥ melhor − 1 pp e ângulo dos braços calibrado (p50) ≤ melhor + 2°",
+  "melhor_p50": 5.8412,
+  "melhor_deteccao": 0.9969
+ },
+ "pose": {
+  "pose_lite": {
+   "deteccao": 0.9953,
+   "erro2d_p50": 0.0477,
+   "erro2d_cal_p50": 0.0294,
+   "bracos_ang_p50": 12.5146,
+   "bracos_ang_cal_p50": 7.529,
+   "bracos_ang_cal_p95": 80.1985,
+   "ms_p50": 11.838,
+   "ms_p95": 12.2254,
+   "cpu_ms_p50": 15.625,
+   "visivel_oculto_fora": {
+    "visivel": 0.9982,
+    "oculto": 0.5498,
+    "fora": 0.2431
+   },
+   "mb_modelo": 5.51
+  },
+  "pose_full": {
+   "deteccao": 0.9953,
+   "erro2d_p50": 0.0408,
+   "erro2d_cal_p50": 0.0229,
+   "bracos_ang_p50": 8.4238,
+   "bracos_ang_cal_p50": 6.6356,
+   "bracos_ang_cal_p95": 77.9978,
+   "ms_p50": 15.897,
+   "ms_p95": 16.1474,
+   "cpu_ms_p50": 15.625,
+   "visivel_oculto_fora": {
+    "visivel": 0.9973,
+    "oculto": 0.4011,
+    "fora": 0.2485
+   },
+   "mb_modelo": 8.96
+  },
+  "pose_heavy": {
+   "deteccao": 0.9969,
+   "erro2d_p50": 0.035,
+   "erro2d_cal_p50": 0.0182,
+   "bracos_ang_p50": 8.1099,
+   "bracos_ang_cal_p50": 5.8412,
+   "bracos_ang_cal_p95": 56.3214,
+   "ms_p50": 49.385,
+   "ms_p95": 49.924,
+   "cpu_ms_p50": 46.875,
+   "visivel_oculto_fora": {
+    "visivel": 0.9787,
+    "oculto": 0.328,
+    "fora": 0.1665
+   },
+   "mb_modelo": 29.24
+  }
+ },
+ "rede": {
+  "sistema": "Windows",
+  "url_de_registro_na_biblioteca": true,
+  "nota": "conexões medidas só no Linux (strace e unshare)"
+ },
+ "maos": {
+  "erro2d_p50": 0.0488,
+  "pontas_p50": 0.0559,
+  "tampados_p50": 0.0833,
+  "curva": {
+   "mundo": {
+    "graus_p50": 25.8373,
+    "graus_p95": 87.7474,
+    "cal_p50": 0.0697,
+    "cal_p95": 0.6214,
+    "dedos_certos": 0.9736,
+    "gesto_certo": 0.9311
+   },
+   "imagem": {
+    "graus_p50": 11.3238,
+    "graus_p95": 112.02,
+    "cal_p50": 0.0463,
+    "cal_p95": 0.4297,
+    "dedos_certos": 0.9773,
+    "gesto_certo": 0.957
+   }
+  },
+  "lado_igual_anatomico": {
+   "crua": 0.9938,
+   "espelhada": 0.0
+  },
+  "deteccao_por_tamanho_px": {
+   "0-40": {
+    "maos": 984,
+    "deteccao": 0.7409
+   },
+   "40-70": {
+    "maos": 1988,
+    "deteccao": 0.9909
+   },
+   "70-110": {
+    "maos": 90,
+    "deteccao": 1.0
+   },
+   "110+": null
+  },
+  "ms_p50": 16.438,
+  "ms_p95": 26.0025,
+  "deteccao": {
+   "neutro": null,
+   "bracos": 0.8614,
+   "tronco": null,
+   "aceno": 0.9,
+   "objeto": 0.7578,
+   "mesa": 0.9231,
+   "saida": null,
+   "longe": 0.6167,
+   "maos_neutro": 1.0,
+   "gestos": 1.0,
+   "duas_maos": 1.0,
+   "mao_perto": 1.0,
+   "mao_oclusao": 1.0,
+   "gestos_espelho": 1.0,
+   "duas_maos_espelho": 1.0,
+   "gestos_escuro": 1.0,
+   "bracos_jpeg": 0.8315
+  }
+ }
+}

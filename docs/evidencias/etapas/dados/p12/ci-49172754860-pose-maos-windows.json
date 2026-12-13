@@ -1,0 +1,2429 @@
+{
+ "schema_version": 1,
+ "stage": "P12",
+ "sistema": "Windows-2022Server-10.0.20348-SP0",
+ "python": "3.13.17",
+ "cenas": {
+  "quadros": 2730,
+  "s_cenas": 109.3,
+  "s_render": 47.7,
+  "malha": {
+   "vertices": 13380,
+   "triangulos": 26756,
+   "ossos": 163
+  },
+  "corpo": {
+   "repositorio": "https://github.com/makehumancommunity/makehuman.git",
+   "commit": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+   "sha256_ok": true,
+   "arquivos": {
+    "makehuman/data/3dobjs/base.obj": true,
+    "makehuman/data/rigs/default.mhskel": true,
+    "makehuman/data/rigs/default_weights.mhw": true,
+    "makehuman/license.txt": true,
+    "LICENSE.ASSETS.md": true
+   }
+  },
+  "W": 640,
+  "H": 480,
+  "fov": 43.0,
+  "sequencias": {
+   "neutro": {
+    "quadros": 90,
+    "tipo": "corpo",
+    "notas": "calibração: parado de frente, braços soltos"
+   },
+   "bracos": {
+    "quadros": 240,
+    "tipo": "corpo",
+    "notas": "braços: para o lado, para cima, para a frente, cruzados"
+   },
+   "tronco": {
+    "quadros": 150,
+    "tipo": "corpo",
+    "notas": "inclinação e giro do corpo, cabeça"
+   },
+   "aceno": {
+    "quadros": 90,
+    "tipo": "corpo",
+    "notas": "aceno de 2 Hz"
+   },
+   "objeto": {
+    "quadros": 120,
+    "tipo": "corpo",
+    "notas": "barra de 60 px cruzando a imagem"
+   },
+   "mesa": {
+    "quadros": 120,
+    "tipo": "corpo",
+    "notas": "mesa cobre o terço de baixo"
+   },
+   "saida": {
+    "quadros": 180,
+    "tipo": "corpo",
+    "notas": "sai da imagem e volta (perda total e recuperação)"
+   },
+   "longe": {
+    "quadros": 120,
+    "tipo": "corpo",
+    "notas": "corpo inteiro a 3,4 m"
+   },
+   "maos_neutro": {
+    "quadros": 90,
+    "tipo": "mao",
+    "notas": "calibração das mãos: aberta 1,5 s e fechada 1,2 s"
+   },
+   "gestos": {
+    "quadros": 240,
+    "tipo": "mao",
+    "notas": "7 gestos com a palma para a câmera e giro do pulso (mão direita)"
+   },
+   "duas_maos": {
+    "quadros": 150,
+    "tipo": "mao",
+    "notas": "duas mãos; no fim uma cruza na frente da outra"
+   },
+   "mao_perto": {
+    "quadros": 90,
+    "tipo": "mao",
+    "notas": "mão grande na imagem"
+   },
+   "mao_oclusao": {
+    "quadros": 180,
+    "tipo": "mao",
+    "notas": "cartão cobre os dedos; depois a mão sai e volta"
+   },
+   "gestos_espelho": {
+    "quadros": 240,
+    "tipo": "mao",
+    "notas": "gestos com a imagem espelhada"
+   },
+   "duas_maos_espelho": {
+    "quadros": 150,
+    "tipo": "mao",
+    "notas": "duas mãos espelhadas"
+   },
+   "gestos_escuro": {
+    "quadros": 240,
+    "tipo": "mao",
+    "notas": "gestos com pouca luz"
+   },
+   "bracos_jpeg": {
+    "quadros": 240,
+    "tipo": "corpo",
+    "notas": "braços em JPEG q40"
+   }
+  }
+ },
+ "ambiente": {
+  "s_instalar": 17.4,
+  "pacotes": [
+   "absl-py==2.5.1",
+   "certifi==2026.11.20",
+   "cffi==2.1.1",
+   "contourpy==1.4.0",
+   "cycler==0.12.1",
+   "flatbuffers==25.12.19",
+   "fonttools==4.69.1",
+   "kiwisolver==1.5.1",
+   "matplotlib==3.11.2",
+   "mediapipe==1.3.0",
+   "numpy==2.5.5",
+   "opencv-contrib-python==5.1.0.95",
+   "packaging==26.4",
+   "pillow==13.0.0",
+   "pycparser==3.12",
+   "pyparsing==3.3.3",
+   "python-dateutil==4.0.0",
+   "sounddevice==0.5.6",
+   "tzdata==2026.6"
+  ],
+  "mb_instalados": 367.0,
+  "s_compilar": 2.1,
+  "biblioteca": "libmediapipe.dll",
+  "mb_biblioteca": 71.3,
+  "mb_executavel": 0.88
+ },
+ "modelos": {
+  "versao": "Pose Landmarker lite/full/heavy float16/1 e Hand Landmarker float16/1",
+  "sha256_ok": true,
+  "arquivos": {
+   "pose_lite.task": true,
+   "pose_full.task": true,
+   "pose_heavy.task": true,
+   "hand.task": true
+  },
+  "sha256": {
+   "pose_lite.task": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+   "pose_full.task": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
+   "pose_heavy.task": "64437af838a65d18e5ba7a0d39b465540069bc8aae8308de3e318aad31fcbc7b",
+   "hand.task": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1"
+  },
+  "mb": {
+   "pose_lite.task": 5.51,
+   "pose_full.task": 8.96,
+   "pose_heavy.task": 29.24,
+   "hand.task": 7.46
+  }
+ },
+ "pose": {
+  "pose_lite": {
+   "s_rodar": 38.2,
+   "mb_modelo": 5.51,
+   "memoria": {
+    "antes": 219140096,
+    "com_rastreador": 298442752,
+    "fim": 930811904,
+    "pico": 1109082112
+   },
+   "ms_criar": 92.667,
+   "sequencias": {
+    "neutro": {
+     "quadros": 90,
+     "com_pessoa": 90,
+     "detectou": 90,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0389,
+     "erro2d_p95": 0.0838,
+     "erro2d_cal_p50": 0.004,
+     "erro2d_cal_p95": 0.0105,
+     "angulos_p50": {
+      "cotovelo_e": 17.5026,
+      "ombro_e": 6.2633,
+      "cotovelo_d": 17.7362,
+      "ombro_d": 4.5658,
+      "tronco_giro": 3.0035,
+      "tronco_incl": 1.0214
+     },
+     "angulos_p95": {
+      "cotovelo_e": 18.0804,
+      "ombro_e": 6.6587,
+      "cotovelo_d": 18.3837,
+      "ombro_d": 4.9684,
+      "tronco_giro": 3.569,
+      "tronco_incl": 1.3654
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 0.4378,
+      "ombro_e": 0.3034,
+      "cotovelo_d": 0.3386,
+      "ombro_d": 0.1688,
+      "tronco_giro": 0.1912,
+      "tronco_incl": 0.1202
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 1.2316,
+      "ombro_e": 0.811,
+      "cotovelo_d": 0.8934,
+      "ombro_d": 0.6483,
+      "tronco_giro": 0.6542,
+      "tronco_incl": 0.37
+     },
+     "tremor_px": 0.51
+    },
+    "bracos": {
+     "quadros": 240,
+     "com_pessoa": 240,
+     "detectou": 240,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0537,
+     "erro2d_p95": 0.1704,
+     "erro2d_cal_p50": 0.0449,
+     "erro2d_cal_p95": 0.1848,
+     "angulos_p50": {
+      "cotovelo_e": 20.1977,
+      "ombro_e": 7.8732,
+      "cotovelo_d": 22.7776,
+      "ombro_d": 8.6751,
+      "tronco_giro": 3.2106,
+      "tronco_incl": 2.019
+     },
+     "angulos_p95": {
+      "cotovelo_e": 81.0357,
+      "ombro_e": 19.6515,
+      "cotovelo_d": 77.0528,
+      "ombro_d": 21.9403,
+      "tronco_giro": 8.0218,
+      "tronco_incl": 7.7387
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 31.0633,
+      "ombro_e": 12.2267,
+      "cotovelo_d": 36.912,
+      "ombro_d": 9.6619,
+      "tronco_giro": 2.9151,
+      "tronco_incl": 2.0217
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 98.4977,
+      "ombro_e": 25.8149,
+      "cotovelo_d": 94.9875,
+      "ombro_d": 26.4881,
+      "tronco_giro": 10.6387,
+      "tronco_incl": 7.7464
+     }
+    },
+    "tronco": {
+     "quadros": 150,
+     "com_pessoa": 150,
+     "detectou": 150,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.039,
+     "erro2d_p95": 0.091,
+     "erro2d_cal_p50": 0.0194,
+     "erro2d_cal_p95": 0.0523,
+     "angulos_p50": {
+      "cotovelo_e": 17.1539,
+      "ombro_e": 6.6237,
+      "cotovelo_d": 16.4403,
+      "ombro_d": 5.6231,
+      "tronco_giro": 3.9763,
+      "tronco_incl": 0.9028
+     },
+     "angulos_p95": {
+      "cotovelo_e": 24.4734,
+      "ombro_e": 9.8252,
+      "cotovelo_d": 23.1136,
+      "ombro_d": 9.9443,
+      "tronco_giro": 9.5496,
+      "tronco_incl": 3.0059
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 2.468,
+      "ombro_e": 1.3028,
+      "cotovelo_d": 3.9927,
+      "ombro_d": 1.6152,
+      "tronco_giro": 2.8763,
+      "tronco_incl": 0.9763
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 13.7555,
+      "ombro_e": 3.8332,
+      "cotovelo_d": 8.0196,
+      "ombro_d": 5.3965,
+      "tronco_giro": 8.5956,
+      "tronco_incl": 2.2007
+     }
+    },
+    "aceno": {
+     "quadros": 90,
+     "com_pessoa": 90,
+     "detectou": 90,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0505,
+     "erro2d_p95": 0.0759,
+     "erro2d_cal_p50": 0.0229,
+     "erro2d_cal_p95": 0.0855,
+     "angulos_p50": {
+      "cotovelo_e": 11.5417,
+      "ombro_e": 6.3265,
+      "cotovelo_d": 23.0306,
+      "ombro_d": 15.0373,
+      "tronco_giro": 2.9396,
+      "tronco_incl": 9.2127
+     },
+     "angulos_p95": {
+      "cotovelo_e": 13.6896,
+      "ombro_e": 8.381,
+      "cotovelo_d": 32.5573,
+      "ombro_d": 21.6009,
+      "tronco_giro": 7.2263,
+      "tronco_incl": 9.9527
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 5.9204,
+      "ombro_e": 0.6817,
+      "cotovelo_d": 40.9653,
+      "ombro_d": 19.5851,
+      "tronco_giro": 1.2236,
+      "tronco_incl": 10.2081
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 8.9299,
+      "ombro_e": 2.2176,
+      "cotovelo_d": 50.492,
+      "ombro_d": 26.1487,
+      "tronco_giro": 4.3115,
+      "tronco_incl": 10.948
+     }
+    },
+    "objeto": {
+     "quadros": 120,
+     "com_pessoa": 120,
+     "detectou": 120,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0701,
+     "erro2d_p95": 0.198,
+     "erro2d_cal_p50": 0.0529,
+     "erro2d_cal_p95": 0.2146,
+     "angulos_p50": {
+      "cotovelo_e": 22.8687,
+      "ombro_e": 4.5768,
+      "cotovelo_d": 25.0864,
+      "ombro_d": 6.1582,
+      "tronco_giro": 1.6968,
+      "tronco_incl": 1.0046
+     },
+     "angulos_p95": {
+      "cotovelo_e": 38.5695,
+      "ombro_e": 18.3413,
+      "cotovelo_d": 31.3847,
+      "ombro_d": 25.175,
+      "tronco_giro": 13.6864,
+      "tronco_incl": 2.8511
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 40.3308,
+      "ombro_e": 10.3432,
+      "cotovelo_d": 43.0211,
+      "ombro_d": 10.5517,
+      "tronco_giro": 2.4416,
+      "tronco_incl": 1.4595
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 56.0316,
+      "ombro_e": 24.5047,
+      "cotovelo_d": 49.3194,
+      "ombro_d": 29.7228,
+      "tronco_giro": 12.845,
+      "tronco_incl": 3.3353
+     }
+    },
+    "mesa": {
+     "quadros": 120,
+     "com_pessoa": 120,
+     "detectou": 120,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0452,
+     "erro2d_p95": 0.1027,
+     "erro2d_cal_p50": 0.0342,
+     "erro2d_cal_p95": 0.1174,
+     "angulos_p50": {
+      "cotovelo_e": 17.3049,
+      "cotovelo_d": 10.6951,
+      "tronco_giro": 1.9917,
+      "tronco_incl": 1.3941
+     },
+     "angulos_p95": {
+      "cotovelo_e": 19.5999,
+      "cotovelo_d": 13.4489,
+      "tronco_giro": 6.8165,
+      "tronco_incl": 5.931
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 1.8634,
+      "cotovelo_d": 7.2462,
+      "tronco_giro": 2.4234,
+      "tronco_incl": 1.3278
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 26.0702,
+      "cotovelo_d": 19.7725,
+      "tronco_giro": 3.9049,
+      "tronco_incl": 6.9263
+     }
+    },
+    "saida": {
+     "quadros": 180,
+     "com_pessoa": 117,
+     "detectou": 111,
+     "deteccao": 0.9487,
+     "fantasma": 0,
+     "erro2d_p50": 0.0414,
+     "erro2d_p95": 0.0858,
+     "erro2d_cal_p50": 0.0039,
+     "erro2d_cal_p95": 0.0483,
+     "angulos_p50": {
+      "cotovelo_e": 16.8569,
+      "ombro_e": 6.1463,
+      "cotovelo_d": 17.5444,
+      "ombro_d": 4.4806,
+      "tronco_giro": 3.1435,
+      "tronco_incl": 0.8777
+     },
+     "angulos_p95": {
+      "cotovelo_e": 21.552,
+      "ombro_e": 6.869,
+      "cotovelo_d": 18.8416,
+      "ombro_d": 10.0134,
+      "tronco_giro": 4.2619,
+      "tronco_incl": 1.1818
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 0.9724,
+      "ombro_e": 0.4484,
+      "cotovelo_d": 0.5171,
+      "ombro_d": 0.1906,
+      "tronco_giro": 0.2888,
+      "tronco_incl": 0.1273
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 4.0899,
+      "ombro_e": 2.5812,
+      "cotovelo_d": 2.7872,
+      "ombro_d": 5.4656,
+      "tronco_giro": 6.3767,
+      "tronco_incl": 1.8118
+     },
+     "quadros_para_voltar": [
+      4
+     ],
+     "quadros_para_largar": [
+      0
+     ]
+    },
+    "longe": {
+     "quadros": 120,
+     "com_pessoa": 120,
+     "detectou": 120,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0366,
+     "erro2d_p95": 0.0916,
+     "erro2d_cal_p50": null,
+     "erro2d_cal_p95": null,
+     "angulos_p50": {
+      "cotovelo_e": 22.7398,
+      "ombro_e": 4.588,
+      "joelho_e": 15.9821,
+      "cotovelo_d": 20.7146,
+      "ombro_d": 7.8068,
+      "joelho_d": 16.3577,
+      "tronco_giro": 1.6701,
+      "tronco_incl": 1.7554
+     },
+     "angulos_p95": {
+      "cotovelo_e": 31.0942,
+      "ombro_e": 13.6421,
+      "joelho_e": 67.2149,
+      "cotovelo_d": 28.4477,
+      "ombro_d": 29.1152,
+      "joelho_d": 65.9967,
+      "tronco_giro": 6.8933,
+      "tronco_incl": 10.6312
+     },
+     "angulos_cal_p50": {},
+     "angulos_cal_p95": {}
+    },
+    "bracos_jpeg": {
+     "quadros": 240,
+     "com_pessoa": 240,
+     "detectou": 240,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0585,
+     "erro2d_p95": 0.1919,
+     "erro2d_cal_p50": 0.0489,
+     "erro2d_cal_p95": 0.2109,
+     "angulos_p50": {
+      "cotovelo_e": 18.6615,
+      "ombro_e": 6.9288,
+      "cotovelo_d": 23.0348,
+      "ombro_d": 8.9375,
+      "tronco_giro": 3.1147,
+      "tronco_incl": 1.7407
+     },
+     "angulos_p95": {
+      "cotovelo_e": 76.3723,
+      "ombro_e": 20.5448,
+      "cotovelo_d": 73.9116,
+      "ombro_d": 25.8775,
+      "tronco_giro": 7.871,
+      "tronco_incl": 8.2469
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 30.6788,
+      "ombro_e": 11.9165,
+      "cotovelo_d": 37.4841,
+      "ombro_d": 9.5736,
+      "tronco_giro": 2.5619,
+      "tronco_incl": 2.5904
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 93.8344,
+      "ombro_e": 26.7082,
+      "cotovelo_d": 91.8462,
+      "ombro_d": 30.4253,
+      "tronco_giro": 9.6675,
+      "tronco_incl": 8.1587
+     }
+    }
+   },
+   "calibracao": {
+    "quadros": 60,
+    "desvio_ponto": {
+     "0": [
+      0.0218,
+      -0.0034
+     ],
+     "11": [
+      -0.0046,
+      -0.0182
+     ],
+     "12": [
+      0.014,
+      -0.0019
+     ],
+     "13": [
+      -0.0023,
+      0.0402
+     ],
+     "14": [
+      0.0065,
+      0.0833
+     ],
+     "15": [
+      -0.0197,
+      -0.025
+     ],
+     "16": [
+      0.0317,
+      0.0395
+     ],
+     "23": [
+      -0.0475,
+      -0.0168
+     ],
+     "24": [
+      0.0554,
+      -0.0176
+     ]
+    },
+    "vies_angulo": {
+     "cotovelo_e": 17.46,
+     "ombro_e": 6.16,
+     "joelho_e": 34.68,
+     "cotovelo_d": 17.93,
+     "ombro_d": 4.55,
+     "joelho_d": 40.2,
+     "tronco_giro": 2.91,
+     "tronco_incl": 1.0
+    }
+   },
+   "geral": {
+    "erro2d_p50": 0.0477,
+    "erro2d_p95": 0.1144,
+    "erro2d_cal_p50": 0.0294,
+    "erro2d_cal_p95": 0.13,
+    "bracos_ang_p50": 12.5146,
+    "bracos_ang_p95": 45.2667,
+    "bracos_ang_cal_p50": 7.529,
+    "bracos_ang_cal_p95": 80.1985,
+    "angulos_p50": {
+     "cotovelo_e": 17.2848,
+     "ombro_e": 6.1646,
+     "cotovelo_d": 18.2053,
+     "ombro_d": 6.5721,
+     "tronco_giro": 3.0285,
+     "tronco_incl": 1.3586,
+     "joelho_e": 15.9821,
+     "joelho_d": 16.3577
+    },
+    "angulos_cal_p50": {
+     "cotovelo_e": 7.8333,
+     "ombro_e": 5.42,
+     "cotovelo_d": 17.5682,
+     "ombro_d": 6.0724,
+     "tronco_giro": 2.0797,
+     "tronco_incl": 1.4669
+    },
+    "angulos_cal_p95": {
+     "cotovelo_e": 94.1599,
+     "ombro_e": 24.1362,
+     "cotovelo_d": 91.9566,
+     "ombro_d": 25.4034,
+     "tronco_giro": 9.57,
+     "tronco_incl": 10.0336
+    },
+    "visibilidade": {
+     "visivel": {
+      "pontos": 21101,
+      "acima_0_5": 0.9982,
+      "p50": 0.9908
+     },
+     "oculto": {
+      "pontos": 753,
+      "acima_0_5": 0.5498,
+      "p50": 0.5303
+     },
+     "fora": {
+      "pontos": 12733,
+      "acima_0_5": 0.2431,
+      "p50": 0.0932
+     }
+    },
+    "ms_p50": 11.838,
+    "ms_p95": 12.2254,
+    "cpu_ms_p50": 15.625,
+    "deteccao": 0.9953
+   }
+  },
+  "pose_full": {
+   "s_rodar": 47.2,
+   "mb_modelo": 8.96,
+   "memoria": {
+    "antes": 218959872,
+    "com_rastreador": 309227520,
+    "fim": 775843840,
+    "pico": 841265152
+   },
+   "ms_criar": 99.602,
+   "sequencias": {
+    "neutro": {
+     "quadros": 90,
+     "com_pessoa": 90,
+     "detectou": 90,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0328,
+     "erro2d_p95": 0.0578,
+     "erro2d_cal_p50": 0.0039,
+     "erro2d_cal_p95": 0.0098,
+     "angulos_p50": {
+      "cotovelo_e": 8.9872,
+      "ombro_e": 5.0792,
+      "cotovelo_d": 18.5641,
+      "ombro_d": 5.2216,
+      "tronco_giro": 1.0571,
+      "tronco_incl": 3.0292
+     },
+     "angulos_p95": {
+      "cotovelo_e": 10.2431,
+      "ombro_e": 6.8874,
+      "cotovelo_d": 19.2006,
+      "ombro_d": 5.6215,
+      "tronco_giro": 1.5144,
+      "tronco_incl": 3.2928
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 0.7583,
+      "ombro_e": 0.5462,
+      "cotovelo_d": 0.2241,
+      "ombro_d": 0.165,
+      "tronco_giro": 0.2216,
+      "tronco_incl": 0.1428
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 2.3611,
+      "ombro_e": 1.7855,
+      "cotovelo_d": 0.7902,
+      "ombro_d": 0.3409,
+      "tronco_giro": 0.6092,
+      "tronco_incl": 0.5814
+     },
+     "tremor_px": 0.401
+    },
+    "bracos": {
+     "quadros": 240,
+     "com_pessoa": 240,
+     "detectou": 240,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0526,
+     "erro2d_p95": 0.1416,
+     "erro2d_cal_p50": 0.034,
+     "erro2d_cal_p95": 0.1453,
+     "angulos_p50": {
+      "cotovelo_e": 23.1784,
+      "ombro_e": 3.5539,
+      "cotovelo_d": 23.3029,
+      "ombro_d": 5.0298,
+      "tronco_giro": 4.2182,
+      "tronco_incl": 3.5042
+     },
+     "angulos_p95": {
+      "cotovelo_e": 87.755,
+      "ombro_e": 23.047,
+      "cotovelo_d": 85.7132,
+      "ombro_d": 18.9717,
+      "tronco_giro": 13.8278,
+      "tronco_incl": 7.2142
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 30.1081,
+      "ombro_e": 6.9439,
+      "cotovelo_d": 38.7366,
+      "ombro_d": 7.798,
+      "tronco_giro": 3.0276,
+      "tronco_incl": 1.9943
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 96.8649,
+      "ombro_e": 28.149,
+      "cotovelo_d": 104.2603,
+      "ombro_d": 24.2619,
+      "tronco_giro": 12.6163,
+      "tronco_incl": 7.4929
+     }
+    },
+    "tronco": {
+     "quadros": 150,
+     "com_pessoa": 150,
+     "detectou": 150,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0362,
+     "erro2d_p95": 0.0665,
+     "erro2d_cal_p50": 0.0169,
+     "erro2d_cal_p95": 0.042,
+     "angulos_p50": {
+      "cotovelo_e": 8.8765,
+      "ombro_e": 6.7413,
+      "cotovelo_d": 19.3155,
+      "ombro_d": 5.6955,
+      "tronco_giro": 2.8341,
+      "tronco_incl": 2.1238
+     },
+     "angulos_p95": {
+      "cotovelo_e": 23.5494,
+      "ombro_e": 14.0201,
+      "cotovelo_d": 22.7976,
+      "ombro_d": 8.8741,
+      "tronco_giro": 8.8428,
+      "tronco_incl": 6.1071
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 4.4084,
+      "ombro_e": 2.7717,
+      "cotovelo_d": 1.4226,
+      "ombro_d": 1.4158,
+      "tronco_giro": 3.0967,
+      "tronco_incl": 2.0421
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 14.4395,
+      "ombro_e": 11.7287,
+      "cotovelo_d": 11.0696,
+      "ombro_d": 4.4814,
+      "tronco_giro": 9.0724,
+      "tronco_incl": 4.1522
+     }
+    },
+    "aceno": {
+     "quadros": 90,
+     "com_pessoa": 90,
+     "detectou": 90,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0331,
+     "erro2d_p95": 0.0794,
+     "erro2d_cal_p50": 0.018,
+     "erro2d_cal_p95": 0.0707,
+     "angulos_p50": {
+      "cotovelo_e": 6.7825,
+      "ombro_e": 3.5378,
+      "cotovelo_d": 26.4031,
+      "ombro_d": 17.1551,
+      "tronco_giro": 5.0081,
+      "tronco_incl": 5.9668
+     },
+     "angulos_p95": {
+      "cotovelo_e": 9.427,
+      "ombro_e": 13.8488,
+      "cotovelo_d": 41.6002,
+      "ombro_d": 19.6895,
+      "tronco_giro": 7.1096,
+      "tronco_incl": 6.3605
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 2.3274,
+      "ombro_e": 5.8453,
+      "cotovelo_d": 44.9501,
+      "ombro_d": 22.4453,
+      "tronco_giro": 4.5805,
+      "tronco_incl": 9.0025
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 5.5521,
+      "ombro_e": 8.7469,
+      "cotovelo_d": 60.1473,
+      "ombro_d": 24.9797,
+      "tronco_giro": 7.2901,
+      "tronco_incl": 9.3962
+     }
+    },
+    "objeto": {
+     "quadros": 120,
+     "com_pessoa": 120,
+     "detectou": 120,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0569,
+     "erro2d_p95": 0.1536,
+     "erro2d_cal_p50": 0.0353,
+     "erro2d_cal_p95": 0.1644,
+     "angulos_p50": {
+      "cotovelo_e": 32.6402,
+      "ombro_e": 3.2371,
+      "cotovelo_d": 31.0394,
+      "ombro_d": 2.1968,
+      "tronco_giro": 4.1029,
+      "tronco_incl": 1.8528
+     },
+     "angulos_p95": {
+      "cotovelo_e": 44.269,
+      "ombro_e": 8.64,
+      "cotovelo_d": 41.1591,
+      "ombro_d": 4.9673,
+      "tronco_giro": 10.3216,
+      "tronco_incl": 5.2783
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 41.7501,
+      "ombro_e": 4.8895,
+      "cotovelo_d": 49.5864,
+      "ombro_d": 5.3675,
+      "tronco_giro": 3.1271,
+      "tronco_incl": 1.4701
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 53.3789,
+      "ombro_e": 13.7419,
+      "cotovelo_d": 59.7061,
+      "ombro_d": 9.4671,
+      "tronco_giro": 9.1101,
+      "tronco_incl": 2.812
+     }
+    },
+    "mesa": {
+     "quadros": 120,
+     "com_pessoa": 120,
+     "detectou": 120,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.03,
+     "erro2d_p95": 0.146,
+     "erro2d_cal_p50": 0.0286,
+     "erro2d_cal_p95": 0.1307,
+     "angulos_p50": {
+      "cotovelo_e": 6.013,
+      "cotovelo_d": 14.1825,
+      "tronco_giro": 3.6735,
+      "tronco_incl": 1.5762
+     },
+     "angulos_p95": {
+      "cotovelo_e": 10.3775,
+      "cotovelo_d": 18.3858,
+      "tronco_giro": 5.0125,
+      "tronco_incl": 3.7234
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 15.1229,
+      "cotovelo_d": 32.7295,
+      "tronco_giro": 2.462,
+      "tronco_incl": 1.4594
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 19.4874,
+      "cotovelo_d": 36.9328,
+      "tronco_giro": 3.801,
+      "tronco_incl": 2.9525
+     }
+    },
+    "saida": {
+     "quadros": 180,
+     "com_pessoa": 117,
+     "detectou": 111,
+     "deteccao": 0.9487,
+     "fantasma": 0,
+     "erro2d_p50": 0.0332,
+     "erro2d_p95": 0.0615,
+     "erro2d_cal_p50": 0.0047,
+     "erro2d_cal_p95": 0.0371,
+     "angulos_p50": {
+      "cotovelo_e": 8.5755,
+      "ombro_e": 5.4872,
+      "cotovelo_d": 18.613,
+      "ombro_d": 5.3408,
+      "tronco_giro": 0.8411,
+      "tronco_incl": 2.9315
+     },
+     "angulos_p95": {
+      "cotovelo_e": 17.6253,
+      "ombro_e": 6.2786,
+      "cotovelo_d": 21.0874,
+      "ombro_d": 6.3996,
+      "tronco_giro": 4.3688,
+      "tronco_incl": 3.1441
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 1.0237,
+      "ombro_e": 0.5948,
+      "cotovelo_d": 0.3078,
+      "ombro_d": 0.2663,
+      "tronco_giro": 0.4373,
+      "tronco_incl": 0.1404
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 8.5154,
+      "ombro_e": 2.1616,
+      "cotovelo_d": 2.8424,
+      "ombro_d": 1.3052,
+      "tronco_giro": 3.1573,
+      "tronco_incl": 2.0852
+     },
+     "quadros_para_voltar": [
+      4
+     ],
+     "quadros_para_largar": [
+      0
+     ]
+    },
+    "longe": {
+     "quadros": 120,
+     "com_pessoa": 120,
+     "detectou": 120,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0324,
+     "erro2d_p95": 0.08,
+     "erro2d_cal_p50": null,
+     "erro2d_cal_p95": null,
+     "angulos_p50": {
+      "cotovelo_e": 19.419,
+      "ombro_e": 2.5319,
+      "joelho_e": 16.1782,
+      "cotovelo_d": 19.4469,
+      "ombro_d": 5.7458,
+      "joelho_d": 12.9202,
+      "tronco_giro": 3.9753,
+      "tronco_incl": 1.045
+     },
+     "angulos_p95": {
+      "cotovelo_e": 27.7314,
+      "ombro_e": 10.6475,
+      "joelho_e": 47.785,
+      "cotovelo_d": 24.0043,
+      "ombro_d": 11.9798,
+      "joelho_d": 56.8693,
+      "tronco_giro": 7.3571,
+      "tronco_incl": 10.481
+     },
+     "angulos_cal_p50": {},
+     "angulos_cal_p95": {}
+    },
+    "bracos_jpeg": {
+     "quadros": 240,
+     "com_pessoa": 240,
+     "detectou": 240,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0529,
+     "erro2d_p95": 0.1492,
+     "erro2d_cal_p50": 0.0335,
+     "erro2d_cal_p95": 0.1551,
+     "angulos_p50": {
+      "cotovelo_e": 22.5394,
+      "ombro_e": 3.3422,
+      "cotovelo_d": 22.6558,
+      "ombro_d": 4.4466,
+      "tronco_giro": 2.8459,
+      "tronco_incl": 3.7052
+     },
+     "angulos_p95": {
+      "cotovelo_e": 88.7824,
+      "ombro_e": 23.7859,
+      "cotovelo_d": 85.1901,
+      "ombro_d": 20.1263,
+      "tronco_giro": 12.8782,
+      "tronco_incl": 7.0072
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 28.8897,
+      "ombro_e": 6.0982,
+      "cotovelo_d": 38.4227,
+      "ombro_d": 7.6509,
+      "tronco_giro": 1.925,
+      "tronco_incl": 2.3685
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 97.8923,
+      "ombro_e": 28.8878,
+      "cotovelo_d": 103.7371,
+      "ombro_d": 25.4164,
+      "tronco_giro": 11.6667,
+      "tronco_incl": 7.5314
+     }
+    }
+   },
+   "calibracao": {
+    "quadros": 60,
+    "desvio_ponto": {
+     "0": [
+      0.0119,
+      -0.0158
+     ],
+     "11": [
+      -0.0202,
+      -0.0069
+     ],
+     "12": [
+      0.0203,
+      -0.0061
+     ],
+     "13": [
+      -0.0079,
+      0.0506
+     ],
+     "14": [
+      0.0128,
+      0.0523
+     ],
+     "15": [
+      -0.0324,
+      0.0067
+     ],
+     "16": [
+      0.0329,
+      0.0141
+     ],
+     "23": [
+      -0.0149,
+      -0.0118
+     ],
+     "24": [
+      0.05,
+      -0.0282
+     ]
+    },
+    "vies_angulo": {
+     "cotovelo_e": 9.11,
+     "ombro_e": 5.1,
+     "joelho_e": 27.65,
+     "cotovelo_d": 18.55,
+     "ombro_d": 5.29,
+     "joelho_d": 20.46,
+     "tronco_giro": -1.21,
+     "tronco_incl": 3.04
+    }
+   },
+   "geral": {
+    "erro2d_p50": 0.0408,
+    "erro2d_p95": 0.1072,
+    "erro2d_cal_p50": 0.0229,
+    "erro2d_cal_p95": 0.115,
+    "bracos_ang_p50": 8.4238,
+    "bracos_ang_p95": 45.8443,
+    "bracos_ang_cal_p50": 6.6356,
+    "bracos_ang_cal_p95": 77.9978,
+    "angulos_p50": {
+     "cotovelo_e": 12.1572,
+     "ombro_e": 4.7382,
+     "cotovelo_d": 19.3172,
+     "ombro_d": 5.3258,
+     "tronco_giro": 3.199,
+     "tronco_incl": 2.9479,
+     "joelho_e": 16.1782,
+     "joelho_d": 12.9202
+    },
+    "angulos_cal_p50": {
+     "cotovelo_e": 10.3597,
+     "ombro_e": 4.4237,
+     "cotovelo_d": 26.9364,
+     "ombro_d": 5.3176,
+     "tronco_giro": 2.1296,
+     "tronco_incl": 1.8793
+    },
+    "angulos_cal_p95": {
+     "cotovelo_e": 96.7456,
+     "ombro_e": 17.3131,
+     "cotovelo_d": 103.7505,
+     "ombro_d": 23.6027,
+     "tronco_giro": 8.7549,
+     "tronco_incl": 8.9032
+    },
+    "visibilidade": {
+     "visivel": {
+      "pontos": 21101,
+      "acima_0_5": 0.9973,
+      "p50": 0.9969
+     },
+     "oculto": {
+      "pontos": 753,
+      "acima_0_5": 0.4011,
+      "p50": 0.3357
+     },
+     "fora": {
+      "pontos": 12733,
+      "acima_0_5": 0.2485,
+      "p50": 0.0295
+     }
+    },
+    "ms_p50": 15.897,
+    "ms_p95": 16.1474,
+    "cpu_ms_p50": 15.625,
+    "deteccao": 0.9953
+   }
+  },
+  "pose_heavy": {
+   "s_rodar": 137.3,
+   "mb_modelo": 29.24,
+   "memoria": {
+    "antes": 218984448,
+    "com_rastreador": 377081856,
+    "fim": 906326016,
+    "pico": 1189449728
+   },
+   "ms_criar": 130.01,
+   "sequencias": {
+    "neutro": {
+     "quadros": 90,
+     "com_pessoa": 90,
+     "detectou": 90,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0281,
+     "erro2d_p95": 0.0527,
+     "erro2d_cal_p50": 0.0038,
+     "erro2d_cal_p95": 0.0089,
+     "angulos_p50": {
+      "cotovelo_e": 3.3112,
+      "ombro_e": 7.9029,
+      "cotovelo_d": 2.8995,
+      "ombro_d": 0.853,
+      "tronco_giro": 12.0477,
+      "tronco_incl": 14.2327
+     },
+     "angulos_p95": {
+      "cotovelo_e": 4.931,
+      "ombro_e": 8.2223,
+      "cotovelo_d": 4.7351,
+      "ombro_d": 1.9519,
+      "tronco_giro": 12.8623,
+      "tronco_incl": 14.6477
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 1.1141,
+      "ombro_e": 0.2062,
+      "cotovelo_d": 1.4367,
+      "ombro_d": 0.5849,
+      "tronco_giro": 0.3863,
+      "tronco_incl": 0.1801
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 1.9613,
+      "ombro_e": 0.6315,
+      "cotovelo_d": 2.4926,
+      "ombro_d": 0.9985,
+      "tronco_giro": 1.0683,
+      "tronco_incl": 0.3071
+     },
+     "tremor_px": 0.291
+    },
+    "bracos": {
+     "quadros": 240,
+     "com_pessoa": 240,
+     "detectou": 240,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0414,
+     "erro2d_p95": 0.1051,
+     "erro2d_cal_p50": 0.0274,
+     "erro2d_cal_p95": 0.0904,
+     "angulos_p50": {
+      "cotovelo_e": 15.9448,
+      "ombro_e": 5.947,
+      "cotovelo_d": 18.4053,
+      "ombro_d": 14.5166,
+      "tronco_giro": 7.9971,
+      "tronco_incl": 11.3159
+     },
+     "angulos_p95": {
+      "cotovelo_e": 84.88,
+      "ombro_e": 17.7071,
+      "cotovelo_d": 65.5945,
+      "ombro_d": 31.8322,
+      "tronco_giro": 18.4389,
+      "tronco_incl": 16.866
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 16.5265,
+      "ombro_e": 4.5062,
+      "cotovelo_d": 19.8434,
+      "ombro_d": 15.5447,
+      "tronco_giro": 5.3112,
+      "tronco_incl": 3.1856
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 81.9103,
+      "ombro_e": 20.8637,
+      "cotovelo_d": 67.8369,
+      "ombro_d": 32.8603,
+      "tronco_giro": 9.9718,
+      "tronco_incl": 8.0364
+     }
+    },
+    "tronco": {
+     "quadros": 150,
+     "com_pessoa": 150,
+     "detectou": 150,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0313,
+     "erro2d_p95": 0.0589,
+     "erro2d_cal_p50": 0.0181,
+     "erro2d_cal_p95": 0.0477,
+     "angulos_p50": {
+      "cotovelo_e": 4.2906,
+      "ombro_e": 7.0742,
+      "cotovelo_d": 2.5902,
+      "ombro_d": 2.5992,
+      "tronco_giro": 11.7323,
+      "tronco_incl": 14.2759
+     },
+     "angulos_p95": {
+      "cotovelo_e": 9.3102,
+      "ombro_e": 10.9138,
+      "cotovelo_d": 11.7066,
+      "ombro_d": 11.6412,
+      "tronco_giro": 19.3763,
+      "tronco_incl": 20.5338
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 3.8341,
+      "ombro_e": 1.3023,
+      "cotovelo_d": 3.4381,
+      "ombro_d": 2.5793,
+      "tronco_giro": 1.9922,
+      "tronco_incl": 1.6792
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 10.6721,
+      "ombro_e": 3.7205,
+      "cotovelo_d": 9.4642,
+      "ombro_d": 10.613,
+      "tronco_giro": 10.6867,
+      "tronco_incl": 7.4552
+     }
+    },
+    "aceno": {
+     "quadros": 90,
+     "com_pessoa": 90,
+     "detectou": 90,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.029,
+     "erro2d_p95": 0.072,
+     "erro2d_cal_p50": 0.0119,
+     "erro2d_cal_p95": 0.0619,
+     "angulos_p50": {
+      "cotovelo_e": 7.012,
+      "ombro_e": 10.0853,
+      "cotovelo_d": 20.095,
+      "ombro_d": 30.7623,
+      "tronco_giro": 7.6373,
+      "tronco_incl": 20.0971
+     },
+     "angulos_p95": {
+      "cotovelo_e": 10.7112,
+      "ombro_e": 12.7953,
+      "cotovelo_d": 30.2465,
+      "ombro_d": 33.3206,
+      "tronco_giro": 19.7076,
+      "tronco_incl": 20.7931
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 5.3593,
+      "ombro_e": 2.1477,
+      "cotovelo_d": 22.3374,
+      "ombro_d": 31.7904,
+      "tronco_giro": 7.3123,
+      "tronco_incl": 5.7565
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 7.8643,
+      "ombro_e": 4.8577,
+      "cotovelo_d": 32.4889,
+      "ombro_d": 34.3487,
+      "tronco_giro": 8.1668,
+      "tronco_incl": 6.4525
+     }
+    },
+    "objeto": {
+     "quadros": 120,
+     "com_pessoa": 120,
+     "detectou": 120,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0425,
+     "erro2d_p95": 0.0898,
+     "erro2d_cal_p50": 0.0216,
+     "erro2d_cal_p95": 0.1063,
+     "angulos_p50": {
+      "cotovelo_e": 46.8492,
+      "ombro_e": 10.2727,
+      "cotovelo_d": 26.8256,
+      "ombro_d": 13.886,
+      "tronco_giro": 5.9962,
+      "tronco_incl": 11.7064
+     },
+     "angulos_p95": {
+      "cotovelo_e": 56.7544,
+      "ombro_e": 15.1762,
+      "cotovelo_d": 32.1848,
+      "ombro_d": 16.7228,
+      "tronco_giro": 11.2943,
+      "tronco_incl": 13.1286
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 43.8795,
+      "ombro_e": 5.7641,
+      "cotovelo_d": 29.068,
+      "ombro_d": 14.9142,
+      "tronco_giro": 6.0427,
+      "tronco_incl": 2.6342
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 53.7847,
+      "ombro_e": 10.4033,
+      "cotovelo_d": 34.4272,
+      "ombro_d": 17.7509,
+      "tronco_giro": 9.3657,
+      "tronco_incl": 3.378
+     }
+    },
+    "mesa": {
+     "quadros": 120,
+     "com_pessoa": 120,
+     "detectou": 120,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0339,
+     "erro2d_p95": 0.1195,
+     "erro2d_cal_p50": 0.0223,
+     "erro2d_cal_p95": 0.0948,
+     "angulos_p50": {
+      "cotovelo_e": 1.5824,
+      "cotovelo_d": 13.8445,
+      "tronco_giro": 9.4242,
+      "tronco_incl": 14.0188
+     },
+     "angulos_p95": {
+      "cotovelo_e": 35.8633,
+      "cotovelo_d": 21.116,
+      "tronco_giro": 11.6875,
+      "tronco_incl": 14.584
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 4.54,
+      "cotovelo_d": 16.0869,
+      "tronco_giro": 2.6148,
+      "tronco_incl": 0.3541
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 32.8936,
+      "cotovelo_d": 23.3585,
+      "tronco_giro": 5.1752,
+      "tronco_incl": 3.1097
+     }
+    },
+    "saida": {
+     "quadros": 180,
+     "com_pessoa": 117,
+     "detectou": 113,
+     "deteccao": 0.9658,
+     "fantasma": 0,
+     "erro2d_p50": 0.0316,
+     "erro2d_p95": 0.0561,
+     "erro2d_cal_p50": 0.0038,
+     "erro2d_cal_p95": 0.0334,
+     "angulos_p50": {
+      "cotovelo_e": 3.9494,
+      "ombro_e": 7.7004,
+      "cotovelo_d": 4.5805,
+      "ombro_d": 1.4663,
+      "tronco_giro": 12.9454,
+      "tronco_incl": 14.2683
+     },
+     "angulos_p95": {
+      "cotovelo_e": 5.7291,
+      "ombro_e": 9.4928,
+      "cotovelo_d": 5.3956,
+      "ombro_d": 5.151,
+      "tronco_giro": 13.6886,
+      "tronco_incl": 14.6703
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 1.0495,
+      "ombro_e": 0.3578,
+      "cotovelo_d": 2.3907,
+      "ombro_d": 0.4599,
+      "tronco_giro": 1.2535,
+      "tronco_incl": 0.1601
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 3.7033,
+      "ombro_e": 1.6915,
+      "cotovelo_d": 3.8235,
+      "ombro_d": 4.1229,
+      "tronco_giro": 5.7311,
+      "tronco_incl": 0.9034
+     },
+     "quadros_para_voltar": [
+      4
+     ],
+     "quadros_para_largar": [
+      0
+     ]
+    },
+    "longe": {
+     "quadros": 120,
+     "com_pessoa": 120,
+     "detectou": 120,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0318,
+     "erro2d_p95": 0.0673,
+     "erro2d_cal_p50": null,
+     "erro2d_cal_p95": null,
+     "angulos_p50": {
+      "cotovelo_e": 3.4785,
+      "ombro_e": 10.0658,
+      "joelho_e": 16.4109,
+      "cotovelo_d": 14.3953,
+      "ombro_d": 11.4117,
+      "joelho_d": 17.7425,
+      "tronco_giro": 7.1323,
+      "tronco_incl": 12.7549
+     },
+     "angulos_p95": {
+      "cotovelo_e": 11.267,
+      "ombro_e": 14.8271,
+      "joelho_e": 45.2955,
+      "cotovelo_d": 20.4662,
+      "ombro_d": 33.1011,
+      "joelho_d": 46.2853,
+      "tronco_giro": 9.9498,
+      "tronco_incl": 16.928
+     },
+     "angulos_cal_p50": {},
+     "angulos_cal_p95": {}
+    },
+    "bracos_jpeg": {
+     "quadros": 240,
+     "com_pessoa": 240,
+     "detectou": 240,
+     "deteccao": 1.0,
+     "fantasma": 0,
+     "erro2d_p50": 0.0424,
+     "erro2d_p95": 0.1048,
+     "erro2d_cal_p50": 0.0284,
+     "erro2d_cal_p95": 0.0935,
+     "angulos_p50": {
+      "cotovelo_e": 15.993,
+      "ombro_e": 7.3622,
+      "cotovelo_d": 19.183,
+      "ombro_d": 13.5008,
+      "tronco_giro": 6.4224,
+      "tronco_incl": 11.6059
+     },
+     "angulos_p95": {
+      "cotovelo_e": 84.1512,
+      "ombro_e": 17.729,
+      "cotovelo_d": 67.7118,
+      "ombro_d": 32.3057,
+      "tronco_giro": 20.161,
+      "tronco_incl": 16.5872
+     },
+     "angulos_cal_p50": {
+      "cotovelo_e": 14.8252,
+      "ombro_e": 5.0485,
+      "cotovelo_d": 20.4651,
+      "ombro_d": 14.5289,
+      "tronco_giro": 6.3835,
+      "tronco_incl": 2.7631
+     },
+     "angulos_cal_p95": {
+      "cotovelo_e": 81.1816,
+      "ombro_e": 19.8466,
+      "cotovelo_d": 69.9542,
+      "ombro_d": 33.3338,
+      "tronco_giro": 9.2849,
+      "tronco_incl": 7.6818
+     }
+    }
+   },
+   "calibracao": {
+    "quadros": 60,
+    "desvio_ponto": {
+     "0": [
+      0.0064,
+      -0.0035
+     ],
+     "11": [
+      -0.0165,
+      -0.0008
+     ],
+     "12": [
+      0.0323,
+      -0.0043
+     ],
+     "13": [
+      0.011,
+      0.0324
+     ],
+     "14": [
+      0.0138,
+      0.029
+     ],
+     "15": [
+      -0.0056,
+      -0.0085
+     ],
+     "16": [
+      0.0244,
+      0.0092
+     ],
+     "23": [
+      -0.0379,
+      -0.0349
+     ],
+     "24": [
+      0.0379,
+      -0.031
+     ]
+    },
+    "vies_angulo": {
+     "cotovelo_e": -2.97,
+     "ombro_e": 7.94,
+     "joelho_e": 15.37,
+     "cotovelo_d": 2.24,
+     "ombro_d": 1.03,
+     "joelho_d": 7.02,
+     "tronco_giro": 12.04,
+     "tronco_incl": -14.34
+    }
+   },
+   "geral": {
+    "erro2d_p50": 0.035,
+    "erro2d_p95": 0.0896,
+    "erro2d_cal_p50": 0.0182,
+    "erro2d_cal_p95": 0.078,
+    "bracos_ang_p50": 8.1099,
+    "bracos_ang_p95": 54.3854,
+    "bracos_ang_cal_p50": 5.8412,
+    "bracos_ang_cal_p95": 56.3214,
+    "angulos_p50": {
+     "cotovelo_e": 5.9436,
+     "ombro_e": 7.7623,
+     "cotovelo_d": 11.777,
+     "ombro_d": 9.5975,
+     "tronco_giro": 8.8809,
+     "tronco_incl": 13.337,
+     "joelho_e": 16.4109,
+     "joelho_d": 17.7425
+    },
+    "angulos_cal_p50": {
+     "cotovelo_e": 6.1841,
+     "ombro_e": 2.0751,
+     "cotovelo_d": 11.8904,
+     "ombro_d": 9.9987,
+     "tronco_giro": 3.9292,
+     "tronco_incl": 2.2589
+    },
+    "angulos_cal_p95": {
+     "cotovelo_e": 80.8031,
+     "ombro_e": 14.1865,
+     "cotovelo_d": 67.9084,
+     "ombro_d": 32.9575,
+     "tronco_giro": 9.8108,
+     "tronco_incl": 7.1332
+    },
+    "visibilidade": {
+     "visivel": {
+      "pontos": 21108,
+      "acima_0_5": 0.9787,
+      "p50": 0.9863
+     },
+     "oculto": {
+      "pontos": 753,
+      "acima_0_5": 0.328,
+      "p50": 0.3423
+     },
+     "fora": {
+      "pontos": 12780,
+      "acima_0_5": 0.1665,
+      "p50": 0.0331
+     }
+    },
+    "ms_p50": 49.385,
+    "ms_p95": 49.924,
+    "cpu_ms_p50": 46.875,
+    "deteccao": 0.9969
+   }
+  }
+ },
+ "escolha_pose": {
+  "escolha": "pose_lite",
+  "regra": "o mais barato com detecção ≥ melhor − 1 pp e ângulo dos braços calibrado (p50) ≤ melhor + 2°",
+  "melhor_p50": 5.8412,
+  "melhor_deteccao": 0.9969
+ },
+ "maos": {
+  "s_rodar": 47.3,
+  "mb_modelo": 7.46,
+  "memoria": {
+   "antes": 218972160,
+   "com_rastreador": 265981952,
+   "fim": 845418496,
+   "pico": 916172800
+  },
+  "ms_criar": 26.339,
+  "calibracao": {
+   "mundo": {
+    "L_anelar": [
+     42.3,
+     249.0,
+     19.0,
+     264.3
+    ],
+    "L_indicador": [
+     70.6,
+     211.9,
+     31.4,
+     263.9
+    ],
+    "L_medio": [
+     36.5,
+     254.8,
+     20.0,
+     263.5
+    ],
+    "L_minimo": [
+     64.7,
+     201.3,
+     30.6,
+     266.1
+    ],
+    "L_polegar": [
+     21.6,
+     78.3,
+     17.5,
+     116.4
+    ],
+    "R_anelar": [
+     34.8,
+     260.4,
+     19.0,
+     264.3
+    ],
+    "R_indicador": [
+     60.4,
+     204.7,
+     31.4,
+     263.9
+    ],
+    "R_medio": [
+     53.2,
+     250.4,
+     20.0,
+     263.5
+    ],
+    "R_minimo": [
+     61.5,
+     243.9,
+     30.6,
+     266.1
+    ],
+    "R_polegar": [
+     31.6,
+     65.1,
+     17.5,
+     116.4
+    ]
+   },
+   "imagem": {
+    "L_anelar": [
+     8.8,
+     217.8,
+     19.0,
+     264.3
+    ],
+    "L_indicador": [
+     31.1,
+     125.6,
+     31.4,
+     263.9
+    ],
+    "L_medio": [
+     15.3,
+     152.5,
+     20.0,
+     263.5
+    ],
+    "L_minimo": [
+     17.3,
+     198.8,
+     30.6,
+     266.1
+    ],
+    "L_polegar": [
+     8.1,
+     84.7,
+     17.5,
+     116.4
+    ],
+    "R_anelar": [
+     19.3,
+     255.4,
+     19.0,
+     264.3
+    ],
+    "R_indicador": [
+     26.5,
+     125.3,
+     31.4,
+     263.9
+    ],
+    "R_medio": [
+     18.2,
+     213.2,
+     20.0,
+     263.5
+    ],
+    "R_minimo": [
+     24.1,
+     249.2,
+     30.6,
+     266.1
+    ],
+    "R_polegar": [
+     6.3,
+     80.4,
+     17.5,
+     116.4
+    ]
+   }
+  },
+  "sequencias": {
+   "neutro": {
+    "quadros": 90,
+    "maos_presentes": 0,
+    "achadas": 0,
+    "deteccao": null,
+    "nao_casadas": 0,
+    "lado_igual_anatomico": null,
+    "erro2d_p50": null,
+    "erro2d_p95": null,
+    "pontas_p50": null,
+    "pontas_p95": null,
+    "tampados_p50": null,
+    "tampados_p95": null,
+    "curva": {
+     "mundo": {
+      "graus_p50": null,
+      "graus_p95": null,
+      "cal_p50": null,
+      "cal_p95": null,
+      "dedos_certos": null,
+      "gesto_certo": null
+     },
+     "imagem": {
+      "graus_p50": null,
+      "graus_p95": null,
+      "cal_p50": null,
+      "cal_p95": null,
+      "dedos_certos": null,
+      "gesto_certo": null
+     }
+    }
+   },
+   "bracos": {
+    "quadros": 240,
+    "maos_presentes": 368,
+    "achadas": 317,
+    "deteccao": 0.8614,
+    "nao_casadas": 36,
+    "lado_igual_anatomico": 0.9874,
+    "erro2d_p50": 0.1707,
+    "erro2d_p95": 0.7309,
+    "pontas_p50": 0.1694,
+    "pontas_p95": 0.4689,
+    "tampados_p50": null,
+    "tampados_p95": null,
+    "curva": {
+     "mundo": {
+      "graus_p50": 42.7051,
+      "graus_p95": 124.0676,
+      "cal_p50": 0.1719,
+      "cal_p95": 0.7656,
+      "dedos_certos": 0.889,
+      "gesto_certo": 0.6372
+     },
+     "imagem": {
+      "graus_p50": 11.1285,
+      "graus_p95": 49.0071,
+      "cal_p50": 0.1184,
+      "cal_p95": 0.4056,
+      "dedos_certos": 0.9804,
+      "gesto_certo": 0.9148
+     }
+    },
+    "quadros_para_voltar": [
+     1,
+     0
+    ]
+   },
+   "tronco": {
+    "quadros": 150,
+    "maos_presentes": 0,
+    "achadas": 0,
+    "deteccao": null,
+    "nao_casadas": 0,
+    "lado_igual_anatomico": null,
+    "erro2d_p50": null,
+    "erro2d_p95": null,
+    "pontas_p50": null,
+    "pontas_p95": null,
+    "tampados_p50": null,
+    "tampados_p95": null,
+    "curva": {
+     "mundo": {
+      "graus_p50": null,
+      "graus_p95": null,
+      "cal_p50": null,
+      "cal_p95": null,
+      "dedos_certos": null,
+      "gesto_certo": null
+     },
+     "imagem": {
+      "graus_p50": null,
+      "graus_p95": null,
+      "cal_p50": null,
+      "cal_p95": null,
+      "dedos_certos": null,
+      "gesto_certo": null
+     }
+    }
+   },
+   "aceno": {
+    "quadros": 90,
+    "maos_presentes": 60,
+    "achadas": 54,
+    "deteccao": 0.9,
+    "nao_casadas": 23,
+    "lado_igual_anatomico": 1.0,
+    "erro2d_p50": 0.2513,
+    "erro2d_p95": 0.7358,
+    "pontas_p50": 0.1485,
+    "pontas_p95": 0.6485,
+    "tampados_p50": null,
+    "tampados_p95": null,
+    "curva": {
+     "mundo": {
+      "graus_p50": 60.6158,
+      "graus_p95": 145.8899,
+      "cal_p50": 0.2544,
+      "cal_p95": 0.8496,
+      "dedos_certos": 0.8,
+      "gesto_certo": 0.4444
+     },
+     "imagem": {
+      "graus_p50": 22.1037,
+      "graus_p95": 39.3277,
+      "cal_p50": 0.1545,
+      "cal_p95": 0.32,
+      "dedos_certos": 1.0,
+      "gesto_certo": 1.0
+     }
+    },
+    "quadros_para_voltar": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "objeto": {
+    "quadros": 120,
+    "maos_presentes": 223,
+    "achadas": 169,
+    "deteccao": 0.7578,
+    "nao_casadas": 39,
+    "lado_igual_anatomico": 1.0,
+    "erro2d_p50": 0.2391,
+    "erro2d_p95": 0.5619,
+    "pontas_p50": 0.1961,
+    "pontas_p95": 0.3929,
+    "tampados_p50": 0.2306,
+    "tampados_p95": 1.1115,
+    "curva": {
+     "mundo": {
+      "graus_p50": 69.2627,
+      "graus_p95": 132.7786,
+      "cal_p50": 0.2809,
+      "cal_p95": 2.0173,
+      "dedos_certos": 0.7266,
+      "gesto_certo": 0.1598
+     },
+     "imagem": {
+      "graus_p50": 22.0352,
+      "graus_p95": 47.5195,
+      "cal_p50": 0.1604,
+      "cal_p95": 0.3568,
+      "dedos_certos": 0.9941,
+      "gesto_certo": 0.9822
+     }
+    }
+   },
+   "mesa": {
+    "quadros": 120,
+    "maos_presentes": 104,
+    "achadas": 96,
+    "deteccao": 0.9231,
+    "nao_casadas": 10,
+    "lado_igual_anatomico": 1.0,
+    "erro2d_p50": 0.0978,
+    "erro2d_p95": 0.4505,
+    "pontas_p50": 0.0894,
+    "pontas_p95": 0.4798,
+    "tampados_p50": 0.8186,
+    "tampados_p95": 0.8777,
+    "curva": {
+     "mundo": {
+      "graus_p50": 28.6334,
+      "graus_p95": 96.9035,
+      "cal_p50": 0.0799,
+      "cal_p95": 0.5283,
+      "dedos_certos": 0.9417,
+      "gesto_certo": 0.75
+     },
+     "imagem": {
+      "graus_p50": 8.2661,
+      "graus_p95": 32.2439,
+      "cal_p50": 0.0987,
+      "cal_p95": 0.2802,
+      "dedos_certos": 1.0,
+      "gesto_certo": 1.0
+     }
+    },
+    "quadros_para_voltar": [
+     1
+    ]
+   },
+   "saida": {
+    "quadros": 180,
+    "maos_presentes": 0,
+    "achadas": 0,
+    "deteccao": null,
+    "nao_casadas": 0,
+    "lado_igual_anatomico": null,
+    "erro2d_p50": null,
+    "erro2d_p95": null,
+    "pontas_p50": null,
+    "pontas_p95": null,
+    "tampados_p50": null,
+    "tampados_p95": null,
+    "curva": {
+     "mundo": {
+      "graus_p50": null,
+      "graus_p95": null,
+      "cal_p50": null,
+      "cal_p95": null,
+      "dedos_certos": null,
+      "gesto_certo": null
+     },
+     "imagem": {
+      "graus_p50": null,
+      "graus_p95": null,
+      "cal_p50": null,
+      "cal_p95": null,
+      "dedos_certos": null,
+      "gesto_certo": null
+     }
+    }
+   },
+   "longe": {
+    "quadros": 120,
+    "maos_presentes": 240,
+    "achadas": 148,
+    "deteccao": 0.6167,
+    "nao_casadas": 24,
+    "lado_igual_anatomico": 0.9392,
+    "erro2d_p50": 0.1554,
+    "erro2d_p95": 0.3256,
+    "pontas_p50": 0.1713,
+    "pontas_p95": 0.3116,
+    "tampados_p50": null,
+    "tampados_p95": null,
+    "curva": {
+     "mundo": {
+      "graus_p50": 13.5203,
+      "graus_p95": 43.8586,
+      "cal_p50": 0.0788,
+      "cal_p95": 0.3942,
+      "dedos_certos": 0.9757,
+      "gesto_certo": 0.9392
+     },
+     "imagem": {
+      "graus_p50": 6.2698,
+      "graus_p95": 16.4331,
+      "cal_p50": 0.0595,
+      "cal_p95": 0.1775,
+      "dedos_certos": 1.0,
+      "gesto_certo": 1.0
+     }
+    }
+   },
+   "maos_neutro": {
+    "quadros": 90,
+    "maos_presentes": 180,
+    "achadas": 180,
+    "deteccao": 1.0,
+    "nao_casadas": 0,
+    "lado_igual_anatomico": 1.0,
+    "erro2d_p50": 0.0438,
+    "erro2d_p95": 0.1375,
+    "pontas_p50": 0.0466,
+    "pontas_p95": 0.1354,
+    "tampados_p50": null,
+    "tampados_p95": null,
+    "curva": {
+     "mundo": {
+      "graus_p50": 25.2019,
+      "graus_p95": 63.8657,
+      "cal_p50": 0.0024,
+      "cal_p95": 0.1163,
+      "dedos_certos": 1.0,
+      "gesto_certo": 1.0
+     },
+     "imagem": {
+      "graus_p50": 11.3753,
+      "graus_p95": 138.3484,
+      "cal_p50": 0.0014,
+      "cal_p95": 0.1611,
+      "dedos_certos": 0.9966,
+      "gesto_certo": 1.0
+     }
+    }
+   },
+   "gestos": {
+    "quadros": 240,
+    "maos_presentes": 240,
+    "achadas": 240,
+    "deteccao": 1.0,
+    "nao_casadas": 0,
+    "lado_igual_anatomico": 1.0,
+    "erro2d_p50": 0.0531,
+    "erro2d_p95": 0.1674,
+    "pontas_p50": 0.0656,
+    "pontas_p95": 0.1927,
+    "tampados_p50": null,
+    "tampados_p95": null,
+    "curva": {
+     "mundo": {
+      "graus_p50": 28.3114,
+      "graus_p95": 94.6548,
+      "cal_p50": 0.1145,
+      "cal_p95": 0.9663,
+      "dedos_certos": 0.9658,
+      "gesto_certo": 0.9535
+     },
+     "imagem": {
+      "graus_p50": 11.5113,
+      "graus_p95": 110.4153,
+      "cal_p50": 0.0719,
+      "cal_p95": 0.4236,
+      "dedos_certos": 0.9744,
+      "gesto_certo": 0.9826
+     }
+    }
+   },
+   "duas_maos": {
+    "quadros": 150,
+    "maos_presentes": 300,
+    "achadas": 300,
+    "deteccao": 1.0,
+    "nao_casadas": 0,
+    "lado_igual_anatomico": 1.0,
+    "erro2d_p50": 0.0399,
+    "erro2d_p95": 0.1321,
+    "pontas_p50": 0.051,
+    "pontas_p95": 0.1112,
+    "tampados_p50": null,
+    "tampados_p95": null,
+    "curva": {
+     "mundo": {
+      "graus_p50": 19.3165,
+      "graus_p95": 57.1532,
+      "cal_p50": 0.0391,
+      "cal_p95": 0.447,
+      "dedos_certos": 0.9857,
+      "gesto_certo": 0.9958
+     },
+     "imagem": {
+      "graus_p50": 10.7608,
+      "graus_p95": 96.0606,
+      "cal_p50": 0.0287,
+      "cal_p95": 0.4346,
+      "dedos_certos": 0.9827,
+      "gesto_certo": 0.9749
+     }
+    }
+   },
+   "mao_perto": {
+    "quadros": 90,
+    "maos_presentes": 90,
+    "achadas": 90,
+    "deteccao": 1.0,
+    "nao_casadas": 0,
+    "lado_igual_anatomico": 1.0,
+    "erro2d_p50": 0.0647,
+    "erro2d_p95": 0.2127,
+    "pontas_p50": 0.077,
+    "pontas_p95": 0.3666,
+    "tampados_p50": null,
+    "tampados_p95": null,
+    "curva": {
+     "mundo": {
+      "graus_p50": 39.3822,
+      "graus_p95": 116.3063,
+      "cal_p50": 0.1915,
+      "cal_p95": 0.976,
+      "dedos_certos": 0.8977,
+      "gesto_certo": 0.6027
+     },
+     "imagem": {
+      "graus_p50": 43.8423,
+      "graus_p95": 135.7971,
+      "cal_p50": 0.1706,
+      "cal_p95": 0.516,
+      "dedos_certos": 0.9079,
+      "gesto_certo": 0.6438
+     }
+    }
+   },
+   "mao_oclusao": {
+    "quadros": 180,
+    "maos_presentes": 109,
+    "achadas": 109,
+    "deteccao": 1.0,
+    "nao_casadas": 1,
+    "lado_igual_anatomico": 1.0,
+    "erro2d_p50": 0.0385,
+    "erro2d_p95": 0.1705,
+    "pontas_p50": 0.0539,
+    "pontas_p95": 0.1186,
+    "tampados_p50": 0.0816,
+    "tampados_p95": 0.2378,
+    "curva": {
+     "mundo": {
+      "graus_p50": 26.7652,
+      "graus_p95": 86.2875,
+      "cal_p50": 0.0279,
+      "cal_p95": 0.4133,
+      "dedos_certos": 0.9523,
+      "gesto_certo": 0.789
+     },
+     "imagem": {
+      "graus_p50": 6.4758,
+      "graus_p95": 90.1128,
+      "cal_p50": 0.0168,
+      "cal_p95": 0.3042,
+      "dedos_certos": 0.978,
+      "gesto_certo": 0.8899
+     }
+    },
+    "quadros_para_voltar": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "gestos_espelho": {
+    "quadros": 240,
+    "maos_presentes": 240,
+    "achadas": 240,
+    "deteccao": 1.0,
+    "nao_casadas": 0,
+    "lado_igual_anatomico": 0.0,
+    "erro2d_p50": 0.0497,
+    "erro2d_p95": 0.1584,
+    "pontas_p50": 0.0597,
+    "pontas_p95": 0.197,
+    "tampados_p50": null,
+    "tampados_p95": null,
+    "curva": {
+     "mundo": {
+      "graus_p50": 22.4028,
+      "graus_p95": 72.7056,
+      "cal_p50": 0.1019,
+      "cal_p95": 0.866,
+      "dedos_certos": 0.9808,
+      "gesto_certo": 1.0
+     },
+     "imagem": {
+      "graus_p50": 15.1382,
+      "graus_p95": 107.6135,
+      "cal_p50": 0.0793,
+      "cal_p95": 0.4026,
+      "dedos_certos": 0.9754,
+      "gesto_certo": 0.9884
+     }
+    }
+   },
+   "duas_maos_espelho": {
+    "quadros": 150,
+    "maos_presentes": 300,
+    "achadas": 300,
+    "deteccao": 1.0,
+    "nao_casadas": 0,
+    "lado_igual_anatomico": 0.0,
+    "erro2d_p50": 0.0429,
+    "erro2d_p95": 0.1197,
+    "pontas_p50": 0.0531,
+    "pontas_p95": 0.1139,
+    "tampados_p50": null,
+    "tampados_p95": null,
+    "curva": {
+     "mundo": {
+      "graus_p50": 26.0292,
+      "graus_p95": 72.9741,
+      "cal_p50": 0.0762,
+      "cal_p95": 0.6652,
+      "dedos_certos": 0.9835,
+      "gesto_certo": 0.9289
+     },
+     "imagem": {
+      "graus_p50": 8.2726,
+      "graus_p95": 93.3581,
+      "cal_p50": 0.0451,
+      "cal_p95": 0.4641,
+      "dedos_certos": 0.9865,
+      "gesto_certo": 0.9833
+     }
+    }
+   },
+   "gestos_escuro": {
+    "quadros": 240,
+    "maos_presentes": 240,
+    "achadas": 240,
+    "deteccao": 1.0,
+    "nao_casadas": 0,
+    "lado_igual_anatomico": 1.0,
+    "erro2d_p50": 0.0584,
+    "erro2d_p95": 0.2556,
+    "pontas_p50": 0.0613,
+    "pontas_p95": 0.4181,
+    "tampados_p50": null,
+    "tampados_p95": null,
+    "curva": {
+     "mundo": {
+      "graus_p50": 31.3055,
+      "graus_p95": 99.6379,
+      "cal_p50": 0.1312,
+      "cal_p95": 0.8225,
+      "dedos_certos": 0.9626,
+      "gesto_certo": 0.9128
+     },
+     "imagem": {
+      "graus_p50": 15.5026,
+      "graus_p95": 114.6908,
+      "cal_p50": 0.0987,
+      "cal_p95": 0.4372,
+      "dedos_certos": 0.9722,
+      "gesto_certo": 0.9709
+     }
+    }
+   },
+   "bracos_jpeg": {
+    "quadros": 240,
+    "maos_presentes": 368,
+    "achadas": 306,
+    "deteccao": 0.8315,
+    "nao_casadas": 53,
+    "lado_igual_anatomico": 0.9967,
+    "erro2d_p50": 0.1815,
+    "erro2d_p95": 0.7373,
+    "pontas_p50": 0.1658,
+    "pontas_p95": 0.5237,
+    "tampados_p50": null,
+    "tampados_p95": null,
+    "curva": {
+     "mundo": {
+      "graus_p50": 32.0422,
+      "graus_p95": 95.038,
+      "cal_p50": 0.1339,
+      "cal_p95": 0.4604,
+      "dedos_certos": 0.9641,
+      "gesto_certo": 0.8399
+     },
+     "imagem": {
+      "graus_p50": 14.8186,
+      "graus_p95": 67.8208,
+      "cal_p50": 0.1628,
+      "cal_p95": 0.551,
+      "dedos_certos": 0.9431,
+      "gesto_certo": 0.768
+     }
+    },
+    "quadros_para_voltar": [
+     0,
+     0
+    ]
+   }
+  },
+  "geral": {
+   "erro2d_p50": 0.0488,
+   "erro2d_p95": 0.1572,
+   "pontas_p50": 0.0559,
+   "tampados_p50": 0.0833,
+   "tampados_p95": 0.2654,
+   "curva": {
+    "mundo": {
+     "graus_p50": 25.8373,
+     "graus_p95": 87.7474,
+     "cal_p50": 0.0697,
+     "cal_p95": 0.6214,
+     "dedos_certos": 0.9736,
+     "gesto_certo": 0.9311
+    },
+    "imagem": {
+     "graus_p50": 11.3238,
+     "graus_p95": 112.02,
+     "cal_p50": 0.0463,
+     "cal_p95": 0.4297,
+     "dedos_certos": 0.9773,
+     "gesto_certo": 0.957
+    }
+   },
+   "lado_igual_anatomico": {
+    "crua": 0.9938,
+    "espelhada": 0.0
+   },
+   "deteccao_por_tamanho_px": {
+    "0-40": {
+     "maos": 984,
+     "deteccao": 0.7409
+    },
+    "40-70": {
+     "maos": 1988,
+     "deteccao": 0.9909
+    },
+    "70-110": {
+     "maos": 90,
+     "deteccao": 1.0
+    },
+    "110+": null
+   },
+   "ms_p50": 16.438,
+   "ms_p95": 26.0025,
+   "cpu_ms_p50": 15.625
+  }
+ },
+ "rede": {
+  "sistema": "Windows",
+  "url_de_registro_na_biblioteca": true,
+  "nota": "conexões medidas só no Linux (strace e unshare)"
+ },
+ "s_total": 403.5
+}
