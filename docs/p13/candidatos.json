@@ -1,0 +1,30 @@
+{
+ "schema_version": 1,
+ "stage": "P13",
+ "descricao": "Fontes fixadas da comparação de filtros: o inmath da versão do editor (dampen e smoothDamp) e o Inochi Session 0.8.7 (onde o Dampen é aplicado), baixados só no teste. O resto (cabeça, OpenSeeFace, MediaPipe) vem de docs/p11/candidatos.json.",
+ "fontes": {
+  "inmath": {
+   "repositorio": "https://github.com/Inochi2D/inmath.git",
+   "versao": "v1.3.2 (a mesma do editor)",
+   "commit": "c126d978e2034675dbd58eb110e735ba91b805ab",
+   "licenca": "MIT",
+   "sparse": ["/LICENSE", "/inmath/"],
+   "arquivos": {
+    "LICENSE": "a41d7b984611030d67e609c78fdb11a2300fec4ca73ff74559309691d31d7a67",
+    "inmath/dampen.d": "020e2bfb950bd24f3007d7ec5ba173d813537c407c05d5ff9df0d8e72fe8bbbc",
+    "inmath/math.d": "cfd8e0d03c90757e084671d18bc1547e3584c91ddbd4bca5ec55243d52488039"
+   }
+  },
+  "inochi_session": {
+   "repositorio": "https://github.com/Inochi2D/inochi-session.git",
+   "versao": "v0.8.7",
+   "commit": "e31b8f5c2b843bcba89a06a20c106c2cf9e18ecf",
+   "licenca": "BSD-2-Clause",
+   "sparse": ["/LICENSE", "/source/session/tracking/package.d"],
+   "arquivos": {
+    "LICENSE": "5dc1febdec2de1153bca56fcc79e0d8cb7f8026b47fb917a3e34131816cedef3",
+    "source/session/tracking/package.d": "96b2dcb8bbea357ba9de55d920e4dd0bc3d4ed208ca4be75f7e21a9100092b67"
+   }
+  }
+ }
+}

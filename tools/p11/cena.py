@@ -107,6 +107,8 @@ def degradar(quadro, tipo: str, semente: int):
         return quadro
     if tipo == "ruido":
         q = q + rng.normal(0, 3.0, q.shape)
+    elif tipo == "ruido_forte":   # P13: webcam barata com pouca luz (ganho alto)
+        q = q + rng.normal(0, 9.0, q.shape)
     elif tipo == "escuro":
         q = (q / 255.0) ** 1.6 * 255.0 * 0.45 + rng.normal(0, 4.0, q.shape)
     elif tipo == "jpeg":

@@ -296,6 +296,37 @@ jobs:
             Write-Output "===== artifacts/p11-comparar-windows.json"; Get-Content artifacts/p11-comparar-windows.json
           }
           if ($c) { exit $c }
+      - name: P13 - filtros do rastreamento - One Euro contra o Dampen original (Linux)
+        if: runner.os == 'Linux' && !cancelled()
+        run: |
+          set -uo pipefail
+          rc=0
+          python -m unittest tests.foundation.test_p13_filtros -v || rc=1
+          python tools/p13_filtros.py comparar --previa artifacts/p13-previa --output artifacts/p13-filtros-linux.json || rc=1
+          if [ -f artifacts/p13-filtros-linux.json ]; then
+            python tools/p13_filtros.py resumo --report artifacts/p13-filtros-linux.json --output artifacts/p13-resumo-linux.json > /dev/null
+            echo "===== artifacts/p13-resumo-linux.json"; cat artifacts/p13-resumo-linux.json
+            echo "===== artifacts/p13-filtros-linux.json"; cat artifacts/p13-filtros-linux.json
+          fi
+          if [ -f artifacts/p13-previa/p11-cenas.png ]; then
+            echo "===== artifacts/p13-previa/p13-cenas.png.b64"; base64 -w0 artifacts/p13-previa/p11-cenas.png; echo
+          fi
+          exit $rc
+      - name: P13 - filtros do rastreamento - One Euro contra o Dampen original (Windows)
+        if: runner.os == 'Windows' && !cancelled()
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          python -m unittest tests.foundation.test_p13_filtros -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/p13_filtros.py comparar --output artifacts/p13-filtros-windows.json
+          $c = $LASTEXITCODE
+          if (Test-Path artifacts/p13-filtros-windows.json) {
+            python tools/p13_filtros.py resumo --report artifacts/p13-filtros-windows.json --output artifacts/p13-resumo-windows.json > $null
+            Write-Output "===== artifacts/p13-resumo-windows.json"; Get-Content artifacts/p13-resumo-windows.json
+            Write-Output "===== artifacts/p13-filtros-windows.json"; Get-Content artifacts/p13-filtros-windows.json
+          }
+          if ($c) { exit $c }
       - name: Guardar evidencias da fundacao
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24

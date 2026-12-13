@@ -135,7 +135,9 @@ def sequencias() -> list[dict]:
     return seqs
 
 
-def construir_cenas(saida: Path, work: Path, previa: Path | None = None) -> dict:
+def construir_cenas(saida: Path, work: Path, previa: Path | None = None, seqs: list[dict] | None = None,
+                    escolha_previa: list[tuple[str, int]] | None = None) -> dict:
+    """Renderiza as sequências (as da P11 se `seqs` não vier) e grava a pasta das cenas."""
     import numpy as np
     import cena
     t0 = time.perf_counter()
@@ -149,7 +151,7 @@ def construir_cenas(saida: Path, work: Path, previa: Path | None = None) -> dict
     b = subprocess.run([shutil.which("ldc2"), "-O", "-release", f"-of={exe}", str(D_SRC)], capture_output=True, text=True)
     if b.returncode:
         raise SystemExit("p11_cena não compilou: " + b.stderr[-1500:])
-    seqs = sequencias()
+    seqs = seqs or sequencias()
     # renderiza cada quadro distinto uma vez só, agrupado por resolução
     chave = lambda s, q: (s["W"], s["H"], tuple(q["angulos"]), q["dist"], tuple(q["desloc"]))
     unicos: dict = {}
@@ -175,7 +177,7 @@ def construir_cenas(saida: Path, work: Path, previa: Path | None = None) -> dict
     finais: dict = {}
     for s in seqs:
         for q in s["quadros"]:
-            k = (chave(s, q), q["degr"], q["semente"] if q["degr"] in ("ruido", "escuro") else 0)
+            k = (chave(s, q), q["degr"], q["semente"] if q["degr"] in ("ruido", "escuro", "ruido_forte") else 0)
             finais.setdefault(k, None)
     arquivos = {}
     for (W, H) in sorted({(k[0][0], k[0][1]) for k in finais}):
@@ -190,7 +192,7 @@ def construir_cenas(saida: Path, work: Path, previa: Path | None = None) -> dict
     for s in seqs:
         quadros, indices = [], []
         for q in s["quadros"]:
-            k = (chave(s, q), q["degr"], q["semente"] if q["degr"] in ("ruido", "escuro") else 0)
+            k = (chave(s, q), q["degr"], q["semente"] if q["degr"] in ("ruido", "escuro", "ruido_forte") else 0)
             indices.append(finais[k])
             nx, ny = cena.projetar(nariz3d, q["angulos"], q["dist"], q["desloc"], s["W"], s["H"])
             quadros.append({**q, "nariz_px": [round(nx, 3), round(ny, 3)]})
@@ -205,7 +207,8 @@ def construir_cenas(saida: Path, work: Path, previa: Path | None = None) -> dict
     if previa:
         from PIL import Image
         previa.mkdir(parents=True, exist_ok=True)
-        escolha = [("grade_0_0_0", 0), ("grade_40_15_25", 0), ("escuro_30_15", 0), ("longe_0_0", 0), ("movimento", 20), ("perda", 50)]
+        escolha = escolha_previa or [("grade_0_0_0", 0), ("grade_40_15_25", 0), ("escuro_30_15", 0), ("longe_0_0", 0),
+                                     ("movimento", 20), ("perda", 50)]
         imgs = []
         for nome, k in escolha:
             s = next(x for x in meta["sequencias"] if x["nome"] == nome)
