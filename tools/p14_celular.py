@@ -81,9 +81,8 @@ def preparar_ft(work: Path) -> tuple[Path | None, dict]:
         cmd += ["--only", d]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
     info = {"ok": r.returncode == 0}
-    if rep.is_file():
-        j = json.loads(rep.read_text(encoding="utf-8"))
-        info["pacotes"] = {p.get("name"): p.get("commit") for p in j.get("packages", []) if isinstance(p, dict)}
+    lock = json.loads((ROOT / "BASE.lock").read_text(encoding="utf-8"))["dub_dependencies"]
+    info["pacotes"] = {x["name"]: {"versao": x.get("version"), "commit": x.get("commit")} for x in lock if x.get("name") in FT_DEPS}
     if r.returncode:
         info["erro"] = (r.stderr or r.stdout)[-1500:]
         return None, info

@@ -33,6 +33,11 @@ version (FT) {
     import ivt_celular;
 }
 
+version (Windows) {
+    pragma(lib, "winmm");
+    extern (Windows) uint timeBeginPeriod(uint) nothrow @nogc;
+}
+
 long agoraMs() {
     return (Clock.currStdTime - 621_355_968_000_000_000L) / 10_000;
 }
@@ -48,6 +53,8 @@ int main(string[] args) {
         stderr.writeln("uso: p14_alvo <ivt|ft> <vts|ifm> <ip_celular> <segundos> <saida.json> [ip_local]");
         return 2;
     }
+    // no Windows o sleep tem 15,6 ms de resolução por padrão: o consumidor de 8 ms viraria de 16 ms
+    version (Windows) timeBeginPeriod(1);
     immutable proto = args[2], ip = args[3];
     immutable seg = args[4].to!double;
     JSONValue[] linhas;   // [ms, quadro, jawOpen, recebendo]
