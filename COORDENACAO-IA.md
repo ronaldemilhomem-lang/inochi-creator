@@ -40,7 +40,7 @@ Antes de editar código, atualizar este registro por mudança pequena e verific�
 | Etapa | Agente | Estado | Branch de trabalho | SHA-base | Caminhos reservados | PR/evidência |
 |---|---|---|---|---|---|---|
 | P14 | Claude | Continuidade informada pelo proprietário | inochivtuber/p14-celular | A confirmar pelo Claude | Receptor e evidências P14 | A confirmar |
-| P16 | Codex | Reservada; não iniciada | A definir | A definir | A definir | — |
+| P16 | Codex | Em andamento desde 14/12/2026 por orientação do proprietário | `codex/p16-sincronizacao-labial` | `33b1dff86969dde367d6c8a77c0d57258673a3b5` | `tools/p16/`, `tests/p16/`, `docs/p16/` | Ciência do Claude ainda sem confirmação registrada. |
 | P17 | Codex | Reservada; não iniciada | A definir | A definir | A definir | — |
 | P18 | Codex | Reservada; não iniciada | A definir | A definir | A definir | — |
 | Q15 | Codex | Reservada; não iniciada | A definir | A definir | A definir | — |
