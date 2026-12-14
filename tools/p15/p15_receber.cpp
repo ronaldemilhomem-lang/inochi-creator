@@ -12,7 +12,9 @@
       p15_receber --nome N [--segundos S] [--semente K] [--saida relatorio.json]
       p15_receber --nome N --livre [--gravar arquivo.rgba --gravar-tamanho LxA [--parar-ao-gravar]] ...
     --livre: imagem qualquer (o editor), sem padrão nem cabeçalho; só conta quadros e buracos.
-    --gravar: grava em RGBA (de cima para baixo) o primeiro quadro recebido com o tamanho dado.
+    --gravar: grava em RGBA (de cima para baixo) o quadro de número --gravar-apos (30 por padrão)
+    recebido com o tamanho dado, e o primeiro desse tamanho em arquivo.primeiro: logo depois de
+    uma troca de tamanho o primeiro quadro ainda pode ser o antigo esticado ou um meio pintado.
 */
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -53,9 +55,9 @@ int main(int argc, char** argv)
     unsigned semente = 0;
     double segundos = 10;
     bool livre = false, gravado = false, parar = false;
-    double t_gravado = -1;
+    double t_gravado = -1, t_ultimo_visto = -1; // t_ultimo_novo zera na queda; este não
     std::string gravar;
-    unsigned gw = 0, gh = 0;
+    unsigned gw = 0, gh = 0, gravar_apos = 30, no_tamanho = 0;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto prox = [&]() -> const char* { return i + 1 < argc ? argv[++i] : ""; };
@@ -67,6 +69,7 @@ int main(int argc, char** argv)
         else if (a == "--parar-ao-gravar") parar = true;
         else if (a == "--gravar") gravar = prox();
         else if (a == "--gravar-tamanho") sscanf(prox(), "%ux%u", &gw, &gh);
+        else if (a == "--gravar-apos") gravar_apos = (unsigned)std::max(1, atoi(prox()));
         else { fprintf(stderr, "argumento desconhecido: %s\n", a.c_str()); return 2; }
     }
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
@@ -160,10 +163,17 @@ int main(int argc, char** argv)
                 }
             }
             t_ultimo_novo = t;
+            t_ultimo_visto = t;
             if (livre) {
                 if (!gravar.empty() && !gravado && w == gw && h == gh) {
-                    FILE* f = fopen(gravar.c_str(), "wb");
-                    if (f) { fwrite(lido.data(), 1, lido.size(), f); fclose(f); gravado = true; t_gravado = t; }
+                    no_tamanho++;
+                    auto grava = [&](const std::string& arq) {
+                        FILE* f = fopen(arq.c_str(), "wb");
+                        if (!f) return false;
+                        fwrite(lido.data(), 1, lido.size(), f); fclose(f); return true;
+                    };
+                    if (no_tamanho == 1) grava(gravar + ".primeiro");
+                    if (no_tamanho >= gravar_apos && grava(gravar)) { gravado = true; t_gravado = t; }
                 }
                 continue;
             }
@@ -264,16 +274,16 @@ int main(int argc, char** argv)
         "  \"fps_recebido\": %.3f,\n  \"maior_intervalo_ms\": %.3f,\n"
         "  \"latencia_ms\": {\"p50\": %.3f, \"p95\": %.3f, \"p99\": %.3f, \"max\": %.3f},\n"
         "  \"ms_leitura\": {\"p50\": %.3f, \"p95\": %.3f, \"max\": %.3f},\n  \"exemplos_diferentes\": [%s],\n"
-        "  \"livre\": %s,\n  \"gravado\": %s,\n  \"buracos_acima_de_100ms\": [%s]\n",
+        "  \"livre\": %s,\n  \"gravado\": %s,\n  \"quadros_no_tamanho_gravado\": %u,\n  \"buracos_acima_de_100ms\": [%s]\n",
         aprovado ? "true" : "false", esc(nome.c_str()).c_str(), esc(adaptador).c_str(), dur,
         primeiro, conexoes, desconexoes, atualizacoes, tams.c_str(), formatos.c_str(),
         novos, validos, cab_invalido, rgba_trocado_visto ? "true" : "false",
         perdidos, repetidos, fora_de_ordem, quadros_vazios, quadros_rasgados, quadros_corrompidos, quadros_alfa_diferente, bytes_diferentes, max_dif,
-        primeiro >= 0 && t_ultimo_novo > primeiro ? (validos - 1) / (t_ultimo_novo - primeiro) : 0.0,
+        primeiro >= 0 && t_ultimo_visto > primeiro ? (validos - 1) / (t_ultimo_visto - primeiro) : 0.0,
         maior_intervalo * 1000,
         pct(latencias, .5), pct(latencias, .95), pct(latencias, .99), pct(latencias, 1),
         pct(t_leitura, .5), pct(t_leitura, .95), pct(t_leitura, 1), exs.c_str(),
-        livre ? "true" : "false", gravado ? "true" : "false", bs.c_str());
+        livre ? "true" : "false", gravado ? "true" : "false", no_tamanho, bs.c_str());
     rel += buf;
     rel += "}\n";
     if (tex) tex->Release();

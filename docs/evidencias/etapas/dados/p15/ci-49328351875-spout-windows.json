@@ -1,0 +1,2709 @@
+{
+ "sistema": "Windows-2022Server-10.0.20348-SP0",
+ "spout_sha": "6b68a5b4fdeca6130b851e5f9366467a844860e5",
+ "cenarios": {
+  "basico": {
+   "processos": [
+    {
+     "rotulo": "receber",
+     "tipo": "receber",
+     "inicio": 2.03,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_receber",
+      "ok": true,
+      "nome": "IVT P15",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "segundos": 15.004,
+      "primeiro_quadro_s": 0.015,
+      "conexoes": 1,
+      "desconexoes": 0,
+      "atualizacoes_de_remetente": 1,
+      "tamanhos": [
+       "1280x720"
+      ],
+      "formatos_dxgi": [
+       87
+      ],
+      "quadros_novos": 3689,
+      "quadros_validos": 3689,
+      "cabecalho_invalido": 0,
+      "canais_trocados": false,
+      "perdidos": 0,
+      "repetidos": 2789,
+      "fora_de_ordem": 0,
+      "quadros_vazios": 0,
+      "quadros_rasgados": 29,
+      "quadros_corrompidos": 0,
+      "quadros_com_alfa_diferente": 0,
+      "bytes_diferentes": 12809422,
+      "maior_diferenca": 255,
+      "fps_recebido": 246.073,
+      "maior_intervalo_ms": 8.914,
+      "latencia_ms": {
+       "p50": 32.494,
+       "p95": 41.585,
+       "p99": 42.63,
+       "max": 43.821
+      },
+      "ms_leitura": {
+       "p50": 2.389,
+       "p95": 3.986,
+       "max": 7.595
+      },
+      "exemplos_diferentes": [
+       {
+        "quadro": 127,
+        "linhas_do_quadro": 149,
+        "linhas_do_anterior": 30,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 159,
+        "linhas_do_quadro": 35,
+        "linhas_do_anterior": 145,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 226,
+        "linhas_do_quadro": 34,
+        "linhas_do_anterior": 146,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 312,
+        "linhas_do_quadro": 55,
+        "linhas_do_anterior": 124,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 336,
+        "linhas_do_quadro": 54,
+        "linhas_do_anterior": 126,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 370,
+        "linhas_do_quadro": 104,
+        "linhas_do_anterior": 75,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 402,
+        "linhas_do_quadro": 128,
+        "linhas_do_anterior": 41,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 11,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 437,
+        "linhas_do_quadro": 66,
+        "linhas_do_anterior": 113,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 453,
+        "linhas_do_quadro": 118,
+        "linhas_do_anterior": 61,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 462,
+        "linhas_do_quadro": 36,
+        "linhas_do_anterior": 144,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 502,
+        "linhas_do_quadro": 117,
+        "linhas_do_anterior": 63,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 511,
+        "linhas_do_quadro": 149,
+        "linhas_do_anterior": 31,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       }
+      ],
+      "livre": false,
+      "gravado": false,
+      "buracos_acima_de_100ms": []
+     }
+    },
+    {
+     "rotulo": "enviar",
+     "tipo": "enviar",
+     "inicio": 0.0,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_enviar",
+      "ok": true,
+      "nome": "IVT P15",
+      "gl_renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+      "gl_versao": "4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)",
+      "gl_fabricante": "Mesa",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "interop_gldx_disponivel": false,
+      "modo_cpu": true,
+      "cpu_forcado": false,
+      "formato_dxgi": 87,
+      "versao_sdk": "2.007.018",
+      "fps_alvo": 60.0,
+      "segundos": 20.017,
+      "enviados": 1201,
+      "falhas_envio": 0,
+      "quadros_atrasados": 0,
+      "fps_medido": 59.998,
+      "largura_final": 1280,
+      "altura_final": 720,
+      "trocas_de_tamanho": [],
+      "ms_gerar": {
+       "p50": 3.12,
+       "p95": 4.469,
+       "max": 5.566
+      },
+      "ms_subir_textura": {
+       "p50": 0.265,
+       "p95": 0.36,
+       "max": 0.798
+      },
+      "ms_send_texture": {
+       "p50": 1.969,
+       "p95": 2.325,
+       "max": 8.036
+      }
+     }
+    }
+   ],
+   "segundos": 20.2,
+   "avaliacao": {
+    "aprovado": true,
+    "criterios": {
+     "remetente_sem_falha": true,
+     "quadros_identicos_com_alfa": true,
+     "perda_ate_2pct": true,
+     "sem_queda": true,
+     "sem_congelar_250ms": true
+    }
+   }
+  },
+  "cpu_forcado": {
+   "processos": [
+    {
+     "rotulo": "receber",
+     "tipo": "receber",
+     "inicio": 2.025,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_receber",
+      "ok": true,
+      "nome": "IVT P15",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "segundos": 15.003,
+      "primeiro_quadro_s": 0.016,
+      "conexoes": 1,
+      "desconexoes": 0,
+      "atualizacoes_de_remetente": 1,
+      "tamanhos": [
+       "1280x720"
+      ],
+      "formatos_dxgi": [
+       87
+      ],
+      "quadros_novos": 3706,
+      "quadros_validos": 3706,
+      "cabecalho_invalido": 0,
+      "canais_trocados": false,
+      "perdidos": 0,
+      "repetidos": 2805,
+      "fora_de_ordem": 0,
+      "quadros_vazios": 0,
+      "quadros_rasgados": 45,
+      "quadros_corrompidos": 0,
+      "quadros_com_alfa_diferente": 0,
+      "bytes_diferentes": 19481459,
+      "maior_diferenca": 255,
+      "fps_recebido": 247.237,
+      "maior_intervalo_ms": 7.404,
+      "latencia_ms": {
+       "p50": 32.597,
+       "p95": 41.616,
+       "p99": 42.799,
+       "max": 44.313
+      },
+      "ms_leitura": {
+       "p50": 2.364,
+       "p95": 3.902,
+       "max": 7.759
+      },
+      "exemplos_diferentes": [
+       {
+        "quadro": 138,
+        "linhas_do_quadro": 60,
+        "linhas_do_anterior": 120,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 140,
+        "linhas_do_quadro": 113,
+        "linhas_do_anterior": 67,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 162,
+        "linhas_do_quadro": 64,
+        "linhas_do_anterior": 115,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 183,
+        "linhas_do_quadro": 138,
+        "linhas_do_anterior": 42,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 212,
+        "linhas_do_quadro": 83,
+        "linhas_do_anterior": 97,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 310,
+        "linhas_do_quadro": 84,
+        "linhas_do_anterior": 96,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 349,
+        "linhas_do_quadro": 168,
+        "linhas_do_anterior": 12,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 350,
+        "linhas_do_quadro": 107,
+        "linhas_do_anterior": 73,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 352,
+        "linhas_do_quadro": 42,
+        "linhas_do_anterior": 138,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 354,
+        "linhas_do_quadro": 68,
+        "linhas_do_anterior": 110,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 2,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 369,
+        "linhas_do_quadro": 151,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 25,
+        "linhas_mistas": 4,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 371,
+        "linhas_do_quadro": 157,
+        "linhas_do_anterior": 23,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       }
+      ],
+      "livre": false,
+      "gravado": false,
+      "buracos_acima_de_100ms": []
+     }
+    },
+    {
+     "rotulo": "enviar",
+     "tipo": "enviar",
+     "inicio": 0.0,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_enviar",
+      "ok": true,
+      "nome": "IVT P15",
+      "gl_renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+      "gl_versao": "4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)",
+      "gl_fabricante": "Mesa",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "interop_gldx_disponivel": false,
+      "modo_cpu": true,
+      "cpu_forcado": true,
+      "formato_dxgi": 87,
+      "versao_sdk": "2.007.018",
+      "fps_alvo": 60.0,
+      "segundos": 20.0,
+      "enviados": 1200,
+      "falhas_envio": 0,
+      "quadros_atrasados": 0,
+      "fps_medido": 59.999,
+      "largura_final": 1280,
+      "altura_final": 720,
+      "trocas_de_tamanho": [],
+      "ms_gerar": {
+       "p50": 3.031,
+       "p95": 4.442,
+       "max": 5.508
+      },
+      "ms_subir_textura": {
+       "p50": 0.299,
+       "p95": 0.404,
+       "max": 0.507
+      },
+      "ms_send_texture": {
+       "p50": 2.026,
+       "p95": 2.477,
+       "max": 6.875
+      }
+     }
+    }
+   ],
+   "segundos": 20.2,
+   "avaliacao": {
+    "aprovado": false,
+    "criterios": {
+     "remetente_sem_falha": true,
+     "quadros_identicos_com_alfa": false,
+     "perda_ate_2pct": true,
+     "sem_queda": true,
+     "sem_congelar_250ms": true
+    }
+   }
+  },
+  "hd_1080p": {
+   "processos": [
+    {
+     "rotulo": "receber",
+     "tipo": "receber",
+     "inicio": 2.04,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_receber",
+      "ok": true,
+      "nome": "IVT P15",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "segundos": 15.004,
+      "primeiro_quadro_s": 0.026,
+      "conexoes": 1,
+      "desconexoes": 0,
+      "atualizacoes_de_remetente": 1,
+      "tamanhos": [
+       "1920x1080"
+      ],
+      "formatos_dxgi": [
+       87
+      ],
+      "quadros_novos": 1453,
+      "quadros_validos": 1453,
+      "cabecalho_invalido": 0,
+      "canais_trocados": false,
+      "perdidos": 2,
+      "repetidos": 555,
+      "fora_de_ordem": 0,
+      "quadros_vazios": 0,
+      "quadros_rasgados": 14,
+      "quadros_corrompidos": 0,
+      "quadros_com_alfa_diferente": 0,
+      "bytes_diferentes": 10846753,
+      "maior_diferenca": 255,
+      "fps_recebido": 96.971,
+      "maior_intervalo_ms": 17.929,
+      "latencia_ms": {
+       "p50": 44.603,
+       "p95": 52.05,
+       "p99": 54.099,
+       "max": 57.166
+      },
+      "ms_leitura": {
+       "p50": 6.904,
+       "p95": 8.508,
+       "max": 14.576
+      },
+      "exemplos_diferentes": [
+       {
+        "quadro": 362,
+        "linhas_do_quadro": 161,
+        "linhas_do_anterior": 51,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 58,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 373,
+        "linhas_do_quadro": 46,
+        "linhas_do_anterior": 218,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 6,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 475,
+        "linhas_do_quadro": 204,
+        "linhas_do_anterior": 45,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 21,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 563,
+        "linhas_do_quadro": 118,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 152,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 610,
+        "linhas_do_quadro": 210,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 54,
+        "linhas_mistas": 6,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 622,
+        "linhas_do_quadro": 195,
+        "linhas_do_anterior": 30,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 45,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 652,
+        "linhas_do_quadro": 45,
+        "linhas_do_anterior": 212,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 13,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 653,
+        "linhas_do_quadro": 193,
+        "linhas_do_anterior": 62,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 15,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 785,
+        "linhas_do_quadro": 191,
+        "linhas_do_anterior": 35,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 44,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 824,
+        "linhas_do_quadro": 131,
+        "linhas_do_anterior": 42,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 97,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 830,
+        "linhas_do_quadro": 182,
+        "linhas_do_anterior": 47,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 41,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 918,
+        "linhas_do_quadro": 51,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 218,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       }
+      ],
+      "livre": false,
+      "gravado": false,
+      "buracos_acima_de_100ms": []
+     }
+    },
+    {
+     "rotulo": "enviar",
+     "tipo": "enviar",
+     "inicio": 0.0,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_enviar",
+      "ok": true,
+      "nome": "IVT P15",
+      "gl_renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+      "gl_versao": "4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)",
+      "gl_fabricante": "Mesa",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "interop_gldx_disponivel": false,
+      "modo_cpu": true,
+      "cpu_forcado": false,
+      "formato_dxgi": 87,
+      "versao_sdk": "2.007.018",
+      "fps_alvo": 60.0,
+      "segundos": 20.0,
+      "enviados": 1200,
+      "falhas_envio": 0,
+      "quadros_atrasados": 1,
+      "fps_medido": 60.0,
+      "largura_final": 1920,
+      "altura_final": 1080,
+      "trocas_de_tamanho": [],
+      "ms_gerar": {
+       "p50": 6.117,
+       "p95": 9.261,
+       "max": 10.828
+      },
+      "ms_subir_textura": {
+       "p50": 0.733,
+       "p95": 0.946,
+       "max": 1.177
+      },
+      "ms_send_texture": {
+       "p50": 4.702,
+       "p95": 5.553,
+       "max": 8.408
+      }
+     }
+    }
+   ],
+   "segundos": 20.2,
+   "avaliacao": {
+    "aprovado": true,
+    "criterios": {
+     "remetente_sem_falha": true,
+     "quadros_identicos_com_alfa": true,
+     "perda_ate_2pct": true,
+     "sem_queda": true,
+     "sem_congelar_250ms": true
+    }
+   }
+  },
+  "receptor_antes": {
+   "processos": [
+    {
+     "rotulo": "receber",
+     "tipo": "receber",
+     "inicio": 0.0,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_receber",
+      "ok": true,
+      "nome": "IVT P15",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "segundos": 14.003,
+      "primeiro_quadro_s": 4.148,
+      "conexoes": 1,
+      "desconexoes": 0,
+      "atualizacoes_de_remetente": 1,
+      "tamanhos": [
+       "1280x720"
+      ],
+      "formatos_dxgi": [
+       87
+      ],
+      "quadros_novos": 2476,
+      "quadros_validos": 2473,
+      "cabecalho_invalido": 0,
+      "canais_trocados": false,
+      "perdidos": 0,
+      "repetidos": 1882,
+      "fora_de_ordem": 0,
+      "quadros_vazios": 3,
+      "quadros_rasgados": 36,
+      "quadros_corrompidos": 0,
+      "quadros_com_alfa_diferente": 0,
+      "bytes_diferentes": 15256645,
+      "maior_diferenca": 255,
+      "fps_recebido": 250.875,
+      "maior_intervalo_ms": 7.534,
+      "latencia_ms": {
+       "p50": 32.352,
+       "p95": 41.094,
+       "p99": 42.321,
+       "max": 43.591
+      },
+      "ms_leitura": {
+       "p50": 2.305,
+       "p95": 3.915,
+       "max": 6.851
+      },
+      "exemplos_diferentes": [
+       {
+        "quadro": 5,
+        "linhas_do_quadro": 171,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 8,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 25,
+        "linhas_do_quadro": 23,
+        "linhas_do_anterior": 156,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 45,
+        "linhas_do_quadro": 12,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 168,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 55,
+        "linhas_do_quadro": 16,
+        "linhas_do_anterior": 162,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 2,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 97,
+        "linhas_do_quadro": 127,
+        "linhas_do_anterior": 52,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 173,
+        "linhas_do_quadro": 176,
+        "linhas_do_anterior": 2,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 2,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 190,
+        "linhas_do_quadro": 124,
+        "linhas_do_anterior": 56,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 192,
+        "linhas_do_quadro": 89,
+        "linhas_do_anterior": 90,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 220,
+        "linhas_do_quadro": 109,
+        "linhas_do_anterior": 59,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 12,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 223,
+        "linhas_do_quadro": 24,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 156,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 233,
+        "linhas_do_quadro": 74,
+        "linhas_do_anterior": 105,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 243,
+        "linhas_do_quadro": 55,
+        "linhas_do_anterior": 125,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       }
+      ],
+      "livre": false,
+      "gravado": false,
+      "buracos_acima_de_100ms": []
+     }
+    },
+    {
+     "rotulo": "enviar",
+     "tipo": "enviar",
+     "inicio": 4.051,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_enviar",
+      "ok": true,
+      "nome": "IVT P15",
+      "gl_renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+      "gl_versao": "4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)",
+      "gl_fabricante": "Mesa",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "interop_gldx_disponivel": false,
+      "modo_cpu": true,
+      "cpu_forcado": false,
+      "formato_dxgi": 87,
+      "versao_sdk": "2.007.018",
+      "fps_alvo": 60.0,
+      "segundos": 12.016,
+      "enviados": 721,
+      "falhas_envio": 0,
+      "quadros_atrasados": 0,
+      "fps_medido": 60.004,
+      "largura_final": 1280,
+      "altura_final": 720,
+      "trocas_de_tamanho": [],
+      "ms_gerar": {
+       "p50": 3.09,
+       "p95": 4.397,
+       "max": 5.016
+      },
+      "ms_subir_textura": {
+       "p50": 0.231,
+       "p95": 0.346,
+       "max": 0.409
+      },
+      "ms_send_texture": {
+       "p50": 1.944,
+       "p95": 2.374,
+       "max": 6.096
+      }
+     }
+    }
+   ],
+   "segundos": 16.2,
+   "avaliacao": {
+    "aprovado": false,
+    "criterios": {
+     "conecta_quando_remetente_aparece": false
+    }
+   }
+  },
+  "queda_remetente": {
+   "processos": [
+    {
+     "rotulo": "enviar_morto",
+     "tipo": "enviar",
+     "inicio": 0.0,
+     "rc": 1,
+     "morto_em": 6.008,
+     "estourou_tempo": false
+    },
+    {
+     "rotulo": "receber",
+     "tipo": "receber",
+     "inicio": 1.015,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_receber",
+      "ok": true,
+      "nome": "IVT P15",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "segundos": 16.002,
+      "primeiro_quadro_s": 0.016,
+      "conexoes": 2,
+      "desconexoes": 1,
+      "atualizacoes_de_remetente": 2,
+      "tamanhos": [
+       "1280x720"
+      ],
+      "formatos_dxgi": [
+       87
+      ],
+      "quadros_novos": 3270,
+      "quadros_validos": 3267,
+      "cabecalho_invalido": 0,
+      "canais_trocados": false,
+      "perdidos": 0,
+      "repetidos": 2495,
+      "fora_de_ordem": 0,
+      "quadros_vazios": 3,
+      "quadros_rasgados": 32,
+      "quadros_corrompidos": 0,
+      "quadros_com_alfa_diferente": 0,
+      "bytes_diferentes": 13211336,
+      "maior_diferenca": 255,
+      "fps_recebido": 204.311,
+      "maior_intervalo_ms": 6.974,
+      "latencia_ms": {
+       "p50": 32.285,
+       "p95": 41.033,
+       "p99": 42.147,
+       "max": 43.493
+      },
+      "ms_leitura": {
+       "p50": 2.276,
+       "p95": 3.861,
+       "max": 7.202
+      },
+      "exemplos_diferentes": [
+       {
+        "quadro": 57,
+        "linhas_do_quadro": 132,
+        "linhas_do_anterior": 47,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 74,
+        "linhas_do_quadro": 67,
+        "linhas_do_anterior": 112,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 76,
+        "linhas_do_quadro": 171,
+        "linhas_do_anterior": 8,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 79,
+        "linhas_do_quadro": 6,
+        "linhas_do_anterior": 173,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 83,
+        "linhas_do_quadro": 53,
+        "linhas_do_anterior": 126,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 115,
+        "linhas_do_quadro": 15,
+        "linhas_do_anterior": 164,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 139,
+        "linhas_do_quadro": 167,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 11,
+        "linhas_mistas": 2,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 164,
+        "linhas_do_quadro": 173,
+        "linhas_do_anterior": 7,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 170,
+        "linhas_do_quadro": 53,
+        "linhas_do_anterior": 127,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 178,
+        "linhas_do_quadro": 47,
+        "linhas_do_anterior": 132,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 196,
+        "linhas_do_quadro": 143,
+        "linhas_do_anterior": 37,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 197,
+        "linhas_do_quadro": 25,
+        "linhas_do_anterior": 154,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       }
+      ],
+      "livre": false,
+      "gravado": false,
+      "buracos_acima_de_100ms": []
+     }
+    },
+    {
+     "rotulo": "enviar_volta",
+     "tipo": "enviar",
+     "inicio": 9.044,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_enviar",
+      "ok": true,
+      "nome": "IVT P15",
+      "gl_renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+      "gl_versao": "4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)",
+      "gl_fabricante": "Mesa",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "interop_gldx_disponivel": false,
+      "modo_cpu": true,
+      "cpu_forcado": false,
+      "formato_dxgi": 87,
+      "versao_sdk": "2.007.018",
+      "fps_alvo": 60.0,
+      "segundos": 10.0,
+      "enviados": 600,
+      "falhas_envio": 0,
+      "quadros_atrasados": 0,
+      "fps_medido": 59.998,
+      "largura_final": 1280,
+      "altura_final": 720,
+      "trocas_de_tamanho": [],
+      "ms_gerar": {
+       "p50": 3.159,
+       "p95": 4.444,
+       "max": 5.241
+      },
+      "ms_subir_textura": {
+       "p50": 0.224,
+       "p95": 0.295,
+       "max": 0.39
+      },
+      "ms_send_texture": {
+       "p50": 1.873,
+       "p95": 2.237,
+       "max": 6.743
+      }
+     }
+    }
+   ],
+   "segundos": 19.2,
+   "avaliacao": {
+    "aprovado": true,
+    "criterios": {
+     "receptor_ve_a_queda": true,
+     "receptor_volta_sozinho": true,
+     "receptor_nao_cai": true,
+     "remetente_volta_sem_falha": true
+    }
+   }
+  },
+  "queda_receptor": {
+   "processos": [
+    {
+     "rotulo": "receber_morto",
+     "tipo": "receber",
+     "inicio": 1.015,
+     "rc": 1,
+     "morto_em": 6.009,
+     "estourou_tempo": false
+    },
+    {
+     "rotulo": "receber_volta",
+     "tipo": "receber",
+     "inicio": 9.05,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_receber",
+      "ok": true,
+      "nome": "IVT P15",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "segundos": 6.005,
+      "primeiro_quadro_s": 0.016,
+      "conexoes": 1,
+      "desconexoes": 0,
+      "atualizacoes_de_remetente": 1,
+      "tamanhos": [
+       "1280x720"
+      ],
+      "formatos_dxgi": [
+       87
+      ],
+      "quadros_novos": 1530,
+      "quadros_validos": 1530,
+      "cabecalho_invalido": 0,
+      "canais_trocados": false,
+      "perdidos": 0,
+      "repetidos": 1169,
+      "fora_de_ordem": 0,
+      "quadros_vazios": 0,
+      "quadros_rasgados": 16,
+      "quadros_corrompidos": 0,
+      "quadros_com_alfa_diferente": 0,
+      "bytes_diferentes": 8998191,
+      "maior_diferenca": 255,
+      "fps_recebido": 255.427,
+      "maior_intervalo_ms": 7.014,
+      "latencia_ms": {
+       "p50": 32.402,
+       "p95": 41.229,
+       "p99": 42.422,
+       "max": 43.522
+      },
+      "ms_leitura": {
+       "p50": 2.271,
+       "p95": 3.801,
+       "max": 7.541
+      },
+      "exemplos_diferentes": [
+       {
+        "quadro": 539,
+        "linhas_do_quadro": 2,
+        "linhas_do_anterior": 178,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 542,
+        "linhas_do_quadro": 150,
+        "linhas_do_anterior": 30,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 551,
+        "linhas_do_quadro": 5,
+        "linhas_do_anterior": 174,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 559,
+        "linhas_do_quadro": 45,
+        "linhas_do_anterior": 134,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 565,
+        "linhas_do_quadro": 70,
+        "linhas_do_anterior": 110,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 567,
+        "linhas_do_quadro": 127,
+        "linhas_do_anterior": 53,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 581,
+        "linhas_do_quadro": 81,
+        "linhas_do_anterior": 99,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 592,
+        "linhas_do_quadro": 154,
+        "linhas_do_anterior": 25,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 618,
+        "linhas_do_quadro": 15,
+        "linhas_do_anterior": 165,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 641,
+        "linhas_do_quadro": 17,
+        "linhas_do_anterior": 163,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 677,
+        "linhas_do_quadro": 125,
+        "linhas_do_anterior": 54,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 706,
+        "linhas_do_quadro": 144,
+        "linhas_do_anterior": 35,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       }
+      ],
+      "livre": false,
+      "gravado": false,
+      "buracos_acima_de_100ms": []
+     }
+    },
+    {
+     "rotulo": "enviar",
+     "tipo": "enviar",
+     "inicio": 0.0,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_enviar",
+      "ok": true,
+      "nome": "IVT P15",
+      "gl_renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+      "gl_versao": "4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)",
+      "gl_fabricante": "Mesa",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "interop_gldx_disponivel": false,
+      "modo_cpu": true,
+      "cpu_forcado": false,
+      "formato_dxgi": 87,
+      "versao_sdk": "2.007.018",
+      "fps_alvo": 60.0,
+      "segundos": 16.017,
+      "enviados": 961,
+      "falhas_envio": 0,
+      "quadros_atrasados": 0,
+      "fps_medido": 60.0,
+      "largura_final": 1280,
+      "altura_final": 720,
+      "trocas_de_tamanho": [],
+      "ms_gerar": {
+       "p50": 3.016,
+       "p95": 4.321,
+       "max": 5.739
+      },
+      "ms_subir_textura": {
+       "p50": 0.305,
+       "p95": 0.365,
+       "max": 0.479
+      },
+      "ms_send_texture": {
+       "p50": 1.809,
+       "p95": 2.212,
+       "max": 7.236
+      }
+     }
+    }
+   ],
+   "segundos": 16.2,
+   "avaliacao": {
+    "aprovado": false,
+    "criterios": {
+     "remetente_sem_falha": true,
+     "remetente_nao_atrasa": true,
+     "receptor_novo_recebe": false
+    }
+   }
+  },
+  "redimensiona": {
+   "processos": [
+    {
+     "rotulo": "receber",
+     "tipo": "receber",
+     "inicio": 1.015,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_receber",
+      "ok": true,
+      "nome": "IVT P15",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "segundos": 18.004,
+      "primeiro_quadro_s": 0.015,
+      "conexoes": 1,
+      "desconexoes": 0,
+      "atualizacoes_de_remetente": 4,
+      "tamanhos": [
+       "1280x720",
+       "1281x721",
+       "1920x1080",
+       "640x360"
+      ],
+      "formatos_dxgi": [
+       87
+      ],
+      "quadros_novos": 5816,
+      "quadros_validos": 5816,
+      "cabecalho_invalido": 0,
+      "canais_trocados": false,
+      "perdidos": 1,
+      "repetidos": 4750,
+      "fora_de_ordem": 0,
+      "quadros_vazios": 0,
+      "quadros_rasgados": 42,
+      "quadros_corrompidos": 0,
+      "quadros_com_alfa_diferente": 0,
+      "bytes_diferentes": 22567211,
+      "maior_diferenca": 255,
+      "fps_recebido": 323.279,
+      "maior_intervalo_ms": 86.096,
+      "latencia_ms": {
+       "p50": 30.11,
+       "p95": 43.821,
+       "p99": 52.347,
+       "max": 61.373
+      },
+      "ms_leitura": {
+       "p50": 0.744,
+       "p95": 6.209,
+       "max": 15.234
+      },
+      "exemplos_diferentes": [
+       {
+        "quadro": 74,
+        "linhas_do_quadro": 133,
+        "linhas_do_anterior": 47,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 79,
+        "linhas_do_quadro": 39,
+        "linhas_do_anterior": 141,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 100,
+        "linhas_do_quadro": 9,
+        "linhas_do_anterior": 170,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 119,
+        "linhas_do_quadro": 178,
+        "linhas_do_anterior": 2,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 236,
+        "linhas_do_quadro": 84,
+        "linhas_do_anterior": 96,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 257,
+        "linhas_do_quadro": 8,
+        "linhas_do_anterior": 172,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 279,
+        "linhas_do_quadro": 23,
+        "linhas_do_anterior": 157,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 303,
+        "linhas_do_quadro": 178,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 2,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 313,
+        "linhas_do_quadro": 32,
+        "linhas_do_anterior": 147,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 338,
+        "linhas_do_quadro": 115,
+        "linhas_do_anterior": 65,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 351,
+        "linhas_do_quadro": 82,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 97,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 398,
+        "linhas_do_quadro": 10,
+        "linhas_do_anterior": 260,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       }
+      ],
+      "livre": false,
+      "gravado": false,
+      "buracos_acima_de_100ms": []
+     }
+    },
+    {
+     "rotulo": "enviar",
+     "tipo": "enviar",
+     "inicio": 0.0,
+     "rc": 1,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_enviar",
+      "ok": false,
+      "nome": "IVT P15",
+      "gl_renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+      "gl_versao": "4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)",
+      "gl_fabricante": "Mesa",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "interop_gldx_disponivel": false,
+      "modo_cpu": true,
+      "cpu_forcado": false,
+      "formato_dxgi": 87,
+      "versao_sdk": "2.007.018",
+      "fps_alvo": 60.0,
+      "segundos": 20.0,
+      "enviados": 1197,
+      "falhas_envio": 3,
+      "quadros_atrasados": 17,
+      "fps_medido": 59.849,
+      "largura_final": 1281,
+      "altura_final": 721,
+      "trocas_de_tamanho": [
+       {
+        "quadro": 361,
+        "largura": 1920,
+        "altura": 1080
+       },
+       {
+        "quadro": 661,
+        "largura": 640,
+        "altura": 360
+       },
+       {
+        "quadro": 900,
+        "largura": 1281,
+        "altura": 721
+       }
+      ],
+      "ms_gerar": {
+       "p50": 3.147,
+       "p95": 9.307,
+       "max": 15.403
+      },
+      "ms_subir_textura": {
+       "p50": 0.274,
+       "p95": 0.787,
+       "max": 1.286
+      },
+      "ms_send_texture": {
+       "p50": 2.222,
+       "p95": 5.021,
+       "max": 6.77
+      }
+     }
+    }
+   ],
+   "segundos": 20.2,
+   "avaliacao": {
+    "aprovado": true,
+    "criterios": {
+     "remetente_falha_so_na_troca": true,
+     "quatro_tamanhos_recebidos": true,
+     "quadros_identicos_com_alfa": true
+    }
+   }
+  },
+  "dois_remetentes": {
+   "processos": [
+    {
+     "rotulo": "receber_a",
+     "tipo": "receber",
+     "inicio": 2.039,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_receber",
+      "ok": true,
+      "nome": "IVT P15 A",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "segundos": 12.003,
+      "primeiro_quadro_s": 0.02,
+      "conexoes": 1,
+      "desconexoes": 0,
+      "atualizacoes_de_remetente": 1,
+      "tamanhos": [
+       "1280x720"
+      ],
+      "formatos_dxgi": [
+       87
+      ],
+      "quadros_novos": 2111,
+      "quadros_validos": 2111,
+      "cabecalho_invalido": 0,
+      "canais_trocados": false,
+      "perdidos": 0,
+      "repetidos": 1391,
+      "fora_de_ordem": 0,
+      "quadros_vazios": 0,
+      "quadros_rasgados": 11,
+      "quadros_corrompidos": 0,
+      "quadros_com_alfa_diferente": 0,
+      "bytes_diferentes": 4099996,
+      "maior_diferenca": 255,
+      "fps_recebido": 176.113,
+      "maior_intervalo_ms": 11.391,
+      "latencia_ms": {
+       "p50": 34.926,
+       "p95": 43.21,
+       "p99": 44.705,
+       "max": 48.915
+      },
+      "ms_leitura": {
+       "p50": 3.792,
+       "p95": 4.541,
+       "max": 9.064
+      },
+      "exemplos_diferentes": [
+       {
+        "quadro": 150,
+        "linhas_do_quadro": 158,
+        "linhas_do_anterior": 22,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 156,
+        "linhas_do_quadro": 103,
+        "linhas_do_anterior": 76,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 169,
+        "linhas_do_quadro": 93,
+        "linhas_do_anterior": 86,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 197,
+        "linhas_do_quadro": 117,
+        "linhas_do_anterior": 63,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 280,
+        "linhas_do_quadro": 142,
+        "linhas_do_anterior": 37,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 427,
+        "linhas_do_quadro": 119,
+        "linhas_do_anterior": 61,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 515,
+        "linhas_do_quadro": 102,
+        "linhas_do_anterior": 78,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 529,
+        "linhas_do_quadro": 35,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 144,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 703,
+        "linhas_do_quadro": 48,
+        "linhas_do_anterior": 131,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 796,
+        "linhas_do_quadro": 106,
+        "linhas_do_anterior": 74,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 830,
+        "linhas_do_quadro": 146,
+        "linhas_do_anterior": 34,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       }
+      ],
+      "livre": false,
+      "gravado": false,
+      "buracos_acima_de_100ms": []
+     }
+    },
+    {
+     "rotulo": "receber_b",
+     "tipo": "receber",
+     "inicio": 2.039,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_receber",
+      "ok": true,
+      "nome": "IVT P15 B",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "segundos": 12.002,
+      "primeiro_quadro_s": 0.017,
+      "conexoes": 1,
+      "desconexoes": 0,
+      "atualizacoes_de_remetente": 1,
+      "tamanhos": [
+       "640x480"
+      ],
+      "formatos_dxgi": [
+       87
+      ],
+      "quadros_novos": 6121,
+      "quadros_validos": 6121,
+      "cabecalho_invalido": 0,
+      "canais_trocados": false,
+      "perdidos": 0,
+      "repetidos": 5400,
+      "fora_de_ordem": 0,
+      "quadros_vazios": 0,
+      "quadros_rasgados": 13,
+      "quadros_corrompidos": 0,
+      "quadros_com_alfa_diferente": 0,
+      "bytes_diferentes": 1722554,
+      "maior_diferenca": 255,
+      "fps_recebido": 510.672,
+      "maior_intervalo_ms": 5.264,
+      "latencia_ms": {
+       "p50": 27.838,
+       "p95": 36.422,
+       "p99": 37.455,
+       "max": 40.12
+      },
+      "ms_leitura": {
+       "p50": 1.314,
+       "p95": 2.078,
+       "max": 4.624
+      },
+      "exemplos_diferentes": [
+       {
+        "quadro": 113,
+        "linhas_do_quadro": 46,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 73,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 153,
+        "linhas_do_quadro": 118,
+        "linhas_do_anterior": 1,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 421,
+        "linhas_do_quadro": 70,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 50,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 452,
+        "linhas_do_quadro": 113,
+        "linhas_do_anterior": 7,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 517,
+        "linhas_do_quadro": 90,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 30,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 528,
+        "linhas_do_quadro": 91,
+        "linhas_do_anterior": 29,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 574,
+        "linhas_do_quadro": 32,
+        "linhas_do_anterior": 87,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 686,
+        "linhas_do_quadro": 37,
+        "linhas_do_anterior": 83,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 739,
+        "linhas_do_quadro": 63,
+        "linhas_do_anterior": 57,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 760,
+        "linhas_do_quadro": 5,
+        "linhas_do_anterior": 115,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 772,
+        "linhas_do_quadro": 31,
+        "linhas_do_anterior": 89,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 789,
+        "linhas_do_quadro": 80,
+        "linhas_do_anterior": 40,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       }
+      ],
+      "livre": false,
+      "gravado": false,
+      "buracos_acima_de_100ms": []
+     }
+    },
+    {
+     "rotulo": "enviar_a",
+     "tipo": "enviar",
+     "inicio": 0.0,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_enviar",
+      "ok": true,
+      "nome": "IVT P15 A",
+      "gl_renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+      "gl_versao": "4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)",
+      "gl_fabricante": "Mesa",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "interop_gldx_disponivel": false,
+      "modo_cpu": true,
+      "cpu_forcado": false,
+      "formato_dxgi": 87,
+      "versao_sdk": "2.007.018",
+      "fps_alvo": 60.0,
+      "segundos": 16.0,
+      "enviados": 960,
+      "falhas_envio": 0,
+      "quadros_atrasados": 0,
+      "fps_medido": 60.0,
+      "largura_final": 1280,
+      "altura_final": 720,
+      "trocas_de_tamanho": [],
+      "ms_gerar": {
+       "p50": 3.935,
+       "p95": 4.577,
+       "max": 6.178
+      },
+      "ms_subir_textura": {
+       "p50": 0.318,
+       "p95": 0.423,
+       "max": 2.407
+      },
+      "ms_send_texture": {
+       "p50": 2.24,
+       "p95": 2.829,
+       "max": 8.335
+      }
+     }
+    },
+    {
+     "rotulo": "enviar_b",
+     "tipo": "enviar",
+     "inicio": 0.0,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_enviar",
+      "ok": true,
+      "nome": "IVT P15 B",
+      "gl_renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+      "gl_versao": "4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)",
+      "gl_fabricante": "Mesa",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "interop_gldx_disponivel": false,
+      "modo_cpu": true,
+      "cpu_forcado": false,
+      "formato_dxgi": 87,
+      "versao_sdk": "2.007.018",
+      "fps_alvo": 60.0,
+      "segundos": 16.016,
+      "enviados": 961,
+      "falhas_envio": 0,
+      "quadros_atrasados": 0,
+      "fps_medido": 60.002,
+      "largura_final": 640,
+      "altura_final": 480,
+      "trocas_de_tamanho": [],
+      "ms_gerar": {
+       "p50": 1.324,
+       "p95": 1.582,
+       "max": 2.194
+      },
+      "ms_subir_textura": {
+       "p50": 0.147,
+       "p95": 0.208,
+       "max": 0.311
+      },
+      "ms_send_texture": {
+       "p50": 0.854,
+       "p95": 1.044,
+       "max": 5.76
+      }
+     }
+    }
+   ],
+   "segundos": 16.3,
+   "avaliacao": {
+    "aprovado": true,
+    "criterios": {
+     "receptor_a_so_ve_a": true,
+     "receptor_b_so_ve_b": true
+    }
+   }
+  },
+  "nome_repetido": {
+   "processos": [
+    {
+     "rotulo": "receber",
+     "tipo": "receber",
+     "inicio": 1.021,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_receber",
+      "ok": true,
+      "nome": "IVT P15",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "segundos": 13.002,
+      "primeiro_quadro_s": 0.017,
+      "conexoes": 1,
+      "desconexoes": 0,
+      "atualizacoes_de_remetente": 1,
+      "tamanhos": [
+       "1280x720"
+      ],
+      "formatos_dxgi": [
+       87
+      ],
+      "quadros_novos": 2751,
+      "quadros_validos": 2751,
+      "cabecalho_invalido": 0,
+      "canais_trocados": false,
+      "perdidos": 1,
+      "repetidos": 1972,
+      "fora_de_ordem": 0,
+      "quadros_vazios": 0,
+      "quadros_rasgados": 11,
+      "quadros_corrompidos": 0,
+      "quadros_com_alfa_diferente": 0,
+      "bytes_diferentes": 5267956,
+      "maior_diferenca": 255,
+      "fps_recebido": 211.812,
+      "maior_intervalo_ms": 26.182,
+      "latencia_ms": {
+       "p50": 33.76,
+       "p95": 41.305,
+       "p99": 43.125,
+       "max": 65.493
+      },
+      "ms_leitura": {
+       "p50": 3.085,
+       "p95": 4.034,
+       "max": 23.127
+      },
+      "exemplos_diferentes": [
+       {
+        "quadro": 139,
+        "linhas_do_quadro": 121,
+        "linhas_do_anterior": 59,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 172,
+        "linhas_do_quadro": 25,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 155,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 189,
+        "linhas_do_quadro": 87,
+        "linhas_do_anterior": 93,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 205,
+        "linhas_do_quadro": 149,
+        "linhas_do_anterior": 30,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 296,
+        "linhas_do_quadro": 73,
+        "linhas_do_anterior": 106,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 304,
+        "linhas_do_quadro": 165,
+        "linhas_do_anterior": 15,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 339,
+        "linhas_do_quadro": 58,
+        "linhas_do_anterior": 122,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 423,
+        "linhas_do_quadro": 42,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 138,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 644,
+        "linhas_do_quadro": 31,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 147,
+        "linhas_mistas": 2,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 713,
+        "linhas_do_quadro": 55,
+        "linhas_do_anterior": 125,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 809,
+        "linhas_do_quadro": 133,
+        "linhas_do_anterior": 46,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       }
+      ],
+      "livre": false,
+      "gravado": false,
+      "buracos_acima_de_100ms": []
+     }
+    },
+    {
+     "rotulo": "enviar_primeiro",
+     "tipo": "enviar",
+     "inicio": 0.0,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_enviar",
+      "ok": true,
+      "nome": "IVT P15",
+      "gl_renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+      "gl_versao": "4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)",
+      "gl_fabricante": "Mesa",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "interop_gldx_disponivel": false,
+      "modo_cpu": true,
+      "cpu_forcado": false,
+      "formato_dxgi": 87,
+      "versao_sdk": "2.007.018",
+      "fps_alvo": 60.0,
+      "segundos": 16.017,
+      "enviados": 961,
+      "falhas_envio": 0,
+      "quadros_atrasados": 3,
+      "fps_medido": 59.999,
+      "largura_final": 1280,
+      "altura_final": 720,
+      "trocas_de_tamanho": [],
+      "ms_gerar": {
+       "p50": 3.265,
+       "p95": 4.461,
+       "max": 9.601
+      },
+      "ms_subir_textura": {
+       "p50": 0.283,
+       "p95": 0.372,
+       "max": 0.782
+      },
+      "ms_send_texture": {
+       "p50": 1.943,
+       "p95": 2.393,
+       "max": 11.226
+      }
+     }
+    },
+    {
+     "rotulo": "enviar_segundo",
+     "tipo": "enviar",
+     "inicio": 3.011,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_enviar",
+      "ok": true,
+      "nome": "IVT P15",
+      "gl_renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+      "gl_versao": "4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)",
+      "gl_fabricante": "Mesa",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "interop_gldx_disponivel": false,
+      "modo_cpu": true,
+      "cpu_forcado": false,
+      "formato_dxgi": 87,
+      "versao_sdk": "2.007.018",
+      "fps_alvo": 60.0,
+      "segundos": 13.017,
+      "enviados": 781,
+      "falhas_envio": 0,
+      "quadros_atrasados": 4,
+      "fps_medido": 59.998,
+      "largura_final": 1280,
+      "altura_final": 720,
+      "trocas_de_tamanho": [],
+      "ms_gerar": {
+       "p50": 3.34,
+       "p95": 4.481,
+       "max": 14.865
+      },
+      "ms_subir_textura": {
+       "p50": 0.277,
+       "p95": 0.368,
+       "max": 1.376
+      },
+      "ms_send_texture": {
+       "p50": 1.947,
+       "p95": 2.367,
+       "max": 16.803
+      }
+     }
+    }
+   ],
+   "segundos": 16.2,
+   "avaliacao": {
+    "aprovado": null,
+    "achado": {
+     "segundo_remetente_ok": true,
+     "segundo_falhas_envio": 0,
+     "segundo_nome_final": "IVT P15",
+     "receptor_quadros_validos": 2751,
+     "receptor_quadros_corrompidos": 0,
+     "receptor_quadros_rasgados": 11,
+     "receptor_atualizacoes": 1
+    }
+   }
+  },
+  "espera_envio": {
+   "processos": [
+    {
+     "rotulo": "receber",
+     "tipo": "receber",
+     "inicio": 2.032,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_receber",
+      "ok": true,
+      "nome": "IVT P15",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "segundos": 15.003,
+      "primeiro_quadro_s": 0.015,
+      "conexoes": 1,
+      "desconexoes": 0,
+      "atualizacoes_de_remetente": 1,
+      "tamanhos": [
+       "1280x720"
+      ],
+      "formatos_dxgi": [
+       87
+      ],
+      "quadros_novos": 3660,
+      "quadros_validos": 3660,
+      "cabecalho_invalido": 0,
+      "canais_trocados": false,
+      "perdidos": 0,
+      "repetidos": 2759,
+      "fora_de_ordem": 0,
+      "quadros_vazios": 0,
+      "quadros_rasgados": 6,
+      "quadros_corrompidos": 0,
+      "quadros_com_alfa_diferente": 0,
+      "bytes_diferentes": 2489214,
+      "maior_diferenca": 255,
+      "fps_recebido": 244.146,
+      "maior_intervalo_ms": 8.549,
+      "latencia_ms": {
+       "p50": 32.424,
+       "p95": 40.857,
+       "p99": 42.18,
+       "max": 43.815
+      },
+      "ms_leitura": {
+       "p50": 2.329,
+       "p95": 3.979,
+       "max": 6.789
+      },
+      "exemplos_diferentes": [
+       {
+        "quadro": 115,
+        "linhas_do_quadro": 104,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 76,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 150,
+        "linhas_do_quadro": 1,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 178,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 486,
+        "linhas_do_quadro": 128,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 51,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 713,
+        "linhas_do_quadro": 158,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 22,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 796,
+        "linhas_do_quadro": 174,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 5,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 918,
+        "linhas_do_quadro": 23,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 157,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       }
+      ],
+      "livre": false,
+      "gravado": false,
+      "buracos_acima_de_100ms": []
+     }
+    },
+    {
+     "rotulo": "enviar",
+     "tipo": "enviar_espera",
+     "inicio": 0.0,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_enviar",
+      "ok": true,
+      "nome": "IVT P15",
+      "gl_renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+      "gl_versao": "4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)",
+      "gl_fabricante": "Mesa",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "interop_gldx_disponivel": false,
+      "modo_cpu": true,
+      "cpu_forcado": false,
+      "formato_dxgi": 87,
+      "versao_sdk": "2.007.018",
+      "fps_alvo": 60.0,
+      "segundos": 20.017,
+      "enviados": 1201,
+      "falhas_envio": 0,
+      "quadros_atrasados": 0,
+      "fps_medido": 59.999,
+      "largura_final": 1280,
+      "altura_final": 720,
+      "trocas_de_tamanho": [],
+      "ms_gerar": {
+       "p50": 3.05,
+       "p95": 4.502,
+       "max": 5.279
+      },
+      "ms_subir_textura": {
+       "p50": 0.224,
+       "p95": 0.297,
+       "max": 0.485
+      },
+      "ms_send_texture": {
+       "p50": 3.272,
+       "p95": 4.086,
+       "max": 11.296
+      }
+     }
+    }
+   ],
+   "segundos": 20.2,
+   "avaliacao": {
+    "aprovado": true,
+    "criterios": {
+     "remetente_sem_falha": true,
+     "quadros_identicos_com_alfa": true,
+     "perda_ate_2pct": true,
+     "sem_queda": true,
+     "sem_congelar_250ms": true
+    }
+   }
+  },
+  "espera_ambos": {
+   "processos": [
+    {
+     "rotulo": "receber",
+     "tipo": "receber_espera",
+     "inicio": 2.028,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_receber",
+      "ok": true,
+      "nome": "IVT P15",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "segundos": 15.006,
+      "primeiro_quadro_s": 0.017,
+      "conexoes": 1,
+      "desconexoes": 0,
+      "atualizacoes_de_remetente": 1,
+      "tamanhos": [
+       "1280x720"
+      ],
+      "formatos_dxgi": [
+       87
+      ],
+      "quadros_novos": 2700,
+      "quadros_validos": 2700,
+      "cabecalho_invalido": 0,
+      "canais_trocados": false,
+      "perdidos": 0,
+      "repetidos": 1799,
+      "fora_de_ordem": 0,
+      "quadros_vazios": 0,
+      "quadros_rasgados": 0,
+      "quadros_corrompidos": 0,
+      "quadros_com_alfa_diferente": 0,
+      "bytes_diferentes": 0,
+      "maior_diferenca": 0,
+      "fps_recebido": 180.079,
+      "maior_intervalo_ms": 8.054,
+      "latencia_ms": {
+       "p50": 32.891,
+       "p95": 40.131,
+       "p99": 42.845,
+       "max": 46.334
+      },
+      "ms_leitura": {
+       "p50": 2.034,
+       "p95": 3.423,
+       "max": 4.424
+      },
+      "exemplos_diferentes": [],
+      "livre": false,
+      "gravado": false,
+      "buracos_acima_de_100ms": []
+     }
+    },
+    {
+     "rotulo": "enviar",
+     "tipo": "enviar_espera",
+     "inicio": 0.0,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_enviar",
+      "ok": true,
+      "nome": "IVT P15",
+      "gl_renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+      "gl_versao": "4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)",
+      "gl_fabricante": "Mesa",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "interop_gldx_disponivel": false,
+      "modo_cpu": true,
+      "cpu_forcado": false,
+      "formato_dxgi": 87,
+      "versao_sdk": "2.007.018",
+      "fps_alvo": 60.0,
+      "segundos": 20.001,
+      "enviados": 1200,
+      "falhas_envio": 0,
+      "quadros_atrasados": 0,
+      "fps_medido": 59.998,
+      "largura_final": 1280,
+      "altura_final": 720,
+      "trocas_de_tamanho": [],
+      "ms_gerar": {
+       "p50": 3.306,
+       "p95": 4.657,
+       "max": 6.252
+      },
+      "ms_subir_textura": {
+       "p50": 0.243,
+       "p95": 0.344,
+       "max": 0.563
+      },
+      "ms_send_texture": {
+       "p50": 3.477,
+       "p95": 4.722,
+       "max": 12.051
+      }
+     }
+    }
+   ],
+   "segundos": 20.2,
+   "avaliacao": {
+    "aprovado": true,
+    "criterios": {
+     "remetente_sem_falha": true,
+     "quadros_identicos_com_alfa": true,
+     "perda_ate_2pct": true,
+     "sem_queda": true,
+     "sem_congelar_250ms": true
+    }
+   }
+  },
+  "longo": {
+   "processos": [
+    {
+     "rotulo": "receber",
+     "tipo": "receber",
+     "inicio": 3.044,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_receber",
+      "ok": true,
+      "nome": "IVT P15",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "segundos": 600.003,
+      "primeiro_quadro_s": 0.015,
+      "conexoes": 1,
+      "desconexoes": 0,
+      "atualizacoes_de_remetente": 1,
+      "tamanhos": [
+       "1280x720"
+      ],
+      "formatos_dxgi": [
+       87
+      ],
+      "quadros_novos": 150203,
+      "quadros_validos": 150203,
+      "cabecalho_invalido": 0,
+      "canais_trocados": false,
+      "perdidos": 0,
+      "repetidos": 114203,
+      "fora_de_ordem": 0,
+      "quadros_vazios": 0,
+      "quadros_rasgados": 1355,
+      "quadros_corrompidos": 0,
+      "quadros_com_alfa_diferente": 0,
+      "bytes_diferentes": 564624689,
+      "maior_diferenca": 255,
+      "fps_recebido": 250.342,
+      "maior_intervalo_ms": 8.946,
+      "latencia_ms": {
+       "p50": 32.305,
+       "p95": 41.211,
+       "p99": 42.328,
+       "max": 44.468
+      },
+      "ms_leitura": {
+       "p50": 2.327,
+       "p95": 3.882,
+       "max": 7.623
+      },
+      "exemplos_diferentes": [
+       {
+        "quadro": 237,
+        "linhas_do_quadro": 175,
+        "linhas_do_anterior": 3,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 2,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 251,
+        "linhas_do_quadro": 41,
+        "linhas_do_anterior": 139,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 263,
+        "linhas_do_quadro": 84,
+        "linhas_do_anterior": 96,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 309,
+        "linhas_do_quadro": 115,
+        "linhas_do_anterior": 64,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 360,
+        "linhas_do_quadro": 6,
+        "linhas_do_anterior": 174,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 369,
+        "linhas_do_quadro": 114,
+        "linhas_do_anterior": 65,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 382,
+        "linhas_do_quadro": 40,
+        "linhas_do_anterior": 138,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 2,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 399,
+        "linhas_do_quadro": 67,
+        "linhas_do_anterior": 112,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 418,
+        "linhas_do_quadro": 23,
+        "linhas_do_anterior": 157,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 434,
+        "linhas_do_quadro": 5,
+        "linhas_do_anterior": 175,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 514,
+        "linhas_do_quadro": 179,
+        "linhas_do_anterior": 0,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 1,
+        "linhas_de_nenhum": 0
+       },
+       {
+        "quadro": 527,
+        "linhas_do_quadro": 97,
+        "linhas_do_anterior": 83,
+        "linhas_do_seguinte": 0,
+        "linhas_mistas": 0,
+        "linhas_de_nenhum": 0
+       }
+      ],
+      "livre": false,
+      "gravado": false,
+      "buracos_acima_de_100ms": []
+     }
+    },
+    {
+     "rotulo": "enviar",
+     "tipo": "enviar",
+     "inicio": 0.0,
+     "rc": 0,
+     "morto_em": null,
+     "estourou_tempo": false,
+     "relatorio": {
+      "ferramenta": "p15_enviar",
+      "ok": true,
+      "nome": "IVT P15",
+      "gl_renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+      "gl_versao": "4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)",
+      "gl_fabricante": "Mesa",
+      "adaptador_dx11": "Microsoft Basic Render Driver",
+      "interop_gldx_disponivel": false,
+      "modo_cpu": true,
+      "cpu_forcado": false,
+      "formato_dxgi": 87,
+      "versao_sdk": "2.007.018",
+      "fps_alvo": 60.0,
+      "segundos": 608.017,
+      "enviados": 36481,
+      "falhas_envio": 0,
+      "quadros_atrasados": 0,
+      "fps_medido": 60.0,
+      "largura_final": 1280,
+      "altura_final": 720,
+      "trocas_de_tamanho": [],
+      "ms_gerar": {
+       "p50": 3.345,
+       "p95": 4.431,
+       "max": 6.5
+      },
+      "ms_subir_textura": {
+       "p50": 0.288,
+       "p95": 0.378,
+       "max": 0.825
+      },
+      "ms_send_texture": {
+       "p50": 1.851,
+       "p95": 2.174,
+       "max": 6.631
+      }
+     }
+    }
+   ],
+   "segundos": 608.2,
+   "avaliacao": {
+    "aprovado": true,
+    "criterios": {
+     "remetente_sem_falha": true,
+     "quadros_identicos_com_alfa": true,
+     "perda_ate_2pct": true,
+     "sem_queda": true,
+     "sem_congelar_250ms": true
+    }
+   }
+  }
+ },
+ "info": {
+  "ferramenta": "p15_enviar",
+  "ok": true,
+  "nome": "InochiVTuber P15",
+  "gl_renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+  "gl_versao": "4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)",
+  "gl_fabricante": "Mesa",
+  "adaptador_dx11": "Microsoft Basic Render Driver",
+  "interop_gldx_disponivel": false,
+  "modo_cpu": true,
+  "cpu_forcado": false,
+  "formato_dxgi": 87,
+  "versao_sdk": "2.007.018",
+  "fps_alvo": 60.0,
+  "segundos": 0.079,
+  "enviados": 1,
+  "falhas_envio": 0,
+  "quadros_atrasados": 0,
+  "fps_medido": 12.721,
+  "largura_final": 1280,
+  "altura_final": 720,
+  "trocas_de_tamanho": [],
+  "ms_gerar": {
+   "p50": -1.0,
+   "p95": -1.0,
+   "max": -1.0
+  },
+  "ms_subir_textura": {
+   "p50": -1.0,
+   "p95": -1.0,
+   "max": -1.0
+  },
+  "ms_send_texture": {
+   "p50": -1.0,
+   "p95": -1.0,
+   "max": -1.0
+  }
+ },
+ "aprovado": false
+}

@@ -82,6 +82,8 @@ final class SaidaSpout {
     int largura, altura;   // 0: igual ao viewport
     int texL, texA;        // tamanho atual da textura própria
     ulong quadros, falhas;
+    ulong trocasTamanho;   // o SDK recusa o quadro em que o remetente muda de tamanho
+    int envL, envA;        // último tamanho mandado
     double[] msDesenho, msCopia, msEnvio;
     MonoTime[] momentos;   // início de cada quadro mandado
     string erro;
@@ -185,6 +187,8 @@ final class SaidaSpout {
     bool enviar() {
         if (remetente is null || !texL) return false;
         momentos ~= MonoTime.currTime;
+        if (envL && (envL != texL || envA != texA)) trocasTamanho++;
+        envL = texL; envA = texA;
         auto t0 = MonoTime.currTime;
         bool ok = dll.enviar(remetente, tex, texL, texA, 1) != 0;
         msEnvio ~= (MonoTime.currTime - t0).total!"usecs" / 1000.0;

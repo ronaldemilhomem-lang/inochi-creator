@@ -715,6 +715,7 @@ private void acaoSpout(string acao, JSONValue passo, ref JSONValue r) {
                 r["spout"] = parseJSON(spSaida.info());
                 r["quadros"] = spSaida.quadros;
                 r["falhas"] = spSaida.falhas;
+                r["trocas_de_tamanho"] = spSaida.trocasTamanho;
                 r["ms_desenho"] = percentis(spSaida.msDesenho);
                 r["ms_copia"] = percentis(spSaida.msCopia);
                 r["ms_envio"] = percentis(spSaida.msEnvio);

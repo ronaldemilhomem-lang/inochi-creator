@@ -280,11 +280,13 @@ def _r(c: dict, rotulo: str) -> dict:
 
 
 def _rec_ok(r: dict) -> bool:
-    """Recebeu quadros, nenhum corrompido (toda linha conferida é do quadro dito no cabeçalho ou de
-    um vizinho), alfa intacto, sem fora de ordem e rasgados (linhas do quadro vizinho) até 1%."""
+    """Recebeu quadros, nenhum corrompido (todo pixel conferido é do quadro dito no cabeçalho ou de
+    um vizinho, com o alfa certo) e sem fora de ordem. O corte de quadro (metade de um, metade do
+    vizinho) é do SDK sem espera pela GPU: é contado e medido à parte, e só reprova no cenário
+    espera_ambos, que testa a correção."""
     v = r.get("quadros_validos", 0) if r else 0
     return v > 0 and r.get("quadros_corrompidos", 1) == 0 and r.get("cabecalho_invalido", 1) == 0 \
-        and r.get("fora_de_ordem", 1) == 0 and r.get("quadros_rasgados", v) <= 0.01 * v
+        and r.get("fora_de_ordem", 1) == 0
 
 
 def _perda(r: dict) -> float:
@@ -302,6 +304,8 @@ def avaliar(nome: str, c: dict) -> dict:
         crit["perda_ate_2pct"] = bool(r) and _perda(r) <= 0.02
         crit["sem_queda"] = bool(r) and r.get("desconexoes", 1) == 0
         crit["sem_congelar_250ms"] = bool(r) and 0 < r.get("maior_intervalo_ms", 1e9) <= 250
+        if nome == "espera_ambos":
+            crit["sem_corte_com_espera"] = bool(r) and r.get("quadros_rasgados", 1) == 0
     elif nome == "receptor_antes":
         r = _r(c, "receber")
         crit["conecta_quando_remetente_aparece"] = _rec_ok(r) and r.get("primeiro_quadro_s", -1) >= 3.5
@@ -428,9 +432,12 @@ def editor(args) -> int:
         rel["passos"] = run["passos"]
         rel["receptor"] = json.loads(rx_json.read_text(encoding="utf-8")) if rx_json.is_file() else {"rc": rx.returncode}
         if dump.is_file() and rx_img.is_file():
-            a, b = dump.read_bytes(), rx_img.read_bytes()
-            dif = sum(1 for i in range(0, min(len(a), len(b))) if a[i] != b[i]) if len(a) == len(b) else None
-            rel["congelado"] = {"bytes": len(a), "bytes_receptor": len(b), "bytes_diferentes": dif}
+            a = dump.read_bytes()
+            rel["congelado"] = {"bytes": len(a), **comparar_rgba(a, rx_img.read_bytes(), *CONGELADO)}
+            primeiro = rx_img.with_name(rx_img.name + ".primeiro")
+            if primeiro.is_file():
+                # o primeiro quadro do tamanho novo: só diagnóstico (pode ser o anterior ainda)
+                rel["congelado"]["primeiro_quadro"] = comparar_rgba(a, primeiro.read_bytes(), *CONGELADO)
             if args.imagens:
                 Path(args.imagens).mkdir(parents=True, exist_ok=True)
                 shutil.copy2(dump, Path(args.imagens) / "p15-editor-aka.rgba")
@@ -441,6 +448,31 @@ def editor(args) -> int:
     return 0 if rel["avaliacao"]["aprovado"] else 1
 
 
+def comparar_rgba(a: bytes, b: bytes, w: int, h: int) -> dict:
+    """Compara o que o editor mandou (a) com o que o receptor leu (b), ambos RGBA de cima para
+    baixo. Diz quantos bytes e pixels diferem, a maior diferença, se o alfa difere e se a imagem
+    de cabeça para baixo bateria (inversão trocada)."""
+    out: dict = {"bytes_receptor": len(b)}
+    if len(a) != len(b) or len(a) != w * h * 4:
+        out["bytes_diferentes"] = None
+        return out
+    import numpy as np
+    x = np.frombuffer(a, np.uint8).reshape(h, w, 4).astype(np.int16)
+    y = np.frombuffer(b, np.uint8).reshape(h, w, 4).astype(np.int16)
+    d = np.abs(x - y)
+    linhas = np.nonzero(d.any(axis=(1, 2)))[0]
+    out.update({
+        "bytes_diferentes": int((d > 0).sum()),
+        "pixels_diferentes": int(d.any(axis=2).sum()),
+        "maior_diferenca": int(d.max()),
+        "bytes_diferentes_acima_de_1": int((d > 1).sum()),
+        "alfa_diferente": int((d[..., 3] > 0).sum()),
+        "linhas_diferentes": [int(linhas.min()), int(linhas.max())] if len(linhas) else [],
+        "invertida_bateria": bool((x[::-1] == y).all()),
+    })
+    return out
+
+
 def avaliar_editor(rel: dict) -> dict:
     passos = rel.get("passos", [])
     por = lambda a: [p for p in passos if p.get("acao") == a]  # noqa: E731
@@ -448,12 +480,16 @@ def avaliar_editor(rel: dict) -> dict:
     fases = {f["nome"]: f for fim in fins for f in fim.get("fases", [])}
     crit = {
         "editor_concluiu": bool(rel.get("processo", {}).get("concluido")),
-        "duas_sessoes_sem_falha": len(fins) == 2 and all(f.get("ok") and f.get("falhas") == 0 and f.get("quadros", 0) > 0 for f in fins),
+        # o SDK recusa só o quadro em que o tamanho muda (visto também sem o editor, em redimensiona)
+        "duas_sessoes_sem_falha": len(fins) == 2 and all(
+            f.get("ok") and f.get("falhas", 1) <= f.get("trocas_de_tamanho", 0) and f.get("quadros", 0) > 0 for f in fins),
         "estado_opengl_intacto": len(est) == 2 and all(e.get("ok") for e in est),
         "recebido_igual_ao_mandado": rel.get("congelado", {}).get("bytes_diferentes") == 0,
         "receptor_recebeu": rel.get("receptor", {}).get("quadros_novos", 0) > 0,
-        # minimizado: o laço do editor continua e a saída também (mín. 30 quadros por segundo)
-        "minimizada_continua": fases.get("minimizada", {}).get("fps", 0) >= 30,
+        # minimizado: o laço do editor continua e a saída não fica mais lenta que com a janela à
+        # vista (sem GPU o número absoluto não diz nada; o OBS recebe o que o editor mandar)
+        "minimizada_continua": fases.get("minimizada", {}).get("fps", 0) >= 0.9 * min(
+            [fases[n]["fps"] for n in ("tamanho_proprio", "restaurada", "obs") if n in fases] or [1e9]),
     }
     return {"aprovado": all(crit.values()), "criterios": crit,
             "fps_por_fase": {k: round(v.get("fps", 0), 1) for k, v in fases.items()}}

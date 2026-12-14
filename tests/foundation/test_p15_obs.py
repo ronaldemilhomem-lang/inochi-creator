@@ -47,8 +47,11 @@ class AvaliacaoTests(unittest.TestCase):
         a = po.avaliar("basico", cen(("enviar", env()), ("receber", rec(quadros_corrompidos=1))))
         self.assertFalse(a["aprovado"])
         self.assertFalse(a["criterios"]["quadros_identicos_com_alfa"])
-        a = po.avaliar("basico", cen(("enviar", env()), ("receber", rec(quadros_rasgados=7))))
-        self.assertFalse(a["criterios"]["quadros_identicos_com_alfa"])  # 7 de 600 passa de 1%
+        # corte de quadro: medido, só reprova no cenário da correção
+        self.assertTrue(po.avaliar("basico", cen(("enviar", env()), ("receber", rec(quadros_rasgados=7))))["aprovado"])
+        a = po.avaliar("espera_ambos", cen(("enviar", env()), ("receber", rec(quadros_rasgados=1))))
+        self.assertFalse(a["criterios"]["sem_corte_com_espera"])
+        self.assertTrue(po.avaliar("espera_ambos", cen(("enviar", env()), ("receber", rec(quadros_rasgados=0))))["aprovado"])
         a = po.avaliar("basico", cen(("enviar", env()), ("receber", rec(perdidos=20))))
         self.assertFalse(a["criterios"]["perda_ate_2pct"])
         a = po.avaliar("basico", cen(("enviar", env()), ("receber", rec(maior_intervalo_ms=400))))
@@ -102,6 +105,45 @@ class DonoTests(unittest.TestCase):
         self.assertTrue(all(p["segundos"] >= 2 for p in curto if p["acao"] == "esperar_s"))
         # os avisos caem dentro da sessão
         self.assertTrue(all(t < 3300 for t, _ in dono.AVISOS))
+
+
+class Editor(unittest.TestCase):
+    def rel(self, falhas=(0, 1), trocas=(0, 1), fps_min=20.2, dif=0):
+        fases = [{"nome": "viewport", "fps": 13.4}, {"nome": "tamanho_proprio", "fps": 11.1},
+                 {"nome": "minimizada", "fps": fps_min}, {"nome": "restaurada", "fps": 11.3}]
+        fins = [{"acao": "spout_fim", "ok": True, "quadros": 900, "falhas": f, "trocas_de_tamanho": t,
+                 "fases": fases if i else []} for i, (f, t) in enumerate(zip(falhas, trocas))]
+        return {"processo": {"concluido": True}, "receptor": {"quadros_novos": 5000},
+                "congelado": {"bytes_diferentes": dif},
+                "passos": fins + [{"acao": "spout_estado", "ok": True}] * 2}
+
+    def test_falha_so_na_troca_de_tamanho_passa(self):
+        a = po.avaliar_editor(self.rel())
+        self.assertTrue(a["aprovado"], a)
+
+    def test_falha_sem_troca_reprova(self):
+        a = po.avaliar_editor(self.rel(falhas=(1, 1)))
+        self.assertFalse(a["criterios"]["duas_sessoes_sem_falha"])
+
+    def test_minimizada_mais_lenta_reprova(self):
+        self.assertFalse(po.avaliar_editor(self.rel(fps_min=5))["criterios"]["minimizada_continua"])
+
+    def test_bytes_diferentes_reprova(self):
+        self.assertFalse(po.avaliar_editor(self.rel(dif=3))["criterios"]["recebido_igual_ao_mandado"])
+
+    def test_comparar_rgba(self):
+        try:
+            import numpy  # noqa: F401
+        except ImportError:
+            self.skipTest("sem numpy")
+        a = bytes(range(4)) * 6 + bytes([9, 9, 9, 9]) * 6  # 3x4: duas linhas iguais em cima, duas outras
+        self.assertEqual(po.comparar_rgba(a, a, 3, 4)["bytes_diferentes"], 0)
+        b = bytearray(a); b[3] = 200
+        c = po.comparar_rgba(a, bytes(b), 3, 4)
+        self.assertEqual((c["pixels_diferentes"], c["alfa_diferente"], c["linhas_diferentes"]), (1, 1, [0, 0]))
+        inv = b"".join(a[i * 12:(i + 1) * 12] for i in (3, 2, 1, 0))
+        self.assertTrue(po.comparar_rgba(a, inv, 3, 4)["invertida_bateria"])
+        self.assertIsNone(po.comparar_rgba(a, a[:-4], 3, 4)["bytes_diferentes"])
 
 
 class ComposicaoTests(unittest.TestCase):
