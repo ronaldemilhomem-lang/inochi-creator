@@ -19,7 +19,7 @@ P11,Comparar rastreamento facial,A06;P01,"OpenSeeFace/MediaPipe; CPU, precisão 
 P12,Testar pose e mãos,P11,"MediaPipe com oclusão, perda de pontos e calibração.",concluido,docs/evidencias/etapas/P12.md
 P13,Comparar filtros,P11,One Euro Filter; ruído versus latência.,concluido,docs/evidencias/etapas/P13.md
 P14,Prototipar celular,A06;P01,"Pareamento LAN, autenticação/bridge quando necessário, reconexão e compatibilidade real Android/iOS.",concluido,docs/evidencias/etapas/P14.md
-P15,Testar OBS,A06;P01,"Spout2, alfa, GPU e fallback de captura.",pendente,
+P15,Testar OBS,A06;P01,"Spout2, alfa, GPU e fallback de captura.",em_andamento,docs/evidencias/etapas/P15.md
 P16,Testar áudio e visemas,A06;P01,"Relógio de áudio, Rhubarb em PT-BR e edição manual.",pendente,
 P17,Testar PSD,A06;P03,"PhotoshopAPI; nomes, hierarquia, transparência e offsets.",pendente,
 P18,Testar MP4/GIF,A06;P01,"FFmpeg; FPS, duração, áudio, cancelamento e codecs.",pendente,
