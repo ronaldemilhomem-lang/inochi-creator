@@ -11,7 +11,7 @@ import p15_obs as po  # noqa: E402
 
 
 def rec(**k):
-    base = {"quadros_validos": 600, "perdidos": 0, "quadros_com_diferenca": 0, "cabecalho_invalido": 0,
+    base = {"quadros_validos": 600, "perdidos": 0, "quadros_corrompidos": 0, "quadros_rasgados": 2, "cabecalho_invalido": 0,
             "fora_de_ordem": 0, "desconexoes": 0, "maior_intervalo_ms": 40, "tamanhos": ["1280x720"],
             "atualizacoes_de_remetente": 1, "primeiro_quadro_s": 4.2}
     base.update(k)
@@ -44,9 +44,11 @@ class CenariosTests(unittest.TestCase):
 class AvaliacaoTests(unittest.TestCase):
     def test_basico(self):
         self.assertTrue(po.avaliar("basico", cen(("enviar", env()), ("receber", rec())))["aprovado"])
-        a = po.avaliar("basico", cen(("enviar", env()), ("receber", rec(quadros_com_diferenca=1))))
+        a = po.avaliar("basico", cen(("enviar", env()), ("receber", rec(quadros_corrompidos=1))))
         self.assertFalse(a["aprovado"])
         self.assertFalse(a["criterios"]["quadros_identicos_com_alfa"])
+        a = po.avaliar("basico", cen(("enviar", env()), ("receber", rec(quadros_rasgados=7))))
+        self.assertFalse(a["criterios"]["quadros_identicos_com_alfa"])  # 7 de 600 passa de 1%
         a = po.avaliar("basico", cen(("enviar", env()), ("receber", rec(perdidos=20))))
         self.assertFalse(a["criterios"]["perda_ate_2pct"])
         a = po.avaliar("basico", cen(("enviar", env()), ("receber", rec(maior_intervalo_ms=400))))
@@ -63,7 +65,10 @@ class AvaliacaoTests(unittest.TestCase):
 
     def test_redimensiona_e_dois(self):
         r = rec(tamanhos=["1280x720", "1281x721", "1920x1080", "640x360"])
-        self.assertTrue(po.avaliar("redimensiona", cen(("enviar", env()), ("receber", r)))["aprovado"])
+        e = env(falhas_envio=3, trocas_de_tamanho=[{}, {}, {}])
+        self.assertTrue(po.avaliar("redimensiona", cen(("enviar", e), ("receber", r)))["aprovado"])
+        e = env(falhas_envio=4, trocas_de_tamanho=[{}, {}, {}])
+        self.assertFalse(po.avaliar("redimensiona", cen(("enviar", e), ("receber", r)))["aprovado"])
         c = cen(("receber_a", rec()), ("receber_b", rec(tamanhos=["640x480"])))
         self.assertTrue(po.avaliar("dois_remetentes", c)["aprovado"])
         c = cen(("receber_a", rec(tamanhos=["640x480"])), ("receber_b", rec(tamanhos=["640x480"])))

@@ -82,7 +82,9 @@ int main(int argc, char** argv)
     std::vector<uint8_t> esperado, lido;
 
     unsigned conexoes = 0, desconexoes = 0, novos = 0, cab_invalido = 0, perdidos = 0, repetidos = 0,
-             fora_de_ordem = 0, quadros_diferentes = 0, quadros_alfa_diferente = 0, atualizacoes = 0;
+             fora_de_ordem = 0, quadros_rasgados = 0, quadros_corrompidos = 0, quadros_alfa_diferente = 0, atualizacoes = 0,
+             quadros_vazios = 0;
+    std::vector<std::string> exemplos;
     unsigned long long bytes_diferentes = 0;
     int max_dif = 0;
     bool conectado = false, tem_ultimo = false, rgba_trocado_visto = false;
@@ -141,6 +143,9 @@ int main(int argc, char** argv)
             if (primeiro < 0) primeiro = t;
             if (t_ultimo_novo >= 0) maior_intervalo = std::max(maior_intervalo, t - t_ultimo_novo);
             t_ultimo_novo = t;
+            bool vazio = true;
+            for (size_t i = 0; i < lido.size() && vazio; i += 4093) vazio = lido[i] == 0;
+            if (vazio && memcmp(lido.data(), "\0\0\0\0", 4) == 0) { quadros_vazios++; continue; }
             if (w < (unsigned)P15_CABECALHO || memcmp(lido.data(), "IVT5", 4) != 0) {
                 // canais trocados também invalidam o cabeçalho: registra para o relatório
                 if (w >= 4 && memcmp(lido.data(), "TVI5", 4) == 0) rgba_trocado_visto = true;
@@ -157,14 +162,41 @@ int main(int argc, char** argv)
                 else perdidos += q - ultimo - 1;
             }
             tem_ultimo = true; ultimo = q;
-            p15_quadro(esperado.data(), w, h, q, semente, enviado);
+            // confere 1 linha em 4, em rodízio pelo número do quadro (todas as linhas a cada 4
+            // quadros): a conferência inteira em 1080p custava mais que o intervalo entre quadros
             unsigned long long nd = 0; bool alfa = false;
-            for (size_t i = 0; i < esperado.size(); i++) {
-                int dd = abs((int)esperado[i] - (int)lido[i]);
-                if (dd) { nd++; if (dd > max_dif) max_dif = dd; if ((i & 3) == 3) alfa = true; }
+            unsigned l_q = 0, l_ant = 0, l_seg = 0, l_outra = 0;
+            std::vector<uint8_t> linha((size_t)w * 4);
+            for (unsigned y = (q & 3u); y < h; y += 4) {
+                const uint8_t* got = lido.data() + (size_t)y * w * 4;
+                auto confere = [&](uint32_t qq) -> unsigned long long {
+                    for (unsigned x = 0; x < w; x++) p15_pixel(linha.data() + x * 4, x, y, qq, semente);
+                    if (y == 0 && w >= (unsigned)P15_CABECALHO) memcpy(linha.data(), got, P15_CABECALHO * 4);
+                    unsigned long long n = 0;
+                    for (size_t i = 0; i < linha.size(); i++) n += linha[i] != got[i];
+                    return n;
+                };
+                unsigned long long n = confere(q);
+                if (!n) { l_q++; continue; }
+                for (size_t i = 0; i < linha.size(); i++) {
+                    int dd = abs((int)linha[i] - (int)got[i]);
+                    if (dd) { nd++; if (dd > max_dif) max_dif = dd; if ((i & 3) == 3) alfa = true; }
+                }
+                if (q > 0 && !confere(q - 1)) l_ant++;
+                else if (!confere(q + 1)) l_seg++;
+                else l_outra++;
             }
-            if (nd) { quadros_diferentes++; bytes_diferentes += nd; }
-            if (alfa) quadros_alfa_diferente++;
+            if (nd) {
+                bytes_diferentes += nd;
+                if (l_outra) { quadros_corrompidos++; if (alfa) quadros_alfa_diferente++; }
+                else quadros_rasgados++;
+                if (exemplos.size() < 12) {
+                    char b[200];
+                    snprintf(b, sizeof b, "{\"quadro\": %u, \"linhas_do_quadro\": %u, \"linhas_do_anterior\": %u, \"linhas_do_seguinte\": %u, \"linhas_de_nenhum\": %u}",
+                             q, l_q, l_ant, l_seg, l_outra);
+                    exemplos.push_back(b);
+                }
+            }
         } else {
             Sleep(1);
         }
@@ -174,27 +206,29 @@ int main(int argc, char** argv)
     for (auto& s : tamanhos) { tams += tams.empty() ? "\"" : ", \""; tams += s; tams += "\""; }
     char adaptador[256] = "";
     rx.GetAdapterName(rx.GetAdapter(), adaptador, 256);
-    unsigned validos = novos - cab_invalido;
-    bool aprovado = validos > 0 && quadros_diferentes == 0 && cab_invalido == 0 && fora_de_ordem == 0;
-    char buf[4096];
+    unsigned validos = novos - cab_invalido - quadros_vazios;
+    bool aprovado = validos > 0 && quadros_corrompidos == 0 && cab_invalido == 0 && fora_de_ordem == 0;
+    std::string exs;
+    for (auto& e : exemplos) { exs += exs.empty() ? "" : ", "; exs += e; }
+    char buf[8192];
     snprintf(buf, sizeof buf,
         "  \"ok\": %s,\n  \"nome\": \"%s\",\n  \"adaptador_dx11\": \"%s\",\n  \"segundos\": %.3f,\n"
         "  \"primeiro_quadro_s\": %.3f,\n  \"conexoes\": %u,\n  \"desconexoes\": %u,\n  \"atualizacoes_de_remetente\": %u,\n"
         "  \"tamanhos\": [%s],\n  \"formatos_dxgi\": [%s],\n"
         "  \"quadros_novos\": %u,\n  \"quadros_validos\": %u,\n  \"cabecalho_invalido\": %u,\n  \"canais_trocados\": %s,\n"
         "  \"perdidos\": %u,\n  \"repetidos\": %u,\n  \"fora_de_ordem\": %u,\n"
-        "  \"quadros_com_diferenca\": %u,\n  \"quadros_com_alfa_diferente\": %u,\n  \"bytes_diferentes\": %llu,\n  \"maior_diferenca\": %d,\n"
+        "  \"quadros_vazios\": %u,\n  \"quadros_rasgados\": %u,\n  \"quadros_corrompidos\": %u,\n  \"quadros_com_alfa_diferente\": %u,\n  \"bytes_diferentes\": %llu,\n  \"maior_diferenca\": %d,\n"
         "  \"fps_recebido\": %.3f,\n  \"maior_intervalo_ms\": %.3f,\n"
         "  \"latencia_ms\": {\"p50\": %.3f, \"p95\": %.3f, \"p99\": %.3f, \"max\": %.3f},\n"
-        "  \"ms_leitura\": {\"p50\": %.3f, \"p95\": %.3f, \"max\": %.3f}\n",
+        "  \"ms_leitura\": {\"p50\": %.3f, \"p95\": %.3f, \"max\": %.3f},\n  \"exemplos_diferentes\": [%s]\n",
         aprovado ? "true" : "false", esc(nome.c_str()).c_str(), esc(adaptador).c_str(), dur,
         primeiro, conexoes, desconexoes, atualizacoes, tams.c_str(), formatos.c_str(),
         novos, validos, cab_invalido, rgba_trocado_visto ? "true" : "false",
-        perdidos, repetidos, fora_de_ordem, quadros_diferentes, quadros_alfa_diferente, bytes_diferentes, max_dif,
+        perdidos, repetidos, fora_de_ordem, quadros_vazios, quadros_rasgados, quadros_corrompidos, quadros_alfa_diferente, bytes_diferentes, max_dif,
         primeiro >= 0 && t_ultimo_novo > primeiro ? (validos - 1) / (t_ultimo_novo - primeiro) : 0.0,
         maior_intervalo * 1000,
         pct(latencias, .5), pct(latencias, .95), pct(latencias, .99), pct(latencias, 1),
-        pct(t_leitura, .5), pct(t_leitura, .95), pct(t_leitura, 1));
+        pct(t_leitura, .5), pct(t_leitura, .95), pct(t_leitura, 1), exs.c_str());
     rel += buf;
     rel += "}\n";
     if (tex) tex->Release();

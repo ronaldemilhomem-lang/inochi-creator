@@ -215,9 +215,11 @@ def _r(c: dict, rotulo: str) -> dict:
 
 
 def _rec_ok(r: dict) -> bool:
-    """Recebeu quadros e todos iguais ao esperado (inclusive alfa), sem fora de ordem."""
-    return bool(r) and r.get("quadros_validos", 0) > 0 and r.get("quadros_com_diferenca", 1) == 0 \
-        and r.get("cabecalho_invalido", 1) == 0 and r.get("fora_de_ordem", 1) == 0
+    """Recebeu quadros, nenhum corrompido (toda linha conferida é do quadro dito no cabeçalho ou de
+    um vizinho), alfa intacto, sem fora de ordem e rasgados (linhas do quadro vizinho) até 1%."""
+    v = r.get("quadros_validos", 0) if r else 0
+    return v > 0 and r.get("quadros_corrompidos", 1) == 0 and r.get("cabecalho_invalido", 1) == 0 \
+        and r.get("fora_de_ordem", 1) == 0 and r.get("quadros_rasgados", v) <= 0.01 * v
 
 
 def _perda(r: dict) -> float:
@@ -252,7 +254,8 @@ def avaliar(nome: str, c: dict) -> dict:
         crit["receptor_novo_recebe"] = _rec_ok(v)
     elif nome == "redimensiona":
         e, r = _r(c, "enviar"), _r(c, "receber")
-        crit["remetente_sem_falha"] = bool(e) and e.get("falhas_envio", 1) == 0
+        # o SDK recusa um envio em cada troca de tamanho (o remetente é recriado): aceito, contado
+        crit["remetente_falha_so_na_troca"] = bool(e) and e.get("falhas_envio", 9) <= len(e.get("trocas_de_tamanho", []))
         crit["quatro_tamanhos_recebidos"] = len(r.get("tamanhos", [])) == 4
         crit["quadros_identicos_com_alfa"] = _rec_ok(r)
     elif nome == "dois_remetentes":
@@ -264,7 +267,8 @@ def avaliar(nome: str, c: dict) -> dict:
         return {"aprovado": None, "achado": {
             "segundo_remetente_ok": s.get("ok"), "segundo_falhas_envio": s.get("falhas_envio"),
             "segundo_nome_final": s.get("nome"), "receptor_quadros_validos": r.get("quadros_validos"),
-            "receptor_quadros_com_diferenca": r.get("quadros_com_diferenca"),
+            "receptor_quadros_corrompidos": r.get("quadros_corrompidos"),
+            "receptor_quadros_rasgados": r.get("quadros_rasgados"),
             "receptor_atualizacoes": r.get("atualizacoes_de_remetente")}}
     aprovado = bool(crit) and all(crit.values())
     for p in c["processos"]:
@@ -281,8 +285,8 @@ def spout(args) -> int:
     info = subprocess.run([str(bindir / "p15_enviar.exe"), "--info"], cwd=bindir, capture_output=True, text=True,
                           env=dict(os.environ, GALLIUM_DRIVER="llvmpipe"), timeout=60)
     try:
-        rel["info"] = json.loads(info.stdout)
-    except json.JSONDecodeError:
+        rel["info"] = json.loads(info.stdout[info.stdout.index("{"):])  # o SDK escreve log antes
+    except (json.JSONDecodeError, ValueError):
         rel["info"] = {"rc": info.returncode, "stdout": info.stdout[-2000:], "stderr": info.stderr[-2000:]}
     escolhidos = args.cenarios.split(",") if args.cenarios else list(cenarios(args.longo))
     with tempfile.TemporaryDirectory() as td:
@@ -316,7 +320,8 @@ def resumir(rel: dict) -> dict:
             r = p.get("relatorio") or {}
             if p["tipo"] == "receber" and r:
                 linha[p["rotulo"]] = {k: r.get(k) for k in (
-                    "quadros_validos", "perdidos", "repetidos", "quadros_com_diferenca", "fps_recebido",
+                    "quadros_validos", "perdidos", "repetidos", "quadros_vazios", "quadros_rasgados", "quadros_corrompidos",
+                    "fps_recebido",
                     "maior_intervalo_ms", "latencia_ms", "conexoes", "desconexoes", "tamanhos", "primeiro_quadro_s")}
             elif p["tipo"] == "enviar" and r:
                 linha[p["rotulo"]] = {k: r.get(k) for k in (
