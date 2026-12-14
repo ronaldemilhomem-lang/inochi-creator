@@ -86,7 +86,8 @@ def sessao(amostras: dict, passos: list[dict], rastreio: dict) -> dict:
     out["processos"] = {r: processo(a, r) for r in amostras.get("rotulos", [])}
     out["editor"] = editor(passos)
     out["rastreio"] = {k: rastreio.get(k) for k in ("fps", "ms_captura_ate_resultado", "ms_entre_quadros", "ms_por_modelo",
-                                                    "achou_pct", "fonte", "resolucao", "erro") if k in rastreio}
+                                                    "achou_pct", "fonte", "resolucao", "cpu_processo_pct_do_pc", "memoria_mb", "erro")
+                     if k in rastreio}
     lat = (rastreio.get("ms_captura_ate_resultado") or {}).get("p95")
     quadro = (out["editor"].get("ms_quadro") or {}).get("p95")
     # estimativa: o resultado espera até um quadro do editor para aparecer na saída
