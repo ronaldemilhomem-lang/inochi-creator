@@ -14,6 +14,7 @@
       p15_enviar --info [--saida relatorio.json]
 */
 #define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
 #include <windows.h>
 #include <mmsystem.h>
 #include <stdio.h>
