@@ -3,6 +3,9 @@
 Data: 02/12/2026. Estado: **adotada** por decisão do dono do projeto. Afeta a Q01 e a
 pendência de auditoria Q01 ("máquinas reais de referência").
 
+> Em 14/12/2026 a [ADR-008](ADR-008-perfil-recomendado-adiado-q12.md) passou a etapa-prazo do
+> recomendado da P19 para a Q12. O resto desta ADR continua valendo.
+
 ## Contexto
 
 A Q01 exige dois perfis de hardware reais, coletados por `tools/hardware_profile.py` e

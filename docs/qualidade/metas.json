@@ -201,10 +201,11 @@
    "ram_gib_proposta": 16,
    "registro": null,
    "adiado": {
-    "decisao": "docs/decisoes/ADR-006-perfil-recomendado-adiado.md",
-    "data": "2026-12-02",
-    "prazo_etapa": "P19",
-    "motivo": "o dono ainda não tem um segundo PC mais forte; a P19 é a primeira etapa que mede a meta do PC recomendado (M02)"
+    "decisao": "docs/decisoes/ADR-008-perfil-recomendado-adiado-q12.md",
+    "decisao_anterior": "docs/decisoes/ADR-006-perfil-recomendado-adiado.md",
+    "data": "2026-12-14",
+    "prazo_etapa": "Q12",
+    "motivo": "o dono ainda não tem um segundo PC mais forte; a P19 mede só o mínimo e a Q12 mede as mesmas metas no recomendado (M02)"
    }
   }
  ],
