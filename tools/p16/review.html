@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P16 · Avaliação de sincronização labial</title>
+<style>
+body { max-width: 34rem; margin: 3rem auto; padding: 0 1rem; font: 1rem system-ui; color: #202332; }
+label { display: block; margin: .75rem 0; }
+canvas { display: block; width: 16rem; max-width: 100%; margin: 1rem 0; background: #faf0ea; }
+</style>
+<h1>Avaliação de sincronização labial</h1>
+<label>Frase <select id="clip"></select></label>
+<label>Trilha <select id="track"><option>A</option><option>B</option></select></label>
+<p id="phrase"></p>
+<audio id="audio" controls></audio>
+<canvas id="mouth" width="256" height="144" aria-label="Prévia da boca"></canvas>
+<label>Prévia de uma trilha editada <input id="edited" type="file" accept=".json,application/json"></label>
+<p id="status" role="status"></p>
+<script src="review-data.js"></script>
+<script>
+const clip = document.querySelector("#clip");
+const track = document.querySelector("#track");
+const phrase = document.querySelector("#phrase");
+const audio = document.querySelector("#audio");
+const mouth = document.querySelector("#mouth");
+const ctx = mouth.getContext("2d");
+const edited = document.querySelector("#edited");
+const status = document.querySelector("#status");
+let override = null;
+const shapes = { A: [39, 3], B: [39, 8], C: [39, 17], D: [40, 28],
+                 E: [26, 21], F: [15, 14], G: [36, 6], H: [34, 13], X: [34, 2] };
+
+for (const sample of samples) clip.add(new Option(sample.id));
+
+function selectClip() {
+    const sample = samples[clip.selectedIndex];
+    phrase.textContent = sample.phrase;
+    audio.src = sample.wav;
+}
+
+function clearOverride() {
+    override = null;
+    edited.value = "";
+    status.textContent = "";
+}
+
+function render() {
+    const index = clip.selectedIndex;
+    const source = (index + track.selectedIndex) % 2 ? "rhubarb" : "acoustic";
+    const time = audio.currentTime;
+    const cues = override ?? samples[index].tracks[source].mouthCues;
+    const cue = cues.find(
+        ({ start, end }) => time >= start && time < end
+    );
+    const shape = cue?.value ?? "X";
+    const [width, height] = shapes[shape];
+    ctx.clearRect(0, 0, mouth.width, mouth.height);
+    ctx.beginPath();
+    ctx.ellipse(128, 72, width, height, 0, 0, 2 * Math.PI);
+    ctx.fillStyle = "#532235";
+    ctx.fill();
+    if (["B", "C", "G", "H"].includes(shape)) {
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = "#fff4e7";
+        ctx.fillRect(128 - width, 72 - height, width * 2, height / 1.5);
+        ctx.restore();
+    }
+    requestAnimationFrame(render);
+}
+
+clip.addEventListener("change", () => {
+    clearOverride();
+    selectClip();
+});
+track.addEventListener("change", clearOverride);
+edited.addEventListener("change", async () => {
+    const file = edited.files[0];
+    if (!file) return;
+    override = null;
+    try {
+        const edit = JSON.parse(await file.text());
+        if (edited.files[0] !== file) return;
+        const duration = samples[clip.selectedIndex].tracks.acoustic.duration;
+        if (edit.schema_version !== 1 || !Number.isFinite(edit.duration) ||
+            Math.abs(edit.duration - duration) > 1e-6 ||
+            !Array.isArray(edit.mouthCues) || !edit.mouthCues.length) {
+            throw new Error("Trilha incompatível com o áudio selecionado.");
+        }
+        let end = 0;
+        for (const cue of edit.mouthCues) {
+            if (!Object.hasOwn(shapes, cue.value) || !Number.isFinite(cue.start) ||
+                !Number.isFinite(cue.end) || Math.abs(cue.start - end) > 1e-6 ||
+                cue.end <= cue.start) throw new Error("Intervalo ou visema inválido.");
+            end = cue.end;
+        }
+        if (Math.abs(end - duration) > 1e-6) throw new Error("Trilha incompleta.");
+        override = edit.mouthCues;
+        status.textContent = "Mostrando a trilha editada.";
+    } catch (error) {
+        if (edited.files[0] === file) status.textContent = error.message;
+    }
+});
+selectClip();
+render();
+</script>
+</html>
