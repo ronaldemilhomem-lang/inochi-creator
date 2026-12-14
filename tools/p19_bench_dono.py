@@ -94,7 +94,8 @@ def tasklist_pid(imagem: str) -> int | None:
 
 
 def roteiro(modelo: Path, dll: Path, aquec: float, medir: float) -> list[dict]:
-    return [{"acao": "abrir", "arquivo": str(modelo)}, {"acao": "esperar", "quadros": 30},
+    # caminho absoluto: o editor roda com a pasta do programa como diretório atual
+    return [{"acao": "abrir", "arquivo": str(Path(modelo).resolve())}, {"acao": "esperar", "quadros": 30},
             {"acao": "spout", "dll": str(dll), "nome": NOME_SPOUT, "largura": 1280, "altura": 720},
             {"acao": "mover", "ligar": True, "hz": 0.5},
             {"acao": "spout_fase", "nome": "aquecimento"}, {"acao": "esperar_s", "segundos": aquec},
@@ -126,7 +127,7 @@ def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path
         pids["obs"] = obs
     else:
         procs["receptor"] = subprocess.Popen([str(HERE / "p15" / "p15_receber.exe"), "--nome", NOME_SPOUT, "--livre",
-                                              "--segundos", str(aquec + medir + 240), "--saida", str(w / "receptor.json")],
+                                              "--segundos", str(aquec + medir + 60), "--saida", str(w / "receptor.json")],
                                              cwd=HERE / "p15", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         pids["receptor"] = procs["receptor"].pid
     t0 = time.monotonic()
@@ -160,7 +161,7 @@ def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path
         procs["editor"].kill()
     if "receptor" in procs:
         try:
-            procs["receptor"].wait(timeout=10)
+            procs["receptor"].wait(timeout=90)
         except subprocess.TimeoutExpired:
             procs["receptor"].kill()
     amostras = ler_json(w / "amostras.json")

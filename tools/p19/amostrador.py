@@ -77,17 +77,20 @@ class Pdh:
         self.pdh.PdhCloseQuery(self.q)
 
 
-def gpu_por_pid(inst: dict[str, float], pids: dict[str, int], filtro: str = "") -> dict:
-    """Soma por processo (instâncias "pid_1234_..."); o total do PC é o maior motor somado por
-    tipo, como o Gerenciador de Tarefas mostra (cap em 100)."""
-    out = {r: 0.0 for r in pids}
+def gpu_por_pid(inst: dict[str, float], pids: dict, filtro: str = "") -> dict:
+    """Soma por rótulo (instâncias "pid_1234_..."; cada rótulo tem um pid ou um conjunto de pids);
+    o total do PC é a soma do motor (cap em 100), como o Gerenciador de Tarefas mostra."""
+    conj = {r: ({p} if isinstance(p, int) else set(p)) for r, p in pids.items()}
+    out = {r: 0.0 for r in conj}
     total = 0.0
     for nome, v in inst.items():
         if filtro and filtro not in nome:
             continue
         total += v
-        for r, pid in pids.items():
-            if nome.startswith(f"pid_{pid}_"):
+        partes = nome.split("_")
+        pid = int(partes[1]) if len(partes) > 1 and partes[0] == "pid" and partes[1].isdigit() else None
+        for r, ps in conj.items():
+            if pid in ps:
                 out[r] += v
     out["_pc"] = min(100.0, total)
     return out
@@ -99,9 +102,29 @@ def amostrar(pids: dict[str, int], segundos: float, intervalo: float = 1.0) -> d
     for r, pid in pids.items():
         try:
             procs[r] = psutil.Process(pid)
-            procs[r].cpu_percent(None)
         except psutil.Error:
             pass
+    # cada rótulo soma o processo e os filhos: no Windows o python.exe de um venv só lança o
+    # Python de verdade como filho. Os objetos ficam guardados para o cpu_percent ter referência.
+    vistos: dict[int, object] = {}
+
+    def arvore(p) -> list:
+        try:
+            ps = [p] + p.children(recursive=True)
+        except psutil.Error:
+            return []
+        out = []
+        for x in ps:
+            if x.pid not in vistos:
+                vistos[x.pid] = x
+                try:
+                    x.cpu_percent(None)
+                except psutil.Error:
+                    continue
+            out.append(vistos[x.pid])
+        return out
+    for p in procs.values():
+        arvore(p)
     psutil.cpu_percent(None)
     ncpu = psutil.cpu_count() or 1
     pdh, erro_pdh = None, None
@@ -125,25 +148,37 @@ def amostrar(pids: dict[str, int], segundos: float, intervalo: float = 1.0) -> d
         a: dict = {"t": round(time.monotonic() - t0, 2), "cpu_pc": psutil.cpu_percent(None),
                    "mem_pc_usada_mb": round(psutil.virtual_memory().used / 2 ** 20)}
         vivos = 0
+        pids_arvore: dict[str, set[int]] = {}
         for r, p in procs.items():
-            try:
-                with p.oneshot():
-                    mi = p.memory_full_info() if platform.system() != "Windows" else p.memory_info()
-                    a[r] = {"cpu": round(p.cpu_percent(None) / ncpu, 1), "ws_mb": round(mi.rss / 2 ** 20, 1),
-                            "privada_mb": round(getattr(mi, "private", getattr(mi, "uss", 0)) / 2 ** 20, 1)}
+            cpu = ws = priv = 0.0
+            ok = False
+            for x in arvore(p):
+                try:
+                    with x.oneshot():
+                        mi = x.memory_full_info() if platform.system() != "Windows" else x.memory_info()
+                        cpu += x.cpu_percent(None)
+                        ws += mi.rss
+                        priv += getattr(mi, "private", getattr(mi, "uss", 0))
+                    pids_arvore.setdefault(r, set()).add(x.pid)
+                    ok = True
+                except psutil.Error:
+                    continue
+            if ok:
+                a[r] = {"cpu": round(cpu / ncpu, 1), "ws_mb": round(ws / 2 ** 20, 1), "privada_mb": round(priv / 2 ** 20, 1),
+                        "processos": len(pids_arvore[r])}
                 vivos += 1
-            except psutil.Error:
+            else:
                 a[r] = None
         if pdh is not None:
             v = pdh.ler()
             # todas as instâncias e o filtro aqui: o curinga parcial nem sempre vale no PDH
-            g = gpu_por_pid(v.get("gpu3d", {}), pids, "engtype_3D")
+            g = gpu_por_pid(v.get("gpu3d", {}), pids_arvore, "engtype_3D")
             a["gpu3d_pc"] = round(g.pop("_pc"), 1)
             for r in pids:
                 if a.get(r):
-                    a[r]["gpu3d"] = round(g[r], 1)
+                    a[r]["gpu3d"] = round(g.get(r, 0.0), 1)
                     for k in ("gpu_dedicada", "gpu_compartilhada"):
-                        a[r][k + "_mb"] = round(gpu_por_pid(v.get(k, {}), pids)[r] / 2 ** 20, 1)
+                        a[r][k + "_mb"] = round(gpu_por_pid(v.get(k, {}), pids_arvore).get(r, 0.0) / 2 ** 20, 1)
         amostras.append(a)
         if procs and not vivos:
             break
