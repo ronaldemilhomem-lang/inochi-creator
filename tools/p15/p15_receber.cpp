@@ -1,0 +1,207 @@
+/*
+    Copyright © 2026, InochiVTuber contributors
+    Distributed under the 2-Clause BSD License, see LICENSE file.
+    SPDX-License-Identifier: BSD-2-Clause
+
+    P15: receptor Spout2 de teste, só com DirectX 11 (SpoutDX do SDK oficial), como o plug-in
+    Spout2 do OBS recebe. Copia cada quadro novo da textura compartilhada para uma textura de
+    leitura, refaz o quadro esperado pelo número do cabeçalho (p15_padrao.h) e compara byte a
+    byte, inclusive o alfa. Mede latência, perdas, repetições, quedas e reconexões.
+
+    Uso:
+      p15_receber --nome N [--segundos S] [--semente K] [--saida relatorio.json]
+*/
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <mmsystem.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string>
+#include <vector>
+#include <algorithm>
+#include <set>
+#include "SpoutDX.h"
+#include "p15_padrao.h"
+
+static double pct(std::vector<double> v, double p)
+{
+    if (v.empty()) return -1;
+    std::sort(v.begin(), v.end());
+    size_t i = (size_t)(p * (v.size() - 1) + 0.5);
+    return v[std::min(i, v.size() - 1)];
+}
+
+static std::string esc(const char* s)
+{
+    std::string o;
+    for (; s && *s; s++) {
+        unsigned char c = (unsigned char)*s;
+        if (c == '"' || c == '\\') { o += '\\'; o += (char)c; }
+        else if (c < 0x20) { char b[8]; snprintf(b, sizeof b, "\\u%04x", c); o += b; }
+        else o += (char)c;
+    }
+    return o;
+}
+
+int main(int argc, char** argv)
+{
+    std::string nome = "InochiVTuber P15", saida;
+    unsigned semente = 0;
+    double segundos = 10;
+    for (int i = 1; i < argc; i++) {
+        std::string a = argv[i];
+        auto prox = [&]() -> const char* { return i + 1 < argc ? argv[++i] : ""; };
+        if (a == "--nome") nome = prox();
+        else if (a == "--segundos") segundos = atof(prox());
+        else if (a == "--semente") semente = (unsigned)atoi(prox());
+        else if (a == "--saida") saida = prox();
+        else { fprintf(stderr, "argumento desconhecido: %s\n", a.c_str()); return 2; }
+    }
+    SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
+    timeBeginPeriod(1);
+    LARGE_INTEGER freq, c0; QueryPerformanceFrequency(&freq); QueryPerformanceCounter(&c0);
+    auto agora = [&]() { LARGE_INTEGER c; QueryPerformanceCounter(&c); return (double)(c.QuadPart - c0.QuadPart) / freq.QuadPart; };
+
+    spoutDX rx;
+    std::string rel = "{\n  \"ferramenta\": \"p15_receber\",\n";
+    if (!rx.OpenDirectX11()) {
+        rel += "  \"ok\": false,\n  \"erro\": \"sem dispositivo DirectX 11\"\n}\n";
+        fputs(rel.c_str(), stdout);
+        if (!saida.empty()) { FILE* f = fopen(saida.c_str(), "wb"); if (f) { fputs(rel.c_str(), f); fclose(f); } }
+        return 1;
+    }
+    rx.SetReceiverName(nome.c_str());
+    ID3D11Device* dev = rx.GetDX11Device();
+    ID3D11DeviceContext* ctx = rx.GetDX11Context();
+
+    ID3D11Texture2D* tex = nullptr;
+    ID3D11Texture2D* stg = nullptr;
+    unsigned w = 0, h = 0;
+    DWORD fmt = 0;
+    std::vector<uint8_t> esperado, lido;
+
+    unsigned conexoes = 0, desconexoes = 0, novos = 0, cab_invalido = 0, perdidos = 0, repetidos = 0,
+             fora_de_ordem = 0, quadros_diferentes = 0, quadros_alfa_diferente = 0, atualizacoes = 0;
+    unsigned long long bytes_diferentes = 0;
+    int max_dif = 0;
+    bool conectado = false, tem_ultimo = false, rgba_trocado_visto = false;
+    uint32_t ultimo = 0;
+    double primeiro = -1, t_ultimo_novo = -1, maior_intervalo = 0;
+    std::vector<double> latencias, t_leitura;
+    std::set<std::string> tamanhos;
+    std::string formatos;
+
+    while (agora() < segundos) {
+        bool ok = rx.ReceiveTexture(&tex);
+        if (ok && rx.IsUpdated()) {
+            atualizacoes++;
+            if (tex) { tex->Release(); tex = nullptr; }
+            if (stg) { stg->Release(); stg = nullptr; }
+            w = rx.GetSenderWidth(); h = rx.GetSenderHeight(); fmt = (DWORD)rx.GetSenderFormat();
+            D3D11_TEXTURE2D_DESC d = {};
+            d.Width = w; d.Height = h; d.MipLevels = 1; d.ArraySize = 1;
+            d.Format = (DXGI_FORMAT)fmt; d.SampleDesc.Count = 1; d.Usage = D3D11_USAGE_DEFAULT;
+            d.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+            dev->CreateTexture2D(&d, nullptr, &tex);
+            d.Usage = D3D11_USAGE_STAGING; d.BindFlags = 0; d.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+            dev->CreateTexture2D(&d, nullptr, &stg);
+            esperado.assign((size_t)w * h * 4, 0);
+            lido.assign((size_t)w * h * 4, 0);
+            char b[64]; snprintf(b, sizeof b, "%ux%u", w, h); tamanhos.insert(b);
+            char f[32]; snprintf(f, sizeof f, "%s%lu", formatos.empty() ? "" : ",", (unsigned long)fmt);
+            if (formatos.find(f + (formatos.empty() ? 0 : 1)) == std::string::npos) formatos += f;
+            tem_ultimo = false; // remetente novo ou trocado: numeração recomeça
+            continue;
+        }
+        if (ok && !conectado) { conectado = true; conexoes++; }
+        if (!ok && conectado) { conectado = false; desconexoes++; tem_ultimo = false; t_ultimo_novo = -1; }
+        if (ok && tex && stg && rx.IsFrameNew()) {
+            double tr0 = agora();
+            ctx->CopyResource(stg, tex);
+            D3D11_MAPPED_SUBRESOURCE m = {};
+            if (SUCCEEDED(ctx->Map(stg, 0, D3D11_MAP_READ, 0, &m))) {
+                bool bgra = fmt == DXGI_FORMAT_B8G8R8A8_UNORM || fmt == DXGI_FORMAT_B8G8R8X8_UNORM;
+                for (unsigned y = 0; y < h; y++) {
+                    const uint8_t* src = (const uint8_t*)m.pData + (size_t)y * m.RowPitch;
+                    uint8_t* dst = lido.data() + (size_t)y * w * 4;
+                    if (bgra) {
+                        for (unsigned x = 0; x < w; x++) {
+                            dst[x * 4 + 0] = src[x * 4 + 2]; dst[x * 4 + 1] = src[x * 4 + 1];
+                            dst[x * 4 + 2] = src[x * 4 + 0]; dst[x * 4 + 3] = src[x * 4 + 3];
+                        }
+                    } else memcpy(dst, src, (size_t)w * 4);
+                }
+                ctx->Unmap(stg, 0);
+            }
+            LARGE_INTEGER agora_qpc; QueryPerformanceCounter(&agora_qpc);
+            t_leitura.push_back((agora() - tr0) * 1000);
+            double t = agora();
+            novos++;
+            if (primeiro < 0) primeiro = t;
+            if (t_ultimo_novo >= 0) maior_intervalo = std::max(maior_intervalo, t - t_ultimo_novo);
+            t_ultimo_novo = t;
+            if (w < (unsigned)P15_CABECALHO || memcmp(lido.data(), "IVT5", 4) != 0) {
+                // canais trocados também invalidam o cabeçalho: registra para o relatório
+                if (w >= 4 && memcmp(lido.data(), "TVI5", 4) == 0) rgba_trocado_visto = true;
+                cab_invalido++;
+                continue;
+            }
+            uint32_t q, lo, hi;
+            memcpy(&q, lido.data() + 4, 4); memcpy(&lo, lido.data() + 8, 4); memcpy(&hi, lido.data() + 12, 4);
+            uint64_t enviado = ((uint64_t)hi << 32) | lo;
+            latencias.push_back((double)((long long)agora_qpc.QuadPart - (long long)enviado) * 1000.0 / freq.QuadPart);
+            if (tem_ultimo) {
+                if (q == ultimo) repetidos++;
+                else if (q < ultimo) fora_de_ordem++;
+                else perdidos += q - ultimo - 1;
+            }
+            tem_ultimo = true; ultimo = q;
+            p15_quadro(esperado.data(), w, h, q, semente, enviado);
+            unsigned long long nd = 0; bool alfa = false;
+            for (size_t i = 0; i < esperado.size(); i++) {
+                int dd = abs((int)esperado[i] - (int)lido[i]);
+                if (dd) { nd++; if (dd > max_dif) max_dif = dd; if ((i & 3) == 3) alfa = true; }
+            }
+            if (nd) { quadros_diferentes++; bytes_diferentes += nd; }
+            if (alfa) quadros_alfa_diferente++;
+        } else {
+            Sleep(1);
+        }
+    }
+    double dur = agora();
+    std::string tams;
+    for (auto& s : tamanhos) { tams += tams.empty() ? "\"" : ", \""; tams += s; tams += "\""; }
+    char adaptador[256] = "";
+    rx.GetAdapterName(rx.GetAdapter(), adaptador, 256);
+    unsigned validos = novos - cab_invalido;
+    bool aprovado = validos > 0 && quadros_diferentes == 0 && cab_invalido == 0 && fora_de_ordem == 0;
+    char buf[4096];
+    snprintf(buf, sizeof buf,
+        "  \"ok\": %s,\n  \"nome\": \"%s\",\n  \"adaptador_dx11\": \"%s\",\n  \"segundos\": %.3f,\n"
+        "  \"primeiro_quadro_s\": %.3f,\n  \"conexoes\": %u,\n  \"desconexoes\": %u,\n  \"atualizacoes_de_remetente\": %u,\n"
+        "  \"tamanhos\": [%s],\n  \"formatos_dxgi\": [%s],\n"
+        "  \"quadros_novos\": %u,\n  \"quadros_validos\": %u,\n  \"cabecalho_invalido\": %u,\n  \"canais_trocados\": %s,\n"
+        "  \"perdidos\": %u,\n  \"repetidos\": %u,\n  \"fora_de_ordem\": %u,\n"
+        "  \"quadros_com_diferenca\": %u,\n  \"quadros_com_alfa_diferente\": %u,\n  \"bytes_diferentes\": %llu,\n  \"maior_diferenca\": %d,\n"
+        "  \"fps_recebido\": %.3f,\n  \"maior_intervalo_ms\": %.3f,\n"
+        "  \"latencia_ms\": {\"p50\": %.3f, \"p95\": %.3f, \"p99\": %.3f, \"max\": %.3f},\n"
+        "  \"ms_leitura\": {\"p50\": %.3f, \"p95\": %.3f, \"max\": %.3f}\n",
+        aprovado ? "true" : "false", esc(nome.c_str()).c_str(), esc(adaptador).c_str(), dur,
+        primeiro, conexoes, desconexoes, atualizacoes, tams.c_str(), formatos.c_str(),
+        novos, validos, cab_invalido, rgba_trocado_visto ? "true" : "false",
+        perdidos, repetidos, fora_de_ordem, quadros_diferentes, quadros_alfa_diferente, bytes_diferentes, max_dif,
+        primeiro >= 0 && t_ultimo_novo > primeiro ? (validos - 1) / (t_ultimo_novo - primeiro) : 0.0,
+        maior_intervalo * 1000,
+        pct(latencias, .5), pct(latencias, .95), pct(latencias, .99), pct(latencias, 1),
+        pct(t_leitura, .5), pct(t_leitura, .95), pct(t_leitura, 1));
+    rel += buf;
+    rel += "}\n";
+    if (tex) tex->Release();
+    if (stg) stg->Release();
+    rx.ReleaseReceiver();
+    rx.CloseDirectX11();
+    timeEndPeriod(1);
+    fputs(rel.c_str(), stdout);
+    if (!saida.empty()) { FILE* f = fopen(saida.c_str(), "wb"); if (f) { fputs(rel.c_str(), f); fclose(f); } }
+    return aprovado ? 0 : 1;
+}
