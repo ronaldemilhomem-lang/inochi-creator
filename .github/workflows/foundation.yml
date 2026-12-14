@@ -843,6 +843,45 @@ jobs:
           name: InochiVTuber-obs-${{ github.sha }}
           path: artifacts/p15-obs
           retention-days: 7
+      - name: P19 - pasta de medicao de desempenho para o PC do dono (validada aqui com o Mesa e sem camera)
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          # mesma pasta que vai para o notebook do dono; aqui roda encurtada (escala 0,05), com o
+          # Mesa, quadros sinteticos no lugar da webcam e Aka/Midori locais
+          $bin = Join-Path $env:RUNNER_TEMP 'p15-bin'
+          $b = 'artifacts/p19-medicao/InochiVTuber-p19'
+          foreach ($d in 'programa', 'p15', 'modelos', 'tools/p19') { New-Item -ItemType Directory -Force "$b/$d" | Out-Null }
+          $out = Join-Path $env:SRC 'out'
+          Copy-Item "$out/*.dll", "$out/inochi-creator.exe", "$out/inochi-creator-automacao.exe" "$b/programa/"
+          foreach ($f in 'p15_receber.exe', 'ivt_spout.dll') { Copy-Item "$bin/$f" "$b/p15/" }
+          Copy-Item artifacts/q01-fixtures/assimetrico-400.inx "$b/modelos/"
+          foreach ($t in 'a06_medicao_dono', 'a06_open_models', 'hardware_profile') { Copy-Item "tools/$t.py" "$b/tools/" }
+          foreach ($t in 'rastreio', 'amostrador', 'analise') { Copy-Item "tools/p19/$t.py" "$b/tools/p19/" }
+          Copy-Item tools/p19_bench_dono.py "$b/medir.py"
+          Copy-Item tools/p19_bench_leia-me.txt "$b/LEIA-ME.txt"
+          Copy-Item docs/p19/fontes.json "$b/fontes-p19.json"
+          Copy-Item LICENSE, THIRD-PARTY-NOTICES.txt "$b/"
+          $hashes = @{}
+          foreach ($e in 'inochi-creator.exe', 'inochi-creator-automacao.exe') { $hashes[$e] = (Get-FileHash "$b/programa/$e" -Algorithm SHA256).Hash.ToLower() }
+          @{ commit = $env:GITHUB_SHA; executaveis_sha256 = $hashes } | ConvertTo-Json | Set-Content -Encoding utf8 "$b/pacote-medicao.json"
+          $v = Join-Path $env:RUNNER_TEMP 'p19-validacao'
+          Copy-Item -Recurse $b $v
+          python "$v/medir.py" --mesa --sem-pausas --escala 0.05 --sessoes 2 --aberturas 3 --fonte sintetica `
+            --modelo-oficial fixtures/example-models/Aka.inx --modelo-oficial fixtures/example-models/Midori.inx `
+            --saida artifacts/p19-medicao-ci.json
+          $rc = $LASTEXITCODE
+          Write-Output "===== artifacts/p19-medicao-ci.json"; Get-Content artifacts/p19-medicao-ci.json
+          if ($rc) { exit $rc }
+          # o pacote tem de ter rodado de ponta a ponta: editor, rastreamento e amostrador em cada sessao
+          python -c "import json,sys; r=json.load(open('artifacts/p19-medicao-ci.json',encoding='utf-8')); s=r['sessoes']; bad=[i for i,x in enumerate(s) if x['editor'].get('fps') is None or x['rastreio'].get('fps') is None or x['amostras']<10 or x['editor'].get('passos_com_falha')]; sys.exit('sessoes incompletas: '+str(bad) if bad or len(s)!=2 else 0)"
+      - name: P19 - pasta de medicao para o dono (artefato de 7 dias, uso interno)
+        if: matrix.label == 'windows-fork' && success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: InochiVTuber-p19-${{ github.sha }}
+          path: artifacts/p19-medicao
+          retention-days: 7
       - name: Exibir log integral do build (evidencia legivel no log do job)
         if: always()
         shell: bash

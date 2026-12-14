@@ -23,7 +23,7 @@ P15,Testar OBS,A06;P01,"Spout2, alfa, GPU e fallback de captura.",em_andamento,d
 P16,Testar áudio e visemas,A06;P01,"Relógio de áudio, Rhubarb em PT-BR e edição manual.",pendente,
 P17,Testar PSD,A06;P03,"PhotoshopAPI; nomes, hierarquia, transparência e offsets.",pendente,
 P18,Testar MP4/GIF,A06;P01,"FFmpeg; FPS, duração, áudio, cancelamento e codecs.",pendente,
-P19,Executar benchmarks,Q01;A06,"Mesmos modelos/hardware, p50/p95 e memória.",pendente,
+P19,Executar benchmarks,Q01;A06,"Mesmos modelos/hardware, p50/p95 e memória.",em_andamento,docs/evidencias/etapas/P19.md
 P20,Aprovar dependências,A06;P01;P02;P03;P04;P05;P06;P07;P08;P09;P10;P11;P12;P13;P14;P15;P16;P17;P18;P19,"Decisões, SHAs, hashes, SBOM, licenças e fallback; G0 aprovado.",pendente,
 B01,Identidade própria,P20,"Tema, marca e ativos licenciados.",pendente,
 B02,Menus e atalhos,B01,Navegação por tarefa; conflitos e acessibilidade.,pendente,

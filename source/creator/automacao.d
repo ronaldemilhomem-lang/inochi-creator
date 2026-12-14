@@ -131,6 +131,10 @@
       {"acao": "spout_fim"}                       P15: desliga e grava tempos por fase e o modo
       {"acao": "esperar_s", "segundos": S}       P15: espera por tempo de relógio (para sessões longas,
                                                   em que a taxa de quadros do PC não é conhecida)
+      {"acao": "mover", "ligar": bool, "hz": F}  P19: a cada quadro, põe todos os parâmetros do boneco
+                                                  numa senoide própria (0,5×F a 1,5×F Hz, fase
+                                                  diferente por eixo), como o rastreamento faria;
+                                                  ligar false devolve os valores padrão
       {"acao": "janela", "estado": "minimizar"|"restaurar"}
                                                   P15: minimiza ou devolve a janela do editor
     O relatório é regravado a cada passo, para sobrar evidência se o editor cair. Os diálogos
@@ -213,6 +217,11 @@ private __gshared {
     bool comPrazo;
     string[] spFases;
     size_t[] spFaseInicio;
+    // movimento dos parâmetros (P19)
+    bool movendo;
+    MonoTime moverInicio;
+    double moverHz = 0.5;
+    ulong moverQuadros;
 }
 
 /// P07: desenha as primitivas do protótipo com o ImDrawList da janela.
@@ -1056,10 +1065,25 @@ void incAutomacaoIniciar() {
     gravar();
 }
 
+/// P19: todos os parâmetros numa senoide própria, determinística pelo índice, para a carga do
+/// editor parecer a de uma live (física e deformações mexendo) sem depender do rastreamento.
+private void moverParametros() {
+    import std.math : sin, PI;
+    double t = (MonoTime.currTime - moverInicio).total!"usecs" / 1e6;
+    foreach (i, param; incActivePuppet().parameters) {
+        double f = moverHz * (0.5 + (i * 0.37) % 1.0);
+        double fx = 0.5 + 0.45 * sin(2 * PI * f * t + i * 1.3);
+        double fy = param.isVec2 ? 0.5 + 0.45 * sin(2 * PI * f * 0.8 * t + i * 2.1) : 0.5;
+        param.normalizedValue = vec2(cast(float) fx, cast(float) fy);
+    }
+    moverQuadros++;
+}
+
 /// Chamado uma vez por quadro, depois de incUpdate().
 void incAutomacaoPasso() {
     if (!ativo || terminou) return;
     tempo += PASSO_TEMPO;
+    if (movendo && incActivePuppet() !is null) moverParametros();
     version (Windows) if (spSaida !is null && incActivePuppet() !is null) {
         // P15: roda em todo quadro, inclusive com a janela minimizada (o editor para de desenhar
         // a interface nesse caso, mas o laço continua)
@@ -1380,6 +1404,21 @@ void incAutomacaoPasso() {
                     r["quadros"] = JSONValue(trs);
                     r["trilhas"] = a.lanes.length;
                 }
+                break;
+            case "mover":
+                if (incActivePuppet() is null) { r["ok"] = false; break; }
+                bool ligar = !("ligar" in passo.object) || passo["ligar"].boolean;
+                if (ligar) {
+                    moverHz = ("hz" in passo.object) ? numero(passo["hz"]) : 0.5;
+                    moverInicio = MonoTime.currTime;
+                    moverQuadros = 0;
+                } else {
+                    r["quadros_movidos"] = moverQuadros;
+                    foreach (param; incActivePuppet().parameters) param.value = param.defaults;
+                }
+                movendo = ligar;
+                r["parametros"] = incActivePuppet().parameters.length;
+                r["ok"] = true;
                 break;
             case "esperar_s":
                 import core.time : msecs;
