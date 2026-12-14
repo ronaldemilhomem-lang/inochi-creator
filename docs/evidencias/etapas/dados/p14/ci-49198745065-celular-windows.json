@@ -1,0 +1,655 @@
+{
+ "schema_version": 1,
+ "stage": "P14",
+ "sistema": "Windows-2022Server-10.0.20348-SP0",
+ "python": "3.13.17",
+ "cenarios": {
+  "reconexao": [
+   {
+    "ate_s": 3,
+    "modo": "normal"
+   },
+   {
+    "ate_s": 5,
+    "modo": "mudo"
+   },
+   {
+    "ate_s": 6,
+    "modo": "esquece"
+   },
+   {
+    "ate_s": 10,
+    "modo": "normal"
+   }
+  ],
+  "falso": [
+   {
+    "ate_s": 3,
+    "modo": "normal"
+   },
+   {
+    "ate_s": 5,
+    "modo": "falso"
+   },
+   {
+    "ate_s": 8,
+    "modo": "normal"
+   }
+  ],
+  "enxurrada": [
+   {
+    "ate_s": 3,
+    "modo": "normal"
+   },
+   {
+    "ate_s": 5,
+    "modo": "enxurrada"
+   },
+   {
+    "ate_s": 10,
+    "modo": "normal"
+   }
+  ],
+  "ruins": [
+   {
+    "ate_s": 3,
+    "modo": "normal"
+   },
+   {
+    "ate_s": 5,
+    "modo": "ruins"
+   },
+   {
+    "ate_s": 8,
+    "modo": "normal"
+   }
+  ],
+  "parcial": [
+   {
+    "ate_s": 3,
+    "modo": "normal"
+   },
+   {
+    "ate_s": 5,
+    "modo": "parcial"
+   },
+   {
+    "ate_s": 8,
+    "modo": "normal"
+   }
+  ]
+ },
+ "facetrack_d": {
+  "ok": true,
+  "pacotes": {
+   "facetrack-d": {
+    "versao": "0.8.0",
+    "commit": "7041cd9c13d494ad6f4cc225e79fc51e5528eb0f"
+   },
+   "fghj": {
+    "versao": "1.0.2",
+    "commit": "cb73df65e289c820e801c62401c8048c03c806bf"
+   },
+   "inmath": {
+    "versao": "1.3.2",
+    "commit": "c126d978e2034675dbd58eb110e735ba91b805ab"
+   },
+   "mir-algorithm": {
+    "versao": "3.22.5",
+    "commit": "ba6d483de5024101d15e3609bd5f3461e4aa1d3a"
+   },
+   "mir-core": {
+    "versao": "1.7.4",
+    "commit": "4397b03a804b0368100e99252016c7b32aa562d1"
+   }
+  }
+ },
+ "compilacao": {
+  "unittest_ok": true,
+  "unittest_saida": "1 modules passed unittests\n",
+  "ivt": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\p14-r10h88nc\\alvo_ivt.exe",
+  "ivt_erro": null,
+  "ft": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\p14-r10h88nc\\alvo_ft.exe",
+  "ft_erro": null
+ },
+ "coletor": {
+  "codigo_saida": 0,
+  "vts_conectou": true,
+  "vts_por_segundo": 55.7,
+  "vts_parametros": 52,
+  "vts_eventos": [
+   {
+    "evento": "tela",
+    "t": 9.0,
+    "maior_buraco_s": 1.02,
+    "volta_apos_s": 2.83,
+    "voltou": true
+   },
+   {
+    "evento": "wifi",
+    "t": 18.0,
+    "maior_buraco_s": 1.4,
+    "volta_apos_s": 4.22,
+    "voltou": true
+   }
+  ],
+  "ifm_conectou": true,
+  "ifm_por_segundo": 60.08,
+  "ifm_parametros": 55,
+  "sem_ip_no_resultado": true
+ },
+ "rede": {
+  "tipo": "loopback (127.0.0.2 celular, 127.0.0.3 atacante)"
+ },
+ "rodadas": {
+  "ivt_vts_reconexao": {
+   "codigo_saida": 0,
+   "s": 11.0,
+   "cpu_s": null,
+   "pedidos_recebidos_pelo_celular": 7,
+   "caiu": null,
+   "iniciou": true,
+   "amostras": 409,
+   "estatisticas": {
+    "envios": 11,
+    "reconexoes": 1,
+    "rejeitados_excesso": 0,
+    "rejeitados_formato": 0,
+    "rejeitados_origem": 0,
+    "rejeitados_tamanho": 0,
+    "rejeitados_taxa": 0,
+    "rejeitados_valor": 0,
+    "validos": 409
+   },
+   "por_trecho": {
+    "antes": {
+     "mandados": 176,
+     "vistos": 176,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    },
+    "mudo": {
+     "mandados": 0,
+     "vistos": 0,
+     "entrega": null,
+     "atraso_ms_p50": null,
+     "atraso_ms_p95": null,
+     "atraso_ms_max": null
+    },
+    "esquece": {
+     "mandados": 0,
+     "vistos": 0,
+     "entrega": null,
+     "atraso_ms_p50": null,
+     "atraso_ms_p95": null,
+     "atraso_ms_max": null
+    },
+    "depois": {
+     "mandados": 233,
+     "vistos": 233,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    }
+   },
+   "falsos_aceitos": 0,
+   "volta_ms": 126,
+   "ultima_amostra_s": 9.99
+  },
+  "ivt_vts_falso": {
+   "codigo_saida": 0,
+   "s": 9.0,
+   "cpu_s": null,
+   "pedidos_recebidos_pelo_celular": 8,
+   "caiu": null,
+   "iniciou": true,
+   "amostras": 476,
+   "estatisticas": {
+    "envios": 9,
+    "reconexoes": 0,
+    "rejeitados_excesso": 0,
+    "rejeitados_formato": 0,
+    "rejeitados_origem": 120,
+    "rejeitados_tamanho": 0,
+    "rejeitados_taxa": 0,
+    "rejeitados_valor": 0,
+    "validos": 476
+   },
+   "por_trecho": {
+    "antes": {
+     "mandados": 176,
+     "vistos": 176,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    },
+    "falso": {
+     "mandados": 120,
+     "vistos": 120,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    },
+    "depois": {
+     "mandados": 180,
+     "vistos": 180,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    }
+   },
+   "falsos_aceitos": 0,
+   "volta_ms": 9,
+   "ultima_amostra_s": 7.99
+  },
+  "ivt_vts_enxurrada": {
+   "codigo_saida": 0,
+   "s": 11.0,
+   "cpu_s": null,
+   "pedidos_recebidos_pelo_celular": 10,
+   "caiu": null,
+   "iniciou": true,
+   "amostras": 596,
+   "estatisticas": {
+    "envios": 11,
+    "reconexoes": 0,
+    "rejeitados_excesso": 0,
+    "rejeitados_formato": 0,
+    "rejeitados_origem": 9600,
+    "rejeitados_tamanho": 0,
+    "rejeitados_taxa": 0,
+    "rejeitados_valor": 0,
+    "validos": 596
+   },
+   "por_trecho": {
+    "antes": {
+     "mandados": 176,
+     "vistos": 176,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    },
+    "enxurrada": {
+     "mandados": 120,
+     "vistos": 120,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 6,
+     "atraso_ms_max": 9
+    },
+    "depois": {
+     "mandados": 300,
+     "vistos": 300,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    }
+   },
+   "falsos_aceitos": 0,
+   "volta_ms": 6,
+   "ultima_amostra_s": 9.99
+  },
+  "ivt_vts_ruins": {
+   "codigo_saida": 0,
+   "s": 9.0,
+   "cpu_s": null,
+   "pedidos_recebidos_pelo_celular": 8,
+   "caiu": null,
+   "iniciou": true,
+   "amostras": 476,
+   "estatisticas": {
+    "envios": 9,
+    "reconexoes": 0,
+    "rejeitados_excesso": 0,
+    "rejeitados_formato": 20,
+    "rejeitados_origem": 0,
+    "rejeitados_tamanho": 0,
+    "rejeitados_taxa": 0,
+    "rejeitados_valor": 0,
+    "validos": 481
+   },
+   "por_trecho": {
+    "antes": {
+     "mandados": 176,
+     "vistos": 176,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    },
+    "ruins": {
+     "mandados": 120,
+     "vistos": 115,
+     "entrega": 0.9583,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 8,
+     "atraso_ms_max": 9
+    },
+    "depois": {
+     "mandados": 180,
+     "vistos": 180,
+     "entrega": 1.0,
+     "atraso_ms_p50": 6,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 10
+    }
+   },
+   "falsos_aceitos": 0,
+   "volta_ms": 5,
+   "ultima_amostra_s": 7.99
+  },
+  "ivt_vts_parcial": {
+   "codigo_saida": 0,
+   "s": 9.0,
+   "cpu_s": null,
+   "pedidos_recebidos_pelo_celular": 8,
+   "caiu": null,
+   "iniciou": true,
+   "amostras": 476,
+   "estatisticas": {
+    "envios": 9,
+    "reconexoes": 0,
+    "rejeitados_excesso": 0,
+    "rejeitados_formato": 0,
+    "rejeitados_origem": 0,
+    "rejeitados_tamanho": 0,
+    "rejeitados_taxa": 0,
+    "rejeitados_valor": 0,
+    "validos": 476
+   },
+   "por_trecho": {
+    "antes": {
+     "mandados": 176,
+     "vistos": 176,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    },
+    "parcial": {
+     "mandados": 120,
+     "vistos": 120,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    },
+    "depois": {
+     "mandados": 180,
+     "vistos": 180,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    }
+   },
+   "falsos_aceitos": 0,
+   "volta_ms": 6,
+   "ultima_amostra_s": 7.99
+  },
+  "ivt_ifm_reconexao": {
+   "codigo_saida": 0,
+   "s": 11.0,
+   "cpu_s": null,
+   "pedidos_recebidos_pelo_celular": 2,
+   "caiu": null,
+   "iniciou": true,
+   "amostras": 415,
+   "estatisticas": {
+    "envios": 5,
+    "reconexoes": 1,
+    "rejeitados_excesso": 0,
+    "rejeitados_formato": 0,
+    "rejeitados_origem": 0,
+    "rejeitados_tamanho": 0,
+    "rejeitados_taxa": 0,
+    "rejeitados_valor": 0,
+    "validos": 415
+   },
+   "por_trecho": {
+    "antes": {
+     "mandados": 176,
+     "vistos": 176,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    },
+    "mudo": {
+     "mandados": 0,
+     "vistos": 0,
+     "entrega": null,
+     "atraso_ms_p50": null,
+     "atraso_ms_p95": null,
+     "atraso_ms_max": null
+    },
+    "esquece": {
+     "mandados": 0,
+     "vistos": 0,
+     "entrega": null,
+     "atraso_ms_p50": null,
+     "atraso_ms_p95": null,
+     "atraso_ms_max": null
+    },
+    "depois": {
+     "mandados": 239,
+     "vistos": 239,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 10
+    }
+   },
+   "falsos_aceitos": 0,
+   "volta_ms": 18,
+   "ultima_amostra_s": 9.99
+  },
+  "ivt_ifm_falso": {
+   "codigo_saida": 0,
+   "s": 9.0,
+   "cpu_s": null,
+   "pedidos_recebidos_pelo_celular": 1,
+   "caiu": null,
+   "iniciou": true,
+   "amostras": 479,
+   "estatisticas": {
+    "envios": 2,
+    "reconexoes": 0,
+    "rejeitados_excesso": 0,
+    "rejeitados_formato": 0,
+    "rejeitados_origem": 120,
+    "rejeitados_tamanho": 0,
+    "rejeitados_taxa": 0,
+    "rejeitados_valor": 0,
+    "validos": 479
+   },
+   "por_trecho": {
+    "antes": {
+     "mandados": 179,
+     "vistos": 179,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    },
+    "falso": {
+     "mandados": 120,
+     "vistos": 120,
+     "entrega": 1.0,
+     "atraso_ms_p50": 4,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    },
+    "depois": {
+     "mandados": 180,
+     "vistos": 180,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    }
+   },
+   "falsos_aceitos": 0,
+   "volta_ms": 6,
+   "ultima_amostra_s": 7.99
+  },
+  "ivt_ifm_enxurrada": {
+   "codigo_saida": 0,
+   "s": 11.0,
+   "cpu_s": null,
+   "pedidos_recebidos_pelo_celular": 1,
+   "caiu": null,
+   "iniciou": true,
+   "amostras": 596,
+   "estatisticas": {
+    "envios": 2,
+    "reconexoes": 0,
+    "rejeitados_excesso": 0,
+    "rejeitados_formato": 0,
+    "rejeitados_origem": 9600,
+    "rejeitados_tamanho": 0,
+    "rejeitados_taxa": 0,
+    "rejeitados_valor": 0,
+    "validos": 596
+   },
+   "por_trecho": {
+    "antes": {
+     "mandados": 176,
+     "vistos": 176,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    },
+    "enxurrada": {
+     "mandados": 120,
+     "vistos": 120,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 7,
+     "atraso_ms_max": 10
+    },
+    "depois": {
+     "mandados": 300,
+     "vistos": 300,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    }
+   },
+   "falsos_aceitos": 0,
+   "volta_ms": 5,
+   "ultima_amostra_s": 9.99
+  },
+  "ivt_ifm_ruins": {
+   "codigo_saida": 0,
+   "s": 9.0,
+   "cpu_s": null,
+   "pedidos_recebidos_pelo_celular": 1,
+   "caiu": null,
+   "iniciou": true,
+   "amostras": 479,
+   "estatisticas": {
+    "envios": 2,
+    "reconexoes": 0,
+    "rejeitados_excesso": 0,
+    "rejeitados_formato": 25,
+    "rejeitados_origem": 0,
+    "rejeitados_tamanho": 0,
+    "rejeitados_taxa": 0,
+    "rejeitados_valor": 10,
+    "validos": 479
+   },
+   "por_trecho": {
+    "antes": {
+     "mandados": 179,
+     "vistos": 179,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    },
+    "ruins": {
+     "mandados": 120,
+     "vistos": 120,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    },
+    "depois": {
+     "mandados": 180,
+     "vistos": 180,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    }
+   },
+   "falsos_aceitos": 0,
+   "volta_ms": 2,
+   "ultima_amostra_s": 7.99
+  },
+  "ivt_ifm_parcial": {
+   "codigo_saida": 0,
+   "s": 9.0,
+   "cpu_s": null,
+   "pedidos_recebidos_pelo_celular": 1,
+   "caiu": null,
+   "iniciou": true,
+   "amostras": 476,
+   "estatisticas": {
+    "envios": 2,
+    "reconexoes": 0,
+    "rejeitados_excesso": 0,
+    "rejeitados_formato": 0,
+    "rejeitados_origem": 0,
+    "rejeitados_tamanho": 0,
+    "rejeitados_taxa": 0,
+    "rejeitados_valor": 0,
+    "validos": 476
+   },
+   "por_trecho": {
+    "antes": {
+     "mandados": 176,
+     "vistos": 176,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    },
+    "parcial": {
+     "mandados": 120,
+     "vistos": 120,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    },
+    "depois": {
+     "mandados": 180,
+     "vistos": 180,
+     "entrega": 1.0,
+     "atraso_ms_p50": 5,
+     "atraso_ms_p95": 9,
+     "atraso_ms_max": 9
+    }
+   },
+   "falsos_aceitos": 0,
+   "volta_ms": 4,
+   "ultima_amostra_s": 7.99
+  },
+  "ft": {
+   "nota": "sem namespace de rede: o facetrack-d prende 0.0.0.0:21412, a porta do celular"
+  }
+ }
+}

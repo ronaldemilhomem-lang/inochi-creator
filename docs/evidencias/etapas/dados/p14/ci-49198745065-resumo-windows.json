@@ -1,0 +1,213 @@
+{
+ "unittest_ok": true,
+ "rede": "loopback (127.0.0.2 celular, 127.0.0.3 atacante)",
+ "coletor": {
+  "codigo_saida": 0,
+  "vts_conectou": true,
+  "vts_por_segundo": 55.7,
+  "vts_parametros": 52,
+  "vts_eventos": [
+   {
+    "evento": "tela",
+    "t": 9.0,
+    "maior_buraco_s": 1.02,
+    "volta_apos_s": 2.83,
+    "voltou": true
+   },
+   {
+    "evento": "wifi",
+    "t": 18.0,
+    "maior_buraco_s": 1.4,
+    "volta_apos_s": 4.22,
+    "voltou": true
+   }
+  ],
+  "ifm_conectou": true,
+  "ifm_por_segundo": 60.08,
+  "ifm_parametros": 55,
+  "sem_ip_no_resultado": true
+ },
+ "rodadas": {
+  "ivt_vts_reconexao": {
+   "caiu": null,
+   "falsos": 0,
+   "volta_ms": 126,
+   "entrega_antes": 1.0,
+   "entrega_depois": 1.0,
+   "atraso_depois_p50_max": [
+    5,
+    9
+   ],
+   "evento": {
+    "mudo": [
+     null,
+     null
+    ],
+    "esquece": [
+     null,
+     null
+    ]
+   }
+  },
+  "ivt_vts_falso": {
+   "caiu": null,
+   "falsos": 0,
+   "volta_ms": 9,
+   "entrega_antes": 1.0,
+   "entrega_depois": 1.0,
+   "atraso_depois_p50_max": [
+    5,
+    9
+   ],
+   "evento": {
+    "falso": [
+     1.0,
+     9
+    ]
+   }
+  },
+  "ivt_vts_enxurrada": {
+   "caiu": null,
+   "falsos": 0,
+   "volta_ms": 6,
+   "entrega_antes": 1.0,
+   "entrega_depois": 1.0,
+   "atraso_depois_p50_max": [
+    5,
+    9
+   ],
+   "evento": {
+    "enxurrada": [
+     1.0,
+     9
+    ]
+   }
+  },
+  "ivt_vts_ruins": {
+   "caiu": null,
+   "falsos": 0,
+   "volta_ms": 5,
+   "entrega_antes": 1.0,
+   "entrega_depois": 1.0,
+   "atraso_depois_p50_max": [
+    6,
+    10
+   ],
+   "evento": {
+    "ruins": [
+     0.9583,
+     9
+    ]
+   }
+  },
+  "ivt_vts_parcial": {
+   "caiu": null,
+   "falsos": 0,
+   "volta_ms": 6,
+   "entrega_antes": 1.0,
+   "entrega_depois": 1.0,
+   "atraso_depois_p50_max": [
+    5,
+    9
+   ],
+   "evento": {
+    "parcial": [
+     1.0,
+     9
+    ]
+   }
+  },
+  "ivt_ifm_reconexao": {
+   "caiu": null,
+   "falsos": 0,
+   "volta_ms": 18,
+   "entrega_antes": 1.0,
+   "entrega_depois": 1.0,
+   "atraso_depois_p50_max": [
+    5,
+    10
+   ],
+   "evento": {
+    "mudo": [
+     null,
+     null
+    ],
+    "esquece": [
+     null,
+     null
+    ]
+   }
+  },
+  "ivt_ifm_falso": {
+   "caiu": null,
+   "falsos": 0,
+   "volta_ms": 6,
+   "entrega_antes": 1.0,
+   "entrega_depois": 1.0,
+   "atraso_depois_p50_max": [
+    5,
+    9
+   ],
+   "evento": {
+    "falso": [
+     1.0,
+     9
+    ]
+   }
+  },
+  "ivt_ifm_enxurrada": {
+   "caiu": null,
+   "falsos": 0,
+   "volta_ms": 5,
+   "entrega_antes": 1.0,
+   "entrega_depois": 1.0,
+   "atraso_depois_p50_max": [
+    5,
+    9
+   ],
+   "evento": {
+    "enxurrada": [
+     1.0,
+     10
+    ]
+   }
+  },
+  "ivt_ifm_ruins": {
+   "caiu": null,
+   "falsos": 0,
+   "volta_ms": 2,
+   "entrega_antes": 1.0,
+   "entrega_depois": 1.0,
+   "atraso_depois_p50_max": [
+    5,
+    9
+   ],
+   "evento": {
+    "ruins": [
+     1.0,
+     9
+    ]
+   }
+  },
+  "ivt_ifm_parcial": {
+   "caiu": null,
+   "falsos": 0,
+   "volta_ms": 4,
+   "entrega_antes": 1.0,
+   "entrega_depois": 1.0,
+   "atraso_depois_p50_max": [
+    5,
+    9
+   ],
+   "evento": {
+    "parcial": [
+     1.0,
+     9
+    ]
+   }
+  },
+  "ft": {
+   "nota": "sem namespace de rede: o facetrack-d prende 0.0.0.0:21412, a porta do celular"
+  }
+ }
+}
