@@ -22,7 +22,8 @@ em ms) num arquivo, para medir atraso e perda.
 O roteiro é uma lista de trechos {"ate_s": t, "modo": ...} com os modos: "normal", "mudo" (não
 manda nada, como tela bloqueada), "esquece" (perde o pedido: só volta com pedido novo), e
 ataques que saem de --ip-atacante: "falso" (pacotes válidos com jawOpen = 1), "enxurrada" (lixo
-em alta taxa), "ruins" (pacotes ruins específicos, também pelo IP do celular).
+em alta taxa), "ruins" (pacotes ruins específicos, também pelo IP do celular), e "parcial" (o
+celular manda pacotes bem formados com só alguns parâmetros).
 
 SPDX-License-Identifier: BSD-2-Clause
 """
@@ -103,6 +104,17 @@ def pacote_ifm(n: int, jaw: float | None = None) -> bytes:
     partes = [f"{nome_ifm(k)}-{int(round(x * 100))}" for k, x in v.items()]
     s = "|".join(partes) + "|=head#" + ",".join(f"{x:.3f}" for x in rot + pos) + "|rightEye#0.0,0.0,0.0|leftEye#0.0,0.0,0.0|"
     return s.encode()
+
+
+def pacote_parcial(proto: str, n: int) -> bytes:
+    """JSON ou texto bem formado, mas com só alguns parâmetros (como outra versão do app mandaria)."""
+    v = valores(n)
+    if proto == "vts":
+        d = {"Timestamp": int(time.time() * 1000), "FaceFound": True,
+             "BlendShapes": [{"k": nome_vts(k), "v": v[k]} for k in ("JawOpen", "EyeLookOutLeft", "CheekPuff", "TongueOut")]}
+        return json.dumps(d, separators=(",", ":")).encode()
+    return ("|".join(f"{nome_ifm(k)}-{int(round(v[k] * 100))}" for k in ("JawOpen", "CheekPuff", "TongueOut"))
+            + "|=head#0,0,0,0,0,0|").encode()
 
 
 def ruins(proto: str, rng: random.Random) -> list[bytes]:
@@ -186,6 +198,7 @@ class Celular:
 
     def rodar(self) -> None:
         t0 = time.perf_counter()
+        self.log.write(json.dumps({"inicio_ms": int(time.time() * 1000)}) + "\n")
         n = 0
         prox = t0
         out = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -211,12 +224,12 @@ class Celular:
                 manda = m not in ("mudo", "esquece")
                 ms = int(time.time() * 1000)
                 if manda and self.pedido_vts and agora <= self.pedido_vts[2]:
-                    p = pacote_vts(n)
+                    p = pacote_parcial("vts", n) if m == "parcial" else pacote_vts(n)
                     for porta in self.pedido_vts[1]:
                         out.sendto(p, (self.pedido_vts[0], porta))
                     self.log.write(json.dumps({"p": "vts", "n": n, "ms": ms}) + "\n")
                 if manda and self.pedido_ifm:
-                    out.sendto(pacote_ifm(n), self.pedido_ifm)
+                    out.sendto(pacote_parcial("ifm", n) if m == "parcial" else pacote_ifm(n), self.pedido_ifm)
                     self.log.write(json.dumps({"p": "ifm", "n": n, "ms": ms}) + "\n")
                 # ataques
                 alvos = []

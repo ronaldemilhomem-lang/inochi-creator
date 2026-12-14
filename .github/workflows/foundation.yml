@@ -362,6 +362,35 @@ jobs:
             Write-Output "===== artifacts/p12-pose-maos-windows.json"; Get-Content artifacts/p12-pose-maos-windows.json
           }
           if ($c) { exit $c }
+      - name: P14 - celular - receptor novo contra o facetrack-d com um celular simulado (Linux)
+        if: runner.os == 'Linux' && !cancelled()
+        run: |
+          set -uo pipefail
+          rc=0
+          python -m unittest tests.foundation.test_p14_celular -v || rc=1
+          # o celular simulado fica numa rede própria (network namespace), com sudo sem senha do runner
+          python tools/p14_celular.py comparar --output artifacts/p14-celular-linux.json || rc=1
+          if [ -f artifacts/p14-celular-linux.json ]; then
+            python tools/p14_celular.py resumo --report artifacts/p14-celular-linux.json --output artifacts/p14-resumo-linux.json > /dev/null
+            echo "===== artifacts/p14-resumo-linux.json"; cat artifacts/p14-resumo-linux.json; echo
+            echo "===== artifacts/p14-celular-linux.json"; cat artifacts/p14-celular-linux.json; echo
+          fi
+          exit $rc
+      - name: P14 - celular - receptor novo e coletor do dono com um celular simulado (Windows)
+        if: runner.os == 'Windows' && !cancelled()
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          python -m unittest tests.foundation.test_p14_celular -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/p14_celular.py comparar --output artifacts/p14-celular-windows.json
+          $c = $LASTEXITCODE
+          if (Test-Path artifacts/p14-celular-windows.json) {
+            python tools/p14_celular.py resumo --report artifacts/p14-celular-windows.json --output artifacts/p14-resumo-windows.json > $null
+            Write-Output "===== artifacts/p14-resumo-windows.json"; Get-Content artifacts/p14-resumo-windows.json
+            Write-Output "===== artifacts/p14-celular-windows.json"; Get-Content artifacts/p14-celular-windows.json
+          }
+          if ($c) { exit $c }
       - name: Guardar evidencias da fundacao
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
