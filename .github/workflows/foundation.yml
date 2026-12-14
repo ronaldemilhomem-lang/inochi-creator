@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [v0_8]
   push:
-    branches: [codex/a01-fundacao, 'inochivtuber/**']
+    branches: [codex/a01-fundacao, 'inochivtuber/**', 'claude/**']
   workflow_dispatch:
     inputs:
       build_application:
@@ -795,6 +795,29 @@ jobs:
             [Convert]::ToBase64String([IO.File]::ReadAllBytes($png.FullName))
           }
           if ($ed) { exit 1 }
+      - name: P15 - envio ao OBS pelo Spout2 de dentro do editor (Aka), estado do OpenGL, janela minimizada e composicao
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          python -m pip install -q --disable-pip-version-check numpy==2.5.5 pillow==13.0.0
+          $bin = Join-Path $env:RUNNER_TEMP 'p15-bin'
+          python tools/p15_obs.py build --spout (Join-Path $env:RUNNER_TEMP 'spout2') --bin $bin --output artifacts/p15-build-fork.json > $null
+          if ($LASTEXITCODE) { Get-Content artifacts/p15-build-fork.json; exit 1 }
+          python tools/p15_obs.py editor --out-dir (Join-Path $env:SRC 'out') --bin $bin --inx fixtures/example-models/Aka.inx --mesa `
+            --imagens artifacts/p15-imagens --output artifacts/p15-editor.json
+          $ed = $LASTEXITCODE
+          Write-Output "===== artifacts/p15-editor.json"; Get-Content artifacts/p15-editor.json
+          $rgba = @()
+          if (Test-Path artifacts/p15-imagens/p15-editor-aka.rgba) { $rgba = @('--rgba', 'artifacts/p15-imagens/p15-editor-aka.rgba@1282x722') }
+          python tools/p15_obs.py composicao @rgba --imagens artifacts/p15-imagens --output artifacts/p15-composicao.json
+          $co = $LASTEXITCODE
+          Write-Output "===== artifacts/p15-composicao.json"; Get-Content artifacts/p15-composicao.json
+          foreach ($png in Get-ChildItem artifacts/p15-imagens -Filter *.png -ErrorAction SilentlyContinue) {
+            Write-Output "===== $($png.FullName).b64"
+            [Convert]::ToBase64String([IO.File]::ReadAllBytes($png.FullName))
+          }
+          if ($ed -or $co) { exit 1 }
       - name: Exibir log integral do build (evidencia legivel no log do job)
         if: always()
         shell: bash

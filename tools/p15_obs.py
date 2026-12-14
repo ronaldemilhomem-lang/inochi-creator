@@ -125,12 +125,15 @@ def build(args) -> int:
     alvos = {
         "p15_enviar": [str(P15 / "p15_enviar.cpp")] + [str(gl / f) for f in SPOUT_GL],
         "p15_receber": [str(P15 / "p15_receber.cpp"), str(dx / "SpoutDX.cpp")] + [str(gl / f) for f in SPOUT_DX_COMUNS],
+        "ivt_spout": [str(P15 / "ivt_spout.cpp")] + [str(gl / f) for f in SPOUT_GL],
     }
     ok = True
     for nome, fontes in alvos.items():
         obj = bindir / ("obj-" + nome)
         obj.mkdir(exist_ok=True)
-        cmd = CL + [f"/I{gl}", f"/I{dx}", f"/I{P15}", f"/Fo{obj}\\", f"/Fe{bindir / (nome + '.exe')}"] + fontes + ["/link"] + LIBS
+        ext = ".dll" if nome == "ivt_spout" else ".exe"
+        cmd = CL + (["/LD"] if ext == ".dll" else []) + [f"/I{gl}", f"/I{dx}", f"/I{P15}", f"/Fo{obj}\\",
+                                                         f"/Fe{bindir / (nome + ext)}"] + fontes + ["/link"] + LIBS
         t = time.perf_counter()
         r = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
         saida = (r.stdout + r.stderr).splitlines()
@@ -141,7 +144,7 @@ def build(args) -> int:
             passo["erros"] = [l for l in saida if " error " in l or "fatal" in l][:40]
             ok = False
         else:
-            passo["sha256"] = sha256(bindir / (nome + ".exe"))
+            passo["sha256"] = sha256(bindir / (nome + ext))
         rel["passos"].append(passo)
     if args.mesa and ok:
         import a06_open_models as a06
@@ -305,6 +308,129 @@ def spout(args) -> int:
 
 
 # --------------------------------------------------------------------------------------------
+# editor de verdade
+
+NOME_EDITOR = "IVT P15 Editor"
+CONGELADO = (1282, 722)  # tamanho que só o quadro congelado tem: o receptor grava esse
+
+
+def roteiro_editor(work: Path, modelo: Path, dll: Path, fase_s: int) -> tuple[list[dict], Path]:
+    q = fase_s * 60
+    dump = work / "editor-congelado.rgba"
+    passos = [
+        {"acao": "abrir", "arquivo": str(modelo)}, {"acao": "esperar", "quadros": 120},
+        {"acao": "medir", "quadros": 300},                                    # editor sem envio
+        # A: saída do tamanho do viewport (sem realocar o framebuffer do Inochi2D)
+        {"acao": "spout", "dll": str(dll), "nome": NOME_EDITOR, "largura": 0, "altura": 0},
+        {"acao": "spout_estado"},
+        {"acao": "spout_fase", "nome": "viewport"}, {"acao": "esperar", "quadros": q},
+        {"acao": "medir", "quadros": 300},
+        {"acao": "spout_fim"},
+        # B: saída 1280x720 própria; minimizar e voltar; congelar e gravar o que foi mandado
+        {"acao": "spout", "dll": str(dll), "nome": NOME_EDITOR, "largura": 1280, "altura": 720},
+        {"acao": "spout_estado"},
+        {"acao": "spout_fase", "nome": "tamanho_proprio"}, {"acao": "esperar", "quadros": q},
+        {"acao": "medir", "quadros": 300},
+        {"acao": "janela", "estado": "minimizar"},
+        {"acao": "spout_fase", "nome": "minimizada"}, {"acao": "esperar", "quadros": q},
+        {"acao": "janela", "estado": "restaurar"},
+        {"acao": "spout_fase", "nome": "restaurada"}, {"acao": "esperar", "quadros": 120},
+        {"acao": "spout_congelar", "arquivo": str(dump), "largura": CONGELADO[0], "altura": CONGELADO[1]},
+        {"acao": "spout_fase", "nome": "congelada"}, {"acao": "esperar", "quadros": 180},
+        {"acao": "spout_fim"},
+    ]
+    return passos, dump
+
+
+def editor(args) -> int:
+    import a06_open_models
+    import a06_roundtrip
+    bindir = Path(args.bin).resolve()
+    modelo = Path(args.inx).resolve()
+    rel: dict = {"stage": "P15", "sistema": platform.platform(), "modelo": modelo.name}
+    with tempfile.TemporaryDirectory(prefix="ivt-p15-") as td:
+        work = Path(td)
+        rel["app"] = a06_open_models.prepare_app(Path(args.out_dir), work, args.mesa, exe=args.exe)
+        passos, dump = roteiro_editor(work, modelo, bindir / "ivt_spout.dll", args.fase)
+        rx_json, rx_img = work / "receptor.json", work / "receptor-congelado.rgba"
+        rx = subprocess.Popen([str(bindir / "p15_receber.exe"), "--nome", NOME_EDITOR, "--livre", "--gravar", str(rx_img),
+                               "--gravar-tamanho", f"{CONGELADO[0]}x{CONGELADO[1]}", "--parar-ao-gravar",
+                               "--segundos", str(args.timeout), "--saida", str(rx_json)],
+                              cwd=bindir, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        run = a06_roundtrip.run_script(work / "app", args.exe, work / "processo", passos, args.timeout, False)
+        try:
+            rx.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            rx.kill()
+        rel["processo"] = {k: run.get(k) for k in ("exit_code", "timeout", "concluido", "crashdumps", "relatorios_de_erro")}
+        rel["passos"] = run["passos"]
+        rel["receptor"] = json.loads(rx_json.read_text(encoding="utf-8")) if rx_json.is_file() else {"rc": rx.returncode}
+        if dump.is_file() and rx_img.is_file():
+            a, b = dump.read_bytes(), rx_img.read_bytes()
+            dif = sum(1 for i in range(0, min(len(a), len(b))) if a[i] != b[i]) if len(a) == len(b) else None
+            rel["congelado"] = {"bytes": len(a), "bytes_receptor": len(b), "bytes_diferentes": dif}
+            if args.imagens:
+                Path(args.imagens).mkdir(parents=True, exist_ok=True)
+                shutil.copy2(dump, Path(args.imagens) / "p15-editor-aka.rgba")
+        else:
+            rel["congelado"] = {"dump": dump.is_file(), "receptor": rx_img.is_file()}
+    rel["avaliacao"] = avaliar_editor(rel)
+    Path(args.output).write_text(json.dumps(rel, indent=1, ensure_ascii=False), encoding="utf-8")
+    return 0 if rel["avaliacao"]["aprovado"] else 1
+
+
+def avaliar_editor(rel: dict) -> dict:
+    passos = rel.get("passos", [])
+    por = lambda a: [p for p in passos if p.get("acao") == a]  # noqa: E731
+    fins, est = por("spout_fim"), por("spout_estado")
+    fases = {f["nome"]: f for fim in fins for f in fim.get("fases", [])}
+    crit = {
+        "editor_concluiu": bool(rel.get("processo", {}).get("concluido")),
+        "duas_sessoes_sem_falha": len(fins) == 2 and all(f.get("ok") and f.get("falhas") == 0 and f.get("quadros", 0) > 0 for f in fins),
+        "estado_opengl_intacto": len(est) == 2 and all(e.get("ok") for e in est),
+        "recebido_igual_ao_mandado": rel.get("congelado", {}).get("bytes_diferentes") == 0,
+        "receptor_recebeu": rel.get("receptor", {}).get("quadros_novos", 0) > 0,
+        # minimizado: o laço do editor continua e a saída também (mín. 30 quadros por segundo)
+        "minimizada_continua": fases.get("minimizada", {}).get("fps", 0) >= 30,
+    }
+    return {"aprovado": all(crit.values()), "criterios": crit,
+            "fps_por_fase": {k: round(v.get("fps", 0), 1) for k, v in fases.items()}}
+
+
+# --------------------------------------------------------------------------------------------
+# composição: Spout2 nos 4 modos do plug-in contra chroma key e captura sem alfa
+
+def composicao(args) -> int:
+    sys.path.insert(0, str(P15))
+    import numpy as np
+    import composicao as comp
+    casos: dict = {"sintetico": comp.avatar_sintetico()}
+    for item in args.rgba or []:
+        caminho, tam = item.rsplit("@", 1)
+        w, h = (int(x) for x in tam.split("x"))
+        casos[Path(caminho).stem] = np.frombuffer(Path(caminho).read_bytes(), np.uint8).reshape(h, w, 4)
+    rel: dict = {"stage": "P15", "parametros_obs_chroma": {"semelhanca": comp.OBS_SEMELHANCA, "suavidade": comp.OBS_SUAVIDADE,
+                                                           "derramamento": comp.OBS_DERRAMAMENTO},
+                 "casos": {}}
+    for nome, prem in casos.items():
+        # o Inochi2D compõe pré-multiplicado: a cor nunca passa do alfa (confere a premissa)
+        rel["casos"][nome] = {"pre_multiplicado": bool((prem[..., :3] <= prem[..., 3:4]).all()),
+                              "tamanho": [int(prem.shape[1]), int(prem.shape[0])], **comp.medir(prem)}
+        if args.imagens:
+            from PIL import Image
+            Path(args.imagens).mkdir(parents=True, exist_ok=True)
+            saidas = comp.compor(prem, comp.fundo_teste(*prem.shape[:2]))
+            ordem = ["certo", "spout_premultiplicado", "spout_padrao", "spout_opaco", "chroma_verde", "chroma_magenta"]
+            tiles = [np.clip(np.round(saidas[k] * 255), 0, 255).astype(np.uint8) for k in ordem]
+            Image.fromarray(np.concatenate(tiles, axis=1)).save(Path(args.imagens) / f"p15-composicao-{nome}.png")
+            rel["casos"][nome]["mosaico"] = ordem
+    Path(args.output).write_text(json.dumps(rel, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps({n: {k: v.get("visivel_pct_total") for k, v in c["caminhos"].items()} for n, c in rel["casos"].items()},
+                     indent=1, ensure_ascii=False))
+    return 0
+
+
+# --------------------------------------------------------------------------------------------
 # resumo
 
 def resumir(rel: dict) -> dict:
@@ -345,6 +471,20 @@ def main() -> int:
     s.add_argument("--longo", type=float, default=600)
     s.add_argument("--cenarios", default="")
     s.add_argument("--output", required=True)
+    e = sub.add_parser("editor")
+    e.add_argument("--out-dir", required=True)
+    e.add_argument("--bin", required=True)
+    e.add_argument("--inx", required=True)
+    e.add_argument("--exe", default="inochi-creator-automacao.exe")
+    e.add_argument("--mesa", action="store_true")
+    e.add_argument("--fase", type=int, default=10, help="segundos de cada fase")
+    e.add_argument("--timeout", type=float, default=900)
+    e.add_argument("--imagens", default="")
+    e.add_argument("--output", required=True)
+    c = sub.add_parser("composicao")
+    c.add_argument("--rgba", action="append", help="arquivo.rgba@LxA (RGBA pré-multiplicado, de cima para baixo)")
+    c.add_argument("--imagens", default="")
+    c.add_argument("--output", required=True)
     r = sub.add_parser("resumo")
     r.add_argument("--report", required=True)
     r.add_argument("--output", required=True)
@@ -353,6 +493,10 @@ def main() -> int:
         return build(a)
     if a.cmd == "spout":
         return spout(a)
+    if a.cmd == "editor":
+        return editor(a)
+    if a.cmd == "composicao":
+        return composicao(a)
     rel = json.loads(Path(a.report).read_text(encoding="utf-8"))
     res = resumir(rel)
     Path(a.output).write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")

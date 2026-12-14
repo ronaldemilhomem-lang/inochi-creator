@@ -10,6 +10,9 @@
 
     Uso:
       p15_receber --nome N [--segundos S] [--semente K] [--saida relatorio.json]
+      p15_receber --nome N --livre [--gravar arquivo.rgba --gravar-tamanho LxA [--parar-ao-gravar]] ...
+    --livre: imagem qualquer (o editor), sem padrão nem cabeçalho; só conta quadros e buracos.
+    --gravar: grava em RGBA (de cima para baixo) o primeiro quadro recebido com o tamanho dado.
 */
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -49,6 +52,10 @@ int main(int argc, char** argv)
     std::string nome = "InochiVTuber P15", saida;
     unsigned semente = 0;
     double segundos = 10;
+    bool livre = false, gravado = false, parar = false;
+    double t_gravado = -1;
+    std::string gravar;
+    unsigned gw = 0, gh = 0;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto prox = [&]() -> const char* { return i + 1 < argc ? argv[++i] : ""; };
@@ -56,6 +63,10 @@ int main(int argc, char** argv)
         else if (a == "--segundos") segundos = atof(prox());
         else if (a == "--semente") semente = (unsigned)atoi(prox());
         else if (a == "--saida") saida = prox();
+        else if (a == "--livre") livre = true;
+        else if (a == "--parar-ao-gravar") parar = true;
+        else if (a == "--gravar") gravar = prox();
+        else if (a == "--gravar-tamanho") sscanf(prox(), "%ux%u", &gw, &gh);
         else { fprintf(stderr, "argumento desconhecido: %s\n", a.c_str()); return 2; }
     }
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
@@ -84,7 +95,7 @@ int main(int argc, char** argv)
     unsigned conexoes = 0, desconexoes = 0, novos = 0, cab_invalido = 0, perdidos = 0, repetidos = 0,
              fora_de_ordem = 0, quadros_rasgados = 0, quadros_corrompidos = 0, quadros_alfa_diferente = 0, atualizacoes = 0,
              quadros_vazios = 0;
-    std::vector<std::string> exemplos;
+    std::vector<std::string> exemplos, buracos;
     unsigned long long bytes_diferentes = 0;
     int max_dif = 0;
     bool conectado = false, tem_ultimo = false, rgba_trocado_visto = false;
@@ -94,7 +105,7 @@ int main(int argc, char** argv)
     std::set<std::string> tamanhos;
     std::string formatos;
 
-    while (agora() < segundos) {
+    while (agora() < segundos && !(parar && gravado && agora() > t_gravado + 1.0)) {
         bool ok = rx.ReceiveTexture(&tex);
         if (ok && rx.IsUpdated()) {
             atualizacoes++;
@@ -141,8 +152,21 @@ int main(int argc, char** argv)
             double t = agora();
             novos++;
             if (primeiro < 0) primeiro = t;
-            if (t_ultimo_novo >= 0) maior_intervalo = std::max(maior_intervalo, t - t_ultimo_novo);
+            if (t_ultimo_novo >= 0) {
+                double iv = t - t_ultimo_novo;
+                maior_intervalo = std::max(maior_intervalo, iv);
+                if (iv > 0.1 && buracos.size() < 50) {
+                    char b[96]; snprintf(b, sizeof b, "{\"t\": %.3f, \"ms\": %.1f}", t, iv * 1000); buracos.push_back(b);
+                }
+            }
             t_ultimo_novo = t;
+            if (livre) {
+                if (!gravar.empty() && !gravado && w == gw && h == gh) {
+                    FILE* f = fopen(gravar.c_str(), "wb");
+                    if (f) { fwrite(lido.data(), 1, lido.size(), f); fclose(f); gravado = true; t_gravado = t; }
+                }
+                continue;
+            }
             bool vazio = true;
             for (size_t i = 0; i < lido.size() && vazio; i += 4093) vazio = lido[i] == 0;
             if (vazio && memcmp(lido.data(), "\0\0\0\0", 4) == 0) { quadros_vazios++; continue; }
@@ -188,7 +212,9 @@ int main(int argc, char** argv)
             }
             if (nd) {
                 bytes_diferentes += nd;
-                if (l_outra) { quadros_corrompidos++; if (alfa) quadros_alfa_diferente++; }
+                // rasgado: linhas do quadro e de um vizinho, com no máximo 1 linha mista (onde o
+                // corte caiu no meio da linha); mais que isso não se explica por corte
+                if (l_outra > 1) { quadros_corrompidos++; if (alfa) quadros_alfa_diferente++; }
                 else quadros_rasgados++;
                 if (exemplos.size() < 12) {
                     char b[200];
@@ -207,7 +233,10 @@ int main(int argc, char** argv)
     char adaptador[256] = "";
     rx.GetAdapterName(rx.GetAdapter(), adaptador, 256);
     unsigned validos = novos - cab_invalido - quadros_vazios;
-    bool aprovado = validos > 0 && quadros_corrompidos == 0 && cab_invalido == 0 && fora_de_ordem == 0;
+    bool aprovado = livre ? (novos > 0 && (gravar.empty() || gravado))
+                          : validos > 0 && quadros_corrompidos == 0 && cab_invalido == 0 && fora_de_ordem == 0;
+    std::string bs;
+    for (auto& e : buracos) { bs += bs.empty() ? "" : ", "; bs += e; }
     std::string exs;
     for (auto& e : exemplos) { exs += exs.empty() ? "" : ", "; exs += e; }
     char buf[8192];
@@ -220,7 +249,8 @@ int main(int argc, char** argv)
         "  \"quadros_vazios\": %u,\n  \"quadros_rasgados\": %u,\n  \"quadros_corrompidos\": %u,\n  \"quadros_com_alfa_diferente\": %u,\n  \"bytes_diferentes\": %llu,\n  \"maior_diferenca\": %d,\n"
         "  \"fps_recebido\": %.3f,\n  \"maior_intervalo_ms\": %.3f,\n"
         "  \"latencia_ms\": {\"p50\": %.3f, \"p95\": %.3f, \"p99\": %.3f, \"max\": %.3f},\n"
-        "  \"ms_leitura\": {\"p50\": %.3f, \"p95\": %.3f, \"max\": %.3f},\n  \"exemplos_diferentes\": [%s]\n",
+        "  \"ms_leitura\": {\"p50\": %.3f, \"p95\": %.3f, \"max\": %.3f},\n  \"exemplos_diferentes\": [%s],\n"
+        "  \"livre\": %s,\n  \"gravado\": %s,\n  \"buracos_acima_de_100ms\": [%s]\n",
         aprovado ? "true" : "false", esc(nome.c_str()).c_str(), esc(adaptador).c_str(), dur,
         primeiro, conexoes, desconexoes, atualizacoes, tams.c_str(), formatos.c_str(),
         novos, validos, cab_invalido, rgba_trocado_visto ? "true" : "false",
@@ -228,7 +258,8 @@ int main(int argc, char** argv)
         primeiro >= 0 && t_ultimo_novo > primeiro ? (validos - 1) / (t_ultimo_novo - primeiro) : 0.0,
         maior_intervalo * 1000,
         pct(latencias, .5), pct(latencias, .95), pct(latencias, .99), pct(latencias, 1),
-        pct(t_leitura, .5), pct(t_leitura, .95), pct(t_leitura, 1), exs.c_str());
+        pct(t_leitura, .5), pct(t_leitura, .95), pct(t_leitura, 1), exs.c_str(),
+        livre ? "true" : "false", gravado ? "true" : "false", bs.c_str());
     rel += buf;
     rel += "}\n";
     if (tex) tex->Release();

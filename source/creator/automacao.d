@@ -117,6 +117,20 @@
       {"acao": "medir", "quadros": N, "janela": "..."}
                                                   com "janela", traz essa janela para a frente em vez
                                                   do painel Timeline
+      {"acao": "spout", "dll": "...ivt_spout.dll", "nome": "...", "largura": L, "altura": A, "cpu": bool}
+                                                  P15 (Windows): liga a saída Spout2 (tools/p15/ivt_spout.d);
+                                                  a cada quadro desenha o boneco com fundo
+                                                  transparente e manda; largura/altura 0 = viewport
+      {"acao": "spout_congelar", "arquivo": "...rgba", "largura": L, "altura": A}
+                                                  P15: desenha uma vez nesse tamanho, grava o que
+                                                  mandou (RGBA de cima para baixo) e passa a
+                                                  reenviar só essa imagem
+      {"acao": "spout_estado"}                    P15: estado do OpenGL antes e depois de um
+                                                  desenho da saída (nada pode mudar)
+      {"acao": "spout_fase", "nome": "..."}       P15: marca o começo de uma fase nos tempos
+      {"acao": "spout_fim"}                       P15: desliga e grava tempos por fase e o modo
+      {"acao": "janela", "estado": "minimizar"|"restaurar"}
+                                                  P15: minimiza ou devolve a janela do editor
     O relatório é regravado a cada passo, para sobrar evidência se o editor cair. Os diálogos
     abertos pelo editor (erro ao abrir, por exemplo) entram em cada passo.
 
@@ -143,6 +157,7 @@ import ivt_curvas;
 import ivt_gltf : lerGltf, Cena;
 import ivt_proj : Camera, cabeca;
 import ivt_render3d;
+version (Windows) import ivt_spout;
 import bindbc.imgui;
 import bindbc.opengl;
 import core.time : MonoTime;
@@ -189,6 +204,11 @@ private __gshared {
     float curAncX = 0, curAncY = 0; // posição da última chave ou alça referida, para arrastes
     EntradaQuadro curUltima;          // repetida (sem roda nem apagar) enquanto a fila está vazia
     double[] curTempos;               // ms de cada quadro do protótipo
+    // saída Spout2 (P15)
+    version (Windows) SaidaSpout spSaida;
+    bool spCongelado;
+    string[] spFases;
+    size_t[] spFaseInicio;
 }
 
 /// P07: desenha as primitivas do protótipo com o ImDrawList da janela.
@@ -611,6 +631,114 @@ private int[] errosGL() {
     return r;
 }
 
+/// Percentis 50/95/99 e máximo de uma lista de tempos (ms).
+private JSONValue percentis(double[] v) {
+    import std.algorithm.sorting : sort;
+    if (!v.length) return JSONValue(null);
+    auto o = v.dup;
+    sort(o);
+    double p(double q) { return o[min(o.length - 1, cast(size_t)(q * (o.length - 1) + 0.5))]; }
+    return JSONValue(["p50": p(0.5), "p95": p(0.95), "p99": p(0.99), "max": o[$ - 1]]);
+}
+
+/// P15: ações da saída Spout2.
+private void acaoSpout(string acao, JSONValue passo, ref JSONValue r) {
+    import bindbc.sdl : SDL_MinimizeWindow, SDL_RestoreWindow, SDL_GetWindowFlags, SDL_WINDOW_MINIMIZED;
+    import creator.core : incGetWindowPtr;
+    if (acao == "janela") {
+        if (passo["estado"].str == "minimizar") SDL_MinimizeWindow(incGetWindowPtr());
+        else SDL_RestoreWindow(incGetWindowPtr());
+        r["minimizada"] = (SDL_GetWindowFlags(incGetWindowPtr()) & SDL_WINDOW_MINIMIZED) != 0;
+        r["ok"] = true;
+        return;
+    }
+    version (Windows) {
+        double num(string k, double p) { return (k in passo.object) ? numero(passo[k]) : p; }
+        switch (acao) {
+            case "spout":
+                if (spSaida !is null) spSaida.fechar();
+                spSaida = new SaidaSpout();
+                spCongelado = false;
+                spFases = ["inicio"];
+                spFaseInicio = [0];
+                auto sw = StopWatch(AutoStart.yes);
+                r["ok"] = spSaida.abrir(passo["dll"].str, ("nome" in passo.object) ? passo["nome"].str : "InochiVTuber",
+                                        ("cpu" in passo.object) && passo["cpu"].boolean,
+                                        cast(int) num("largura", 0), cast(int) num("altura", 0));
+                r["ms_abrir"] = sw.peek.total!"usecs" / 1000.0;
+                if (!r["ok"].boolean) { r["erro"] = spSaida.erro; spSaida = null; }
+                break;
+            case "spout_congelar":
+                if (spSaida is null) { r["ok"] = false; break; }
+                spSaida.largura = cast(int) num("largura", spSaida.largura);
+                spSaida.altura = cast(int) num("altura", spSaida.altura);
+                spSaida.desenhar(incActivePuppet());
+                spCongelado = true;
+                auto px = spSaida.ler();
+                write(passo["arquivo"].str, px);
+                r["largura"] = spSaida.texL;
+                r["altura"] = spSaida.texA;
+                size_t transparentes, parciais;
+                for (size_t i = 3; i < px.length; i += 4) {
+                    if (px[i] == 0) transparentes++;
+                    else if (px[i] < 255) parciais++;
+                }
+                r["pixels_transparentes"] = transparentes;
+                r["pixels_parciais"] = parciais;
+                r["ok"] = true;
+                break;
+            case "spout_estado":
+                if (spSaida is null) { r["ok"] = false; break; }
+                r["erros_antes"] = JSONValue(errosGL());
+                auto e0 = capturarEstado();
+                spSaida.desenhar(incActivePuppet());
+                auto e1 = capturarEstado();
+                r["estados_conferidos"] = e0.nomes.length;
+                r["estado_diferente"] = JSONValue(e0.diferencas(e1));
+                r["erros_gl"] = JSONValue(errosGL());
+                r["ok"] = e0.diferencas(e1).length == 0;
+                break;
+            case "spout_fase":
+                if (spSaida is null) { r["ok"] = false; break; }
+                spFases ~= passo["nome"].str;
+                spFaseInicio ~= spSaida.momentos.length;
+                r["quadros_ate_aqui"] = spSaida.momentos.length;
+                r["ok"] = true;
+                break;
+            case "spout_fim":
+                if (spSaida is null) { r["ok"] = false; break; }
+                import std.json : parseJSON;
+                r["spout"] = parseJSON(spSaida.info());
+                r["quadros"] = spSaida.quadros;
+                r["falhas"] = spSaida.falhas;
+                r["ms_desenho"] = percentis(spSaida.msDesenho);
+                r["ms_copia"] = percentis(spSaida.msCopia);
+                r["ms_envio"] = percentis(spSaida.msEnvio);
+                JSONValue[] fases;
+                foreach (i, nome; spFases) {
+                    size_t a = spFaseInicio[i], b = i + 1 < spFases.length ? spFaseInicio[i + 1] : spSaida.momentos.length;
+                    double[] iv;
+                    foreach (k; a + 1 .. b) iv ~= (spSaida.momentos[k] - spSaida.momentos[k - 1]).total!"usecs" / 1000.0;
+                    double dur = b > a + 1 ? (spSaida.momentos[b - 1] - spSaida.momentos[a]).total!"usecs" / 1e6 : 0;
+                    fases ~= JSONValue(["nome": JSONValue(nome), "quadros": JSONValue(b - a),
+                                        "fps": JSONValue(dur > 0 ? (b - a - 1) / dur : 0.0),
+                                        "intervalo_ms": percentis(iv)]);
+                }
+                r["fases"] = JSONValue(fases);
+                spSaida.fechar();
+                spSaida = null;
+                r["erros_gl"] = JSONValue(errosGL());
+                r["ok"] = true;
+                break;
+            default:
+                r["ok"] = false;
+        }
+    } else {
+        r["ok"] = false;
+        r["erro"] = "Spout2 só existe no Windows";
+    }
+}
+
 /// P10: ações da referência 3D.
 private void acaoRef3D(string acao, JSONValue passo, ref JSONValue r) {
     import std.conv : to;
@@ -927,6 +1055,12 @@ void incAutomacaoIniciar() {
 void incAutomacaoPasso() {
     if (!ativo || terminou) return;
     tempo += PASSO_TEMPO;
+    version (Windows) if (spSaida !is null && incActivePuppet() !is null) {
+        // P15: roda em todo quadro, inclusive com a janela minimizada (o editor para de desenhar
+        // a interface nesse caso, mas o laço continua)
+        if (!spCongelado) spSaida.desenhar(incActivePuppet());
+        spSaida.enviar();
+    }
     if (seqFila.length || curFila.length) return; // o painel consome um evento por quadro
     if (medindo > 0) {
         auto agora = MonoTime.currTime;
@@ -1237,6 +1371,9 @@ void incAutomacaoPasso() {
                     r["quadros"] = JSONValue(trs);
                     r["trilhas"] = a.lanes.length;
                 }
+                break;
+            case "spout", "spout_congelar", "spout_estado", "spout_fase", "spout_fim", "janela":
+                acaoSpout(acao, passo, r);
                 break;
             case "ref3d", "ref3d_projecao", "ref3d_conflito", "ref3d_ciclos", "ref3d_painel", "ref3d_fim":
                 acaoRef3D(passo["acao"].str, passo, r);
