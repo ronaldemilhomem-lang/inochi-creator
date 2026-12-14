@@ -1,0 +1,691 @@
+{
+ "versao": 1,
+ "etapa": "P14",
+ "sistema": "Windows",
+ "versao_sistema": "11",
+ "python": "3.14.7",
+ "inicio": "2026-12-14 10:34",
+ "escala": 1.0,
+ "mesma_sub_rede_24": true,
+ "ip_privado": true,
+ "vts": {
+  "conectou": true,
+  "pedidos_enviados": 638,
+  "porta_local_usada": 21412,
+  "segundos": 660.0,
+  "pacotes": 20750,
+  "por_segundo": 31.44,
+  "intervalo_ms": {
+   "p50": 28.05,
+   "p95": 39.906,
+   "p99": 54.695,
+   "max": 34363.9
+  },
+  "buracos": {
+   "> 100 ms": 9,
+   "> 250 ms": 2,
+   "> 1000 ms": 2,
+   "> 3000 ms": 2
+  },
+  "tamanho_bytes": {
+   "p50": 2022.0,
+   "max": 2034
+  },
+  "invalidos": 0,
+  "de_outro_ip": 0,
+  "portas_de_origem_distintas": 1,
+  "rosto_achado": 1.0,
+  "variacao_atraso_ms": {
+   "p50": 44.22,
+   "p95": 55.389,
+   "p99": 67.859
+  },
+  "parametros": [
+   "browDownLeft",
+   "browDownRight",
+   "browInnerUp",
+   "browInnerUpLeft",
+   "browInnerUpRight",
+   "browOuterUpLeft",
+   "browOuterUpRight",
+   "cheekPuff",
+   "eyeBlinkLeft",
+   "eyeBlinkRight",
+   "eyeLookDownLeft",
+   "eyeLookDownRight",
+   "eyeLookInLeft",
+   "eyeLookInRight",
+   "eyeLookOutLeft",
+   "eyeLookOutRight",
+   "eyeLookUpLeft",
+   "eyeLookUpRight",
+   "eyeSquintLeft",
+   "eyeSquintRight",
+   "eyeWideLeft",
+   "eyeWideRight",
+   "headDown",
+   "headLeft",
+   "headRight",
+   "headRollLeft",
+   "headRollRight",
+   "headUp",
+   "jawLeft",
+   "jawOpen",
+   "jawRight",
+   "mouthFrownLeft",
+   "mouthFrownRight",
+   "mouthFunnel",
+   "mouthLeft",
+   "mouthLowerDownLeft",
+   "mouthLowerDownRight",
+   "mouthPucker",
+   "mouthRight",
+   "mouthRollLower",
+   "mouthRollUpper",
+   "mouthShrugUpper",
+   "mouthSmileLeft",
+   "mouthSmileRight",
+   "mouthUpperUpLeft",
+   "mouthUpperUpRight",
+   "noseSneerLeft",
+   "noseSneerRight",
+   "tongueOut"
+  ],
+  "n_parametros": 49,
+  "faixas": {
+   "EyeLeft.x": [
+    -15.476,
+    16.869
+   ],
+   "EyeLeft.y": [
+    -21.505,
+    18.523
+   ],
+   "EyeLeft.z": [
+    0.0,
+    0.0
+   ],
+   "EyeRight.x": [
+    -18.57,
+    20.253
+   ],
+   "EyeRight.y": [
+    -32.453,
+    22.07
+   ],
+   "EyeRight.z": [
+    0.0,
+    0.0
+   ],
+   "Position.x": [
+    0.0,
+    0.0
+   ],
+   "Position.y": [
+    0.0,
+    0.0
+   ],
+   "Position.z": [
+    0.0,
+    0.0
+   ],
+   "Rotation.x": [
+    -119.023,
+    96.456
+   ],
+   "Rotation.y": [
+    -68.828,
+    44.993
+   ],
+   "Rotation.z": [
+    -59.902,
+    42.187
+   ],
+   "browDownLeft": [
+    0.001,
+    0.744
+   ],
+   "browDownRight": [
+    0.001,
+    0.741
+   ],
+   "browInnerUp": [
+    0.007,
+    0.758
+   ],
+   "browInnerUpLeft": [
+    0.007,
+    0.758
+   ],
+   "browInnerUpRight": [
+    0.007,
+    0.758
+   ],
+   "browOuterUpLeft": [
+    0.016,
+    0.821
+   ],
+   "browOuterUpRight": [
+    0.0,
+    0.9
+   ],
+   "cheekPuff": [
+    0.006,
+    0.017
+   ],
+   "eyeBlinkLeft": [
+    0.001,
+    1.0
+   ],
+   "eyeBlinkRight": [
+    0.001,
+    1.0
+   ],
+   "eyeLookDownLeft": [
+    0.016,
+    0.578
+   ],
+   "eyeLookDownRight": [
+    0.016,
+    0.578
+   ],
+   "eyeLookInLeft": [
+    0.015,
+    0.734
+   ],
+   "eyeLookInRight": [
+    0.001,
+    0.637
+   ],
+   "eyeLookOutLeft": [
+    0.002,
+    0.645
+   ],
+   "eyeLookOutRight": [
+    0.005,
+    0.92
+   ],
+   "eyeLookUpLeft": [
+    0.015,
+    0.575
+   ],
+   "eyeLookUpRight": [
+    0.015,
+    0.575
+   ],
+   "eyeSquintLeft": [
+    0.0,
+    0.857
+   ],
+   "eyeSquintRight": [
+    0.0,
+    0.87
+   ],
+   "eyeWideLeft": [
+    0.007,
+    1.0
+   ],
+   "eyeWideRight": [
+    0.012,
+    1.0
+   ],
+   "headDown": [
+    0.0,
+    0.25
+   ],
+   "headLeft": [
+    0.0,
+    0.536
+   ],
+   "headRight": [
+    -0.0,
+    0.661
+   ],
+   "headRollLeft": [
+    -0.0,
+    0.333
+   ],
+   "headRollRight": [
+    0.0,
+    0.234
+   ],
+   "headUp": [
+    -0.0,
+    0.382
+   ],
+   "jawLeft": [
+    0.011,
+    0.619
+   ],
+   "jawOpen": [
+    -0.0,
+    0.863
+   ],
+   "jawRight": [
+    0.003,
+    0.483
+   ],
+   "mouthFrownLeft": [
+    0.0,
+    0.918
+   ],
+   "mouthFrownRight": [
+    0.0,
+    0.904
+   ],
+   "mouthFunnel": [
+    0.007,
+    0.728
+   ],
+   "mouthLeft": [
+    0.0,
+    0.449
+   ],
+   "mouthLowerDownLeft": [
+    0.008,
+    0.627
+   ],
+   "mouthLowerDownRight": [
+    0.008,
+    0.627
+   ],
+   "mouthPucker": [
+    0.004,
+    0.978
+   ],
+   "mouthRight": [
+    0.0,
+    0.078
+   ],
+   "mouthRollLower": [
+    0.006,
+    0.744
+   ],
+   "mouthRollUpper": [
+    0.006,
+    0.706
+   ],
+   "mouthShrugUpper": [
+    0.005,
+    0.298
+   ],
+   "mouthSmileLeft": [
+    0.037,
+    0.967
+   ],
+   "mouthSmileRight": [
+    0.036,
+    0.965
+   ],
+   "mouthUpperUpLeft": [
+    0.0,
+    0.977
+   ],
+   "mouthUpperUpRight": [
+    0.0,
+    0.975
+   ],
+   "noseSneerLeft": [
+    0.001,
+    0.99
+   ],
+   "noseSneerRight": [
+    0.001,
+    0.99
+   ],
+   "tongueOut": [
+    0.006,
+    0.546
+   ]
+  },
+  "formato": "campos: BlendShapes, EyeLeft, EyeRight, FaceFound, Hotkey, Position, Rotation, Timestamp, VNyanPos",
+  "eventos": [
+   {
+    "evento": "tela",
+    "t": 180.0,
+    "maior_buraco_s": 21.52,
+    "volta_apos_s": 26.86,
+    "voltou": true
+   },
+   {
+    "evento": "wifi",
+    "t": 360.0,
+    "maior_buraco_s": 34.36,
+    "volta_apos_s": 38.13,
+    "voltou": true
+   }
+  ],
+  "envio_apos_parar_de_pedir_s": 19.98
+ },
+ "ifm": {
+  "conectou": true,
+  "handshakes_enviados": 1,
+  "segundos": 240.0,
+  "pacotes": 8379,
+  "por_segundo": 34.91,
+  "intervalo_ms": {
+   "p50": 27.914,
+   "p95": 38.209,
+   "p99": 49.635,
+   "max": 127.0
+  },
+  "buracos": {
+   "> 100 ms": 5,
+   "> 250 ms": 0,
+   "> 1000 ms": 0,
+   "> 3000 ms": 0
+  },
+  "tamanho_bytes": {
+   "p50": 817.0,
+   "max": 833
+  },
+  "invalidos": 0,
+  "de_outro_ip": 0,
+  "portas_de_origem_distintas": 1,
+  "rosto_achado": 1.0,
+  "variacao_atraso_ms": null,
+  "parametros": [
+   "browDown_L",
+   "browDown_R",
+   "browInnerUp",
+   "browInnerUp_L",
+   "browInnerUp_R",
+   "browOuterUp_L",
+   "browOuterUp_R",
+   "cheekPuff",
+   "eyeBlink_L",
+   "eyeBlink_R",
+   "eyeLookDown_L",
+   "eyeLookDown_R",
+   "eyeLookIn_L",
+   "eyeLookIn_R",
+   "eyeLookOut_L",
+   "eyeLookOut_R",
+   "eyeLookUp_L",
+   "eyeLookUp_R",
+   "eyeSquint_L",
+   "eyeSquint_R",
+   "eyeWide_L",
+   "eyeWide_R",
+   "head#6",
+   "headDown",
+   "headLeft",
+   "headRight",
+   "headRollLeft",
+   "headRollRight",
+   "headUp",
+   "jawLeft",
+   "jawOpen",
+   "jawRight",
+   "leftEye#3",
+   "mouthFrown_L",
+   "mouthFrown_R",
+   "mouthFunnel",
+   "mouthLeft",
+   "mouthLowerDown_L",
+   "mouthLowerDown_R",
+   "mouthPucker",
+   "mouthRight",
+   "mouthRollLower",
+   "mouthRollUpper",
+   "mouthShrugUpper",
+   "mouthSmile_L",
+   "mouthSmile_R",
+   "mouthUpperUp_L",
+   "mouthUpperUp_R",
+   "noseSneer_L",
+   "noseSneer_R",
+   "rightEye#3",
+   "tongueOut"
+  ],
+  "n_parametros": 52,
+  "faixas": {
+   "browDown_L": [
+    0.0,
+    0.66
+   ],
+   "browDown_R": [
+    0.0,
+    0.66
+   ],
+   "browInnerUp": [
+    0.01,
+    0.65
+   ],
+   "browInnerUp_L": [
+    0.01,
+    0.65
+   ],
+   "browInnerUp_R": [
+    0.01,
+    0.65
+   ],
+   "browOuterUp_L": [
+    0.02,
+    0.71
+   ],
+   "browOuterUp_R": [
+    0.0,
+    0.72
+   ],
+   "cheekPuff": [
+    0.01,
+    0.01
+   ],
+   "eyeBlink_L": [
+    0.0,
+    1.0
+   ],
+   "eyeBlink_R": [
+    0.0,
+    1.0
+   ],
+   "eyeLookDown_L": [
+    0.02,
+    0.38
+   ],
+   "eyeLookDown_R": [
+    0.03,
+    0.38
+   ],
+   "eyeLookIn_L": [
+    0.02,
+    0.53
+   ],
+   "eyeLookIn_R": [
+    0.01,
+    0.38
+   ],
+   "eyeLookOut_L": [
+    0.01,
+    0.37
+   ],
+   "eyeLookOut_R": [
+    0.01,
+    0.5
+   ],
+   "eyeLookUp_L": [
+    0.02,
+    0.36
+   ],
+   "eyeLookUp_R": [
+    0.02,
+    0.36
+   ],
+   "eyeSquint_L": [
+    0.03,
+    0.82
+   ],
+   "eyeSquint_R": [
+    0.03,
+    0.82
+   ],
+   "eyeWide_L": [
+    0.0,
+    0.06
+   ],
+   "eyeWide_R": [
+    0.01,
+    0.05
+   ],
+   "headDown": [
+    0.0,
+    0.1
+   ],
+   "headLeft": [
+    0.0,
+    0.35
+   ],
+   "headRight": [
+    0.0,
+    0.17
+   ],
+   "headRollLeft": [
+    0.0,
+    0.14
+   ],
+   "headRollRight": [
+    0.0,
+    0.19
+   ],
+   "headUp": [
+    0.0,
+    0.32
+   ],
+   "head[0]": [
+    -58.089,
+    18.217
+   ],
+   "head[1]": [
+    -29.746,
+    63.148
+   ],
+   "head[2]": [
+    -26.033,
+    34.595
+   ],
+   "head[3]": [
+    0.0,
+    0.0
+   ],
+   "head[4]": [
+    0.0,
+    0.0
+   ],
+   "head[5]": [
+    0.0,
+    0.0
+   ],
+   "jawLeft": [
+    0.01,
+    0.26
+   ],
+   "jawOpen": [
+    0.0,
+    0.87
+   ],
+   "jawRight": [
+    0.01,
+    0.36
+   ],
+   "leftEye[0]": [
+    -9.878,
+    10.434
+   ],
+   "leftEye[1]": [
+    -15.595,
+    10.618
+   ],
+   "leftEye[2]": [
+    0.0,
+    0.0
+   ],
+   "mouthFrown_L": [
+    0.0,
+    0.8
+   ],
+   "mouthFrown_R": [
+    0.0,
+    0.77
+   ],
+   "mouthFunnel": [
+    0.01,
+    0.63
+   ],
+   "mouthLeft": [
+    0.0,
+    0.02
+   ],
+   "mouthLowerDown_L": [
+    0.01,
+    0.48
+   ],
+   "mouthLowerDown_R": [
+    0.01,
+    0.48
+   ],
+   "mouthPucker": [
+    0.01,
+    0.63
+   ],
+   "mouthRight": [
+    0.0,
+    0.53
+   ],
+   "mouthRollLower": [
+    0.01,
+    0.48
+   ],
+   "mouthRollUpper": [
+    0.01,
+    0.46
+   ],
+   "mouthShrugUpper": [
+    0.0,
+    0.26
+   ],
+   "mouthSmile_L": [
+    0.05,
+    0.37
+   ],
+   "mouthSmile_R": [
+    0.06,
+    0.86
+   ],
+   "mouthUpperUp_L": [
+    0.0,
+    0.96
+   ],
+   "mouthUpperUp_R": [
+    0.0,
+    0.96
+   ],
+   "noseSneer_L": [
+    0.0,
+    0.98
+   ],
+   "noseSneer_R": [
+    0.0,
+    0.98
+   ],
+   "rightEye[0]": [
+    -11.856,
+    12.517
+   ],
+   "rightEye[1]": [
+    -17.255,
+    13.237
+   ],
+   "rightEye[2]": [
+    0.0,
+    0.0
+   ],
+   "tongueOut": [
+    0.01,
+    0.55
+   ]
+  },
+  "formato": "49 parâmetros; separador '-'; cabeça head#6;rightEye#3;leftEye#3"
+ },
+ "fim": "2026-12-14 10:49"
+}

@@ -47,6 +47,13 @@ ARKIT = ["EyeBlinkLeft", "EyeLookDownLeft", "EyeLookInLeft", "EyeLookOutLeft", "
          "MouthLowerDownLeft", "MouthLowerDownRight", "MouthUpperUpLeft", "MouthUpperUpRight", "BrowDownLeft",
          "BrowDownRight", "BrowInnerUp", "BrowOuterUpLeft", "BrowOuterUpRight", "CheekPuff", "CheekSquintLeft",
          "CheekSquintRight", "NoseSneerLeft", "NoseSneerRight", "TongueOut"]
+# Perfil do MeowFace medido no Android do dono (P14, 14/12/2026): 41 dos 52 do ARKit, mais 8 dele,
+# um campo VNyanPos a mais no VTS, Position sempre zero e uns 31–35 quadros por segundo.
+MEOWFACE_FALTAM = {"CheekSquintLeft", "CheekSquintRight", "JawForward", "MouthClose", "MouthDimpleLeft", "MouthDimpleRight",
+                   "MouthPressLeft", "MouthPressRight", "MouthShrugLower", "MouthStretchLeft", "MouthStretchRight"}
+MEOWFACE_EXTRAS = ["BrowInnerUpLeft", "BrowInnerUpRight", "HeadDown", "HeadLeft", "HeadRight", "HeadRollLeft", "HeadRollRight",
+                   "HeadUp"]
+PERFIL = "arkit"
 PORTA_VTS = 21412
 PORTA_IFM = 49983
 HANDSHAKE_IFM = b"iFacialMocap_sahuasouryya9218sauhuiayeta91555dy3719"
@@ -65,10 +72,16 @@ def nome_ifm(n: str) -> str:
     return b
 
 
+def nomes() -> list[str]:
+    if PERFIL == "meowface":
+        return [k for k in ARKIT if k not in MEOWFACE_FALTAM] + MEOWFACE_EXTRAS
+    return list(ARKIT)
+
+
 def valores(n: int) -> dict[str, float]:
     """Valores do quadro n: um rosto que mexe a boca e pisca, com o número do quadro embutido."""
     t = n / 60.0
-    v = {k: 0.0 for k in ARKIT}
+    v = {k: 0.0 for k in nomes()}
     v["JawOpen"] = round(0.5 + 0.4 * math.sin(2 * math.pi * 0.7 * t), 2)
     v["EyeBlinkLeft"] = v["EyeBlinkRight"] = 1.0 if (n % 180) < 8 else 0.0
     v["MouthSmileLeft"] = v["MouthSmileRight"] = round(0.3 + 0.2 * math.sin(2 * math.pi * 0.2 * t), 2)
@@ -93,6 +106,9 @@ def pacote_vts(n: int, jaw: float | None = None) -> bytes:
          "Rotation": {"x": rot[0], "y": rot[1], "z": rot[2]}, "Position": {"x": pos[0], "y": pos[1], "z": pos[2]},
          "EyeLeft": {"x": 0.0, "y": 0.0, "z": 0.0}, "EyeRight": {"x": 0.0, "y": 0.0, "z": 0.0},
          "BlendShapes": [{"k": nome_vts(k), "v": x} for k, x in v.items()]}
+    if PERFIL == "meowface":
+        d["Position"] = {"x": 0.0, "y": 0.0, "z": 0.0}
+        d["VNyanPos"] = {"x": 0.0, "y": 0.0, "z": 0.0}
     return json.dumps(d, separators=(",", ":")).encode()
 
 
@@ -272,7 +288,10 @@ def main() -> int:
     ap.add_argument("--log", required=True)
     ap.add_argument("--fps", type=float, default=60.0)
     ap.add_argument("--pronto", help="arquivo criado quando as portas estão abertas")
+    ap.add_argument("--perfil", choices=("arkit", "meowface"), default="arkit")
     a = ap.parse_args()
+    global PERFIL
+    PERFIL = a.perfil
     roteiro = json.loads(open(a.roteiro, encoding="utf-8").read())
     c = Celular(a.ip, roteiro, a.log, a.fps, a.ip_atacante)
     if a.pronto:

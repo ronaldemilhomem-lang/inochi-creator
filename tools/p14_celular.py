@@ -12,7 +12,9 @@ tráfego normal antes e depois do evento:
 - falso: outro IP manda pacotes válidos com jawOpen = 1 por 2 s;
 - enxurrada: outro IP manda lixo a ~5.000 pacotes/s por 2 s;
 - ruins: o IP do celular manda pacotes malformados no meio dos bons por 2 s;
-- parcial: o celular manda pacotes bem formados com só alguns parâmetros por 2 s.
+- parcial: o celular manda pacotes bem formados com só alguns parâmetros por 2 s;
+- meowface_real: 8 s no formato que o MeowFace mandou no teste do dono (49 parâmetros, campo
+  VNyanPos, 31 quadros por segundo).
 
 No Linux o celular fica numa rede separada (network namespace com veth), como um aparelho de
 verdade: 10.77.0.2 é o celular e 10.77.0.3 o atacante. Sem namespace (Windows), o celular é
@@ -50,7 +52,10 @@ CENARIOS = {
     "enxurrada": [{"ate_s": 3, "modo": "normal"}, {"ate_s": 5, "modo": "enxurrada"}, {"ate_s": 10, "modo": "normal"}],
     "ruins": [{"ate_s": 3, "modo": "normal"}, {"ate_s": 5, "modo": "ruins"}, {"ate_s": 8, "modo": "normal"}],
     "parcial": [{"ate_s": 3, "modo": "normal"}, {"ate_s": 5, "modo": "parcial"}, {"ate_s": 8, "modo": "normal"}],
+    # o formato real do MeowFace medido no Android do dono, sem evento: só confere que cada receptor lê
+    "meowface_real": [{"ate_s": 4, "modo": "normal"}, {"ate_s": 8, "modo": "normal"}],
 }
+PERFIS = {"meowface_real": ["--perfil", "meowface", "--fps", "31"]}
 NETNS = "ivt-p14-cel"
 
 
@@ -153,7 +158,7 @@ def rodada(alvo: str, binario: str, proto: str, cenario: str, rede: dict, work: 
     pronto = work / f"pronto_{nome}"
     pronto.unlink(missing_ok=True)
     sim = subprocess.Popen([*rede.get("prefixo", []), sys.executable, str(SIM), "--ip", rede["celular"], "--ip-atacante", rede["atacante"],
-                            "--roteiro", str(rot), "--log", str(log), "--pronto", str(pronto)],
+                            "--roteiro", str(rot), "--log", str(log), "--pronto", str(pronto), *PERFIS.get(cenario, [])],
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace")
     t0 = time.time()
     while not pronto.exists() and time.time() - t0 < 20:
@@ -238,9 +243,13 @@ def avaliar(alvo: dict, envios: list[dict], proto: str, roteiro: list[dict]) -> 
     out["por_trecho"] = por
     out["falsos_aceitos"] = falsos
     # volta: do fim do último evento até a primeira amostra de um quadro mandado depois dele
-    fim_evento = inicio + 1000 * max(r["ate_s"] for r in roteiro if r["modo"] != "normal")
-    novos = sorted(visto_em[q] for q in mandados.get("depois", set()) if q in visto_em)
-    out["volta_ms"] = (novos[0] - fim_evento) if novos else None
+    eventos = [r["ate_s"] for r in roteiro if r["modo"] != "normal"]
+    if eventos:
+        fim_evento = inicio + 1000 * max(eventos)
+        novos = sorted(visto_em[q] for q in mandados.get("depois", set()) if q in visto_em)
+        out["volta_ms"] = (novos[0] - fim_evento) if novos else None
+    else:
+        out["volta_ms"] = None
     out["ultima_amostra_s"] = round((vistos[-1][0] - inicio) / 1000, 2) if vistos else None
     return out
 
