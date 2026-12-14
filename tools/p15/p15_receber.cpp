@@ -189,7 +189,7 @@ int main(int argc, char** argv)
             // confere 1 linha em 4, em rodízio pelo número do quadro (todas as linhas a cada 4
             // quadros): a conferência inteira em 1080p custava mais que o intervalo entre quadros
             unsigned long long nd = 0; bool alfa = false;
-            unsigned l_q = 0, l_ant = 0, l_seg = 0, l_outra = 0;
+            unsigned l_q = 0, l_ant = 0, l_seg = 0, l_mista = 0, l_outra = 0;
             std::vector<uint8_t> linha((size_t)w * 4);
             for (unsigned y = (q & 3u); y < h; y += 4) {
                 const uint8_t* got = lido.data() + (size_t)y * w * 4;
@@ -208,18 +208,32 @@ int main(int argc, char** argv)
                 }
                 if (q > 0 && !confere(q - 1)) l_ant++;
                 else if (!confere(q + 1)) l_seg++;
-                else l_outra++;
+                else {
+                    // linha mista: cada pixel é de q, q-1 ou q+1 (o corte caiu no meio dela)
+                    std::vector<uint8_t> a((size_t)w * 4), b((size_t)w * 4), c((size_t)w * 4);
+                    for (unsigned x = 0; x < w; x++) {
+                        p15_pixel(a.data() + x * 4, x, y, q, semente);
+                        p15_pixel(b.data() + x * 4, x, y, q ? q - 1 : q, semente);
+                        p15_pixel(c.data() + x * 4, x, y, q + 1, semente);
+                    }
+                    bool valida = true;
+                    for (unsigned x = (y == 0 ? (unsigned)P15_CABECALHO : 0); x < w && valida; x++) {
+                        const uint8_t* g = got + x * 4;
+                        valida = !memcmp(g, a.data() + x * 4, 4) || !memcmp(g, b.data() + x * 4, 4) || !memcmp(g, c.data() + x * 4, 4);
+                    }
+                    if (valida) l_mista++; else l_outra++;
+                }
             }
             if (nd) {
                 bytes_diferentes += nd;
-                // rasgado: linhas do quadro e de um vizinho, com no máximo 1 linha mista (onde o
-                // corte caiu no meio da linha); mais que isso não se explica por corte
-                if (l_outra > 1) { quadros_corrompidos++; if (alfa) quadros_alfa_diferente++; }
+                // rasgado: todo pixel conferido é do quadro ou de um vizinho; corrompido: algum
+                // pixel não é de quadro nenhum
+                if (l_outra > 0) { quadros_corrompidos++; if (alfa) quadros_alfa_diferente++; }
                 else quadros_rasgados++;
                 if (exemplos.size() < 12) {
-                    char b[200];
-                    snprintf(b, sizeof b, "{\"quadro\": %u, \"linhas_do_quadro\": %u, \"linhas_do_anterior\": %u, \"linhas_do_seguinte\": %u, \"linhas_de_nenhum\": %u}",
-                             q, l_q, l_ant, l_seg, l_outra);
+                    char b[240];
+                    snprintf(b, sizeof b, "{\"quadro\": %u, \"linhas_do_quadro\": %u, \"linhas_do_anterior\": %u, \"linhas_do_seguinte\": %u, \"linhas_mistas\": %u, \"linhas_de_nenhum\": %u}",
+                             q, l_q, l_ant, l_seg, l_mista, l_outra);
                     exemplos.push_back(b);
                 }
             }

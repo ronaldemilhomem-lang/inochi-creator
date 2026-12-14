@@ -25,7 +25,7 @@ module ivt_spout;
 version (Windows):
 
 import bindbc.opengl;
-import core.sys.windows.windows : HMODULE, LoadLibraryA, GetProcAddress, FreeLibrary;
+import core.sys.windows.windows : HMODULE, LoadLibraryA, GetProcAddress, FreeLibrary, GetLastError;
 import core.time : MonoTime;
 import inochi2d;
 import std.string : toStringz, fromStringz;
@@ -50,7 +50,11 @@ struct SpoutDll {
 
     bool carregar(string caminho) {
         mod = LoadLibraryA(caminho.toStringz);
-        if (mod is null) { erro = "DLL não encontrada: " ~ caminho; return false; }
+        if (mod is null) {
+            import std.conv : to;
+            erro = "LoadLibrary falhou (erro " ~ GetLastError().to!string ~ "): " ~ caminho;
+            return false;
+        }
         versao = cast(FnVersao) GetProcAddress(mod, "ivt_spout_versao");
         abrir = cast(FnAbrir) GetProcAddress(mod, "ivt_spout_abrir");
         enviar = cast(FnEnviar) GetProcAddress(mod, "ivt_spout_enviar");

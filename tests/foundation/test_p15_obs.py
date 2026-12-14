@@ -34,7 +34,7 @@ class CenariosTests(unittest.TestCase):
         cs = po.cenarios(600)
         self.assertIn("longo", cs)
         for nome, procs in cs.items():
-            tipos = {p["tipo"] for p in procs}
+            tipos = {p["tipo"].split("_")[0] for p in procs}
             self.assertEqual(tipos, {"enviar", "receber"}, nome)
             rot = [p["rotulo"] for p in procs]
             self.assertEqual(len(rot), len(set(rot)), nome)

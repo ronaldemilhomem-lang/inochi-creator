@@ -153,7 +153,12 @@ int main(int argc, char** argv)
     size_t idx_tam = 0;
     double inicio = agora_s(freq), periodo = 1.0 / fps, prox_q = inicio;
     std::string trocas_json;
-    if (!info) {
+    if (info) {
+        // um quadro só, para o SDK testar o interop GL/DX de verdade (antes disso ele supõe que há)
+        p15_quadro(px.data(), w, h, 0, semente, 0);
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, (GLsizei)w, (GLsizei)h, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
+        if (sender.SendTexture(tex, GL_TEXTURE_2D, w, h, false, 0)) enviados++; else falhas++;
+    } else {
         for (uint32_t q = 0;; q++) {
             double t = agora_s(freq);
             if (t - inicio >= segundos) break;

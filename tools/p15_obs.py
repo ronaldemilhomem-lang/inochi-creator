@@ -54,6 +54,30 @@ SPOUT_DX_COMUNS = ["SpoutCopy.cpp", "SpoutDirectX.cpp", "SpoutFrameCount.cpp", "
 LIBS = ["opengl32.lib", "d3d11.lib", "dxgi.lib", "user32.lib", "gdi32.lib", "winmm.lib", "shlwapi.lib",
         "comctl32.lib", "ole32.lib", "advapi32.lib", "shell32.lib", "version.lib", "psapi.lib", "comdlg32.lib",
         "winspool.lib"]
+# Experimento (não é correção aprovada): o SDK só dá Flush depois de copiar para a textura
+# compartilhada e solta o mutex; sem esperar a GPU, o outro lado pode copiar no meio da cópia
+# (quadro com corte). Estas variantes esperam a GPU terminar (FlushWait, que o SDK já tem) antes
+# de soltar o mutex: no remetente (SpoutGL::WriteTexture) e no receptor (spoutDX::ReceiveTexture).
+ESPERA = {
+    "SPOUTSDK/SpoutGL/SpoutGL.cpp": (
+        "\t\tspoutdx.GetDX11Context()->CopyResource(m_pSharedTexture, *texture);\n"
+        "\t\t// Flush after update of the shared texture on this device\n"
+        "\t\tspoutdx.Flush();",
+        "\t\tspoutdx.GetDX11Context()->CopyResource(m_pSharedTexture, *texture);\n"
+        "\t\t// IVT P15: esperar a GPU antes de soltar o mutex\n"
+        "\t\tspoutdx.FlushWait();"),
+    "SPOUTSDK/SpoutDirectX/SpoutDX/SpoutDX.cpp": (
+        "\t\t\t\tm_pImmediateContext->CopyResource(pTexture, m_pSharedTexture);\n"
+        "\t\t\t\t// Testing has shown that Flush is needed here for the texture\n"
+        "\t\t\t\t// to be immediately available for subsequent copy.\n"
+        "\t\t\t\t// May be removed if the texture is not immediately copied.\n"
+        "\t\t\t\t// Test for the individual application.\n"
+        "\t\t\t\tm_pImmediateContext->Flush();",
+        "\t\t\t\tm_pImmediateContext->CopyResource(pTexture, m_pSharedTexture);\n"
+        "\t\t\t\t// IVT P15: esperar a GPU antes de soltar o mutex\n"
+        "\t\t\t\tspoutdx.FlushWait(m_pd3dDevice, m_pImmediateContext);"),
+}
+
 CL = ["cl", "/nologo", "/std:c++17", "/O2", "/EHsc", "/MT", "/W3", "/DNDEBUG", "/DWIN32", "/D_WINDOWS",
       "/D_CRT_SECURE_NO_WARNINGS", "/utf-8"]
 
@@ -93,6 +117,11 @@ def cenarios(longo: float) -> dict[str, list[dict]]:
         "nome_repetido": [proc("enviar", 0, 16, "--nome", n, *TAM, "--semente", "7", rotulo="enviar_primeiro"),
                           proc("enviar", 3, 13, "--nome", n, *TAM, "--semente", "8", rotulo="enviar_segundo"),
                           proc("receber", 1, 13, "--nome", n, "--semente", "7")],
+        # experimento: esperar a GPU antes de soltar o mutex (ver ESPERA)
+        "espera_envio": [proc("enviar_espera", 0, 20, "--nome", n, *TAM, "--semente", "1", rotulo="enviar"),
+                         proc("receber", 2, 15, "--nome", n, "--semente", "1")],
+        "espera_ambos": [proc("enviar_espera", 0, 20, "--nome", n, *TAM, "--semente", "1", rotulo="enviar"),
+                         proc("receber_espera", 2, 15, "--nome", n, "--semente", "1", rotulo="receber")],
         "longo": [proc("enviar", 0, longo + 8, "--nome", n, *TAM, "--semente", "9"),
                   proc("receber", 3, longo, "--nome", n, "--semente", "9")],
     }
@@ -120,20 +149,32 @@ def build(args) -> int:
         rel["erro"] = "Spout2 fora do SHA fixado"
         Path(args.output).write_text(json.dumps(rel, indent=1, ensure_ascii=False), encoding="utf-8")
         return 1
-    gl = spout / "SPOUTSDK" / "SpoutGL"
-    dx = spout / "SPOUTSDK" / "SpoutDirectX" / "SpoutDX"
-    alvos = {
-        "p15_enviar": [str(P15 / "p15_enviar.cpp")] + [str(gl / f) for f in SPOUT_GL],
-        "p15_receber": [str(P15 / "p15_receber.cpp"), str(dx / "SpoutDX.cpp")] + [str(gl / f) for f in SPOUT_DX_COMUNS],
-        "ivt_spout": [str(P15 / "ivt_spout.cpp")] + [str(gl / f) for f in SPOUT_GL],
-    }
+    espera = bindir / "spout-espera"
+    rel["experimento_espera"] = aplicar_espera(spout, espera)
+    if not rel["experimento_espera"]["ok"]:
+        rel["erro"] = "o trecho do experimento de espera não está no SDK fixado"
+        Path(args.output).write_text(json.dumps(rel, indent=1, ensure_ascii=False), encoding="utf-8")
+        return 1
+    alvos = {}
+    for raiz, suf in ((spout, ""), (espera, "_espera")):
+        gl = raiz / "SPOUTSDK" / "SpoutGL"
+        dx = raiz / "SPOUTSDK" / "SpoutDirectX" / "SpoutDX"
+        alvos["p15_enviar" + suf] = (gl, dx, [str(P15 / "p15_enviar.cpp")] + [str(gl / f) for f in SPOUT_GL])
+        alvos["p15_receber" + suf] = (gl, dx, [str(P15 / "p15_receber.cpp"), str(dx / "SpoutDX.cpp")]
+                                      + [str(gl / f) for f in SPOUT_DX_COMUNS])
+        if not suf:
+            alvos["ivt_spout"] = (gl, dx, [str(P15 / "ivt_spout.cpp")] + [str(gl / f) for f in SPOUT_GL])
     ok = True
-    for nome, fontes in alvos.items():
+    for nome, (gl, dx, fontes) in alvos.items():
         obj = bindir / ("obj-" + nome)
         obj.mkdir(exist_ok=True)
         ext = ".dll" if nome == "ivt_spout" else ".exe"
+        # o SpoutUtils importa TaskDialogIndirect, que só existe no comctl32 versão 6: o manifesto
+        # (que o SDK pede por #pragma) tem de ir embutido; numa DLL, como recurso 2. Sem isso o
+        # Windows recusa carregar (STATUS_ORDINAL_NOT_FOUND) fora da pasta do build
+        manif = "/MANIFEST:EMBED,ID=2" if ext == ".dll" else "/MANIFEST:EMBED"
         cmd = CL + (["/LD"] if ext == ".dll" else []) + [f"/I{gl}", f"/I{dx}", f"/I{P15}", f"/Fo{obj}\\",
-                                                         f"/Fe{bindir / (nome + ext)}"] + fontes + ["/link"] + LIBS
+                                                         f"/Fe{bindir / (nome + ext)}"] + fontes + ["/link", manif] + LIBS
         t = time.perf_counter()
         r = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
         saida = (r.stdout + r.stderr).splitlines()
@@ -163,6 +204,27 @@ def build(args) -> int:
     rel["ok"] = ok
     Path(args.output).write_text(json.dumps(rel, indent=1, ensure_ascii=False), encoding="utf-8")
     return 0 if ok else 1
+
+
+def aplicar_espera(spout: Path, destino: Path) -> dict:
+    """Copia o SDK e troca o Flush pela espera nos dois pontos (ver ESPERA)."""
+    if destino.exists():
+        shutil.rmtree(destino)
+    shutil.copytree(spout / "SPOUTSDK", destino / "SPOUTSDK")
+    out = {"ok": True, "arquivos": {}}
+    for rel_, (antes, depois) in ESPERA.items():
+        f = destino / rel_
+        t = f.read_bytes().decode("utf-8")
+        crlf = "\r\n" in t
+        a, d = (antes.replace("\n", "\r\n"), depois.replace("\n", "\r\n")) if crlf else (antes, depois)
+        n = t.count(a)
+        out["arquivos"][rel_] = {"ocorrencias": n, "crlf": crlf}
+        if n != 1:
+            out["ok"] = False
+            continue
+        f.write_bytes(t.replace(a, d).encode("utf-8"))
+        out["arquivos"][rel_]["sha256_depois"] = sha256(f)
+    return out
 
 
 # --------------------------------------------------------------------------------------------
@@ -233,7 +295,7 @@ def _perda(r: dict) -> float:
 def avaliar(nome: str, c: dict) -> dict:
     """Critérios de cada cenário. Retorna {"aprovado": bool, "criterios": {...}}."""
     crit: dict[str, bool] = {}
-    if nome in ("basico", "cpu_forcado", "hd_1080p", "longo"):
+    if nome in ("basico", "cpu_forcado", "hd_1080p", "longo", "espera_envio", "espera_ambos"):
         e, r = _r(c, "enviar"), _r(c, "receber")
         crit["remetente_sem_falha"] = bool(e) and e.get("falhas_envio", 1) == 0
         crit["quadros_identicos_com_alfa"] = _rec_ok(r)
@@ -444,15 +506,15 @@ def resumir(rel: dict) -> dict:
             linha["achado"] = c["avaliacao"]["achado"]
         for p in c["processos"]:
             r = p.get("relatorio") or {}
-            if p["tipo"] == "receber" and r:
+            if p["tipo"].startswith("receber") and r:
                 linha[p["rotulo"]] = {k: r.get(k) for k in (
                     "quadros_validos", "perdidos", "repetidos", "quadros_vazios", "quadros_rasgados", "quadros_corrompidos",
                     "fps_recebido",
                     "maior_intervalo_ms", "latencia_ms", "conexoes", "desconexoes", "tamanhos", "primeiro_quadro_s")}
-            elif p["tipo"] == "enviar" and r:
+            elif p["tipo"].startswith("enviar") and r:
                 linha[p["rotulo"]] = {k: r.get(k) for k in (
                     "modo_cpu", "fps_medido", "enviados", "falhas_envio", "quadros_atrasados", "ms_send_texture")}
-            elif p["tipo"] == "enviar" or p["tipo"] == "receber":
+            else:
                 linha[p["rotulo"]] = {"rc": p["rc"], "morto_em": p.get("morto_em"), "sem_relatorio": True}
         out["cenarios"][nome] = linha
     return out
