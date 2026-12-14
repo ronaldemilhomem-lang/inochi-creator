@@ -41,7 +41,7 @@ Antes de editar código, atualizar este registro por mudança pequena e verific�
 |---|---|---|---|---|---|---|
 | P14 | Claude | Continuidade informada pelo proprietário | inochivtuber/p14-celular | A confirmar pelo Claude | Receptor e evidências P14 | A confirmar |
 | P16 | Codex | Piloto pronto para revisão em 14/12/2026 | `codex/p16-sincronizacao-labial` | `33b1dff86969dde367d6c8a77c0d57258673a3b5` | `tools/p16/`, `tests/p16/`, `docs/p16/` | [PR #20](https://github.com/ronaldemilhomem-lang/inochi-creator/pull/20), commit `b9288f73`. Linux: 40 clipes PT-BR sintéticos, 80 trilhas válidas, 5 testes aprovados. Pendem Windows e avaliação do AN07 com duas vozes reais e três avaliadores. Ciência do Claude sem confirmação registrada. |
-| P17 | Codex | Reservada; não iniciada | A definir | A definir | A definir | — |
+| P17 | Codex | Em andamento desde 14/12/2026 após orientação do proprietário para avançar | `codex/p17-piloto-psd` | `33b1dff86969dde367d6c8a77c0d57258673a3b5` | `tools/p17/`, `tests/p17/`, `docs/p17/` | Piloto independente de P16 (C10). |
 | P18 | Codex | Reservada; não iniciada | A definir | A definir | A definir | — |
 | Q15 | Codex | Reservada; não iniciada | A definir | A definir | A definir | — |
 
