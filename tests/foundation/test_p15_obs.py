@@ -87,3 +87,39 @@ class AvaliacaoTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DonoTests(unittest.TestCase):
+    def test_roteiro_da_sessao(self):
+        import p15_obs_dono as dono
+        r = dono.roteiro(Path("m.inx"), Path("x.dll"), 1.0)
+        acoes = [p["acao"] for p in r]
+        self.assertEqual(acoes[0], "abrir")
+        self.assertEqual(acoes[-1], "spout_fim")
+        self.assertEqual([p["estado"] for p in r if p["acao"] == "janela"], ["minimizar", "restaurar"])
+        self.assertEqual(sum(p["segundos"] for p in r if p["acao"] == "esperar_s"), 3300)  # 55 min
+        curto = dono.roteiro(Path("m.inx"), Path("x.dll"), 0.0001)
+        self.assertTrue(all(p["segundos"] >= 2 for p in curto if p["acao"] == "esperar_s"))
+        # os avisos caem dentro da sessão
+        self.assertTrue(all(t < 3300 for t, _ in dono.AVISOS))
+
+
+class ComposicaoTests(unittest.TestCase):
+    def setUp(self):
+        try:
+            import numpy  # noqa: F401
+        except ImportError:
+            self.skipTest("sem numpy")
+        sys.path.insert(0, str(ROOT / "tools" / "p15"))
+
+    def test_premultiplicado_e_exato_e_padrao_escurece(self):
+        import composicao as comp
+        p = comp.avatar_sintetico()
+        self.assertTrue((p[..., :3] <= p[..., 3:4]).all())
+        m = comp.medir(p)["caminhos"]
+        self.assertEqual(m["spout_premultiplicado"]["visivel_pct_total"], 0)
+        self.assertEqual(m["spout_convertido"]["visivel_pct_total"], 0)
+        self.assertGreater(m["spout_padrao"]["borda_translucido"]["medio"], 5)
+        self.assertEqual(m["spout_opaco"]["fora"]["visivel_pct"], 100)
+        # a roupa verde some no chroma verde: erro no interior
+        self.assertGreater(m["chroma_verde"]["interior"]["visivel_pct"], m["chroma_magenta"]["interior"]["visivel_pct"])

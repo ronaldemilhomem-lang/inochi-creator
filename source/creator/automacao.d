@@ -129,6 +129,8 @@
                                                   desenho da saída (nada pode mudar)
       {"acao": "spout_fase", "nome": "..."}       P15: marca o começo de uma fase nos tempos
       {"acao": "spout_fim"}                       P15: desliga e grava tempos por fase e o modo
+      {"acao": "esperar_s", "segundos": S}       P15: espera por tempo de relógio (para sessões longas,
+                                                  em que a taxa de quadros do PC não é conhecida)
       {"acao": "janela", "estado": "minimizar"|"restaurar"}
                                                   P15: minimiza ou devolve a janela do editor
     O relatório é regravado a cada passo, para sobrar evidência se o editor cair. Os diálogos
@@ -207,6 +209,8 @@ private __gshared {
     // saída Spout2 (P15)
     version (Windows) SaidaSpout spSaida;
     bool spCongelado;
+    MonoTime prazo;                   // esperar_s (P15)
+    bool comPrazo;
     string[] spFases;
     size_t[] spFaseInicio;
 }
@@ -1088,6 +1092,10 @@ void incAutomacaoPasso() {
         espera--;
         return;
     }
+    if (comPrazo) {
+        if (MonoTime.currTime < prazo) return;
+        comPrazo = false;
+    }
     if (atual >= passos.length) {
         terminou = true;
         gravar();
@@ -1371,6 +1379,12 @@ void incAutomacaoPasso() {
                     r["quadros"] = JSONValue(trs);
                     r["trilhas"] = a.lanes.length;
                 }
+                break;
+            case "esperar_s":
+                import core.time : msecs;
+                prazo = MonoTime.currTime + msecs(cast(long)(numero(passo["segundos"]) * 1000));
+                comPrazo = true;
+                r["ok"] = true;
                 break;
             case "spout", "spout_congelar", "spout_estado", "spout_fase", "spout_fim", "janela":
                 acaoSpout(acao, passo, r);
