@@ -55,7 +55,7 @@ LIBS = ["opengl32.lib", "d3d11.lib", "dxgi.lib", "user32.lib", "gdi32.lib", "win
         "comctl32.lib", "ole32.lib", "advapi32.lib", "shell32.lib", "version.lib", "psapi.lib", "comdlg32.lib",
         "winspool.lib"]
 CL = ["cl", "/nologo", "/std:c++17", "/O2", "/EHsc", "/MT", "/W3", "/DNDEBUG", "/DWIN32", "/D_WINDOWS",
-      "/D_CRT_SECURE_NO_WARNINGS", "/DNOMINMAX", "/utf-8"]
+      "/D_CRT_SECURE_NO_WARNINGS", "/utf-8"]
 
 TAM = ["--largura", "1280", "--altura", "720"]
 
