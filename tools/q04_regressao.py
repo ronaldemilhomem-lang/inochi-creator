@@ -49,6 +49,8 @@ AUTOMACAO = re.compile(r"^\s*version\s*\(\s*InAutomation\s*\)")
 RAIZ = ROOT  # trocada nos testes por um repositório de mentira
 
 
+
+
 def git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=RAIZ, check=True, capture_output=True, text=True,
                           encoding="utf-8", errors="replace").stdout
@@ -255,6 +257,18 @@ def janela(pid: int, titulo: str) -> int | None:
     return achou[0] if achou else None
 
 
+
+ACHADOS_CONHECIDOS = {"aberto": "Q02-SER-VALIDA", "queda": "A06-QC09-RELATORIO"}
+
+
+def reacao_invalido(estados, quedas):
+    """Compara a reação dos dois builds a um arquivo inválido. Aprovado = mesma reação."""
+    mesma = len(set(estados.values())) == 1 and ("upstream" in quedas) == ("fork" in quedas)
+    achados = sorted({ACHADOS_CONHECIDOS["aberto"] for e in estados.values() if e == "aberto"}
+                     | ({ACHADOS_CONHECIDOS["queda"]} if quedas else set()))
+    return {"mesma_reacao": mesma, "achados_do_upstream": achados if mesma else [], "aprovado": mesma}
+
+
 def abrir_e_capturar(app: Path, modelo: Path, work: Path, espera: float, timeout: float = 180) -> dict:
     import a06_open_models as ao
     work.mkdir(parents=True)
@@ -361,7 +375,10 @@ def visual(a) -> dict:
             print(json.dumps({"modelo": modelo.name, "upstream": u["estado"], "fork": f["estado"],
                               "m13": {k: (linha.get("m13") or {}).get(k) for k in ("pixels_dentro_4", "ssim_blocos_8", "aprovado")}}),
                   flush=True)
-        # arquivos inválidos: os dois builds têm de reagir igual (nenhum abre, nenhum cai)
+        # arquivos inválidos: regressão é o fork reagir diferente do upstream (mesmo estado,
+        # e cai nos dois ou em nenhum). O que o upstream já faz de errado vira achado, não regressão:
+        # abrir arquivo inválido é o Q02-SER-VALIDA; o relatório de erro com saída 0xC0000005 é o
+        # A06-QC09-RELATORIO.
         rel["invalidos"] = {}
         for inv in [Path(m) for m in (a.invalido or [])]:
             r = {nome: abrir_e_capturar(app, inv, work / "inv" / f"{inv.stem}-{nome}", -1, timeout=a.timeout_invalido)
@@ -369,8 +386,7 @@ def visual(a) -> dict:
             estados = {n: x["estado"] for n, x in r.items()}
             quedas = {n: x["crashdumps"] for n, x in r.items() if x["crashdumps"]}
             rel["invalidos"][inv.name] = {"estados": estados, "quedas": quedas,
-                                          "aprovado": len(set(estados.values())) == 1 and not quedas
-                                          and estados["fork"] != "aberto"}
+                                          **reacao_invalido(estados, quedas)}
     rel["aprovado"] = (all(x["aprovado"] for x in rel["modelos"].values()) and bool(rel["modelos"])
                        and all(x["aprovado"] for x in rel["invalidos"].values()))
     return rel

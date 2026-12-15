@@ -101,5 +101,25 @@ class RegistroReal(unittest.TestCase):
             self.assertTrue(v["motivo"] and v["origem"], k)
 
 
+class Invalidos(unittest.TestCase):
+    def test_mesma_queda_nos_dois_e_achado_do_upstream(self):
+        r = q.reacao_invalido({"upstream": "saiu_3221225477", "fork": "saiu_3221225477"},
+                              {"upstream": ["a.txt"], "fork": ["b.txt"]})
+        self.assertTrue(r["aprovado"])
+        self.assertEqual(r["achados_do_upstream"], ["A06-QC09-RELATORIO"])
+
+    def test_abre_nos_dois(self):
+        r = q.reacao_invalido({"upstream": "aberto", "fork": "aberto"}, {})
+        self.assertTrue(r["aprovado"])
+        self.assertEqual(r["achados_do_upstream"], ["Q02-SER-VALIDA"])
+
+    def test_so_o_fork_cai_reprova(self):
+        r = q.reacao_invalido({"upstream": "saiu_1", "fork": "saiu_1"}, {"fork": ["b.txt"]})
+        self.assertFalse(r["aprovado"])
+
+    def test_estado_diferente_reprova(self):
+        self.assertFalse(q.reacao_invalido({"upstream": "saiu_1", "fork": "aberto"}, {})["aprovado"])
+
+
 if __name__ == "__main__":
     unittest.main()
