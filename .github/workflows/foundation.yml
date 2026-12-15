@@ -52,6 +52,8 @@ jobs:
           exit $rc
       - name: Q05 - referencias visuais batem com o manifesto e tolerancias seguem as regras
         run: python tools/q05_visual.py conferir
+      - name: P20 (rascunho) - registro de dependencias bate com a evidencia e a politica de licencas
+        run: python tools/p20_registro.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
