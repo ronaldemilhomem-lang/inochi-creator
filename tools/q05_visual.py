@@ -401,7 +401,7 @@ def rodar(a: argparse.Namespace) -> dict:
                     linha["tolerancia"] = {k: t[k] for k in ("modo", "limite_por_canal", "fracao_pixels", "ssim")}
                     linha["contra_referencia"] = avaliar(ref, r1, l, h, t)
                     linha["aprovado"] = linha["contra_referencia"]["aprovado"]
-                    if not linha["aprovado"]:
+                    if not linha["contra_referencia"]["identico"]:
                         png_escrever(imagens / f"{cena}-diferenca.png", mapa_diferenca(ref, r1, int(t["limite_por_canal"])), l, h)
             rel["cenas"][cena] = linha
             print(json.dumps({"cena": cena, "pose": c["pose"], "aprovado": linha["aprovado"],
@@ -414,6 +414,14 @@ def rodar(a: argparse.Namespace) -> dict:
     rel["resumo"] = {"cenas": len(rel["cenas"]), "aprovadas": sum(1 for c in rel["cenas"].values() if c["aprovado"]),
                      "sem_referencia": sum(1 for c in rel["cenas"].values() if c.get("motivo") == "sem referência registrada"),
                      "ruido_identico": sum(1 for c in rel["cenas"].values() if c.get("ruido_proprio", {}).get("identico"))}
+    # A M13 deixa passar até 1% dos pixels: uma parte pequena que mudou de lugar pode caber nisso
+    # (assimetrico-400 com Teste_X no máximo dá 99,09% contra a pose neutra). Como o build repete a
+    # imagem bit a bit no Mesa, toda cena aprovada mas não idêntica vira aviso para revisão humana.
+    rel["avisos"] = sorted(c for c, v in rel["cenas"].items()
+                           if v["aprovado"] and not v.get("contra_referencia", {}).get("identico", True))
+    rel["resumo"]["aprovadas_mas_diferentes"] = len(rel["avisos"])
+    for c in rel["avisos"]:
+        print(f"::warning title=Q05 {c}::aprovada pela M13, mas diferente da referência; revisar o mapa da diferença", flush=True)
     rel["aprovado"] = bool(rel["cenas"]) and not rel["problemas"] and all(c["aprovado"] for c in rel["cenas"].values())
     if a.keep:
         shutil.copytree(work, a.keep, dirs_exist_ok=True, ignore=shutil.ignore_patterns("app", "*.rgba"))
