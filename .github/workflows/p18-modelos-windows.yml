@@ -38,13 +38,32 @@ jobs:
           $env:CHERE_INVOKING = '1'
           C:\msys64\usr\bin\bash.exe -lc 'set -eu; tar -xf ffmpeg.tar.xz; bash tools/p18/build_ffmpeg.sh ffmpeg-7.1.5 build-p18'
       - name: Exportar e verificar audio, imagem e tempo
+        id: exportacao
         shell: pwsh
         run: |
-          $env:Path = "C:\msys64\ucrt64\bin;$env:Path"
-          python -m unittest discover -s tests/p18 -v
+          $env:Path = "$env:Path;C:\msys64\ucrt64\bin"
+          & "$env:pythonLocation/python.exe" -m unittest discover -s tests/p18 -v
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          python tools/p18/modelos_reais.py cenas/docs/q05/referencias p18-resultados --encoder ./build-p18/ffmpeg.exe --leitor C:/msys64/ucrt64/bin/ffmpeg.exe --probe C:/msys64/ucrt64/bin/ffprobe.exe
+          & "$env:pythonLocation/python.exe" tools/p18/modelos_reais.py cenas/docs/q05/referencias p18-resultados --encoder ./build-p18/ffmpeg.exe --leitor C:/msys64/ucrt64/bin/ffmpeg.exe --probe C:/msys64/ucrt64/bin/ffprobe.exe
+      - name: Conferir reprodução dos MP4 com FFplay no Windows
+        shell: pwsh
+        run: |
+          $env:SDL_VIDEODRIVER = 'dummy'
+          $env:SDL_AUDIODRIVER = 'dummy'
+          foreach ($modelo in 'Aka','Midori') {
+            $log = "p18-resultados/$modelo-ffplay.log"
+            $p = Start-Process C:/msys64/ucrt64/bin/ffplay.exe -ArgumentList '-v','error','-autoexit',"-i","p18-resultados/$modelo.mp4" -PassThru -RedirectStandardError $log
+            if (!$p.WaitForExit(90000)) { $p.Kill(); throw "Tempo excedido no FFplay para $modelo" }
+            $p.Refresh()
+            $duracao = ($p.ExitTime - $p.StartTime).TotalSeconds
+            if ($p.ExitCode -ne 0 -or (Get-Item $log).Length -gt 0 -or $duracao -lt 55) {
+              Get-Content $log
+              throw "FFplay $modelo retornou $($p.ExitCode) em $duracao segundos"
+            }
+            Write-Output "FFplay $modelo reproduzido em $duracao segundos"
+          }
       - name: Reproduzir pelo leitor de video do Windows e abrir GIF via WIC
+        if: always() && steps.exportacao.outcome == 'success'
         shell: powershell
         run: powershell.exe -NoProfile -STA -File tools/p18/reproduzir_windows.ps1 -Pasta p18-resultados
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
