@@ -1,0 +1,12 @@
+{
+ "schema_version": 1,
+ "etapa": "Q05",
+ "descricao": "Tolerância de cada cena visual (tools/q05_visual.py). A padrão é a M13 de docs/qualidade/metas.json. Exceção por cena só com motivo, origem (etapa, ADR ou commit) e data; nada abaixo do piso. Mudar tolerância serve para diferença intencional e explicada, não para esconder defeito: na dúvida, a cena reprova e alguém olha o mapa da diferença.",
+ "padrao": {"limite_por_canal": 4, "fracao_pixels": 0.99, "ssim": 0.98},
+ "piso": {"limite_por_canal": 16, "fracao_pixels": 0.95, "ssim": 0.95, "iou_alfa": 0.95, "fracao_mascarada": 0.05},
+ "modos": {
+  "pixels": "padrão: fração de pixels com diferença <= limite_por_canal em R, G, B e A, e SSIM da luminância em blocos 8x8",
+  "geometrico": "para mudança intencional de desenho (filtro, antisserrilhado, shader): sobreposição do alfa (IoU) >= iou_alfa e centro da silhueta a <= deslocamento_centro_px"
+ },
+ "cenas": {}
+}

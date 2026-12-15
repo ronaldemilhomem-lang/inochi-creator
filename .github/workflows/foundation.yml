@@ -50,6 +50,8 @@ jobs:
           python tools/q04_regressao.py estatico --output artifacts/q04-estatico.json || rc=1
           echo "===== artifacts/q04-estatico.json"; cat artifacts/q04-estatico.json
           exit $rc
+      - name: Q05 - referencias visuais batem com o manifesto e tolerancias seguem as regras
+        run: python tools/q05_visual.py conferir
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
@@ -1497,5 +1499,59 @@ jobs:
         with:
           name: regressao-q04
           path: artifacts/q04-*
+          if-no-files-found: warn
+          retention-days: 14
+
+  visual-q05:
+    name: Testes visuais Q05 - cenas contra as referencias (Windows, Mesa)
+    needs: pinned-build
+    runs-on: windows-2022
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read   # baixar o build do fork desta mesma rodada
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+      - name: Aka e Midori na revisao fixada (LFS)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Inochi2D/example-models
+          ref: cd95dd00ddff63b1f7d2b84a19914c3c70d05945
+          path: fixtures/example-models
+          lfs: true
+          persist-credentials: false
+      - name: Q05 - desenhar as cenas duas vezes e comparar com as referencias
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m pip install -q --disable-pip-version-check numpy==2.5.3
+          gh run download ${{ github.run_id }} -n pinned-build-windows-fork -D q05/fork
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/fixtures.py fixtures/example-models --protect | Out-Null
+          python tools/q01_fixtures.py generate
+          $cmd = @('tools/q05_visual.py', 'rodar', '--out-dir', 'q05/fork/out', '--mesa',
+                   '--imagens', 'artifacts/q05-imagens', '--output', 'artifacts/q05-visual.json')
+          foreach ($m in 'fixtures/example-models/Aka.inx', 'fixtures/example-models/Midori.inx', 'artifacts/q01-fixtures/chibi-30.inx',
+                         'artifacts/q01-fixtures/anime-150.inx', 'artifacts/q01-fixtures/assimetrico-400.inx') { $cmd += @('--modelo', $m) }
+          python @cmd
+          $rc = $LASTEXITCODE
+          Write-Output "===== artifacts/q05-visual.json"; Get-Content artifacts/q05-visual.json
+          foreach ($png in Get-ChildItem artifacts/q05-imagens -Filter *.png -ErrorAction SilentlyContinue) {
+            Write-Output "===== $($png.Name).b64"
+            [Convert]::ToBase64String([IO.File]::ReadAllBytes($png.FullName))
+          }
+          exit $rc
+      - name: Guardar imagens e relatorio da Q05
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-q05
+          path: artifacts/q05-*
           if-no-files-found: warn
           retention-days: 14

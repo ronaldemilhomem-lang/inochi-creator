@@ -1,0 +1,6 @@
+{
+ "schema_version": 1,
+ "etapa": "Q05",
+ "descricao": "Capturas de referência das cenas visuais (docs/q05/referencias/<cena>.png). sha256_rgba é dos pixels, não do arquivo. Só entram imagens que o próprio build repetiu igual em dois processos e que passaram por revisão humana; trocar uma exige motivo (tools/q05_visual.py registrar --motivo).",
+ "cenas": {}
+}
