@@ -78,11 +78,13 @@ jobs:
           $env:SDL_AUDIODRIVER = 'dummy'
           foreach ($modelo in 'Aka','Midori') {
             $log = "p18-resultados/$modelo-ffplay.log"
-            $p = Start-Process C:/msys64/ucrt64/bin/ffplay.exe -ArgumentList '-v','error','-autoexit',"-i","p18-resultados/$modelo.mp4" -PassThru -RedirectStandardError $log
+            $p = Start-Process C:/msys64/ucrt64/bin/ffplay.exe -ArgumentList '-v','error','-nostats','-autoexit',"-i","p18-resultados/$modelo.mp4" -PassThru -RedirectStandardError $log
             if (!$p.WaitForExit(90000)) { $p.Kill(); throw "Tempo excedido no FFplay para $modelo" }
             $p.Refresh()
             $duracao = ($p.ExitTime - $p.StartTime).TotalSeconds
-            if ($p.ExitCode -ne 0 -or (Get-Item $log).Length -gt 0 -or $duracao -lt 55) {
+            # O FFplay pode apagar a linha de progresso mesmo sem emitir diagnóstico.
+            $diagnostico = ([IO.File]::ReadAllText((Resolve-Path $log).Path)).Replace("`e[2K",'').Trim()
+            if ($p.ExitCode -ne 0 -or $diagnostico -ne '' -or $duracao -lt 55) {
               Get-Content $log
               throw "FFplay $modelo retornou $($p.ExitCode) em $duracao segundos"
             }
