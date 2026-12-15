@@ -1,0 +1,55 @@
+name: P18 - modelos reais no Windows
+on:
+  push:
+    branches: [codex/p18-validacao-windows-modelos]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exportar:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 9551b61ce9cc8ad4a78cc4d520e15eef9ba3602d
+          path: cenas
+          sparse-checkout: docs/q05
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Preparar Python e MSYS2 UCRT64
+        shell: pwsh
+        run: |
+          python -m pip install numpy==2.3.5 Pillow==13.0.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          C:\msys64\usr\bin\bash.exe -lc 'pacman -S --needed --noconfirm make diffutils mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-nasm mingw-w64-ucrt-x86_64-zlib mingw-w64-ucrt-x86_64-ffmpeg'
+      - name: Compilar o perfil P18 com fonte verificada
+        shell: pwsh
+        run: |
+          curl.exe --fail --location --retry 3 --output ffmpeg.tar.xz https://ffmpeg.org/releases/ffmpeg-7.1.5.tar.xz
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ((Get-FileHash ffmpeg.tar.xz).Hash -ne 'de668509caf9e35e3cd162473441fdb29538c6d96ed080292b3cf9e6fc5d558f') { throw 'SHA-256 da fonte divergiu' }
+          $env:MSYSTEM = 'UCRT64'
+          $env:CHERE_INVOKING = '1'
+          C:\msys64\usr\bin\bash.exe -lc 'set -eu; tar -xf ffmpeg.tar.xz; bash tools/p18/build_ffmpeg.sh ffmpeg-7.1.5 build-p18'
+      - name: Exportar e verificar audio, imagem e tempo
+        shell: pwsh
+        run: |
+          $env:Path = "C:\msys64\ucrt64\bin;$env:Path"
+          python -m unittest discover -s tests/p18 -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/p18/modelos_reais.py cenas/docs/q05/referencias p18-resultados --encoder ./build-p18/ffmpeg.exe --leitor C:/msys64/ucrt64/bin/ffmpeg.exe --probe C:/msys64/ucrt64/bin/ffprobe.exe
+      - name: Reproduzir pelo leitor de video do Windows e abrir GIF via WIC
+        shell: powershell
+        run: powershell.exe -NoProfile -STA -File tools/p18/reproduzir_windows.ps1 -Pasta p18-resultados
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: P18-Windows-modelos
+          path: p18-resultados/
+          if-no-files-found: warn
