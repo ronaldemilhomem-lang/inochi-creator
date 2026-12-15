@@ -2,5 +2,441 @@
  "schema_version": 1,
  "etapa": "Q05",
  "descricao": "Capturas de referência das cenas visuais (docs/q05/referencias/<cena>.png). sha256_rgba é dos pixels, não do arquivo. Só entram imagens que o próprio build repetiu igual em dois processos e que passaram por revisão humana; trocar uma exige motivo (tools/q05_visual.py registrar --motivo).",
- "cenas": {}
+ "cenas": {
+  "Aka--00": {
+   "modelo": "Aka.inx",
+   "pose": "neutra",
+   "valores": {},
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "8a37bfd517e0b99d0a415cac2564ca99f8f51d87334090c39af4c26c58a54ba5",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "Aka--01": {
+   "modelo": "Aka.inx",
+   "pose": "Head:: Yaw-Pitch=min",
+   "valores": {
+    "Head:: Yaw-Pitch": [
+     -1.0,
+     -1.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "03832d39d1c9bee8f382793fb3a067371fd261b63917254f7bd78c15d08d30d8",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "Aka--02": {
+   "modelo": "Aka.inx",
+   "pose": "Head:: Yaw-Pitch=max",
+   "valores": {
+    "Head:: Yaw-Pitch": [
+     1.0,
+     1.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "9367abd1dcfeb28fb3e8283a4bb904ee2658af1ada2ccbb256836042bb7a5b62",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "Aka--03": {
+   "modelo": "Aka.inx",
+   "pose": "Head:: Roll=min",
+   "valores": {
+    "Head:: Roll": [
+     -1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "2360fef95fa001dd8dda8a3d5e9c498aea64d55002f8408232b26303a8b5b1aa",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "Aka--04": {
+   "modelo": "Aka.inx",
+   "pose": "Head:: Roll=max",
+   "valores": {
+    "Head:: Roll": [
+     1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "f53f9ed0e122c6aee40841cc8a86cd869e8e354163e9c6e8772c009356eabc65",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "Aka--05": {
+   "modelo": "Aka.inx",
+   "pose": "combinacao_max",
+   "valores": {
+    "Head:: Yaw-Pitch": [
+     1.0,
+     1.0
+    ],
+    "Head:: Roll": [
+     1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "32038f9d2e6abd8f4b350c0520d8b9208c50a28a97d513d1748a738b6f0f98a6",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "Midori--00": {
+   "modelo": "Midori.inx",
+   "pose": "neutra",
+   "valores": {},
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "6a42e12b20978339fee2e3f524b94b2a066e607e2686a2f0a9aeffc47d143f58",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "Midori--01": {
+   "modelo": "Midori.inx",
+   "pose": "Breath=min",
+   "valores": {
+    "Breath": [
+     0.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "7492ab963fbafdcf4975c86bdfa146688c29dc39760990c1a650d37f7651665d",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "Midori--02": {
+   "modelo": "Midori.inx",
+   "pose": "Breath=max",
+   "valores": {
+    "Breath": [
+     1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "7bd8fb21254925f4860c6d3a67bf02a68f8adeb11604e3dfd26dd4bf585f57f4",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "Midori--03": {
+   "modelo": "Midori.inx",
+   "pose": "Tail:: Move=min",
+   "valores": {
+    "Tail:: Move": [
+     -1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "4860ab0370d73241009ee8f6ec2670003809f7a842db1b1a23ba69bfded14f53",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "Midori--04": {
+   "modelo": "Midori.inx",
+   "pose": "Tail:: Move=max",
+   "valores": {
+    "Tail:: Move": [
+     1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "2409722549d6492544367416f8b00d78fdb05253a8c46a07fc9d65ef3206c184",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "Midori--05": {
+   "modelo": "Midori.inx",
+   "pose": "combinacao_max",
+   "valores": {
+    "Breath": [
+     1.0,
+     0.0
+    ],
+    "Tail:: Move": [
+     1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "b0f9bd9d1465969918e5b83fe9a7d979075683f6147c05dd613bfc6b83899815",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "anime-150--00": {
+   "modelo": "anime-150.inx",
+   "pose": "neutra",
+   "valores": {},
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "9be4d61426e261de2f97def8d37930972b146f0f7f6ed03f3400ed0d747df4af",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "anime-150--01": {
+   "modelo": "anime-150.inx",
+   "pose": "Teste_X=min",
+   "valores": {
+    "Teste_X": [
+     -1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "b410eb25d3d7151bc7582ea8857d870f1169f57968bb73f6cefe98f0d14533cb",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "anime-150--02": {
+   "modelo": "anime-150.inx",
+   "pose": "Teste_X=max",
+   "valores": {
+    "Teste_X": [
+     1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "8117c640ab5c7e851305e0fe4c71480aac3c04e1a31920dfeed99d94e50530e8",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "anime-150--03": {
+   "modelo": "anime-150.inx",
+   "pose": "Teste_Y=min",
+   "valores": {
+    "Teste_Y": [
+     -1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "d7482278d09573452e6d7664a134a4d657f54e6271f94e0b4872fe53d230a3e5",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "anime-150--04": {
+   "modelo": "anime-150.inx",
+   "pose": "Teste_Y=max",
+   "valores": {
+    "Teste_Y": [
+     1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "9e0dc21f65e0daac66012d4a6a69ed6e8c6538e86c0e08f4eba56a85326a6068",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "anime-150--05": {
+   "modelo": "anime-150.inx",
+   "pose": "combinacao_max",
+   "valores": {
+    "Teste_X": [
+     1.0,
+     0.0
+    ],
+    "Teste_Y": [
+     1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "6d38a76f073aedc8418c4ad667a580f58d5ab7537aa90b75172d7fb2071e5f5c",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "assimetrico-400--00": {
+   "modelo": "assimetrico-400.inx",
+   "pose": "neutra",
+   "valores": {},
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "7174d6a97cb4f3c5ff221272b123050822044cef817d97ec88512c2b85e4e3a5",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "assimetrico-400--01": {
+   "modelo": "assimetrico-400.inx",
+   "pose": "Teste_X=min",
+   "valores": {
+    "Teste_X": [
+     -1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "af095cd9a5eb64fac53f5b43cc065a51a940e7b597173cbb40685e16b302888e",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "assimetrico-400--02": {
+   "modelo": "assimetrico-400.inx",
+   "pose": "Teste_X=max",
+   "valores": {
+    "Teste_X": [
+     1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "153b25be2c96211db6efc9a8f19d60c7dad540159dcb9d292bfd3666704fd922",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "assimetrico-400--03": {
+   "modelo": "assimetrico-400.inx",
+   "pose": "Teste_Y=min",
+   "valores": {
+    "Teste_Y": [
+     -1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "052c3fa9f35c59e91a5af27ae50c9236c4afb23043639de02beee2077a3015e7",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "assimetrico-400--04": {
+   "modelo": "assimetrico-400.inx",
+   "pose": "Teste_Y=max",
+   "valores": {
+    "Teste_Y": [
+     1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "af62b413bdfd31d37273b0e44989ae037279851b3b544e346617a9441bf380f1",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "assimetrico-400--05": {
+   "modelo": "assimetrico-400.inx",
+   "pose": "combinacao_max",
+   "valores": {
+    "Teste_X": [
+     1.0,
+     0.0
+    ],
+    "Teste_Y": [
+     1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "c4362e93964633ce9e9abe9360155ab19cd2940195e4a15c83c56ccce3fa3860",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "chibi-30--00": {
+   "modelo": "chibi-30.inx",
+   "pose": "neutra",
+   "valores": {},
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "0dd4fe4b41156a859804be00a00dfd932b9f9885578772a90f71ad029a3b127a",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "chibi-30--01": {
+   "modelo": "chibi-30.inx",
+   "pose": "Teste_X=min",
+   "valores": {
+    "Teste_X": [
+     -1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "eddda78cc963eee362505c7f4128c29dc5f2dd056834995252cd648dbed694cd",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "chibi-30--02": {
+   "modelo": "chibi-30.inx",
+   "pose": "Teste_X=max",
+   "valores": {
+    "Teste_X": [
+     1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "337199913dc896f5046e81cf91c5edd2309c71c10f6fe4eac87cc29fe89bb88c",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "chibi-30--03": {
+   "modelo": "chibi-30.inx",
+   "pose": "Teste_Y=min",
+   "valores": {
+    "Teste_Y": [
+     -1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "820e33533d2b68aa10eb4eae5a7dc29e87bbb88b2b8850d444c93ccd9e2c7ac1",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "chibi-30--04": {
+   "modelo": "chibi-30.inx",
+   "pose": "Teste_Y=max",
+   "valores": {
+    "Teste_Y": [
+     1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "57fe3c93541bf994ea00c3a393e3cb8235412f544bfa5ea7ea103da52128e6cc",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  },
+  "chibi-30--05": {
+   "modelo": "chibi-30.inx",
+   "pose": "combinacao_max",
+   "valores": {
+    "Teste_X": [
+     1.0,
+     0.0
+    ],
+    "Teste_Y": [
+     1.0,
+     0.0
+    ]
+   },
+   "largura": 687,
+   "altura": 609,
+   "sha256_rgba": "2d1c8dea593c96f3209b70dbf63961be99a2672263efc7d93a1df95c5bc34b56",
+   "origem": "CI 49522689930 (commit 445cec8), revisão humana das 30 imagens em 15/12/2026"
+  }
+ },
+ "condicoes": {
+  "janela": [
+   960,
+   720
+  ],
+  "espera_quadros": {
+   "abrir": 60,
+   "pose": 30
+  },
+  "gl": "Mesa llvmpipe 26.3.1 (software), somente teste",
+  "mesa_sha256": "64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1",
+  "configuracoes": {
+   "hasDoneQuickSetup": true,
+   "KeepLayerFolder": "Ask",
+   "WinW": 960,
+   "WinH": 720,
+   "WinMax": false
+  },
+  "captura": "build de automação, ação capturar (inDumpViewport)"
+ }
 }
