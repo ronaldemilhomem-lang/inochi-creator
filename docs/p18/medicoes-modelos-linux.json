@@ -1,0 +1,119 @@
+{
+  "sistema": "Debian GNU/Linux 13 (trixie)",
+  "arquitetura": "x86_64",
+  "encoder": [
+    "ffmpeg version 7.1.5 Copyright (c) 2000-2026 the FFmpeg developers",
+    "built with gcc 14 (Debian 14.2.0-19)",
+    "configuration: --disable-autodetect --disable-everything --disable-gpl --disable-nonfree --disable-version3 --disable-doc --disable-debug --disable-ffplay --enable-protocol='file,pipe' --enable-demuxer='rawvideo,wav,mov,gif,image2,png_pipe' --enable-muxer='mp4,gif,image2,rawvideo,null' --enable-decoder='rawvideo,pcm_s16le,aac,mpeg4,gif,png' --enable-encoder='mpeg4,aac,gif,png,rawvideo,wrapped_avframe' --enable-parser='aac,mpeg4video' --enable-filter='scale,format,aformat,aresample,palettegen,paletteuse,null,anull,trim,atrim' --enable-swscale --enable-swresample --enable-zlib"
+  ],
+  "sha256_fonte_ffmpeg": "de668509caf9e35e3cd162473441fdb29538c6d96ed080292b3cf9e6fc5d558f",
+  "referencias_q05": "9551b61ce9cc8ad4a78cc4d520e15eef9ba3602d",
+  "entrada": "Seis poses renderizadas por modelo, uma pose por segundo, em dez ciclos. Áudio de referência sintético.",
+  "resultados": {
+    "Aka": {
+      "mp4": {
+        "quadros": 1440,
+        "segundos": 60,
+        "sampled_frames": [
+          0,
+          720,
+          1439
+        ],
+        "rgb_psnr_db": [
+          39.42,
+          39.42,
+          39.44
+        ],
+        "decoded_audio_seconds": 60.010667,
+        "first_active_audio_ms": 100,
+        "last_active_audio_end_ms": 59900,
+        "tone_hz": [
+          440,
+          880
+        ]
+      },
+      "gif": {
+        "quadros": 1440,
+        "segundos": 60,
+        "divergencias_mascara": 0,
+        "maior_desvio_ms": 5,
+        "maior_erro_medio_rgb": 2.1
+      }
+    },
+    "Midori": {
+      "mp4": {
+        "quadros": 1440,
+        "segundos": 60,
+        "sampled_frames": [
+          0,
+          720,
+          1439
+        ],
+        "rgb_psnr_db": [
+          40.45,
+          40.45,
+          40.5
+        ],
+        "decoded_audio_seconds": 60.010667,
+        "first_active_audio_ms": 100,
+        "last_active_audio_end_ms": 59900,
+        "tone_hz": [
+          440,
+          880
+        ]
+      },
+      "gif": {
+        "quadros": 1440,
+        "segundos": 60,
+        "divergencias_mascara": 0,
+        "maior_desvio_ms": 5,
+        "maior_erro_medio_rgb": 2.09
+      }
+    }
+  },
+  "psnr_rgb_por_pose_db": {
+    "Aka": [
+      39.42,
+      39.4,
+      39.41,
+      39.39,
+      39.4,
+      39.44
+    ],
+    "Midori": [
+      40.45,
+      40.5,
+      40.5,
+      40.5,
+      40.51,
+      40.5
+    ]
+  },
+  "arquivos": {
+    "Aka.gif": {
+      "bytes": 55849809,
+      "sha256": "5804b99f9248eb96cb5c19abca4a714bea82e57b96bca01319e030cde8bebcd8"
+    },
+    "Aka.mp4": {
+      "bytes": 4141933,
+      "sha256": "5451d90d8f4412108e4db7b838b3ffbc9e6b21d321effb5047ba2dcdfe585da4"
+    },
+    "Midori.gif": {
+      "bytes": 56596689,
+      "sha256": "38581e8433aa468ce4ee4c4ecf881186a36eddcb95dbc71e049cbf51ce985330"
+    },
+    "Midori.mp4": {
+      "bytes": 3882853,
+      "sha256": "1065749b95985947b27889cc8da71e48e86c31caf573e3f0ea1bb78e9df13566"
+    }
+  },
+  "reproducao_linux": {
+    "leitor": "FFplay 7.1.6, saída SDL virtual, reprodução até o fim",
+    "codigos_saida": {
+      "Aka.mp4": 0,
+      "Midori.mp4": 0,
+      "Aka.gif": 0,
+      "Midori.gif": 0
+    }
+  }
+}
