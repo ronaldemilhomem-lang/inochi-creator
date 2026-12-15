@@ -37,11 +37,37 @@ jobs:
           $env:MSYSTEM = 'UCRT64'
           $env:CHERE_INVOKING = '1'
           C:\msys64\usr\bin\bash.exe -lc 'set -eu; tar -xf ffmpeg.tar.xz; bash tools/p18/build_ffmpeg.sh ffmpeg-7.1.5 build-p18'
+      - name: Isolar as DLLs UCRT64 do perfil testado
+        shell: pwsh
+        run: |
+          $bin = 'C:/msys64/ucrt64/bin'
+          $env:Path = "$bin;$env:Path"
+          $fila = [Collections.Generic.Queue[string]]::new()
+          $fila.Enqueue((Resolve-Path 'build-p18/ffmpeg.exe').Path)
+          $fila.Enqueue((Resolve-Path 'build-p18/ffprobe.exe').Path)
+          while ($fila.Count) {
+            $exe = $fila.Dequeue()
+            $imports = & "$bin/objdump.exe" -p $exe
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            foreach ($linha in $imports) {
+              if ($linha -match 'DLL Name:\s*(\S+)') {
+                $nome = $Matches[1]
+                if ((Test-Path "$bin/$nome") -and !(Test-Path "build-p18/$nome")) {
+                  Copy-Item "$bin/$nome" "build-p18/$nome"
+                  Write-Output "Dependencia local de $(Split-Path $exe -Leaf): $nome"
+                  $fila.Enqueue((Resolve-Path "build-p18/$nome").Path)
+                }
+              }
+            }
+          }
+          ./build-p18/ffmpeg.exe -version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./build-p18/ffprobe.exe -version
       - name: Exportar e verificar audio, imagem e tempo
         id: exportacao
         shell: pwsh
         run: |
-          $env:Path = "$env:Path;C:\msys64\ucrt64\bin"
+          $env:Path = "C:\msys64\ucrt64\bin;$env:Path"
           & "$env:pythonLocation/python.exe" -m unittest discover -s tests/p18 -v
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & "$env:pythonLocation/python.exe" tools/p18/modelos_reais.py cenas/docs/q05/referencias p18-resultados --encoder ./build-p18/ffmpeg.exe --leitor C:/msys64/ucrt64/bin/ffmpeg.exe --probe C:/msys64/ucrt64/bin/ffprobe.exe
