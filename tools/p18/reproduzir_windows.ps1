@@ -1,6 +1,7 @@
 param([Parameter(Mandatory=$true)][string]$Pasta)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationCore,WindowsBase
+$falhas = @()
 foreach ($modelo in @('Aka','Midori')) {
     $gif = [System.Windows.Media.Imaging.GifBitmapDecoder]::new(
         [Uri]::new((Resolve-Path "$Pasta/$modelo.gif").Path),
@@ -46,8 +47,12 @@ foreach ($modelo in @('Aka','Midori')) {
                 $modelo,$state.opened,$state.ended,$state.position,$state.error)
         }
         Write-Output "WPF $modelo MP4: 688x610, reproducao chegou ao fim."
+    } catch {
+        $falhas += $_.Exception.Message
+        Write-Warning $_.Exception.Message
     } finally {
         $timer.Stop()
         $player.Close()
     }
 }
+if ($falhas.Count) { throw ($falhas -join [Environment]::NewLine) }
