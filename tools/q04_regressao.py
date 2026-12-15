@@ -189,11 +189,22 @@ def capturar(hwnd: int) -> tuple[bytes, int, int, str]:
     import ctypes
     from ctypes import wintypes
     u, g = ctypes.WinDLL("user32"), ctypes.WinDLL("gdi32")
-    u.GetDC.restype = wintypes.HDC
-    g.CreateCompatibleDC.restype = wintypes.HDC
+    # tipos explícitos: sem eles os handles de 64 bits estouram o int do ctypes
+    H, HDC = wintypes.HANDLE, wintypes.HDC
+    u.GetDC.argtypes, u.GetDC.restype = [wintypes.HWND], HDC
+    u.ReleaseDC.argtypes = [wintypes.HWND, HDC]
+    u.GetClientRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+    u.PrintWindow.argtypes, u.PrintWindow.restype = [wintypes.HWND, HDC, wintypes.UINT], wintypes.BOOL
+    g.CreateCompatibleDC.argtypes, g.CreateCompatibleDC.restype = [HDC], HDC
+    g.CreateDIBSection.argtypes = [HDC, ctypes.c_void_p, wintypes.UINT, ctypes.POINTER(ctypes.c_void_p), H, wintypes.DWORD]
     g.CreateDIBSection.restype = wintypes.HBITMAP
+    g.SelectObject.argtypes, g.SelectObject.restype = [HDC, H], H
+    g.BitBlt.argtypes = [HDC, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, HDC, ctypes.c_int, ctypes.c_int,
+                         wintypes.DWORD]
+    g.DeleteObject.argtypes = [H]
+    g.DeleteDC.argtypes = [HDC]
     r = wintypes.RECT()
-    u.GetClientRect(hwnd, ctypes.byref(r))
+    u.GetClientRect(wintypes.HWND(hwnd), ctypes.byref(r))
     w, h = r.right - r.left, r.bottom - r.top
 
     class BMIH(ctypes.Structure):
