@@ -82,7 +82,7 @@ J06,Preparar instalador offline,J05,"Instalador offline inclui runtimes, modelos
 Q01,Fixar critérios de qualidade,A01,"Definir hardware, modelos e casos críticos.",concluido,docs/evidencias/etapas/Q01.md
 Q02,Testes unitários,A05,"Cobrir geometria, parâmetros, física e serialização.",concluido,docs/evidencias/etapas/Q02.md
 Q03,Testes integração,Q02;P03,"Contratos entre módulos, IPC e runtime.",em_andamento,docs/evidencias/etapas/Q03.md
-Q04,Regressão upstream,A06,Comparar funcionalidades existentes e modelos antigos.,pendente,
+Q04,Regressão upstream,A06,Comparar funcionalidades existentes e modelos antigos.,em_andamento,docs/evidencias/etapas/Q04.md
 Q05,Testes visuais,Q04,Capturas de referência e tolerância documentada.,pendente,
 Q06,Fuzz de arquivos,B06,"Entradas truncadas, corrompidas e grandes com limites.",pendente,
 Q07,Análise estática,A01,"D e C++: avisos, revisão e regras do CI.",concluido,docs/evidencias/etapas/Q07.md

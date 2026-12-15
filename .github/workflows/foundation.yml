@@ -32,6 +32,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
         with:
           persist-credentials: false
+          fetch-depth: 0   # Q04: o diff contra o commit do upstream fixado em BASE.lock
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13.17'
@@ -41,6 +42,14 @@ jobs:
         run: python tools/check_q01.py
       - name: Testar rejeicao de planos invalidos
         run: python -m unittest discover -s tests/foundation -v
+      - name: Q04 - o editor normal so diverge do upstream fixado onde foi revisado
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p artifacts
+          rc=0
+          python tools/q04_regressao.py estatico --output artifacts/q04-estatico.json || rc=1
+          echo "===== artifacts/q04-estatico.json"; cat artifacts/q04-estatico.json
+          exit $rc
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
@@ -1434,3 +1443,59 @@ jobs:
           path: artifacts/p02-*.json
           if-no-files-found: warn
           retention-days: 30
+
+  regressao-q04:
+    name: Regressao Q04 - editor do upstream x fork (Windows, Mesa)
+    needs: pinned-build
+    runs-on: windows-2022
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read   # baixar os builds do upstream e do fork desta mesma rodada
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+      - name: Aka e Midori na revisao fixada (LFS)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Inochi2D/example-models
+          ref: cd95dd00ddff63b1f7d2b84a19914c3c70d05945
+          path: fixtures/example-models
+          lfs: true
+          persist-credentials: false
+      - name: Q04 - abrir os mesmos modelos nos dois editores e comparar a janela (M13)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m pip install -q --disable-pip-version-check pillow==13.0.0
+          gh run download ${{ github.run_id }} -n pinned-build-windows-original -D q04/original
+          gh run download ${{ github.run_id }} -n pinned-build-windows-fork -D q04/fork
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/fixtures.py fixtures/example-models --protect | Out-Null
+          python tools/q01_fixtures.py generate
+          $cmd = @('tools/q04_regressao.py', 'visual', '--original', 'q04/original/baseline-source/out', '--fork', 'q04/fork/out',
+                   '--mesa', '--imagens', 'artifacts/q04-imagens', '--output', 'artifacts/q04-visual.json')
+          foreach ($m in 'fixtures/example-models/Aka.inx', 'fixtures/example-models/Midori.inx', 'artifacts/q01-fixtures/chibi-30.inx',
+                         'artifacts/q01-fixtures/anime-150.inx', 'artifacts/q01-fixtures/assimetrico-400.inx') { $cmd += @('--modelo', $m) }
+          foreach ($f in Get-ChildItem artifacts/q01-fixtures/invalid-*.inx) { $cmd += @('--invalido', $f.FullName) }
+          python @cmd
+          $rc = $LASTEXITCODE
+          Write-Output "===== artifacts/q04-visual.json"; Get-Content artifacts/q04-visual.json
+          foreach ($png in Get-ChildItem artifacts/q04-imagens -Filter *.png -ErrorAction SilentlyContinue) {
+            Write-Output "===== $($png.Name).b64"
+            [Convert]::ToBase64String([IO.File]::ReadAllBytes($png.FullName))
+          }
+          exit $rc
+      - name: Guardar imagens e relatorio da Q04
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: regressao-q04
+          path: artifacts/q04-*
+          if-no-files-found: warn
+          retention-days: 14
