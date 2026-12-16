@@ -66,7 +66,7 @@
   },
   "P15": {
    "estado": "concluida",
-   "resumo": "Spout2 SDK 2.007.018; teste de 1 h do dono no OBS aprovado em 15/12/2026."
+   "resumo": "Spout2 SDK 2.007.018; teste do dono em modo CPU aprovado em 15/12/2026 (56 min, 100.566 quadros, 0 falhas de envio). CPU é o modo canônico; GPU por textura compartilhada permanece opcional."
   },
   "P16": {
    "estado": "aguardando_codex",
@@ -262,7 +262,8 @@
    "obrigacoes": "Apache-2.0: aviso e NOTICE",
    "plano_b": "OpenSeeFace modelo -1",
    "entra_em": "I01",
-   "pendencia": "a biblioteca do PyPI tenta mandar uso para play.googleapis.com (P12): o produto precisa de libmediapipe compilada do código, com commit fixado, na I01/J05"
+   "pendencia": "Fixar a origem e o commit da biblioteca que será compilada sem o envio de uso observado na P12; implementação da integração em I01/J05.",
+   "portao_pendencia": "antes_g0"
   },
   {
    "id": "mediapipe-face",
@@ -278,7 +279,8 @@
    "obrigacoes": "cartão do modelo e Apache-2.0",
    "plano_b": "OpenSeeFace modelo -1",
    "entra_em": "I01",
-   "pendencia": "cobertura da licença do pacote .task na J05"
+   "pendencia": "Verificar e registrar a cobertura da licença dos modelos .task antes do G0; auditoria final de distribuição em J05.",
+   "portao_pendencia": "antes_g0"
   },
   {
    "id": "openseeface",
@@ -305,7 +307,8 @@
    "obrigacoes": "cartões dos modelos e Apache-2.0",
    "plano_b": "pose full no lugar da lite; sem mãos",
    "entra_em": "I04",
-   "pendencia": "cobertura da licença do pacote .task na J05"
+   "pendencia": "Verificar e registrar a cobertura da licença dos modelos .task antes do G0; auditoria final de distribuição em J05.",
+   "portao_pendencia": "antes_g0"
   },
   {
    "id": "makehuman-base",
@@ -331,7 +334,17 @@
    "obrigacoes": "aviso BSD-2",
    "plano_b": "chroma key no OBS",
    "entra_em": "I06",
-   "pendencia": "teste de 1 h do dono com GPU e OBS"
+   "pendencia": "Integração definitiva em modo CPU, controle de FPS e investigação dos engasgos; textura compartilhada pela GPU permanece opção futura, não requisito.",
+   "portao_pendencia": "depois_g0",
+   "etapa_resolucao": "I06",
+   "validacao_cpu": {
+    "arquivo": "docs/evidencias/etapas/dados/p15/dono-2026-12-15-resultado-obs.json",
+    "modo_cpu": true,
+    "minutos": 56.0,
+    "quadros": 100566,
+    "falhas_envio": 0,
+    "aceite": "docs/evidencias/etapas/P15.md"
+   }
   },
   {
    "id": "rhubarb",
@@ -349,7 +362,8 @@
    "obrigacoes": "aviso MIT e os avisos de terceiros que vêm no ZIP",
    "plano_b": "método próprio energia/formantes + detector de bilabiais (tools/p16_bilabial.py)",
    "entra_em": "G06",
-   "pendencia": "avaliação da P16 com três pessoas; adiantado ~30 ms de propósito e perde p e pausas (P16-tempo.md)"
+   "pendencia": "avaliação da P16 com três pessoas; adiantado ~30 ms de propósito e perde p e pausas (P16-tempo.md)",
+   "portao_pendencia": "antes_g0"
   },
   {
    "id": "espeak-ng",
@@ -381,7 +395,8 @@
    "obrigacoes": "aviso BSD-2 (já no THIRD-PARTY-NOTICES da base); patch próprio declarado",
    "plano_b": "psd-d sem o patch e recusa com mensagem de ZIP e máscara",
    "entra_em": "C01",
-   "pendencia": "entrar no BASE.lock como patches (ADR-007) quando a P17 fechar; o editor ainda perde visibilidade de grupo e Hue (importador)"
+   "pendencia": "entrar no BASE.lock como patches (ADR-007) quando a P17 fechar; o editor ainda perde visibilidade de grupo e Hue (importador)",
+   "portao_pendencia": "antes_g0"
   },
   {
    "id": "ag-psd",
@@ -395,7 +410,8 @@
    "obrigacoes": "aviso MIT",
    "plano_b": "PhotoshopAPI 0.9.1 (BSD-3-Clause)",
    "entra_em": "J03",
-   "pendencia": "é JavaScript: falta decidir como entra num editor em D (Node embutido, porte ou só no exportador) e a composição embutida"
+   "pendencia": "é JavaScript: falta decidir como entra num editor em D (Node embutido, porte ou só no exportador) e a composição embutida",
+   "portao_pendencia": "antes_g0"
   },
   {
    "id": "photoshopapi",
@@ -424,7 +440,8 @@
    "obrigacoes": "LGPL-2.1: fonte correspondente e receita de compilação junto, aviso, DLL trocável pelo usuário",
    "plano_b": "exportar sequência de PNG e deixar o vídeo para um programa externo",
    "entra_em": "J01",
-   "pendencia": "exige avaliação do dono (LGPL, política C07); H.264 pendente da E02; NASM obrigatório (sem ele a cor sai errada)"
+   "pendencia": "exige avaliação do dono (LGPL, política C07); H.264 pendente da E02; NASM obrigatório (sem ele a cor sai errada)",
+   "portao_pendencia": "antes_g0"
   }
  ]
 }
