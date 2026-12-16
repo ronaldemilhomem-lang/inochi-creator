@@ -1547,7 +1547,9 @@ jobs:
             "P16_ESPEAK_LIB=$($dll.FullName)" >> $env:GITHUB_ENV
             "P16_ESPEAK_DATA=$($dados.Parent.FullName)" >> $env:GITHUB_ENV
           } else {
+            sudo apt-get update -q | Out-Null
             sudo apt-get install -y -q libespeak-ng1 espeak-ng-data | Out-Null
+            if ($LASTEXITCODE) { throw 'apt-get install do eSpeak NG falhou' }
           }
           $exe = Get-ChildItem "$t/rhubarb" -Recurse -File | Where-Object { $_.Name -in 'rhubarb', 'rhubarb.exe' } | Select-Object -First 1
           if (-not $IsWindows) { chmod +x $exe.FullName }
