@@ -152,5 +152,55 @@ class ExportPilotTests(unittest.TestCase):
             self.assertAlmostEqual(float(video["duration"]), 1.0)
 
 
+    def test_short_or_incomplete_report_never_publishes_output(self):
+        real = subprocess.Popen
+        clip = Clip(32, 32, 24, 3)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for suffix in (".mp4", ".gif", ".png"):
+                for exists in (False, True):
+                    for report in ("frame=0\nprogress=end", "frame=3\nprogress=continue",
+                                   "frame=3\nprogress=continue\nprogress=end", ""):
+                        with self.subTest(suffix=suffix, exists=exists, report=report):
+                            target = root / ("teste" + suffix)
+                            if exists:
+                                target.write_bytes(b"previous")
+
+                            def short(args, **kwargs):
+                                code = ("import pathlib,sys; sys.stdin.buffer.read(); "
+                                        "pathlib.Path(sys.argv[1]).write_bytes(b'short'); "
+                                        "print(sys.argv[2])")
+                                return real([sys.executable, "-c", code, args[-1], report], **kwargs)
+
+                            with patch("pilot.subprocess.Popen", side_effect=short):
+                                with self.assertRaisesRegex(RuntimeError, "quadros"):
+                                    encode("fake", None, clip, target)
+                            self.assertEqual(list(root.iterdir()), [target] if exists else [])
+                            if exists:
+                                self.assertEqual(target.read_bytes(), b"previous")
+                                target.unlink()
+
+    @unittest.skipUnless(os.getenv("P18_FFMPEG") or shutil.which("ffmpeg"), "requer FFmpeg")
+    def test_real_short_input_preserves_destination(self):
+        binary = os.getenv("P18_FFMPEG") or shutil.which("ffmpeg")
+        clip = Clip(160, 90, 24, 12)
+        class EmptyFrame:
+            size = (160, 90)
+            mode = "RGB"
+            def tobytes(self):
+                return b""
+
+        def factory(c, i, flatten):
+            return draw_frame(c, i, flatten) if i < 6 else EmptyFrame()
+
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "original.mp4"
+            target.write_bytes(b"previous")
+            with self.assertRaisesRegex(RuntimeError, "incompleto"):
+                encode(binary, None, clip, target, frame_factory=factory)
+            self.assertEqual(target.read_bytes(), b"previous")
+            self.assertEqual(list(target.parent.iterdir()), [target])
+
+
 if __name__ == "__main__":
     unittest.main()

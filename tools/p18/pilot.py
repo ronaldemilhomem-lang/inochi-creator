@@ -110,6 +110,27 @@ def _watch_cancel(process, cancel, done):
             return
 
 
+def _verify_progress(path, expected):
+    # Only the final record counts. An earlier frame count may be stale.
+    record = {}
+    final = None
+    with path.open(encoding="ascii", errors="replace") as stream:
+        for line in stream:
+            key, _, value = line.strip().partition("=")
+            if final is not None:
+                raise RuntimeError("FFmpeg: dados após o fim da exportação.")
+            if key == "progress":
+                if value == "end":
+                    final = record.get("frame")
+                elif value != "continue":
+                    raise RuntimeError("FFmpeg: progresso inválido.")
+                record = {}
+            else:
+                record[key] = value.strip()
+    if not final or not final.isdecimal() or int(final) != expected:
+        raise RuntimeError(f"FFmpeg: esperados {expected} quadros, recebidos {final!r}.")
+
+
 def encode(ffmpeg, time_binary, clip, target, audio=None, *, palette=None,
            cancel=None, frame_factory=draw_frame, progress=None):
     _check_cancel(cancel)
@@ -139,7 +160,7 @@ def encode(ffmpeg, time_binary, clip, target, audio=None, *, palette=None,
                     "-gifflags", "0", "-loop", "0"]
     else:
         raise ValueError(f"Formato incompatível: {mode}")
-    options += ["-threads", "2"]
+    options += ["-threads", "2", "-progress", "pipe:1", "-nostats"]
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
         scratch = Path(tmp)
         partial = scratch / target.name
@@ -148,8 +169,9 @@ def encode(ffmpeg, time_binary, clip, target, audio=None, *, palette=None,
         if time_binary:
             options = [str(time_binary), "-f", "%M", "-o", str(stats), *options]
         start = perf_counter()
-        with (scratch / "stderr.txt").open("w+b") as log:
-            with subprocess.Popen(options, stdin=subprocess.PIPE, stderr=log,
+        progress_path = scratch / "progress.txt"
+        with (scratch / "stderr.txt").open("w+b") as log, progress_path.open("wb") as report:
+            with subprocess.Popen(options, stdin=subprocess.PIPE, stderr=log, stdout=report,
                                   start_new_session=(os.name == "posix")) as process:
                 done = Event()
                 watcher = None
@@ -162,7 +184,10 @@ def encode(ffmpeg, time_binary, clip, target, audio=None, *, palette=None,
                         frame = frame_factory(clip, index, flatten)
                         if frame.size != (clip.width, clip.height) or frame.mode != ("RGB" if flatten else "RGBA"):
                             raise ValueError("Quadro não corresponde ao tamanho ou formato do pipe.")
-                        process.stdin.write(frame.tobytes())
+                        raw = frame.tobytes()
+                        expected = clip.width * clip.height * (3 if flatten else 4)
+                        if len(raw) != expected or process.stdin.write(raw) != expected:
+                            raise RuntimeError(f"FFmpeg: quadro {index + 1} incompleto.")
                         if progress:
                             progress(index + 1, clip.frames)
                     process.stdin.close()
@@ -193,6 +218,7 @@ def encode(ffmpeg, time_binary, clip, target, audio=None, *, palette=None,
                 log.seek(0)
                 raise RuntimeError(f"FFmpeg ({mode}), código {result}: "
                                    + log.read().decode("utf-8", errors="replace"))
+        _verify_progress(progress_path, 1 if mode == ".png" else clip.frames)
         max_rss = int(stats.read_text().strip()) if time_binary else None
         _check_cancel(cancel)
         partial.replace(target)

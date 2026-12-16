@@ -91,3 +91,16 @@ P20 de distribuição/codecs/patentes. GIF tem alfa binário e duração quantiz
 de segundo; paletas podem reduzir cores de projetos reais. A política de fila e integração
 com o renderizador continua na J01/J02. Não se calibra M03/M05/M09 para o hardware do dono
 com este piloto sintético em CI.
+
+### Proteção contra arquivos incompletos
+
+Com base nos casos de cancelamento da PR #24, o piloto confere o tamanho de cada
+quadro enviado e exige o último registro de progresso do FFmpeg com a contagem
+esperada antes de substituir o destino. A paleta PNG gera apenas um quadro.
+A saída de erro fica separada do progresso. O cancelamento é consultado de novo
+antes da troca. A contagem informada pelo encoder não substitui a leitura de
+qualidade por FFprobe feita nos testes de mídia.
+
+Os testes incluem um produtor que entrega um quadro vazio após seis válidos
+e um processo que retorna sucesso com relatório ausente, curto ou incompleto.
+Para MP4, GIF e paleta, a simulação cobre destino ausente e preexistente.
