@@ -74,3 +74,24 @@ Debian 13 x86-64, AMD EPYC 9V45, Python 3.12.14 e NumPy 2.3.5. Ambos os métodos
 | Formas observadas | B–F e X | A–H e X |
 
 O método acústico foi mais rápido neste lote e fez mais trocas. O Rhubarb cobriu mais formas de consoantes. A rodada sintética testa geração, temporização aproximada e cobertura da trilha. A superioridade visual em PT-BR e a meta de 80% ainda dependem das gravações e dos votos dos três avaliadores. Os tempos do Windows também estão pendentes. As métricas dos 40 clipes e os hashes estão em [medicoes-linux.json](medicoes-linux.json).
+
+### Apuração offline
+
+Após gerar a prévia com duas vozes reais, o responsável prepara uma pasta nova.
+
+```sh
+python tools/p16/votes.py saida-p16/report.json votos --preparar
+```
+
+Cada pessoa recebe um dos três CSVs e a prévia com os áudios. Preencha apenas
+`coerente` (0 ou 1) e, opcionalmente, `observacao`. Preserve os nomes, o separador
+vírgula, UTF-8 e o identificador de rodada. Reúna os arquivos e execute
+
+```sh
+python tools/p16/votes.py saida-p16/report.json votos
+```
+
+A apuração verifica o hash do relatório, a ordem da prévia e 240 votos únicos.
+O alvo de 80% equivale a 96 votos entre 120 para cada método. O responsável
+deve conferir a procedência das gravações e a participação de pessoas distintas.
+A rotina não autentica as pessoas nem aprova a etapa automaticamente.
