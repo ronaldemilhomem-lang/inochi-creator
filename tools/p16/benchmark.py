@@ -11,7 +11,7 @@ from time import perf_counter
 
 import numpy as np
 
-from lipsync import RATE, acoustic_track, read_audio, rhubarb_track, save
+from lipsync import RATE, acoustic_track, improved_acoustic_track, read_audio, rhubarb_track, save
 
 PHRASES = Path(__file__).resolve().parents[2] / "docs/p16/frases.txt"
 VOICES = ("pt-br+m3", "pt-br+f3")
@@ -42,13 +42,13 @@ def first_audible(samples):
     return None
 
 
-def compare(path, binary, output):
+def compare(path, binary, output, bilabial=False):
     samples = read_audio(path)
     onset = first_audible(samples)
     result = {}
     tracks = {}
     for name, analyze in (
-        ("acoustic", lambda: acoustic_track(samples)),
+        ("acoustic", lambda: (improved_acoustic_track if bilabial else acoustic_track)(samples)),
         ("rhubarb", lambda: rhubarb_track(binary, path, len(samples) / RATE)),
     ):
         start = perf_counter()
@@ -72,6 +72,7 @@ def compare(path, binary, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--bilabial", action="store_true", help="comparar candidato acústico melhorado com Rhubarb")
     parser.add_argument("--rhubarb", required=True, type=Path)
     parser.add_argument("--espeak", default="espeak-ng")
     parser.add_argument("--espeak-data", type=Path)
@@ -97,7 +98,7 @@ def main():
                         "-c:a", "pcm_s16le", str(path))
                 else:
                     make_audio(phrase, voice, path, args.espeak, args.espeak_data, args.ffmpeg)
-                metrics, tracks = compare(path, binary, output)
+                metrics, tracks = compare(path, binary, output, args.bilabial)
             except subprocess.CalledProcessError as error:
                 parser.exit(1, f"{path.name}: {error.stderr}\n")
             rows.append({"id": path.stem, "voice": voice, "phrase": phrase,
@@ -107,6 +108,7 @@ def main():
                              "phrase": phrase, "tracks": tracks})
     save(output / "report.json", {"rhubarb": run(str(binary), "--version"),
                                  "numpy": np.__version__,
+                                 "acoustic_candidate": "bilabial" if args.bilabial else "baseline",
                                  "corpus": "real" if args.recordings else "synthetic",
                                  "samples": rows})
     # The viewer runs from disk. Use a JS data file to avoid local fetch restrictions.
@@ -115,6 +117,8 @@ def main():
                                            encoding="utf-8")
     template = Path(__file__).with_name("review.html")
     (output / template.name).write_bytes(template.read_bytes())
+    timeline = template.with_name("timeline.js")
+    (output / timeline.name).write_bytes(timeline.read_bytes())
 
 
 if __name__ == "__main__":

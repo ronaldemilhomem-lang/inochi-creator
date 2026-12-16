@@ -116,6 +116,12 @@ def acoustic_track(samples):
     return make_track("energia-formantes", len(samples) / RATE, cues)
 
 
+def improved_acoustic_track(samples):
+    """Optional candidate, preserving the original baseline for comparison."""
+    from p16_bilabial import fechar_bilabiais
+    return fechar_bilabiais(samples, acoustic_track(samples), make_track)
+
+
 def rhubarb_track(binary, path, duration):
     completed = subprocess.run(
         [str(binary), "-r", "phonetic", "-f", "json", str(Path(path).resolve())],
@@ -145,7 +151,8 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     acoustic = commands.add_parser("acoustic")
     rhubarb = commands.add_parser("rhubarb")
-    for command in (acoustic, rhubarb):
+    improved = commands.add_parser("acoustic-bilabial")
+    for command in (acoustic, improved, rhubarb):
         command.add_argument("wav", type=Path)
         command.add_argument("output", type=Path)
     rhubarb.add_argument("--binary", required=True, type=Path)
@@ -157,8 +164,12 @@ def main():
             validate(json.loads(args.track.read_text(encoding="utf-8")))
         else:
             samples = read_audio(args.wav)
-            track = (acoustic_track(samples) if args.command == "acoustic" else
-                     rhubarb_track(args.binary.resolve(), args.wav, len(samples) / RATE))
+            if args.command == "acoustic":
+                track = acoustic_track(samples)
+            elif args.command == "acoustic-bilabial":
+                track = improved_acoustic_track(samples)
+            else:
+                track = rhubarb_track(args.binary.resolve(), args.wav, len(samples) / RATE)
             save(args.output, track)
     except (ValueError, KeyError, TypeError, OSError, EOFError, wave.Error,
             subprocess.SubprocessError) as error:

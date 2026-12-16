@@ -12,12 +12,48 @@ Com Python 3.12 e NumPy 2.3.5, eSpeak NG 1.52.0, FFmpeg e o executável do [Rhub
 
 ```sh
 python -m unittest discover -s tests/p16 -v
+node --test tests/p16/test_timeline.cjs
 python tools/p16/benchmark.py /tmp/p16 --rhubarb /caminho/para/rhubarb
 ```
 
 A rodada sintética usa as 20 frases originais em `frases.txt`, com as duas vozes PT-BR do eSpeak (variantes m3 e f3), e acrescenta 150 ms de silêncio nas extremidades. A pasta de saída contém os WAVs, as duas trilhas de cada clipe, a prévia audiovisual `review.html` e `report.json` com métricas e hashes. Para gravar vozes reais, use as mesmas 20 frases em cada voz, salve `01.wav` a `20.wav` em duas pastas e execute com `--recordings pasta-voz1 pasta-voz2`. O FFmpeg normaliza os arquivos para WAV mono PCM16 a 16 kHz.
 
 Para editar uma trilha, ajuste as entradas em `mouthCues` e mantenha intervalos contíguos de 0 até `duration`. Rode `python tools/p16/lipsync.py validate trilha.json` e carregue o arquivo editado na prévia do clipe correspondente. Os símbolos válidos são A–H e X, seguindo as formas do Rhubarb. A prévia usa desenhos esquemáticos.
+
+### Incremento: candidato bilabial e edição da timeline
+
+O detector proposto pelo Claude em `tools/p16_bilabial.py` (blob
+`f76aaa43ae12792e5f142a38531bd23bf5c79069` da branch
+`claude/project-thread-477o7t`, SPDX BSD-2-Clause) foi reaproveitado no piloto
+como candidato opcional. Para preservar a comparação histórica, a opção padrão
+continua sendo energia/formantes sem correção. Use:
+
+```sh
+python tools/p16/lipsync.py acoustic-bilabial entrada.wav trilha.json
+python tools/p16/benchmark.py saida-p16 --rhubarb caminho/rhubarb --bilabial
+```
+
+O relatório indica qual candidato acústico foi utilizado. A comparação continua
+com dois métodos por sessão; não misture resultados de candidatos diferentes.
+Os ensaios sintéticos do Claude estão registrados em
+[docs/evidencias/etapas/P16-tempo.md](https://github.com/ronaldemilhomem-lang/inochi-creator/blob/claude/project-thread-477o7t/docs/evidencias/etapas/P16-tempo.md).
+O detector ainda pode confundir nasais como n/nh com m.
+
+Na prévia `review.html`, selecione um intervalo, altere seu visema ou a fronteira
+com o seguinte (em amostras de 16 kHz), divida na posição atual do áudio, una
+intervalos adjacentes, desfaça edições e salve um novo JSON. Escolher outro
+clipe/trilha reinicia a edição; salve antes de trocar. Importar JSON incompatível
+é rejeitado. O arquivo original não é sobrescrito. A seleção de visema consulta
+a posição de reprodução informada pelo áudio a cada renderização e usa limites
+semiabertos, em amostras inteiras, em vez de acumular o tempo entre quadros.
+
+Os testes de unidade simulam uma hora de posições de áudio com renderizações
+irregulares, pausa, seek e retorno ao início; verificam a seleção da boca,
+integridade da trilha, rejeição de operações inválidas e ida/volta JSON.
+Isto não mede a latência de áudio do dispositivo, a composição visual real,
+nem o relógio de saída do editor nativo (parte da G06). A comparação sintética
+não substitui as duas vozes reais e os três avaliadores da P16. A avaliação
+humana deve usar trilhas não editadas, antes de testar os controles de edição.
 
 ## Avaliação de coerência
 

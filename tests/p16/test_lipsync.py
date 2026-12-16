@@ -8,7 +8,7 @@ from unittest.mock import patch
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/p16"))
-from lipsync import RATE, acoustic_track, make_track, read_audio, rhubarb_track
+from lipsync import RATE, acoustic_track, improved_acoustic_track, make_track, read_audio, rhubarb_track
 
 
 class LipSyncTests(unittest.TestCase):
@@ -45,6 +45,37 @@ class LipSyncTests(unittest.TestCase):
             self.assertIn("phonetic", process.call_args.args[0])
             with self.assertRaisesRegex(ValueError, "diverge"):
                 rhubarb_track(Path("rhubarb"), Path("test.wav"), 1.0)
+
+    def test_bilabial_candidate_preserves_silence_and_duration(self):
+        track = improved_acoustic_track(np.zeros(481))
+        self.assertEqual(track["mouthCues"], [
+            {"start": 0, "end": 481 / RATE, "value": "X"},
+        ])
+        self.assertEqual(track["method"], "energia-formantes+bilabial")
+
+    def test_bilabial_candidate_closes_detected_regions(self):
+        # Inject a controlled feature decision; validate integration and silence.
+        with patch("p16_bilabial.quadros_fechados", return_value=np.array([True] * 6)):
+            samples = np.zeros(960)
+            original = make_track("energia-formantes", len(samples) / RATE, [
+                {"start": 0, "end": 0.01, "value": "X"},
+                {"start": 0.01, "end": 0.05, "value": "D"},
+                {"start": 0.05, "end": 0.06, "value": "X"},
+            ])
+            with patch("lipsync.acoustic_track", return_value=original):
+                candidate = improved_acoustic_track(samples)
+            self.assertEqual([c["value"] for c in candidate["mouthCues"]], ["X", "A", "X"])
+            self.assertEqual(candidate["duration"], original["duration"])
+            self.assertEqual(original["mouthCues"][1]["value"], "D")
+
+    def test_bilabial_candidate_detects_synthetic_low_frequency_valley(self):
+        time = np.arange(RATE) / RATE
+        signal = 0.22 * np.sin(2 * np.pi * 900 * time)
+        signal[6400:7360] = 0.06 * np.sin(2 * np.pi * 140 * time[6400:7360])
+        candidate = improved_acoustic_track(signal)
+        closures = [c for c in candidate["mouthCues"] if c["value"] == "A"]
+        self.assertTrue(closures)
+        self.assertTrue(all(0.40 <= c["start"] < c["end"] <= 0.46 for c in closures))
 
     def test_rejects_wrong_sample_rate(self):
         with tempfile.TemporaryDirectory() as temp:
