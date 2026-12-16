@@ -54,6 +54,39 @@ caracterização ser revista. Vão para a decisão da P17 (Codex e dono) e para 
 importador: no mínimo, recusar ZIP e máscara com mensagem em vez de cair, e levar a visibilidade
 do grupo para as peças.
 
+## Correção proposta (16/12)
+
+Pedido do dono em 16/12 ("faça as correções e me avise se tudo estiver nas conformidades").
+O patch fica em `patches/psd-d/0001-zip-mascara-alfa.patch` (só `source/psd/parser.d`,
+função `extractLayer`) e **não** entra no BASE.lock: a ferramenta aplica numa cópia do psd-d
+(`p17_psdd.py --corrigido`) e o build oficial continua com o psd-d original. Adotar é uma linha
+`patches` no BASE.lock (mecanismo da ADR-007), decisão da P17 (Codex e dono).
+
+O que o patch muda:
+1. **ZIP (2) e ZIP com predição (3)** são descomprimidos (`std.zlib`; na 3, soma da linha
+   anterior byte a byte, 8 bits). Compressão desconhecida lança `Exception` em vez de `assert(0)`:
+   o `catch` do importador passa a mostrar erro em vez de o editor fechar.
+2. **Canais de máscara (-2 e -3) são pulados.** Eles têm retângulo próprio; ler com o tamanho
+   da camada estourava os vetores. O importador não usa máscara, então nada se perde em relação a
+   hoje.
+3. **RGBA montado por tipo de canal.** Canal de cor que falta vira 0 e transparência que falta
+   vira 255 (antes ficava 0 por causa de um `c == 4` que nunca era verdade, e o índice
+   `INVALID` do `findChannel` lia fora da lista). Esse caso não tem PSD de teste próprio.
+
+Resultado, CI 49775002384 (commit `e647e4f`), igual no Linux e no Windows:
+
+| PSD | psd-d original | psd-d com o patch |
+|---|---|---|
+| 3 do ag-psd (RLE) | exatos | exatos |
+| `nome-longo` do PhotoshopAPI (ZIP) | cai | **exato** |
+| `camadas` e `limites` do PhotoshopAPI (ZIP) | caem | **pixels exatos**; a camada base sai 1 px deslocada, igual ao que o ag-psd e o próprio PhotoshopAPI leem do mesmo arquivo (é o escritor que grava assim) |
+| grupos com máscara | cai | **abre**; as 6 camadas com os pixels gravados, inclusive a da máscara |
+
+Os achados 3 (grupo oculto) e 4 (Hue → Normal) não mudam: são do importador do editor
+(`source/creator/io/psd.d`), não do psd-d, e ficam para a C/J que mexer nele.
+
+Dados: `dados/p17-psd-d/ci-49775002384-corrigido-{linux,windows}.json`.
+
 ## Limites
 
 Sem PSD de artista real (o piloto também não tem), sem Photoshop e Krita, sem 16 bits.

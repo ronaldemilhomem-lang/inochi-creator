@@ -1,0 +1,136 @@
+{
+ "etapa": "P17",
+ "parte": "psd-d (leitor do editor)",
+ "piloto_codex_commit": "1fce819f25f2562ce51e9fdd38a61fc23383c251",
+ "versao_psd_d": "corrigido",
+ "problemas": [],
+ "build": {
+  "psd_d_commit": "9135f90b7f59b1d3413eb77a37c2a0f276f8d345",
+  "comando": [
+   "ldc2",
+   "-i",
+   "-release",
+   "-O",
+   "-ID:\\a\\_temp\\p17-work-corrigido\\psd-d-corrigido\\source",
+   "D:\\a\\inochi-creator\\inochi-creator\\tools\\p17_psdd\\psdd_ler.d",
+   "-of=D:\\a\\_temp\\p17-work-corrigido\\psdd_ler.exe"
+  ],
+  "patch": "patches/psd-d/0001-zip-mascara-alfa.patch",
+  "patch_sha256": "437fbc8888957be3826f837d60673195a8d2e829214d35bf60b076c81158fe1e"
+ },
+ "piloto_codigo_saida": 0,
+ "piloto_log": "86b620d93b01143990b61b4ac6b0301463c0ce7de5cf', 'differences': []}\n{'fixture': 'camadas', 'writer': 'ag-psd', 'reader': 'photoshopapi', 'sha256': '2d8a1b057391ca0aa4c486b620d93b01143990b61b4ac6b0301463c0ce7de5cf', 'differences': []}\n{'fixture': 'camadas', 'writer': 'photoshopapi', 'reader': 'ag-psd', 'sha256': '004d1a1ba809f46cf503d1936f44a6c4bba733150cc326c3392f79e25c41e77f', 'differences': ['layer[2].left', 'layer[2].top']}\n{'fixture': 'camadas', 'writer': 'photoshopapi', 'reader': 'photoshopapi', 'sha256': '004d1a1ba809f46cf503d1936f44a6c4bba733150cc326c3392f79e25c41e77f', 'differences': ['layer[2].left', 'layer[2].top']}\n{'fixture': 'limites', 'writer': 'ag-psd', 'reader': 'ag-psd', 'sha256': '347649babc87814d425d6753be2c771484ec86b1f603f1e5c95c11cb760ae4cd', 'differences': []}\n{'fixture': 'limites', 'writer': 'ag-psd', 'reader': 'photoshopapi', 'sha256': '347649babc87814d425d6753be2c771484ec86b1f603f1e5c95c11cb760ae4cd', 'differences': []}\n{'fixture': 'limites', 'writer': 'photoshopapi', 'reader': 'ag-psd', 'sha256': '090b96ee517352f06bab81feac397cbb916559077ee532056d6016b315fc7429', 'differences': ['layer[2].top']}\n{'fixture': 'limites', 'writer': 'photoshopapi', 'reader': 'photoshopapi', 'sha256': '090b96ee517352f06bab81feac397cbb916559077ee532056d6016b315fc7429', 'differences': ['layer[2].top']}\n{'fixture': 'nome-longo', 'writer': 'ag-psd', 'reader': 'ag-psd', 'sha256': 'c39248bbeb3be4c83f617bf8f00f89347550cd5825c94dd1f0a9c127c1f702f5', 'differences': []}\n{'fixture': 'nome-longo', 'writer': 'ag-psd', 'reader': 'photoshopapi', 'sha256': 'c39248bbeb3be4c83f617bf8f00f89347550cd5825c94dd1f0a9c127c1f702f5', 'differences': []}\n{'fixture': 'nome-longo', 'writer': 'photoshopapi', 'reader': 'ag-psd', 'sha256': 'd767fdaff39b03c90d418e48c5c1521f26c442be2da0e6be8b753d1b6d911b75', 'differences': []}\n{'fixture': 'nome-longo', 'writer': 'photoshopapi', 'reader': 'photoshopapi', 'sha256': 'd767fdaff39b03c90d418e48c5c1521f26c442be2da0e6be8b753d1b6d911b75', 'differences': []}\n",
+ "arquivos": {
+  "camadas-ag-psd.psd": {
+   "esperado": "exato",
+   "sha256": "2d8a1b057391ca0aa4c486b620d93b01143990b61b4ac6b0301463c0ce7de5cf",
+   "estrutura_lida": true,
+   "compressoes": [
+    1
+   ],
+   "extracao_codigo_saida": 0,
+   "diferencas": [],
+   "resultado": "exato",
+   "diferencas_leitor_ag_psd": []
+  },
+  "camadas-photoshopapi.psd": {
+   "esperado": "igual_ao_ag_psd",
+   "sha256": "004d1a1ba809f46cf503d1936f44a6c4bba733150cc326c3392f79e25c41e77f",
+   "estrutura_lida": true,
+   "compressoes": [
+    3
+   ],
+   "extracao_codigo_saida": 0,
+   "diferencas": [
+    "layer[2].left",
+    "layer[2].top"
+   ],
+   "resultado": "igual_ao_ag_psd",
+   "diferencas_leitor_ag_psd": [
+    "layer[2].left",
+    "layer[2].top"
+   ]
+  },
+  "limites-ag-psd.psd": {
+   "esperado": "exato",
+   "sha256": "347649babc87814d425d6753be2c771484ec86b1f603f1e5c95c11cb760ae4cd",
+   "estrutura_lida": true,
+   "compressoes": [
+    1
+   ],
+   "extracao_codigo_saida": 0,
+   "diferencas": [],
+   "resultado": "exato",
+   "diferencas_leitor_ag_psd": []
+  },
+  "limites-photoshopapi.psd": {
+   "esperado": "igual_ao_ag_psd",
+   "sha256": "090b96ee517352f06bab81feac397cbb916559077ee532056d6016b315fc7429",
+   "estrutura_lida": true,
+   "compressoes": [
+    3
+   ],
+   "extracao_codigo_saida": 0,
+   "diferencas": [
+    "layer[2].top"
+   ],
+   "resultado": "igual_ao_ag_psd",
+   "diferencas_leitor_ag_psd": [
+    "layer[2].top"
+   ]
+  },
+  "nome-longo-ag-psd.psd": {
+   "esperado": "exato",
+   "sha256": "c39248bbeb3be4c83f617bf8f00f89347550cd5825c94dd1f0a9c127c1f702f5",
+   "estrutura_lida": true,
+   "compressoes": [
+    1
+   ],
+   "extracao_codigo_saida": 0,
+   "diferencas": [],
+   "resultado": "exato",
+   "diferencas_leitor_ag_psd": []
+  },
+  "nome-longo-photoshopapi.psd": {
+   "esperado": "exato",
+   "sha256": "d767fdaff39b03c90d418e48c5c1521f26c442be2da0e6be8b753d1b6d911b75",
+   "estrutura_lida": true,
+   "compressoes": [
+    3
+   ],
+   "extracao_codigo_saida": 0,
+   "diferencas": [],
+   "resultado": "exato",
+   "diferencas_leitor_ag_psd": []
+  }
+ },
+ "grupos": {
+  "faltando": [],
+  "a_mais": [],
+  "grupo_errado": [],
+  "mistura_lida_errada": [],
+  "oculto_por_grupo_aparece": [
+   "/Cabeça/Boca/lábio"
+  ],
+  "mistura_perdida": {
+   "/brilho": "Hue"
+  },
+  "composites": [
+   "/Sombra"
+  ],
+  "mascaras": [
+   "/fundo"
+  ],
+  "extracao_codigo_saida": 0,
+  "controle_sem_mascara_codigo_saida": 0,
+  "queda_com_mascara": false,
+  "pixels_errados": []
+ },
+ "achados": [
+  "com o patch, ZIP (2 e 3) é lido: pixels iguais à referência; nos dois arquivos do PhotoshopAPI a camada base sai em (-1, -1) porque o escritor grava assim (o ag-psd e o próprio PhotoshopAPI leem igual).",
+  "com o patch, a camada com máscara é extraída sem cair e com os pixels certos (a máscara é ignorada, como o importador já fazia). O patch também faz camada sem canal de transparência sair opaca (antes saía com alfa 0); isso não tem PSD de teste próprio.",
+  "grupo oculto não esconde as camadas dentro dele no editor: a peça recebe só a visibilidade da própria camada.",
+  "modo de mistura fora da tabela do importador (ex.: Hue) vira Normal sem aviso."
+ ],
+ "aprovado": true
+}
