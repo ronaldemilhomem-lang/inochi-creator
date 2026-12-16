@@ -96,3 +96,18 @@ por grupo oculto e Hue. Os dois round-trips avançados do ag-psd passaram com co
 exata de metadados e buffers, incluindo a máscara. Não significa que o editor atual
 consiga renderizar esses recursos. [Resumo baseado nos logs](medicoes-ci-49770286580.json) ·
 [Execução e artefatos](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/49770286580).
+
+### Prévia recomposta a partir das camadas
+
+A matriz também gera quatro PNGs a partir dos buffers relidos pelo ag-psd.
+Nos três PSDs planos, compara alfa e RGB visível com a referência de entrada.
+O quarto arquivo, `preview-normal.psd`, é um controle separado com máscara em
+coordenadas do documento e grupo oculto. A matriz compara a composição antes e
+depois da gravação e confere pontos conhecidos dentro e fora da máscara, no
+grupo oculto e em uma camada visível. O relatório guarda os resultados em
+`previews`. Os oito casos estruturais anteriores continuam na coleção `files`.
+
+Essa prévia auxiliar usa RGBA8 e grupos isolados no modo normal. A opacidade do
+grupo é aplicada após compor seus filhos. Modos especiais visíveis e máscaras
+de grupo são recusados. Os controles com Multiply, Screen e Hue continuam nos
+testes de estrutura. O piloto não altera a imagem embutida no PSD nem o editor.

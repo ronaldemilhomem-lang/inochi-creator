@@ -9,6 +9,8 @@ import subprocess
 import sys
 
 from preflight import inspect
+from preview import compose
+from benchmark import composite_diff, diff
 
 HERE = Path(__file__).resolve().parent
 
@@ -41,6 +43,7 @@ def main():
     if advanced["returncode"] != 0:
         problems.append("Round-trip avançado não exato ou falhou.")
     rows = []
+    previews = []
     for fixture in ("camadas", "limites", "nome-longo"):
         manifest_path = output / "flat" / (fixture + ".json")
         expected = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else None
@@ -55,6 +58,21 @@ def main():
                 problems.append(f"Inspeção alterou {path.name}.")
             if report["status"] in ("invalido", "fora_escopo"):
                 problems.append(f"Pré-verificador não reconheceu {path.name}: {report['status']}")
+            if writer == "ag-psd" and expected:
+                reread = output / "flat" / f"{fixture}-ag-psd-ag-psd.json"
+                if not reread.is_file():
+                    problems.append(f"Leitura ausente para {fixture}.")
+                else:
+                    doc = json.loads(reread.read_text(encoding="utf-8"))
+                    errors = diff(expected, doc)
+                    image = compose((doc["width"], doc["height"]), doc["layers"])
+                    metrics = composite_diff(expected["composite"], image.tobytes().hex())
+                    if errors or metrics["alpha_differences"] or metrics["visible_rgb_differences"]:
+                        problems.append(f"Prévia ou camadas divergentes em {fixture}: {errors}, {metrics}")
+                    image.save(output / f"{fixture}-preview.png")
+                    previews.append(dict(file=path.name, **metrics))
+            elif not expected:
+                problems.append(f"Manifesto ausente para {fixture}.")
             if writer == "photoshopapi":
                 if report["status"] != "incompativel_legado" or "ZIP" not in codes(report):
                     problems.append(f"{path.name}: a caracterização anterior do ZIP não se repetiu.")
@@ -80,7 +98,24 @@ def main():
         if ("MASCARA" in codes(report)) != mask:
             problems.append(f"{name}: máscara identificada incorretamente.")
         rows.append(dict(file=path.name, sha256=sha256(path.read_bytes()).hexdigest(), preflight=report))
-    result = {"flat": flat, "advanced": advanced, "files": rows, "problems": problems,
+    control = output / "advanced" / "preview-control.json"
+    if control.is_file():
+        doc = json.loads(control.read_text(encoding="utf-8"))
+        size = (doc["width"], doc["height"])
+        ref = compose(size, doc["expected"], bottom_first=True)
+        image = compose(size, doc["observed"], bottom_first=True)
+        metrics = composite_diff(ref.tobytes().hex(), image.tobytes().hex())
+        if not doc["exact"] or image.tobytes() != ref.tobytes():
+            problems.append("Prévia divergente no controle com grupo e máscara.")
+        if (image.getpixel((10, 12))[3] != 0 or image.getpixel((0, 1))[3] != 0
+                or image.getpixel((1, 2))[3] == 0 or image.getpixel((7, 3))[3] == 0):
+            problems.append("Visibilidade do grupo, máscara ou camada normal incorreta.")
+        image.save(output / "preview-normal.png")
+        previews.append(dict(file="preview-normal.psd", **metrics))
+    if len(previews) != 4:
+        problems.append("Faltam prévias recompostas.")
+    print(json.dumps({"previews": previews}))
+    result = {"previews": previews, "flat": flat, "advanced": advanced, "files": rows, "problems": problems,
               "passed": len(rows) == 8 and not problems}
     (output / "matrix-report.json").write_text(json.dumps(result, ensure_ascii=False, indent=2)+"\n",
                                               encoding="utf-8")

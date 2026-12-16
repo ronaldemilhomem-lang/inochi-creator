@@ -73,6 +73,14 @@ function save(name, source) {
     } catch(error) { result.error=error.message; }
     return result;
 }
+// Separate normal-only control, preserving the original mixed-mode cases.
+const normal = structuredClone(doc);
+normal.children[1].children[0].blendMode = "normal";
+normal.children[1].children[2].blendMode = "normal";
+normal.children[2].blendMode = "normal";
+const control = save("preview-normal", normal);
+fs.writeFileSync(path.join(root,"preview-control.json"),JSON.stringify(control));
+if (!control.exact) process.exitCode = 1;
 const cases=[save("advanced-mask",doc)];
 delete doc.children[0].mask;
 cases.push(save("advanced-no-mask",doc));
