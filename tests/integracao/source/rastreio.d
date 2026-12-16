@@ -17,10 +17,10 @@ import ivt_celular;
 import ivt_filtros;
 import quadro;
 import core.thread : Thread;
-import core.time : msecs, MonoTime;
+import core.time : msecs, seconds, MonoTime;
 import std.format : format;
 import std.json;
-import std.math : abs, isFinite, isNaN;
+import std.math : abs, isFinite;
 import std.socket;
 import std.stdio : writefln;
 import std.file : write;
@@ -69,11 +69,17 @@ final class Fluxo {
 
     /// dt pelo relógio da amostra (não pelo quadro do editor); 1/60 s na primeira.
     void aplicar(const ref Amostra a) {
-        immutable dt = ultimoMs == long.min || a.ms <= ultimoMs ? 1.0 / 60 : (a.ms - ultimoMs) / 1000.0;
+        // Apenas neste fluxo de teste: amostras duplicadas ou antigas não
+        // alteram o filtro. O contrato temporal do produto ainda é I01/I03.
+        if (a.ms < 0 || (ultimoMs != long.min && a.ms <= ultimoMs)) return;
+        immutable dt = ultimoMs == long.min ? 1.0 / 60 :
+            (cast(double) a.ms - cast(double) ultimoMs) / 1000.0;
         ultimoMs = a.ms;
         foreach (i, l; ligacoes) {
-            immutable y = filtros[i].filtrar(ler(a, l.canal), dt);
-            if (isNaN(y)) continue;  // ainda sem valor: o parâmetro fica como está
+            immutable x = ler(a, l.canal);
+            if (!isFinite(x)) continue; // evita contaminar o estado com ±Inf/NaN
+            immutable y = filtros[i].filtrar(x, dt);
+            if (!isFinite(y)) continue;  // ainda sem valor: o parâmetro fica como está
             auto p = params[l.param];
             immutable t = (y - l.entMin) / (l.entMax - l.entMin);
             immutable v = p.min.vector[l.eixo] + (t < 0 ? 0 : t > 1 ? 1 : t) * (p.max.vector[l.eixo] - p.min.vector[l.eixo]);
@@ -333,6 +339,116 @@ void receptorLoopback() {
     exigeIgual(r.estado(), Estado.perdido, "sem pacote por 500 ms vira perdido");
 }
 
+// Terceiro incremento: ciclo de vida real do receptor e fronteiras do filtro.
+void esperar(bool delegate() condicao, string descricao) {
+    immutable fim = MonoTime.currTime + 3.seconds;
+    while (!condicao() && MonoTime.currTime < fim) Thread.sleep(10.msecs);
+    exige(condicao(), descricao);
+}
+
+void reinicioSemAmostraAntiga() {
+    auto celular = new UdpSocket();
+    scope (exit) celular.close();
+    celular.bind(new InternetAddress("127.0.0.1", 0));
+    immutable portaCel = (cast(InternetAddress) celular.localAddress).port;
+    auto r = new Receptor(Protocolo.vts, "127.0.0.1", "127.0.0.1", 0, portaCel);
+    scope (exit) r.parar();
+    r.iniciar();
+    immutable porta = r.porta();
+    r.iniciar(); // iniciar duas vezes não abre outra thread/socket
+    exigeIgual(r.porta(), porta, "início idempotente");
+    celular.sendTo(pacoteVTS(0, 24, 0, 0.5), new InternetAddress("127.0.0.1", porta));
+    esperar(() => r.estatisticas().validos == 1, "amostra antiga chegou");
+    r.parar(); // deliberadamente sem consumir a amostra
+    r.parar();
+    Amostra a;
+    exigeIgual(r.estado(), Estado.parado, "estado parado");
+    exige(!r.nova(a), "parar descarta amostra pendente");
+    r.iniciar();
+    exigeIgual(r.estado(), Estado.procurando, "nova sessão procura conexão");
+    exige(!r.nova(a), "reinício não entrega pose da sessão anterior");
+    celular.sendTo(pacoteVTS(0, -12, 0, 0.7), new InternetAddress("127.0.0.1", r.porta()));
+    esperar(() => r.estatisticas().validos == 2, "amostra da nova sessão chegou");
+    exige(r.nova(a), "nova sessão entrega amostra nova");
+    exigePerto(a.rot[1], -12, 1e-6, "nova pose após reinício");
+    exigeIgual(a.seq, 2UL, "sequência de recepção continua cumulativa");
+    exigeIgual(r.estatisticas().reconexoes, 0UL, "reiniciar não conta como reconexão por perda");
+    auto m = modelo();
+    auto f = fluxoPara(m, "EyeBlinkLeft");
+    f.aplicar(a);
+    exigePerto(tx(m.no), -40, 1e-3, "pose nova chega ao nó");
+}
+
+void perdaComAmostraPendente() {
+    auto celular = new UdpSocket();
+    scope (exit) celular.close();
+    celular.bind(new InternetAddress("127.0.0.1", 0));
+    auto r = new Receptor(Protocolo.vts, "127.0.0.1", "127.0.0.1", 0,
+        (cast(InternetAddress) celular.localAddress).port);
+    scope (exit) r.parar();
+    r.iniciar();
+    auto destino = new InternetAddress("127.0.0.1", r.porta());
+    celular.sendTo(pacoteVTS(0, 17, 0, 0.4), destino);
+    esperar(() => r.estatisticas().validos == 1, "pacote antes da perda chegou");
+    esperar(() => r.estado() == Estado.perdido, "perda detectada sem pacote");
+    Amostra a;
+    exige(!r.nova(a), "não entregar amostra antiga quando perdido");
+    celular.sendTo(pacoteVTS(0, -9, 0, 0.8), destino);
+    esperar(() => r.estatisticas().validos == 2, "amostra após reconexão chegou");
+    exigeIgual(r.estado(), Estado.recebendo, "estado recuperado");
+    exigeIgual(r.estatisticas().reconexoes, 1UL, "reconexão única");
+    exige(r.nova(a), "nova pose recebida");
+    exigePerto(a.rot[1], -9, 1e-6, "pose atual, não antiga");
+    auto m = modelo();
+    auto f = fluxoPara(m, "EyeBlinkLeft");
+    f.aplicar(a);
+    exigePerto(tx(m.no), -30, 1e-3, "pose recuperada chega ao nó");
+}
+
+void naoFinitosSeguidosDePoseValida() {
+    auto m = modelo();
+    auto f = fluxoPara(m, "EyeBlinkLeft");
+    auto a = lerOuFalha(pacoteVTS(5, 10, 0, 0.5), true, 100);
+    f.aplicar(a);
+    auto antes = m.cabeca.value;
+    immutable olho = ty(m.olho);
+    a.ms = 116;
+    a.rot[0] = float.nan;
+    a.rot[1] = float.infinity;
+    a.formas["EyeBlinkLeft"] = -float.infinity;
+    f.aplicar(a);
+    exigeIgual(m.cabeca.value, antes, "não finitos não alteram parâmetro");
+    exigeIgual(ty(m.olho), olho, "não finito não altera o olho");
+    // O filtro continua funcional, não apenas a checagem final do SDK.
+    foreach (i; 0 .. 180) {
+        auto b = lerOuFalha(pacoteVTS(0, -15, 0, 0.9), true, 132 + i * 16);
+        f.aplicar(b);
+    }
+    exigePerto(m.cabeca.value.x, -15, 0.05, "filtro recuperado após infinito");
+    exigePerto(m.cabeca.value.y, 0, 0.05, "filtro recuperado após NaN");
+    exigePerto(ty(m.olho), 9, 0.05, "olho recuperado");
+    exige(isFinite(tx(m.no)) && isFinite(ty(m.no)), "nó permanece finito");
+}
+
+void tempoDuplicadoOuAntigo() {
+    auto m = modelo(), controle = modelo();
+    auto f = fluxoPara(m, "EyeBlinkLeft"), c = fluxoPara(controle, "EyeBlinkLeft");
+    auto a = lerOuFalha(pacoteVTS(0, 12, 0, 0.4), true, 100);
+    f.aplicar(a);
+    c.aplicar(a);
+    foreach (ms; [100L, 99L, -1L]) {
+        auto antigo = lerOuFalha(pacoteVTS(20, -25, 0, 1), true, ms);
+        f.aplicar(antigo);
+        exigeIgual(m.cabeca.value, controle.cabeca.value, "ignora tempo repetido/antigo");
+        exigeIgual(ty(m.olho), ty(controle.olho), "olho intacto");
+    }
+    auto b = lerOuFalha(pacoteVTS(2, -10, 0, 0.8), true, 116);
+    f.aplicar(b);
+    c.aplicar(b);
+    exigeIgual(m.cabeca.value, controle.cabeca.value, "estado One Euro igual ao controle");
+    exigeIgual(ty(m.olho), ty(controle.olho), "nó igual após amostra nova");
+}
+
 int main(string[] args) {
     string reportPath;
     getopt(args, "report", &reportPath);
@@ -345,6 +461,10 @@ int main(string[] args) {
         Caso("IR06", "rastreio", "sdk_aceita_nan", Tipo.achado, false, &nanNoSdk),
         Caso("IR07", "rastreio", "taxa_do_editor", Tipo.comportamento, false, &taxasDiferentes),
         Caso("IR08", "rastreio", "receptor_loopback", Tipo.comportamento, false, &receptorLoopback),
+        Caso("IR09", "rastreio", "reinicio_sem_amostra_antiga", Tipo.comportamento, false, &reinicioSemAmostraAntiga),
+        Caso("IR10", "rastreio", "reconexao_sem_pose_antiga", Tipo.comportamento, false, &perdaComAmostraPendente),
+        Caso("IR11", "rastreio", "nao_finitos_e_recuperacao", Tipo.comportamento, false, &naoFinitosSeguidosDePoseValida),
+        Caso("IR12", "rastreio", "tempo_duplicado_ou_antigo", Tipo.comportamento, false, &tempoDuplicadoOuAntigo),
     ];
     JSONValue[] rows;
     size_t failed;
@@ -365,3 +485,4 @@ int main(string[] args) {
     if (reportPath.length) write(reportPath, report.toPrettyString ~ "\n");
     return failed ? 1 : 0;
 }
+

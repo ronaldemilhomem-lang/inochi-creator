@@ -5,6 +5,7 @@ First increment (IN01-IN11): actual SDK MeshData, P03 C ABI and SDK serializatio
 Second increment (IR01-IR08, tests/integracao/source/rastreio.d): the tracking flow with the
 modules that exist, P14 phone receiver -> P13 One Euro filter -> SDK parameters and bindings,
 including the real receiver over UDP on 127.0.0.1.
+Third increment (IR09-IR12): receiver lifecycle, loss/reconnect, nonfinite inputs and sample order.
 
 Reuses the pinned Q02 build flags and P03 native CMake project, binding and logger.
 No new library or production protocol. Later IPC/Session cases remain explicit gaps.
@@ -23,7 +24,7 @@ import run_unit_tests as unit
 
 ROOT = unit.ROOT
 CASE_IDS = tuple(f"IN{i:02}" for i in range(1, 12))
-TRACKING_IDS = tuple(f"IR{i:02}" for i in range(1, 9))
+TRACKING_IDS = tuple(f"IR{i:02}" for i in range(1, 13))
 
 
 def suite_failures(suite: dict | None, ids: tuple[str, ...] = CASE_IDS, native: bool = True) -> list[str]:
@@ -145,3 +146,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

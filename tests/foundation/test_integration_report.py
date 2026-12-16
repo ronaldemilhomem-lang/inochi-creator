@@ -41,7 +41,7 @@ class IntegrationReport(unittest.TestCase):
 
 
 class TrackingReport(unittest.TestCase):
-    """Segundo incremento (IR01-IR08): sem objetos nativos, mas o mesmo rigor no resumo."""
+    """Incrementos de rastreio (IR01-IR12): sem objetos nativos, mas o mesmo rigor no resumo."""
 
     def valid(self):
         return {"result": "aprovado", "passed": len(TRACKING_IDS), "failed": 0,
@@ -56,6 +56,13 @@ class TrackingReport(unittest.TestCase):
         report = self.valid(); report["cases"][7]["passed"] = False
         self.assertTrue(suite_failures(report, TRACKING_IDS, native=False))
 
+    def test_original_eight_cases_no_longer_suffice(self):
+        report = self.valid()
+        report["cases"] = report["cases"][:8]
+        report["passed"] = 8
+        self.assertTrue(suite_failures(report, TRACKING_IDS, native=False))
+
     def test_first_increment_ids_do_not_count(self):
         self.assertTrue(suite_failures(valid(), TRACKING_IDS, native=False))
+
 
