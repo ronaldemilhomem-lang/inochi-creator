@@ -42,8 +42,9 @@ PERFEITA = [(0.15, "X"), (0.35, "D"), (0.45, "A"), (0.65, "D"), (0.75, "A"), (0.
 
 class Classes(unittest.TestCase):
     def test_classes(self):
-        self.assertEqual([t.classe(f) for f in ("_:", "p", "m", "f", "a", "&U~", "w", "dZ")],
-                         ["silencio", "bilabial", "bilabial", "labiodental", "vogal", "vogal", "semivogal", "consoante"])
+        self.assertEqual([t.classe(f) for f in ("_:", "p", "m", "f", "a", "&U~", "w", "dZ", "'i", ",aI")],
+                         ["silencio", "bilabial", "bilabial", "labiodental", "vogal", "vogal", "semivogal", "consoante",
+                          "vogal", "vogal"])
 
     def test_segmentos_contiguos_com_deslocamento(self):
         s = t.segmentos([(0.0, "a"), (0.1, "p"), (0.1, "p"), (0.2, "_")], 0.3, 0.15)

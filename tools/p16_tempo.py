@@ -150,6 +150,8 @@ def gravar_wav(caminho: Path, amostras: np.ndarray, taxa: int) -> None:
 # ---------------------------------------------------------------- verdade e métricas
 
 def classe(f: str) -> str:
+    # o eSpeak NG 1.52 marca a sílaba tônica no nome do fonema ('a, ,e); o 1.51 não
+    f = f.lstrip("'ˈ,ˌ")
     if f.startswith("_") or not f:
         return "silencio"
     if f in ("p", "b", "m"):

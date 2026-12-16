@@ -1547,9 +1547,13 @@ jobs:
             "P16_ESPEAK_LIB=$($dll.FullName)" >> $env:GITHUB_ENV
             "P16_ESPEAK_DATA=$($dados.Parent.FullName)" >> $env:GITHUB_ENV
           } else {
-            sudo apt-get update -q | Out-Null
-            sudo apt-get install -y -q libespeak-ng1 espeak-ng-data | Out-Null
-            if ($LASTEXITCODE) { throw 'apt-get install do eSpeak NG falhou' }
+            # o Ubuntu 24.04 tem o 1.51; o piloto usou o 1.52.0, que vem no espeakng-loader (só teste)
+            python -m pip install -q --disable-pip-version-check espeakng-loader==0.2.4
+            if ($LASTEXITCODE) { throw 'pip install do espeakng-loader falhou' }
+            $lib = python -c "import espeakng_loader as e; print(e.get_library_path())"
+            $dados = python -c "import espeakng_loader as e; print(e.get_data_path())"
+            "P16_ESPEAK_LIB=$lib" >> $env:GITHUB_ENV
+            "P16_ESPEAK_DATA=$((Get-Item $dados).Parent.FullName)" >> $env:GITHUB_ENV
           }
           $exe = Get-ChildItem "$t/rhubarb" -Recurse -File | Where-Object { $_.Name -in 'rhubarb', 'rhubarb.exe' } | Select-Object -First 1
           if (-not $IsWindows) { chmod +x $exe.FullName }
