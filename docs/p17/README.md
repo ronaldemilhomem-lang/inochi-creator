@@ -85,3 +85,14 @@ A composição renderizada com modos especiais não é validada pelo round-trip 
 Nenhum código da interface foi integrado; não se aprova a escolha de biblioteca, as
 obrigações de distribuição ou a P17 até fechar as evidências das bibliotecas e a decisão
 sobre composição/recursos na P20/J03.
+
+### Resultado da matriz no CI 49770286580
+
+Windows-2022 e Ubuntu 24.04: 16/16 testes e 8/8 arquivos classificados como previsto
+por sistema, sem problemas reportados. Os três PSDs RGB8 planos do ag-psd são candidatos
+à rota legada; os três do PhotoshopAPI foram identificados como incompatíveis por ZIP.
+O documento avançado com máscara é incompatível e o controle sem máscara exige revisão
+por grupo oculto e Hue. Os dois round-trips avançados do ag-psd passaram com comparação
+exata de metadados e buffers, incluindo a máscara. Não significa que o editor atual
+consiga renderizar esses recursos. [Resumo baseado nos logs](medicoes-ci-49770286580.json) ·
+[Execução e artefatos](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/49770286580).
