@@ -25,7 +25,7 @@ class Registro(unittest.TestCase):
         r = p.conferir()
         self.assertEqual(r["erros"], [])
         self.assertFalse(r["pronto_para_g0"])
-        self.assertEqual(r["etapas_abertas"], ["P15", "P16", "P17", "P18", "P19"])
+        self.assertEqual(r["etapas_abertas"], ["P16", "P17", "P18", "P19"])
 
     def erros(self, reg: dict) -> list[str]:
         return p.conferir(registro=reg)["erros"]
@@ -59,8 +59,8 @@ class Registro(unittest.TestCase):
         self.assertTrue(any("sem motivo" in e for e in self.erros(reg)))
 
     def test_estado_da_etapa_tem_de_bater_com_o_plano(self):
-        reg = registro(); reg["etapas"]["P15"]["estado"] = "concluida"
-        self.assertTrue(any("P15" in e for e in self.erros(reg)))
+        reg = registro(); reg["etapas"]["P19"]["estado"] = "concluida"
+        self.assertTrue(any("P19" in e for e in self.erros(reg)))
         reg = registro(); reg["etapas"]["P17"]["estado"] = "aguardando_teste_do_dono"
         self.assertTrue(any("Codex" in e for e in self.erros(reg)))
         reg = registro(); del reg["etapas"]["P09"]

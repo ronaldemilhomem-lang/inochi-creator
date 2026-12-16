@@ -18,7 +18,7 @@
   "P12": {"estado": "concluida", "resumo": "MediaPipe Pose lite (full opcional) e Hand Landmarker."},
   "P13": {"estado": "concluida", "resumo": "One Euro próprio em D; sem biblioteca nova."},
   "P14": {"estado": "concluida", "resumo": "Receptor de celular próprio em D; substitui o facetrack-d na I01/I03 (regra A07: ADR na troca)."},
-  "P15": {"estado": "aguardando_teste_do_dono", "resumo": "Spout2 SDK; falta o teste de 1 h no PC do dono com OBS."},
+  "P15": {"estado": "concluida", "resumo": "Spout2 SDK 2.007.018; teste de 1 h do dono no OBS aprovado em 15/12/2026."},
   "P16": {"estado": "aguardando_codex", "resumo": "Sincronização labial (PR #20, Codex)."},
   "P17": {"estado": "aguardando_codex", "resumo": "Importação PSD (Codex)."},
   "P18": {"estado": "aguardando_codex", "resumo": "Mídia (Codex)."},
