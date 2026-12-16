@@ -17,7 +17,11 @@ Regras:
   licença que exige avaliação (LGPL, GPL) precisa da avaliação escrita;
 - fonte que é texto (workflow, BASE.lock): cada versão, commit e SHA-256 do registro tem de aparecer
   nela; SHA-256 de um arquivo deste repositório é recalculado;
-- G0 só pode estar aprovado com todas as etapas concluídas e com quem aprovou e quando.
+- G0 só pode estar aprovado com todas as predecessoras concluídas, sem candidatas
+  ou pendências anteriores ao G0, e com quem aprovou e data ISO.
+- Pendência posterior precisa apontar para uma etapa que depende de P20; o
+  inventário mínimo, os commits DUB e o SBOM da P01 não podem perder linhas.
+- O aceite da P15 é em modo CPU; não inventar aprovação da textura GPU.
 
 Saída 0 com o registro consistente. "pronto_para_g0" diz se dá para pedir a aprovação.
 
@@ -27,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+from datetime import date
 import hashlib
 import json
 from pathlib import Path
@@ -40,10 +45,125 @@ FONTE_TEXTO = (".yml", ".yaml", ".lock", ".sh")
 NO_PRODUTO = ("adotar", "algoritmo_adaptado")
 ESTADOS = ("concluida", "aguardando_teste_do_dono", "aguardando_codex")
 CODEX = ("P16", "P17", "P18")
+# Identidades já inventariadas por P01–P19. Uma rejeição ou troca mantém
+# a linha histórica; não pode simplesmente desaparecer do registro.
+IDS_MINIMOS = frozenset((
+    "base-dub-diretas", "cdt", "clipper2", "earcut", "libigl", "eigen",
+    "nijilive-path", "opentoonz-plastic", "godot-ik", "box2d", "pbd",
+    "cgltf", "fastgltf", "raylib", "mediapipe", "mediapipe-face",
+    "openseeface", "mediapipe-pose-maos", "makehuman-base", "spout2",
+    "rhubarb", "espeak-ng", "psd-d-patch-p17", "ag-psd", "photoshopapi", "ffmpeg",
+))
+MODO_PENDENCIA = ("antes_g0", "depois_g0")
 SHA1 = re.compile(r"^[0-9a-f]{40}$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 # Nomes livres usados nos arquivos da base -> SPDX.
-APELIDOS = {"BSD 2-clause": "BSD-2-Clause", "Boost": "BSL-1.0", "Zlib": "Zlib", "MIT": "MIT", "BSL-1.0": "BSL-1.0"}
+APELIDOS = {"bsd 2-clause": "BSD-2-Clause", "bsd-2-clause": "BSD-2-Clause",
+            "boost": "BSL-1.0"}
+
+
+def normalizar_licenca(licenca: str) -> str:
+    return APELIDOS.get(licenca.lower(), licenca)
+
+
+def depende_de(etapas: dict, etapa: str, alvo: str) -> bool:
+    """Só vale deferir pendência para uma etapa que depende do gate."""
+    visitar, vistos = [etapa], set()
+    while visitar:
+        atual = visitar.pop()
+        if atual in vistos:
+            continue
+        vistos.add(atual)
+        filhos = [x for x in etapas.get(atual, {}).get("depende_de", "").split(";") if x]
+        if alvo in filhos:
+            return True
+        visitar.extend(filhos)
+    return False
+
+
+def conferir_base_dub(raiz: Path, diretas: list[dict], aprovadas: set[str]) -> list[str]:
+    erros = []
+    lock = json.loads((raiz / "BASE.lock").read_text(encoding="utf-8"))
+    pacotes = lock["dub_dependencies"]
+    indice = {p["name"]: p for p in pacotes}
+    if len(indice) != len(pacotes):
+        erros.append("base-dub-diretas: pacote repetido no BASE.lock")
+    nomes = [d["pacote"] for d in diretas]
+    minimo = {"psd-d", "inmath", "kra-d", "tinyfiledialogs", "facetrack-d",
+              "bindbc-sdl", "dcv:core", "i18n-d", "i2d-imgui", "inochi2d",
+              "mir-linux-kernel", "dportals"}
+    if not minimo.issubset(nomes) or len(nomes) != len(set(nomes)):
+        erros.append("base-dub-diretas: inventário direto incompleto ou duplicado")
+    for linha in diretas:
+        nome = linha["pacote"]
+        spdx = normalizar_licenca(linha["licenca_declarada"])
+        if spdx not in aprovadas:
+            erros.append(f"base-dub-diretas: {nome} com licença {spdx!r} fora da política")
+        fixado = indice.get(nome.split(":")[0])
+        if not fixado:
+            erros.append(f"base-dub-diretas: {nome} ausente no BASE.lock")
+            continue
+        if not SHA1.fullmatch(linha["commit"]) or linha["commit"] != fixado["commit"]:
+            erros.append(f"base-dub-diretas: {nome} commit diferente do BASE.lock")
+        if linha["versao_fixada_A04"] != fixado["version"]:
+            erros.append(f"base-dub-diretas: {nome} versão diferente do BASE.lock")
+        if spdx != normalizar_licenca(fixado["license_declared"]):
+            erros.append(f"base-dub-diretas: {nome} licença diferente do BASE.lock")
+    return erros
+
+
+def conferir_sbom_base(lock: dict, sbom: dict) -> tuple[list[str], dict]:
+    """Rastreabilidade da base P01; não é o SBOM do futuro produto."""
+    erros = []
+    itens = sbom.get("packages", [])
+    ids = [p.get("SPDXID") for p in itens]
+    if sbom.get("spdxVersion") != "SPDX-2.3" or len(ids) != len(set(ids)):
+        erros.append("SBOM P01: versão inválida ou SPDXID repetido")
+    indice = {p.get("SPDXID"): p for p in itens}
+    pacotes = lock["dub_dependencies"]
+    nomes = {p["name"] for p in pacotes}
+    if len(nomes) != len(pacotes):
+        erros.append("SBOM P01: dependências repetidas no lock")
+    extras = {i for i in indice if isinstance(i, str) and i.startswith("SPDXRef-dub-")} - {
+        "SPDXRef-dub-" + nome for nome in nomes}
+    if extras:
+        erros.append(f"SBOM P01: pacotes DUB fora do lock {sorted(extras)}")
+    conferidos = 0
+    for dep in pacotes:
+        nome = dep["name"]
+        p = indice.get("SPDXRef-dub-" + nome)
+        if not p:
+            erros.append(f"SBOM P01: {nome} ausente")
+        elif (p.get("name") != nome or p.get("versionInfo") != dep["version"]
+              or p.get("downloadLocation") != f"git+{dep['repository']}@{dep['commit']}"):
+            erros.append(f"SBOM P01: {nome} versão, origem ou commit divergente")
+        else:
+            conferidos += 1
+    return erros, {"pacotes_spdx_base": len(itens), "dub_fixadas": len(pacotes),
+                   "dub_conferidas": conferidos, "escopo": "base P01; não é SBOM final do produto"}
+
+
+def conferir_cpu_spout(raiz: Path, d: dict, etapas: dict) -> list[str]:
+    """Confronta o registro de aceitação CPU com a evidência já aprovada na P15."""
+    if etapas["P15"]["status"] != "concluido":
+        return []
+    v = d.get("validacao_cpu")
+    if not isinstance(v, dict):
+        return ["spout2: P15 concluída sem registro da validação CPU"]
+    try:
+        rel = json.loads((raiz / v["arquivo"]).read_text(encoding="utf-8"))
+        s = rel["sessao"]
+        valores = {"modo_cpu": s["spout"]["modo_cpu"], "minutos": s["minutos"],
+                   "quadros": s["quadros"], "falhas_envio": s["falhas_envio"]}
+        if (v.get("modo_cpu") is not True or valores["modo_cpu"] is not True
+                or any(v.get(campo) != valor for campo, valor in valores.items())
+                or valores["falhas_envio"] != 0 or s["editor_rc"] != 0
+                or s["spout"]["versao_sdk"] != d.get("versao")
+                or not (raiz / v["aceite"]).is_file()):
+            return ["spout2: validação CPU incompatível com a evidência P15"]
+    except (OSError, KeyError, TypeError, ValueError):
+        return ["spout2: evidência de validação CPU ausente ou inválida"]
+    return []
 
 
 def plano(raiz: Path) -> dict[str, dict]:
@@ -104,13 +224,13 @@ def conferir_dependencia(raiz: Path, d: dict, pol: dict, etapas_plano: dict) -> 
     except (KeyError, TypeError, IndexError) as e:
         return erros + [f"{nome}: fonte {d.get('fonte')!r}: {e}"]
     aprovadas = set(pol["aprovadas"])
+    if nome == "base-dub-diretas" and d["fonte"] != "docs/dependencias-diretas.csv":
+        return erros + ["base-dub-diretas: inventário de origem incorreto"]
     if isinstance(fonte, list):  # dependencias-diretas.csv
-        for linha in fonte:
-            spdx = APELIDOS.get(linha["licenca_declarada"], linha["licenca_declarada"])
-            if spdx not in aprovadas:
-                erros.append(f"{nome}: {linha['pacote']} com licença {linha['licenca_declarada']!r} fora da política")
-            if not SHA1.match(linha["commit"]):
-                erros.append(f"{nome}: {linha['pacote']} sem commit fixado")
+        if d.get("id") != "base-dub-diretas":
+            erros.append(f"{nome}: fonte CSV inesperada")
+        else:
+            erros += conferir_base_dub(raiz, fonte, aprovadas)
         fonte = None
     elif isinstance(fonte, str):  # constante de um .py
         if d.get("commit") != fonte:
@@ -181,6 +301,24 @@ def conferir_dependencia(raiz: Path, d: dict, pol: dict, etapas_plano: dict) -> 
             erros.append(f"{nome}: entra_em {d.get('entra_em')!r} não é etapa do plano")
     if d.get("decisao") in ("rejeitada", "so_teste", "alternativa", "plano_b") and not d.get("motivo"):
         erros.append(f"{nome}: sem motivo")
+    pendencia = d.get("pendencia")
+    portao = d.get("portao_pendencia")
+    resolucao = d.get("etapa_resolucao")
+    if pendencia:
+        if portao not in MODO_PENDENCIA:
+            erros.append(f"{nome}: pendência sem classificação do portão")
+        elif portao == "depois_g0":
+            if (not resolucao or resolucao not in etapas_plano
+                    or not depende_de(etapas_plano, resolucao, "P20")):
+                erros.append(f"{nome}: pendência posterior deve apontar para etapa que depende da P20")
+            if etapas_plano.get(resolucao, {}).get("status") == "concluido":
+                erros.append(f"{nome}: pendência atribuída a etapa posterior já concluída")
+        elif resolucao:
+            erros.append(f"{nome}: pendência anterior ao G0 não usa etapa_resolucao")
+    elif portao or resolucao:
+        erros.append(f"{nome}: classificação sem pendência")
+    if nome == "spout2":
+        erros += conferir_cpu_spout(raiz, d, etapas_plano)
     return erros
 
 
@@ -189,7 +327,23 @@ def conferir(raiz: Path = ROOT, registro: dict | None = None) -> dict:
     etapas_plano = plano(raiz)
     pol = politica(raiz)
     erros = []
-    previas = [e for e in etapas_plano["P20"]["depende_de"].split(";") if e.startswith("P")]
+    try:
+        sbom_path = raiz / "docs/licencas/sbom-windows-x64.spdx.json"
+        sbom_bytes = sbom_path.read_bytes()
+        lock = json.loads((raiz / "BASE.lock").read_text(encoding="utf-8"))
+        falhas_sbom, resumo_sbom = conferir_sbom_base(lock, json.loads(sbom_bytes))
+        erros += falhas_sbom
+        resumo_sbom["sha256"] = hashlib.sha256(sbom_bytes).hexdigest()
+    except (OSError, ValueError, KeyError, TypeError):
+        erros.append("SBOM P01: base ou lock ausente/inválido")
+        resumo_sbom = None
+    todas_previas = etapas_plano["P20"]["depende_de"].split(";")
+    previas = [e for e in todas_previas if e.startswith("P")]
+    if reg.get("schema_version") != 1 or reg.get("etapa") != "P20":
+        erros.append("registro: esquema ou etapa incompatível")
+    extras = set(reg.get("etapas", {})) - set(previas)
+    if extras:
+        erros.append(f"etapas fora das predecessoras P da P20: {sorted(extras)}")
     for e in previas:
         info = reg.get("etapas", {}).get(e)
         if info is None:
@@ -207,34 +361,64 @@ def conferir(raiz: Path = ROOT, registro: dict | None = None) -> dict:
         if not str(info.get("resumo", "")).strip():
             erros.append(f"{e}: sem resumo")
     ids = [d.get("id") for d in reg.get("dependencias", [])]
+    if any(not isinstance(i, str) or not i.strip() for i in ids):
+        erros.append("dependência sem id válido")
+        reg = {**reg, "dependencias": [d for d in reg["dependencias"]
+                                      if isinstance(d.get("id"), str) and d["id"].strip()]}
+        ids = [d["id"] for d in reg["dependencias"]]
     if len(ids) != len(set(ids)):
         erros.append("ids repetidos em dependencias")
+    ausentes = IDS_MINIMOS - set(ids)
+    if ausentes:
+        erros.append(f"dependências mínimas ausentes: {sorted(ausentes)}")
     for d in reg.get("dependencias", []):
         erros += conferir_dependencia(raiz, d, pol, etapas_plano)
         if d.get("decisao") == "candidata" and reg.get("etapas", {}).get(d.get("etapa"), {}).get("estado") == "concluida":
             erros.append(f"{d.get('id')}: candidata em etapa concluída (vira adotar, alternativa ou rejeitada)")
-        if d.get("etapa") in reg.get("etapas", {}) and d.get("etapa") not in previas:
+        if d.get("etapa") not in previas:
             erros.append(f"{d.get('id')}: etapa {d.get('etapa')} não é predecessora da P20")
-    abertas = sorted(e for e in previas if reg.get("etapas", {}).get(e, {}).get("estado") != "concluida")
+    abertas = sorted(e for e in todas_previas if etapas_plano.get(e, {}).get("status") != "concluido"
+                     or (e in previas and reg.get("etapas", {}).get(e, {}).get("estado") != "concluida"))
     g0 = reg.get("gate_g0", {})
-    if g0.get("estado") == "aprovado":
-        if abertas:
-            erros.append(f"G0 aprovado com etapas abertas: {abertas}")
-        if not (g0.get("aprovado_por") and g0.get("data")):
-            erros.append("G0 aprovado sem quem e quando")
+    estado_g0 = g0.get("estado")
+    if estado_g0 not in ("pendente", "aprovado"):
+        erros.append("G0: estado inválido")
     no_produto = [d["id"] for d in reg.get("dependencias", []) if d.get("decisao") in NO_PRODUTO]
     pendencias = {d["id"]: d["pendencia"] for d in reg.get("dependencias", []) if d.get("pendencia")}
+    bloqueios = {d["id"]: d["pendencia"] for d in reg.get("dependencias", [])
+                 if d.get("pendencia") and d.get("portao_pendencia") != "depois_g0"}
+    posteriores = {d["id"]: {"pendencia": d["pendencia"], "etapa": d.get("etapa_resolucao")}
+                   for d in reg.get("dependencias", [])
+                   if d.get("pendencia") and d.get("portao_pendencia") == "depois_g0"}
     candidatas = [d["id"] for d in reg.get("dependencias", []) if d.get("decisao") == "candidata"]
-    if g0.get("estado") == "aprovado" and candidatas:
-        erros.append(f"G0 aprovado com candidatas: {candidatas}")
+    if estado_g0 == "aprovado":
+        if abertas:
+            erros.append(f"G0 aprovado com etapas abertas: {abertas}")
+        if not isinstance(g0.get("aprovado_por"), str) or not g0["aprovado_por"].strip():
+            erros.append("G0 aprovado sem quem")
+        try:
+            if date.fromisoformat(g0.get("data", "")).isoformat() != g0["data"]:
+                raise ValueError("data não canônica")
+        except (KeyError, TypeError, ValueError):
+            erros.append("G0 aprovado sem data ISO válida")
+        if candidatas:
+            erros.append(f"G0 aprovado com candidatas: {candidatas}")
+        if bloqueios:
+            erros.append(f"G0 aprovado com pendências anteriores ao gate: {sorted(bloqueios)}")
+    elif g0.get("aprovado_por") or g0.get("data"):
+        erros.append("G0 pendente com metadados de aprovação")
     return {"erros": erros, "etapas_abertas": abertas, "no_produto": no_produto, "candidatas": candidatas,
-            "pendencias": pendencias, "pronto_para_g0": not erros and not abertas and not candidatas,
-            "g0": g0.get("estado")}
+            "pendencias": pendencias, "bloqueios_g0": bloqueios, "pendencias_posteriores": posteriores,
+            "sbom_base": resumo_sbom,
+            "pronto_para_g0": not erros and not abertas and not candidatas and not bloqueios,
+            "g0": estado_g0}
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--output", type=Path)
+    p.add_argument("--require-ready", action="store_true",
+                   help="exige prontidão para G0; saída 2 se consistente mas bloqueado")
     a = p.parse_args(argv)
     r = conferir()
     texto = json.dumps(r, ensure_ascii=False, indent=1)
@@ -242,7 +426,9 @@ def main(argv: list[str] | None = None) -> int:
         a.output.parent.mkdir(parents=True, exist_ok=True)
         a.output.write_text(texto + "\n", encoding="utf-8")
     print(texto)
-    return 1 if r["erros"] else 0
+    if r["erros"]:
+        return 1
+    return 2 if a.require_ready and not r["pronto_para_g0"] else 0
 
 
 if __name__ == "__main__":

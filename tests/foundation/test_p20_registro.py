@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -112,6 +113,116 @@ class Candidatas(unittest.TestCase):
             e["estado"] = "concluida"
         reg["gate_g0"] = {"estado": "aprovado", "aprovado_por": "dono", "data": "2026-12-16"}
         self.assertTrue(any("G0 aprovado com candidatas" in e for e in self.erros(reg)))
+
+
+class PortaoG0(unittest.TestCase):
+    def conferir(self, reg=None):
+        return p.conferir(registro=reg or registro())
+
+    def fixture_fechada(self):
+        # Só uma fixture; não muda o plano ou as decisões reais.
+        reg = registro()
+        plano = p.plano(p.ROOT)
+        for e in plano["P20"]["depende_de"].split(";"):
+            plano[e]["status"] = "concluido"
+        for info in reg["etapas"].values():
+            info["estado"] = "concluida"
+        for d in reg["dependencias"]:
+            if d["decisao"] == "candidata":
+                d["decisao"] = "alternativa"
+                d["motivo"] = "fixture de fechamento, não decisão real"
+            if d.get("portao_pendencia") == "antes_g0":
+                d.pop("pendencia")
+                d.pop("portao_pendencia")
+        return reg, plano
+
+    def test_rascunho_real_bloqueado_e_cpu_preservada(self):
+        r = self.conferir()
+        self.assertEqual(r["erros"], [])
+        self.assertEqual(len(r["bloqueios_g0"]), 7)
+        self.assertEqual(r["pendencias_posteriores"]["spout2"]["etapa"], "I06")
+        self.assertFalse(r["pronto_para_g0"])
+        self.assertEqual(r["sbom_base"]["dub_conferidas"], 38)
+
+    def test_pendencia_bloqueia_mesmo_com_predecessoras_fechadas(self):
+        reg, plano = self.fixture_fechada()
+        d = dep(reg, "mediapipe")
+        d["pendencia"], d["portao_pendencia"] = "fonte ainda não fixada", "antes_g0"
+        with patch.object(p, "plano", return_value=plano):
+            r = self.conferir(reg)
+            self.assertEqual(r["erros"], [])
+            self.assertFalse(r["pronto_para_g0"])
+            reg["gate_g0"] = {"estado": "aprovado", "data": "2026-12-16", "aprovado_por": "fixture"}
+            self.assertTrue(any("pendências anteriores" in e for e in self.conferir(reg)["erros"]))
+
+    def test_posterior_nao_cria_dependencia_circular(self):
+        reg, plano = self.fixture_fechada()
+        with patch.object(p, "plano", return_value=plano):
+            r = self.conferir(reg)
+            self.assertTrue(r["pronto_para_g0"])
+            self.assertEqual(r["erros"], [])
+            dep(reg, "spout2")["etapa_resolucao"] = "P19"
+            self.assertTrue(any("depende da P20" in e for e in self.conferir(reg)["erros"]))
+
+    def test_a06_ainda_aberta_impede_g0(self):
+        reg, plano = self.fixture_fechada()
+        plano["A06"]["status"] = "em_andamento"
+        with patch.object(p, "plano", return_value=plano):
+            self.assertEqual(self.conferir(reg)["etapas_abertas"], ["A06"])
+            self.assertFalse(self.conferir(reg)["pronto_para_g0"])
+
+    def test_omissao_de_item_e_classificacao_invalida(self):
+        reg = registro()
+        reg["dependencias"].remove(dep(reg, "rhubarb"))
+        self.assertTrue(any("mínimas ausentes" in e for e in self.conferir(reg)["erros"]))
+        reg = registro()
+        del dep(reg, "mediapipe")["portao_pendencia"]
+        self.assertTrue(any("sem classificação" in e for e in self.conferir(reg)["erros"]))
+
+    def test_metadados_do_gate(self):
+        reg, plano = self.fixture_fechada()
+        with patch.object(p, "plano", return_value=plano):
+            reg["gate_g0"] = {"estado": "aprovado", "data": "2026-02-30", "aprovado_por": " "}
+            self.assertTrue(any("data ISO" in e for e in self.conferir(reg)["erros"]))
+            self.assertTrue(any("sem quem" in e for e in self.conferir(reg)["erros"]))
+            reg["gate_g0"] = {"estado": "talvez"}
+            self.assertTrue(any("estado inválido" in e for e in self.conferir(reg)["erros"]))
+
+    def test_gpu_nao_substitui_validacao_cpu(self):
+        reg = registro()
+        dep(reg, "spout2")["validacao_cpu"]["modo_cpu"] = False
+        self.assertTrue(any("validação CPU incompatível" in e for e in self.conferir(reg)["erros"]))
+        reg = registro()
+        dep(reg, "spout2")["validacao_cpu"]["quadros"] = 123
+        self.assertTrue(any("validação CPU incompatível" in e for e in self.conferir(reg)["erros"]))
+
+    def test_sbom_perde_item_ou_versao(self):
+        lock = json.loads((p.ROOT / "BASE.lock").read_text(encoding="utf-8"))
+        sbom = json.loads((p.ROOT / "docs/licencas/sbom-windows-x64.spdx.json").read_text(encoding="utf-8"))
+        base_id = "SPDXRef-dub-psd-d"
+        sbom["packages"] = [d for d in sbom["packages"] if d["SPDXID"] != base_id]
+        erros, info = p.conferir_sbom_base(lock, sbom)
+        self.assertTrue(any("psd-d ausente" in e for e in erros))
+        self.assertEqual(info["dub_conferidas"], 37)
+        item = next(d for d in sbom["packages"] if d["SPDXID"] == "SPDXRef-dub-inmath")
+        item["versionInfo"] = "0.0.0"
+        self.assertTrue(any("inmath" in e for e in p.conferir_sbom_base(lock, sbom)[0]))
+
+    def test_id_ausente_e_fonte_trocada(self):
+        reg = registro()
+        del dep(reg, "cdt")["id"]
+        self.assertTrue(any("sem id" in e for e in self.conferir(reg)["erros"]))
+        reg = registro()
+        dep(reg, "base-dub-diretas")["fonte"] = "BASE.lock"
+        self.assertTrue(any("origem incorreto" in e for e in self.conferir(reg)["erros"]))
+
+    def test_diretas_divergem_do_lock(self):
+        import csv
+        with (p.ROOT / "docs/dependencias-diretas.csv").open(encoding="utf-8") as f:
+            diretas = list(csv.DictReader(f))
+        diretas[0]["commit"] = "0" * 40
+        self.assertTrue(any("commit diferente" in e for e in
+                            p.conferir_base_dub(p.ROOT, diretas, set(p.politica(p.ROOT)["aprovadas"]))))
 
 
 if __name__ == "__main__":

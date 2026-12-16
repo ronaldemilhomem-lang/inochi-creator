@@ -1,10 +1,9 @@
 # P20 — rascunho do registro de dependências
 
-**A P20 ainda não começou no plano** (`docs/dependencias.csv`: pendente). O validador do plano não
-deixa iniciar uma etapa antes das predecessoras, e P15 a P19 ainda estão abertas: P15 e P19
-esperam os testes do dono, P16 a P18 estão com o Codex. Em 15/12/2026 o dono pediu para seguir
-sem esperar os testes; por isso este rascunho junta já o que as etapas concluídas decidiram. Ele
-não aprova nada.
+A P20 segue pendente até o fechamento de P16–P19. A P15 já foi aceita
+com transporte Spout2 por CPU. A sessão de 56 minutos registrou 100.566 quadros
+e nenhuma falha de envio. A contagem de perdas do OBS ficou sem informação.
+A I06 reúne os ajustes de desempenho. O transporte por textura na GPU é opcional.
 
 - `registro.json`: cada dependência escolhida (ou rejeitada, ou plano B) pelas etapas P01–P19,
   com commit ou SHA-256, licença SPDX, obrigações, plano B e a etapa em que entra no produto.
@@ -12,9 +11,9 @@ não aprova nada.
   versão, licença e SHA-256 iguais), contra a política de licenças da P01
   (`docs/licencas/inventario.json`) e contra o estado das etapas no plano. Roda no CI em todo push.
 
-Hoje: 12 itens entram no produto (10 bibliotecas ou modelos, contando as 12 dependências DUB da
-base como um, e 2 algoritmos reescritos), 1 plano B, 1 alternativa, 5 rejeitados e 1 só de teste (sem contar as candidatas da P16–P18). Todas as licenças estão na política aprovada; três
-são MPL-2.0 (CDT, libigl, Eigen), com a obrigação por arquivo anotada.
+O registro cobre 26 itens. Há 10 escolhas de adoção, 2 algoritmos adaptados,
+4 candidatas, 1 plano B, 2 alternativas, 5 rejeições e 2 itens exclusivos de teste.
+As 12 dependências diretas da base formam uma entrada agrupada.
 
 **Candidatas da P16–P18 (16/12/2026).** As etapas do Codex ainda estão abertas, mas o que elas
 mediram já está no registro com a decisão `candidata`: versão, SHA-256, licença, obrigações,
@@ -37,5 +36,18 @@ Pendências que impedem pedir o G0 (aprovação do dono):
   código, com commit fixado (I01/J05);
 - modelos `.task` do MediaPipe: cobertura da licença do pacote (J05).
 
-Quando P15–P19 fecharem, a P20 passa a `em_andamento`, o registro ganha as linhas do Codex e o
-SBOM do produto, e o dono aprova o G0 (`gate_g0`).
+## Verificação automática
+
+Execute `python tools/p20_registro.py --output build/p20.json` na raiz.
+A saída 0 indica consistência. Com `--require-ready`, a saída 2 identifica
+um registro consistente com pendências. A saída 1 indica inconsistência.
+
+O relatório compara as 12 dependências diretas com BASE.lock e confere a origem,
+a versão e o commit das 38 dependências DUB no inventário SPDX da P01.
+O SBOM do produto final ainda precisa ser gerado.
+
+A classificação proposta usa `antes_g0` para os itens que precisam de decisão
+antes da aprovação e `depois_g0` para acompanhamento em etapa posterior.
+Essa segunda categoria exige uma etapa aberta que dependa de P20.
+As quatro candidatas também aparecem entre as sete pendências anteriores ao G0.
+O relatório de prontidão não concede aprovação. A decisão continua com o dono.
