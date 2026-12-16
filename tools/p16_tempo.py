@@ -43,8 +43,13 @@ import wave
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import p16_bilabial  # noqa: E402
+
 PILOTO_COMMIT = "b9288f73973db02067b0969e982f37f2f026b591"
 VOZES = ("pt-br+m3", "pt-br+f3")   # as do piloto
+# vozes que não foram usadas para escolher os limiares de tools/p16_bilabial.py (conferência)
+VOZES_CONFERENCIA = ("pt-br+m1", "pt-br+m7", "pt-br+f1", "pt-br+f4", "pt")
 PAUSA_PONTAS_S = 0.15                # o piloto põe 150 ms de silêncio em cada ponta
 PASSO_S = 0.01
 LAG_MAX_S = 0.25
@@ -61,6 +66,8 @@ ABERTA_MIN = 0.5
 # metas provisórias desta medição (a meta do plano é a dos avaliadores: 80% coerente)
 META_ATRASO_ABS_MS = 45        # ~1 quadro a 24 FPS: acima disso a boca "descola" do som
 META_BILABIAL_PCT = 80
+META_VOGAL_FECHADA_PCT = 5     # boca fechada no meio de vogal: no máximo 5% do tempo das vogais
+META_PAUSAS_PCT = 80
 
 
 # ---------------------------------------------------------------- eSpeak NG pela biblioteca
@@ -179,8 +186,8 @@ def ajustar_oclusivas(segs: list[dict], audio: np.ndarray, taxa: int, deslocamen
     """O evento de fonema do eSpeak para p/b marca a soltura (o estouro), e o silêncio da oclusão
     (lábios fechados) fica no fim do fonema anterior. Aqui a oclusão vira parte do p/b: volta do
     evento enquanto o áudio está abaixo de 10% do RMS p95 do clipe (no máximo 150 ms), e o p/b
-    passa a ter "fechado_ate" = instante da soltura. Oclusão sem silêncio medível (b sonoro) fica
-    com 50 ms, no mínimo. Para m, a boca fica fechada no fonema todo."""
+    passa a ter "fechado_ate" = instante da soltura. No b sonoro o evento marca o começo da oclusão
+    (conferido no áudio: grave e fraco depois do evento), e o b fechado é o próprio intervalo. Para m, a boca fica fechada no fonema todo."""
     passo = max(1, int(taxa * 0.005))
     x = audio.astype(np.float64)
     rms = np.array([np.sqrt(np.mean(x[i:i + passo] ** 2)) for i in range(0, max(1, len(x) - passo), passo)])
@@ -198,7 +205,12 @@ def ajustar_oclusivas(segs: list[dict], audio: np.ndarray, taxa: int, deslocamen
         while j > 0 and k - j < 30 and rms[min(j - 1, len(rms) - 1)] < limiar:
             j -= 1
         ini = j * passo / taxa + deslocamento
-        # b sonoro (ou p sem silêncio claro): a oclusão não some do áudio; usa 50 ms, a duração típica
+        if s["fonema"] == "b" and ev + deslocamento - ini < 0.02:
+            # b sonoro: no eSpeak o evento do b marca o começo da oclusão (a "barra de voz", grave e
+            # fraca), e não a soltura, como no p. Os lábios ficam fechados no intervalo do próprio b.
+            s["fechado_ini"], s["fechado_ate"] = s["ini"], s["fim"]
+            continue
+        # p sem silêncio claro: usa 50 ms, a duração típica da oclusão
         ini = min(ini, ev + deslocamento - OCLUSAO_PADRAO_S)
         if i > 0 and ini < s["ini"]:
             ini = max(ini, out[i - 1]["ini"] + 0.01)
@@ -267,6 +279,18 @@ def medir(verdade: list[dict], trilha: dict) -> dict:
         bil.append({"fonema": s["fonema"], "fechou": bool(perto), "erro_ms": None if erro is None else round(erro, 1)})
     por_fonema = {f: f"{sum(b['fechou'] for b in bil if b['fonema'] == f)}/{sum(b['fonema'] == f for b in bil)}"
                   for f in sorted({b["fonema"] for b in bil})}
+    # o outro lado: boca fechada onde devia estar aberta (vogal) e em n/nh, que soam como m
+    def tempo_fechado(classe_ou_fonemas) -> float | None:
+        alvo = [x for x in verdade if (x["classe"] == classe_ou_fonemas if isinstance(classe_ou_fonemas, str)
+                                       else x["fonema"].lstrip("',") in classe_ou_fonemas)]
+        tot = sum(x["fim"] - x["ini"] for x in alvo)
+        if tot <= 0:
+            return None
+        f = sum(max(0.0, min(c["fim"], x["fim"]) - max(c["ini"], x["ini"])) for x in alvo for c in cues
+                if c["forma"] in FECHADAS)
+        return 100 * f / tot
+    vogal_fechada = tempo_fechado("vogal")
+    n_fechado = tempo_fechado(("n", "J", "n^"))
     # pausas internas (não as pontas): a trilha tem de voltar ao repouso
     internas = [s for s in verdade if s["classe"] == "silencio" and s["fim"] - s["ini"] >= PAUSA_MIN_S
                 and fala and fala[0]["ini"] < s["ini"] < fala[-1]["fim"]]
@@ -277,7 +301,9 @@ def medir(verdade: list[dict], trilha: dict) -> dict:
             "ultimo_fechamento_ms": None if ultimo is None else round(ultimo, 1),
             "bilabiais": len(bil), "bilabiais_fechadas": sum(b["fechou"] for b in bil), "bilabiais_por_fonema": por_fonema,
             "bilabial_erro_ms": [b["erro_ms"] for b in bil if b["erro_ms"] is not None],
-            "pausas_internas": len(pausas), "pausas_detectadas": sum(pausas), "intervalos": len(cues)}
+            "pausas_internas": len(pausas), "pausas_detectadas": sum(pausas), "intervalos": len(cues),
+            "vogal_fechada_pct": None if vogal_fechada is None else round(vogal_fechada, 2),
+            "n_fechado_pct": None if n_fechado is None else round(n_fechado, 1)}
 
 
 def pct(v: list[float], p: float):
@@ -309,6 +335,8 @@ def resumir(linhas: list[dict]) -> dict:
         ult = [m["ultimo_fechamento_ms"] for m in ms if m["ultimo_fechamento_ms"] is not None]
         corr = [m["correlacao"] for m in ms if m["correlacao"] is not None]
         mediana_atr = statistics.median(atr) if atr else None
+        vf = [m["vogal_fechada_pct"] for m in ms if m.get("vogal_fechada_pct") is not None]
+        nf = [m["n_fechado_pct"] for m in ms if m.get("n_fechado_pct") is not None]
         r = {
             "clipes": len(ms),
             "atraso_ms": {"mediana": mediana_atr, "p05": pct(atr, 0.05), "p95": pct(atr, 0.95),
@@ -320,13 +348,21 @@ def resumir(linhas: list[dict]) -> dict:
             "bilabiais_pct": round(100 * bil_ok / bil_n, 1) if bil_n else None,
             "bilabial_erro_abs_ms": {"p50": pct(erros, 0.5), "p95": pct(erros, 0.95)},
             "pausas": f"{pa_ok}/{pa_n}", "pausas_pct": round(100 * pa_ok / pa_n, 1) if pa_n else None,
+            "vogal_fechada_pct_mediana": round(statistics.median(vf), 2) if vf else None,
+            "vogal_fechada_pct_p95": pct(vf, 0.95),
+            "n_fechado_pct_mediana": round(statistics.median(nf), 1) if nf else None,
         }
         r["avaliacao"] = {
             "atraso": "inconclusiva" if mediana_atr is None else
                       ("aprovada" if abs(mediana_atr) <= META_ATRASO_ABS_MS else "reprovada"),
             "bilabiais": "inconclusiva" if r["bilabiais_pct"] is None else
                          ("aprovada" if r["bilabiais_pct"] >= META_BILABIAL_PCT else "reprovada"),
+            "vogais_abertas": "inconclusiva" if r["vogal_fechada_pct_mediana"] is None else
+                              ("aprovada" if r["vogal_fechada_pct_mediana"] <= META_VOGAL_FECHADA_PCT else "reprovada"),
+            "pausas": "inconclusiva" if r["pausas_pct"] is None else
+                      ("aprovada" if r["pausas_pct"] >= META_PAUSAS_PCT else "reprovada"),
         }
+        r["todas_aprovadas"] = all(v == "aprovada" for v in r["avaliacao"].values())
         out[metodo] = r
     return out
 
@@ -397,6 +433,25 @@ def rodar(a) -> dict:
     rh_versao = subprocess.run([str(rh), "--version"], capture_output=True, text=True).stdout.strip()
     a.work.mkdir(parents=True, exist_ok=True)
     linhas, falhas, achados = [], [], []
+    conferencia = []
+    for voz in VOZES_CONFERENCIA if a.conferencia else ():
+        for i, frase in enumerate(frases, 1):
+            try:
+                bruto, fonemas = esp.falar(frase, voz)
+                pausa = np.zeros(int(round(PAUSA_PONTAS_S * rate)))
+                audio = np.concatenate([pausa, reamostrar(bruto, esp.taxa, rate), pausa])
+                wav = a.work / f"conf-{voz.replace('+', '-')}-{i:02}.wav"
+                gravar_wav(wav, audio, rate)
+                amostras = lip.read_audio(wav)
+                verdade = ajustar_oclusivas(segmentos(fonemas, len(bruto) / esp.taxa, PAUSA_PONTAS_S), bruto, esp.taxa,
+                                            PAUSA_PONTAS_S)
+                trilha = lip.acoustic_track(amostras)
+                conferencia.append({"id": f"{voz}-{i:02}", "voz": voz, "metodos": {
+                    "energia-formantes": medir(verdade, trilha),
+                    "energia-formantes+bilabial": medir(verdade, p16_bilabial.fechar_bilabiais(amostras, trilha,
+                                                                                               lip.make_track))}})
+            except Exception as exc:  # noqa: BLE001
+                falhas.append({"id": f"conf-{voz}-{i:02}", "erro": f"{exc.__class__.__name__}: {exc}"[:300]})
     for voz in VOZES:
         for i, frase in enumerate(frases, 1):
             ident = f"{voz.split('+')[-1]}-{i:02}"
@@ -420,6 +475,9 @@ def rodar(a) -> dict:
                 # antecipação mediana medida) e confere de novo; a trilha editada passa na validação
                 rh_trilha = rhubarb(lip, rh, wav, len(amostras) / rate, achados, ident)
                 metodos["rhubarb-phonetic+30ms"] = medir(verdade, deslocar(lip, rh_trilha, CORRECAO_RHUBARB_S))
+                # correção proposta: fechar m e b na trilha de energia (tools/p16_bilabial.py)
+                metodos["energia-formantes+bilabial"] = medir(
+                    verdade, p16_bilabial.fechar_bilabiais(amostras, lip.acoustic_track(amostras), lip.make_track))
                 metodos["energia-formantes"]["ms"] = round((t1 - t0) * 1000, 1)
                 metodos["rhubarb-phonetic"]["ms"] = round((t2 - t1) * 1000, 1)
                 linhas.append({"id": ident, "voz": voz, "frase": frase,
@@ -432,8 +490,10 @@ def rodar(a) -> dict:
         "sistema": f"{platform.system()} {platform.release()}", "python": platform.python_version(),
         "numpy": np.__version__, "espeak_ng": esp.versao, "espeak_taxa": esp.taxa, "rhubarb": rh_versao,
         "piloto_commit": git_head(piloto), "piloto_commit_esperado": PILOTO_COMMIT,
-        "metas": {"atraso_abs_ms": META_ATRASO_ABS_MS, "bilabiais_pct": META_BILABIAL_PCT},
-        "resumo": resumir(linhas), "falhas": falhas, "achados_rhubarb_json": achados, "clipes": linhas,
+        "metas": {"atraso_abs_ms": META_ATRASO_ABS_MS, "bilabiais_pct": META_BILABIAL_PCT,
+                  "vogal_fechada_pct": META_VOGAL_FECHADA_PCT, "pausas_pct": META_PAUSAS_PCT},
+        "resumo": resumir(linhas), "vozes_conferencia": list(VOZES_CONFERENCIA) if a.conferencia else [],
+        "resumo_vozes_conferencia": resumir(conferencia) if conferencia else None, "falhas": falhas, "achados_rhubarb_json": achados, "clipes": linhas,
     }
 
 
@@ -445,12 +505,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--espeak-data")
     ap.add_argument("--work", type=Path, required=True)
     ap.add_argument("--frases", type=int, default=0, help="só as N primeiras (teste)")
+    ap.add_argument("--sem-conferencia", dest="conferencia", action="store_false",
+                    help="pula as 5 vozes que não entraram na escolha dos limiares")
     ap.add_argument("--output", type=Path, required=True)
     a = ap.parse_args(argv)
     rel = rodar(a)
     a.output.parent.mkdir(parents=True, exist_ok=True)
     a.output.write_text(json.dumps(rel, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps({"resumo": rel["resumo"], "falhas": rel["falhas"], "achados_rhubarb_json": rel["achados_rhubarb_json"]},
+    print(json.dumps({"resumo": rel["resumo"], "resumo_vozes_conferencia": rel["resumo_vozes_conferencia"], "falhas": rel["falhas"], "achados_rhubarb_json": rel["achados_rhubarb_json"]},
                      ensure_ascii=False, indent=1))
     if rel["piloto_commit"] not in (None, PILOTO_COMMIT):
         print(f"piloto em {rel['piloto_commit']}, esperado {PILOTO_COMMIT}", file=sys.stderr)

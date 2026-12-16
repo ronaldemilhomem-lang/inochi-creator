@@ -55,6 +55,7 @@ class Classes(unittest.TestCase):
 class Metricas(unittest.TestCase):
     def test_trilha_perfeita(self):
         m = t.medir(VERDADE, trilha(PERFEITA))
+        self.assertEqual(m["vogal_fechada_pct"], 0.0)
         self.assertEqual(m["atraso_ms"], 0.0)
         self.assertGreater(m["correlacao"], 0.9)
         self.assertEqual((m["bilabiais"], m["bilabiais_fechadas"]), (2, 2))
@@ -77,7 +78,9 @@ class Metricas(unittest.TestCase):
         linhas = [{"metodos": {"bom": t.medir(VERDADE, trilha(PERFEITA)),
                                "atrasado": t.medir(VERDADE, trilha(PERFEITA, atraso=0.08))}}] * 3
         r = t.resumir(linhas)
-        self.assertEqual(r["bom"]["avaliacao"], {"atraso": "aprovada", "bilabiais": "aprovada"})
+        self.assertEqual(r["bom"]["avaliacao"], {"atraso": "aprovada", "bilabiais": "aprovada",
+                                                 "vogais_abertas": "aprovada", "pausas": "inconclusiva"})
+        self.assertFalse(r["bom"]["todas_aprovadas"])
         self.assertEqual(r["atrasado"]["avaliacao"]["atraso"], "reprovada")
         self.assertEqual(r["bom"]["bilabiais"], "6/6")
 
@@ -92,9 +95,15 @@ class Oclusiva(unittest.TestCase):
         self.assertAlmostEqual(out[1]["fechado_ate"], 0.26, places=2)
         self.assertAlmostEqual(out[0]["fim"], out[1]["ini"])
 
-    def test_b_sonoro_ganha_oclusao_padrao(self):
+    def test_b_sonoro_fecha_no_proprio_intervalo(self):
         audio = np.full(500, 1000.0)
-        out = t.ajustar_oclusivas([seg(0.0, 0.3, "a"), seg(0.3, 0.33, "b"), seg(0.33, 0.5, "a")], audio, 1000, 0.0)
+        out = t.ajustar_oclusivas([seg(0.0, 0.3, "a"), seg(0.3, 0.36, "b"), seg(0.36, 0.5, "a")], audio, 1000, 0.0)
+        self.assertEqual((out[1]["fechado_ini"], out[1]["fechado_ate"]), (0.3, 0.36))
+        self.assertEqual(out[0]["fim"], 0.3)
+
+    def test_p_sem_silencio_ganha_oclusao_padrao(self):
+        audio = np.full(500, 1000.0)
+        out = t.ajustar_oclusivas([seg(0.0, 0.3, "a"), seg(0.3, 0.33, "p"), seg(0.33, 0.5, "a")], audio, 1000, 0.0)
         self.assertAlmostEqual(out[1]["fechado_ini"], 0.25, places=3)
 
 
@@ -114,6 +123,51 @@ class Correcao(unittest.TestCase):
         self.assertEqual(corrigida["method"], "teste+manual")
         # deslocar além do começo some com o intervalo e mantém a cobertura
         t.deslocar(lip, trilha(PERFEITA), -0.2)
+
+
+class Bilabial(unittest.TestCase):
+    """Sinal com resposta conhecida: vogal forte com energia em 700 e 1200 Hz, nasal fraca em 200 Hz."""
+
+    @staticmethod
+    def som(partes):
+        import p16_bilabial as b
+        out = []
+        for seg, tipo in partes:
+            t_ = np.arange(int(seg * b.RATE)) / b.RATE
+            if tipo == "vogal":
+                out.append(0.3 * np.sin(2 * np.pi * 700 * t_) + 0.2 * np.sin(2 * np.pi * 1200 * t_))
+            elif tipo == "nasal":
+                out.append(0.08 * np.sin(2 * np.pi * 200 * t_))
+            else:
+                out.append(np.zeros_like(t_))
+        return np.concatenate(out)
+
+    def make_track(self, metodo, dur, cues):
+        fim = 0.0
+        for c in cues:
+            self.assertAlmostEqual(c["start"], fim, places=6)
+            fim = c["end"]
+        self.assertAlmostEqual(fim, dur, places=6)
+        return {"schema_version": 1, "method": metodo, "duration": dur, "mouthCues": cues}
+
+    def test_nasal_entre_vogais_fecha(self):
+        import p16_bilabial as b
+        x = self.som([(0.1, "x"), (0.2, "vogal"), (0.08, "nasal"), (0.2, "vogal"), (0.1, "x")])
+        dur = len(x) / b.RATE
+        trilha = {"schema_version": 1, "method": "teste", "duration": dur,
+                  "mouthCues": [{"start": 0.0, "end": 0.1, "value": "X"}, {"start": 0.1, "end": 0.58, "value": "D"},
+                                {"start": 0.58, "end": dur, "value": "X"}]}
+        out = b.fechar_bilabiais(x, trilha, self.make_track)
+        a = [c for c in out["mouthCues"] if c["value"] == "A"]
+        self.assertEqual(len(a), 1)
+        self.assertLess(abs(a[0]["start"] - 0.30), 0.04)
+        self.assertLess(abs(a[0]["end"] - 0.38), 0.04)
+        self.assertEqual(out["method"], "teste+bilabial")
+
+    def test_vogal_sozinha_nao_fecha(self):
+        import p16_bilabial as b
+        x = self.som([(0.1, "x"), (0.5, "vogal"), (0.1, "x")])
+        self.assertFalse(b.quadros_fechados(x)[15:55].any())
 
 
 class Reamostrar(unittest.TestCase):
