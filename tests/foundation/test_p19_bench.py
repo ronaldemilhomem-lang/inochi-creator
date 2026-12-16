@@ -62,6 +62,44 @@ class Analise(unittest.TestCase):
         sem = analise.sessao(amostras(), PASSOS, {"erro": "sem câmera"})
         self.assertEqual(analise.metas([sem], True)["M01_fps_rastreio"]["resultado"], "inconclusiva")
 
+    def test_dado_faltando_vira_inconclusiva_sem_quebrar(self):
+        # caso do dono em 16/12/2026: rastreamento sem FPS nas 3 sessões e, na 1ª, editor sem FPS nem
+        # amostras do editor; a versão 1 quebrava em metas() (AttributeError em None.get)
+        s1 = analise.sessao({"rotulos": ["rastreio"], "amostras": [{"t": float(i), "cpu_pc": 30.0} for i in range(600)]},
+                            [], {"erro": "não abriu a câmera ou o vídeo"}, editor_rc=1)
+        boas = [analise.sessao(amostras(), PASSOS, {"erro": "x"}) for _ in range(2)]
+        self.assertIsNone(s1["processos"]["rastreio"])
+        self.assertIn("editor sem FPS", " ".join(s1["faltou"]))
+        self.assertIn("código de saída 1", s1["editor"]["motivo"])
+        self.assertIn("não abriu a câmera", " ".join(s1["faltou"]))
+        m = analise.metas([s1] + boas, modelo_pesado=True)
+        self.assertEqual(m["M01_fps_rastreio"]["resultado"], "inconclusiva")
+        self.assertEqual(m["M01_latencia_p95_ms"]["resultado"], "inconclusiva")
+        # o que deu certo continua: CPU nas 3, memória e crescimento nas 2 com editor
+        self.assertEqual(m["M02_cpu_p95_minimo"]["resultado"], "aprovada")
+        self.assertEqual(m["M03_memoria_editor_mb"]["sessoes_com_dado"], "2/3")
+        self.assertEqual(m["M03_memoria_editor_mb"]["resultado"], "inconclusiva")
+        self.assertEqual(m["M03_crescimento_mb_h"]["resultado"], "aprovada")
+        c = analise.combinar([s1] + boas)
+        self.assertIsNone(c["rastreio_fps"])
+        self.assertEqual(c["editor_fps"]["sessoes"], "2/3")
+        # reprovada vence a falta de dado
+        ruim = analise.sessao(amostras(cpu=70.0), PASSOS, RASTREIO)
+        self.assertEqual(analise.metas([s1, ruim], True)["M02_cpu_p95_minimo"]["resultado"], "reprovada")
+        # lixo não derruba
+        self.assertEqual(analise.metas([{}, {"processos": None, "rastreio": None}], False)["M01_fps_rastreio"]["resultado"],
+                         "inconclusiva")
+        analise.combinar([{}, {"editor": None}])
+        vazia = analise.sessao({}, [], {})
+        self.assertEqual(len(vazia["faltou"]), 3)
+
+    def test_parcial_gravado(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            saida = Path(td) / "r.json"
+            dono.gravar({"parcial": True, "sessoes": [1]}, saida)
+            self.assertEqual(json.loads(saida.read_text(encoding="utf-8"))["sessoes"], [1])
+
     def test_combinar_mediana_e_pior(self):
         ss = [analise.sessao(amostras(cpu=c), PASSOS, RASTREIO) for c in (30.0, 40.0, 35.0)]
         c = analise.combinar(ss)

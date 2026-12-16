@@ -39,7 +39,7 @@ import urllib.request
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "tools"))
 sys.path.insert(0, str(HERE / "tools" / "p19"))
-VERSAO = 1
+VERSAO = 2
 NOME_SPOUT = "InochiVTuber"
 AQUECIMENTO_S = 60     # descartado: método das metas (60 s ou 10%, o maior)
 SESSAO_S = 600         # 10 min medidos por sessão
@@ -101,6 +101,38 @@ def roteiro(modelo: Path, dll: Path, aquec: float, medir: float) -> list[dict]:
             {"acao": "spout_fase", "nome": "aquecimento"}, {"acao": "esperar_s", "segundos": aquec},
             {"acao": "spout_fase", "nome": "ao_vivo"}, {"acao": "esperar_s", "segundos": medir},
             {"acao": "mover", "ligar": False}, {"acao": "spout_fim"}]
+
+
+def gravar(rel: dict, saida: Path) -> str:
+    """Grava o que já foi medido. Chamado depois de cada parte: se algo der errado no meio, o que
+    deu certo fica no arquivo (marcado como parcial)."""
+    texto = json.dumps(rel, ensure_ascii=False, indent=1)
+    try:
+        Path(saida).write_text(texto, encoding="utf-8")
+    except OSError as exc:
+        print(f"  (não consegui gravar {Path(saida).name}: {exc})", flush=True)
+    return texto
+
+
+def conferir_rastreio(py: Path, modelos_mp: Path, fonte: str, work: Path, segundos: float = 15.0) -> dict:
+    """Uns 20 s de rastreamento antes das sessões longas: se a câmera ou o MediaPipe não funcionam,
+    o dono fica sabendo agora, e não depois de 35 minutos."""
+    w = work / "conferencia"
+    w.mkdir(parents=True, exist_ok=True)
+    try:
+        r = subprocess.run([str(py), "-I", str(HERE / "tools" / "p19" / "rastreio.py"), "--modelos", str(modelos_mp),
+                            "--fonte", fonte, "--aquecimento", "3", "--segundos", str(segundos),
+                            "--saida", str(w / "rastreio.json")], cwd=w, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=segundos + 180)
+        err = r.stderr
+    except (OSError, subprocess.SubprocessError) as exc:
+        err = f"{exc.__class__.__name__}: {exc}"
+    out = ler_json(w / "rastreio.json")
+    res = {"fps": out.get("fps"), "resolucao": out.get("resolucao"), "achou_pct": out.get("achou_pct"),
+           "mediapipe": out.get("mediapipe"), "python": out.get("python")}
+    if out.get("fps") is None:
+        res["erro"] = out.get("erro") or (err or "").strip()[-600:] or "o rastreamento não gravou nada"
+    return res
 
 
 def ler_json(p: Path) -> dict:
@@ -167,7 +199,9 @@ def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path
     amostras = ler_json(w / "amostras.json")
     rastreio = ler_json(w / "rastreio.json") or {"erro": (err_r or "")[-600:]}
     passos = ler_json(rel_ed).get("passos", [])
-    out = analise.sessao(amostras, passos, rastreio)
+    out = analise.sessao(amostras, passos, rastreio, procs["editor"].returncode)
+    if out["rastreio"].get("fps") is None and err_r:
+        out["rastreio_stderr"] = err_r.strip()[-600:]
     out.update({"s_ate_editor_pronto": s_abrir, "editor_rc": procs["editor"].returncode, "obs_aberto": bool(obs),
                 "amostrador_rc": amostrador.returncode})
     if amostrador.returncode:
@@ -207,7 +241,16 @@ def main(argv: list[str] | None = None) -> int:
     print("1/5 Lendo o hardware...", flush=True)
     rel["hardware"] = a06.hardware()
     print("2/5 Preparando o ambiente do rastreamento (só na primeira vez demora)...", flush=True)
+    saida = Path(a.saida)
+    rel["parcial"] = True
     py, modelos_mp, rel["ambiente"] = ambiente(fontes, HERE / "ambiente", a.sem_ambiente)
+    if rel["ambiente"].get("pip_rc"):
+        print("  ATENÇÃO: a instalação do MediaPipe falhou. O rastreamento não vai medir. Erro:\n   ",
+              rel["ambiente"].get("pip_erro", "")[-400:], flush=True)
+    for nome, ok in rel["ambiente"].get("modelos_sha256_ok", {}).items():
+        if ok is not True:
+            print(f"  ATENÇÃO: modelo {nome}: {ok if isinstance(ok, str) else 'SHA-256 diferente'}", flush=True)
+    gravar(rel, saida)
     with tempfile.TemporaryDirectory(prefix="ivt-p19-") as td:
         work = Path(td)
         oficiais, rel["avisos"] = a06.fetch_models(work, a.modelo_oficial)
@@ -218,14 +261,32 @@ def main(argv: list[str] | None = None) -> int:
         opener.main(common + [x for m in modelos for x in ("--fixture", str(m))] +
                     ["--repeat", str(a.aberturas), "--settle", "3", "--output", str(work / "aberturas.json")])
         ab = ler_json(work / "aberturas.json")
-        rel["aberturas"] = {r["fixture"]: {"abertas": f"{r['abertas']}/{r['repeticoes']}", "s_ate_janela": r["tempo_ate_janela_s"],
-                                           "pico_mib": r["pico_working_set_mib"]} for r in ab.get("fixtures", [])}
+        rel["aberturas"] = {r.get("fixture"): {"abertas": f"{r.get('abertas')}/{r.get('repeticoes')}",
+                                               "s_ate_janela": r.get("tempo_ate_janela_s"), "pico_mib": r.get("pico_working_set_mib")}
+                            for r in ab.get("fixtures", []) if isinstance(r, dict)}
+        gravar(rel, saida)
         pesado = nomes.get("Midori.inx") or nomes.get("Aka.inx") or HERE / "modelos" / "assimetrico-400.inx"
         rel["modelo_ao_vivo"] = pesado.name
         app_info = opener.prepare_app(HERE / "programa", work, a.mesa)
         env = dict(os.environ)
         if a.mesa:
             env["GALLIUM_DRIVER"] = "llvmpipe"
+        print("  conferindo a câmera e o rastreamento (uns 20 s; fique na frente da câmera)...", flush=True)
+        rel["conferencia_rastreio"] = conferir_rastreio(py, modelos_mp, a.fonte, work)
+        c = rel["conferencia_rastreio"]
+        if c.get("fps") is not None:
+            print(f"    ok: {c['fps']} FPS, rosto em {(c.get('achou_pct') or {}).get('rosto')}% dos quadros", flush=True)
+        else:
+            print("    ATENÇÃO: o rastreamento não funcionou. Erro:\n    " + str(c.get("erro"))[-400:], flush=True)
+            print("    Se continuar, as sessões medem o editor, mas o rastreamento fica inconclusivo.", flush=True)
+        gravar(rel, saida)
+        if c.get("fps") is None and not a.sem_pausas:
+            if input("    Continuar mesmo assim? (s/n) ").strip().lower() not in ("s", "sim"):
+                rel["interrompido"] = "dono parou depois da conferência do rastreamento"
+                gravar(rel, saida)
+                print("\nParado. O que já foi medido está em", saida.name, "- cole no chat.")
+                input("\nAperte Enter para fechar.")
+                return 1
         if not a.sem_pausas:
             print("\n4/5 Agora vêm 3 sessões de 11 minutos, como numa live (uns 35 minutos no total).\n"
                   " - Deixe o notebook na tomada e feche jogos e vídeos.\n"
@@ -236,21 +297,39 @@ def main(argv: list[str] | None = None) -> int:
         rel["sessoes"] = []
         for n in range(1, a.sessoes + 1):
             print(f"  sessão {n} de {a.sessoes}...", flush=True)
-            s = sessao(n, work / "app", "inochi-creator-automacao.exe", py, modelos_mp, pesado, a.fonte, aquec, medir, env, work)
+            try:
+                s = sessao(n, work / "app", "inochi-creator-automacao.exe", py, modelos_mp, pesado, a.fonte, aquec, medir,
+                           env, work)
+            except Exception as exc:  # noqa: BLE001 - uma sessão ruim não pode levar as outras junto
+                s = analise.sessao({}, [], {"erro": "sessão interrompida"})
+                s["erro_sessao"] = f"{exc.__class__.__name__}: {exc}"[:500]
+                s["faltou"] = ["sessão interrompida: " + s["erro_sessao"]]
             rel["sessoes"].append(s)
-            r = s["rastreio"]
-            print(f"    rastreamento {r.get('fps')} FPS, editor {s['editor'].get('fps')} FPS, "
-                  f"CPU do PC p95 {s['cpu_pc_pct'].get('p95')}%", flush=True)
+            print(f"    rastreamento {s['rastreio'].get('fps')} FPS, editor {s['editor'].get('fps')} FPS, "
+                  f"CPU do PC p95 {(s.get('cpu_pc_pct') or {}).get('p95')}%", flush=True)
+            for f in s.get("faltou", []):
+                print(f"    faltou: {f[:300]}", flush=True)
+            gravar(rel, saida)
         rel["app"] = app_info
-    rel["combinado"] = analise.combinar(rel["sessoes"])
-    rel["metas"] = analise.metas(rel["sessoes"], modelo_pesado=rel["modelo_ao_vivo"] == "Midori.inx")
+    try:
+        rel["combinado"] = analise.combinar(rel["sessoes"])
+    except Exception as exc:  # noqa: BLE001
+        rel["combinado"] = {"erro": f"{exc.__class__.__name__}: {exc}"[:300]}
+    try:
+        rel["metas"] = analise.metas(rel["sessoes"], modelo_pesado=rel.get("modelo_ao_vivo") == "Midori.inx")
+    except Exception as exc:  # noqa: BLE001 - sem análise, tudo inconclusivo, e os números brutos ficam
+        rel["metas"] = {k: {"valor": None, "resultado": "inconclusiva", "erro": f"{exc.__class__.__name__}: {exc}"[:300]}
+                        for k in ("M01_fps_rastreio", "M01_latencia_p95_ms", "M02_cpu_p95_minimo",
+                                  "M03_memoria_editor_mb", "M03_crescimento_mb_h")}
+    rel["faltou"] = [f"sessão {i}: {f}" for i, s in enumerate(rel["sessoes"], 1) for f in s.get("faltou", [])]
+    gravar(rel, saida)
     print("\n5/5 Duas perguntas:", flush=True)
     perguntas = [("na_tomada", "O notebook ficou na tomada o tempo todo? (s/n)"),
                  ("travou_ou_esquentou", "Algo travou, ficou lento ou o notebook esquentou muito? (s/n, e o quê)")]
     rel["respostas"] = {k: "nao_sei" if a.sem_pausas else input(t + " ").strip()[:120] for k, t in perguntas}
     rel["fim"] = time.strftime("%Y-%m-%d %H:%M")
-    texto = json.dumps(rel, ensure_ascii=False, indent=1)
-    Path(a.saida).write_text(texto, encoding="utf-8")
+    rel["parcial"] = False
+    texto = gravar(rel, saida)
     copiado = False
     try:
         subprocess.run(["clip"], input=texto.encode("utf-16-le"), check=True, timeout=10)
@@ -259,13 +338,36 @@ def main(argv: list[str] | None = None) -> int:
         pass
     print("\nResumo:")
     for k, v in rel["metas"].items():
-        print(f"  {k}: {v['valor']} -> {v['resultado']}")
-    print("\nPronto. Resultado em:", Path(a.saida).name)
+        print(f"  {k}: {v.get('valor')} -> {v.get('resultado')}")
+    if rel["faltou"]:
+        print("Ficou inconclusivo por falta de dado:")
+        for f in rel["faltou"]:
+            print("  -", f[:300])
+    print("\nPronto. Resultado em:", saida.name)
     print("Já está copiado: cole no chat (Ctrl+V)." if copiado else "Abra o arquivo e cole o conteúdo no chat.")
     if not a.sem_pausas:
         input("\nAperte Enter para fechar.")
     return 0
 
 
+def principal() -> int:
+    """Erro inesperado: mostra, deixa a janela aberta e lembra que o parcial ficou gravado."""
+    try:
+        return main()
+    except KeyboardInterrupt:
+        print("\nInterrompido. O que já foi medido ficou em resultado-p19.json.")
+        return 1
+    except Exception:  # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        print("\nDeu erro. O que já foi medido ficou em resultado-p19.json (marcado como parcial).\n"
+              "Cole no chat esse arquivo e as linhas de erro acima.")
+        try:
+            input("\nAperte Enter para fechar.")
+        except EOFError:
+            pass
+        return 1
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(principal())

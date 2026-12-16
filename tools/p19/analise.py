@@ -63,28 +63,40 @@ def processo(amostras: list[dict], rotulo: str) -> dict | None:
     return out
 
 
-def editor(passos: list[dict]) -> dict:
+def editor(passos: list[dict], editor_rc=None) -> dict:
     fim = next((p for p in passos if p.get("acao") == "spout_fim"), {})
-    fases = {f["nome"]: f for f in fim.get("fases", [])}
-    vivo = fases.get("ao_vivo", {})
+    fases = {f.get("nome"): f for f in fim.get("fases") or [] if isinstance(f, dict)}
+    vivo = fases.get("ao_vivo") or {}
     mover = next((p for p in passos if p.get("acao") == "mover" and "quadros_movidos" in p), {})
-    return {"fps": round(vivo["fps"], 1) if vivo.get("fps") else None, "ms_quadro": vivo.get("intervalo_ms"),
-            "quadros": vivo.get("quadros"), "ms_desenho_saida": fim.get("ms_desenho"), "ms_envio": fim.get("ms_envio"),
-            "falhas_envio": fim.get("falhas"), "parametros_movidos": next(
-                (p.get("parametros") for p in passos if p.get("acao") == "mover" and p.get("ok")), None),
-            "quadros_movidos": mover.get("quadros_movidos"),
-            "passos_com_falha": [p.get("acao") for p in passos if not p.get("ok")]}
+    out = {"fps": round(vivo["fps"], 1) if vivo.get("fps") else None, "ms_quadro": vivo.get("intervalo_ms"),
+           "quadros": vivo.get("quadros"), "ms_desenho_saida": fim.get("ms_desenho"), "ms_envio": fim.get("ms_envio"),
+           "falhas_envio": fim.get("falhas"), "parametros_movidos": next(
+               (p.get("parametros") for p in passos if p.get("acao") == "mover" and p.get("ok")), None),
+           "quadros_movidos": mover.get("quadros_movidos"),
+           "passos_com_falha": [p.get("acao") for p in passos if not p.get("ok")]}
+    if out["fps"] is None:
+        if not passos:
+            out["motivo"] = "o editor não gravou o relatório (fechou antes ou não abriu)"
+        elif not fim:
+            out["motivo"] = "o editor não chegou ao fim do roteiro (sem spout_fim)"
+        else:
+            out["motivo"] = "o editor terminou sem a fase ao_vivo medida"
+        if editor_rc not in (None, 0):
+            out["motivo"] += f"; código de saída {editor_rc}"
+    return out
 
 
-def sessao(amostras: dict, passos: list[dict], rastreio: dict) -> dict:
-    a = amostras.get("amostras", [])
-    out: dict = {"amostras": len(a), "cpu_pc_pct": p50p95([x["cpu_pc"] for x in a]),
+def sessao(amostras: dict, passos: list[dict], rastreio: dict, editor_rc=None) -> dict:
+    amostras = amostras or {}
+    rastreio = rastreio or {}
+    a = [x for x in amostras.get("amostras") or [] if isinstance(x, dict)]
+    out: dict = {"amostras": len(a), "cpu_pc_pct": p50p95([x["cpu_pc"] for x in a if x.get("cpu_pc") is not None]),
                  "gpu_contadores": amostras.get("gpu_contadores"), "gpu_contadores_erro": amostras.get("gpu_contadores_erro")}
     g = [x["gpu3d_pc"] for x in a if "gpu3d_pc" in x]
     if g:
         out["gpu3d_pc_pct"] = p50p95(g)
-    out["processos"] = {r: processo(a, r) for r in amostras.get("rotulos", [])}
-    out["editor"] = editor(passos)
+    out["processos"] = {r: processo(a, r) for r in amostras.get("rotulos") or []}
+    out["editor"] = editor(passos or [], editor_rc)
     out["rastreio"] = {k: rastreio.get(k) for k in ("fps", "ms_captura_ate_resultado", "ms_entre_quadros", "ms_por_modelo",
                                                     "achou_pct", "fonte", "resolucao", "cpu_processo_pct_do_pc", "memoria_mb", "erro")
                      if k in rastreio}
@@ -92,49 +104,98 @@ def sessao(amostras: dict, passos: list[dict], rastreio: dict) -> dict:
     quadro = (out["editor"].get("ms_quadro") or {}).get("p95")
     # estimativa: o resultado espera até um quadro do editor para aparecer na saída
     out["latencia_estimada_p95_ms"] = round(lat + quadro, 1) if lat is not None and quadro is not None else None
+    out["faltou"] = faltas(out)
     return out
 
 
+def faltas(s: dict) -> list[str]:
+    """O que a sessão não mediu, em palavras: vira "inconclusiva" nas metas, nunca derruba o relatório."""
+    out = []
+    r = s.get("rastreio") or {}
+    if r.get("fps") is None:
+        out.append("rastreamento sem FPS" + (f" ({r['erro']})" if r.get("erro") else ""))
+    e = s.get("editor") or {}
+    if e.get("fps") is None:
+        out.append("editor sem FPS" + (f" ({e['motivo']})" if e.get("motivo") else ""))
+    if not s.get("amostras"):
+        out.append("sem amostras de CPU e memória")
+    elif not (s.get("processos") or {}).get("editor"):
+        out.append("sem amostras do editor")
+    return out
+
+
+def _get(d, *chaves):
+    """d[c1][c2]... sem quebrar em None ou chave ausente."""
+    for c in chaves:
+        if not isinstance(d, dict):
+            return None
+        d = d.get(c)
+    return d
+
+
 def metas(sessoes: list[dict], modelo_pesado: bool) -> dict:
-    """Cada meta: aprovada, reprovada ou inconclusiva (sem dados), no pior caso das sessões."""
-    def pior(f, maior=True):
-        v = [x for x in (f(s) for s in sessoes) if x is not None]
-        return (max(v) if maior else min(v)) if v else None
+    """Cada meta: aprovada, reprovada ou inconclusiva, no pior caso das sessões.
 
-    def nota(valor, ok):
-        return {"valor": valor, "resultado": "inconclusiva" if valor is None else ("aprovada" if ok(valor) else "reprovada")}
+    Reprovada se alguma sessão com dado reprova. Aprovada só se todas as sessões têm o dado e
+    passam. Faltou dado em alguma (e nenhuma reprovou): inconclusiva, com quantas sessões mediram.
+    """
+    sessoes = [s for s in sessoes if isinstance(s, dict)]
 
-    fps = pior(lambda s: s["rastreio"].get("fps"), maior=False)
-    lat = pior(lambda s: s.get("latencia_estimada_p95_ms"))
-    cpu = pior(lambda s: s["cpu_pc_pct"]["p95"])
-    mem = pior(lambda s: (s["processos"].get("editor") or {}).get("memoria_ws_mb_max"))
-    cres_s = [s for s in sessoes if (s["processos"].get("editor") or {}).get("minutos", 0) >= MIN_MINUTOS_CRESCIMENTO]
-    cres = pior(lambda s: s["processos"]["editor"].get("crescimento_privada_mb_h")) if cres_s else None
+    def nota(f, ok, maior=True, sessoes_validas=None):
+        base = sessoes if sessoes_validas is None else sessoes_validas
+        v = []
+        for s in base:
+            try:
+                x = f(s)
+            except (KeyError, TypeError, AttributeError):
+                x = None
+            if isinstance(x, (int, float)) and not isinstance(x, bool):
+                v.append(x)
+        valor = (max(v) if maior else min(v)) if v else None
+        out = {"valor": valor, "sessoes_com_dado": f"{len(v)}/{len(base)}"}
+        if valor is None:
+            out["resultado"] = "inconclusiva"
+        elif not ok(valor):
+            out["resultado"] = "reprovada"
+        elif len(v) < len(base) or not base:
+            out["resultado"] = "inconclusiva"
+        else:
+            out["resultado"] = "aprovada"
+        return out
+
+    cres_s = [s for s in sessoes if (_get(s, "processos", "editor", "minutos") or 0) >= MIN_MINUTOS_CRESCIMENTO]
     out = {
-        "M01_fps_rastreio": nota(fps, lambda v: v >= META_FPS_RASTREIO - TOLERANCIA_FPS),
-        "M01_latencia_p95_ms": nota(lat, lambda v: v < META_LATENCIA_P95_MS),
-        "M02_cpu_p95_minimo": nota(cpu, lambda v: v <= META_CPU_MINIMO_PCT),
-        "M03_memoria_editor_mb": nota(mem if modelo_pesado else None, lambda v: v <= META_MEMORIA_MODELO_PESADO_MB),
-        "M03_crescimento_mb_h": nota(cres, lambda v: v <= META_CRESCIMENTO_MB_H),
+        "M01_fps_rastreio": nota(lambda s: _get(s, "rastreio", "fps"), lambda v: v >= META_FPS_RASTREIO - TOLERANCIA_FPS,
+                                 maior=False),
+        "M01_latencia_p95_ms": nota(lambda s: s.get("latencia_estimada_p95_ms"), lambda v: v < META_LATENCIA_P95_MS),
+        "M02_cpu_p95_minimo": nota(lambda s: _get(s, "cpu_pc_pct", "p95"), lambda v: v <= META_CPU_MINIMO_PCT),
+        "M03_memoria_editor_mb": nota(lambda s: _get(s, "processos", "editor", "memoria_ws_mb_max") if modelo_pesado else None,
+                                      lambda v: v <= META_MEMORIA_MODELO_PESADO_MB),
+        # crescimento por hora só nas séries longas; sem nenhuma, inconclusiva
+        "M03_crescimento_mb_h": nota(lambda s: _get(s, "processos", "editor", "crescimento_privada_mb_h"),
+                                     lambda v: v <= META_CRESCIMENTO_MB_H, sessoes_validas=cres_s),
     }
     return out
 
 
 def combinar(sessoes: list[dict]) -> dict:
-    """Mediana e pior caso entre as repetições (método das metas: 3 execuções)."""
-    def serie(f):
-        v = [x for x in (f(s) for s in sessoes) if x is not None]
-        return {"mediana": round(statistics.median(v), 2), "pior": round(max(v), 2), "melhor": round(min(v), 2)} if v else None
+    """Mediana e pior caso entre as repetições (método das metas: 3 execuções). Sessão sem o dado fica de fora."""
+    sessoes = [s for s in sessoes if isinstance(s, dict)]
+
+    def serie(*chaves):
+        v = [x for x in (_get(s, *chaves) for s in sessoes) if isinstance(x, (int, float)) and not isinstance(x, bool)]
+        return {"mediana": round(statistics.median(v), 2), "pior": round(max(v), 2), "melhor": round(min(v), 2),
+                "sessoes": f"{len(v)}/{len(sessoes)}"} if v else None
 
     return {
-        "rastreio_fps": serie(lambda s: s["rastreio"].get("fps")),
-        "rastreio_ms_p95": serie(lambda s: (s["rastreio"].get("ms_captura_ate_resultado") or {}).get("p95")),
-        "editor_fps": serie(lambda s: s["editor"].get("fps")),
-        "editor_ms_quadro_p95": serie(lambda s: (s["editor"].get("ms_quadro") or {}).get("p95")),
-        "latencia_estimada_p95_ms": serie(lambda s: s.get("latencia_estimada_p95_ms")),
-        "cpu_pc_p50": serie(lambda s: s["cpu_pc_pct"]["p50"]),
-        "cpu_pc_p95": serie(lambda s: s["cpu_pc_pct"]["p95"]),
-        "gpu3d_pc_p95": serie(lambda s: (s.get("gpu3d_pc_pct") or {}).get("p95")),
-        "editor_memoria_mb_max": serie(lambda s: (s["processos"].get("editor") or {}).get("memoria_ws_mb_max")),
-        "rastreio_memoria_mb_max": serie(lambda s: (s["processos"].get("rastreio") or {}).get("memoria_ws_mb_max")),
+        "rastreio_fps": serie("rastreio", "fps"),
+        "rastreio_ms_p95": serie("rastreio", "ms_captura_ate_resultado", "p95"),
+        "editor_fps": serie("editor", "fps"),
+        "editor_ms_quadro_p95": serie("editor", "ms_quadro", "p95"),
+        "latencia_estimada_p95_ms": serie("latencia_estimada_p95_ms"),
+        "cpu_pc_p50": serie("cpu_pc_pct", "p50"),
+        "cpu_pc_p95": serie("cpu_pc_pct", "p95"),
+        "gpu3d_pc_p95": serie("gpu3d_pc_pct", "p95"),
+        "editor_memoria_mb_max": serie("processos", "editor", "memoria_ws_mb_max"),
+        "rastreio_memoria_mb_max": serie("processos", "rastreio", "memoria_ws_mb_max"),
     }

@@ -13,7 +13,11 @@ O que fazer:
 4. Depois vêm 3 sessões de 11 minutos "como numa live". Fique na frente da câmera e mexa a
    cabeça, as mãos e os braços de vez em quando. Se quiser, abra o OBS com a fonte Spout2
    "InochiVTuber" (como na P15). Não feche o editor: ele fecha sozinho.
+   Antes das sessões, uns 20 s conferem a câmera e o rastreamento. Se não funcionar, aparece o
+   erro e você escolhe se continua (o rastreamento fica "inconclusivo") ou para.
 5. No fim, o resultado já fica copiado. Cole no chat. Ele também fica em resultado-p19.json.
+   O arquivo é gravado depois de cada parte: se der erro no meio, o que já foi medido fica lá
+   (com "parcial": true). Nesse caso cole o arquivo e as linhas de erro no chat.
 
 O script não grava imagem da câmera e não manda nada pela internet além dos downloads do
 começo. Não grava nome do PC, usuário nem nome da câmera: só números. A pasta ambiente/ (uns
