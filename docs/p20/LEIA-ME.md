@@ -27,12 +27,12 @@ arquivo do patch). Quando a etapa fechar, cada candidata vira `adotar`, `alterna
   gravar, com plano B PhotoshopAPI 0.9.1 (BSD-3, alternativa).
 - P18: **FFmpeg 7.1.5** perfil LGPL compilado da fonte. A LGPL está em "exige avaliação" na
   política: a avaliação escrita está no registro (DLL separada, fonte e receita junto, sem H.264
-  até a E02) e a aprovação é do dono no G0.
+  até a E02). **O dono aprovou a LGPL do FFmpeg em 16/12/2026** (ADR-004, `aprovacao_dono` no
+  registro); a aprovação vale só para o FFmpeg.
 
 Pendências que impedem pedir o G0 (aprovação do dono):
 - P19: medição no notebook do dono;
 - P16, P17, P18: etapas do Codex; ao fechar, as candidatas acima viram decisão;
-- FFmpeg: aprovar a LGPL nos termos da avaliação;
 - MediaPipe: a biblioteca do PyPI tenta mandar dados de uso; o produto precisa dela compilada do
   código, com commit fixado (I01/J05);
 - modelos `.task` do MediaPipe: cobertura da licença do pacote (J05).

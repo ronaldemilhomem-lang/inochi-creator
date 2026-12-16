@@ -424,7 +424,13 @@
    "obrigacoes": "LGPL-2.1: fonte correspondente e receita de compilação junto, aviso, DLL trocável pelo usuário",
    "plano_b": "exportar sequência de PNG e deixar o vídeo para um programa externo",
    "entra_em": "J01",
-   "pendencia": "exige avaliação do dono (LGPL, política C07); H.264 pendente da E02; NASM obrigatório (sem ele a cor sai errada)"
+   "pendencia": "H.264 pendente da E02 (patentes); NASM obrigatório (sem ele a cor sai errada); vira adotar quando a P18 fechar",
+   "aprovacao_dono": {
+    "data": "2026-12-16",
+    "por": "dono (Ruty, na thread do projeto)",
+    "registro": "docs/decisoes/ADR-004-licencas-e-ativos.md",
+    "termos": "LGPL-2.1-or-later aprovada para o FFmpeg nos termos da avaliação: DLL separada e trocável, aviso, fonte correspondente e receita de compilação junto; sem componentes GPL/nonfree; H.264 só depois da E02"
+   }
   }
  ]
 }

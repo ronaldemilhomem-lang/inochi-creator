@@ -14,7 +14,8 @@ Regras:
 - "candidata" é a escolha provisória de uma etapa ainda aberta (P16-P18, do Codex): já tem versão,
   licença, plano B e etapa de entrada conferidos, mas só vira "adotar" quando a etapa fechar; uma
   candidata em etapa concluída reprova, e o G0 não fica pronto enquanto houver candidata;
-  licença que exige avaliação (LGPL, GPL) precisa da avaliação escrita;
+  licença que exige avaliação (LGPL, GPL) precisa da avaliação escrita e, para entrar no produto,
+  da aprovação do dono para aquele item (`aprovacao_dono` com data e a ADR que a registra);
 - fonte que é texto (workflow, BASE.lock): cada versão, commit e SHA-256 do registro tem de aparecer
   nela; SHA-256 de um arquivo deste repositório é recalculado;
 - G0 só pode estar aprovado com todas as etapas concluídas e com quem aprovou e quando.
@@ -92,6 +93,19 @@ def licenca_da_fonte(fonte: dict) -> str | None:
     return lic
 
 
+def conferir_aprovacao(raiz: Path, d: dict) -> list[str]:
+    """Aprovação do dono de uma licença que exige avaliação: data, quem e a ADR que cita o item."""
+    a = d.get("aprovacao_dono")
+    if not a:
+        return []
+    nome = d.get("id", "?")
+    erros = [f"{nome}: aprovacao_dono sem {c}" for c in ("data", "por", "registro") if not str(a.get(c, "")).strip()]
+    reg = raiz / str(a.get("registro", ""))
+    if a.get("registro") and (not reg.is_file() or nome not in reg.read_text(encoding="utf-8")):
+        erros.append(f"{nome}: a aprovação não está registrada em {a.get('registro')}")
+    return erros
+
+
 def conferir_dependencia(raiz: Path, d: dict, pol: dict, etapas_plano: dict) -> list[str]:
     nome = d.get("id", "?")
     erros = []
@@ -159,6 +173,7 @@ def conferir_dependencia(raiz: Path, d: dict, pol: dict, etapas_plano: dict) -> 
             erros.append(f"{nome}: licença {spdx!r} fora da política")
         if familia and not str(d.get("avaliacao", "")).strip():
             erros.append(f"{nome}: {familia} exige avaliação escrita")
+        erros += conferir_aprovacao(raiz, d)
         if not (d.get("commit") or d.get("versao") or d.get("sha256")):
             erros.append(f"{nome}: sem versão fixada")
         for campo in ("obrigacoes", "plano_b", "distribuicao"):
@@ -168,7 +183,10 @@ def conferir_dependencia(raiz: Path, d: dict, pol: dict, etapas_plano: dict) -> 
             erros.append(f"{nome}: entra_em {d.get('entra_em')!r} não é etapa do plano")
     if d.get("decisao") in NO_PRODUTO + ("plano_b",) and d.get("id") != "base-dub-diretas":
         spdx = d.get("spdx")
-        if spdx not in aprovadas:
+        familia = next((f for f in pol.get("exigem_avaliacao", []) if str(spdx).startswith(f)), None)
+        if familia and d.get("aprovacao_dono") and str(d.get("avaliacao", "")).strip():
+            erros += conferir_aprovacao(raiz, d)
+        elif spdx not in aprovadas:
             bloqueio = "só de teste" if spdx in pol.get("teste_apenas", []) else "fora da política"
             erros.append(f"{nome}: licença {spdx!r} {bloqueio}")
         if not (d.get("commit") or d.get("versao") or d.get("sha256") or d.get("sha256_de")):

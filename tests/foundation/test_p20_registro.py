@@ -106,6 +106,21 @@ class Candidatas(unittest.TestCase):
         reg = registro(); reg["etapas"]["P16"]["estado"] = "concluida"
         self.assertTrue(any("candidata em etapa concluída" in e for e in self.erros(reg)))
 
+    def test_aprovacao_da_lgpl_do_ffmpeg(self):
+        reg = registro(); a = dep(reg, "ffmpeg")["aprovacao_dono"]
+        self.assertEqual((a["data"], a["registro"]), ("2026-12-16", "docs/decisoes/ADR-004-licencas-e-ativos.md"))
+        reg = registro(); dep(reg, "ffmpeg")["aprovacao_dono"]["registro"] = "docs/p20/LEIA-ME.md#nada"
+        self.assertTrue(any("não está registrada" in e for e in self.erros(reg)))
+        reg = registro(); dep(reg, "ffmpeg")["aprovacao_dono"]["data"] = ""
+        self.assertTrue(any("aprovacao_dono sem data" in e for e in self.erros(reg)))
+
+    def test_ffmpeg_so_entra_no_produto_com_a_aprovacao(self):
+        reg = registro(); reg["etapas"]["P18"]["estado"] = "concluida"
+        d = dep(reg, "ffmpeg"); d["decisao"] = "adotar"
+        self.assertFalse([e for e in self.erros(reg) if e.startswith("ffmpeg")])
+        del d["aprovacao_dono"]
+        self.assertTrue(any(e.startswith("ffmpeg: licença") for e in self.erros(reg)))
+
     def test_g0_nao_aprova_com_candidata(self):
         reg = registro()
         for e in reg["etapas"].values():
