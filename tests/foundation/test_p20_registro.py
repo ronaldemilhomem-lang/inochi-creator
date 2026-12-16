@@ -75,5 +75,44 @@ class Registro(unittest.TestCase):
         self.assertTrue(any("repetidos" in e for e in self.erros(reg)))
 
 
+class Candidatas(unittest.TestCase):
+    def erros(self, reg: dict) -> list[str]:
+        return p.conferir(registro=reg)["erros"]
+
+    def test_candidatas_das_etapas_do_codex(self):
+        r = p.conferir()
+        self.assertEqual(sorted(r["candidatas"]), ["ag-psd", "ffmpeg", "psd-d-patch-p17", "rhubarb"])
+        self.assertTrue(all(dep(registro(), c)["etapa"] in p.CODEX for c in r["candidatas"]))
+
+    def test_sha_que_some_do_workflow_reprova(self):
+        reg = registro(); dep(reg, "ffmpeg")["sha256"]["ffmpeg-7.1.5.tar.xz"] = "a" * 64
+        self.assertTrue(any("ffmpeg" in e and "não aparece" in e for e in self.erros(reg)))
+        reg = registro(); dep(reg, "rhubarb")["versao"] = "1.13.0"
+        self.assertTrue(any("rhubarb" in e for e in self.erros(reg)))
+
+    def test_patch_e_recalculado(self):
+        reg = registro(); dep(reg, "psd-d-patch-p17")["sha256"]["patches/psd-d/0001-zip-mascara-alfa.patch"] = "b" * 64
+        self.assertTrue(any("diferente do arquivo" in e for e in self.erros(reg)))
+
+    def test_lgpl_exige_avaliacao_escrita(self):
+        reg = registro(); dep(reg, "ffmpeg")["avaliacao"] = ""
+        self.assertTrue(any("LGPL exige avaliação" in e for e in self.erros(reg)))
+        reg = registro(); dep(reg, "ag-psd")["spdx"] = "CC-BY-4.0"
+        self.assertTrue(any("ag-psd" in e and "fora da política" in e for e in self.erros(reg)))
+
+    def test_candidata_sem_plano_b_ou_em_etapa_fechada(self):
+        reg = registro(); dep(reg, "rhubarb")["plano_b"] = ""
+        self.assertTrue(any("rhubarb: sem plano_b" in e for e in self.erros(reg)))
+        reg = registro(); reg["etapas"]["P16"]["estado"] = "concluida"
+        self.assertTrue(any("candidata em etapa concluída" in e for e in self.erros(reg)))
+
+    def test_g0_nao_aprova_com_candidata(self):
+        reg = registro()
+        for e in reg["etapas"].values():
+            e["estado"] = "concluida"
+        reg["gate_g0"] = {"estado": "aprovado", "aprovado_por": "dono", "data": "2026-12-16"}
+        self.assertTrue(any("G0 aprovado com candidatas" in e for e in self.erros(reg)))
+
+
 if __name__ == "__main__":
     unittest.main()

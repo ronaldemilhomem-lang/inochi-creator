@@ -11,6 +11,12 @@ Regras:
   (docs/licencas/inventario.json), obrigações, plano B e a etapa em que entra, que tem de existir;
 - licença "só de teste" não entra no produto; licença bloqueada ou desconhecida reprova;
 - as dependências DUB da base (dependencias-diretas.csv) também passam pela política;
+- "candidata" é a escolha provisória de uma etapa ainda aberta (P16-P18, do Codex): já tem versão,
+  licença, plano B e etapa de entrada conferidos, mas só vira "adotar" quando a etapa fechar; uma
+  candidata em etapa concluída reprova, e o G0 não fica pronto enquanto houver candidata;
+  licença que exige avaliação (LGPL, GPL) precisa da avaliação escrita;
+- fonte que é texto (workflow, BASE.lock): cada versão, commit e SHA-256 do registro tem de aparecer
+  nela; SHA-256 de um arquivo deste repositório é recalculado;
 - G0 só pode estar aprovado com todas as etapas concluídas e com quem aprovou e quando.
 
 Saída 0 com o registro consistente. "pronto_para_g0" diz se dá para pedir a aprovação.
@@ -21,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -28,7 +35,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRO = ROOT / "docs/p20/registro.json"
-DECISOES = ("adotar", "algoritmo_adaptado", "plano_b", "alternativa", "rejeitada", "so_teste")
+DECISOES = ("adotar", "algoritmo_adaptado", "candidata", "plano_b", "alternativa", "rejeitada", "so_teste")
+FONTE_TEXTO = (".yml", ".yaml", ".lock", ".sh")
 NO_PRODUTO = ("adotar", "algoritmo_adaptado")
 ESTADOS = ("concluida", "aguardando_teste_do_dono", "aguardando_codex")
 CODEX = ("P16", "P17", "P18")
@@ -58,6 +66,8 @@ def resolver(raiz: Path, ref: str):
         if not m:
             raise KeyError(f"{ref}: constante não encontrada")
         return m.group(1)
+    if p.suffix in FONTE_TEXTO:
+        return {"texto": p.read_text(encoding="utf-8")}
     if p.suffix == ".csv":
         with p.open(encoding="utf-8") as f:
             return list(csv.DictReader(f))
@@ -106,6 +116,17 @@ def conferir_dependencia(raiz: Path, d: dict, pol: dict, etapas_plano: dict) -> 
         if d.get("commit") != fonte:
             erros.append(f"{nome}: commit {d.get('commit')} diferente da fonte ({fonte})")
         fonte = None
+    if isinstance(fonte, dict) and set(fonte) == {"texto"}:
+        texto = fonte["texto"]
+        valores = [d[c] for c in ("commit", "versao") if c in d] + [
+            sha for arq, sha in (d.get("sha256") or {}).items() if not (raiz / arq).is_file()]
+        for v in valores:
+            if v not in texto:
+                erros.append(f"{nome}: {v!r} não aparece na fonte {d['fonte']}")
+        fonte = None
+    for arq, sha in (d.get("sha256") or {}).items():
+        if (raiz / arq).is_file() and hashlib.sha256((raiz / arq).read_bytes()).hexdigest() != sha:
+            erros.append(f"{nome}: SHA-256 de {arq} diferente do arquivo")
     if fonte is not None:
         for campo in ("commit", "versao"):
             if campo in fonte and campo in d and fonte[campo] != d[campo]:
@@ -131,6 +152,20 @@ def conferir_dependencia(raiz: Path, d: dict, pol: dict, etapas_plano: dict) -> 
     for sha in (d.get("sha256") or {}).values():
         if not SHA256.match(sha):
             erros.append(f"{nome}: SHA-256 inválido")
+    if d.get("decisao") == "candidata":
+        spdx = str(d.get("spdx", ""))
+        familia = next((f for f in pol.get("exigem_avaliacao", []) if spdx.startswith(f)), None)
+        if spdx not in aprovadas and not familia:
+            erros.append(f"{nome}: licença {spdx!r} fora da política")
+        if familia and not str(d.get("avaliacao", "")).strip():
+            erros.append(f"{nome}: {familia} exige avaliação escrita")
+        if not (d.get("commit") or d.get("versao") or d.get("sha256")):
+            erros.append(f"{nome}: sem versão fixada")
+        for campo in ("obrigacoes", "plano_b", "distribuicao"):
+            if not str(d.get(campo, "")).strip():
+                erros.append(f"{nome}: sem {campo}")
+        if d.get("entra_em") not in etapas_plano:
+            erros.append(f"{nome}: entra_em {d.get('entra_em')!r} não é etapa do plano")
     if d.get("decisao") in NO_PRODUTO + ("plano_b",) and d.get("id") != "base-dub-diretas":
         spdx = d.get("spdx")
         if spdx not in aprovadas:
@@ -176,6 +211,8 @@ def conferir(raiz: Path = ROOT, registro: dict | None = None) -> dict:
         erros.append("ids repetidos em dependencias")
     for d in reg.get("dependencias", []):
         erros += conferir_dependencia(raiz, d, pol, etapas_plano)
+        if d.get("decisao") == "candidata" and reg.get("etapas", {}).get(d.get("etapa"), {}).get("estado") == "concluida":
+            erros.append(f"{d.get('id')}: candidata em etapa concluída (vira adotar, alternativa ou rejeitada)")
         if d.get("etapa") in reg.get("etapas", {}) and d.get("etapa") not in previas:
             erros.append(f"{d.get('id')}: etapa {d.get('etapa')} não é predecessora da P20")
     abertas = sorted(e for e in previas if reg.get("etapas", {}).get(e, {}).get("estado") != "concluida")
@@ -187,8 +224,12 @@ def conferir(raiz: Path = ROOT, registro: dict | None = None) -> dict:
             erros.append("G0 aprovado sem quem e quando")
     no_produto = [d["id"] for d in reg.get("dependencias", []) if d.get("decisao") in NO_PRODUTO]
     pendencias = {d["id"]: d["pendencia"] for d in reg.get("dependencias", []) if d.get("pendencia")}
-    return {"erros": erros, "etapas_abertas": abertas, "no_produto": no_produto, "pendencias": pendencias,
-            "pronto_para_g0": not erros and not abertas, "g0": g0.get("estado")}
+    candidatas = [d["id"] for d in reg.get("dependencias", []) if d.get("decisao") == "candidata"]
+    if g0.get("estado") == "aprovado" and candidatas:
+        erros.append(f"G0 aprovado com candidatas: {candidatas}")
+    return {"erros": erros, "etapas_abertas": abertas, "no_produto": no_produto, "candidatas": candidatas,
+            "pendencias": pendencias, "pronto_para_g0": not erros and not abertas and not candidatas,
+            "g0": g0.get("estado")}
 
 
 def main(argv: list[str] | None = None) -> int:
