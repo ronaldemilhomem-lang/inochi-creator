@@ -1,4 +1,10 @@
 import sys
+import os
+import shutil
+import subprocess
+from threading import Event, Timer
+from time import monotonic
+from unittest.mock import patch
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,7 +13,7 @@ import wave
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/p18"))
-from pilot import Clip, SAMPLE_RATE, check_gif, draw_frame, encode, write_audio
+from pilot import Clip, ExportCancelled, SAMPLE_RATE, check_gif, draw_frame, encode, metadata, write_audio
 
 
 class ExportPilotTests(unittest.TestCase):
@@ -48,6 +54,102 @@ class ExportPilotTests(unittest.TestCase):
                        visible_rgb_differences=0, max_cumulative_drift_ms=5)
         with self.assertRaisesRegex(ValueError, "transparência"):
             check_gif(streams, clip, quality)
+
+
+    def test_invalid_dimensions_and_empty_clip_rejected(self):
+        for args in ((0, 180, 24, 48), (320, 180, 0, 48), (320, 180, 24, 0)):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                Clip(*args)
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ValueError, "pares"):
+                encode(sys.executable, None, Clip(321, 180, 24, 48),
+                       Path(directory) / "odd.mp4")
+
+    def test_already_cancelled_does_not_start_encoder(self):
+        cancel = Event()
+        cancel.set()
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "old.gif"
+            target.write_bytes(b"old")
+            with patch("pilot.subprocess.Popen") as popen:
+                with self.assertRaises(ExportCancelled):
+                    encode(sys.executable, None, Clip(320, 180, 24, 48), target,
+                           cancel=cancel)
+                popen.assert_not_called()
+            self.assertEqual(target.read_bytes(), b"old")
+
+    def test_cancel_unblocks_pipe_when_encoder_stops_reading(self):
+        # Child deliberately does not read stdin, so a full raw frame blocks writing.
+        cancel = Event()
+        real_popen = subprocess.Popen
+        children = []
+
+        def blocked(_args, **kwargs):
+            child = real_popen([sys.executable, "-c", "import time; time.sleep(20)"], **kwargs)
+            children.append(child)
+            return child
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "output.mp4"
+            output.write_bytes(b"previous")
+            timer = Timer(0.2, cancel.set)
+            timer.start()
+            start = monotonic()
+            try:
+                with patch("pilot.subprocess.Popen", side_effect=blocked):
+                    with self.assertRaises(ExportCancelled):
+                        encode(sys.executable, None, Clip(640, 360, 30, 300), output,
+                               cancel=cancel)
+            finally:
+                timer.cancel()
+                timer.join()
+            self.assertLess(monotonic() - start, 5)
+            self.assertTrue(children)
+            self.assertIsNotNone(children[0].poll())
+            self.assertEqual(output.read_bytes(), b"previous")
+            self.assertEqual(list(output.parent.iterdir()), [output])
+
+    @unittest.skipUnless(os.getenv("P18_FFMPEG") or shutil.which("ffmpeg"),
+                         "FFmpeg não encontrado")
+    def test_real_cancel_preserves_mp4_and_gif_and_removes_temporary_files(self):
+        ffmpeg = os.getenv("P18_FFMPEG") or shutil.which("ffmpeg")
+        clip = Clip(320, 180, 24, 48)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            palette = root / "palette.png"
+            encode(ffmpeg, None, clip, palette)
+            for suffix in (".mp4", ".gif", ".png"):
+                for after in (3, clip.frames):
+                    with self.subTest(mode=suffix, after=after):
+                        out = root / ("existing" + suffix)
+                        out.write_bytes(b"previous")
+                        cancel = Event()
+
+                        def progress(count, total):
+                            if count >= after:
+                                cancel.set()
+
+                        with self.assertRaises(ExportCancelled):
+                            encode(ffmpeg, None, clip, out, palette=palette,
+                                   cancel=cancel, progress=progress)
+                        self.assertEqual(out.read_bytes(), b"previous")
+                        self.assertEqual(set(root.iterdir()), {palette, out})
+                        out.unlink()
+
+
+    @unittest.skipUnless((os.getenv("P18_FFMPEG") or shutil.which("ffmpeg"))
+                         and shutil.which("ffprobe"), "FFmpeg/FFprobe não encontrado")
+    def test_mp4_without_audio(self):
+        ffmpeg = os.getenv("P18_FFMPEG") or shutil.which("ffmpeg")
+        clip = Clip(160, 90, 30, 30)
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "silent.mp4"
+            encode(ffmpeg, None, clip, target)
+            info = metadata("ffprobe", target)
+            video, = info["streams"]
+            self.assertEqual(video["codec_type"], "video")
+            self.assertEqual(int(video["nb_read_frames"]), clip.frames)
+            self.assertAlmostEqual(float(video["duration"]), 1.0)
 
 
 if __name__ == "__main__":

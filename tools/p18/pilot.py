@@ -6,6 +6,9 @@ from fractions import Fraction
 from hashlib import sha256
 import json
 import math
+import os
+import signal
+from threading import Event, Thread
 from pathlib import Path
 import subprocess
 import tempfile
@@ -25,6 +28,11 @@ class Clip:
     height: int
     fps: int
     frames: int
+
+    def __post_init__(self):
+        if any(type(v) is not int or v <= 0 for v in
+               (self.width, self.height, self.fps, self.frames)):
+            raise ValueError("Dimensões, FPS e número de quadros devem ser inteiros positivos.")
 
     @property
     def duration(self):
@@ -60,18 +68,54 @@ def draw_frame(clip, index, flatten=False):
 
 def write_audio(path, duration):
     samples = round(duration * SAMPLE_RATE)
-    t = np.arange(samples, dtype=np.float64) / SAMPLE_RATE
-    tone = np.where(t < float(duration) / 2, 440, 880)
-    # Leave silent margins for checking audio start and end after decoding AAC.
-    active = (t >= 0.1) & (t < float(duration) - 0.1)
-    pcm = (np.sin(2 * np.pi * tone * t) * 8192 * active).astype("<i2")
+    # WAV PCM está limitado pelo cabeçalho RIFF; não deixar criar um arquivo inválido.
+    if samples * 2 > 0xFFFFFFFF - 36:
+        raise ValueError("Áudio excede o tamanho representável por WAV RIFF; use outro contêiner.")
     with wave.open(str(path), "wb") as wav:
-        wav.setparams((1, 2, SAMPLE_RATE, 0, "NONE", "not compressed"))
-        wav.writeframes(pcm.tobytes())
+        wav.setparams((1, 2, SAMPLE_RATE, samples, "NONE", "not compressed"))
+        # Não alocar a faixa inteira: mesmo relógio de amostras em blocos de um segundo.
+        for start in range(0, samples, SAMPLE_RATE):
+            t = np.arange(start, min(start + SAMPLE_RATE, samples), dtype=np.float64) / SAMPLE_RATE
+            tone = np.where(t < float(duration) / 2, 440, 880)
+            active = (t >= 0.1) & (t < float(duration) - 0.1)
+            pcm = (np.sin(2 * np.pi * tone * t) * 8192 * active).astype("<i2")
+            wav.writeframesraw(pcm.tobytes())
 
 
-def encode(ffmpeg, time_binary, clip, target, audio=None, *, palette=None):
-    mode = target.suffix
+class ExportCancelled(RuntimeError):
+    """Cancelamento cooperativo; o arquivo anterior permanece intacto."""
+
+
+def _check_cancel(cancel):
+    if cancel is not None and cancel.is_set():
+        raise ExportCancelled("Exportação cancelada.")
+
+
+def _kill_encoder(process):
+    # No POSIX o wrapper GNU time pode ter um filho; mate o grupo privado.
+    if process.poll() is None:
+        try:
+            if os.name == "posix":
+                os.killpg(process.pid, signal.SIGKILL)
+            else:
+                process.kill()
+        except ProcessLookupError:
+            pass
+
+
+def _watch_cancel(process, cancel, done):
+    while not done.wait(0.025):
+        if cancel.is_set():
+            _kill_encoder(process)  # também libera escrita bloqueada no pipe
+            return
+
+
+def encode(ffmpeg, time_binary, clip, target, audio=None, *, palette=None,
+           cancel=None, frame_factory=draw_frame, progress=None):
+    _check_cancel(cancel)
+    if time_binary and os.name != "posix":
+        raise ValueError("O wrapper GNU time só é suportado no POSIX.")
+    mode = target.suffix.lower()
     flatten = mode == ".mp4"
     pix_fmt = "rgb24" if flatten else "rgba"
     options = [str(ffmpeg), "-v", "error", "-nostdin", "-y", "-filter_threads", "2",
@@ -79,9 +123,14 @@ def encode(ffmpeg, time_binary, clip, target, audio=None, *, palette=None):
                "-pixel_format", pix_fmt, "-video_size", f"{clip.width}x{clip.height}",
                "-framerate", str(clip.fps), "-i", "pipe:0"]
     if flatten:
-        options += ["-i", str(audio), "-map", "0:v:0", "-map", "1:a:0",
-                    "-c:v", "mpeg4", "-q:v", "3", "-pix_fmt", "yuv420p",
-                    "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart"]
+        if clip.width % 2 or clip.height % 2:
+            raise ValueError("MP4 yuv420p requer largura e altura pares.")
+        if audio is not None:
+            options += ["-i", str(audio)]
+        options += ["-map", "0:v:0", "-c:v", "mpeg4", "-q:v", "3", "-pix_fmt", "yuv420p"]
+        if audio is not None:
+            options += ["-map", "1:a:0", "-c:a", "aac", "-b:a", "96k"]
+        options += ["-movflags", "+faststart"]
     elif mode == ".png":
         options += ["-vf", "palettegen=reserve_transparent=1", "-frames:v", "1", "-update", "1"]
     elif mode == ".gif":
@@ -100,25 +149,52 @@ def encode(ffmpeg, time_binary, clip, target, audio=None, *, palette=None):
             options = [str(time_binary), "-f", "%M", "-o", str(stats), *options]
         start = perf_counter()
         with (scratch / "stderr.txt").open("w+b") as log:
-            with subprocess.Popen(options, stdin=subprocess.PIPE, stderr=log) as process:
+            with subprocess.Popen(options, stdin=subprocess.PIPE, stderr=log,
+                                  start_new_session=(os.name == "posix")) as process:
+                done = Event()
+                watcher = None
+                if cancel is not None:
+                    watcher = Thread(target=_watch_cancel, args=(process, cancel, done), daemon=True)
+                    watcher.start()
                 try:
                     for index in range(clip.frames):
-                        process.stdin.write(draw_frame(clip, index, flatten).tobytes())
+                        _check_cancel(cancel)
+                        frame = frame_factory(clip, index, flatten)
+                        if frame.size != (clip.width, clip.height) or frame.mode != ("RGB" if flatten else "RGBA"):
+                            raise ValueError("Quadro não corresponde ao tamanho ou formato do pipe.")
+                        process.stdin.write(frame.tobytes())
+                        if progress:
+                            progress(index + 1, clip.frames)
                     process.stdin.close()
                     result = process.wait(timeout=120)
+                    _check_cancel(cancel)
                 except BrokenPipeError:
+                    _check_cancel(cancel)
                     result = process.wait(timeout=10)
                     if result == 0:
                         raise RuntimeError("O FFmpeg fechou a entrada antes do último quadro.")
                 except BaseException:
-                    process.kill()
+                    _kill_encoder(process)
                     process.wait()
                     raise
+                finally:
+                    # Popen.__exit__ fecha stdin; não deixe seu flush mascarar o erro original.
+                    _kill_encoder(process)
+                    try:
+                        process.stdin.close()
+                    except OSError:
+                        pass
+                    process.wait()
+                    done.set()
+                    if watcher is not None:
+                        watcher.join()
+            _check_cancel(cancel)
             if result != 0 or not partial.is_file() or not partial.stat().st_size:
                 log.seek(0)
                 raise RuntimeError(f"FFmpeg ({mode}), código {result}: "
                                    + log.read().decode("utf-8", errors="replace"))
         max_rss = int(stats.read_text().strip()) if time_binary else None
+        _check_cancel(cancel)
         partial.replace(target)
     return {"seconds": round(perf_counter() - start, 3), "ffmpeg_peak_rss_kib": max_rss}
 
@@ -237,21 +313,24 @@ def main():
     parser.add_argument("--ffprobe", default="ffprobe")
     parser.add_argument("--time-binary", type=Path, help="GNU time para medir RSS do encoder")
     parser.add_argument("--with-4k", action="store_true")
+    parser.add_argument("--test-only-encoder", action="store_true",
+                        help="usa outro FFmpeg apenas para testes; nunca aprova redistribuição")
     args = parser.parse_args()
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
     ffmpeg = args.ffmpeg.resolve()
     build = run(ffmpeg, "-version").decode("utf-8").splitlines()
     license_text = run(ffmpeg, "-L").decode("utf-8")
-    if not all(flag in "\n".join(build) for flag in (
-            "--disable-gpl", "--disable-nonfree", "--disable-version3")) or (
-            "Lesser General Public" not in license_text):
+    profile_ok = all(flag in "\n".join(build) for flag in (
+            "--disable-gpl", "--disable-nonfree", "--disable-version3")) and (
+            "Lesser General Public" in license_text)
+    if not profile_ok and not args.test_only_encoder:
         parser.error("Use o FFmpeg do perfil LGPL 2.1+ medido no piloto.")
     cases = [(".mp4", Clip(320, 180, 24, 48)), (".mp4", Clip(1280, 720, 30, 60)),
              (".mp4", Clip(1920, 1080, 60, 120)), (".gif", Clip(320, 180, 24, 48)),
              (".gif", Clip(640, 360, 30, 60))]
     if args.with_4k:
-        cases.append((".mp4", Clip(3840, 2160, 60, 60)))
+        cases.extend((".mp4", Clip(3840, 2160, fps, fps)) for fps in (24, 30, 60))
     rows = []
     for extension, clip in cases:
         name = f"{clip.width}x{clip.height}-{clip.fps}fps"
@@ -283,6 +362,7 @@ def main():
                          encode_runs=runs, streams=streams, verification=quality))
         print(target.name, quality, flush=True)
     report = dict(encoder_build=build[:3], encoder_license=license_text,
+                  profile_lgpl_flags_ok=profile_ok, test_only_encoder=args.test_only_encoder,
                   reader=run(args.reader, "-version").decode("utf-8").splitlines()[0],
                   cases=rows)
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

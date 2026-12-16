@@ -46,3 +46,48 @@ O FFplay 7.1.5 do Debian abriu os seis arquivos em display virtual com áudio de
 Um controle com o mesmo código do FFmpeg compilado sem NASM usando `--disable-x86asm` produziu valores de crominância saturados na conversão RGB→YUV e cerca de 3,92 dB no MP4 320×180. A conversão com `-cpuflags 0` recuperou os valores esperados nesse controle. A receita medida usa NASM e passou a validação visual numérica. Esse achado vale para a combinação de compilador e CPU testada.
 
 Faltam medição com projetos reais, clipes longos, validação de desempenho no notebook e reprodução no Windows. A integração ao exportador e a aprovação para distribuição seguem pendentes.
+
+## Continuação — 16/12/2026
+
+Esta revisão mantém o piloto isolado e acrescenta:
+
+- Cancelamento por `threading.Event`, inclusive durante uma escrita bloqueada no pipe; o
+  supervisor encerra o processo (grupo privado POSIX quando usado GNU time). O arquivo final
+  só é substituído após sucesso e uma última conferência de cancelamento. Falha ou
+  cancelamento preserva o arquivo anterior e remove os temporários. O callback de progresso
+  recebe quadros entregues ao pipe, não quadros já codificados. Começar outro trabalho após
+  a publicação não desfaz o arquivo final.
+- Validação de dimensões/FPS/quadros, MP4 sem faixa de áudio, áudio WAV gerado em blocos de um
+  segundo, e 4K a 24/30/60 FPS (clipes de 1 s). WAV RIFF tem limite de tamanho inerente ao
+  contêiner; a J01 precisa usar uma entrada de áudio sem esse limite para a produção.
+- Teste independente de sincronismo em 600 s a 30 FPS, com marcadores visuais e sonoros
+  previstos em 1 s, 300 s e 599 s. Confere todos os PTS, 18.000 quadros, duração das duas
+  faixas, desvio dos marcadores e picos RSS amostrados a cada 50 ms durante a codificação.
+  A análise de PCM é uma ferramenta de teste, não parte do exportador.
+
+```sh
+python -m pip install numpy==2.3.5 Pillow==13.0.0 psutil==7.2.2
+python -m unittest discover -s tests/p18 -v
+python tools/p18/pilot.py build/p18-results/short --ffmpeg /tmp/p18-build/ffmpeg --with-4k
+python tools/p18/long_sync.py build/p18-results/long --ffmpeg /tmp/p18-build/ffmpeg
+```
+
+O fluxo `.github/workflows/p18-media.yml` compila o FFmpeg 7.1.5 a partir da fonte com SHA-256
+conferido (Linux GCC e Windows UCRT64), roda os 9 testes, oito clipes de verificação e
+o clipe de sincronismo de 10 minutos. O FFmpeg completo externo serve somente de leitor
+independente. O workflow retém relatórios e clipes sintéticos, não distribui binários
+nem homologa licenças. A instalação da toolchain e do leitor usa o repositório de pacotes
+do runner; as versões e configuração do encoder aparecem no relatório,
+mas a toolchain do workflow ainda não é um build de produção reproduzível.
+
+Controle local adicional no Linux: FFmpeg 7.1.6 do sistema (GPL, **somente para testes**,
+opção explícita `--test-only-encoder`). Não substitui a execução do perfil LGPL nem torna
+esse binário elegível para distribuição. Os resultados desta rodada estão em
+[medicoes-linux-continuacao.json](medicoes-linux-continuacao.json).
+
+Ainda faltam comprovação do novo workflow no Windows, leitores nativos/plataformas alvo
+com MPEG-4 Part 2, exportações com projetos reais, memória total do editor em 4K e revisão
+P20 de distribuição/codecs/patentes. GIF tem alfa binário e duração quantizada a centésimos
+de segundo; paletas podem reduzir cores de projetos reais. A política de fila e integração
+com o renderizador continua na J01/J02. Não se calibra M03/M05/M09 para o hardware do dono
+com este piloto sintético em CI.

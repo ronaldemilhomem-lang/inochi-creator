@@ -1,0 +1,104 @@
+name: P18 - piloto de mídia
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/p18/**'
+      - 'tests/p18/**'
+      - '.github/workflows/p18-media.yml'
+  pull_request:
+    paths:
+      - 'tools/p18/**'
+      - 'tests/p18/**'
+      - '.github/workflows/p18-media.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  media:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: msys2/setup-msys2@66cd2cce69caa17b53920067426061ca1de3a884 # v2.32.0
+        if: runner.os == 'Windows'
+        id: msys2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            make curl tar xz
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-nasm
+            mingw-w64-ucrt-x86_64-zlib
+            mingw-w64-ucrt-x86_64-ffmpeg
+      - name: Adicionar as DLLs e o leitor independente (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $bin = Join-Path '${{ steps.msys2.outputs.msys2-location }}' 'ucrt64/bin'
+          $bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Compilador, NASM, zlib e leitor independente (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential nasm zlib1g-dev ffmpeg
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Dependências somente do teste
+        run: python -m pip install numpy==2.3.5 Pillow==13.0.0 psutil==7.2.2
+      - name: Compilar perfil LGPL 2.1+ de fonte conferida (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/p18-src
+          curl -fL --retry 3 https://ffmpeg.org/releases/ffmpeg-7.1.5.tar.xz -o build/p18-src/ffmpeg.tar.xz
+          echo 'de668509caf9e35e3cd162473441fdb29538c6d96ed080292b3cf9e6fc5d558f  build/p18-src/ffmpeg.tar.xz' | sha256sum -c -
+          tar -xf build/p18-src/ffmpeg.tar.xz -C build/p18-src
+          bash tools/p18/build_ffmpeg.sh build/p18-src/ffmpeg-7.1.5 build/p18-ffmpeg
+      - name: Compilar perfil LGPL 2.1+ de fonte conferida (Windows x64)
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          mkdir -p build/p18-src
+          curl -fL --retry 3 https://ffmpeg.org/releases/ffmpeg-7.1.5.tar.xz -o build/p18-src/ffmpeg.tar.xz
+          echo 'de668509caf9e35e3cd162473441fdb29538c6d96ed080292b3cf9e6fc5d558f  build/p18-src/ffmpeg.tar.xz' | sha256sum -c -
+          tar -xf build/p18-src/ffmpeg.tar.xz -C build/p18-src
+          bash tools/p18/build_ffmpeg.sh build/p18-src/ffmpeg-7.1.5 build/p18-ffmpeg
+      - name: Testar cancelamento, MP4/GIF e 10 minutos (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export P18_FFMPEG="$PWD/build/p18-ffmpeg/ffmpeg"
+          python -m unittest discover -s tests/p18 -v
+          python tools/p18/pilot.py build/p18-results/short --ffmpeg "$P18_FFMPEG" --with-4k
+          python tools/p18/long_sync.py build/p18-results/long --ffmpeg "$P18_FFMPEG"
+      - name: Testar cancelamento, MP4/GIF e 10 minutos (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:P18_FFMPEG = (Resolve-Path 'build/p18-ffmpeg/ffmpeg.exe').Path
+          python -m unittest discover -s tests/p18 -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/p18/pilot.py build/p18-results/short --ffmpeg $env:P18_FFMPEG --with-4k
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/p18/long_sync.py build/p18-results/long --ffmpeg $env:P18_FFMPEG
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Guardar relatórios e clipes sintéticos (não distribuir o codec)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: p18-media-${{ matrix.os }}
+          path: build/p18-results/
+          if-no-files-found: warn
+          retention-days: 14

@@ -19,4 +19,7 @@ cd "$2"
     --enable-parser=aac,mpeg4video \
     --enable-filter=scale,format,aformat,aresample,palettegen,paletteuse,null,anull,trim,atrim \
     --enable-swscale --enable-swresample --enable-zlib
-make -j"${P18_BUILD_JOBS:-3}" ffmpeg ffprobe
+case "$(uname -s)" in
+    MINGW*|MSYS*|UCRT*) make -j"${P18_BUILD_JOBS:-3}" ffmpeg.exe ffprobe.exe ;;
+    *) make -j"${P18_BUILD_JOBS:-3}" ffmpeg ffprobe ;;
+esac
