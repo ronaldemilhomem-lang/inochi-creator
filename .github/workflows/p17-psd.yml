@@ -1,0 +1,48 @@
+name: P17 - intercâmbio PSD
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/p17/**'
+      - 'tests/p17/**'
+      - '.github/workflows/p17-psd.yml'
+  pull_request:
+    paths:
+      - 'tools/p17/**'
+      - 'tests/p17/**'
+      - '.github/workflows/p17-psd.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  psd:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13.17'
+      - name: Python e bibliotecas do piloto
+        run: python -m pip install PhotoshopAPI==0.9.1 numpy==2.3.5 Pillow==13.0.0
+      - name: Instalar ag-psd em pasta de teste
+        run: npm install --prefix tools/p17 --no-audit --no-fund --save-exact ag-psd@34.2.6
+      - name: Testes estruturais e do comparador
+        run: python -m unittest discover -s tests/p17 -v
+      - name: Rodar matriz de PSDs gerados por bibliotecas reais
+        run: python tools/p17/matrix_probe.py build/p17-results
+      - name: Guardar relatórios e fixtures sintéticas
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: p17-psd-${{ matrix.os }}
+          path: build/p17-results/
+          if-no-files-found: warn
+          retention-days: 14

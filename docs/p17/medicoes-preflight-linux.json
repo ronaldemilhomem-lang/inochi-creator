@@ -1,0 +1,498 @@
+{
+  "date": "2026-12-16",
+  "scope": "testes locais de estruturas sintéticas PSD; sem ag-psd/PhotoshopAPI instalados neste ambiente",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "tests": 16,
+  "passed": 16,
+  "mutations": 400,
+  "truncations": 382,
+  "test_log": "test_composite_detects_opaque_replacement_and_color_error (test_benchmark.PsdComparisonTests.test_composite_detects_opaque_replacement_and_color_error) ... ok\ntest_does_not_treat_fully_transparent_rgb_as_visible_change (test_benchmark.PsdComparisonTests.test_does_not_treat_fully_transparent_rgb_as_visible_change) ... ok\ntest_order_and_names_are_compared_by_position (test_benchmark.PsdComparisonTests.test_order_and_names_are_compared_by_position) ... ok\ntest_all_prefix_truncations_are_rejected (test_preflight.PreflightTests.test_all_prefix_truncations_are_rejected) ... ok\ntest_bad_rle_is_invalid (test_preflight.PreflightTests.test_bad_rle_is_invalid) ... ok\ntest_bounded_deterministic_mutations_do_not_crash (test_preflight.PreflightTests.test_bounded_deterministic_mutations_do_not_crash) ... ok\ntest_duplicate_channel_is_invalid (test_preflight.PreflightTests.test_duplicate_channel_is_invalid) ... ok\ntest_hidden_nested_groups_and_unsupported_blend (test_preflight.PreflightTests.test_hidden_nested_groups_and_unsupported_blend) ... ok\ntest_independent_pillow_reads_fixture (test_preflight.PreflightTests.test_independent_pillow_reads_fixture) ... ok\ntest_mask_five_channels_blocked (test_preflight.PreflightTests.test_mask_five_channels_blocked) ... ok\ntest_missing_group_end_is_invalid (test_preflight.PreflightTests.test_missing_group_end_is_invalid) ... ok\ntest_raw_unicode_negative_offset_and_duplicate_names (test_preflight.PreflightTests.test_raw_unicode_negative_offset_and_duplicate_names) ... ok\ntest_special_and_unknown_tags_need_review (test_preflight.PreflightTests.test_special_and_unknown_tags_need_review) ... ok\ntest_unsupported_profile_and_limits (test_preflight.PreflightTests.test_unsupported_profile_and_limits) ... ok\ntest_valid_rle (test_preflight.PreflightTests.test_valid_rle) ... ok\ntest_zip_and_zip_prediction_blocked (test_preflight.PreflightTests.test_zip_and_zip_prediction_blocked) ... ok\n\n----------------------------------------------------------------------\nRan 16 tests in 0.124s\n\nOK\n",
+  "fixtures": {
+    "rgb_unicode": {
+      "schema_version": 1,
+      "scope": "psd-d_0.6.3_preflight",
+      "issues": [],
+      "layers": [
+        {
+          "index": 0,
+          "name": "Olho🌟",
+          "left": -3,
+          "top": 0,
+          "width": 2,
+          "height": 2,
+          "opacity": 255,
+          "visible": true,
+          "blend": "norm",
+          "group_type": 0,
+          "channels": [
+            {
+              "id": 0,
+              "compression": 0
+            },
+            {
+              "id": 1,
+              "compression": 0
+            },
+            {
+              "id": 2,
+              "compression": 0
+            },
+            {
+              "id": -1,
+              "compression": 0
+            }
+          ],
+          "tags": [
+            "luni"
+          ],
+          "issues": [],
+          "parent_indices": [],
+          "effective_visible": true
+        },
+        {
+          "index": 1,
+          "name": "Olho🌟",
+          "left": 0,
+          "top": -2,
+          "width": 2,
+          "height": 2,
+          "opacity": 255,
+          "visible": true,
+          "blend": "norm",
+          "group_type": 0,
+          "channels": [
+            {
+              "id": 0,
+              "compression": 0
+            },
+            {
+              "id": 1,
+              "compression": 0
+            },
+            {
+              "id": 2,
+              "compression": 0
+            },
+            {
+              "id": -1,
+              "compression": 0
+            }
+          ],
+          "tags": [
+            "luni"
+          ],
+          "issues": [],
+          "parent_indices": [],
+          "effective_visible": true
+        }
+      ],
+      "file_bytes": 494,
+      "header": {
+        "version": 1,
+        "width": 8,
+        "height": 8,
+        "depth": 8,
+        "color_mode": 3,
+        "composite_channels": 3
+      },
+      "composite_compression": 0,
+      "status": "candidato_legado"
+    },
+    "rle": {
+      "schema_version": 1,
+      "scope": "psd-d_0.6.3_preflight",
+      "issues": [],
+      "layers": [
+        {
+          "index": 0,
+          "name": "layer",
+          "left": 0,
+          "top": 0,
+          "width": 2,
+          "height": 2,
+          "opacity": 255,
+          "visible": true,
+          "blend": "norm",
+          "group_type": 0,
+          "channels": [
+            {
+              "id": 0,
+              "compression": 1
+            },
+            {
+              "id": 1,
+              "compression": 1
+            },
+            {
+              "id": 2,
+              "compression": 1
+            },
+            {
+              "id": -1,
+              "compression": 1
+            }
+          ],
+          "tags": [
+            "luni"
+          ],
+          "issues": [],
+          "parent_indices": [],
+          "effective_visible": true
+        }
+      ],
+      "file_bytes": 382,
+      "header": {
+        "version": 1,
+        "width": 8,
+        "height": 8,
+        "depth": 8,
+        "color_mode": 3,
+        "composite_channels": 3
+      },
+      "composite_compression": 0,
+      "status": "candidato_legado"
+    },
+    "zip": {
+      "schema_version": 1,
+      "scope": "psd-d_0.6.3_preflight",
+      "issues": [],
+      "layers": [
+        {
+          "index": 0,
+          "name": "layer",
+          "left": 0,
+          "top": 0,
+          "width": 2,
+          "height": 2,
+          "opacity": 255,
+          "visible": true,
+          "blend": "norm",
+          "group_type": 0,
+          "channels": [
+            {
+              "id": 0,
+              "compression": 2
+            },
+            {
+              "id": 1,
+              "compression": 2
+            },
+            {
+              "id": 2,
+              "compression": 2
+            },
+            {
+              "id": -1,
+              "compression": 2
+            }
+          ],
+          "tags": [
+            "luni"
+          ],
+          "issues": [
+            {
+              "code": "ZIP",
+              "detail": "Compressão ZIP não suportada pelo psd-d atual."
+            },
+            {
+              "code": "ZIP",
+              "detail": "Compressão ZIP não suportada pelo psd-d atual."
+            },
+            {
+              "code": "ZIP",
+              "detail": "Compressão ZIP não suportada pelo psd-d atual."
+            },
+            {
+              "code": "ZIP",
+              "detail": "Compressão ZIP não suportada pelo psd-d atual."
+            }
+          ],
+          "parent_indices": [],
+          "effective_visible": true
+        }
+      ],
+      "file_bytes": 398,
+      "header": {
+        "version": 1,
+        "width": 8,
+        "height": 8,
+        "depth": 8,
+        "color_mode": 3,
+        "composite_channels": 3
+      },
+      "composite_compression": 0,
+      "status": "incompativel_legado"
+    },
+    "zip_predicao": {
+      "schema_version": 1,
+      "scope": "psd-d_0.6.3_preflight",
+      "issues": [],
+      "layers": [
+        {
+          "index": 0,
+          "name": "layer",
+          "left": 0,
+          "top": 0,
+          "width": 2,
+          "height": 2,
+          "opacity": 255,
+          "visible": true,
+          "blend": "norm",
+          "group_type": 0,
+          "channels": [
+            {
+              "id": 0,
+              "compression": 3
+            },
+            {
+              "id": 1,
+              "compression": 3
+            },
+            {
+              "id": 2,
+              "compression": 3
+            },
+            {
+              "id": -1,
+              "compression": 3
+            }
+          ],
+          "tags": [
+            "luni"
+          ],
+          "issues": [
+            {
+              "code": "ZIP",
+              "detail": "Compressão ZIP não suportada pelo psd-d atual."
+            },
+            {
+              "code": "ZIP",
+              "detail": "Compressão ZIP não suportada pelo psd-d atual."
+            },
+            {
+              "code": "ZIP",
+              "detail": "Compressão ZIP não suportada pelo psd-d atual."
+            },
+            {
+              "code": "ZIP",
+              "detail": "Compressão ZIP não suportada pelo psd-d atual."
+            }
+          ],
+          "parent_indices": [],
+          "effective_visible": true
+        }
+      ],
+      "file_bytes": 398,
+      "header": {
+        "version": 1,
+        "width": 8,
+        "height": 8,
+        "depth": 8,
+        "color_mode": 3,
+        "composite_channels": 3
+      },
+      "composite_compression": 0,
+      "status": "incompativel_legado"
+    },
+    "mascara": {
+      "schema_version": 1,
+      "scope": "psd-d_0.6.3_preflight",
+      "issues": [],
+      "layers": [
+        {
+          "index": 0,
+          "name": "layer",
+          "left": 0,
+          "top": 0,
+          "width": 2,
+          "height": 2,
+          "opacity": 255,
+          "visible": true,
+          "blend": "norm",
+          "group_type": 0,
+          "channels": [
+            {
+              "id": 0,
+              "compression": 0
+            },
+            {
+              "id": 1,
+              "compression": 0
+            },
+            {
+              "id": 2,
+              "compression": 0
+            },
+            {
+              "id": -1,
+              "compression": 0
+            },
+            {
+              "id": -2,
+              "compression": 0
+            }
+          ],
+          "tags": [
+            "luni"
+          ],
+          "issues": [
+            {
+              "code": "MASCARA",
+              "detail": "Máscara de camada/canal extra: psd-d pode cair ao extrair RGBA."
+            },
+            {
+              "code": "CANAIS",
+              "detail": "Camada não é RGB/RGBA convencional."
+            }
+          ],
+          "parent_indices": [],
+          "effective_visible": true
+        }
+      ],
+      "file_bytes": 398,
+      "header": {
+        "version": 1,
+        "width": 8,
+        "height": 8,
+        "depth": 8,
+        "color_mode": 3,
+        "composite_channels": 3
+      },
+      "composite_compression": 0,
+      "status": "incompativel_legado"
+    },
+    "rle_invalido": {
+      "schema_version": 1,
+      "scope": "psd-d_0.6.3_preflight",
+      "issues": [
+        {
+          "code": "ESTRUTURA",
+          "detail": "Linha RLE truncada ou expande além da largura."
+        }
+      ],
+      "layers": [],
+      "file_bytes": 382,
+      "header": {
+        "version": 1,
+        "width": 8,
+        "height": 8,
+        "depth": 8,
+        "color_mode": 3,
+        "composite_channels": 3
+      },
+      "status": "invalido"
+    },
+    "grupo_oculto": {
+      "schema_version": 1,
+      "scope": "psd-d_0.6.3_preflight",
+      "issues": [],
+      "layers": [
+        {
+          "index": 0,
+          "name": "fim",
+          "left": 0,
+          "top": 0,
+          "width": 0,
+          "height": 0,
+          "opacity": 255,
+          "visible": true,
+          "blend": "norm",
+          "group_type": 3,
+          "channels": [],
+          "tags": [
+            "luni",
+            "lsct"
+          ],
+          "issues": [],
+          "parent_indices": [
+            2
+          ]
+        },
+        {
+          "index": 1,
+          "name": "Boca",
+          "left": 0,
+          "top": 0,
+          "width": 2,
+          "height": 2,
+          "opacity": 255,
+          "visible": true,
+          "blend": "hue ",
+          "group_type": 0,
+          "channels": [
+            {
+              "id": 0,
+              "compression": 0
+            },
+            {
+              "id": 1,
+              "compression": 0
+            },
+            {
+              "id": 2,
+              "compression": 0
+            },
+            {
+              "id": -1,
+              "compression": 0
+            }
+          ],
+          "tags": [
+            "luni"
+          ],
+          "issues": [
+            {
+              "code": "MISTURA",
+              "detail": "Modo 'hue ' pode ser convertido para Normal sem aviso."
+            },
+            {
+              "code": "GRUPO_OCULTO",
+              "detail": "A visibilidade herdada do grupo se perde no importador legado."
+            }
+          ],
+          "parent_indices": [
+            2
+          ],
+          "effective_visible": false
+        },
+        {
+          "index": 2,
+          "name": "Cabeça",
+          "left": 0,
+          "top": 0,
+          "width": 0,
+          "height": 0,
+          "opacity": 255,
+          "visible": false,
+          "blend": "norm",
+          "group_type": 1,
+          "channels": [],
+          "tags": [
+            "luni",
+            "lsct"
+          ],
+          "issues": [
+            {
+              "code": "GRUPO",
+              "detail": "Hierarquia/opacidade do grupo requer confirmação da montagem."
+            }
+          ],
+          "parent_indices": [],
+          "effective_visible": false
+        }
+      ],
+      "file_bytes": 542,
+      "header": {
+        "version": 1,
+        "width": 8,
+        "height": 8,
+        "depth": 8,
+        "color_mode": 3,
+        "composite_channels": 3
+      },
+      "composite_compression": 0,
+      "status": "revisar"
+    }
+  }
+}

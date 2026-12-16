@@ -40,3 +40,48 @@ Linux Debian 13 x86-64, GIMP 3.0.4, Python 3.12, Node.js 24.22.3 e GCC 14.2. A m
 - **PSD SDK (BSD-2-Clause)** fica como leitor independente. O código de gravação fixa opacidade em 255 e as flags em zero, e a API de criação da camada recebe um nome estreito. O piloto mediu a leitura. A análise dessas limitações do escritor vem do código, sem teste de exportação pelo SDK. [Exportador do PSD SDK](https://github.com/MolecularMatters/psd_sdk/blob/bfa117317e8bb15bfc9f76bad5800da603fddd1d/src/Psd/PsdExport.cpp#L1271)
 
 Permanecem abertas as verificações com documentos artísticos reais e grupos, máscaras, modos de mistura e outros recursos PSD. Krita, Photoshop e Windows ficam para rodadas adicionais. Licenças e empacotamento das bibliotecas ficam para a P20.
+
+## Continuação — 16/12/2026: pré-verificação e casos avançados
+
+A caracterização independente do leitor legado (branch Claude, CI 49624572050) demonstrou
+quedas ao extrair ZIP e máscaras de camada, perda da visibilidade herdada e conversão de
+Hue para Normal sem aviso. A rotina de importação atual também chama incNewProject()
+antes de analisar o PSD. O piloto desta revisão não altera esse editor: testa uma sonda
+que poderia ser chamada ANTES da troca de projeto, com preservação da entrada.
+
+    python tools/p17/preflight.py arquivo.psd --output preflight.json
+    python -m unittest discover -s tests/p17 -v
+    python tools/p17/matrix_probe.py /tmp/p17-matrix
+
+A sonda Python (sem bibliotecas de leitura PSD) examina assinaturas, cabeçalho PSD RGB8,
+seções delimitadas, posição e dimensão, nomes Unicode, canais e compressões, contagem de
+samples dos runs PackBits/RLE, limites acumulados, tipos de grupo e modos de mistura.
+Não descompacta ZIP, não escreve no arquivo de entrada e não chama psd-d. Estados:
+- incompativel_legado: ZIP de camada, máscara ou canais raster fora do caminho suportado;
+- revisar: perda potencial de aparência, grupos, metadados ou composição não avaliados;
+- invalido: estrutura examinada inconsistente/truncada;
+- fora_escopo: perfil ou orçamento excedido (por padrão: 512 MiB de arquivo, 64 M pixels
+  de tela, 64 M pixels somados nas camadas, 4.096 camadas; limites do piloto, ajustáveis em
+  Limits, não da futura versão do aplicativo);
+- candidato_legado: nenhum dos obstáculos verificados; NÃO é garantia de segurança
+  do decodificador nativo. A execução de arquivos não confiáveis ainda requer isolamento,
+  limites e fuzz na Q06/J05. Metadados de recursos gerais do documento não são interpretados.
+
+Foram aprovados 16 testes locais no Linux, incluindo truncamento em todos os prefixos do
+caso RLE, 400 mutações determinísticas, uma abertura independente da fixture pelo Pillow 13.0.0,
+máscara, ZIP e ZIP com predição, grupos ocultos, Hue, Unicode, nomes duplicados, posições
+negativas e verificação de que a entrada não muda. [Relatório local](medicoes-preflight-linux.json).
+A estrutura sintética é separada da prova de compatibilidade de bibliotecas reais.
+
+A matriz do CI .github/workflows/p17-psd.yml usa as versões já selecionadas no PR,
+gera seis PSDs do piloto plano, compara offsets/nomes/opacidades do ag-psd contra a referência
+e verifica se o ZIP do PhotoshopAPI permanece identificado. Também gera dois documentos
+avançados (com e sem máscara) e compara leitura e gravação do ag-psd campo a campo,
+incluindo hierarquia, ordem, RGBA, posição, visibilidade, mistura e dados da máscara.
+A sonda deve barrar a rota legada com máscara e pedir revisão pela perda de grupo oculto/Hue
+mesmo no controle sem máscara. Diferenças e erros serão publicados no relatório do CI.
+
+A composição renderizada com modos especiais não é validada pelo round-trip estrutural.
+Nenhum código da interface foi integrado; não se aprova a escolha de biblioteca, as
+obrigações de distribuição ou a P17 até fechar as evidências das bibliotecas e a decisão
+sobre composição/recursos na P20/J03.

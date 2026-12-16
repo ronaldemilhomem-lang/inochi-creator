@@ -1,0 +1,181 @@
+"""Fixtures mínimas em PSD v1 e regressões do pré-verificador."""
+import hashlib
+from pathlib import Path
+import random
+import struct
+import sys
+import tempfile
+import unittest
+import zlib
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/p17"))
+from preflight import Limits, inspect
+
+
+def pack(code, *values):
+    return struct.pack(">" + code, *values)
+
+
+def section(data):
+    return pack("I", len(data)) + data
+
+
+def tag(key, data):
+    return b"8BIM" + key + section(data) + b"\0" * (len(data) % 2)
+
+
+def make_layer(name="layer", *, width=2, height=2, left=0, top=0,
+               compression=0, hidden=False, blend=b"norm", kind=0,
+               mask=False, bad_rle=False, duplicate=False, more_tags=b""):
+    name_bytes = name.encode("mac_roman", errors="replace")[:255]
+    pascal = bytes([len(name_bytes)]) + name_bytes
+    pascal += b"\0" * (-len(pascal) % 4)
+    uni = name.encode("utf-16-be")
+    extra = section(pack("4iBBH", top, left, top + height, left + width, 0, 0, 0) if mask else b"")
+    extra += section(b"") + pascal + tag(b"luni", pack("I", len(uni) // 2) + uni)
+    if kind:
+        extra += tag(b"lsct", pack("I", kind))
+    extra += more_tags
+    ids = [] if kind else [0, 1, 2, -1]
+    if mask:
+        ids.append(-2)
+    if duplicate:
+        ids.append(0)
+    channels = []
+    for channel in ids:
+        raw = (b"\xff" if channel == -1 else b"\x40") * (width * height)
+        if compression == 0:
+            data = raw
+        elif compression == 1:
+            # Uma repetição por linha; a fixture usa larguras pequenas.
+            row = bytes([257 - width, 0x40]) if width > 1 else b"\0\x40"
+            if bad_rle:
+                row = b"\x81\x40"
+            data = pack("H" * height, *([len(row)] * height)) + row * height
+        else:
+            data = zlib.compress(raw)
+        channels.append((channel, pack("H", compression) + data))
+    records = (pack("4iH", top, left, top + height, left + width, len(channels))
+               + b"".join(pack("hI", c, len(d)) for c, d in channels)
+               + b"8BIM" + blend + pack("4B", 255, 0, 2 if hidden else 0, 0)
+               + section(extra))
+    return records, b"".join(d for _, d in channels)
+
+
+def make_psd(layers, width=8, height=8, depth=8, mode=3, version=1):
+    header = b"8BPS" + pack("H", version) + b"\0" * 6 + pack("HIIHH", 3, height, width, depth, mode)
+    info = pack("h", len(layers)) + b"".join(r for r, _ in layers) + b"".join(d for _, d in layers)
+    info += b"\0" * (len(info) % 2)
+    composite = b"\0\0" + b"\x40" * (3 * width * height)
+    return header + section(b"") + section(b"") + section(section(info) + section(b"")) + composite
+
+
+def codes(result):
+    return {i["code"] for i in result["issues"]} | {
+        i["code"] for layer in result["layers"] for i in layer["issues"]}
+
+
+class PreflightTests(unittest.TestCase):
+    def check(self, raw, limits=Limits()):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "modelo.psd"
+            path.write_bytes(raw)
+            digest = hashlib.sha256(raw).hexdigest()
+            result = inspect(path, limits)
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
+            return result
+
+    def test_raw_unicode_negative_offset_and_duplicate_names(self):
+        raw = make_psd([make_layer("Olho🌟", left=-3), make_layer("Olho🌟", top=-2)])
+        r = self.check(raw)
+        self.assertEqual(r["status"], "candidato_legado")
+        self.assertEqual([l["name"] for l in r["layers"]], ["Olho🌟", "Olho🌟"])
+        self.assertEqual(r["layers"][0]["left"], -3)
+        self.assertEqual(r["layers"][1]["top"], -2)
+        self.assertNotEqual(r["layers"][0]["index"], r["layers"][1]["index"])
+
+    def test_independent_pillow_reads_fixture(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "document.psd"
+            path.write_bytes(make_psd([make_layer(), make_layer("extra",left=1)]))
+            with Image.open(path) as image:
+                self.assertEqual((image.format, image.size, image.n_frames), ("PSD", (8, 8), 2))
+                self.assertEqual(image.getpixel((0, 0)), (64, 64, 64))
+
+    def test_valid_rle(self):
+        self.assertEqual(self.check(make_psd([make_layer(compression=1)]))["status"],
+                         "candidato_legado")
+
+    def test_zip_and_zip_prediction_blocked(self):
+        for compression in (2, 3):
+            with self.subTest(compression=compression):
+                report = self.check(make_psd([make_layer(compression=compression)]))
+                self.assertEqual(report["status"], "incompativel_legado")
+                self.assertIn("ZIP", codes(report))
+
+    def test_mask_five_channels_blocked(self):
+        report = self.check(make_psd([make_layer(mask=True)]))
+        self.assertEqual(report["status"], "incompativel_legado")
+        self.assertIn("MASCARA", codes(report))
+
+    def test_hidden_nested_groups_and_unsupported_blend(self):
+        layers = [make_layer("end outer", kind=3, width=0, height=0),
+                  make_layer("end inner", kind=3, width=0, height=0),
+                  make_layer("Boca", blend=b"hue "),
+                  make_layer("Face", kind=1, width=0, height=0),
+                  make_layer("Cabeça", kind=2, hidden=True, width=0, height=0)]
+        r = self.check(make_psd(layers))
+        self.assertEqual(r["status"], "revisar")
+        boca = r["layers"][2]
+        self.assertTrue(boca["visible"])
+        self.assertFalse(boca["effective_visible"])
+        self.assertEqual(boca["parent_indices"], [4, 3])
+        self.assertTrue({"GRUPO_OCULTO", "MISTURA"} <= codes(r))
+
+    def test_bad_rle_is_invalid(self):
+        self.assertEqual(self.check(make_psd([make_layer(compression=1, bad_rle=True)]))["status"],
+                         "invalido")
+
+    def test_missing_group_end_is_invalid(self):
+        raw = make_psd([make_layer("group", kind=1, width=0, height=0)])
+        self.assertEqual(self.check(raw)["status"], "invalido")
+
+    def test_duplicate_channel_is_invalid(self):
+        self.assertEqual(self.check(make_psd([make_layer(duplicate=True)]))["status"],
+                         "invalido")
+
+    def test_unsupported_profile_and_limits(self):
+        for kw in ({"depth": 16}, {"mode": 4}, {"version": 2}):
+            self.assertEqual(self.check(make_psd([make_layer()], **kw))["status"],
+                             "fora_escopo")
+        raw = make_psd([make_layer(), make_layer()])
+        for lim in (Limits(file_bytes=1), Limits(canvas_pixels=1),
+                    Limits(layer_pixels=6), Limits(layers=1)):
+            self.assertEqual(self.check(raw, lim)["status"], "fora_escopo")
+
+    def test_special_and_unknown_tags_need_review(self):
+        raw = make_psd([make_layer(more_tags=tag(b"TySh", b"") + tag(b"newX", b"abc"))])
+        self.assertEqual(self.check(raw)["status"], "revisar")
+        self.assertTrue({"TAG_DESCONHECIDA", "RECURSO_APARENCIA"} <= codes(self.check(raw)))
+
+    def test_all_prefix_truncations_are_rejected(self):
+        raw = make_psd([make_layer(compression=1)])
+        for n in range(len(raw)):
+            with self.subTest(n=n):
+                self.assertNotEqual(self.check(raw[:n])["status"], "candidato_legado")
+
+    def test_bounded_deterministic_mutations_do_not_crash(self):
+        raw = make_psd([make_layer(compression=1), make_layer("Unicode🌟")])
+        rng = random.Random(1703)
+        for _ in range(400):
+            changed = bytearray(raw)
+            pos = rng.randrange(len(changed))
+            changed[pos] ^= rng.randrange(1, 256)
+            r = self.check(changed)
+            self.assertIn(r["status"], {"candidato_legado", "revisar", "invalido",
+                                        "fora_escopo", "incompativel_legado"})
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,94 @@
+"""Cruza o pré-verificador com PSDs produzidos pelas duas bibliotecas do piloto."""
+from __future__ import annotations
+
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+from preflight import inspect
+
+HERE = Path(__file__).resolve().parent
+
+
+def codes(report):
+    return sorted({i["code"] for i in report["issues"]} | {
+        i["code"] for layer in report["layers"] for i in layer["issues"]})
+
+
+def run(command, timeout=300):
+    try:
+        p = subprocess.run([str(x) for x in command], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=timeout)
+        return dict(returncode=p.returncode, log=(p.stdout + p.stderr)[-20000:])
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return dict(returncode=None, log=str(exc))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("output", type=Path)
+    args = p.parse_args()
+    output = args.output.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    flat = run([sys.executable, HERE / "benchmark.py", output / "flat"])
+    advanced = run(["node", HERE / "advanced_roundtrip.cjs", output / "advanced"])
+    problems = []
+    if flat["returncode"] != 0:
+        problems.append("Falha de execução do piloto plano.")
+    if advanced["returncode"] != 0:
+        problems.append("Round-trip avançado não exato ou falhou.")
+    rows = []
+    for fixture in ("camadas", "limites", "nome-longo"):
+        manifest_path = output / "flat" / (fixture + ".json")
+        expected = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else None
+        for writer in ("ag-psd", "photoshopapi"):
+            path = output / "flat" / f"{fixture}-{writer}.psd"
+            if not path.is_file():
+                problems.append(f"Faltou {path.name}.")
+                continue
+            before = sha256(path.read_bytes()).hexdigest()
+            report = inspect(path)
+            if sha256(path.read_bytes()).hexdigest() != before:
+                problems.append(f"Inspeção alterou {path.name}.")
+            if report["status"] in ("invalido", "fora_escopo"):
+                problems.append(f"Pré-verificador não reconheceu {path.name}: {report['status']}")
+            if writer == "photoshopapi":
+                if report["status"] != "incompativel_legado" or "ZIP" not in codes(report):
+                    problems.append(f"{path.name}: a caracterização anterior do ZIP não se repetiu.")
+            elif expected:
+                layers = list(reversed(report["layers"]))
+                keys = ("name", "left", "top", "width", "height", "opacity", "visible")
+                actual = [{k: a[k] for k in keys} for a in layers]
+                wanted = [{k: a[k] for k in keys} for a in expected["layers"]]
+                if actual != wanted:
+                    problems.append(f"{path.name}: o pré-verificador divergiu dos metadados de referência.")
+                if any(x in codes(report) for x in ("ZIP", "MASCARA", "CANAIS")):
+                    problems.append(f"{path.name}: bloqueio inesperado no caso raster simples.")
+            rows.append(dict(file=path.name, sha256=before, preflight=report))
+    for name, mask in (("advanced-mask", True), ("advanced-no-mask", False)):
+        path = output / "advanced" / f"{name}.psd"
+        if not path.is_file():
+            problems.append(f"Faltou {path.name}.")
+            continue
+        report = inspect(path)
+        wanted = "incompativel_legado" if mask else "revisar"
+        if report["status"] != wanted or not {"GRUPO_OCULTO", "MISTURA"} <= set(codes(report)):
+            problems.append(f"{name}: classificação divergente ({report['status']}, {codes(report)}).")
+        if ("MASCARA" in codes(report)) != mask:
+            problems.append(f"{name}: máscara identificada incorretamente.")
+        rows.append(dict(file=path.name, sha256=sha256(path.read_bytes()).hexdigest(), preflight=report))
+    result = {"flat": flat, "advanced": advanced, "files": rows, "problems": problems,
+              "passed": len(rows) == 8 and not problems}
+    (output / "matrix-report.json").write_text(json.dumps(result, ensure_ascii=False, indent=2)+"\n",
+                                              encoding="utf-8")
+    print(json.dumps({"files":[{"file":r["file"],"status":r["preflight"]["status"],
+                               "codes":codes(r["preflight"])} for r in rows],
+                      "problems":problems,"passed":result["passed"]}, ensure_ascii=False))
+    return 0 if result["passed"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
