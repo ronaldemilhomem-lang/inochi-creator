@@ -1501,6 +1501,83 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  lipsync-p16:
+    name: P16 - tempo das trilhas de boca contra fonemas do eSpeak - ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Piloto P16 do Codex, so leitura (commit fixado)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: b9288f73973db02067b0969e982f37f2f026b591
+          path: piloto-p16-codex
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Dependencias (versoes do README do Codex), Rhubarb 1.14.0 e eSpeak NG, conferidos por SHA-256
+        shell: pwsh
+        run: |
+          python -m pip install -q --disable-pip-version-check numpy==2.3.5
+          $t = "${{ runner.temp }}"
+          if ($IsWindows) {
+            $rh = @{ url = 'https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Windows.zip'; sha = '62fa416a8d5e382a3828ee4bef358ce520d0b4cabdeaea75a7ac266d098d1fe3' }
+          } else {
+            $rh = @{ url = 'https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Linux.zip'; sha = 'a9a9074862cff47b2d59b8bf399a678a3b0b74f9452ad6ad94cb292913dd8667' }
+          }
+          Invoke-WebRequest $rh.url -OutFile "$t/rhubarb.zip"
+          if ((Get-FileHash "$t/rhubarb.zip" -Algorithm SHA256).Hash.ToLower() -ne $rh.sha) { throw 'SHA-256 do Rhubarb diferente' }
+          Expand-Archive "$t/rhubarb.zip" -DestinationPath "$t/rhubarb"
+          if ($IsWindows) {
+            Invoke-WebRequest 'https://github.com/espeak-ng/espeak-ng/releases/download/1.52.0/espeak-ng.msi' -OutFile "$t/espeak-ng.msi"
+            if ((Get-FileHash "$t/espeak-ng.msi" -Algorithm SHA256).Hash.ToLower() -ne '7f673c709ea5dd579d3b5ebb98688cc575328a6ab7438d2bc405b88cedaeafb9') { throw 'SHA-256 do eSpeak NG diferente' }
+            # extracao administrativa: copia os arquivos sem instalar nada no runner
+            Start-Process msiexec.exe -Wait -ArgumentList @('/a', "$t\espeak-ng.msi", '/qn', "TARGETDIR=$t\espeak")
+            $dll = Get-ChildItem "$t/espeak" -Recurse -Filter 'libespeak-ng.dll' | Select-Object -First 1
+            $dados = Get-ChildItem "$t/espeak" -Recurse -Directory -Filter 'espeak-ng-data' | Select-Object -First 1
+            "P16_ESPEAK_LIB=$($dll.FullName)" >> $env:GITHUB_ENV
+            "P16_ESPEAK_DATA=$($dados.Parent.FullName)" >> $env:GITHUB_ENV
+          } else {
+            sudo apt-get install -y -q libespeak-ng1 espeak-ng-data | Out-Null
+          }
+          $exe = Get-ChildItem "$t/rhubarb" -Recurse -File | Where-Object { $_.Name -in 'rhubarb', 'rhubarb.exe' } | Select-Object -First 1
+          if (-not $IsWindows) { chmod +x $exe.FullName }
+          "P16_RHUBARB=$($exe.FullName)" >> $env:GITHUB_ENV
+      - name: Testes do piloto do Codex (copia fixada) e das metricas de tempo
+        shell: pwsh
+        run: |
+          Push-Location piloto-p16-codex
+          python -m unittest discover -s tests/p16 -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Pop-Location
+          python -m unittest discover -s tests/foundation -p test_p16_tempo.py -v
+      - name: P16 - trilhas do piloto contra os fonemas verdadeiros (20 frases x 2 vozes)
+        shell: pwsh
+        run: |
+          $a = @('tools/p16_tempo.py', '--piloto', 'piloto-p16-codex', '--rhubarb', $env:P16_RHUBARB, '--work', "${{ runner.temp }}/p16-work", '--output', 'artifacts/p16-tempo.json')
+          if ($env:P16_ESPEAK_LIB) { $a += @('--espeak-lib', $env:P16_ESPEAK_LIB, '--espeak-data', $env:P16_ESPEAK_DATA) }
+          python @a
+          $rc = $LASTEXITCODE
+          Write-Output "===== artifacts/p16-tempo.json"; Get-Content artifacts/p16-tempo.json
+          exit $rc
+      - name: Guardar relatorio da P16 (tempo)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p16-tempo-${{ matrix.os }}
+          path: artifacts/p16-tempo.json
+          if-no-files-found: warn
+          retention-days: 14
+
   regressao-q04:
     name: Regressao Q04 - editor do upstream x fork (Windows, Mesa)
     needs: pinned-build
