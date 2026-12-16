@@ -87,3 +87,17 @@ cases.push(save("advanced-no-mask",doc));
 fs.writeFileSync(path.join(root,"advanced-report.json"),JSON.stringify({cases},null,2));
 console.log(cases.map(({case:c,exact})=>({case:c,exact})));
 if(cases.some(c=>!c.exact)) process.exitCode=1;
+
+// Fully overlapping opaque controls distinguish the three modes from Normal.
+function swatch(name, left, blendMode, rgba) {
+    return {name, left, top:0, opacity:1, blendMode,
+        imageData:{width:rgba.length/4,height:1,data:new Uint8ClampedArray(rgba)}};
+}
+const blends = save("preview-blends", {width:3,height:1,children:[
+    swatch("Base",0,"normal",[64,128,255,255, 64,128,255,255, 0,255,0,255]),
+    swatch("Multiplicar",0,"multiply",[128,128,64,255]),
+    swatch("Tela",1,"screen",[128,128,64,255]),
+    swatch("Matiz",2,"hue",[255,0,0,255]),
+]});
+fs.writeFileSync(path.join(root,"blend-control.json"),JSON.stringify(blends));
+if (!blends.exact) process.exitCode = 1;

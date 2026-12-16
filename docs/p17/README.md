@@ -99,7 +99,7 @@ consiga renderizar esses recursos. [Resumo baseado nos logs](medicoes-ci-4977028
 
 ### Prévia recomposta a partir das camadas
 
-A matriz também gera quatro PNGs a partir dos buffers relidos pelo ag-psd.
+A matriz também gera sete PNGs a partir dos buffers relidos pelo ag-psd.
 Nos três PSDs planos, compara alfa e RGB visível com a referência de entrada.
 O quarto arquivo, `preview-normal.psd`, é um controle separado com máscara em
 coordenadas do documento e grupo oculto. A matriz compara a composição antes e
@@ -108,6 +108,14 @@ grupo oculto e em uma camada visível. O relatório guarda os resultados em
 `previews`. Os oito casos estruturais anteriores continuam na coleção `files`.
 
 Essa prévia auxiliar usa RGBA8 e grupos isolados no modo normal. A opacidade do
-grupo é aplicada após compor seus filhos. Modos especiais visíveis e máscaras
-de grupo são recusados. Os controles com Multiply, Screen e Hue continuam nos
-testes de estrutura. O piloto não altera a imagem embutida no PSD nem o editor.
+grupo é aplicada após compor seus filhos. Multiplicar, Tela e Matiz seguem o modelo de composição
+[W3C Compositing and Blending 1](https://www.w3.org/TR/compositing-1/).
+A composição usa os canais RGB codificados e arredonda para RGBA8 por camada.
+Máscaras de grupo, grupos pass-through e demais modos visíveis continuam fora do escopo.
+
+Os dois documentos avançados passam pela composição antes e depois da gravação.
+Um sétimo controle sobrepõe amostras opacas a um fundo conhecido. Seus três
+pixels esperados são fixos e independentes do compositor. Testes unitários
+cobrem alfa parcial, recorte, cinzas e ajuste de matiz fora da gama.
+A equivalência com o Photoshop e a gestão de perfis ICC continuam em aberto.
+O piloto não altera a imagem embutida no PSD nem o editor.

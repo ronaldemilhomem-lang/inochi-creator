@@ -112,7 +112,28 @@ def main():
             problems.append("Visibilidade do grupo, máscara ou camada normal incorreta.")
         image.save(output / "preview-normal.png")
         previews.append(dict(file="preview-normal.psd", **metrics))
-    if len(previews) != 4:
+    control = output / "advanced" / "blend-control.json"
+    if control.is_file():
+        doc = json.loads(control.read_text(encoding="utf-8"))
+        image = compose((3, 1), doc["observed"], bottom_first=True)
+        expected = bytes([32, 64, 64, 255, 160, 192, 255, 255, 255, 106, 106, 255])
+        metrics = composite_diff(expected.hex(), image.tobytes().hex())
+        if not doc["exact"] or image.tobytes() != expected:
+            problems.append("Controle de mistura divergente.")
+        image.save(output / "preview-blends.png")
+        previews.append(dict(file="preview-blends.psd", **metrics))
+    advanced_report = output / "advanced" / "advanced-report.json"
+    if advanced_report.is_file():
+        for doc in json.loads(advanced_report.read_text(encoding="utf-8"))["cases"]:
+            size = (doc["width"], doc["height"])
+            ref = compose(size, doc["expected"], bottom_first=True)
+            image = compose(size, doc["observed"], bottom_first=True)
+            if not doc["exact"] or image.tobytes() != ref.tobytes():
+                problems.append(f"Prévia divergente em {doc['case']}.")
+            image.save(output / (doc["case"] + ".png"))
+            previews.append(dict(file=doc["case"] + ".psd",
+                                 **composite_diff(ref.tobytes().hex(), image.tobytes().hex())))
+    if len(previews) != 7:
         problems.append("Faltam prévias recompostas.")
     print(json.dumps({"previews": previews}))
     result = {"previews": previews, "flat": flat, "advanced": advanced, "files": rows, "problems": problems,
