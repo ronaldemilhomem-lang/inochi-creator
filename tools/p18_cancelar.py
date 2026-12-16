@@ -245,7 +245,7 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     lip = carregar_piloto(a.piloto.resolve())
     ffmpeg = a.ffmpeg.resolve()
-    versao = subprocess.run([str(ffmpeg), "-version"], capture_output=True, text=True).stdout.splitlines()[:1]
+    linha_versao = subprocess.run([str(ffmpeg), "-version"], capture_output=True, text=True).stdout.splitlines()[:1]
     casos = []
     for versao in ("piloto", "corrigido"):
         for formato in ("mp4", "gif"):
@@ -264,7 +264,7 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"{versao} {formato} {modo} {destino_antes}: {c.get('avaliacao')}", flush=True)
     rel = {"schema_version": 1, "etapa": "P18", "parte": "cancelamento",
            "sistema": f"{platform.system()} {platform.release()}", "python": platform.python_version(),
-           "ffmpeg": versao[0] if versao else None, "piloto_commit": git_head(a.piloto.resolve()),
+           "ffmpeg": linha_versao[0] if linha_versao else None, "piloto_commit": git_head(a.piloto.resolve()),
            "piloto_commit_esperado": PILOTO_COMMIT, "casos": casos,
            "resumo": {f"{c['versao']}/{c['formato']}/{c['modo']}/{c['destino_antes']}" + (f"#{c['repeticao']}" if c.get("repeticao", 1) > 1 or c["modo"] == "cancelar_no_fim" else ""): "ok" if c["avaliacao"].get("ok")
                       else "; ".join(c["avaliacao"].get("problemas") or [c.get("erro_do_teste", "?")]) for c in casos}}

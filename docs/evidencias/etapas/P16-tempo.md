@@ -7,8 +7,8 @@
 - O Ruty pediu (16/12, 03:00) para o Claude pegar uma etapa que não dependesse dos testes dele.
   Aqui estão as partes que o PR #20 deixou em aberto e que não precisam de pessoa: o piloto no
   **Windows** e o **atraso** medido contra a fala.
-- CI: run 49716230844, job `lipsync-p16` (ubuntu-24.04 e windows-2022). Dados em
-  `dados/p16-tempo/`.
+- CI: run 49767512873, job `lipsync-p16` (ubuntu-24.04 e windows-2022), com a correção
+  (a primeira medição foi no run 49716230844). Dados em `dados/p16-tempo/`.
 - **Estado da P16: continua pendente, com o Codex.** Faltam os votos dos três avaliadores com
   duas vozes reais (meta de 80%), que é a decisão da etapa.
 
@@ -38,6 +38,8 @@ conferência mostrou de 30 a 60 ms mudos antes do evento. Num b sonoro, sem sil�
 oclusão vale 50 ms.
 
 ## Resultados (40 clipes; Linux e Windows deram os mesmos números, ±1 clipe no Rhubarb)
+
+Primeira medição, antes da correção (run 49716230844; números iguais no run 49767512873):
 
 | Medida | Energia e formantes | Rhubarb fonético | Rhubarb + 30 ms (corrigido à mão) |
 |---|---:|---:|---:|
@@ -71,11 +73,43 @@ oclusão vale 50 ms.
   Linux. O Rhubarb no Windows custa uns 690 ms por frase de 2 s, fora do tempo real para uma
   live, mas serve para trilha pré-gravada.
 
+## Correção proposta: fechar a boca em m e b (`tools/p16_bilabial.py`)
+
+O Ruty pediu (16/12, 09:21) para corrigir os problemas achados. O caminho escolhido foi a trilha
+de **energia/formantes**, que já acerta o tempo e as pausas, mais um passo que troca por A
+(lábios fechados) os trechos com som de nasal ou de oclusão sonora:
+- som fraco (entre 10% e 40% do RMS p95);
+- energia concentrada no grave (≥ 75% abaixo de 400 Hz e ≤ 30% entre 400 Hz e 2 kHz);
+- um vale (≤ 70% do ponto mais forte em ±50 ms);
+- pelo menos 20 ms seguidos.
+
+A medição também ganhou o outro lado do erro: **boca fechada no meio de vogal** (meta
+provisória: no máximo 5% do tempo das vogais). Também corrige a verdade do b sonoro: no eSpeak,
+o evento do b marca o começo da oclusão (grave e fraca), e não a soltura, como no p.
+
+| CI 49767512873 (Linux = Windows) | Energia | **Energia + bilabial** | Rhubarb | Rhubarb + 30 ms |
+|---|---:|---:|---:|---:|
+| Atraso mediano | 0 ms | **0 ms** | −30 a −35 ms | 0 a −10 ms |
+| Bilabiais fechadas (p, b, m) | 43/84 | **84/84** | 42–43/84 | 41–42/84 |
+| Vogal fechada (mediana do tempo) | 1,5% | **2,3%** | 8,1–8,6% | 6,3–6,4% |
+| Pausas | 10/10 | **10/10** | 3/10 | 3/10 |
+| Todas as metas | não | **sim** | não | não |
+
+**Conferência em vozes que não entraram na escolha dos limiares** (pt-br+m1, +m7, +f1, +f4 e
+pt europeu, 100 frases): bilabiais de 113/210 para **205/210**, vogal fechada 2,7%, pausas 25/25,
+atraso 0 ms. Todas as metas aprovadas.
+
+O que não muda:
+- **n e nh também fecham** (31–44% do tempo deles), porque soam quase como m. Muitos animadores
+  fazem o mesmo à mão. Fica medido e anotado para os avaliadores.
+- As metas acima são as desta medição, no tempo do sintetizador. **A meta do plano (80% de
+  coerência com três avaliadores e vozes reais) continua com o protocolo do Codex.** A correção
+  é a candidata a ser avaliada lá: energia + bilabial.
+
 ## Achados
 
-1. **O m fica com a boca aberta no método de energia/formantes.** Ele não tem a forma A. Para
-   PT-BR ("mamãe", "mãe", "meu"), a integração (G06) precisa de uma forma fechada para nasais
-   bilabiais, ou de uma combinação: energia para o tempo, mais um detector de m.
+1. **O m fica com a boca aberta no método de energia/formantes**, porque ele não tem a forma A.
+   Corrigido acima com o detector de bilabial.
 2. **O Rhubarb fonético perde p, b e pausas em PT-BR** (46% das bilabiais, 3/10 pausas). O
    modelo dele é de inglês; o modo fonético não basta.
 3. **O Rhubarb é adiantado de propósito** (~30 ms). Quem juntar trilhas dos dois métodos tem de

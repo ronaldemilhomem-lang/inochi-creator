@@ -1,0 +1,3932 @@
+{
+ "schema_version": 1,
+ "etapa": "P16",
+ "parte": "tempo contra fonemas verdadeiros",
+ "sistema": "Linux 7.0.0-1018-aws",
+ "python": "3.12.16",
+ "numpy": "2.3.5",
+ "espeak_ng": "1.52.0",
+ "espeak_taxa": 22050,
+ "rhubarb": "Rhubarb Lip Sync version 1.14.0",
+ "piloto_commit": "b9288f73973db02067b0969e982f37f2f026b591",
+ "piloto_commit_esperado": "b9288f73973db02067b0969e982f37f2f026b591",
+ "metas": {
+  "atraso_abs_ms": 45,
+  "bilabiais_pct": 80,
+  "vogal_fechada_pct": 5,
+  "pausas_pct": 80
+ },
+ "resumo": {
+  "energia-formantes": {
+   "clipes": 40,
+   "atraso_ms": {
+    "mediana": 0.0,
+    "p05": -30.0,
+    "p95": 10.0,
+    "abs_p95": 20.0
+   },
+   "correlacao_mediana": 0.579,
+   "primeira_abertura_ms": {
+    "p50": -10.0,
+    "p95_abs": 145.9
+   },
+   "ultimo_fechamento_ms": {
+    "p50": 13.1,
+    "p95_abs": 20.9
+   },
+   "bilabiais": "43/84",
+   "bilabiais_por_fonema": {
+    "b": "5/18",
+    "m": "6/34",
+    "p": "32/32"
+   },
+   "bilabiais_pct": 51.2,
+   "bilabial_erro_abs_ms": {
+    "p50": 29.0,
+    "p95": 150.0
+   },
+   "pausas": "10/10",
+   "pausas_pct": 100.0,
+   "vogal_fechada_pct_mediana": 1.54,
+   "vogal_fechada_pct_p95": 9.2,
+   "n_fechado_pct_mediana": 0.0,
+   "avaliacao": {
+    "atraso": "aprovada",
+    "bilabiais": "reprovada",
+    "vogais_abertas": "aprovada",
+    "pausas": "aprovada"
+   },
+   "todas_aprovadas": false
+  },
+  "energia-formantes+bilabial": {
+   "clipes": 40,
+   "atraso_ms": {
+    "mediana": 0.0,
+    "p05": -20.0,
+    "p95": 10.0,
+    "abs_p95": 20.0
+   },
+   "correlacao_mediana": 0.634,
+   "primeira_abertura_ms": {
+    "p50": -10.0,
+    "p95_abs": 126.4
+   },
+   "ultimo_fechamento_ms": {
+    "p50": 13.1,
+    "p95_abs": 20.9
+   },
+   "bilabiais": "84/84",
+   "bilabiais_por_fonema": {
+    "b": "18/18",
+    "m": "34/34",
+    "p": "32/32"
+   },
+   "bilabiais_pct": 100.0,
+   "bilabial_erro_abs_ms": {
+    "p50": 11.7,
+    "p95": 139.0
+   },
+   "pausas": "10/10",
+   "pausas_pct": 100.0,
+   "vogal_fechada_pct_mediana": 2.33,
+   "vogal_fechada_pct_p95": 9.2,
+   "n_fechado_pct_mediana": 43.5,
+   "avaliacao": {
+    "atraso": "aprovada",
+    "bilabiais": "aprovada",
+    "vogais_abertas": "aprovada",
+    "pausas": "aprovada"
+   },
+   "todas_aprovadas": true
+  },
+  "rhubarb-phonetic": {
+   "clipes": 40,
+   "atraso_ms": {
+    "mediana": -35.0,
+    "p05": -100.0,
+    "p95": 110.0,
+    "abs_p95": 110.0
+   },
+   "correlacao_mediana": 0.375,
+   "primeira_abertura_ms": {
+    "p50": 20.0,
+    "p95_abs": 473.8
+   },
+   "ultimo_fechamento_ms": {
+    "p50": 30.8,
+    "p95_abs": 81.7
+   },
+   "bilabiais": "43/84",
+   "bilabiais_por_fonema": {
+    "b": "9/18",
+    "m": "20/34",
+    "p": "14/32"
+   },
+   "bilabiais_pct": 51.2,
+   "bilabial_erro_abs_ms": {
+    "p50": 45.9,
+    "p95": 139.0
+   },
+   "pausas": "3/10",
+   "pausas_pct": 30.0,
+   "vogal_fechada_pct_mediana": 8.61,
+   "vogal_fechada_pct_p95": 19.1,
+   "n_fechado_pct_mediana": 0.0,
+   "avaliacao": {
+    "atraso": "aprovada",
+    "bilabiais": "reprovada",
+    "vogais_abertas": "reprovada",
+    "pausas": "reprovada"
+   },
+   "todas_aprovadas": false
+  },
+  "rhubarb-phonetic+30ms": {
+   "clipes": 40,
+   "atraso_ms": {
+    "mediana": -10.0,
+    "p05": -70.0,
+    "p95": 140.0,
+    "abs_p95": 140.0
+   },
+   "correlacao_mediana": 0.377,
+   "primeira_abertura_ms": {
+    "p50": 50.0,
+    "p95_abs": 503.8
+   },
+   "ultimo_fechamento_ms": {
+    "p50": 60.8,
+    "p95_abs": 111.7
+   },
+   "bilabiais": "42/84",
+   "bilabiais_por_fonema": {
+    "b": "9/18",
+    "m": "19/34",
+    "p": "14/32"
+   },
+   "bilabiais_pct": 50.0,
+   "bilabial_erro_abs_ms": {
+    "p50": 35.1,
+    "p95": 139.0
+   },
+   "pausas": "3/10",
+   "pausas_pct": 30.0,
+   "vogal_fechada_pct_mediana": 6.31,
+   "vogal_fechada_pct_p95": 18.2,
+   "n_fechado_pct_mediana": 0.0,
+   "avaliacao": {
+    "atraso": "aprovada",
+    "bilabiais": "reprovada",
+    "vogais_abertas": "reprovada",
+    "pausas": "reprovada"
+   },
+   "todas_aprovadas": false
+  }
+ },
+ "vozes_conferencia": [
+  "pt-br+m1",
+  "pt-br+m7",
+  "pt-br+f1",
+  "pt-br+f4",
+  "pt"
+ ],
+ "resumo_vozes_conferencia": {
+  "energia-formantes": {
+   "clipes": 100,
+   "atraso_ms": {
+    "mediana": 0.0,
+    "p05": -10.0,
+    "p95": 10.0,
+    "abs_p95": 10.0
+   },
+   "correlacao_mediana": 0.571,
+   "primeira_abertura_ms": {
+    "p50": -10.0,
+    "p95_abs": 146.4
+   },
+   "ultimo_fechamento_ms": {
+    "p50": 13.3,
+    "p95_abs": 24.6
+   },
+   "bilabiais": "113/210",
+   "bilabiais_por_fonema": {
+    "b": "18/45",
+    "m": "16/85",
+    "p": "79/80"
+   },
+   "bilabiais_pct": 53.8,
+   "bilabial_erro_abs_ms": {
+    "p50": 29.1,
+    "p95": 150.0
+   },
+   "pausas": "25/25",
+   "pausas_pct": 100.0,
+   "vogal_fechada_pct_mediana": 1.43,
+   "vogal_fechada_pct_p95": 8.9,
+   "n_fechado_pct_mediana": 0.0,
+   "avaliacao": {
+    "atraso": "aprovada",
+    "bilabiais": "reprovada",
+    "vogais_abertas": "aprovada",
+    "pausas": "aprovada"
+   },
+   "todas_aprovadas": false
+  },
+  "energia-formantes+bilabial": {
+   "clipes": 100,
+   "atraso_ms": {
+    "mediana": 0.0,
+    "p05": -10.0,
+    "p95": 10.0,
+    "abs_p95": 10.0
+   },
+   "correlacao_mediana": 0.625,
+   "primeira_abertura_ms": {
+    "p50": -10.0,
+    "p95_abs": 131.9
+   },
+   "ultimo_fechamento_ms": {
+    "p50": 13.3,
+    "p95_abs": 24.6
+   },
+   "bilabiais": "205/210",
+   "bilabiais_por_fonema": {
+    "b": "45/45",
+    "m": "81/85",
+    "p": "79/80"
+   },
+   "bilabiais_pct": 97.6,
+   "bilabial_erro_abs_ms": {
+    "p50": 14.9,
+    "p95": 139.0
+   },
+   "pausas": "25/25",
+   "pausas_pct": 100.0,
+   "vogal_fechada_pct_mediana": 2.65,
+   "vogal_fechada_pct_p95": 13.1,
+   "n_fechado_pct_mediana": 31.3,
+   "avaliacao": {
+    "atraso": "aprovada",
+    "bilabiais": "aprovada",
+    "vogais_abertas": "aprovada",
+    "pausas": "aprovada"
+   },
+   "todas_aprovadas": true
+  }
+ },
+ "falhas": [],
+ "achados_rhubarb_json": [],
+ "clipes": [
+  {
+   "id": "m3-01",
+   "voz": "pt-br+m3",
+   "frase": "Mamãe me mandou meia maçã.",
+   "wav_sha256": "3ab1223bacb469eac8f3a61c511903f53f780e85621070a12a9b3abb320c553e",
+   "fonemas": 22,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.712,
+     "correlacao_sem_deslocar": 0.712,
+     "primeira_abertura_ms": -78.4,
+     "ultimo_fechamento_ms": 11.7,
+     "bilabiais": 6,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "m": "1/6"
+     },
+     "bilabial_erro_ms": [
+      -150.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 32,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": null,
+     "ms": 18.8
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.428,
+     "correlacao_sem_deslocar": 0.399,
+     "primeira_abertura_ms": -28.4,
+     "ultimo_fechamento_ms": 31.7,
+     "bilabiais": 6,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "m": "1/6"
+     },
+     "bilabial_erro_ms": [
+      -20.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 12,
+     "vogal_fechada_pct": 16.67,
+     "n_fechado_pct": null,
+     "ms": 632.2
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": 20.0,
+     "correlacao": 0.425,
+     "correlacao_sem_deslocar": 0.364,
+     "primeira_abertura_ms": 1.6,
+     "ultimo_fechamento_ms": 61.7,
+     "bilabiais": 6,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "m": "1/6"
+     },
+     "bilabial_erro_ms": [
+      10.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 12,
+     "vogal_fechada_pct": 11.86,
+     "n_fechado_pct": null
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.797,
+     "correlacao_sem_deslocar": 0.797,
+     "primeira_abertura_ms": -18.4,
+     "ultimo_fechamento_ms": 11.7,
+     "bilabiais": 6,
+     "bilabiais_fechadas": 6,
+     "bilabiais_por_fonema": {
+      "m": "6/6"
+     },
+     "bilabial_erro_ms": [
+      0.0,
+      16.5,
+      -5.1,
+      -11.2,
+      -1.6,
+      3.9
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 34,
+     "vogal_fechada_pct": 0.17,
+     "n_fechado_pct": null
+    }
+   }
+  },
+  {
+   "id": "m3-02",
+   "voz": "pt-br+m3",
+   "frase": "Papai pediu pão para Bia.",
+   "wav_sha256": "3d3e5e6c32381b5e081af498e64157df7652456968065838b64feee4107ddcc4",
+   "fonemas": 19,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.585,
+     "correlacao_sem_deslocar": 0.585,
+     "primeira_abertura_ms": 0.9,
+     "ultimo_fechamento_ms": 15.5,
+     "bilabiais": 6,
+     "bilabiais_fechadas": 5,
+     "bilabiais_por_fonema": {
+      "b": "0/1",
+      "p": "5/5"
+     },
+     "bilabial_erro_ms": [
+      -139.0,
+      31.3,
+      25.2,
+      18.1,
+      22.4
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 30,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": null,
+     "ms": 16.3
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -60.0,
+     "correlacao": 0.292,
+     "correlacao_sem_deslocar": 0.127,
+     "primeira_abertura_ms": -19.1,
+     "ultimo_fechamento_ms": 25.5,
+     "bilabiais": 6,
+     "bilabiais_fechadas": 4,
+     "bilabiais_por_fonema": {
+      "b": "1/1",
+      "p": "3/5"
+     },
+     "bilabial_erro_ms": [
+      -139.0,
+      -58.7,
+      -91.9,
+      -65.1
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 13,
+     "vogal_fechada_pct": 25.61,
+     "n_fechado_pct": null,
+     "ms": 632.2
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -30.0,
+     "correlacao": 0.304,
+     "correlacao_sem_deslocar": 0.245,
+     "primeira_abertura_ms": 10.9,
+     "ultimo_fechamento_ms": 55.5,
+     "bilabiais": 6,
+     "bilabiais_fechadas": 4,
+     "bilabiais_por_fonema": {
+      "b": "1/1",
+      "p": "3/5"
+     },
+     "bilabial_erro_ms": [
+      -139.0,
+      -28.7,
+      -61.9,
+      -35.1
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 13,
+     "vogal_fechada_pct": 20.01,
+     "n_fechado_pct": null
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.672,
+     "correlacao_sem_deslocar": 0.672,
+     "primeira_abertura_ms": 0.9,
+     "ultimo_fechamento_ms": 15.5,
+     "bilabiais": 6,
+     "bilabiais_fechadas": 6,
+     "bilabiais_por_fonema": {
+      "b": "1/1",
+      "p": "5/5"
+     },
+     "bilabial_erro_ms": [
+      -139.0,
+      31.3,
+      25.2,
+      -1.9,
+      2.4,
+      14.9
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 31,
+     "vogal_fechada_pct": 0.24,
+     "n_fechado_pct": null
+    }
+   }
+  },
+  {
+   "id": "m3-03",
+   "voz": "pt-br+m3",
+   "frase": "Vovó viu cinco vacas na fazenda.",
+   "wav_sha256": "13fab5ac94243f45ad6b3ff249eae6b42fe8fa002e9f7122aeb58d77a2725006",
+   "fonemas": 26,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.589,
+     "correlacao_sem_deslocar": 0.588,
+     "primeira_abertura_ms": -30.0,
+     "ultimo_fechamento_ms": 11.7,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 48,
+     "vogal_fechada_pct": 2.94,
+     "n_fechado_pct": 1.6,
+     "ms": 23.9
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -70.0,
+     "correlacao": 0.396,
+     "correlacao_sem_deslocar": 0.098,
+     "primeira_abertura_ms": -90.0,
+     "ultimo_fechamento_ms": 31.7,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 15,
+     "vogal_fechada_pct": 6.14,
+     "n_fechado_pct": 0.0,
+     "ms": 757.6
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -40.0,
+     "correlacao": 0.406,
+     "correlacao_sem_deslocar": 0.263,
+     "primeira_abertura_ms": -60.0,
+     "ultimo_fechamento_ms": 61.7,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 15,
+     "vogal_fechada_pct": 3.45,
+     "n_fechado_pct": 0.0
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.686,
+     "correlacao_sem_deslocar": 0.686,
+     "primeira_abertura_ms": -0.0,
+     "ultimo_fechamento_ms": 11.7,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 51,
+     "vogal_fechada_pct": 4.71,
+     "n_fechado_pct": 1.6
+    }
+   }
+  },
+  {
+   "id": "m3-04",
+   "voz": "pt-br+m3",
+   "frase": "Fábio fez café forte para a família.",
+   "wav_sha256": "2b26bb6a86817f227276803117065d41c371f01ac5fce09ff9f96af1b3d5db27",
+   "fonemas": 30,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.714,
+     "correlacao_sem_deslocar": 0.714,
+     "primeira_abertura_ms": -7.7,
+     "ultimo_fechamento_ms": 13.1,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "b": "1/1",
+      "m": "0/1",
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      14.9,
+      29.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 55,
+     "vogal_fechada_pct": 2.9,
+     "n_fechado_pct": null,
+     "ms": 24.0
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -70.0,
+     "correlacao": 0.316,
+     "correlacao_sem_deslocar": 0.087,
+     "primeira_abertura_ms": 22.3,
+     "ultimo_fechamento_ms": 33.1,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "b": "0/1",
+      "m": "0/1",
+      "p": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 16,
+     "vogal_fechada_pct": 4.56,
+     "n_fechado_pct": null,
+     "ms": 757.5
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -40.0,
+     "correlacao": 0.327,
+     "correlacao_sem_deslocar": 0.238,
+     "primeira_abertura_ms": 52.3,
+     "ultimo_fechamento_ms": 63.1,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "b": "0/1",
+      "m": "0/1",
+      "p": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 16,
+     "vogal_fechada_pct": 3.09,
+     "n_fechado_pct": null
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.752,
+     "correlacao_sem_deslocar": 0.752,
+     "primeira_abertura_ms": -7.7,
+     "ultimo_fechamento_ms": 13.1,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 3,
+     "bilabiais_por_fonema": {
+      "b": "1/1",
+      "m": "1/1",
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      14.9,
+      29.0,
+      12.6
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 54,
+     "vogal_fechada_pct": 2.9,
+     "n_fechado_pct": null
+    }
+   }
+  },
+  {
+   "id": "m3-05",
+   "voz": "pt-br+m3",
+   "frase": "O sol sumiu atrás das nuvens.",
+   "wav_sha256": "1a4f5cc6992b9b9cddf54f6eccba557bfa56ea4d09b1ce514edc50b395af0214",
+   "fonemas": 23,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.641,
+     "correlacao_sem_deslocar": 0.641,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": -7.5,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "m": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 34,
+     "vogal_fechada_pct": 2.79,
+     "n_fechado_pct": 0.0,
+     "ms": 20.8
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": 160.0,
+     "correlacao": 0.444,
+     "correlacao_sem_deslocar": 0.169,
+     "primeira_abertura_ms": 150.0,
+     "ultimo_fechamento_ms": 22.5,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "m": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 15,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": 0.0,
+     "ms": 632.5
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": 190.0,
+     "correlacao": 0.432,
+     "correlacao_sem_deslocar": 0.242,
+     "primeira_abertura_ms": 180.0,
+     "ultimo_fechamento_ms": 52.5,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "m": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 15,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": 0.0
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.667,
+     "correlacao_sem_deslocar": 0.667,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": -7.5,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "m": "1/1"
+     },
+     "bilabial_erro_ms": [
+      3.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 39,
+     "vogal_fechada_pct": 4.2,
+     "n_fechado_pct": 38.3
+    }
+   }
+  },
+  {
+   "id": "m3-06",
+   "voz": "pt-br+m3",
+   "frase": "Chico achou a chave no chão.",
+   "wav_sha256": "e0b0b9b8f05abc5177ff162ec926a7e2932d82d079022d8d58a7dba652759601",
+   "fonemas": 18,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.493,
+     "correlacao_sem_deslocar": 0.493,
+     "primeira_abertura_ms": -84.4,
+     "ultimo_fechamento_ms": 15.1,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 38,
+     "vogal_fechada_pct": 3.41,
+     "n_fechado_pct": 0.0,
+     "ms": 19.3
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -40.0,
+     "correlacao": 0.388,
+     "correlacao_sem_deslocar": 0.244,
+     "primeira_abertura_ms": 155.6,
+     "ultimo_fechamento_ms": 35.1,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 9,
+     "vogal_fechada_pct": 15.77,
+     "n_fechado_pct": 0.0,
+     "ms": 632.9
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.4,
+     "correlacao_sem_deslocar": 0.384,
+     "primeira_abertura_ms": 185.6,
+     "ultimo_fechamento_ms": 65.1,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 9,
+     "vogal_fechada_pct": 11.65,
+     "n_fechado_pct": 0.0
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.514,
+     "correlacao_sem_deslocar": 0.514,
+     "primeira_abertura_ms": -84.4,
+     "ultimo_fechamento_ms": 15.1,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 38,
+     "vogal_fechada_pct": 3.41,
+     "n_fechado_pct": 62.6
+    }
+   }
+  },
+  {
+   "id": "m3-07",
+   "voz": "pt-br+m3",
+   "frase": "Joana já viajou de avião.",
+   "wav_sha256": "9026bb0eddb0df884118c06967f5c7b536f05233c4cb0d6cab4816b57cb61444",
+   "fonemas": 22,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.593,
+     "correlacao_sem_deslocar": 0.593,
+     "primeira_abertura_ms": 7.1,
+     "ultimo_fechamento_ms": 13.0,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 35,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": 0.0,
+     "ms": 20.8
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -40.0,
+     "correlacao": 0.447,
+     "correlacao_sem_deslocar": 0.252,
+     "primeira_abertura_ms": -42.9,
+     "ultimo_fechamento_ms": 33.0,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 11,
+     "vogal_fechada_pct": 9.62,
+     "n_fechado_pct": 0.0,
+     "ms": 632.4
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.459,
+     "correlacao_sem_deslocar": 0.411,
+     "primeira_abertura_ms": -12.9,
+     "ultimo_fechamento_ms": 63.0,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 11,
+     "vogal_fechada_pct": 6.3,
+     "n_fechado_pct": 0.0
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.674,
+     "correlacao_sem_deslocar": 0.674,
+     "primeira_abertura_ms": 7.1,
+     "ultimo_fechamento_ms": 13.0,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 37,
+     "vogal_fechada_pct": 0.68,
+     "n_fechado_pct": 40.5
+    }
+   }
+  },
+  {
+   "id": "m3-08",
+   "voz": "pt-br+m3",
+   "frase": "Três pratos de trigo para três tigres.",
+   "wav_sha256": "19cbbf036f4517f78e51a9f4de942a17fd7423376fb1b3f0d6c855a7668f2a5f",
+   "fonemas": 32,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.43,
+     "correlacao_sem_deslocar": 0.414,
+     "primeira_abertura_ms": -119.8,
+     "ultimo_fechamento_ms": 0.8,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "p": "2/2"
+     },
+     "bilabial_erro_ms": [
+      36.2,
+      25.9
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 44,
+     "vogal_fechada_pct": 9.21,
+     "n_fechado_pct": null,
+     "ms": 22.6
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -80.0,
+     "correlacao": 0.345,
+     "correlacao_sem_deslocar": 0.233,
+     "primeira_abertura_ms": 200.2,
+     "ultimo_fechamento_ms": 30.8,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "p": "2/2"
+     },
+     "bilabial_erro_ms": [
+      26.2,
+      -94.1
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 19,
+     "vogal_fechada_pct": 17.14,
+     "n_fechado_pct": null,
+     "ms": 757.9
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -50.0,
+     "correlacao": 0.349,
+     "correlacao_sem_deslocar": 0.205,
+     "primeira_abertura_ms": 230.2,
+     "ultimo_fechamento_ms": 60.8,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "p": "2/2"
+     },
+     "bilabial_erro_ms": [
+      56.2,
+      -64.1
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 19,
+     "vogal_fechada_pct": 23.82,
+     "n_fechado_pct": null
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.435,
+     "correlacao_sem_deslocar": 0.42,
+     "primeira_abertura_ms": -119.8,
+     "ultimo_fechamento_ms": 0.8,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "p": "2/2"
+     },
+     "bilabial_erro_ms": [
+      36.2,
+      25.9
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 44,
+     "vogal_fechada_pct": 9.21,
+     "n_fechado_pct": null
+    }
+   }
+  },
+  {
+   "id": "m3-09",
+   "voz": "pt-br+m3",
+   "frase": "A arara abriu as asas amarelas.",
+   "wav_sha256": "051a94ee12ed611727d4a153c7ee883b1613f7d06cca3c46f0826d66246db45d",
+   "fonemas": 25,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 10.0,
+     "correlacao": 0.73,
+     "correlacao_sem_deslocar": 0.721,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": 1.2,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "b": "0/1",
+      "m": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 39,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": null,
+     "ms": 23.8
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": 110.0,
+     "correlacao": 0.388,
+     "correlacao_sem_deslocar": 0.355,
+     "primeira_abertura_ms": 100.0,
+     "ultimo_fechamento_ms": 21.2,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "b": "0/1",
+      "m": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 15,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": null,
+     "ms": 632.1
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": 140.0,
+     "correlacao": 0.374,
+     "correlacao_sem_deslocar": 0.331,
+     "primeira_abertura_ms": 130.0,
+     "ultimo_fechamento_ms": 51.2,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "b": "0/1",
+      "m": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 15,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": null
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 10.0,
+     "correlacao": 0.764,
+     "correlacao_sem_deslocar": 0.755,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": 1.2,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "b": "1/1",
+      "m": "1/1"
+     },
+     "bilabial_erro_ms": [
+      7.2,
+      13.6
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 36,
+     "vogal_fechada_pct": 0.13,
+     "n_fechado_pct": null
+    }
+   }
+  },
+  {
+   "id": "m3-10",
+   "voz": "pt-br+m3",
+   "frase": "Beto bebeu um copo de água fria.",
+   "wav_sha256": "22c57276e4cfe90b94e873df640176661dc11c7a58dbba270c068bce05bd0d11",
+   "fonemas": 26,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.537,
+     "correlacao_sem_deslocar": 0.537,
+     "primeira_abertura_ms": -16.2,
+     "ultimo_fechamento_ms": 18.5,
+     "bilabiais": 4,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "b": "1/3",
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      -163.0,
+      25.2
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 45,
+     "vogal_fechada_pct": 3.99,
+     "n_fechado_pct": null,
+     "ms": 20.3
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": 210.0,
+     "correlacao": 0.25,
+     "correlacao_sem_deslocar": 0.04,
+     "primeira_abertura_ms": 473.8,
+     "ultimo_fechamento_ms": 28.5,
+     "bilabiais": 4,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "b": "1/3",
+      "p": "0/1"
+     },
+     "bilabial_erro_ms": [
+      -3.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 17,
+     "vogal_fechada_pct": 19.45,
+     "n_fechado_pct": null,
+     "ms": 632.9
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": 230.0,
+     "correlacao": 0.25,
+     "correlacao_sem_deslocar": 0.135,
+     "primeira_abertura_ms": 503.8,
+     "ultimo_fechamento_ms": 58.5,
+     "bilabiais": 4,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "b": "1/3",
+      "p": "0/1"
+     },
+     "bilabial_erro_ms": [
+      27.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 17,
+     "vogal_fechada_pct": 18.16,
+     "n_fechado_pct": null
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.616,
+     "correlacao_sem_deslocar": 0.616,
+     "primeira_abertura_ms": -16.2,
+     "ultimo_fechamento_ms": 18.5,
+     "bilabiais": 4,
+     "bilabiais_fechadas": 4,
+     "bilabiais_por_fonema": {
+      "b": "3/3",
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      -163.0,
+      7.8,
+      8.4,
+      25.2
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 45,
+     "vogal_fechada_pct": 3.99,
+     "n_fechado_pct": null
+    }
+   }
+  },
+  {
+   "id": "m3-11",
+   "voz": "pt-br+m3",
+   "frase": "Eu quero queijo quente e suco de uva.",
+   "wav_sha256": "5de000464a2764434926a8a2de414249a50da3ff1677e5b90b967fa1661cc072",
+   "fonemas": 25,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.544,
+     "correlacao_sem_deslocar": 0.544,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": 12.9,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 48,
+     "vogal_fechada_pct": 12.46,
+     "n_fechado_pct": null,
+     "ms": 21.2
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -30.0,
+     "correlacao": 0.342,
+     "correlacao_sem_deslocar": 0.29,
+     "primeira_abertura_ms": 20.0,
+     "ultimo_fechamento_ms": 32.9,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 14,
+     "vogal_fechada_pct": 9.88,
+     "n_fechado_pct": null,
+     "ms": 632.7
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.354,
+     "correlacao_sem_deslocar": 0.354,
+     "primeira_abertura_ms": 50.0,
+     "ultimo_fechamento_ms": 62.9,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 14,
+     "vogal_fechada_pct": 4.15,
+     "n_fechado_pct": null
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.562,
+     "correlacao_sem_deslocar": 0.562,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": 12.9,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 54,
+     "vogal_fechada_pct": 19.04,
+     "n_fechado_pct": null
+    }
+   }
+  },
+  {
+   "id": "m3-12",
+   "voz": "pt-br+m3",
+   "frase": "O gato dormiu perto da janela.",
+   "wav_sha256": "e690aaee08e24bcb82e438f0ba7af9218ddad4086ff1e033d8858fde89839f72",
+   "fonemas": 26,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.579,
+     "correlacao_sem_deslocar": 0.579,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": 16.4,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "m": "0/1",
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      22.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 54,
+     "vogal_fechada_pct": 4.7,
+     "n_fechado_pct": 0.0,
+     "ms": 20.5
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -80.0,
+     "correlacao": 0.277,
+     "correlacao_sem_deslocar": 0.125,
+     "primeira_abertura_ms": 40.0,
+     "ultimo_fechamento_ms": 26.4,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "m": "1/1",
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      52.4,
+      -98.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 15,
+     "vogal_fechada_pct": 12.54,
+     "n_fechado_pct": 0.0,
+     "ms": 632.7
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -50.0,
+     "correlacao": 0.293,
+     "correlacao_sem_deslocar": 0.139,
+     "primeira_abertura_ms": 70.0,
+     "ultimo_fechamento_ms": 56.4,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "m": "1/1",
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      82.4,
+      -68.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 15,
+     "vogal_fechada_pct": 14.66,
+     "n_fechado_pct": 0.0
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.615,
+     "correlacao_sem_deslocar": 0.615,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": 16.4,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "m": "1/1",
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      12.4,
+      22.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 54,
+     "vogal_fechada_pct": 6.27,
+     "n_fechado_pct": 51.0
+    }
+   }
+  },
+  {
+   "id": "m3-13",
+   "voz": "pt-br+m3",
+   "frase": "Quinze crianças cantaram na praça.",
+   "wav_sha256": "98fb900f56bfd798050c3a90f18e8537e44ca308d5f6016a43cc37f21f7b2302",
+   "fonemas": 29,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.578,
+     "correlacao_sem_deslocar": 0.578,
+     "primeira_abertura_ms": 145.9,
+     "ultimo_fechamento_ms": 18.2,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      18.6
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 43,
+     "vogal_fechada_pct": 1.36,
+     "n_fechado_pct": 0.0,
+     "ms": 23.2
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -80.0,
+     "correlacao": 0.37,
+     "correlacao_sem_deslocar": 0.028,
+     "primeira_abertura_ms": 245.9,
+     "ultimo_fechamento_ms": 28.2,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "p": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 16,
+     "vogal_fechada_pct": 14.98,
+     "n_fechado_pct": 0.0,
+     "ms": 632.7
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -50.0,
+     "correlacao": 0.376,
+     "correlacao_sem_deslocar": 0.188,
+     "primeira_abertura_ms": 275.9,
+     "ultimo_fechamento_ms": 58.2,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "p": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 16,
+     "vogal_fechada_pct": 6.84,
+     "n_fechado_pct": 0.0
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.592,
+     "correlacao_sem_deslocar": 0.592,
+     "primeira_abertura_ms": 325.9,
+     "ultimo_fechamento_ms": 18.2,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      18.6
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 45,
+     "vogal_fechada_pct": 1.36,
+     "n_fechado_pct": 0.0
+    }
+   }
+  },
+  {
+   "id": "m3-14",
+   "voz": "pt-br+m3",
+   "frase": "Você vai voltar hoje ou amanhã?",
+   "wav_sha256": "1c159039d8e9c11813f5526c46c9106724067b6242cc02f62365851d1a12dd14",
+   "fonemas": 23,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.704,
+     "correlacao_sem_deslocar": 0.704,
+     "primeira_abertura_ms": -40.0,
+     "ultimo_fechamento_ms": 18.3,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "m": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 38,
+     "vogal_fechada_pct": 0.19,
+     "n_fechado_pct": 0.0,
+     "ms": 22.5
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -100.0,
+     "correlacao": 0.335,
+     "correlacao_sem_deslocar": 0.127,
+     "primeira_abertura_ms": 310.0,
+     "ultimo_fechamento_ms": 28.3,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "m": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 16,
+     "vogal_fechada_pct": 11.11,
+     "n_fechado_pct": 0.0,
+     "ms": 633.0
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -70.0,
+     "correlacao": 0.351,
+     "correlacao_sem_deslocar": 0.216,
+     "primeira_abertura_ms": 340.0,
+     "ultimo_fechamento_ms": 58.3,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "m": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 16,
+     "vogal_fechada_pct": 7.83,
+     "n_fechado_pct": 0.0
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.784,
+     "correlacao_sem_deslocar": 0.784,
+     "primeira_abertura_ms": -0.0,
+     "ultimo_fechamento_ms": 18.3,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "m": "1/1"
+     },
+     "bilabial_erro_ms": [
+      13.4
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 43,
+     "vogal_fechada_pct": 0.19,
+     "n_fechado_pct": 33.1
+    }
+   }
+  },
+  {
+   "id": "m3-15",
+   "voz": "pt-br+m3",
+   "frase": "A chuva veio depressa, mas logo passou.",
+   "wav_sha256": "78ecda89245ed0c02041b4e86918d6255f77f20767f5e4d5a264eda90e630656",
+   "fonemas": 30,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 10.0,
+     "correlacao": 0.632,
+     "correlacao_sem_deslocar": 0.63,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": 8.1,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 3,
+     "bilabiais_por_fonema": {
+      "m": "1/1",
+      "p": "2/2"
+     },
+     "bilabial_erro_ms": [
+      22.8,
+      -138.1,
+      21.1
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 49,
+     "vogal_fechada_pct": 0.16,
+     "n_fechado_pct": null,
+     "ms": 25.5
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -20.0,
+     "correlacao": 0.392,
+     "correlacao_sem_deslocar": 0.355,
+     "primeira_abertura_ms": 20.0,
+     "ultimo_fechamento_ms": 28.1,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 3,
+     "bilabiais_por_fonema": {
+      "m": "1/1",
+      "p": "2/2"
+     },
+     "bilabial_erro_ms": [
+      -57.2,
+      -8.1,
+      -108.9
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 0,
+     "intervalos": 21,
+     "vogal_fechada_pct": 12.76,
+     "n_fechado_pct": null,
+     "ms": 757.7
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": 10.0,
+     "correlacao": 0.394,
+     "correlacao_sem_deslocar": 0.362,
+     "primeira_abertura_ms": 50.0,
+     "ultimo_fechamento_ms": 58.1,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 3,
+     "bilabiais_por_fonema": {
+      "m": "1/1",
+      "p": "2/2"
+     },
+     "bilabial_erro_ms": [
+      -27.2,
+      21.9,
+      -78.9
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 0,
+     "intervalos": 21,
+     "vogal_fechada_pct": 12.92,
+     "n_fechado_pct": null
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 10.0,
+     "correlacao": 0.66,
+     "correlacao_sem_deslocar": 0.654,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": 8.1,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 3,
+     "bilabiais_por_fonema": {
+      "m": "1/1",
+      "p": "2/2"
+     },
+     "bilabial_erro_ms": [
+      22.8,
+      1.9,
+      21.1
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 49,
+     "vogal_fechada_pct": 1.89,
+     "n_fechado_pct": null
+    }
+   }
+  },
+  {
+   "id": "m3-16",
+   "voz": "pt-br+m3",
+   "frase": "Ligue a luz da sala, por favor.",
+   "wav_sha256": "d24753939f19fd68981dbf98d356a3a10b0a7cb7206ea9be620fdad9d0cd516f",
+   "fonemas": 25,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.714,
+     "correlacao_sem_deslocar": 0.714,
+     "primeira_abertura_ms": -91.3,
+     "ultimo_fechamento_ms": -10.1,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      -146.1
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 36,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": null,
+     "ms": 21.4
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.32,
+     "correlacao_sem_deslocar": 0.306,
+     "primeira_abertura_ms": 518.7,
+     "ultimo_fechamento_ms": 29.9,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      -136.1
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 11,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": null,
+     "ms": 632.8
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": 20.0,
+     "correlacao": 0.317,
+     "correlacao_sem_deslocar": 0.295,
+     "primeira_abertura_ms": 548.7,
+     "ultimo_fechamento_ms": 59.9,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      -106.1
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 11,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": null
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.741,
+     "correlacao_sem_deslocar": 0.741,
+     "primeira_abertura_ms": -91.3,
+     "ultimo_fechamento_ms": -10.1,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      -146.1
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 42,
+     "vogal_fechada_pct": 0.93,
+     "n_fechado_pct": null
+    }
+   }
+  },
+  {
+   "id": "m3-17",
+   "voz": "pt-br+m3",
+   "frase": "O ônibus chegou às oito e meia.",
+   "wav_sha256": "6baf712ec07b90154155eaffdfc91112ad34dc6c5c79306ddda4f6387ea3bb25",
+   "fonemas": 23,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.585,
+     "correlacao_sem_deslocar": 0.585,
+     "primeira_abertura_ms": 0.0,
+     "ultimo_fechamento_ms": 12.2,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "b": "1/1",
+      "m": "0/1"
+     },
+     "bilabial_erro_ms": [
+      11.4
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 37,
+     "vogal_fechada_pct": 2.29,
+     "n_fechado_pct": 0.0,
+     "ms": 21.7
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -20.0,
+     "correlacao": 0.48,
+     "correlacao_sem_deslocar": 0.456,
+     "primeira_abertura_ms": 20.0,
+     "ultimo_fechamento_ms": 22.2,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "b": "0/1",
+      "m": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 12,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": 0.0,
+     "ms": 632.9
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": 10.0,
+     "correlacao": 0.484,
+     "correlacao_sem_deslocar": 0.469,
+     "primeira_abertura_ms": 50.0,
+     "ultimo_fechamento_ms": 52.2,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "b": "0/1",
+      "m": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 12,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": 0.0
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.608,
+     "correlacao_sem_deslocar": 0.608,
+     "primeira_abertura_ms": 0.0,
+     "ultimo_fechamento_ms": 12.2,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "b": "1/1",
+      "m": "1/1"
+     },
+     "bilabial_erro_ms": [
+      11.4,
+      -9.5
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 40,
+     "vogal_fechada_pct": 8.43,
+     "n_fechado_pct": 68.9
+    }
+   }
+  },
+  {
+   "id": "m3-18",
+   "voz": "pt-br+m3",
+   "frase": "Não, eu não ouvi nenhum barulho.",
+   "wav_sha256": "35ffa2a2f7966c35bde11fa118f939a1348c58dde8cde7f204b36b30e246b97a",
+   "fonemas": 22,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.515,
+     "correlacao_sem_deslocar": 0.507,
+     "primeira_abertura_ms": -105.8,
+     "ultimo_fechamento_ms": 8.8,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "b": "1/1"
+     },
+     "bilabial_erro_ms": [
+      31.7
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 40,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": 0.0,
+     "ms": 22.3
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -80.0,
+     "correlacao": 0.414,
+     "correlacao_sem_deslocar": 0.121,
+     "primeira_abertura_ms": -125.8,
+     "ultimo_fechamento_ms": 28.8,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "b": "1/1"
+     },
+     "bilabial_erro_ms": [
+      -88.3
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 0,
+     "intervalos": 15,
+     "vogal_fechada_pct": 1.53,
+     "n_fechado_pct": 0.0,
+     "ms": 632.2
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -50.0,
+     "correlacao": 0.426,
+     "correlacao_sem_deslocar": 0.292,
+     "primeira_abertura_ms": -95.8,
+     "ultimo_fechamento_ms": 58.8,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "b": "1/1"
+     },
+     "bilabial_erro_ms": [
+      -58.3
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 0,
+     "intervalos": 15,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": 0.0
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.656,
+     "correlacao_sem_deslocar": 0.634,
+     "primeira_abertura_ms": -35.8,
+     "ultimo_fechamento_ms": 8.8,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "b": "1/1"
+     },
+     "bilabial_erro_ms": [
+      11.7
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 44,
+     "vogal_fechada_pct": 3.66,
+     "n_fechado_pct": 42.3
+    }
+   }
+  },
+  {
+   "id": "m3-19",
+   "voz": "pt-br+m3",
+   "frase": "Muito bem! Vamos começar de novo.",
+   "wav_sha256": "391d9fd63389fb6ef7ffed83663ed5ec3167bb02c708df2bf21cbdf3594dda14",
+   "fonemas": 30,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.604,
+     "correlacao_sem_deslocar": 0.604,
+     "primeira_abertura_ms": -146.4,
+     "ultimo_fechamento_ms": 13.0,
+     "bilabiais": 4,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "b": "0/1",
+      "m": "1/3"
+     },
+     "bilabial_erro_ms": [
+      -150.0
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 51,
+     "vogal_fechada_pct": 0.21,
+     "n_fechado_pct": 0.0,
+     "ms": 24.7
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.3,
+     "correlacao_sem_deslocar": 0.3,
+     "primeira_abertura_ms": -116.4,
+     "ultimo_fechamento_ms": 33.0,
+     "bilabiais": 4,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "b": "0/1",
+      "m": "1/3"
+     },
+     "bilabial_erro_ms": [
+      -150.0
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 17,
+     "vogal_fechada_pct": 8.86,
+     "n_fechado_pct": 0.0,
+     "ms": 632.1
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": 30.0,
+     "correlacao": 0.293,
+     "correlacao_sem_deslocar": 0.285,
+     "primeira_abertura_ms": -86.4,
+     "ultimo_fechamento_ms": 63.0,
+     "bilabiais": 4,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "b": "0/1",
+      "m": "1/3"
+     },
+     "bilabial_erro_ms": [
+      -150.0
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 17,
+     "vogal_fechada_pct": 9.9,
+     "n_fechado_pct": 0.0
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.719,
+     "correlacao_sem_deslocar": 0.719,
+     "primeira_abertura_ms": -146.4,
+     "ultimo_fechamento_ms": 13.0,
+     "bilabiais": 4,
+     "bilabiais_fechadas": 4,
+     "bilabiais_por_fonema": {
+      "b": "1/1",
+      "m": "3/3"
+     },
+     "bilabial_erro_ms": [
+      30.0,
+      11.4,
+      12.2,
+      10.1
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 51,
+     "vogal_fechada_pct": 0.48,
+     "n_fechado_pct": 51.0
+    }
+   }
+  },
+  {
+   "id": "m3-20",
+   "voz": "pt-br+m3",
+   "frase": "Olhe para a câmera, respire e diga oi.",
+   "wav_sha256": "423d6d4f1f92a3796f36a8c1894747ef6c29af48b39cbfb7cba74520fa97bd67",
+   "fonemas": 31,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.595,
+     "correlacao_sem_deslocar": 0.595,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": 10.2,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "m": "0/1",
+      "p": "2/2"
+     },
+     "bilabial_erro_ms": [
+      23.4,
+      41.1
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 42,
+     "vogal_fechada_pct": 2.92,
+     "n_fechado_pct": null,
+     "ms": 23.6
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -90.0,
+     "correlacao": 0.414,
+     "correlacao_sem_deslocar": 0.213,
+     "primeira_abertura_ms": 20.0,
+     "ultimo_fechamento_ms": 30.2,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "m": "0/1",
+      "p": "1/2"
+     },
+     "bilabial_erro_ms": [
+      -96.6
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 0,
+     "intervalos": 18,
+     "vogal_fechada_pct": 19.11,
+     "n_fechado_pct": null,
+     "ms": 758.0
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -60.0,
+     "correlacao": 0.423,
+     "correlacao_sem_deslocar": 0.29,
+     "primeira_abertura_ms": 50.0,
+     "ultimo_fechamento_ms": 60.2,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "m": "0/1",
+      "p": "1/2"
+     },
+     "bilabial_erro_ms": [
+      -66.6
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 0,
+     "intervalos": 18,
+     "vogal_fechada_pct": 12.92,
+     "n_fechado_pct": null
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.639,
+     "correlacao_sem_deslocar": 0.639,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": 10.2,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 3,
+     "bilabiais_por_fonema": {
+      "m": "1/1",
+      "p": "2/2"
+     },
+     "bilabial_erro_ms": [
+      23.4,
+      5.5,
+      41.1
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 44,
+     "vogal_fechada_pct": 3.67,
+     "n_fechado_pct": null
+    }
+   }
+  },
+  {
+   "id": "f3-01",
+   "voz": "pt-br+f3",
+   "frase": "Mamãe me mandou meia maçã.",
+   "wav_sha256": "59f6c52034642d6cf1c53c55a32b80e991f2a15f71929c64efd479bf1b9730cc",
+   "fonemas": 23,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.593,
+     "correlacao_sem_deslocar": 0.593,
+     "primeira_abertura_ms": -78.4,
+     "ultimo_fechamento_ms": 20.1,
+     "bilabiais": 6,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "m": "1/6"
+     },
+     "bilabial_erro_ms": [
+      -150.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 32,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": null,
+     "ms": 19.2
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.595,
+     "correlacao_sem_deslocar": 0.54,
+     "primeira_abertura_ms": -28.4,
+     "ultimo_fechamento_ms": 30.1,
+     "bilabiais": 6,
+     "bilabiais_fechadas": 6,
+     "bilabiais_por_fonema": {
+      "m": "6/6"
+     },
+     "bilabial_erro_ms": [
+      -20.0,
+      -13.5,
+      71.0,
+      -28.6,
+      -40.5,
+      -38.4
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 19,
+     "vogal_fechada_pct": 8.36,
+     "n_fechado_pct": null,
+     "ms": 633.0
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": 20.0,
+     "correlacao": 0.593,
+     "correlacao_sem_deslocar": 0.487,
+     "primeira_abertura_ms": 1.6,
+     "ultimo_fechamento_ms": 60.1,
+     "bilabiais": 6,
+     "bilabiais_fechadas": 5,
+     "bilabiais_por_fonema": {
+      "m": "5/6"
+     },
+     "bilabial_erro_ms": [
+      10.0,
+      16.5,
+      1.4,
+      -10.5,
+      -8.4
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 19,
+     "vogal_fechada_pct": 9.79,
+     "n_fechado_pct": null
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.724,
+     "correlacao_sem_deslocar": 0.724,
+     "primeira_abertura_ms": -18.4,
+     "ultimo_fechamento_ms": 20.1,
+     "bilabiais": 6,
+     "bilabiais_fechadas": 6,
+     "bilabiais_por_fonema": {
+      "m": "6/6"
+     },
+     "bilabial_erro_ms": [
+      0.0,
+      6.5,
+      1.0,
+      -8.6,
+      -0.5,
+      1.6
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 31,
+     "vogal_fechada_pct": 0.39,
+     "n_fechado_pct": null
+    }
+   }
+  },
+  {
+   "id": "f3-02",
+   "voz": "pt-br+f3",
+   "frase": "Papai pediu pão para Bia.",
+   "wav_sha256": "5dc8884f37f96447f41eb417ded44730fad9bab2bad1a6f690a6e14d047b05bd",
+   "fonemas": 20,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.524,
+     "correlacao_sem_deslocar": 0.524,
+     "primeira_abertura_ms": 0.9,
+     "ultimo_fechamento_ms": 18.7,
+     "bilabiais": 6,
+     "bilabiais_fechadas": 5,
+     "bilabiais_por_fonema": {
+      "b": "0/1",
+      "p": "5/5"
+     },
+     "bilabial_erro_ms": [
+      -139.0,
+      26.4,
+      31.7,
+      22.4,
+      28.1
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 31,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": null,
+     "ms": 16.9
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -40.0,
+     "correlacao": 0.289,
+     "correlacao_sem_deslocar": 0.238,
+     "primeira_abertura_ms": -19.1,
+     "ultimo_fechamento_ms": 38.7,
+     "bilabiais": 6,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "b": "1/1",
+      "p": "1/5"
+     },
+     "bilabial_erro_ms": [
+      -139.0,
+      -73.6
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 12,
+     "vogal_fechada_pct": 6.81,
+     "n_fechado_pct": null,
+     "ms": 633.0
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.302,
+     "correlacao_sem_deslocar": 0.288,
+     "primeira_abertura_ms": 10.9,
+     "ultimo_fechamento_ms": 68.7,
+     "bilabiais": 6,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "b": "1/1",
+      "p": "1/5"
+     },
+     "bilabial_erro_ms": [
+      -139.0,
+      -43.6
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 12,
+     "vogal_fechada_pct": 5.39,
+     "n_fechado_pct": null
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.548,
+     "correlacao_sem_deslocar": 0.548,
+     "primeira_abertura_ms": 0.9,
+     "ultimo_fechamento_ms": 18.7,
+     "bilabiais": 6,
+     "bilabiais_fechadas": 6,
+     "bilabiais_por_fonema": {
+      "b": "1/1",
+      "p": "5/5"
+     },
+     "bilabial_erro_ms": [
+      -139.0,
+      26.4,
+      31.7,
+      2.4,
+      28.1,
+      16.4
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 32,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": null
+    }
+   }
+  },
+  {
+   "id": "f3-03",
+   "voz": "pt-br+f3",
+   "frase": "Vovó viu cinco vacas na fazenda.",
+   "wav_sha256": "5837ab3b5f06cfc51e556c78d9547362351df1be2a314a82503c408abbe8c4b5",
+   "fonemas": 27,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.53,
+     "correlacao_sem_deslocar": 0.53,
+     "primeira_abertura_ms": -50.0,
+     "ultimo_fechamento_ms": 12.8,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 45,
+     "vogal_fechada_pct": 1.71,
+     "n_fechado_pct": 0.0,
+     "ms": 24.9
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -30.0,
+     "correlacao": 0.464,
+     "correlacao_sem_deslocar": 0.37,
+     "primeira_abertura_ms": -90.0,
+     "ultimo_fechamento_ms": 92.8,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 17,
+     "vogal_fechada_pct": 9.92,
+     "n_fechado_pct": 0.0,
+     "ms": 758.7
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.471,
+     "correlacao_sem_deslocar": 0.471,
+     "primeira_abertura_ms": -60.0,
+     "ultimo_fechamento_ms": 122.8,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 17,
+     "vogal_fechada_pct": 7.5,
+     "n_fechado_pct": 0.0
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.629,
+     "correlacao_sem_deslocar": 0.629,
+     "primeira_abertura_ms": 10.0,
+     "ultimo_fechamento_ms": 12.8,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 46,
+     "vogal_fechada_pct": 4.09,
+     "n_fechado_pct": 62.6
+    }
+   }
+  },
+  {
+   "id": "f3-04",
+   "voz": "pt-br+f3",
+   "frase": "Fábio fez café forte para a família.",
+   "wav_sha256": "236cd301cb6458ff0fa3b95dbffbf7a9a067770acd462cf1c143c06a95ce7b12",
+   "fonemas": 31,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 10.0,
+     "correlacao": 0.639,
+     "correlacao_sem_deslocar": 0.636,
+     "primeira_abertura_ms": -7.7,
+     "ultimo_fechamento_ms": 20.0,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "b": "0/1",
+      "m": "0/1",
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      27.9
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 44,
+     "vogal_fechada_pct": 2.33,
+     "n_fechado_pct": null,
+     "ms": 24.5
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -30.0,
+     "correlacao": 0.537,
+     "correlacao_sem_deslocar": 0.427,
+     "primeira_abertura_ms": -27.7,
+     "ultimo_fechamento_ms": 90.0,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "b": "1/1",
+      "m": "1/1",
+      "p": "0/1"
+     },
+     "bilabial_erro_ms": [
+      -9.6,
+      -33.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 25,
+     "vogal_fechada_pct": 4.4,
+     "n_fechado_pct": null,
+     "ms": 758.5
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.543,
+     "correlacao_sem_deslocar": 0.543,
+     "primeira_abertura_ms": 2.3,
+     "ultimo_fechamento_ms": 120.0,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "b": "1/1",
+      "m": "1/1",
+      "p": "0/1"
+     },
+     "bilabial_erro_ms": [
+      20.4,
+      -3.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 25,
+     "vogal_fechada_pct": 0.49,
+     "n_fechado_pct": null
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 10.0,
+     "correlacao": 0.661,
+     "correlacao_sem_deslocar": 0.658,
+     "primeira_abertura_ms": -7.7,
+     "ultimo_fechamento_ms": 20.0,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 3,
+     "bilabiais_por_fonema": {
+      "b": "1/1",
+      "m": "1/1",
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      10.4,
+      27.9,
+      7.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 44,
+     "vogal_fechada_pct": 2.33,
+     "n_fechado_pct": null
+    }
+   }
+  },
+  {
+   "id": "f3-05",
+   "voz": "pt-br+f3",
+   "frase": "O sol sumiu atrás das nuvens.",
+   "wav_sha256": "56b02f8ec3b5dc9c6443f1f1d93dd13731036edca8878a91a501d60e102910e7",
+   "fonemas": 24,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.487,
+     "correlacao_sem_deslocar": 0.487,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": -6.6,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "m": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 38,
+     "vogal_fechada_pct": 2.68,
+     "n_fechado_pct": 0.0,
+     "ms": 22.0
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -30.0,
+     "correlacao": 0.479,
+     "correlacao_sem_deslocar": 0.306,
+     "primeira_abertura_ms": 170.0,
+     "ultimo_fechamento_ms": 23.4,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "m": "1/1"
+     },
+     "bilabial_erro_ms": [
+      -28.6
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 19,
+     "vogal_fechada_pct": 8.25,
+     "n_fechado_pct": 0.0,
+     "ms": 632.7
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.486,
+     "correlacao_sem_deslocar": 0.486,
+     "primeira_abertura_ms": 200.0,
+     "ultimo_fechamento_ms": 53.4,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "m": "1/1"
+     },
+     "bilabial_erro_ms": [
+      1.4
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 19,
+     "vogal_fechada_pct": 4.7,
+     "n_fechado_pct": 0.0
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.521,
+     "correlacao_sem_deslocar": 0.521,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": -6.6,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "m": "1/1"
+     },
+     "bilabial_erro_ms": [
+      11.4
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 40,
+     "vogal_fechada_pct": 2.68,
+     "n_fechado_pct": 0.0
+    }
+   }
+  },
+  {
+   "id": "f3-06",
+   "voz": "pt-br+f3",
+   "frase": "Chico achou a chave no chão.",
+   "wav_sha256": "3cc49502a1a171919d26dd7ca0899620562ff11dc8267b0adddbf5ce8e949cdd",
+   "fonemas": 19,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": -30.0,
+     "correlacao": 0.457,
+     "correlacao_sem_deslocar": 0.44,
+     "primeira_abertura_ms": -84.4,
+     "ultimo_fechamento_ms": 12.2,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 33,
+     "vogal_fechada_pct": 2.63,
+     "n_fechado_pct": 0.0,
+     "ms": 19.7
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.353,
+     "correlacao_sem_deslocar": 0.35,
+     "primeira_abertura_ms": 215.6,
+     "ultimo_fechamento_ms": 52.2,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 15,
+     "vogal_fechada_pct": 13.26,
+     "n_fechado_pct": 0.0,
+     "ms": 633.1
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": 20.0,
+     "correlacao": 0.349,
+     "correlacao_sem_deslocar": 0.303,
+     "primeira_abertura_ms": 245.6,
+     "ultimo_fechamento_ms": 82.2,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 15,
+     "vogal_fechada_pct": 7.25,
+     "n_fechado_pct": 0.0
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": -20.0,
+     "correlacao": 0.475,
+     "correlacao_sem_deslocar": 0.468,
+     "primeira_abertura_ms": -84.4,
+     "ultimo_fechamento_ms": 12.2,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 37,
+     "vogal_fechada_pct": 2.63,
+     "n_fechado_pct": 64.1
+    }
+   }
+  },
+  {
+   "id": "f3-07",
+   "voz": "pt-br+f3",
+   "frase": "Joana já viajou de avião.",
+   "wav_sha256": "01da17c6044d78c2febb96ee4b0e459868a82874bf7b362fe637fcd17ea2d786",
+   "fonemas": 23,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.67,
+     "correlacao_sem_deslocar": 0.67,
+     "primeira_abertura_ms": 7.1,
+     "ultimo_fechamento_ms": 13.4,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 24,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": 0.0,
+     "ms": 21.1
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -40.0,
+     "correlacao": 0.336,
+     "correlacao_sem_deslocar": 0.247,
+     "primeira_abertura_ms": -62.9,
+     "ultimo_fechamento_ms": 23.4,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 17,
+     "vogal_fechada_pct": 7.87,
+     "n_fechado_pct": 0.0,
+     "ms": 632.9
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.35,
+     "correlacao_sem_deslocar": 0.338,
+     "primeira_abertura_ms": -32.9,
+     "ultimo_fechamento_ms": 53.4,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 17,
+     "vogal_fechada_pct": 4.62,
+     "n_fechado_pct": 0.0
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.696,
+     "correlacao_sem_deslocar": 0.696,
+     "primeira_abertura_ms": 7.1,
+     "ultimo_fechamento_ms": 13.4,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 29,
+     "vogal_fechada_pct": 0.48,
+     "n_fechado_pct": 40.5
+    }
+   }
+  },
+  {
+   "id": "f3-08",
+   "voz": "pt-br+f3",
+   "frase": "Três pratos de trigo para três tigres.",
+   "wav_sha256": "5ef36ec9c3bdaf96ce2dd1f29346116c3fe086c7ca98ddb00edebbbea87983eb",
+   "fonemas": 33,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": -110.0,
+     "correlacao": 0.42,
+     "correlacao_sem_deslocar": 0.287,
+     "primeira_abertura_ms": -112.7,
+     "ultimo_fechamento_ms": -7.9,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "p": "2/2"
+     },
+     "bilabial_erro_ms": [
+      33.2,
+      31.3
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 35,
+     "vogal_fechada_pct": 7.38,
+     "n_fechado_pct": null,
+     "ms": 25.1
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -70.0,
+     "correlacao": 0.485,
+     "correlacao_sem_deslocar": 0.288,
+     "primeira_abertura_ms": 227.3,
+     "ultimo_fechamento_ms": 32.1,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "p": "1/2"
+     },
+     "bilabial_erro_ms": [
+      33.2
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 14,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": null,
+     "ms": 758.6
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -40.0,
+     "correlacao": 0.488,
+     "correlacao_sem_deslocar": 0.389,
+     "primeira_abertura_ms": 257.3,
+     "ultimo_fechamento_ms": 62.1,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "p": "1/2"
+     },
+     "bilabial_erro_ms": [
+      63.2
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 14,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": null
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": -110.0,
+     "correlacao": 0.46,
+     "correlacao_sem_deslocar": 0.328,
+     "primeira_abertura_ms": -112.7,
+     "ultimo_fechamento_ms": -7.9,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "p": "2/2"
+     },
+     "bilabial_erro_ms": [
+      33.2,
+      31.3
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 41,
+     "vogal_fechada_pct": 7.38,
+     "n_fechado_pct": null
+    }
+   }
+  },
+  {
+   "id": "f3-09",
+   "voz": "pt-br+f3",
+   "frase": "A arara abriu as asas amarelas.",
+   "wav_sha256": "27a0e811d6737e1eafce7f18cc788d0f2a04b9efc74a552eef81054393d2e02d",
+   "fonemas": 26,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.685,
+     "correlacao_sem_deslocar": 0.685,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": -5.6,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "b": "0/1",
+      "m": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 35,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": null,
+     "ms": 23.3
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.432,
+     "correlacao_sem_deslocar": 0.43,
+     "primeira_abertura_ms": 20.0,
+     "ultimo_fechamento_ms": 24.4,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "b": "0/1",
+      "m": "1/1"
+     },
+     "bilabial_erro_ms": [
+      -21.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 19,
+     "vogal_fechada_pct": 1.83,
+     "n_fechado_pct": null,
+     "ms": 633.0
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": 20.0,
+     "correlacao": 0.429,
+     "correlacao_sem_deslocar": 0.374,
+     "primeira_abertura_ms": 50.0,
+     "ultimo_fechamento_ms": 54.4,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "b": "0/1",
+      "m": "1/1"
+     },
+     "bilabial_erro_ms": [
+      9.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 19,
+     "vogal_fechada_pct": 2.2,
+     "n_fechado_pct": null
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.762,
+     "correlacao_sem_deslocar": 0.762,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": -5.6,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "b": "1/1",
+      "m": "1/1"
+     },
+     "bilabial_erro_ms": [
+      10.1,
+      9.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 35,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": null
+    }
+   }
+  },
+  {
+   "id": "f3-10",
+   "voz": "pt-br+f3",
+   "frase": "Beto bebeu um copo de água fria.",
+   "wav_sha256": "c74b69c668fdcb1afcdd7f27773e61dd861dafcf371d8841c5faaf7a70e5ff0b",
+   "fonemas": 27,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.541,
+     "correlacao_sem_deslocar": 0.541,
+     "primeira_abertura_ms": -26.2,
+     "ultimo_fechamento_ms": 20.9,
+     "bilabiais": 4,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "b": "1/3",
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      -163.0,
+      33.2
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 37,
+     "vogal_fechada_pct": 2.34,
+     "n_fechado_pct": null,
+     "ms": 21.3
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -70.0,
+     "correlacao": 0.305,
+     "correlacao_sem_deslocar": 0.092,
+     "primeira_abertura_ms": 3.8,
+     "ultimo_fechamento_ms": 30.9,
+     "bilabiais": 4,
+     "bilabiais_fechadas": 3,
+     "bilabiais_por_fonema": {
+      "b": "3/3",
+      "p": "0/1"
+     },
+     "bilabial_erro_ms": [
+      -163.0,
+      58.7,
+      -80.6
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 19,
+     "vogal_fechada_pct": 14.81,
+     "n_fechado_pct": null,
+     "ms": 633.3
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -40.0,
+     "correlacao": 0.316,
+     "correlacao_sem_deslocar": 0.172,
+     "primeira_abertura_ms": 33.8,
+     "ultimo_fechamento_ms": 60.9,
+     "bilabiais": 4,
+     "bilabiais_fechadas": 3,
+     "bilabiais_por_fonema": {
+      "b": "3/3",
+      "p": "0/1"
+     },
+     "bilabial_erro_ms": [
+      -163.0,
+      -41.3,
+      -50.6
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 19,
+     "vogal_fechada_pct": 10.83,
+     "n_fechado_pct": null
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.577,
+     "correlacao_sem_deslocar": 0.577,
+     "primeira_abertura_ms": -26.2,
+     "ultimo_fechamento_ms": 20.9,
+     "bilabiais": 4,
+     "bilabiais_fechadas": 4,
+     "bilabiais_por_fonema": {
+      "b": "3/3",
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      -163.0,
+      8.7,
+      9.4,
+      33.2
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 41,
+     "vogal_fechada_pct": 2.34,
+     "n_fechado_pct": null
+    }
+   }
+  },
+  {
+   "id": "f3-11",
+   "voz": "pt-br+f3",
+   "frase": "Eu quero queijo quente e suco de uva.",
+   "wav_sha256": "5c09f570cddc5b94d46222829f1c6f88c490a83ef7aa767714e7a08c30dd2159",
+   "fonemas": 26,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.47,
+     "correlacao_sem_deslocar": 0.456,
+     "primeira_abertura_ms": 50.0,
+     "ultimo_fechamento_ms": 17.4,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 40,
+     "vogal_fechada_pct": 11.43,
+     "n_fechado_pct": null,
+     "ms": 22.5
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -40.0,
+     "correlacao": 0.309,
+     "correlacao_sem_deslocar": 0.266,
+     "primeira_abertura_ms": 40.0,
+     "ultimo_fechamento_ms": 27.4,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 13,
+     "vogal_fechada_pct": 3.23,
+     "n_fechado_pct": null,
+     "ms": 633.2
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.322,
+     "correlacao_sem_deslocar": 0.315,
+     "primeira_abertura_ms": 70.0,
+     "ultimo_fechamento_ms": 57.4,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 13,
+     "vogal_fechada_pct": 2.6,
+     "n_fechado_pct": null
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.507,
+     "correlacao_sem_deslocar": 0.493,
+     "primeira_abertura_ms": 50.0,
+     "ultimo_fechamento_ms": 17.4,
+     "bilabiais": 0,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {},
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 42,
+     "vogal_fechada_pct": 11.43,
+     "n_fechado_pct": null
+    }
+   }
+  },
+  {
+   "id": "f3-12",
+   "voz": "pt-br+f3",
+   "frase": "O gato dormiu perto da janela.",
+   "wav_sha256": "5fa201405fbff0662263dc01dfae7b8d80224d915eae50d5ca757f0c817dadac",
+   "fonemas": 27,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.566,
+     "correlacao_sem_deslocar": 0.566,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": 21.7,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "m": "0/1",
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      18.8
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 44,
+     "vogal_fechada_pct": 4.08,
+     "n_fechado_pct": 0.0,
+     "ms": 21.2
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -50.0,
+     "correlacao": 0.38,
+     "correlacao_sem_deslocar": 0.202,
+     "primeira_abertura_ms": 40.0,
+     "ultimo_fechamento_ms": 81.7,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "m": "1/1",
+      "p": "0/1"
+     },
+     "bilabial_erro_ms": [
+      -25.7
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 16,
+     "vogal_fechada_pct": 2.55,
+     "n_fechado_pct": 0.0,
+     "ms": 633.1
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -20.0,
+     "correlacao": 0.392,
+     "correlacao_sem_deslocar": 0.331,
+     "primeira_abertura_ms": 70.0,
+     "ultimo_fechamento_ms": 111.7,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "m": "1/1",
+      "p": "0/1"
+     },
+     "bilabial_erro_ms": [
+      4.3
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 16,
+     "vogal_fechada_pct": 1.44,
+     "n_fechado_pct": 0.0
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.66,
+     "correlacao_sem_deslocar": 0.66,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": 21.7,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "m": "1/1",
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      4.3,
+      -1.2
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 46,
+     "vogal_fechada_pct": 4.3,
+     "n_fechado_pct": 45.9
+    }
+   }
+  },
+  {
+   "id": "f3-13",
+   "voz": "pt-br+f3",
+   "frase": "Quinze crianças cantaram na praça.",
+   "wav_sha256": "b22de96d9ef7a58514533a71b384e4eccc85aadf9b1d1df71bc05ad64c768851",
+   "fonemas": 30,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 10.0,
+     "correlacao": 0.521,
+     "correlacao_sem_deslocar": 0.516,
+     "primeira_abertura_ms": 105.9,
+     "ultimo_fechamento_ms": 17.7,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      13.7
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 47,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": 0.0,
+     "ms": 24.4
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -20.0,
+     "correlacao": 0.292,
+     "correlacao_sem_deslocar": 0.266,
+     "primeira_abertura_ms": 765.9,
+     "ultimo_fechamento_ms": 37.7,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      43.7
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 15,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": 0.0,
+     "ms": 758.0
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -40.0,
+     "correlacao": 0.296,
+     "correlacao_sem_deslocar": 0.291,
+     "primeira_abertura_ms": 795.9,
+     "ultimo_fechamento_ms": 67.7,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      73.7
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 15,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": 0.0
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.558,
+     "correlacao_sem_deslocar": 0.558,
+     "primeira_abertura_ms": 105.9,
+     "ultimo_fechamento_ms": 17.7,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      13.7
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 48,
+     "vogal_fechada_pct": 0.53,
+     "n_fechado_pct": 56.5
+    }
+   }
+  },
+  {
+   "id": "f3-14",
+   "voz": "pt-br+f3",
+   "frase": "Você vai voltar hoje ou amanhã?",
+   "wav_sha256": "d123a5818cbdb2122de633e6cba6df187f31cfb8a6e1caac9e712008ab69da13",
+   "fonemas": 24,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.601,
+     "correlacao_sem_deslocar": 0.601,
+     "primeira_abertura_ms": -50.0,
+     "ultimo_fechamento_ms": 21.7,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "m": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 35,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": 0.0,
+     "ms": 23.0
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -30.0,
+     "correlacao": 0.455,
+     "correlacao_sem_deslocar": 0.349,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": 31.7,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "m": "1/1"
+     },
+     "bilabial_erro_ms": [
+      -54.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 17,
+     "vogal_fechada_pct": 9.68,
+     "n_fechado_pct": 50.9,
+     "ms": 632.9
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.464,
+     "correlacao_sem_deslocar": 0.464,
+     "primeira_abertura_ms": 20.0,
+     "ultimo_fechamento_ms": 61.7,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "m": "1/1"
+     },
+     "bilabial_erro_ms": [
+      -24.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 17,
+     "vogal_fechada_pct": 2.58,
+     "n_fechado_pct": 55.4
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.677,
+     "correlacao_sem_deslocar": 0.677,
+     "primeira_abertura_ms": 10.0,
+     "ultimo_fechamento_ms": 21.7,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "m": "1/1"
+     },
+     "bilabial_erro_ms": [
+      6.0
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 38,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": 18.5
+    }
+   }
+  },
+  {
+   "id": "f3-15",
+   "voz": "pt-br+f3",
+   "frase": "A chuva veio depressa, mas logo passou.",
+   "wav_sha256": "8fe9c7edfd20b1b282b7114bafb67d75821a008758faa433e7a96717ba1ef767",
+   "fonemas": 31,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.543,
+     "correlacao_sem_deslocar": 0.543,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": 17.8,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 3,
+     "bilabiais_por_fonema": {
+      "m": "1/1",
+      "p": "2/2"
+     },
+     "bilabial_erro_ms": [
+      25.9,
+      -131.4,
+      27.3
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 46,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": null,
+     "ms": 27.0
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.321,
+     "correlacao_sem_deslocar": 0.291,
+     "primeira_abertura_ms": 40.0,
+     "ultimo_fechamento_ms": 47.8,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "m": "1/1",
+      "p": "1/2"
+     },
+     "bilabial_erro_ms": [
+      45.9,
+      -101.4
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 0,
+     "intervalos": 21,
+     "vogal_fechada_pct": 7.77,
+     "n_fechado_pct": null,
+     "ms": 758.1
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": 20.0,
+     "correlacao": 0.318,
+     "correlacao_sem_deslocar": 0.313,
+     "primeira_abertura_ms": 70.0,
+     "ultimo_fechamento_ms": 77.8,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "m": "1/1",
+      "p": "1/2"
+     },
+     "bilabial_erro_ms": [
+      75.9,
+      -71.4
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 0,
+     "intervalos": 21,
+     "vogal_fechada_pct": 7.69,
+     "n_fechado_pct": null
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.581,
+     "correlacao_sem_deslocar": 0.581,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": 17.8,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 3,
+     "bilabiais_por_fonema": {
+      "m": "1/1",
+      "p": "2/2"
+     },
+     "bilabial_erro_ms": [
+      25.9,
+      -1.4,
+      27.3
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 46,
+     "vogal_fechada_pct": 0.17,
+     "n_fechado_pct": null
+    }
+   }
+  },
+  {
+   "id": "f3-16",
+   "voz": "pt-br+f3",
+   "frase": "Ligue a luz da sala, por favor.",
+   "wav_sha256": "6fd5ed82c23bec86599e818de96a8b6eb647847139792ad5fb296fc88b6905fc",
+   "fonemas": 26,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 10.0,
+     "correlacao": 0.656,
+     "correlacao_sem_deslocar": 0.637,
+     "primeira_abertura_ms": -100.0,
+     "ultimo_fechamento_ms": -10.5,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      -146.1
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 29,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": null,
+     "ms": 21.2
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.319,
+     "correlacao_sem_deslocar": 0.29,
+     "primeira_abertura_ms": 40.0,
+     "ultimo_fechamento_ms": 79.5,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "p": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 1,
+     "pausas_detectadas": 0,
+     "intervalos": 15,
+     "vogal_fechada_pct": 1.07,
+     "n_fechado_pct": null,
+     "ms": 758.2
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": 20.0,
+     "correlacao": 0.316,
+     "correlacao_sem_deslocar": 0.293,
+     "primeira_abertura_ms": 70.0,
+     "ultimo_fechamento_ms": 109.5,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "p": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 1,
+     "pausas_detectadas": 0,
+     "intervalos": 15,
+     "vogal_fechada_pct": 1.3,
+     "n_fechado_pct": null
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 10.0,
+     "correlacao": 0.677,
+     "correlacao_sem_deslocar": 0.667,
+     "primeira_abertura_ms": -70.0,
+     "ultimo_fechamento_ms": -10.5,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "p": "1/1"
+     },
+     "bilabial_erro_ms": [
+      -146.1
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 33,
+     "vogal_fechada_pct": 0.64,
+     "n_fechado_pct": null
+    }
+   }
+  },
+  {
+   "id": "f3-17",
+   "voz": "pt-br+f3",
+   "frase": "O ônibus chegou às oito e meia.",
+   "wav_sha256": "21b67942cf5b2d67d1848f34bea09462630a397b805e40ce164849718b5831c9",
+   "fonemas": 24,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.378,
+     "correlacao_sem_deslocar": 0.378,
+     "primeira_abertura_ms": 0.0,
+     "ultimo_fechamento_ms": 20.2,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "b": "0/1",
+      "m": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 32,
+     "vogal_fechada_pct": 2.72,
+     "n_fechado_pct": 0.0,
+     "ms": 22.2
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.471,
+     "correlacao_sem_deslocar": 0.422,
+     "primeira_abertura_ms": 40.0,
+     "ultimo_fechamento_ms": 30.2,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "b": "1/1",
+      "m": "0/1"
+     },
+     "bilabial_erro_ms": [
+      -21.5
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 16,
+     "vogal_fechada_pct": 13.59,
+     "n_fechado_pct": 27.3,
+     "ms": 632.5
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": 20.0,
+     "correlacao": 0.468,
+     "correlacao_sem_deslocar": 0.427,
+     "primeira_abertura_ms": 70.0,
+     "ultimo_fechamento_ms": 60.2,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "b": "1/1",
+      "m": "0/1"
+     },
+     "bilabial_erro_ms": [
+      8.5
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 16,
+     "vogal_fechada_pct": 9.07,
+     "n_fechado_pct": 79.0
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.441,
+     "correlacao_sem_deslocar": 0.441,
+     "primeira_abertura_ms": 0.0,
+     "ultimo_fechamento_ms": 20.2,
+     "bilabiais": 2,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "b": "1/1",
+      "m": "1/1"
+     },
+     "bilabial_erro_ms": [
+      -1.5,
+      -4.6
+     ],
+     "pausas_internas": 0,
+     "pausas_detectadas": 0,
+     "intervalos": 39,
+     "vogal_fechada_pct": 5.69,
+     "n_fechado_pct": 51.7
+    }
+   }
+  },
+  {
+   "id": "f3-18",
+   "voz": "pt-br+f3",
+   "frase": "Não, eu não ouvi nenhum barulho.",
+   "wav_sha256": "e3f75d79c4580a8a88b119c7443346be3f5ba157de858a725468a183aa731e1c",
+   "fonemas": 23,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": -20.0,
+     "correlacao": 0.509,
+     "correlacao_sem_deslocar": 0.487,
+     "primeira_abertura_ms": -104.5,
+     "ultimo_fechamento_ms": 16.0,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "b": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 40,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": 0.0,
+     "ms": 23.5
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -50.0,
+     "correlacao": 0.338,
+     "correlacao_sem_deslocar": 0.224,
+     "primeira_abertura_ms": -64.5,
+     "ultimo_fechamento_ms": 36.0,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "b": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 1,
+     "pausas_detectadas": 0,
+     "intervalos": 21,
+     "vogal_fechada_pct": 4.23,
+     "n_fechado_pct": 0.0,
+     "ms": 632.7
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -20.0,
+     "correlacao": 0.35,
+     "correlacao_sem_deslocar": 0.346,
+     "primeira_abertura_ms": -34.5,
+     "ultimo_fechamento_ms": 66.0,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 0,
+     "bilabiais_por_fonema": {
+      "b": "0/1"
+     },
+     "bilabial_erro_ms": [],
+     "pausas_internas": 1,
+     "pausas_detectadas": 0,
+     "intervalos": 21,
+     "vogal_fechada_pct": 8.41,
+     "n_fechado_pct": 0.0
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": -20.0,
+     "correlacao": 0.539,
+     "correlacao_sem_deslocar": 0.523,
+     "primeira_abertura_ms": -104.5,
+     "ultimo_fechamento_ms": 16.0,
+     "bilabiais": 1,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "b": "1/1"
+     },
+     "bilabial_erro_ms": [
+      9.1
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 43,
+     "vogal_fechada_pct": 1.22,
+     "n_fechado_pct": 24.1
+    }
+   }
+  },
+  {
+   "id": "f3-19",
+   "voz": "pt-br+f3",
+   "frase": "Muito bem! Vamos começar de novo.",
+   "wav_sha256": "ebebf9d79f95647d4228b1837a64189de36c639cc6d17d3cfcbe5f1c5cff3dbb",
+   "fonemas": 31,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.46,
+     "correlacao_sem_deslocar": 0.46,
+     "primeira_abertura_ms": -146.4,
+     "ultimo_fechamento_ms": 13.3,
+     "bilabiais": 4,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "b": "0/1",
+      "m": "1/3"
+     },
+     "bilabial_erro_ms": [
+      -150.0
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 43,
+     "vogal_fechada_pct": 0.0,
+     "n_fechado_pct": 0.0,
+     "ms": 25.8
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -40.0,
+     "correlacao": 0.432,
+     "correlacao_sem_deslocar": 0.233,
+     "primeira_abertura_ms": 3.6,
+     "ultimo_fechamento_ms": 23.3,
+     "bilabiais": 4,
+     "bilabiais_fechadas": 3,
+     "bilabiais_por_fonema": {
+      "b": "0/1",
+      "m": "3/3"
+     },
+     "bilabial_erro_ms": [
+      10.0,
+      -30.2,
+      -44.1
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 24,
+     "vogal_fechada_pct": 9.02,
+     "n_fechado_pct": 0.0,
+     "ms": 758.3
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.436,
+     "correlacao_sem_deslocar": 0.424,
+     "primeira_abertura_ms": 33.6,
+     "ultimo_fechamento_ms": 53.3,
+     "bilabiais": 4,
+     "bilabiais_fechadas": 3,
+     "bilabiais_por_fonema": {
+      "b": "0/1",
+      "m": "3/3"
+     },
+     "bilabial_erro_ms": [
+      40.0,
+      -0.2,
+      -14.1
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 24,
+     "vogal_fechada_pct": 6.32,
+     "n_fechado_pct": 0.0
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": 0.0,
+     "correlacao": 0.584,
+     "correlacao_sem_deslocar": 0.584,
+     "primeira_abertura_ms": -126.4,
+     "ultimo_fechamento_ms": 13.3,
+     "bilabiais": 4,
+     "bilabiais_fechadas": 4,
+     "bilabiais_por_fonema": {
+      "b": "1/1",
+      "m": "3/3"
+     },
+     "bilabial_erro_ms": [
+      -10.0,
+      15.6,
+      9.8,
+      15.9
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 48,
+     "vogal_fechada_pct": 0.27,
+     "n_fechado_pct": 44.7
+    }
+   }
+  },
+  {
+   "id": "f3-20",
+   "voz": "pt-br+f3",
+   "frase": "Olhe para a câmera, respire e diga oi.",
+   "wav_sha256": "7dd810b6d7e1dc8b0840c58126717c3738f142483c05298eb18241e0a2e06290",
+   "fonemas": 32,
+   "metodos": {
+    "energia-formantes": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.521,
+     "correlacao_sem_deslocar": 0.47,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": 17.9,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 2,
+     "bilabiais_por_fonema": {
+      "m": "0/1",
+      "p": "2/2"
+     },
+     "bilabial_erro_ms": [
+      26.5,
+      37.4
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 37,
+     "vogal_fechada_pct": 2.78,
+     "n_fechado_pct": null,
+     "ms": 24.7
+    },
+    "rhubarb-phonetic": {
+     "atraso_ms": -110.0,
+     "correlacao": 0.367,
+     "correlacao_sem_deslocar": 0.256,
+     "primeira_abertura_ms": 20.0,
+     "ultimo_fechamento_ms": 77.9,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "m": "1/1",
+      "p": "0/2"
+     },
+     "bilabial_erro_ms": [
+      -41.9
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 0,
+     "intervalos": 15,
+     "vogal_fechada_pct": 12.36,
+     "n_fechado_pct": null,
+     "ms": 758.4
+    },
+    "rhubarb-phonetic+30ms": {
+     "atraso_ms": -80.0,
+     "correlacao": 0.378,
+     "correlacao_sem_deslocar": 0.332,
+     "primeira_abertura_ms": 50.0,
+     "ultimo_fechamento_ms": 107.9,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 1,
+     "bilabiais_por_fonema": {
+      "m": "1/1",
+      "p": "0/2"
+     },
+     "bilabial_erro_ms": [
+      -11.9
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 0,
+     "intervalos": 15,
+     "vogal_fechada_pct": 8.16,
+     "n_fechado_pct": null
+    },
+    "energia-formantes+bilabial": {
+     "atraso_ms": -10.0,
+     "correlacao": 0.579,
+     "correlacao_sem_deslocar": 0.524,
+     "primeira_abertura_ms": -10.0,
+     "ultimo_fechamento_ms": 17.9,
+     "bilabiais": 3,
+     "bilabiais_fechadas": 3,
+     "bilabiais_por_fonema": {
+      "m": "1/1",
+      "p": "2/2"
+     },
+     "bilabial_erro_ms": [
+      26.5,
+      8.1,
+      37.4
+     ],
+     "pausas_internas": 1,
+     "pausas_detectadas": 1,
+     "intervalos": 47,
+     "vogal_fechada_pct": 4.65,
+     "n_fechado_pct": null
+    }
+   }
+  }
+ ]
+}
