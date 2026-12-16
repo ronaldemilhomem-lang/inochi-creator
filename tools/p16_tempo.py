@@ -351,6 +351,25 @@ def deslocar(lip, trilha: dict, segundos: float) -> dict:
 
 # ---------------------------------------------------------------- execução
 
+def rhubarb(lip, rh: Path, wav: Path, dur: float, achados: list[dict], ident: str) -> dict:
+    """Trilha do Rhubarb pelo piloto. Se a saída não for JSON válido, guarda o começo da saída
+    crua e tenta mais uma vez: o achado fica registrado, e o clipe só falha se falhar de novo."""
+    try:
+        return lip.rhubarb_track(rh, wav, dur)
+    except json.JSONDecodeError as exc:
+        cru = subprocess.run([str(rh), "-r", "phonetic", "-f", "json", str(wav.resolve())], capture_output=True,
+                             text=True, encoding="utf-8", errors="replace", timeout=120)
+        achado = {"id": ident, "erro": f"JSONDecodeError: {exc}"[:200], "stdout_inicio": cru.stdout[:300],
+                  "stderr_fim": cru.stderr[-300:], "rc": cru.returncode}
+        try:
+            json.loads(cru.stdout)
+            achado["segunda_vez"] = "JSON válido"
+        except ValueError:
+            achado["segunda_vez"] = "JSON inválido de novo"
+        achados.append(achado)
+        return lip.rhubarb_track(rh, wav, dur)
+
+
 def carregar_piloto(piloto: Path):
     caminho = piloto / "tools" / "p16" / "lipsync.py"
     spec = importlib.util.spec_from_file_location("lipsync_piloto", caminho)
@@ -377,7 +396,7 @@ def rodar(a) -> dict:
     rh = a.rhubarb.resolve()
     rh_versao = subprocess.run([str(rh), "--version"], capture_output=True, text=True).stdout.strip()
     a.work.mkdir(parents=True, exist_ok=True)
-    linhas, falhas = [], []
+    linhas, falhas, achados = [], [], []
     for voz in VOZES:
         for i, frase in enumerate(frases, 1):
             ident = f"{voz.split('+')[-1]}-{i:02}"
@@ -395,11 +414,11 @@ def rodar(a) -> dict:
                 t0 = time.perf_counter()
                 metodos["energia-formantes"] = medir(verdade, lip.acoustic_track(amostras))
                 t1 = time.perf_counter()
-                metodos["rhubarb-phonetic"] = medir(verdade, lip.rhubarb_track(rh, wav, len(amostras) / rate))
+                metodos["rhubarb-phonetic"] = medir(verdade, rhubarb(lip, rh, wav, len(amostras) / rate, achados, ident))
                 t2 = time.perf_counter()
                 # correção manual de fronteira: a pessoa atrasa a trilha do Rhubarb em 30 ms (a
                 # antecipação mediana medida) e confere de novo; a trilha editada passa na validação
-                rh_trilha = lip.rhubarb_track(rh, wav, len(amostras) / rate)
+                rh_trilha = rhubarb(lip, rh, wav, len(amostras) / rate, achados, ident)
                 metodos["rhubarb-phonetic+30ms"] = medir(verdade, deslocar(lip, rh_trilha, CORRECAO_RHUBARB_S))
                 metodos["energia-formantes"]["ms"] = round((t1 - t0) * 1000, 1)
                 metodos["rhubarb-phonetic"]["ms"] = round((t2 - t1) * 1000, 1)
@@ -414,7 +433,7 @@ def rodar(a) -> dict:
         "numpy": np.__version__, "espeak_ng": esp.versao, "espeak_taxa": esp.taxa, "rhubarb": rh_versao,
         "piloto_commit": git_head(piloto), "piloto_commit_esperado": PILOTO_COMMIT,
         "metas": {"atraso_abs_ms": META_ATRASO_ABS_MS, "bilabiais_pct": META_BILABIAL_PCT},
-        "resumo": resumir(linhas), "falhas": falhas, "clipes": linhas,
+        "resumo": resumir(linhas), "falhas": falhas, "achados_rhubarb_json": achados, "clipes": linhas,
     }
 
 
@@ -431,7 +450,8 @@ def main(argv: list[str] | None = None) -> int:
     rel = rodar(a)
     a.output.parent.mkdir(parents=True, exist_ok=True)
     a.output.write_text(json.dumps(rel, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps({"resumo": rel["resumo"], "falhas": rel["falhas"]}, ensure_ascii=False, indent=1))
+    print(json.dumps({"resumo": rel["resumo"], "falhas": rel["falhas"], "achados_rhubarb_json": rel["achados_rhubarb_json"]},
+                     ensure_ascii=False, indent=1))
     if rel["piloto_commit"] not in (None, PILOTO_COMMIT):
         print(f"piloto em {rel['piloto_commit']}, esperado {PILOTO_COMMIT}", file=sys.stderr)
         return 1
