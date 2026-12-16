@@ -62,6 +62,14 @@ def sha(p: Path) -> str | None:
 
 
 def quadros(ffprobe: str, p: Path) -> int | None:
+    if p.suffix == ".gif":
+        # o ffprobe do perfil do piloto não conta os quadros do GIF; o piloto também usa o Pillow
+        try:
+            from PIL import Image
+            with Image.open(p) as im:
+                return int(im.n_frames)
+        except (OSError, ImportError, ValueError):
+            return None
     try:
         r = subprocess.run([ffprobe, "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries",
                             "stream=nb_read_frames", "-of", "json", str(p)], capture_output=True, text=True, timeout=120)
@@ -101,12 +109,14 @@ class Instrumento:
                     inst.t_cancelou = time.perf_counter()
                 return _Vazio()
             if index == clip.frames - 1 and inst.modo == "cancelar_no_fim":
+                # a pessoa aperta Cancelar junto com o último quadro: o botão vale na hora (evento);
+                # o aplicativo leva ESPERA_FIM_S para matar o FFmpeg, que nesse meio tempo fecha o arquivo
                 proc = inst.processos[-1]
+                inst.t_cancelou = time.perf_counter()
+                inst.evento.set()
 
                 def matar():
                     time.sleep(ESPERA_FIM_S)
-                    inst.t_cancelou = time.perf_counter()
-                    inst.evento.set()
                     proc.kill()
                 threading.Thread(target=matar, daemon=True).start()
             return inst._desenhar(clip, index, flatten)
