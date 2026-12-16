@@ -1491,13 +1491,18 @@ jobs:
           python tools/p17_psdd.py --psd-d "${{ runner.temp }}/psd-d" --piloto piloto-p17-codex --work "${{ runner.temp }}/p17-work" --output artifacts/p17-psdd.json
           $rc = $LASTEXITCODE
           Write-Output "===== artifacts/p17-psdd.json"; Get-Content artifacts/p17-psdd.json
-          exit $rc
+          # Correção proposta (patches/psd-d/), numa cópia: o psd-d do BASE.lock e o build oficial não mudam.
+          python tools/p17_psdd.py --corrigido --psd-d "${{ runner.temp }}/psd-d" --piloto piloto-p17-codex --work "${{ runner.temp }}/p17-work-corrigido" --output artifacts/p17-psdd-corrigido.json
+          $rc2 = $LASTEXITCODE
+          Write-Output "===== artifacts/p17-psdd-corrigido.json"; Get-Content artifacts/p17-psdd-corrigido.json
+          if ($rc -ne 0) { exit $rc }
+          exit $rc2
       - name: Guardar relatorio da P17 (psd-d)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: p17-psdd-${{ matrix.os }}
-          path: artifacts/p17-psdd.json
+          path: artifacts/p17-psdd*.json
           if-no-files-found: warn
           retention-days: 14
 

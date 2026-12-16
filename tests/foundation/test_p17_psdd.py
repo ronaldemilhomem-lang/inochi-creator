@@ -38,5 +38,30 @@ class Grupos(unittest.TestCase):
         self.assertEqual({v for k, v in p.CARACTERIZACAO.items() if "photoshopapi" in k}, {"queda_zip"})
 
 
+class Corrigido(unittest.TestCase):
+    def test_patch_existe_e_so_mexe_no_parser(self):
+        texto = p.PATCH.read_text(encoding="utf-8")
+        self.assertEqual([l[6:] for l in texto.splitlines() if l.startswith("+++ ")], ["source/psd/parser.d"])
+        codigo_novo = [l for l in texto.splitlines() if l.startswith("+") and not l[1:].lstrip().startswith("//")]
+        self.assertNotIn("assert(0", "\n".join(codigo_novo))
+        self.assertIn('-            default: assert(0, "Unsupported compression type.");', texto.splitlines())
+
+    def test_corrigido_nao_espera_queda(self):
+        self.assertEqual(p.CARACTERIZACAO_CORRIGIDO.keys(), p.CARACTERIZACAO.keys())
+        self.assertNotIn("queda_zip", p.CARACTERIZACAO_CORRIGIDO.values())
+        self.assertFalse(p.ACHADOS_GRUPOS_CORRIGIDO["queda_com_mascara"])
+        # grupo oculto e Hue são do importador do editor: o patch do psd-d não muda isso
+        self.assertEqual(p.ACHADOS_GRUPOS_CORRIGIDO["oculto_por_grupo_aparece"], p.ACHADOS_GRUPOS["oculto_por_grupo_aparece"])
+
+    def test_pixels_dos_grupos(self):
+        boa = {"name": "fundo", "width": 2, "height": 1, "rgba": p.pixels_grupos(2, 1, 1)}
+        self.assertEqual(p.pixels_grupos(1, 1, 1), "01035cff")
+        outras = [{"name": n, "width": 1, "height": 1, "rgba": p.pixels_grupos(1, 1, s)}
+                  for n, s in p.SEMENTES_GRUPOS.items() if n != "fundo"]
+        self.assertEqual(p.conferir_pixels_grupos({"layers": [boa] + outras}), [])
+        ruim = dict(boa, rgba="00" * 8)
+        self.assertEqual(p.conferir_pixels_grupos({"layers": [ruim] + outras[1:]}), sorted(["fundo", outras[0]["name"]]))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -24,6 +24,7 @@ SPDX-License-Identifier: BSD-2-Clause
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import importlib.util
 import json
@@ -55,6 +56,15 @@ ACHADOS_GRUPOS = {
     "oculto_por_grupo_aparece": ["/Cabeça/Boca/lábio"],
     "mistura_perdida": {"/brilho": "Hue"},
 }
+# Com a correção proposta (patches/psd-d/): ZIP e máscara passam a ser lidos; grupo oculto e Hue são
+# do importador do editor, não do psd-d, e seguem iguais.
+PATCH = ROOT / "patches/psd-d/0001-zip-mascara-alfa.patch"
+#   igual_ao_ag_psd: o arquivo do PhotoshopAPI traz a camada base deslocada (-1, -1) — o escritor
+#   grava assim, e o ag-psd e o próprio PhotoshopAPI leem a mesma coisa; o psd-d tem de achar as
+#   mesmas diferenças que o leitor ag-psd do piloto, nem mais nem menos.
+CARACTERIZACAO_CORRIGIDO = {**{k: "exato" for k in CARACTERIZACAO},
+                            "camadas-photoshopapi.psd": "igual_ao_ag_psd", "limites-photoshopapi.psd": "igual_ao_ag_psd"}
+ACHADOS_GRUPOS_CORRIGIDO = {**ACHADOS_GRUPOS, "queda_com_mascara": False}
 
 
 def run(cmd: list, timeout: float = 120, **kw) -> subprocess.CompletedProcess:
@@ -62,18 +72,29 @@ def run(cmd: list, timeout: float = 120, **kw) -> subprocess.CompletedProcess:
                           errors="replace", timeout=timeout, **kw)
 
 
-def compilar(psd_d: Path, saida: Path) -> dict:
+def compilar(psd_d: Path, saida: Path, patch: Path | None = None) -> dict:
     lock = pinned_deps.load_lock(ROOT / "BASE.lock")
     dep = next(d for d in lock["dub_dependencies"] if d["name"] == "psd-d")
     commit = pinned_deps.git(psd_d, "rev-parse", "HEAD")
     if not pinned_deps.checkout_matches(psd_d, dep):
         raise SystemExit(f"psd-d em {psd_d} ({commit}) não é o do BASE.lock")
+    extra = {}
+    if patch:
+        # cópia própria: o checkout do BASE.lock (e o build oficial) não mudam
+        copia = saida.parent / "psd-d-corrigido"
+        shutil.copytree(psd_d / "source", copia / "source")
+        r = run(["git", "apply", "--whitespace=nowarn", patch], cwd=copia)
+        if r.returncode:
+            raise SystemExit("patch do psd-d não aplicou:\n" + r.stderr)
+        extra = {"patch": patch.relative_to(ROOT).as_posix(),
+                 "patch_sha256": hashlib.sha256(patch.read_bytes()).hexdigest()}
+        psd_d = copia
     cmd = ["ldc2", "-i", "-release", "-O", f"-I{psd_d / 'source'}", str(ROOT / "tools/p17_psdd/psdd_ler.d"),
            f"-of={saida}"]
     r = run(cmd, timeout=600)
     if r.returncode:
         raise SystemExit("compilação do psdd_ler falhou:\n" + r.stdout + r.stderr)
-    return {"psd_d_commit": commit, "comando": cmd}
+    return {"psd_d_commit": commit, "comando": cmd, **extra}
 
 
 def ler(exe: Path, psd: Path, saida: Path, so_estrutura: bool) -> dict:
@@ -93,7 +114,31 @@ def piloto(dir_piloto: Path, saida: Path) -> dict:
     spec = importlib.util.spec_from_file_location("p17_benchmark", copia / "tools/p17/benchmark.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return {"modulo": mod, "codigo_saida": r.returncode, "log": (r.stdout + r.stderr)[-2000:]}
+    leituras = {}
+    for linha in r.stdout.splitlines():
+        if linha.startswith("{'fixture'"):
+            d = ast.literal_eval(linha)
+            leituras[(d["fixture"], d["writer"], d["reader"])] = d["differences"]
+    return {"modulo": mod, "codigo_saida": r.returncode, "log": (r.stdout + r.stderr)[-2000:], "leituras": leituras}
+
+
+# Pixels que o grupos.cjs grava em cada camada (6x5, semente por nome; mesma fórmula do pixels() de lá).
+SEMENTES_GRUPOS = {"fundo": 1, "sombra": 20, "olho": 30, "lábio": 40, "luz": 50, "brilho": 60}
+
+
+def pixels_grupos(w: int, h: int, semente: int) -> str:
+    return bytes(b for i in range(w * h)
+                 for b in ((semente + i * 7) % 256, (semente * 3 + i) % 256, (semente + 91) % 256, 255)).hex()
+
+
+def conferir_pixels_grupos(doc: dict) -> list[str]:
+    """Camadas do PSD de grupos cujos pixels extraídos não batem com os gravados (inclui a com máscara)."""
+    lidas = {c["name"]: c for c in doc.get("layers", [])}
+    erradas = [n for n in SEMENTES_GRUPOS if n not in lidas]
+    for n, c in lidas.items():
+        if n in SEMENTES_GRUPOS and c.get("rgba") != pixels_grupos(c["width"], c["height"], SEMENTES_GRUPOS[n]):
+            erradas.append(n)
+    return sorted(erradas)
 
 
 def comparar_grupos(doc: dict, esperado: list[dict]) -> dict:
@@ -118,23 +163,27 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--piloto", type=Path, required=True, help="checkout do piloto do Codex (1fce819f)")
     ap.add_argument("--work", type=Path, required=True)
     ap.add_argument("--output", type=Path, required=True)
+    ap.add_argument("--corrigido", action="store_true",
+                    help="aplica patches/psd-d/ numa cópia do psd-d e confere que ZIP e máscara passam a ler")
     a = ap.parse_args(argv)
+    caract = CARACTERIZACAO_CORRIGIDO if a.corrigido else CARACTERIZACAO
+    achados_grupos = ACHADOS_GRUPOS_CORRIGIDO if a.corrigido else ACHADOS_GRUPOS
     if a.work.exists():
         ap.error("use uma pasta de trabalho nova")
     a.work.mkdir(parents=True)
     commit_piloto = pinned_deps.git(a.piloto, "rev-parse", "HEAD")
     rel = {"etapa": "P17", "parte": "psd-d (leitor do editor)", "piloto_codex_commit": commit_piloto,
-           "problemas": []}
+           "versao_psd_d": "corrigido" if a.corrigido else "BASE.lock", "problemas": []}
     if not commit_piloto.startswith(PILOTO_PREFIXO):
         rel["problemas"].append(f"piloto em {commit_piloto}, esperado {PILOTO_PREFIXO}")
     exe = a.work / EXE
-    rel["build"] = compilar(a.psd_d, exe)
+    rel["build"] = compilar(a.psd_d, exe, PATCH if a.corrigido else None)
     p = piloto(a.piloto, a.work)
     rel["piloto_codigo_saida"] = p["codigo_saida"]
     rel["piloto_log"] = p["log"]
     psds = a.work / "psds"
     rel["arquivos"] = {}
-    for nome, esperado in sorted(CARACTERIZACAO.items()):
+    for nome, esperado in sorted(caract.items()):
         psd = psds / nome
         linha = {"esperado": esperado}
         if not psd.is_file():
@@ -154,6 +203,11 @@ def main(argv: list[str] | None = None) -> int:
             ref = json.loads((psds / f"{fixture}.json").read_text(encoding="utf-8"))
             linha["diferencas"] = p["modulo"].diff(ref, comp["documento"])
             linha["resultado"] = "exato" if not linha["diferencas"] else "diferente"
+            escritor = "photoshopapi" if "photoshopapi" in psd.stem else "ag-psd"
+            ag = p["leituras"].get((fixture, escritor, "ag-psd"))
+            linha["diferencas_leitor_ag_psd"] = ag
+            if linha["resultado"] == "diferente" and ag is not None and sorted(ag) == sorted(linha["diferencas"]):
+                linha["resultado"] = "igual_ao_ag_psd"
         else:
             linha["resultado"] = "queda_zip" if linha["compressoes"] and max(linha["compressoes"]) > 1 else "queda"
         if linha["resultado"] != esperado:
@@ -174,14 +228,18 @@ def main(argv: list[str] | None = None) -> int:
         controle = ler(exe, a.work / "grupos-sem-mascara.psd", a.work / "grupos-sem-mascara-psd-d.json", False)
         g["controle_sem_mascara_codigo_saida"] = controle["codigo_saida"]
         g["queda_com_mascara"] = comp["codigo_saida"] != 0 and bool(g.get("mascaras")) and controle["codigo_saida"] == 0
+        if comp.get("documento"):
+            g["pixels_errados"] = conferir_pixels_grupos(comp["documento"])
+            if g["pixels_errados"]:
+                rel["problemas"].append(f"grupos: pixels diferentes do gravado em {g['pixels_errados']}")
         rel["grupos"] = g
         for k in ("faltando", "a_mais", "grupo_errado", "mistura_lida_errada"):
             if g.get(k):
                 rel["problemas"].append(f"grupos: {k} {g[k]}")
-        for k, v in ACHADOS_GRUPOS.items():
+        for k, v in achados_grupos.items():
             if g.get(k) != v:
                 rel["problemas"].append(f"grupos: {k} = {g.get(k)!r}, caracterizado como {v!r}")
-        print(json.dumps({"grupos": {k: g.get(k) for k in ("queda_com_mascara", "oculto_por_grupo_aparece",
+        print(json.dumps({"grupos": {k: g.get(k) for k in ("queda_com_mascara", "pixels_errados", "oculto_por_grupo_aparece",
                                                            "mistura_perdida", "composites", "extracao_codigo_saida")}},
                          ensure_ascii=False), flush=True)
     rel["achados"] = [
@@ -192,6 +250,14 @@ def main(argv: list[str] | None = None) -> int:
         "grupo oculto não esconde as camadas dentro dele no editor: a peça recebe só a visibilidade da própria camada.",
         "modo de mistura fora da tabela do importador (ex.: Hue) vira Normal sem aviso.",
     ]
+    if a.corrigido:
+        rel["achados"][:2] = [
+            "com o patch, ZIP (2 e 3) é lido: pixels iguais à referência; nos dois arquivos do PhotoshopAPI a camada "
+            "base sai em (-1, -1) porque o escritor grava assim (o ag-psd e o próprio PhotoshopAPI leem igual).",
+            "com o patch, a camada com máscara é extraída sem cair e com os pixels certos (a máscara é ignorada, "
+            "como o importador já fazia). O patch também faz camada sem canal de transparência sair opaca (antes saía "
+            "com alfa 0); isso não tem PSD de teste próprio.",
+        ]
     rel["aprovado"] = not rel["problemas"]
     a.output.parent.mkdir(parents=True, exist_ok=True)
     a.output.write_text(json.dumps(rel, ensure_ascii=False, indent=1, default=str) + "\n", encoding="utf-8")
