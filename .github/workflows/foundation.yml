@@ -1584,6 +1584,84 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  cancelar-p18:
+    name: P18 - cancelar a exportacao MP4/GIF (piloto x corrigido) - ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Piloto P18 do Codex, so leitura (commit fixado)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 89fb69bdda475a08059e55b4f0e8f45e3dca9f3e
+          path: piloto-p18-codex
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Dependencias do piloto e fonte do FFmpeg 7.1.5 (SHA-256 do piloto)
+        shell: pwsh
+        run: |
+          python -m pip install -q --disable-pip-version-check numpy==2.3.5 Pillow==13.0.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          curl.exe --fail --location --retry 3 --output "${{ runner.temp }}/ffmpeg.tar.xz" https://ffmpeg.org/releases/ffmpeg-7.1.5.tar.xz
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ((Get-FileHash "${{ runner.temp }}/ffmpeg.tar.xz").Hash -ne 'de668509caf9e35e3cd162473441fdb29538c6d96ed080292b3cf9e6fc5d558f') { throw 'SHA-256 da fonte do FFmpeg divergiu' }
+      - name: Compilar o perfil LGPL do piloto (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q nasm zlib1g-dev
+          cd "$RUNNER_TEMP" && tar -xf ffmpeg.tar.xz
+          bash "$GITHUB_WORKSPACE/piloto-p18-codex/tools/p18/build_ffmpeg.sh" "$RUNNER_TEMP/ffmpeg-7.1.5" "$RUNNER_TEMP/build-p18"
+          echo "P18_FFMPEG=$RUNNER_TEMP/build-p18/ffmpeg" >> "$GITHUB_ENV"
+          echo "P18_FFPROBE=$RUNNER_TEMP/build-p18/ffprobe" >> "$GITHUB_ENV"
+      - name: Compilar o perfil LGPL do piloto (Windows, MSYS2 UCRT64, como no piloto)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          C:\msys64\usr\bin\bash.exe -lc 'pacman -S --needed --noconfirm make diffutils mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-nasm mingw-w64-ucrt-x86_64-zlib'
+          $env:MSYSTEM = 'UCRT64'
+          $env:CHERE_INVOKING = '1'
+          $t = ("${{ runner.temp }}" -replace '\\', '/')
+          $w = ("${{ github.workspace }}" -replace '\\', '/')
+          C:\msys64\usr\bin\bash.exe -lc "set -eu; cd `$(cygpath '$t'); tar -xf ffmpeg.tar.xz; bash `$(cygpath '$w')/piloto-p18-codex/tools/p18/build_ffmpeg.sh ffmpeg-7.1.5 build-p18"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "P18_FFMPEG=${{ runner.temp }}\build-p18\ffmpeg.exe" >> $env:GITHUB_ENV
+          "P18_FFPROBE=${{ runner.temp }}\build-p18\ffprobe.exe" >> $env:GITHUB_ENV
+          "C:\msys64\ucrt64\bin" >> $env:GITHUB_PATH
+      - name: Testes do piloto do Codex (copia fixada) e da exportacao corrigida
+        shell: pwsh
+        run: |
+          Push-Location piloto-p18-codex
+          python -m unittest discover -s tests/p18 -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Pop-Location
+          python -m unittest discover -s tests/foundation -p test_p18_cancelar.py -v
+      - name: P18 - cancelar no meio, parar de mandar e cancelar no fim
+        shell: pwsh
+        run: |
+          python tools/p18_cancelar.py --piloto piloto-p18-codex --ffmpeg $env:P18_FFMPEG --ffprobe $env:P18_FFPROBE --work "${{ runner.temp }}/p18-cancelar" --output artifacts/p18-cancelar.json
+          $rc = $LASTEXITCODE
+          Write-Output "===== artifacts/p18-cancelar.json"; Get-Content artifacts/p18-cancelar.json
+          exit $rc
+      - name: Guardar relatorio da P18 (cancelamento)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p18-cancelar-${{ matrix.os }}
+          path: artifacts/p18-cancelar.json
+          if-no-files-found: warn
+          retention-days: 14
+
   regressao-q04:
     name: Regressao Q04 - editor do upstream x fork (Windows, Mesa)
     needs: pinned-build
