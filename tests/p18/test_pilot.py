@@ -180,6 +180,92 @@ class ExportPilotTests(unittest.TestCase):
                                 self.assertEqual(target.read_bytes(), b"previous")
                                 target.unlink()
 
+    @unittest.skipUnless(shutil.which("ffprobe"), "requer FFprobe")
+    def test_success_report_with_corrupt_file_never_publishes(self):
+        real = subprocess.Popen
+        clip = Clip(32, 32, 24, 3)
+
+        def fake_encoder(args, **kwargs):
+            if args[0] != "fake":
+                return real(args, **kwargs)
+            code = ("import pathlib,sys; sys.stdin.buffer.read(); "
+                    "pathlib.Path(sys.argv[1]).write_bytes(b'corrupt'); "
+                    "print('frame='+sys.argv[2]+'\\nprogress=end')")
+            frames = 1 if args[-1].endswith(".png") else clip.frames
+            return real([sys.executable, "-c", code, args[-1], str(frames)], **kwargs)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for suffix in (".mp4", ".gif", ".png"):
+                for exists in (False, True):
+                    with self.subTest(suffix=suffix, exists=exists):
+                        target = root / ("result" + suffix)
+                        if exists:
+                            target.write_bytes(b"previous")
+                        with patch("pilot.subprocess.Popen", side_effect=fake_encoder):
+                            with self.assertRaisesRegex(RuntimeError, "Validação"):
+                                encode("fake", None, clip, target)
+                        self.assertEqual(list(root.iterdir()), [target] if exists else [])
+                        if exists:
+                            self.assertEqual(target.read_bytes(), b"previous")
+                            target.unlink()
+
+    @unittest.skipUnless((os.getenv("P18_FFMPEG") or shutil.which("ffmpeg"))
+                         and shutil.which("ffprobe"), "requer FFmpeg/FFprobe")
+    def test_valid_but_wrong_media_is_rejected(self):
+        binary = os.getenv("P18_FFMPEG") or shutil.which("ffmpeg")
+        real = subprocess.Popen
+        clip = Clip(160, 90, 24, 24)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            wrong = root / "wrong.mp4"
+            encode(binary, None, Clip(80, 90, 24, 24), wrong)
+            target = root / "result.mp4"
+            target.write_bytes(b"previous")
+
+            def fake_encoder(args, **kwargs):
+                if args[0] != "fake":
+                    return real(args, **kwargs)
+                code = ("import shutil,sys; sys.stdin.buffer.read(); "
+                        "shutil.copyfile(sys.argv[1],sys.argv[2]); "
+                        "print('frame=24\\nprogress=end')")
+                return real([sys.executable, "-c", code, str(wrong), args[-1]], **kwargs)
+
+            with patch("pilot.subprocess.Popen", side_effect=fake_encoder):
+                with self.assertRaisesRegex(RuntimeError, "dimensões"):
+                    encode("fake", None, clip, target)
+            self.assertEqual(target.read_bytes(), b"previous")
+            self.assertEqual(set(root.iterdir()), {wrong, target})
+
+    @unittest.skipUnless((os.getenv("P18_FFMPEG") or shutil.which("ffmpeg"))
+                         and shutil.which("ffprobe"), "requer FFmpeg/FFprobe")
+    def test_cancel_during_staged_validation_prevents_publication(self):
+        binary = os.getenv("P18_FFMPEG") or shutil.which("ffmpeg")
+        real = subprocess.Popen
+        cancel = Event()
+        probes = []
+
+        def blocked_probe(args, **kwargs):
+            if args[0] == binary:
+                return real(args, **kwargs)
+            child = real([sys.executable, "-c", "import time; time.sleep(20)"], **kwargs)
+            probes.append(child)
+            cancel.set()
+            return child
+
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "result.mp4"
+            target.write_bytes(b"previous")
+            start = monotonic()
+            with patch("pilot.subprocess.Popen", side_effect=blocked_probe):
+                with self.assertRaises(ExportCancelled):
+                    encode(binary, None, Clip(160, 90, 24, 24), target, cancel=cancel)
+            self.assertTrue(probes)
+            self.assertIsNotNone(probes[0].poll())
+            self.assertLess(monotonic() - start, 10)
+            self.assertEqual(target.read_bytes(), b"previous")
+            self.assertEqual(list(target.parent.iterdir()), [target])
+
     @unittest.skipUnless(os.getenv("P18_FFMPEG") or shutil.which("ffmpeg"), "requer FFmpeg")
     def test_real_short_input_preserves_destination(self):
         binary = os.getenv("P18_FFMPEG") or shutil.which("ffmpeg")

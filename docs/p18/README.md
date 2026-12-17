@@ -73,7 +73,7 @@ python tools/p18/long_sync.py build/p18-results/long --ffmpeg /tmp/p18-build/ffm
 ```
 
 O fluxo `.github/workflows/p18-media.yml` compila o FFmpeg 7.1.5 a partir da fonte com SHA-256
-conferido (Linux GCC e Windows UCRT64), roda os 9 testes, oito clipes de verificação e
+conferido (Linux GCC e Windows UCRT64), roda a suíte de testes, oito clipes de verificação e
 o clipe de sincronismo de 10 minutos. O FFmpeg completo externo serve somente de leitor
 independente. O workflow retém relatórios e clipes sintéticos, não distribui binários
 nem homologa licenças. A instalação da toolchain e do leitor usa o repositório de pacotes
@@ -104,3 +104,23 @@ qualidade por FFprobe feita nos testes de mídia.
 Os testes incluem um produtor que entrega um quadro vazio após seis válidos
 e um processo que retorna sucesso com relatório ausente, curto ou incompleto.
 Para MP4, GIF e paleta, a simulação cobre destino ausente e preexistente.
+
+### Validação independente antes da publicação (Codex)
+
+O piloto agora verifica o arquivo temporário com o FFprobe antes de substituir
+o destino. Exige leitura sem erros, contêiner, codec, dimensões, número de
+quadros decodificados e faixas esperadas. No MP4 verifica também FPS, duração,
+formato de pixel e, quando há áudio, AAC a 48 kHz e duração. No GIF verifica
+repetição infinita e cadência com tolerância acumulada de 20 ms; a paleta PNG
+é aberta e verificada pelo Pillow. Falha do leitor, timeout de 120 s ou
+cancelamento durante a leitura preserva o destino anterior e remove temporários.
+O tempo da verificação é registrado separadamente do tempo de codificação.
+É uma proteção do piloto; a leitura completa pode adicionar custo em clipes
+longos. O limite de 120 s precisa ser revisto para produção e o teste de
+qualidade de imagem/áudio específico dos clipes continua separado.
+
+Controle local: 14 testes aprovados, oito clipes verificados (incluindo 4K a
+24/30/60 FPS), e 600 s com 18.000 quadros e desvio A/V de 0 ms nos três
+marcadores. FFmpeg 7.1.6 de sistema, somente teste. Evidência:
+[medicoes-linux-validacao.json](medicoes-linux-validacao.json).
+O workflow do perfil candidato executará novamente a suíte em Linux e Windows.

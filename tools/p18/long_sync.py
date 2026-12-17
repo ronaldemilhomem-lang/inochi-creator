@@ -77,7 +77,7 @@ def measure(ffmpeg: Path, reader: str, ffprobe: str, output: Path, seconds: int,
         watch = Thread(target=sample_memory, daemon=True)
         watch.start()
         try:
-            info = encode(ffmpeg, None, clip, target, wavpath, frame_factory=frame_factory)
+            info = encode(ffmpeg, None, clip, target, wavpath, frame_factory=frame_factory, ffprobe=ffprobe)
         finally:
             done.set()
             watch.join()

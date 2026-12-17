@@ -132,7 +132,7 @@ def _verify_progress(path, expected):
 
 
 def encode(ffmpeg, time_binary, clip, target, audio=None, *, palette=None,
-           cancel=None, frame_factory=draw_frame, progress=None):
+           cancel=None, frame_factory=draw_frame, progress=None, ffprobe="ffprobe"):
     _check_cancel(cancel)
     if time_binary and os.name != "posix":
         raise ValueError("O wrapper GNU time só é suportado no POSIX.")
@@ -221,8 +221,85 @@ def encode(ffmpeg, time_binary, clip, target, audio=None, *, palette=None,
         _verify_progress(progress_path, 1 if mode == ".png" else clip.frames)
         max_rss = int(stats.read_text().strip()) if time_binary else None
         _check_cancel(cancel)
+        encode_seconds = perf_counter() - start
+        verify_start = perf_counter()
+        _validate_staged(partial, clip, audio is not None, ffprobe, cancel)
+        _check_cancel(cancel)
         partial.replace(target)
-    return {"seconds": round(perf_counter() - start, 3), "ffmpeg_peak_rss_kib": max_rss}
+    return {"seconds": round(encode_seconds, 3), "ffmpeg_peak_rss_kib": max_rss,
+            "verification_seconds": round(perf_counter() - verify_start, 3)}
+
+
+def _validate_staged(path, clip, with_audio, ffprobe, cancel):
+    """Check the actual staged file, not only the encoder's self-reported progress."""
+    try:
+        if path.suffix.lower() == ".png":
+            with Image.open(path) as image:
+                if image.format != "PNG" or image.size != (16, 16):
+                    raise ValueError("Paleta inválida.")
+                image.verify()
+            with Image.open(path) as image:
+                image.load()
+            return
+        args = [str(ffprobe), "-v", "error", "-count_frames", "-show_streams",
+                "-show_format", "-of", "json", str(path)]
+        with subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              start_new_session=(os.name == "posix")) as probe:
+            done = Event()
+            watcher = None
+            if cancel is not None:
+                watcher = Thread(target=_watch_cancel, args=(probe, cancel, done), daemon=True)
+                watcher.start()
+            try:
+                raw, errors = probe.communicate(timeout=120)
+                _check_cancel(cancel)
+                if probe.returncode or errors.strip():
+                    raise ValueError("FFprobe encontrou erros na leitura.")
+            finally:
+                _kill_encoder(probe)
+                probe.wait()
+                done.set()
+                if watcher is not None:
+                    watcher.join()
+        info = json.loads(raw)
+        streams = info["streams"]
+        mode = path.suffix.lower()
+        want_audio = mode == ".mp4" and with_audio
+        if [stream["codec_type"] for stream in streams] != (["video", "audio"] if want_audio else ["video"]):
+            raise ValueError("Faixas de mídia incorretas.")
+        video = streams[0]
+        expected_codec = "mpeg4" if mode == ".mp4" else "gif"
+        if expected_codec != video["codec_name"] or (video["width"], video["height"]) != (clip.width, clip.height):
+            raise ValueError("Codec ou dimensões incorretos.")
+        if int(video["nb_read_frames"]) != clip.frames:
+            raise ValueError("Número de quadros decodificados incorreto.")
+        if mode == ".mp4":
+            if "mp4" not in info["format"]["format_name"].split(",") or video["pix_fmt"] != "yuv420p":
+                raise ValueError("Contêiner ou formato de pixel incorreto.")
+            if Fraction(video["avg_frame_rate"]) != clip.fps or abs(Fraction(video["duration"]) - clip.duration) > Fraction(1, 1000):
+                raise ValueError("Cadência ou duração de vídeo incorreta.")
+            if want_audio:
+                audio = streams[1]
+                if (audio["codec_name"] != "aac" or int(audio["sample_rate"]) != SAMPLE_RATE
+                        or int(audio["nb_read_frames"]) <= 0
+                        or abs(Fraction(audio["duration"]) - clip.duration) > Fraction(2, 1000)):
+                    raise ValueError("Faixa AAC ou duração incorreta.")
+        elif info["format"]["format_name"] != "gif":
+            raise ValueError("Contêiner GIF incorreto.")
+        else:
+            with Image.open(path) as image:
+                if image.info.get("loop") != 0 or image.n_frames != clip.frames:
+                    raise ValueError("Repetição ou contagem GIF incorreta.")
+                elapsed_ms = 0
+                for index in range(clip.frames):
+                    _check_cancel(cancel)
+                    image.seek(index)
+                    elapsed_ms += image.info.get("duration", 0)
+                    if abs(elapsed_ms - Fraction((index + 1) * 1000, clip.fps)) > 20:
+                        raise ValueError("Cadência GIF incorreta.")
+    except (OSError, ValueError, KeyError, IndexError, TypeError, ZeroDivisionError,
+            subprocess.SubprocessError) as exc:
+        raise RuntimeError(f"Validação do arquivo temporário falhou: {exc}") from exc
 
 
 def run(binary, *options):
@@ -366,11 +443,11 @@ def main():
             if extension == ".mp4":
                 wav = work / "audio.wav"
                 write_audio(wav, clip.duration)
-                runs = [encode(ffmpeg, args.time_binary, clip, target, wav)]
+                runs = [encode(ffmpeg, args.time_binary, clip, target, wav, ffprobe=args.ffprobe)]
             else:
                 palette = work / "palette.png"
                 runs = [encode(ffmpeg, args.time_binary, clip, palette),
-                        encode(ffmpeg, args.time_binary, clip, target, palette=palette)]
+                        encode(ffmpeg, args.time_binary, clip, target, palette=palette, ffprobe=args.ffprobe)]
         info = metadata(args.ffprobe, target)
         if extension == ".mp4":
             quality = mp4_quality(args.reader, target, clip)
