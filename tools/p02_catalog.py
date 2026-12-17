@@ -237,9 +237,41 @@ def verify_candidate(cand: dict, work: Path, metrics: bool = True) -> dict:
             "maturidade_medida": measured, "ok": not problems, "problemas": problems}
 
 
-def verify(catalog: dict, work: Path, only: set[str] | None = None, metrics: bool = True) -> dict:
-    results = [verify_candidate(c, work, metrics) for c in catalog["candidatos"]
-               if not only or c["id"] in only]
+# Registro integral conferido em 46928736683 (Linux e Windows).
+# Uma alteração de qualquer campo exige revisão, inclusive dos símbolos rejeitados.
+HISTORICO_ID = "openbone-samlinb"
+HISTORICO_SHA256 = "d92adc78ecd2b440555002b50b991e3070df58474bbad3ea020bb104d6728bc0"
+
+
+def evidencia_historica(cand: dict) -> dict:
+    raw = json.dumps(cand, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
+    if (cand["id"] != HISTORICO_ID or cand["decisao"] != "rejeitar"
+            or hashlib.sha256(raw).hexdigest() != HISTORICO_SHA256):
+        raise CatalogError("registro histórico da P02 divergiu da evidência aprovada em 02/12/2026")
+    return {"id": cand["id"], "commit": cand["commit"], "decisao": "rejeitar",
+            "estado": "historico_sem_revalidacao_remota", "sha256_registro": HISTORICO_SHA256,
+            "simbolos_historicos": len(cand["simbolos"]), "execucao": 46928736683,
+            "jobs": [143631109516, 143631109852], "motivo": "GitHub HTTP 451 em 15/12/2026"}
+
+
+def verify(catalog: dict, work: Path, only: set[str] | None = None, metrics: bool = True,
+           historico: bool = False) -> dict:
+    candidatos = catalog["candidatos"]
+    ids = {c["id"] for c in candidatos}
+    if only is not None and (not only or only - ids):
+        raise CatalogError("seleção vazia ou candidato desconhecido")
+    if historico and HISTORICO_ID not in ids:
+        raise CatalogError("registro histórico obrigatório ausente")
+    arquivos, results = [], []
+    for c in candidatos:
+        if only is not None and c["id"] not in only:
+            continue
+        if historico and c["id"] == HISTORICO_ID:
+            arquivos.append(evidencia_historica(c))
+        else:
+            results.append(verify_candidate(c, work, metrics))
+    if not results:
+        raise CatalogError("nenhum candidato selecionado para conferência remota")
     return {
         "ferramenta": "tools/p02_catalog.py verify",
         "git": git(Path("."), "--version").strip(),
@@ -248,6 +280,7 @@ def verify(catalog: dict, work: Path, only: set[str] | None = None, metrics: boo
         "simbolos_conferidos": sum(r["simbolos_conferidos"] for r in results),
         "aprovados": sum(r["ok"] for r in results),
         "reprovados": [r["id"] for r in results if not r["ok"]],
+        "historicos": arquivos,
         "resultados": results,
     }
 
@@ -260,6 +293,8 @@ def main() -> int:
     parser.add_argument("--work", type=Path, help="pasta de trabalho para os clones parciais (verify)")
     parser.add_argument("--output", type=Path, help="relatório JSON (verify)")
     parser.add_argument("--only", help="ids separados por vírgula")
+    parser.add_argument("--historico-p02", action="store_true",
+                        help="separa a evidência histórica do OpenBone Samlinb bloqueado pelo GitHub")
     parser.add_argument("--sem-maturidade", action="store_true", help="não recalcular a maturidade")
     args = parser.parse_args()
     try:
@@ -272,13 +307,13 @@ def main() -> int:
             parser.error("verify exige --work")
         args.work.mkdir(parents=True, exist_ok=True)
         only = set(args.only.split(",")) if args.only else None
-        report = verify(catalog, args.work.resolve(), only, not args.sem_maturidade)
+        report = verify(catalog, args.work.resolve(), only, not args.sem_maturidade, historico=args.historico_p02)
         report["check"] = summary
         text = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(text, encoding="utf-8")
-        print(json.dumps({k: report[k] for k in ("candidatos", "simbolos_conferidos", "aprovados", "reprovados")},
+        print(json.dumps({k: report[k] for k in ("candidatos", "simbolos_conferidos", "aprovados", "reprovados", "historicos")},
                          ensure_ascii=False))
         return 0 if not report["reprovados"] else 1
     except (CatalogError, OSError, ValueError, KeyError) as exc:
