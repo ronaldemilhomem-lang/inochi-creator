@@ -1,0 +1,68 @@
+name: P19 - validar pacote CPU do PR 32
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/ci-p19-cpu-32]
+    paths: ['.github/workflows/p19-retomada.yml', 'tools/p19_retomada_ci.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  retomada:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13.17'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Inochi2D/example-models
+          ref: cd95dd00ddff63b1f7d2b84a19914c3c70d05945
+          path: fixtures/example-models
+          lfs: true
+          persist-credentials: false
+      - run: python -m pip install psutil==7.2.2
+      - run: python -m unittest discover -s tests/foundation -p "test_p19*.py" -v
+      - name: Conferir base Windows do PR 31 e atualizar a medição
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = Join-Path $env:RUNNER_TEMP 'p19.zip'
+          gh api "repos/$env:GITHUB_REPOSITORY/actions/artifacts/17124303200/zip" > $zip
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ((Get-FileHash $zip).Hash -ne '9918d65a90326d0d844cde66f59de8823e42b96499bb496813ee50f20cc627af') { throw 'SHA-256 divergente' }
+          Expand-Archive $zip -DestinationPath build/p19
+          $b = 'build/p19/InochiVTuber-p19'
+          Copy-Item tools/p19_bench_dono.py "$b/medir.py"
+          Copy-Item tools/p19_bench_leia-me.txt "$b/LEIA-ME.txt"
+          Copy-Item tools/p19/analise.py "$b/tools/p19/"
+          $meta = Get-Content "$b/pacote-medicao.json" -Raw | ConvertFrom-Json
+          if ($meta.commit -ne '26a57d5b7dff07b88d74944877697659fc529ce4') { throw 'Base incorreta' }
+          $meta | Add-Member -NotePropertyName commit_binarios -NotePropertyValue $meta.commit
+          $meta.commit = 'c8b8d030574ee8da991238754e79aad6e5b10f3a'
+          $meta | ConvertTo-Json | Set-Content "$b/pacote-medicao.json" -Encoding utf8
+          Copy-Item docs/p19/fontes.json "$b/fontes-p19.json"
+          Copy-Item -Recurse $b build/ensaio -ErrorAction Stop
+      - name: Interromper a segunda sessão e retomar pelo JSON
+        run: python tools/p19_retomada_ci.py build/ensaio fixtures/example-models artifacts/retomada
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: p19-retomada-windows
+          path: artifacts/retomada/*.json
+          retention-days: 7
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: InochiVTuber-p19-v3-cpu
+          path: build/p19/
+          if-no-files-found: error
+          retention-days: 7
