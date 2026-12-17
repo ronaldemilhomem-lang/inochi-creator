@@ -144,3 +144,16 @@ python -m unittest discover -s tests/foundation -p test_p16_tempo.py
 No CI, o Rhubarb (zip oficial) e o eSpeak NG (msi oficial no Windows; `espeakng-loader` 0.2.4
 no Linux, ambos com o 1.52.0) são conferidos por SHA-256 ou versão fixada. São só ferramentas de
 teste e não entram no produto.
+
+## Avaliação com pessoas dispensada pelo dono (16/12/2026, 21:49)
+
+O dono decidiu **pular** a avaliação de ouvido da P16 (2 vozes gravadas e 3 avaliadores, meta de
+80% de votos "acompanha"), na thread do projeto: "vamos pular esse teste". A escolha do método
+passa a se apoiar só nas medições automáticas: com o detector de bilabiais, 84/84 fechamentos em
+p/b/m, 2,3% de vogal fechada, atraso mediano de 0 ms e 205/210 nas vozes de conferência.
+
+Risco aceito: as medições usam vozes sintéticas do eSpeak, e não pessoas reais. Ninguém conferiu
+se a boca **parece** certa para quem assiste: sotaque, fala rápida, voz rouca ou microfone ruim
+podem dar resultado pior. Fica como verificação na G06 (sincronização labial no editor) e no beta
+(Q19), onde reclamação de boca fora de sincronia reabre a escolha.
+
