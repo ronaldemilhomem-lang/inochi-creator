@@ -414,7 +414,12 @@
           "severidade": "alto",
           "descricao": "O README descreve integração com o runtime oficial Spine WebGL sob a licença do Spine e conversão de .spine por CLI licenciado."
         }
-      ]
+      ],
+      "indisponivel": {
+        "desde": "2026-12-15",
+        "evidencia": "docs/evidencias/etapas/dados/p02/ci-linux/p02-verify-Linux.json",
+        "nota": "O repositório saiu do GitHub (o fetch pede login, que é a resposta do GitHub para repositório apagado ou privado). Rejeitado por falta de licença; a última verificação completa (CI 46928736683) fica como evidência."
+      }
     },
     {
       "id": "libretoon",
