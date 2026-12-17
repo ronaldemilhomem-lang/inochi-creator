@@ -97,7 +97,7 @@ def _issue(layer, code, detail):
     layer["issues"].append({"code": code, "detail": detail})
 
 
-def _read_layer(r: Reader, index: int, limits: Limits):
+def _read_layer(r: Reader, index: int, limits: Limits, hash_channels=False):
     top, left, bottom, right = (r.i32() for _ in range(4))
     width, height = right - left, bottom - top
     if width < 0 or height < 0:
@@ -117,7 +117,22 @@ def _read_layer(r: Reader, index: int, limits: Limits):
     r.skip(1)
     extra = r.child(r.u32())
     mask_size = extra.u32()
-    extra.skip(mask_size)
+    mask = None
+    if hash_channels and (mask_size or any(c in (-2, -3) for c, _ in channel_data)):
+        ids = {c for c, _ in channel_data}
+        if mask_size != 20 or -2 not in ids or -3 in ids:
+            raise OutOfScope("Esperada máscara raster simples com canal -2.")
+        block = extra.child(mask_size)
+        mt, ml, mb, mr = (block.i32() for _ in range(4))
+        background, mask_flags = block.u8(), block.u8()
+        if mask_flags or background not in (0, 255) or block.u16():
+            raise OutOfScope("Opções de máscara fora do piloto.")
+        if not (0 < mr-ml <= 30000 and 0 < mb-mt <= 30000):
+            raise InvalidPSD("Dimensões de máscara inválidas.")
+        mask = dict(left=ml, top=mt, right=mr, bottom=mb, width=mr-ml,
+                    height=mb-mt, defaultColor=background)
+    else:
+        extra.skip(mask_size)
     blend_ranges_size = extra.u32()
     extra.skip(blend_ranges_size)
     nname = extra.u8()
@@ -180,6 +195,10 @@ def _read_layer(r: Reader, index: int, limits: Limits):
             _issue(layer, "CANAIS", "Camada não é RGB/RGBA convencional.")
         if not width or not height:
             _issue(layer, "VAZIA", "Camada sem pixels raster.")
+    if mask is not None:
+        if layer["group_type"]:
+            raise OutOfScope("Máscaras de grupo fora do piloto.")
+        layer["mask"] = mask
     return layer, channel_data
 
 
@@ -281,8 +300,10 @@ def _inspect(file, size, limits, report, hash_channels):
             records = []
             total_pixels = total_tags = 0
             for index in range(n):
-                layer, channels = _read_layer(info, index, limits)
+                layer, channels = _read_layer(info, index, limits, hash_channels)
                 total_pixels += layer["width"] * layer["height"]
+                if "mask" in layer:
+                    total_pixels += layer["mask"]["width"] * layer["mask"]["height"]
                 total_tags += len(layer["tags"])
                 if total_tags > 32768:
                     raise OutOfScope("Metadados excedem o orçamento global do piloto.")
@@ -302,9 +323,10 @@ def _inspect(file, size, limits, report, hash_channels):
                         _issue(layer, "ZIP", "Compressão ZIP não suportada pelo psd-d atual.")
                     elif compression not in (0, 1):
                         raise InvalidPSD("Código de compressão inválido.")
-                    elif channel_id in (0, 1, 2, -1):
+                    elif channel_id in (0, 1, 2, -1) or (hash_channels and channel_id == -2):
                         digest = sha256() if hash_channels else None
-                        _raster(channel, compression, layer["width"], layer["height"], digest)
+                        bounds = layer["mask"] if channel_id == -2 else layer
+                        _raster(channel, compression, bounds["width"], bounds["height"], digest)
                         if digest is not None:
                             layer["channels"][-1].update(length=length, sha256=digest.hexdigest())
                     channel.finish()

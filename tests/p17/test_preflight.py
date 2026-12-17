@@ -146,6 +146,50 @@ class PreflightTests(unittest.TestCase):
                 self.assertEqual(report["status"], "incompativel_legado")
                 self.assertIn("ZIP", codes(report))
 
+    def test_mask_raw_and_packbits(self):
+        for compression in (0, 1):
+            with self.subTest(compression=compression), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "mask.psd"
+                path.write_bytes(make_psd([make_layer(mask=True, compression=compression)]))
+                report = inspect(path, hash_channels=True)
+                self.assertEqual(report["status"], "incompativel_legado")
+                layer = report["layers"][0]
+                plane = next(c for c in layer["channels"] if c["id"] == -2)
+                self.assertEqual(plane["sha256"], hashlib.sha256(b"@" * 4).hexdigest())
+                self.assertEqual(inspect(path, Limits(layer_pixels=7), hash_channels=True)["status"],
+                                 "fora_escopo")
+
+    def test_mask_offset_background_and_pixel_mismatch(self):
+        from export_matrix import verify_channels
+        record, data = make_layer(mask=True)
+        original = pack("4iBBH", 0, 0, 2, 2, 0, 0, 0)
+        changed = pack("4iBBH", 1, -1, 2, 3, 255, 0, 0)
+        record = record.replace(section(original), section(changed), 1)
+        mask = dict(left=-1, top=1, right=3, bottom=2, width=4, height=1,
+                    defaultColor=255, rgba="404040ff"*4)
+        layer = dict(left=0, top=0, width=2, height=2, rgba="404040ff"*4)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "shifted.psd"
+            path.write_bytes(make_psd([(record, data)]))
+            def check(m):
+                return verify_channels(path, dict(layers=[dict(layer, mask=m)]))
+            self.assertEqual(check(mask)["mask_pixels"], 4)
+            for bad in (None, dict(mask, defaultColor=0), dict(mask, left=0, right=4)):
+                with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "máscara"):
+                    check(bad)
+            path.write_bytes(make_psd([(record, data[:-1] + b"A")]))
+            with self.assertRaisesRegex(ValueError, "Pixels de máscara"):
+                check(mask)
+
+    def test_unsupported_mask_flags_are_not_approved(self):
+        record, data = make_layer(mask=True)
+        record = record.replace(section(pack("4iBBH", 0, 0, 2, 2, 0, 0, 0)),
+                                section(pack("4iBBH", 0, 0, 2, 2, 0, 2, 0)), 1)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "disabled.psd"
+            path.write_bytes(make_psd([(record, data)]))
+            self.assertEqual(inspect(path, hash_channels=True)["status"], "fora_escopo")
+
     def test_mask_five_channels_blocked(self):
         report = self.check(make_psd([make_layer(mask=True)]))
         self.assertEqual(report["status"], "incompativel_legado")

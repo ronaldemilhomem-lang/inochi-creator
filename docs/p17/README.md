@@ -213,6 +213,21 @@ comprimentos declarados, inclusive quando ímpares. Calcula SHA-256 dos pixels
 RAW ou PackBits por trechos. O campo `raster_channels` registra quantos planos
 RGBA foram comparados e quantos tinham comprimento ímpar. A comparação usa a
 ordem de gravação, a geometria e os IDs dos canais, inclusive fora da tela e
-em camadas ocultas ou de mesmo nome. Não compara o plano separado de máscara,
+em camadas ocultas ou de mesmo nome. A verificação de máscaras é descrita a seguir. O piloto
 não decodifica ZIP nem muda o arquivo ou o Pillow. A inspeção comum mantém
 os hashes desligados. O resultado não garante leitura por terceiros.
+
+### Máscaras raster simples
+
+Na matriz de oito documentos, o comparador independente também lê o canal
+-2 de máscaras de usuário RAW ou PackBits. Confere a posição, o retângulo
+próprio da máscara, o fundo (0 ou 255) e o SHA-256 das amostras de cinza.
+O caso `mask-offset-white` usa fundo branco e começa em x = -1. Os campos
+`masks` e `mask_pixels` em `raster_channels` contam os planos e pixels
+verificados separadamente dos canais RGBA. A área entra no orçamento de
+pixels da inspeção com hashes.
+
+O piloto aceita aqui o bloco simples de 20 bytes sem opções adicionais.
+Máscaras de grupo, canal -3 e opções como inversão ou desativação ficam
+fora desta verificação. O bloqueio de máscaras no leitor legado continua
+ativo. A matriz avalia os arquivos exportados pelo piloto.

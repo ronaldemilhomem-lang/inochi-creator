@@ -1,5 +1,6 @@
-"""Run the verified PSD exporter on seven fixtures from the real library matrix."""
+"""Run the verified PSD exporter on eight fixtures from the real library matrix."""
 import argparse
+from copy import deepcopy
 from pathlib import Path
 import json
 from hashlib import sha256
@@ -48,12 +49,23 @@ def verify_channels(path, doc):
     if report["status"] in ("invalido", "fora_escopo"):
         raise ValueError("Estrutura PSD inválida ou fora do piloto.")
     rasters = (layer for layer in report["layers"] if not layer["group_type"])
-    checked = odd = 0
+    checked = odd = masks = mask_pixels = 0
     for index, (layer, source) in enumerate(zip(rasters, leaves(doc["layers"]), strict=True)):
         if any(layer[k] != source[k] for k in ("left", "top", "width", "height")):
             raise ValueError(f"Geometria divergente na camada {index}.")
         rgba = bytes.fromhex(source["rgba"])
         planes = {c["id"]: c for c in layer["channels"]}
+        mask = source.get("mask")
+        if (mask is not None) != (-2 in planes):
+            raise ValueError(f"Presença de máscara divergente na camada {index}.")
+        if mask is not None:
+            if any(mask[k] != v for k, v in layer["mask"].items()):
+                raise ValueError(f"Geometria ou fundo de máscara divergente na camada {index}.")
+            gray = bytes.fromhex(mask["rgba"])[::4]
+            if planes[-2].get("sha256") != sha256(gray).hexdigest():
+                raise ValueError(f"Pixels de máscara divergentes na camada {index}.")
+            masks += 1
+            mask_pixels += len(gray)
         for offset, channel_id in enumerate((0, 1, 2, -1)):
             channel = planes.get(channel_id, {})
             if channel.get("sha256") != sha256(rgba[offset::4]).hexdigest():
@@ -62,7 +74,7 @@ def verify_channels(path, doc):
             odd += channel["length"] % 2
     if not checked:
         raise ValueError("Nenhum canal verificado.")
-    return dict(checked=checked, odd_lengths=odd, passed=True)
+    return dict(checked=checked, odd_lengths=odd, masks=masks, mask_pixels=mask_pixels, passed=True)
 
 
 def documents(source):
@@ -73,7 +85,12 @@ def documents(source):
     for filename in ("preview-control.json","blend-control.json","advanced-report.json"):
         data=json.loads((source/"advanced"/filename).read_text(encoding="utf-8"))
         for doc in data.get("cases",[data]):
-            yield doc["case"],dict(width=doc["width"],height=doc["height"],layers=doc["expected"])
+            model = dict(width=doc["width"], height=doc["height"], layers=doc["expected"])
+            yield doc["case"], model
+            if doc["case"] == "advanced-mask":
+                shifted = deepcopy(model)
+                shifted["layers"][0]["mask"].update(left=-1, right=2, defaultColor=255)
+                yield "mask-offset-white", shifted
 
 
 def main():
@@ -99,7 +116,7 @@ def main():
             rows.append(dict(case=name,sha256=sha256(target.read_bytes()).hexdigest(),**result))
         except Exception as exc:
             rows.append(dict(case=name,error=f"{type(exc).__name__}: {exc}"))
-    passed = len(rows) == 7 and all(
+    passed = len(rows) == 8 and all(
         r.get("layer_exact") and r["appearance"]["passed"] and r["independent_composite"]["passed"]
         and r["raster_channels"]["passed"]
         for r in rows
