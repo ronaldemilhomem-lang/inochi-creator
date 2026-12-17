@@ -106,7 +106,7 @@ def gpu_por_pid(inst: dict[str, float], pids: dict, filtro: str = "") -> dict:
     return out
 
 
-def amostrar(pids: dict[str, int], segundos: float, intervalo: float = 1.0) -> dict:
+def amostrar(pids: dict[str, int], segundos: float, intervalo: float = 1.0, *, checkpoint=None) -> dict:
     import psutil
     procs = {}
     for r, pid in pids.items():
@@ -148,6 +148,10 @@ def amostrar(pids: dict[str, int], segundos: float, intervalo: float = 1.0) -> d
         except OSError as exc:
             erro_pdh = str(exc)
     amostras = []
+    rel = {"schema_version": 1, "etapa": "P19", "nucleos_logicos": ncpu, "intervalo_s": intervalo,
+            "rotulos": sorted(pids), "gpu_contadores_erro": erro_pdh,
+            "gpu_contadores": platform.system() == "Windows" and pdh is not None, "amostras": amostras}
+    rel["parcial"] = True
     t0 = time.monotonic()
     proximo = t0 + intervalo
     while time.monotonic() - t0 < segundos:
@@ -194,13 +198,23 @@ def amostrar(pids: dict[str, int], segundos: float, intervalo: float = 1.0) -> d
                     for k in ("gpu_dedicada", "gpu_compartilhada"):
                         a[r][k + "_mb"] = round(gpu_por_pid(v.get(k, {}), pids_arvore).get(r, 0.0) / 2 ** 20, 1)
         amostras.append(a)
+        if checkpoint and (len(amostras) == 1 or len(amostras) % 10 == 0):
+            checkpoint(rel)
         if procs and not vivos:
             break
     if pdh is not None:
         pdh.fechar()
-    return {"schema_version": 1, "etapa": "P19", "nucleos_logicos": ncpu, "intervalo_s": intervalo,
-            "rotulos": sorted(pids), "gpu_contadores_erro": erro_pdh,
-            "gpu_contadores": platform.system() == "Windows" and pdh is not None, "amostras": amostras}
+    return dict(rel, parcial=False)
+
+
+def publicar(saida: Path, rel: dict):
+    tmp = saida.with_suffix(saida.suffix + ".tmp")
+    try:
+        tmp.write_text(json.dumps(rel, ensure_ascii=False, allow_nan=False), encoding="utf-8")
+        tmp.replace(saida)
+    finally:
+        tmp.unlink(missing_ok=True)
+
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -210,11 +224,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--saida", required=True)
     a = ap.parse_args(argv)
     pids = {k: int(v) for k, v in (x.split("=") for x in a.pids.split(",") if x)}
+    saida = Path(a.saida)
+    ultimo = {}
+
+    def salvar_parcial(dados):
+        ultimo.update(dados)
+        publicar(saida, dados)
+
     try:
-        rel = amostrar(pids, a.segundos)
+        rel = amostrar(pids, a.segundos, checkpoint=salvar_parcial)
     except Exception as exc:  # noqa: BLE001 - vira relatório
-        rel = {"schema_version": 1, "etapa": "P19", "erro": f"{exc.__class__.__name__}: {exc}"[:500]}
-    Path(a.saida).write_text(json.dumps(rel, ensure_ascii=False), encoding="utf-8")
+        rel = {**ultimo, "schema_version": 1, "etapa": "P19", "parcial": True, "erro": f"{exc.__class__.__name__}: {exc}"[:500]}
+    publicar(saida, rel)
     return 0 if "erro" not in rel else 1
 
 

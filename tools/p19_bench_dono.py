@@ -106,13 +106,19 @@ def roteiro(modelo: Path, dll: Path, aquec: float, medir: float) -> list[dict]:
 def gravar(rel: dict, saida: Path) -> str:
     """Grava o que já foi medido. Chamado depois de cada parte: se algo der errado no meio, o que
     deu certo fica no arquivo (marcado como parcial)."""
-    texto = json.dumps(rel, ensure_ascii=False, indent=1)
+    texto = json.dumps(rel, ensure_ascii=False, indent=1, allow_nan=False)
+    tmp = None
     try:
-        tmp = Path(saida).with_suffix(Path(saida).suffix + ".tmp")
-        tmp.write_text(texto, encoding="utf-8")
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=saida.parent,
+                                         prefix="p19-", suffix=".tmp", delete=False) as f:
+            tmp = Path(f.name)
+            f.write(texto)
         tmp.replace(saida)
     except OSError as exc:
-        print(f"  (não consegui gravar {Path(saida).name}: {exc})", flush=True)
+        raise OSError(f"Não foi possível salvar {saida.name}: {exc}") from exc
+    finally:
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)
     return texto
 
 
@@ -173,6 +179,8 @@ def verificar_previa(s, exigir_gpu=True, segundos=None, camera=False):
         faltou.append("editor/Spout2")
     if (e.get("spout") or {}).get("modo_cpu") is False:
         faltou.append("Spout2 fora do modo CPU canônico")
+    if s.get("amostrador_parcial") or s.get("amostrador_erro"):
+        faltou.append("coleta de recursos interrompida")
     if s.get("editor_rc") != 0 or s.get("rastreio_rc") != 0 or s.get("amostrador_rc") != 0:
         faltou.append("processo terminou com erro")
     cpu = s.get("cpu_pc_pct") or {}
@@ -287,6 +295,11 @@ def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path
                         if k in procs:
                             parar_processo(procs[k])
                     break
+            if amostrador.poll() is not None and amostrador.returncode != 0:
+                for k in ("rastreio", "editor", "receptor"):
+                    if k in procs:
+                        parar_processo(procs[k])
+                break
             if agora > prazo:
                 erro_r = erro_r or "tempo limite da sessão excedido"
                 for k in ("rastreio", "amostrador"):
@@ -323,8 +336,10 @@ def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path
             out["rastreio_stderr"] = err_r.strip()[-600:]
         out.update({"s_ate_editor_pronto": s_abrir, "editor_rc": procs["editor"].returncode, "obs_aberto": bool(obs),
                     "amostrador_rc": amostrador.returncode, "rastreio_rc": rc_r})
-        if amostrador.returncode:
-            out["amostrador_erro"] = (amostras.get("erro") or "")[-600:]
+        out["amostrador_parcial"] = amostras.get("parcial") is not False
+        if amostrador.returncode or amostras.get("erro") or out["amostrador_parcial"]:
+            out["amostrador_erro"] = (amostras.get("erro") or
+                f"amostrador sem relatório final válido (rc={amostrador.returncode})")[-600:]
         if "receptor" in procs:
             rx = ler_json(w / "receptor.json")
             out["receptor"] = {k: rx.get(k) for k in ("quadros_novos", "fps_recebido", "limite_fps", "maior_intervalo_ms", "buracos_acima_de_100ms")}
@@ -504,13 +519,12 @@ def principal() -> int:
     try:
         return main()
     except KeyboardInterrupt:
-        print("\nInterrompido. O que já foi medido ficou em resultado-p19.json.")
+        print("\nInterrompido. Confira o último relatório salvo, se disponível.")
         return 1
     except Exception:  # noqa: BLE001
         import traceback
         traceback.print_exc()
-        print("\nDeu erro. O que já foi medido ficou em resultado-p19.json (marcado como parcial).\n"
-              "Cole no chat esse arquivo e as linhas de erro acima.")
+        print("\nFalha na medição. Confira o último relatório salvo, se disponível, e o erro acima.")
         try:
             input("\nAperte Enter para fechar.")
         except EOFError:

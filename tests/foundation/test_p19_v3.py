@@ -1,5 +1,8 @@
 """Regressions from the P19 v2 owner report; no camera or Windows required."""
+import importlib.util
 import json
+import subprocess
+import time
 import sys
 import tempfile
 import unittest
@@ -46,6 +49,67 @@ class P19V3(unittest.TestCase):
         r = amostrador.gpu_por_pid(inst, {"editor": 1}, "engtype_3D")
         self.assertEqual(r["_pc"], 60)
         self.assertEqual(r["editor"], 50)
+
+    def test_falha_ao_publicar_preserva_ultimo_json(self):
+        with tempfile.TemporaryDirectory() as td:
+            destino = Path(td) / "medição.json"
+            for func in (bench.gravar, lambda rel, path: amostrador.publicar(path, rel)):
+                func({"parcial": True}, destino)
+                with patch.object(Path, "replace", side_effect=PermissionError("arquivo ocupado")):
+                    with self.assertRaises(OSError):
+                        func({"parcial": False}, destino)
+                self.assertEqual(bench.ler_json(destino), {"parcial": True})
+                self.assertEqual(list(Path(td).iterdir()), [destino])
+
+    def test_erro_do_amostrador_preserva_dados_e_reprova(self):
+        def falhar(pids, segundos, *, checkpoint):
+            checkpoint({"amostras": [{"t": 1, "cpu_pc": 44}], "parcial": True})
+            raise RuntimeError("contador indisponível")
+
+        with tempfile.TemporaryDirectory() as td, patch.object(amostrador, "amostrar", falhar):
+            destino = Path(td) / "amostras.json"
+            self.assertEqual(amostrador.main(["--segundos", "25", "--saida", str(destino)]), 1)
+            r = bench.ler_json(destino)
+            self.assertTrue(r["parcial"])
+            self.assertIn("contador indisponível", r["erro"])
+            self.assertEqual(r["amostras"][0]["cpu_pc"], 44)
+
+    def test_parcial_nao_libera_sessao_mesmo_com_cobertura(self):
+        for campo, valor in (("amostrador_parcial", True), ("amostrador_erro", "falhou")):
+            s = self.previa()
+            s[campo] = valor
+            self.assertIn("coleta de recursos interrompida", bench.verificar_previa(s, segundos=25))
+
+    @unittest.skipUnless(importlib.util.find_spec("psutil"), "psutil necessário para coleta real")
+    def test_interrupcao_real_do_amostrador(self):
+        with tempfile.TemporaryDirectory() as td:
+            destino = Path(td) / "amostras.json"
+            proc = subprocess.Popen([sys.executable, str(Path(amostrador.__file__).resolve()),
+                                     "--segundos", "60", "--saida", str(destino)])
+            try:
+                limite = time.monotonic() + 15
+                while not destino.exists() and proc.poll() is None and time.monotonic() < limite:
+                    time.sleep(0.05)
+                self.assertIsNone(proc.poll())
+                self.assertTrue(destino.exists())
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+                proc.wait(timeout=10)
+            r = bench.ler_json(destino)
+            self.assertTrue(r["parcial"])
+            self.assertGreaterEqual(len(r["amostras"]), 1)
+            self.assertIn("cpu_pc", r["amostras"][0])
+            self.assertIn("mem_pc_usada_mb", r["amostras"][0])
+
+    @unittest.skipUnless(importlib.util.find_spec("psutil"), "psutil necessário para coleta real")
+    def test_amostrador_final_substitui_parcial(self):
+        with tempfile.TemporaryDirectory() as td:
+            destino = Path(td) / "amostras.json"
+            self.assertEqual(amostrador.main(["--segundos", "1", "--saida", str(destino)]), 0)
+            r = bench.ler_json(destino)
+            self.assertIs(r["parcial"], False)
+            self.assertGreaterEqual(len(r["amostras"]), 1)
 
     def test_checkpoint(self):
         with tempfile.TemporaryDirectory() as d:
