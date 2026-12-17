@@ -361,5 +361,24 @@ de RGB ocultos por transparência podem diferir. A imagem prevista serve para
 inspecionar a aparência de importação. Não substitui as camadas editáveis.
 
 Esta experiência usa imagens sintéticas pequenas, sem perfis ICC personalizados.
-A implementação em ponto flutuante mantém telas por grupo em memória e ainda
-não foi integrada à interface ou validada em projetos grandes de artistas.
+A prévia ainda não foi integrada à interface ou validada com PSDs de artistas.
+
+### Pico de memória da prévia GIMP
+
+A composição usa faixas horizontais com até 65.536 pixels por grupo e
+decodifica apenas os trechos visíveis de camadas e máscaras. Mantém a
+precisão de ponto flutuante até o arredondamento final. O manifesto e a
+imagem RGBA8 de saída continuam na memória. A profundidade dos grupos
+ainda influencia o pico de memória.
+
+[Três medições por versão](memoria-previa-1080p.json) em processos Linux
+separados, com uma cena sintética de 1920 × 1080, três camadas, um grupo,
+uma máscara deslocada e Matiz. A mediana do pico de memória residente do
+processo foi de 1.056,1 MiB na versão anterior e 129,4 MiB com faixas
+(−87,7%). O SHA-256 dos pixels foi idêntico nas seis execuções. A medição
+não inclui o GIMP, a interface do editor ou o notebook do usuário.
+
+Para repetir, execute três vezes em Linux
+`OPENBLAS_NUM_THREADS=1 python tools/p17/measure_preview.py`. Para medir
+a versão anterior, use o mesmo script em uma cópia com
+`tools/p17/gimp_preview.py` do commit `8b7cf933`.

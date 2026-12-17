@@ -44,3 +44,36 @@ class GimpPreviewTests(unittest.TestCase):
     def test_unknown_mode_fails(self):
         with self.assertRaises(ValueError):
             compose_gimp((1, 1), [pixel("010203ff", blend="other")])
+
+    def test_partial_strips_nested_groups_and_clipping(self):
+        from unittest.mock import patch
+        from gimp_preview import _stack
+        from measure_preview import scene
+        layers = scene(27, 31)
+        layers[0]["children"][0].update(left=-3, top=-2)
+        layers[0]["children"][0]["mask"].update(left=1, top=4)
+        layers[0]["children"][1].update(top=3, left=2)
+        group = dict(children=layers, visible=True, opacity=197)
+        expected = compose_gimp((23, 29), [group])
+        with patch("gimp_preview._BAND_PIXELS", 23 * 4), patch(
+                "gimp_preview._stack", wraps=_stack) as stack:
+            actual = compose_gimp((23, 29), [group])
+        self.assertEqual(actual.tobytes(), expected.tobytes())
+        heights = [call.args[2] - call.args[1] for call in stack.call_args_list]
+        self.assertEqual(set(heights), {1, 4})
+
+    def test_offscreen_and_one_row_budget(self):
+        from unittest.mock import patch
+        layers = fixtures()["limites"]["layers"]
+        expected = compose_gimp((31, 17), layers)
+        with patch("gimp_preview._BAND_PIXELS", 1):
+            actual = compose_gimp((31, 17), layers)
+        self.assertEqual(actual.tobytes(), expected.tobytes())
+
+    def test_vertical_pattern_crosses_strip_boundaries(self):
+        from unittest.mock import patch
+        raw = bytes(range(4 * 5 * 11))
+        layer = pixel(raw.hex(), width=5, height=11, left=-1, top=-1)
+        with patch("gimp_preview._BAND_PIXELS", 6):
+            image = compose_gimp((3, 9), [layer])
+        self.assertEqual(image.tobytes(), b"".join(raw[i:i+12] for i in range(24, 204, 20)))

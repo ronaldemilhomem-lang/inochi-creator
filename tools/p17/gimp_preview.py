@@ -2,7 +2,7 @@
 import numpy as np
 from PIL import Image
 
-from preview import _raster
+_BAND_PIXELS = 65536
 
 # Linear sRGB to D50 XYZ, normalized by the reference white for Lab.
 _XYZ = np.array([[.4360747, .3850649, .1430804],
@@ -34,32 +34,53 @@ def lch_hue(back, front):
     return np.where((chroma > 1e-6)[..., None], rgb, back)
 
 
-def _stack(size, layers, bottom_first):
-    width, height = size
-    dst = np.zeros((height, width, 4), dtype=np.float64)
+def _region(layer, left, top, right, bottom):
+    """Decode only the intersecting rectangle of a normalized RGBA8 manifest."""
+    width = layer["width"]
+    data = layer["rgba"]
+    if len(data) != width * layer["height"] * 8:
+        raise ValueError("Buffer RGBA incompatível")
+    x, y = left - layer["left"], top - layer["top"]
+    w, h = right - left, bottom - top
+    start = (y * width + x) * 8
+    if w == width:
+        raw = bytes.fromhex(data[start:start + h * w * 8])
+    else:
+        raw = b"".join(bytes.fromhex(data[i:i + w * 8])
+                       for i in range(start, start + h * width * 8, width * 8))
+    return np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 4)
+
+
+def _apply_mask(fg, mask, left, top, right, bottom):
+    x, y = mask["left"], mask["top"]
+    x0, y0 = max(left, x), max(top, y)
+    x1, y1 = min(right, x + mask["width"]), min(bottom, y + mask["height"])
+    coverage = np.full(fg.shape[:2], mask["defaultColor"], dtype=np.uint8)
+    if x1 > x0 and y1 > y0:
+        coverage[y0-top:y1-top, x0-left:x1-left] = _region(mask, x0, y0, x1, y1)[..., 0]
+    fg[..., 3] *= coverage / 255
+
+
+def _stack(width, start, end, layers, bottom_first):
+    dst = np.zeros((end - start, width, 4), dtype=np.float64)
     for layer in layers if bottom_first else reversed(layers):
         if not layer["visible"]:
             continue
         if "children" in layer:
             if "mask" in layer:
                 raise ValueError("Máscara de grupo fora do piloto.")
-            src = _stack(size, layer["children"], bottom_first)
-            x = y = 0
+            fg = _stack(width, start, end, layer["children"], bottom_first)
+            bg = dst
         else:
             x, y = layer["left"], layer["top"]
-            src = np.asarray(_raster(layer), dtype=np.float64) / 255
+            left, top = max(0, x), max(start, y)
+            right, bottom = min(width, x + layer["width"]), min(end, y + layer["height"])
+            if right <= left or bottom <= top:
+                continue
+            fg = _region(layer, left, top, right, bottom) / 255
             if "mask" in layer:
-                m = layer["mask"]
-                gray = _raster(m).getchannel("R")
-                coverage = Image.new("L", (layer["width"], layer["height"]), m["defaultColor"])
-                coverage.paste(gray, (m["left"] - x, m["top"] - y))
-                src[..., 3] *= np.asarray(coverage) / 255
-        left, top = max(0, x), max(0, y)
-        right, bottom = min(width, x + src.shape[1]), min(height, y + src.shape[0])
-        if right <= left or bottom <= top:
-            continue
-        bg = dst[top:bottom, left:right]
-        fg = src[top-y:bottom-y, left-x:right-x]
+                _apply_mask(fg, layer["mask"], left, top, right, bottom)
+            bg = dst[top-start:bottom-start, left:right]
         b, ab = bg[..., :3], bg[..., 3:]
         f, af = fg[..., :3], fg[..., 3:] * (layer["opacity"] / 255)
         mode = layer.get("blend", "normal")
@@ -82,5 +103,14 @@ def _stack(size, layers, bottom_first):
 
 def compose_gimp(size, layers, *, bottom_first=False):
     """Round once after masks, opacity, groups and layer composition."""
-    rgba = _stack(size, layers, bottom_first)
-    return Image.fromarray(np.rint(np.clip(rgba, 0, 1) * 255).astype(np.uint8))
+    width, height = size
+    result = Image.new("RGBA", size)
+    rows = max(1, _BAND_PIXELS // width)
+    for start in range(0, height, rows):
+        end = min(start + rows, height)
+        rgba = _stack(width, start, end, layers, bottom_first)
+        np.clip(rgba, 0, 1, out=rgba)
+        rgba *= 255
+        np.rint(rgba, out=rgba)
+        result.paste(Image.fromarray(rgba.astype(np.uint8)), (0, start))
+    return result

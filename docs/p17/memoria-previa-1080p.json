@@ -1,0 +1,68 @@
+{
+  "platform": "linux",
+  "architecture": "x86_64",
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "pillow": "13.0.0",
+  "OPENBLAS_NUM_THREADS": 1,
+  "baseline_commit": "8b7cf9337969c01642206af0d587dbae4bb5410a",
+  "band_pixels": 65536,
+  "before": [
+    {
+      "size": [
+        1920,
+        1080
+      ],
+      "peak_kib": 1081436,
+      "seconds": 1.2178514820000146,
+      "rgba_sha256": "0c6acbd646f8b75ee0a3b7bce6f516919b32c597e51c39d2aeb3475222b070a2"
+    },
+    {
+      "size": [
+        1920,
+        1080
+      ],
+      "peak_kib": 1081432,
+      "seconds": 1.1898706359999096,
+      "rgba_sha256": "0c6acbd646f8b75ee0a3b7bce6f516919b32c597e51c39d2aeb3475222b070a2"
+    },
+    {
+      "size": [
+        1920,
+        1080
+      ],
+      "peak_kib": 1081484,
+      "seconds": 1.1792887540000265,
+      "rgba_sha256": "0c6acbd646f8b75ee0a3b7bce6f516919b32c597e51c39d2aeb3475222b070a2"
+    }
+  ],
+  "after": [
+    {
+      "size": [
+        1920,
+        1080
+      ],
+      "peak_kib": 132544,
+      "seconds": 1.086224441000013,
+      "rgba_sha256": "0c6acbd646f8b75ee0a3b7bce6f516919b32c597e51c39d2aeb3475222b070a2"
+    },
+    {
+      "size": [
+        1920,
+        1080
+      ],
+      "peak_kib": 132544,
+      "seconds": 1.0992128460000004,
+      "rgba_sha256": "0c6acbd646f8b75ee0a3b7bce6f516919b32c597e51c39d2aeb3475222b070a2"
+    },
+    {
+      "size": [
+        1920,
+        1080
+      ],
+      "peak_kib": 132544,
+      "seconds": 1.0228504479999856,
+      "rgba_sha256": "0c6acbd646f8b75ee0a3b7bce6f516919b32c597e51c39d2aeb3475222b070a2"
+    }
+  ]
+}
