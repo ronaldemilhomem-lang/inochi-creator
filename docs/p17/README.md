@@ -56,7 +56,7 @@ que poderia ser chamada ANTES da troca de projeto, com preservação da entrada.
 A sonda Python (sem bibliotecas de leitura PSD) examina assinaturas, cabeçalho PSD RGB8,
 seções delimitadas, posição e dimensão, nomes Unicode, canais e compressões, contagem de
 samples dos runs PackBits/RLE, limites acumulados, tipos de grupo e modos de mistura.
-Não descompacta ZIP, não escreve no arquivo de entrada e não chama psd-d. Estados:
+A inspeção padrão não descompacta ZIP, não escreve no arquivo de entrada e não chama psd-d. Estados:
 - incompativel_legado: ZIP de camada, máscara ou canais raster fora do caminho suportado;
 - revisar: perda potencial de aparência, grupos, metadados ou composição não avaliados;
 - invalido: estrutura examinada inconsistente/truncada;
@@ -214,7 +214,7 @@ RAW ou PackBits por trechos. O campo `raster_channels` registra quantos planos
 RGBA foram comparados e quantos tinham comprimento ímpar. A comparação usa a
 ordem de gravação, a geometria e os IDs dos canais, inclusive fora da tela e
 em camadas ocultas ou de mesmo nome. A verificação de máscaras é descrita a seguir. O piloto
-não decodifica ZIP nem muda o arquivo ou o Pillow. A inspeção comum mantém
+preserva o arquivo e o Pillow. A inspeção comum mantém
 os hashes desligados. O resultado não garante leitura por terceiros.
 
 ### Máscaras raster simples
@@ -231,3 +231,21 @@ O piloto aceita aqui o bloco simples de 20 bytes sem opções adicionais.
 Máscaras de grupo, canal -3 e opções como inversão ou desativação ficam
 fora desta verificação. O bloqueio de máscaras no leitor legado continua
 ativo. A matriz avalia os arquivos exportados pelo piloto.
+
+### ZIP por canal em RGB8
+
+Com `hash_channels=True`, a inspeção decodifica também canais ZIP (2)
+e ZIP com predição horizontal (3), inclusive a máscara raster simples.
+Cada linha reinicia o acumulador de 8 bits. A leitura limita a saída por
+bloco a 64 KiB e verifica um byte além do tamanho esperado para detectar
+expansão indevida. Fluxos incompletos, corrompidos, concatenados ou com
+sobras são rejeitados. A inspeção padrão apenas identifica o ZIP e mantém
+o bloqueio para o leitor legado. A composição ZIP não é decodificada.
+
+A matriz compara os hashes dos canais dos três PSDs de referência gerados
+pelo PhotoshopAPI com as amostras do manifesto. Em `export-report.json`,
+`zip_channels` registra os pixels e a posição separadamente. A aprovação
+deste teste exige os pixels exatos. Os deslocamentos do gravador de referência
+são registrados em `offsets` (arquivo menos manifesto) e impedem declarar
+fidelidade de posição quando `placement_exact` é falso. A exportação pelo
+ag-psd continua exigindo a geometria exata.

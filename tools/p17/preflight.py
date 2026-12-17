@@ -1,6 +1,6 @@
 """P17: inspeção estrutural conservadora antes do leitor psd-d 0.6.3.
 
-Não decodifica ZIP, não chama o editor e não modifica a entrada. Não substitui
+Valida ZIP de canais na comparação com hashes. Não chama o editor e não modifica a entrada. Não substitui
 isolamento do decodificador. Só aceita como candidato o subconjunto RGB8 raster
 conhecido; metadados não validados podem exigir revisão. SPDX-License-Identifier: BSD-2-Clause
 Formato: https://www.adobe.com/devnet-apps/photoshop/fileformatashtml/
@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import struct
 import sys
+import zlib
 
 
 class InvalidPSD(ValueError):
@@ -227,6 +228,40 @@ def _packbits_row(data: bytes, width: int, digest=None):
         raise InvalidPSD("Linha RLE não produz a largura declarada.")
 
 
+def _zip_plane(r, width, height, prediction, digest):
+    """Decode a single RGB8 plane without expanding beyond its pixel budget."""
+    decoder = zlib.decompressobj()
+    remaining = width * height
+    column = previous = 0
+    block = 65536
+    pending = b""
+    while not decoder.eof:
+        if not pending and r.remaining:
+            pending = r.read(min(block, r.remaining))
+        try:
+            data = decoder.decompress(pending, min(block, remaining + 1))
+        except zlib.error as exc:
+            raise InvalidPSD("Fluxo ZIP inválido no canal.") from exc
+        if len(data) > remaining:
+            raise InvalidPSD("Canal ZIP excede as dimensões declaradas.")
+        if not pending and not data and not decoder.eof:
+            raise InvalidPSD("Canal ZIP truncado.")
+        pending = decoder.unconsumed_tail
+        remaining -= len(data)
+        if prediction:
+            # PSD 8-bit horizontal deltas restart on each row, not each block.
+            data = bytearray(data)
+            for i, delta in enumerate(data):
+                previous = (previous + delta) & 255
+                data[i] = previous
+                column += 1
+                if column == width:
+                    column = previous = 0
+        digest.update(data)
+    if remaining or decoder.unused_data or pending or r.remaining:
+        raise InvalidPSD("Tamanho ou dados finais divergentes no canal ZIP.")
+
+
 def _raster(r, compression, width, height, digest=None):
     if compression == 0:
         if digest is None:
@@ -323,10 +358,14 @@ def _inspect(file, size, limits, report, hash_channels):
                         _issue(layer, "ZIP", "Compressão ZIP não suportada pelo psd-d atual.")
                     elif compression not in (0, 1):
                         raise InvalidPSD("Código de compressão inválido.")
-                    elif channel_id in (0, 1, 2, -1) or (hash_channels and channel_id == -2):
+                    if channel_id in (0, 1, 2, -1) or (hash_channels and channel_id == -2):
                         digest = sha256() if hash_channels else None
                         bounds = layer["mask"] if channel_id == -2 else layer
-                        _raster(channel, compression, bounds["width"], bounds["height"], digest)
+                        if compression in (2, 3):
+                            if digest is not None:
+                                _zip_plane(channel, bounds["width"], bounds["height"], compression == 3, digest)
+                        else:
+                            _raster(channel, compression, bounds["width"], bounds["height"], digest)
                         if digest is not None:
                             layer["channels"][-1].update(length=length, sha256=digest.hexdigest())
                     channel.finish()

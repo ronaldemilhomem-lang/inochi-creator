@@ -146,6 +146,64 @@ class PreflightTests(unittest.TestCase):
                 self.assertEqual(report["status"], "incompativel_legado")
                 self.assertIn("ZIP", codes(report))
 
+    def test_zip_plain_and_predicted_masks(self):
+        for compression in (2, 3):
+            with self.subTest(compression=compression), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "zip.psd"
+                path.write_bytes(make_psd([make_layer(mask=True, compression=compression)]))
+                report = inspect(path, hash_channels=True)
+                self.assertEqual(report["status"], "incompativel_legado")
+                channels = report["layers"][0]["channels"]
+                self.assertEqual(len(channels), 5)
+                for c in channels:
+                    x = 255 if c["id"] == -1 else 64
+                    raw = bytes([x, x if compression == 2 else 2*x % 256])*2
+                    self.assertEqual(c["sha256"], hashlib.sha256(raw).hexdigest())
+
+    def test_zip_boundaries_and_prediction_reset(self):
+        from io import BytesIO
+        from preflight import Reader, _zip_plane
+        width, height = 257, 520
+        row = bytes(i % 256 for i in range(width))
+        predicted = bytes([0]) + bytes([1]) * (width-1)
+        for plain, prediction in ((predicted * height, True),
+                                  (random.Random(21).randbytes(width*height), False)):
+            stream = zlib.compress(plain)
+            digest = hashlib.sha256()
+            _zip_plane(Reader(BytesIO(stream), len(stream)), width, height, prediction, digest)
+            expected = row * height if prediction else plain
+            self.assertEqual(digest.digest(), hashlib.sha256(expected).digest())
+
+    def test_zip_invalid_streams(self):
+        record, data = make_layer(compression=2)
+        rest = data[2 + len(zlib.compress(b"@"*4)):]
+        good = zlib.compress(b"@"*4)
+        cases = [good[:-1], good[:-1] + bytes([good[-1] ^ 1]), good + b"x", good + good,
+                 b"", zlib.compress(b"abc"), zlib.compress(bytes(1000000))]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bad.psd"
+            for stream in cases:
+                with self.subTest(length=len(stream)):
+                    changed = record[:20] + pack("I", 2 + len(stream)) + record[24:]
+                    path.write_bytes(make_psd([(changed, pack("H", 2) + stream + rest)]))
+                    self.assertEqual(inspect(path, hash_channels=True)["status"], "invalido")
+                    self.assertEqual(inspect(path)["status"], "incompativel_legado")
+
+    def test_zip_placement_is_separate_from_pixels(self):
+        from export_matrix import zip_baseline
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "shift.psd"
+            path.write_bytes(make_psd([make_layer(compression=2, left=-1)]))
+            layer = dict(width=2, height=2, left=0, top=0, rgba="404040ff"*4)
+            doc = dict(layers=[layer])
+            result = zip_baseline(path, doc)
+            self.assertTrue(result["pixels_exact"])
+            self.assertFalse(result["placement_exact"])
+            self.assertEqual(result["offsets"], [dict(index=0, dx=-1, dy=0)])
+            layer["rgba"] = "40404000"*4
+            with self.assertRaisesRegex(ValueError, "canal -1"):
+                zip_baseline(path, doc)
+
     def test_mask_raw_and_packbits(self):
         for compression in (0, 1):
             with self.subTest(compression=compression), tempfile.TemporaryDirectory() as tmp:

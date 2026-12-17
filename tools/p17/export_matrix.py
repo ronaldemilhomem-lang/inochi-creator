@@ -77,6 +77,34 @@ def verify_channels(path, doc):
     return dict(checked=checked, odd_lengths=odd, masks=masks, mask_pixels=mask_pixels, passed=True)
 
 
+def zip_baseline(path, doc):
+    """Check ZIP pixels independently of the baseline writer's placement errors."""
+    report = inspect(path, hash_channels=True)
+    if report["status"] != "incompativel_legado":
+        raise ValueError("Esperado PSD ZIP bloqueado para o leitor legado.")
+    offsets = []
+    checked = predicted = 0
+    for i, (layer, source) in enumerate(zip(report["layers"], reversed(doc["layers"]), strict=True)):
+        if any(layer[k] != source[k] for k in ("width", "height")):
+            raise ValueError(f"Dimensões divergentes na camada ZIP {i}.")
+        dx, dy = (layer[k] - source[k] for k in ("left", "top"))
+        if dx or dy:
+            offsets.append(dict(index=i, dx=dx, dy=dy))
+        planes = {c["id"]: c for c in layer["channels"]}
+        if set(planes) != {0, 1, 2, -1}:
+            raise ValueError("Esperados quatro canais RGBA.")
+        rgba = bytes.fromhex(source["rgba"])
+        for offset, cid in enumerate((0, 1, 2, -1)):
+            plane = planes[cid]
+            if (plane["compression"] not in (2, 3)
+                    or plane.get("sha256") != sha256(rgba[offset::4]).hexdigest()):
+                raise ValueError(f"Canal ZIP divergente na camada {i}, canal {cid}.")
+            checked += 1
+            predicted += plane["compression"] == 3
+    return dict(checked=checked, predicted=predicted, pixels_exact=checked > 0,
+                offsets=offsets, placement_exact=not offsets)
+
+
 def documents(source):
     for name in ("camadas","limites","nome-longo"):
         doc=json.loads((source/"flat"/(name+".json")).read_text(encoding="utf-8"))
@@ -102,8 +130,13 @@ def main():
     rows=[]
     # Compare the old embedded previews using the new independent visible metric.
     baseline=[]
+    zip_channels=[]
     for name in ("camadas","limites","nome-longo"):
         d=json.loads((a.fixtures/"flat"/(name+".json")).read_text(encoding="utf-8"))
+        try:
+            zip_channels.append(dict(case=name, **zip_baseline(a.fixtures/"flat"/f"{name}-photoshopapi.psd", d)))
+        except Exception as exc:
+            zip_channels.append(dict(case=name, error=f"{type(exc).__name__}: {exc}"))
         for writer in ("ag-psd","photoshopapi"):
             got=(a.fixtures/"flat"/f"{name}-{writer}-composite.hex").read_text(encoding="ascii")
             baseline.append(dict(case=name,writer=writer,**appearance_metrics(bytes.fromhex(d["composite"]),bytes.fromhex(got))))
@@ -121,7 +154,8 @@ def main():
         and r["raster_channels"]["passed"]
         for r in rows
     )
-    result = dict(baseline=baseline, files=rows, passed=passed)
+    passed = passed and all(z.get("pixels_exact") for z in zip_channels)
+    result = dict(baseline=baseline, zip_channels=zip_channels, files=rows, passed=passed)
     (a.output/"export-report.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(result,ensure_ascii=False))
     return 0 if result["passed"] else 1
