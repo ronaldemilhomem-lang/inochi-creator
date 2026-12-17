@@ -16,13 +16,16 @@ def write(source, target):
         pixels = np.frombuffer(bytes.fromhex(layer["rgba"]), dtype=np.uint8)
         channels = np.ascontiguousarray(pixels.reshape(layer_height, layer_width, 4)
                                          .transpose(2, 0, 1))
-        doc.add_layer(api.ImageLayer_8bit(
+        image = api.ImageLayer_8bit(
             channels, layer["name"], width=layer_width, height=layer_height,
-            pos_x=layer["left"] + layer_width / 2,
-            pos_y=layer["top"] + layer_height / 2,
             opacity=layer["opacity"] / 255, is_visible=layer["visible"],
             compression=api.enum.Compression.rle,
-        ))
+        )
+        # PhotoshopAPI 0.9.1 drops half-pixels through constructor positions.
+        # The center setters preserve them for odd sizes on either axis.
+        image.center_x = layer["left"] + layer_width / 2
+        image.center_y = layer["top"] + layer_height / 2
+        doc.add_layer(image)
     doc.write(target)
 
 

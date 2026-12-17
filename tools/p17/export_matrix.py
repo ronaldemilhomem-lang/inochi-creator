@@ -154,7 +154,7 @@ def main():
         and r["raster_channels"]["passed"]
         for r in rows
     )
-    passed = passed and all(z.get("pixels_exact") for z in zip_channels)
+    passed = passed and all(z.get("pixels_exact") and z["placement_exact"] for z in zip_channels)
     result = dict(baseline=baseline, zip_channels=zip_channels, files=rows, passed=passed)
     (a.output/"export-report.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(result,ensure_ascii=False))

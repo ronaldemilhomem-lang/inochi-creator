@@ -245,7 +245,19 @@ o bloqueio para o leitor legado. A composição ZIP não é decodificada.
 A matriz compara os hashes dos canais dos três PSDs de referência gerados
 pelo PhotoshopAPI com as amostras do manifesto. Em `export-report.json`,
 `zip_channels` registra os pixels e a posição separadamente. A aprovação
-deste teste exige os pixels exatos. Os deslocamentos do gravador de referência
+deste teste exige pixels e posições exatos. Os deslocamentos do gravador de referência
 são registrados em `offsets` (arquivo menos manifesto) e impedem declarar
 fidelidade de posição quando `placement_exact` é falso. A exportação pelo
 ag-psd continua exigindo a geometria exata.
+
+### Centros fracionários no PhotoshopAPI 0.9.1
+
+A execução 50113960659 registrou deslocamentos na base de camadas e na camada
+de limites com topo negativo. O ensaio 50163382913 isolou o problema na
+passagem da posição ao construtor. Agora o adaptador define os centros após
+criar a camada, preservando a fração de meio pixel em dimensões ímpares.
+
+O teste de posição compara os retângulos gravados no PSD com os originais
+em 40 casos, incluindo camadas de um pixel, coordenadas negativas e camadas
+fora da tela. A matriz exige também que os três PSDs ZIP mantenham as
+posições. O teste não aprova a composição embutida do PhotoshopAPI.
