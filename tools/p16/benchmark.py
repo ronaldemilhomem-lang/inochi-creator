@@ -64,6 +64,7 @@ def compare(path, binary, output, bilabial=False):
             "onset_delta_ms": None if first is None or onset is None else
                 round((first - onset) * 1000, 3),
             "cues": len(cues),
+            **({"rhubarb_retries": track["rhubarb_retries"]} if "rhubarb_retries" in track else {}),
             "shapes": dict(Counter(cue["value"] for cue in cues)),
         }
     return result, tracks
@@ -101,6 +102,8 @@ def main():
                 metrics, tracks = compare(path, binary, output, args.bilabial)
             except subprocess.CalledProcessError as error:
                 parser.exit(1, f"{path.name}: {error.stderr}\n")
+            except (ValueError, OSError, subprocess.SubprocessError) as error:
+                parser.exit(1, f"{path.name}: {error}\n")
             rows.append({"id": path.stem, "voice": voice, "phrase": phrase,
                          "wav_sha256": sha256(path.read_bytes()).hexdigest(),
                          **metrics})

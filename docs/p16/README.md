@@ -95,3 +95,29 @@ A apuração verifica o hash do relatório, a ordem da prévia e 240 votos únic
 O alvo de 80% equivale a 96 votos entre 120 para cada método. O responsável
 deve conferir a procedência das gravações e a participação de pessoas distintas.
 A rotina não autentica as pessoas nem aprova a etapa automaticamente.
+
+
+## Registro da decisão e robustez do piloto (16/12/2026)
+
+A avaliação humana foi dispensada pelo dono, registrada pelo Claude no commit
+`5ac927e352860c7a2efee756daeb3f6607007f24` em
+[documentação da P16](https://github.com/ronaldemilhomem-lang/inochi-creator/blob/5ac927e352860c7a2efee756daeb3f6607007f24/docs/evidencias/etapas/P16-tempo.md).
+As instruções de votação acima ficam disponíveis para G06/Q19; não há votos reais registrados.
+Em vozes sintéticas, a medição independente do Claude (CI 49767512873) favoreceu energia/formantes
+com o detector de bilabiais dele, integrado como candidato neste piloto Codex.
+Foram 84/84 bilabiais fechadas, 2,3% de vogal fechada, 10/10 pausas e 0 ms de atraso mediano;
+em vozes de conferência, 205/210 bilabiais. Isso mede o tempo do sintetizador, não a percepção
+humana nem a reprodução do editor. A escolha proposta é o candidato acústico com bilabiais;
+o Rhubarb continua disponível para comparação e não é adotado como método principal.
+A G06 e Q19 ainda precisam verificar vozes naturais e sincronia audiovisual real.
+
+O Claude registrou uma ocorrência de JSON truncado/inválido do Rhubarb no Windows, em
+49715709913. O código Codex agora repete **uma vez** quando a sintaxe JSON é inválida,
+com aviso e contagem de tentativas no relatório. Rejeita JSON com esquema inválido,
+intervalos não finitos, booleanos, formas desconhecidas, duração divergente e lacunas.
+Erros persistentes ou do processo são informados sem fabricar trilha ou trocar silenciosamente
+de método. O relógio simulado e as trilhas de referência permanecem inalterados.
+16 testes Python e 4 testes Node executados localmente; CI Linux/Windows em andamento após
+publicação. A P16 permanece com o seu status no plano geral; nenhuma avaliação humana foi
+declarada concluída. A aprovação e integração de produção não são modificadas por este piloto.
+

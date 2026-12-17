@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 import subprocess
 import wave
+import warnings
 
 import numpy as np
 
@@ -123,14 +124,33 @@ def improved_acoustic_track(samples):
 
 
 def rhubarb_track(binary, path, duration):
-    completed = subprocess.run(
-        [str(binary), "-r", "phonetic", "-f", "json", str(Path(path).resolve())],
-        check=True, capture_output=True, text=True, encoding="utf-8",
-        timeout=120,
-    )
-    cues = json.loads(completed.stdout)["mouthCues"]
-    if not cues:
-        raise ValueError("O Rhubarb retornou uma trilha vazia.")
+    """Retry once on the known transient malformed JSON, never on invalid cues."""
+    command = [str(binary), "-r", "phonetic", "-f", "json", str(Path(path).resolve())]
+    if isinstance(duration, bool) or not isinstance(duration, (int, float)) or not math.isfinite(duration) or duration <= 0:
+        raise ValueError("Duração inválida.")
+    for attempt in range(2):
+        completed = subprocess.run(command, check=True, capture_output=True, text=True,
+                                   encoding="utf-8", timeout=120)
+        try:
+            data = json.loads(completed.stdout)
+            break
+        except json.JSONDecodeError as exc:
+            if attempt == 1:
+                raise ValueError("Rhubarb retornou JSON inválido em duas tentativas.") from exc
+            warnings.warn("Rhubarb retornou JSON inválido; uma nova tentativa será feita.", RuntimeWarning)
+
+    if not isinstance(data, dict) or not isinstance(data.get("mouthCues"), list) or not data["mouthCues"]:
+        raise ValueError("O Rhubarb retornou uma trilha vazia ou inválida.")
+    cues = []
+    for cue in data["mouthCues"]:
+        if not isinstance(cue, dict):
+            raise ValueError("Intervalo inválido do Rhubarb.")
+        start, end, shape = cue.get("start"), cue.get("end"), cue.get("value")
+        if (any(isinstance(t, bool) or not isinstance(t, (int, float)) or not math.isfinite(t)
+                for t in (start, end))
+                or start < 0 or end <= start or not isinstance(shape, str) or shape not in SHAPES):
+            raise ValueError("Intervalo inválido do Rhubarb.")
+        cues.append({"start": start, "end": end, "value": shape})
     # Rhubarb quantizes boundaries to centiseconds. Preserve every interior cue.
     last = cues[-1]
     if abs(last["end"] - duration) > 0.010001:
@@ -138,7 +158,9 @@ def rhubarb_track(binary, path, duration):
     if last["start"] >= duration:
         raise ValueError("O início do último visema está fora do áudio.")
     last["end"] = duration
-    return make_track("rhubarb-phonetic", duration, cues)
+    track = make_track("rhubarb-phonetic", duration, cues)
+    track["rhubarb_retries"] = attempt
+    return track
 
 
 def save(path, track):

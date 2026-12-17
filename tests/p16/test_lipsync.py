@@ -1,4 +1,7 @@
 import sys
+import json
+import subprocess
+from types import SimpleNamespace
 import tempfile
 import unittest
 import wave
@@ -45,6 +48,44 @@ class LipSyncTests(unittest.TestCase):
             self.assertIn("phonetic", process.call_args.args[0])
             with self.assertRaisesRegex(ValueError, "diverge"):
                 rhubarb_track(Path("rhubarb"), Path("test.wav"), 1.0)
+
+    def test_rhubarb_retries_malformed_json_once(self):
+        valid = json.dumps({"mouthCues": [{"start": 0, "end": 1, "value": "A"}]})
+        with patch("lipsync.subprocess.run", side_effect=[
+            SimpleNamespace(stdout='{"mouthCues": ['),
+            SimpleNamespace(stdout=valid),
+        ]) as process:
+            with self.assertWarns(RuntimeWarning):
+                track = rhubarb_track("rhubarb", "test.wav", 1.0)
+            self.assertEqual(track["rhubarb_retries"], 1)
+            self.assertEqual(process.call_count, 2)
+            self.assertEqual(track["mouthCues"][0]["value"], "A")
+
+    def test_rhubarb_twice_invalid_json_fails(self):
+        with patch("lipsync.subprocess.run", return_value=SimpleNamespace(stdout="{")) as process:
+            with self.assertWarns(RuntimeWarning), self.assertRaisesRegex(ValueError, "duas tentativas"):
+                rhubarb_track("rhubarb", "test.wav", 1.0)
+            self.assertEqual(process.call_count, 2)
+
+    def test_rhubarb_rejects_invalid_semantics_without_retry(self):
+        invalid = [None, [], {}, {"mouthCues": []},
+                   {"mouthCues": [{"start": False, "end": 1, "value": "A"}]},
+                   {"mouthCues": [{"start": 0, "end": float("nan"), "value": "A"}]},
+                   {"mouthCues": [{"start": 0, "end": 1, "value": "Z"}]},
+                   {"mouthCues": [{"start": 0, "end": .9, "value": "A"}]},
+                   {"mouthCues": [{"start": 0, "end": .2, "value": "A"},
+                                  {"start": .3, "end": 1, "value": "X"}]}]
+        for obj in invalid:
+            with self.subTest(obj=obj), patch("lipsync.subprocess.run", return_value=SimpleNamespace(stdout=json.dumps(obj))) as process:
+                with self.assertRaises(ValueError):
+                    rhubarb_track("rhubarb", "test.wav", 1.0)
+                self.assertEqual(process.call_count, 1)
+
+    def test_rhubarb_process_failure_is_not_retried(self):
+        with patch("lipsync.subprocess.run", side_effect=subprocess.CalledProcessError(1, "rhubarb")) as process:
+            with self.assertRaises(subprocess.CalledProcessError):
+                rhubarb_track("rhubarb", "test.wav", 1.0)
+            self.assertEqual(process.call_count, 1)
 
     def test_bilabial_candidate_preserves_silence_and_duration(self):
         track = improved_acoustic_track(np.zeros(481))
