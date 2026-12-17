@@ -26,5 +26,13 @@ class Lacunas(unittest.TestCase):
         self.assertTrue(any("limite_atual" in e for e in m.conferir(d)))
 
 
+class LacunasB06(unittest.TestCase):
+    def test_b06_real_ok_e_sem_limite(self):
+        d = json.loads((ROOT / "docs/b06/lacunas.json").read_text(encoding="utf-8"))
+        self.assertNotIn("limite_atual", d)
+        self.assertEqual(m.conferir(d), [])
+        self.assertEqual(m.main([]), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

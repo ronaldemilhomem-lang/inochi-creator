@@ -58,7 +58,7 @@ jobs:
         run: python tools/b02_menus.py check
       - name: B03/B04 (rascunho) - layouts dos quatro espacos seguem a U04 e cobrem todos os paineis
         run: python tools/b03_layouts.py check
-      - name: B05 (rascunho) - lacunas de desfazer ainda batem com o codigo
+      - name: B05/B06 (rascunho) - lacunas de desfazer e de salvar ainda batem com o codigo
         run: python tools/b05_desfazer.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
