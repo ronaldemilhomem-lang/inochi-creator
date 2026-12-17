@@ -1,0 +1,114 @@
+{
+ "etapa": "D05",
+ "parametros": {
+  "iteracoes": 50,
+  "lambda": 8.0,
+  "passo_max_graus": 20.0
+ },
+ "resultado": {
+  "braco3": {
+   "parados": {
+    "alvos": 192,
+    "ccd": {
+     "atingiu_1px": 138,
+     "acima_ref_max": 146.21,
+     "excesso_limite_max": 4.440892098500626e-16
+    },
+    "dls": {
+     "atingiu_1px": 120,
+     "acima_ref_max": 55.53,
+     "excesso_limite_max": 4.440892098500626e-16
+    },
+    "ccd+partidas": {
+     "atingiu_1px": 141,
+     "acima_ref_max": 146.21,
+     "excesso_limite_max": 4.440892098500626e-16
+    }
+   },
+   "ao_vivo": {
+    "ccd": {
+     "maior_salto_graus": 75.9,
+     "quadros_acima_30": 1,
+     "erro_mediano_px": 0.0,
+     "erro_p95_px": 0.0
+    },
+    "dls": {
+     "maior_salto_graus": 163.7,
+     "quadros_acima_30": 17,
+     "erro_mediano_px": 0.0,
+     "erro_p95_px": 0.0
+    },
+    "ccd+partidas": {
+     "maior_salto_graus": 19.0,
+     "quadros_acima_30": 0,
+     "erro_mediano_px": 0.0,
+     "erro_p95_px": 0.0
+    },
+    "politica": {
+     "maior_salto_graus": 20.0,
+     "quadros_acima_30": 0,
+     "erro_mediano_px": 0.0,
+     "erro_p95_px": 0.0
+    }
+   },
+   "inalcancavel_desvio_graus": {
+    "ccd": 0.0,
+    "dls": 25.44,
+    "ccd+partidas": 0.0,
+    "politica": 0.0
+   }
+  },
+  "cauda6": {
+   "parados": {
+    "alvos": 192,
+    "ccd": {
+     "atingiu_1px": 148,
+     "acima_ref_max": 72.81,
+     "excesso_limite_max": 0.0
+    },
+    "dls": {
+     "atingiu_1px": 77,
+     "acima_ref_max": 182.72,
+     "excesso_limite_max": 0.0
+    },
+    "ccd+partidas": {
+     "atingiu_1px": 151,
+     "acima_ref_max": 7.52,
+     "excesso_limite_max": 0.0
+    }
+   },
+   "ao_vivo": {
+    "ccd": {
+     "maior_salto_graus": 20.0,
+     "quadros_acima_30": 0,
+     "erro_mediano_px": 0.0,
+     "erro_p95_px": 0.0
+    },
+    "dls": {
+     "maior_salto_graus": 179.2,
+     "quadros_acima_30": 168,
+     "erro_mediano_px": 0.0,
+     "erro_p95_px": 0.0
+    },
+    "ccd+partidas": {
+     "maior_salto_graus": 20.0,
+     "quadros_acima_30": 0,
+     "erro_mediano_px": 0.0,
+     "erro_p95_px": 0.0
+    },
+    "politica": {
+     "maior_salto_graus": 20.0,
+     "quadros_acima_30": 0,
+     "erro_mediano_px": 0.0,
+     "erro_p95_px": 0.0
+    }
+   },
+   "inalcancavel_desvio_graus": {
+    "ccd": 0.0,
+    "dls": 0.82,
+    "ccd+partidas": 0.0,
+    "politica": 0.0
+   }
+  }
+ }
+}
