@@ -1,0 +1,109 @@
+{
+ "schema_version": 1,
+ "etapa": "B05",
+ "estado": "rascunho; B05 pendente no plano (depende da B02 e da P20)",
+ "metodo": "Busca no código por trechos que mudam o modelo fora de source/creator/actions (nome, mistura, textura, visibilidade, transformação, hierarquia, parâmetros) e leitura de cada caso: sem incActionPush/GroupAction perto, é lacuna. 153 trechos achados, 98 sem ação por perto; a maioria é carregamento de imagens da interface, importação (projeto novo) ou ferramenta de malha que grava a ação ao aplicar. As lacunas reais estão abaixo.",
+ "limite_atual": {
+  "onde": "source/creator/core/actionstack.d",
+  "trecho": "maxUndoHistory = incSettingsGet!size_t(\"MaxUndoHistory\", 100);",
+  "achado": "O limite é de 100 ações, não de memória: uma ação que guarda texturas (ou um GroupAction grande) não conta mais que trocar um nome. O critério da B05 pede limite de memória."
+ },
+ "lacunas": [
+  {
+   "id": "renomear-no",
+   "arquivo": "source/creator/panels/inspector.d",
+   "trecho": "node.name = node.name.toStringz.fromStringz;",
+   "operacao": "Renomear nó no Inspector",
+   "prioridade": "alta",
+   "proposta": "NodeValueChangeAction para name, mesclando enquanto digita"
+  },
+  {
+   "id": "mistura-parte",
+   "arquivo": "source/creator/panels/inspector.d",
+   "trecho": "if (igSelectable(__(\"Multiply\"), node.blendingMode == BlendMode.Multiply)) node.blendingMode",
+   "operacao": "Modo de mistura (parte e composite, 2 blocos com 16 e 15 opções)",
+   "prioridade": "alta",
+   "proposta": "um NodeValueChangeAction por troca"
+  },
+  {
+   "id": "textura-slot",
+   "arquivo": "source/creator/panels/inspector.d",
+   "trecho": "p.textures[usage] = new Texture(tex);",
+   "operacao": "Trocar ou tirar textura de um slot (albedo, emissiva, bump)",
+   "prioridade": "alta",
+   "proposta": "ação que guarda a textura antiga (custa memória: entra no limite por bytes)"
+  },
+  {
+   "id": "propagar-meshgroup",
+   "arquivo": "source/creator/panels/inspector.d",
+   "trecho": "node.propagateMeshGroup = propagateMeshGroup;",
+   "operacao": "Propagar MeshGroup (e o reparent que vem junto)",
+   "prioridade": "média",
+   "proposta": "GroupAction com o valor e o NodeMoveAction"
+  },
+  {
+   "id": "visibilidade",
+   "arquivo": "source/creator/panels/nodes.d",
+   "trecho": "n.enabled = enabled;",
+   "operacao": "Mostrar/ocultar nó (e filhos) na árvore e no rótulo",
+   "prioridade": "média",
+   "proposta": "NodeValueChangeAction de enabled, agrupado na árvore"
+  },
+  {
+   "id": "visibilidade-rotulo",
+   "arquivo": "source/creator/widgets/label.d",
+   "trecho": "node.enabled = !node.enabled;",
+   "operacao": "Mostrar/ocultar pelo ícone do rótulo",
+   "prioridade": "média",
+   "proposta": "idem"
+  },
+  {
+   "id": "centralizar",
+   "arquivo": "source/creator/panels/nodes.d",
+   "trecho": "node.localTransform.translation.x = center.x;",
+   "operacao": "Centralizar nó (move o nó, os filhos e os vértices do MeshGroup)",
+   "prioridade": "alta",
+   "proposta": "GroupAction de transformações e deformação"
+  },
+  {
+   "id": "duplicar",
+   "arquivo": "source/creator/panels/nodes.d",
+   "trecho": "x.parent = n.parent;",
+   "operacao": "Duplicar nó",
+   "prioridade": "alta",
+   "proposta": "NodeAddAction com o nó duplicado"
+  },
+  {
+   "id": "mesclar-psd",
+   "arquivo": "source/creator/windows/psdmerge.d",
+   "trecho": "(cast(ExPart)binding.node).textures[0] = binding.layerTexture;",
+   "operacao": "Mesclar PSD (troca nomes, posições e texturas de várias partes)",
+   "prioridade": "alta",
+   "proposta": "GroupAction de toda a mesclagem, ou cópia do projeto antes (B06)"
+  },
+  {
+   "id": "mesclar-kra",
+   "arquivo": "source/creator/windows/kramerge.d",
+   "trecho": "(cast(ExPart)binding.node).textures[0] = binding.layerTexture;",
+   "operacao": "Mesclar KRA",
+   "prioridade": "alta",
+   "proposta": "idem"
+  },
+  {
+   "id": "ferramentas-textura",
+   "arquivo": "source/creator/widgets/mainmenu.d",
+   "trecho": "incPremultTextures(incActivePuppet());",
+   "operacao": "Pré-multiplicar, sangrar e regerar mipmaps (menu Ferramentas)",
+   "prioridade": "média",
+   "proposta": "fazer ponto de restauração do projeto (B06) antes, já que guardar todas as texturas na pilha é caro"
+  },
+  {
+   "id": "reparo",
+   "arquivo": "source/creator/widgets/mainmenu.d",
+   "trecho": "incAttemptRepairPuppet",
+   "operacao": "Reparo completo e regenerar IDs",
+   "prioridade": "média",
+   "proposta": "idem: ponto de restauração antes"
+  }
+ ]
+}
