@@ -64,6 +64,8 @@ jobs:
         run: python tools/c01_texturas.py check
       - name: C02 (rascunho) - lacunas de UV batem com o codigo
         run: python tools/c02_uv.py check
+      - name: C03 (rascunho) - lacunas do contorno batem com o codigo e predefinicoes seguem a P04
+        run: python tools/c03_contornos.py check
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
