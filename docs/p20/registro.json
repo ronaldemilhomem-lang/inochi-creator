@@ -70,7 +70,7 @@
   },
   "P16": {
    "estado": "aguardando_codex",
-   "resumo": "Sincronização labial (PR #20, Codex). Candidatas medidas: Rhubarb 1.14.0 e o método próprio energia/formantes + detector de bilabiais (84/84, P16-tempo.md); a escolha sai da avaliação com três pessoas."
+   "resumo": "Sincronização labial (PR #20, Codex). Candidatas medidas: Rhubarb 1.14.0 e o método próprio energia/formantes + detector de bilabiais (84/84, P16-tempo.md); a avaliação humana foi dispensada pelo dono. Método acústico proposto para G06, com revisão em Q19."
   },
   "P17": {
    "estado": "aguardando_codex",
@@ -350,7 +350,7 @@
    "id": "rhubarb",
    "nome": "Rhubarb Lip Sync (modo fonético)",
    "etapa": "P16",
-   "decisao": "candidata",
+   "decisao": "so_teste",
    "fonte": ".github/workflows/foundation.yml",
    "versao": "1.14.0",
    "sha256": {
@@ -358,12 +358,9 @@
     "Rhubarb-Lip-Sync-1.14.0-Windows.zip": "62fa416a8d5e382a3828ee4bef358ce520d0b4cabdeaea75a7ac266d098d1fe3"
    },
    "spdx": "MIT",
-   "distribuicao": "exe",
-   "obrigacoes": "aviso MIT e os avisos de terceiros que vêm no ZIP",
-   "plano_b": "método próprio energia/formantes + detector de bilabiais (tools/p16_bilabial.py)",
-   "entra_em": "G06",
-   "pendencia": "avaliação da P16 com três pessoas; adiantado ~30 ms de propósito e perde p e pausas (P16-tempo.md)",
-   "portao_pendencia": "antes_g0"
+   "distribuicao": "nao_distribuido",
+   "obrigacoes": "preservar aviso MIT e avisos de terceiros do ZIP de teste",
+   "motivo": "Comparador do piloto. O método próprio de energia e formantes com detector de bilabiais foi favorecido pelas medições sintéticas. A avaliação humana foi dispensada e a integração segue pendente em G06."
   },
   {
    "id": "espeak-ng",

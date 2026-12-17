@@ -82,7 +82,7 @@ class Candidatas(unittest.TestCase):
 
     def test_candidatas_das_etapas_do_codex(self):
         r = p.conferir()
-        self.assertEqual(sorted(r["candidatas"]), ["ag-psd", "ffmpeg", "psd-d-patch-p17", "rhubarb"])
+        self.assertEqual(sorted(r["candidatas"]), ["ag-psd", "ffmpeg", "psd-d-patch-p17"])
         self.assertTrue(all(dep(registro(), c)["etapa"] in p.CODEX for c in r["candidatas"]))
 
     def test_sha_que_some_do_workflow_reprova(self):
@@ -90,6 +90,37 @@ class Candidatas(unittest.TestCase):
         self.assertTrue(any("ffmpeg" in e and "não aparece" in e for e in self.erros(reg)))
         reg = registro(); dep(reg, "rhubarb")["versao"] = "1.13.0"
         self.assertTrue(any("rhubarb" in e for e in self.erros(reg)))
+
+    def test_hashes_rhubarb_trocados_entre_plataformas(self):
+        reg = registro()
+        hashes = dep(reg, "rhubarb")["sha256"]
+        a, b = hashes
+        hashes[a], hashes[b] = hashes[b], hashes[a]
+        self.assertTrue(any("associado" in e for e in self.erros(reg)))
+
+    def test_arquivo_ausente_ou_hash_de_outro_download(self):
+        for nome in ("rhubarb", "espeak-ng", "ffmpeg"):
+            with self.subTest(nome=nome):
+                reg = registro()
+                hashes = dep(reg, nome)["sha256"]
+                arquivo = next(iter(hashes))
+                del hashes[arquivo]
+                self.assertTrue(self.erros(reg))
+                outro = "ffmpeg" if nome != "ffmpeg" else "espeak-ng"
+                hashes[arquivo] = next(iter(dep(reg, outro)["sha256"].values()))
+                self.assertTrue(self.erros(reg))
+
+    def test_versao_de_outro_pacote_nao_basta(self):
+        for nome in ("photoshopapi", "ag-psd"):
+            reg = registro()
+            dep(reg, nome)["versao"] = "2.3.5"
+            self.assertTrue(self.erros(reg))
+
+    def test_p16_sem_votacao_pendente(self):
+        r = p.conferir()
+        self.assertNotIn("rhubarb", r["bloqueios_g0"])
+        self.assertNotIn("rhubarb", r["no_produto"])
+        self.assertIn("P16", r["etapas_abertas"])
 
     def test_patch_e_recalculado(self):
         reg = registro(); dep(reg, "psd-d-patch-p17")["sha256"]["patches/psd-d/0001-zip-mascara-alfa.patch"] = "b" * 64
@@ -102,9 +133,9 @@ class Candidatas(unittest.TestCase):
         self.assertTrue(any("ag-psd" in e and "fora da política" in e for e in self.erros(reg)))
 
     def test_candidata_sem_plano_b_ou_em_etapa_fechada(self):
-        reg = registro(); dep(reg, "rhubarb")["plano_b"] = ""
-        self.assertTrue(any("rhubarb: sem plano_b" in e for e in self.erros(reg)))
-        reg = registro(); reg["etapas"]["P16"]["estado"] = "concluida"
+        reg = registro(); dep(reg, "ag-psd")["plano_b"] = ""
+        self.assertTrue(any("ag-psd: sem plano_b" in e for e in self.erros(reg)))
+        reg = registro(); reg["etapas"]["P17"]["estado"] = "concluida"
         self.assertTrue(any("candidata em etapa concluída" in e for e in self.erros(reg)))
 
     def test_g0_nao_aprova_com_candidata(self):
@@ -139,7 +170,7 @@ class PortaoG0(unittest.TestCase):
     def test_rascunho_real_bloqueado_e_cpu_preservada(self):
         r = self.conferir()
         self.assertEqual(r["erros"], [])
-        self.assertEqual(len(r["bloqueios_g0"]), 7)
+        self.assertEqual(len(r["bloqueios_g0"]), 6)
         self.assertEqual(r["pendencias_posteriores"]["spout2"]["etapa"], "I06")
         self.assertFalse(r["pronto_para_g0"])
         self.assertEqual(r["sbom_base"]["dub_conferidas"], 38)

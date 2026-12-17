@@ -12,16 +12,16 @@ A I06 reúne os ajustes de desempenho. O transporte por textura na GPU é opcion
   (`docs/licencas/inventario.json`) e contra o estado das etapas no plano. O fluxo dedicado roda nas alterações monitoradas da PR e por acionamento manual.
 
 O registro cobre 26 itens. Há 10 escolhas de adoção, 2 algoritmos adaptados,
-4 candidatas, 1 plano B, 2 alternativas, 5 rejeições e 2 itens exclusivos de teste.
+3 candidatas, 1 plano B, 2 alternativas, 5 rejeições e 3 itens exclusivos de teste.
 As 12 dependências diretas da base formam uma entrada agrupada.
 
-**Candidatas da P16–P18 (16/12/2026).** As etapas do Codex ainda estão abertas, mas o que elas
-mediram já está no registro com a decisão `candidata`: versão, SHA-256, licença, obrigações,
-plano B e etapa de entrada conferidos pelo verificador (contra o workflow, o BASE.lock e o próprio
-arquivo do patch). Quando a etapa fechar, cada candidata vira `adotar`, `alternativa` ou
-`rejeitada`; enquanto houver candidata, o G0 não fica pronto.
-- P16: **Rhubarb 1.14.0** (MIT), plano B o método próprio energia/formantes + bilabiais;
-  eSpeak NG 1.52 é só de teste (GPL).
+## Revisão dos pilotos em 17/12/2026
+
+- P16. Rhubarb 1.14.0 e eSpeak NG 1.52 ficam restritos a testes. A
+  [decisão registrada pelo Claude](https://github.com/ronaldemilhomem-lang/inochi-creator/blob/5ac927e352860c7a2efee756daeb3f6607007f24/docs/evidencias/etapas/P16-tempo.md)
+  dispensa a votação. As medições sintéticas favorecem o método próprio de
+  energia e formantes com detector de bilabiais. A verificação com vozes naturais
+  e a integração no editor seguem para G06 e Q19. A P16 continua aberta no plano.
 - P17: **psd-d 0.6.3 com o patch** de ZIP/máscara (BSD-2) para ler; **ag-psd 34.2.6** (MIT) para
   gravar, com plano B PhotoshopAPI 0.9.1 (BSD-3, alternativa).
 - P18: **FFmpeg 7.1.5** perfil LGPL compilado da fonte. A LGPL está em "exige avaliação" na
@@ -30,7 +30,7 @@ arquivo do patch). Quando a etapa fechar, cada candidata vira `adotar`, `alterna
 
 Pendências que impedem pedir o G0 (aprovação do dono):
 - P19: medição no notebook do dono;
-- P16, P17, P18: etapas do Codex; ao fechar, as candidatas acima viram decisão;
+- P16 a P18 precisam de fechamento no plano, com decisão sobre as candidatas de P17 e P18.
 - FFmpeg: aprovar a LGPL nos termos da avaliação;
 - MediaPipe: a biblioteca do PyPI tenta mandar dados de uso; o produto precisa dela compilada do
   código, com commit fixado (I01/J05);
@@ -49,7 +49,7 @@ O SBOM do produto final ainda precisa ser gerado.
 A classificação proposta usa `antes_g0` para os itens que precisam de decisão
 antes da aprovação e `depois_g0` para acompanhamento em etapa posterior.
 Essa segunda categoria exige uma etapa aberta que dependa de P20.
-As quatro candidatas também aparecem entre as sete pendências anteriores ao G0.
+As três candidatas também aparecem entre as seis pendências anteriores ao G0.
 O relatório de prontidão não concede aprovação. A decisão continua com o dono.
 
 ## Conferência da base Windows em 17/12/2026
@@ -65,3 +65,13 @@ ou substituição dos recursos bloqueados e registrar a decisão sobre o runtime
 antes da distribuição. Esses dados históricos ficam separados das pendências do
 G0 para que o inventário original continue auditável após a troca dos recursos.
 Uma divergência entre documentos gera erro e impede sinalizar prontidão para G0.
+
+
+## Origem dos arquivos dos pilotos
+
+O teste cruza cada ZIP do Rhubarb com a URL e o SHA-256 registrados para
+a plataforma. Para eSpeak NG e FFmpeg, confere os comandos de download e
+de verificação do arquivo local correspondente. Para ag-psd e PhotoshopAPI,
+confere o nome e a versão no comando de instalação. O teste lê o formato
+atual de foundation.yml e pode exigir ajuste se os comandos forem reescritos.
+Essa conferência documental não baixa nem executa os pacotes.

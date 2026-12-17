@@ -256,6 +256,58 @@ def licenca_da_fonte(fonte: dict) -> str | None:
     return lic
 
 
+PILOTOS_CI = {"rhubarb", "espeak-ng", "ffmpeg", "ag-psd", "photoshopapi"}
+
+
+def conferir_piloto_ci(d: dict, texto: str) -> list[str]:
+    """Compara os comandos fixados no fluxo da base, sem executar PowerShell."""
+    nome, versao = d["id"], d.get("versao")
+    if not isinstance(versao, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", versao):
+        return [f"{nome}: versão inválida"]
+    linhas = [l.strip() for l in texto.splitlines() if l.strip() and not l.lstrip().startswith("#")]
+    if nome in ("ag-psd", "photoshopapi"):
+        inicio, pacote = (("npm install ", "ag-psd@") if nome == "ag-psd"
+                          else ("python -m pip install ", "PhotoshopAPI=="))
+        if not any(l.startswith(inicio) and pacote + versao in l.partition("#")[0].split() for l in linhas):
+            return [f"{nome}: pacote e versão não aparecem juntos na instalação"]
+        return []
+    if nome == "rhubarb":
+        arquivos = {f"Rhubarb-Lip-Sync-{versao}-{so}.zip" for so in ("Linux", "Windows")}
+    elif nome == "ffmpeg":
+        arquivos = {f"ffmpeg-{versao}.tar.xz"}
+    else:
+        arquivos = {"espeak-ng.msi"}
+    hashes = d.get("sha256")
+    if not isinstance(hashes, dict) or set(hashes) != arquivos:
+        return [f"{nome}: conjunto de arquivos SHA-256 divergente"]
+    erros = []
+    for arquivo in sorted(arquivos):
+        sha = hashes[arquivo]
+        if not isinstance(sha, str) or not SHA256.fullmatch(sha):
+            erros.append(f"{nome}: SHA-256 inválido para {arquivo}")
+            continue
+        if nome == "rhubarb":
+            url = f"https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v{versao}/{arquivo}"
+            ok = [l for l in linhas if l.startswith("$rh = ") and url in l] == [
+                "$rh = @{ url = '" + url + "'; sha = '" + sha + "' }"]
+        else:
+            if nome == "ffmpeg":
+                local = "${{ runner.temp }}/ffmpeg.tar.xz"
+                comando = f'& $curl --fail --location --retry 3 --output "{local}" https://ffmpeg.org/releases/{arquivo}'
+                teste = f'if ((Get-FileHash "{local}").Hash -ne \'{sha}\')'
+            else:
+                local = "$t/espeak-ng.msi"
+                url = f"https://github.com/espeak-ng/espeak-ng/releases/download/{versao}/{arquivo}"
+                comando = f'Invoke-WebRequest \'{url}\' -OutFile "{local}"'
+                teste = f'if ((Get-FileHash "{local}" -Algorithm SHA256).Hash.ToLower() -ne \'{sha}\')'
+            seguinte = 2 if nome == "ffmpeg" else 1
+            ok = any(l == comando and linhas[i + seguinte].startswith(teste + " { throw ")
+                     for i, l in enumerate(linhas[:-seguinte]))
+        if not ok:
+            erros.append(f"{nome}: SHA-256 não aparece associado a {arquivo} na origem esperada")
+    return erros
+
+
 def conferir_dependencia(raiz: Path, d: dict, pol: dict, etapas_plano: dict) -> list[str]:
     nome = d.get("id", "?")
     erros = []
@@ -270,6 +322,12 @@ def conferir_dependencia(raiz: Path, d: dict, pol: dict, etapas_plano: dict) -> 
     aprovadas = set(pol["aprovadas"])
     if nome == "base-dub-diretas" and d["fonte"] != "docs/dependencias-diretas.csv":
         return erros + ["base-dub-diretas: inventário de origem incorreto"]
+    if nome in PILOTOS_CI:
+        if d["fonte"] != ".github/workflows/foundation.yml":
+            return erros + [f"{nome}: workflow de origem incorreto"]
+        falhas = conferir_piloto_ci(d, fonte["texto"])
+        if falhas:
+            return erros + falhas
     if isinstance(fonte, list):  # dependencias-diretas.csv
         if d.get("id") != "base-dub-diretas":
             erros.append(f"{nome}: fonte CSV inesperada")
