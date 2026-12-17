@@ -84,6 +84,8 @@ jobs:
         run: python tools/d05_ik.py --rapido
       - name: D06 (rascunho) - pesos R08, pincel e plano de exportacao sem perda calada
         run: python tools/d06_pesos.py
+      - name: E01 (rascunho) - referencia 3D guarda e devolve todo estado OpenGL que muda
+        run: python tools/e01_estado.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido

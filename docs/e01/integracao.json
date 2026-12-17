@@ -1,0 +1,64 @@
+{
+ "schema_version": 1,
+ "etapa": "E01",
+ "estado": "rascunho (etapa pendente no plano; depende da B04 e da P10)",
+ "metodo": "Lacunas citam trecho exato (tools/b05_desfazer.conferir). O isolamento do estado OpenGL é conferido no fonte por tools/e01_estado.py, que roda no CI sem GPU.",
+ "decisoes_herdadas_p10": [
+  "render no mesmo contexto OpenGL 3.2 core do editor, FBO próprio, GLSL 330, guarda e devolve todo estado que mexe (cena do Inochi2D igual antes e depois, 58 estados)",
+  "Raylib fora (janela e contexto próprios, +99 MB, 2,9 a 7,1 s para abrir); fastgltf fora (caiu em 3 hostis, C++20, 427 mil linhas)",
+  "leitor glTF: cgltf v1.15 compilado pelo LDC (ImportC), com a conferência própria em D por cima (chave repetida, lixo depois do JSON, byteStride menor que o elemento); leitor em D fica como plano B e oráculo",
+  "convenção R = Rz(-az)·Rx(-ay)·Ry(ax), câmera em (0,0,3), fov 30°; programa de shader comum com contagem de uso (2,7 ms contra 47,6 ms por modelo)",
+  "plano B: segundo contexto compartilhado (SDL_GL_SHARE_WITH_CURRENT_CONTEXT) se aparecer conflito"
+ ],
+ "contrato_modulo": {
+  "onde": "source/creator/ref3d/ (sai de tools/p10 e de version(InAutomation))",
+  "api": [
+   "Ref3D(cena, largura, altura)",
+   "render(camera, rotacaoCabeca, fundo) -> textura do FBO; estado global igual antes e depois",
+   "redimensionar(l, a)",
+   "destruir() -> objetos criados, todos apagados (glIs* = 0)"
+  ],
+  "quadro": "no máximo um render por quadro e só com o painel visível; nunca chamar incViewportDraw duas vezes no mesmo quadro (cada chamada avança a física, P10)",
+  "guarda_estatica": "toda função do módulo que muda estado global lê antes e devolve depois (tools/e01_estado.py); chamada gl* nova sem classificação reprova",
+  "erros_gl": "separar por origem (erros_inochi2d x erros_ref3d), porque o inEndScene do Inochi2D gera GL_INVALID_OPERATION a cada quadro"
+ },
+ "lacunas": [
+  {
+   "id": "sem-gancho-no-viewport",
+   "arquivo": "source/creator/viewport/package.d",
+   "trecho": "inEndScene();",
+   "operacao": "O viewport desenha só a cena do Inochi2D. Não há lugar para a referência 3D, e o inEndScene deixa GL_DEPTH_TEST e GL_CULL_FACE ligados para quem vem depois.",
+   "prioridade": "alta",
+   "proposta": "chamar o render da referência depois do inEndScene, no FBO próprio, e mostrar a textura num painel do espaço de trabalho de rigging (layouts da B03/B04); o render define todo o estado que usa"
+  },
+  {
+   "id": "build-sem-cgltf",
+   "arquivo": "dub.sdl",
+   "trecho": "versions \"GL_32\" \"USE_SDL2\" \"SDL_2020\" \"UseUIScaling\"",
+   "operacao": "O build do editor não tem o cgltf nem arquivo C para o ImportC; a P10 compila o cgltf só no script de teste.",
+   "prioridade": "alta",
+   "proposta": "trazer cgltf v1.15 para third_party com LICENSE, origem e SHA-256 no BASE.lock; compilar cgltf_impl.c pelo LDC na configuração do dub; aviso MIT no inventário P01"
+  },
+  {
+   "id": "erros-gl-sem-origem",
+   "arquivo": "source/creator/automacao.d",
+   "trecho": "immutable e = glGetError();",
+   "operacao": "A automação esvazia a fila de erros do OpenGL sem saber quem gerou. Com o erro de todo quadro do inEndScene, um erro novo da referência 3D se perde no meio.",
+   "prioridade": "média",
+   "proposta": "ler a fila antes e depois do render da referência (como o relatório da P10) ou usar KHR_debug com rótulos; corrigir o inEndScene em patch do Inochi2D numa etapa de correções"
+  },
+  {
+   "id": "q05-sem-lab3d",
+   "arquivo": "docs/q05/cobertura-areas.json",
+   "trecho": "\"lab3d\":    {\"meta\": 70, \"estado\": \"sem_codigo_proprio\", \"entra_em\": \"E01\"}",
+   "operacao": "Os testes visuais da Q05 não cobrem a referência 3D porque ela ainda não está no editor.",
+   "prioridade": "baixa",
+   "proposta": "quando o painel existir, registrar cenas lab3d (cabeça de teste em 6 poses) com tools/q05_visual.py registrar"
+  }
+ ],
+ "fora_do_codigo": [
+  "meta de 60 FPS medida no PC do dono (P19)",
+  "texturas e luz do modelo anatômico ficam para a E02"
+ ],
+ "observacao_editor": "Rodando a guarda no código do próprio editor (só para ver, fora do CI): backend/gl.d, atlas/atlas.d, core/egg.d e core/package.d mudam estado sem devolver. É o estilo 'define o que usa' (o backend do ImGui monta todo o estado a cada quadro), e combina com a referência 3D, que devolve tudo. A guarda vale só para o módulo da referência; o que a E01 não pode fazer é supor que algum estado sobrou do quadro anterior."
+}
