@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import math
 from pathlib import Path
 import subprocess
 import wave
@@ -35,23 +34,41 @@ def read_audio(path):
     return samples.astype(np.float64) / 32768
 
 
+def _time_in_range(seconds):
+    # Match the timeline's Number.isSafeInteger limit before scaling.
+    return (isinstance(seconds, (int, float)) and not isinstance(seconds, bool)
+            and 0 <= seconds <= (2**53 - 1) / RATE)
+
+
+def _sample(seconds):
+    if not _time_in_range(seconds):
+        raise ValueError("Tempo inválido.")
+    index = round(seconds * RATE)
+    if index >= 2**53 or abs(index / RATE - seconds) > 1e-6:
+        raise ValueError("Fronteira fora da grade de amostras.")
+    return index
+
+
 def validate(track):
-    if track.get("schema_version") != 1:
+    if (not isinstance(track, dict) or isinstance(track.get("schema_version"), bool)
+            or track.get("schema_version") != 1):
         raise ValueError("Versão de trilha desconhecida.")
-    duration = track["duration"]
-    if not math.isfinite(duration) or duration <= 0:
-        raise ValueError("Duração inválida.")
+    total = _sample(track.get("duration"))
+    cues = track.get("mouthCues")
+    if total <= 0 or not isinstance(cues, list) or not cues:
+        raise ValueError("Duração ou trilha inválida.")
     end = 0
-    for cue in track["mouthCues"]:
-        start = cue["start"]
-        stop = cue["end"]
-        if not (math.isfinite(start) and math.isfinite(stop)
-                and abs(start - end) <= 1e-6 and start < stop <= duration + 1e-6):
+    for cue in cues:
+        if not isinstance(cue, dict):
+            raise ValueError("Intervalo inválido.")
+        start = _sample(cue.get("start"))
+        stop = _sample(cue.get("end"))
+        if start != end or not start < stop <= total:
             raise ValueError("Os intervalos devem ser contíguos e crescentes.")
-        if cue["value"] not in SHAPES:
+        if not isinstance(cue.get("value"), str) or cue["value"] not in SHAPES:
             raise ValueError("Visema desconhecido.")
         end = stop
-    if abs(end - duration) > 1e-6 or not track["mouthCues"]:
+    if end != total:
         raise ValueError("A trilha deve cobrir o áudio inteiro.")
     return track
 
@@ -126,7 +143,7 @@ def improved_acoustic_track(samples):
 def rhubarb_track(binary, path, duration):
     """Retry once on the known transient malformed JSON, never on invalid cues."""
     command = [str(binary), "-r", "phonetic", "-f", "json", str(Path(path).resolve())]
-    if isinstance(duration, bool) or not isinstance(duration, (int, float)) or not math.isfinite(duration) or duration <= 0:
+    if _sample(duration) <= 0:
         raise ValueError("Duração inválida.")
     for attempt in range(2):
         completed = subprocess.run(command, check=True, capture_output=True, text=True,
@@ -146,9 +163,8 @@ def rhubarb_track(binary, path, duration):
         if not isinstance(cue, dict):
             raise ValueError("Intervalo inválido do Rhubarb.")
         start, end, shape = cue.get("start"), cue.get("end"), cue.get("value")
-        if (any(isinstance(t, bool) or not isinstance(t, (int, float)) or not math.isfinite(t)
-                for t in (start, end))
-                or start < 0 or end <= start or not isinstance(shape, str) or shape not in SHAPES):
+        if (any(not _time_in_range(t) for t in (start, end))
+                or end <= start or not isinstance(shape, str) or shape not in SHAPES):
             raise ValueError("Intervalo inválido do Rhubarb.")
         cues.append({"start": start, "end": end, "value": shape})
     # Rhubarb quantizes boundaries to centiseconds. Preserve every interior cue.

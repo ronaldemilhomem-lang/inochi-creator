@@ -11,10 +11,36 @@ from unittest.mock import patch
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/p16"))
-from lipsync import RATE, acoustic_track, improved_acoustic_track, make_track, read_audio, rhubarb_track
+from lipsync import RATE, acoustic_track, improved_acoustic_track, make_track, read_audio, rhubarb_track, validate
 
 
 class LipSyncTests(unittest.TestCase):
+    def test_sample_contract(self):
+        cases = json.loads(Path(__file__).with_name("sample_cases.json").read_text(encoding="utf-8"))
+        for name, valid, start, end, duration in cases:
+            with self.subTest(name=name):
+                cues = [{"start": start, "end": end, "value": "X"}]
+                if valid:
+                    self.assertEqual(make_track("manual", duration, cues)["mouthCues"], cues)
+                else:
+                    with self.assertRaises(ValueError):
+                        make_track("manual", duration, cues)
+
+    def test_bad_track_structure(self):
+        track = make_track("manual", 1, [{"start": 0, "end": 1, "value": "X"}])
+        for bad in (None, [], dict(track, schema_version=True), dict(track, mouthCues=[None]),
+                    dict(track, mouthCues=[{}]), dict(track, duration=10**400)):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                validate(bad)
+
+    def test_rhubarb_rejects_half_sample_without_retry(self):
+        data = {"mouthCues": [{"start": 0, "end": 0.01003125, "value": "A"},
+                              {"start": 0.01003125, "end": 1, "value": "X"}]}
+        with patch("lipsync.subprocess.run", return_value=SimpleNamespace(stdout=json.dumps(data))) as run:
+            with self.assertRaises(ValueError):
+                rhubarb_track("rhubarb", "test.wav", 1)
+            self.assertEqual(run.call_count, 1)
+
     def test_silent_audio_preserves_fractional_last_frame(self):
         track = acoustic_track(np.zeros(481))
         self.assertEqual(track["mouthCues"], [

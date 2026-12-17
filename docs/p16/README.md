@@ -121,3 +121,15 @@ de método. O relógio simulado e as trilhas de referência permanecem inalterad
 publicação. A P16 permanece com o seu status no plano geral; nenhuma avaliação humana foi
 declarada concluída. A aprovação e integração de produção não são modificadas por este piloto.
 
+### Validação comum da trilha e da linha do tempo
+
+O comando `validate` e a linha do tempo verificam os limites de cada posição
+da boca em amostras do WAV de 16 kHz. Aceitam até 1 microssegundo de diferença
+por arredondamento do JSON. Cada intervalo deve conter pelo menos uma amostra,
+começar onde terminou o anterior e cobrir, com os demais, todo o áudio.
+A validação preserva os tempos originais. No Rhubarb, o ajuste de até 10 ms
+do fim do último intervalo ao WAV continua ocorrendo antes dessa verificação.
+
+Os dois testes leem `tests/p16/sample_cases.json`. Esses casos verificam o
+alinhamento dos dados. A sincronia percebida na reprodução real ainda depende
+da integração do relógio de áudio.

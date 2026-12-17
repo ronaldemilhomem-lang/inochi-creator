@@ -56,3 +56,12 @@ test("one-hour simulated audio clock; delayed renders, pause, seek, loop", () =>
     for (const [n, i] of [[total-1,3599], [0,0], [32*T.RATE,32], [5*T.RATE,5],
         [total,-1], [0,0]]) assert.equal(T.indexAt(track,n/T.RATE),i);
 });
+
+test("same WAV sample contract as Python", () => {
+    for (const [name, valid, start, end, duration] of require("./sample_cases.json")) {
+        const load = () => T.load({schema_version: 1, duration,
+            mouthCues: [{start, end, value: "X"}]});
+        if (valid) assert.equal(load().total, Math.round(duration * T.RATE), name);
+        else assert.throws(load, Error, name);
+    }
+});

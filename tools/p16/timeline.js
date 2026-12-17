@@ -4,7 +4,7 @@
     const RATE = 16000;
     const SHAPES = "ABCDEFGHX".split("");
     const sample = seconds => {
-        if (!Number.isFinite(seconds)) throw new Error("Tempo inválido.");
+        if (!Number.isFinite(seconds) || seconds < 0) throw new Error("Tempo inválido.");
         const n = Math.round(seconds * RATE);
         if (!Number.isSafeInteger(n) || Math.abs(n / RATE - seconds) > 1e-6)
             throw new Error("Fronteira fora da grade de amostras.");
