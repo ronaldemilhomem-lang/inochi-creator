@@ -302,3 +302,19 @@ após gerar a matriz. Sem `--gimp`, o relatório indica que só houve leitura da
 
 A matriz usa arquivos sintéticos. Estes resultados não comprovam compatibilidade
 com projetos de artistas, Photoshop ou Krita.
+
+### Grupos e máscaras na leitura pelo GIMP 3
+
+A verificação com `--gimp` agora cobre os 14 documentos. Nos oito arquivos
+de `verified/`, o comparador percorre cada nível da árvore na ordem exibida
+pelo GIMP e confere tipo, nome, visibilidade local e opacidade. Para as
+camadas raster também verifica a posição, as dimensões e os bytes RGBA.
+Os sufixos ` #1` em nomes duplicados entre irmãos são registrados, mantendo
+`exact=false`. Não são descartadas divergências de outros atributos.
+
+O GIMP expande a máscara à área da camada. O teste projeta os valores de
+cinza originais nessa área usando a posição relativa e o fundo do PSD,
+recorta a interseção e compara cada byte, além do estado de ativação.
+A comparação não exige que a máscara conserve o retângulo de armazenamento
+original no GIMP. Modos de mistura e a aparência da renderização pelo GIMP
+não são avaliados aqui. O teste de prévias usa o ImageMagick.

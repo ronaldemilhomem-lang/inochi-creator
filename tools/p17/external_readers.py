@@ -41,12 +41,71 @@ def compare_layers(expected, actual):
     return dict(duplicate_renames=renamed, differences=differences, exact=not differences and not renamed)
 
 
-def gimp(path, doc):
+def expected_mask(layer):
+    """GIMP stores a layer-sized mask. Project the PSD rectangle into that space."""
+    mask = layer["mask"]
+    width, height = layer["width"], layer["height"]
+    gray = np.full((height, width), mask["defaultColor"], dtype=np.uint8)
+    raw = np.frombuffer(bytes.fromhex(mask["rgba"]), dtype=np.uint8)
+    values = raw.reshape(mask["height"], mask["width"], 4)[:, :, 0]
+    x, y = mask["left"] - layer["left"], mask["top"] - layer["top"]
+    x0, y0 = max(0, x), max(0, y)
+    x1, y1 = min(width, x + mask["width"]), min(height, y + mask["height"])
+    if x0 < x1 and y0 < y1:
+        gray[y0:y1, x0:x1] = values[y0-y:y1-y, x0-x:x1-x]
+    return dict(width=width, height=height, enabled=True, gray=gray.tobytes().hex())
+
+
+def compare_tree(expected, actual):
+    """Compare the exported back-first tree with GIMP's front-first tree."""
+    differences = [k for k in ("width", "height") if expected[k] != actual[k]]
+    renamed = []
+    counts = dict(groups=0, hidden_groups=0, rasters=0, masks=0)
+
+    def walk(wanted, found, parent):
+        if len(wanted) != len(found):
+            differences.append(parent + ".count")
+        names = [item["name"] for item in wanted]
+        for i, (ref, got) in enumerate(zip(reversed(wanted), found)):
+            path = f"{parent}[{i}]"
+            if ref["name"] != got["name"]:
+                if names.count(ref["name"]) > 1 and got["name"] == ref["name"] + " #1":
+                    renamed.append(dict(path=path, original=ref["name"], observed=got["name"]))
+                else:
+                    differences.append(path + ".name")
+            keys = ["visible", "opacity"]
+            if ("children" in ref) != ("children" in got):
+                differences.append(path + ".type")
+                continue
+            if "children" in ref:
+                counts["groups"] += 1
+                counts["hidden_groups"] += int(not ref["visible"])
+                walk(ref["children"], got["children"], path + ".children")
+            else:
+                counts["rasters"] += 1
+                keys.extend(("left", "top", "width", "height", "rgba"))
+            differences.extend(path + "." + k for k in keys if ref[k] != got[k])
+            if "mask" in ref:
+                counts["masks"] += 1
+                if got.get("mask") != expected_mask(ref):
+                    differences.append(path + ".mask")
+            elif "mask" in got:
+                differences.append(path + ".unexpected_mask")
+
+    walk(expected["layers"], actual["layers"], "layers")
+    return dict(**counts, duplicate_renames=renamed, differences=differences,
+                exact=not differences and not renamed)
+
+
+def gimp(path, doc, *, tree):
     with tempfile.TemporaryDirectory() as folder:
         output = Path(folder) / "layers.json"
         subprocess.run([sys.executable, str(Path(__file__).with_name("gimp_adapter.py")),
                         "read", str(path), str(output)], timeout=60, check=True)
-        return compare_layers(doc, json.loads(output.read_text(encoding="utf-8")))
+        actual = json.loads(output.read_text(encoding="utf-8"))
+        if tree:
+            return compare_tree(doc, actual)
+        return compare_layers(doc, actual)
 
 
 def cases(root):
@@ -56,7 +115,7 @@ def cases(root):
             yield root / "flat" / f"{name}-{writer}.psd", bytes.fromhex(doc["composite"]), doc
     for name, doc in documents(root):
         image = compose((doc["width"], doc["height"]), doc["layers"], bottom_first=True)
-        yield root / "verified" / f"{name}.psd", image.tobytes(), None
+        yield root / "verified" / f"{name}.psd", image.tobytes(), doc
 
 
 def main():
@@ -67,21 +126,21 @@ def main():
     versions = {tool: subprocess.check_output([tool, "--version"], text=True, timeout=20).splitlines()[0]
                 for tool in (["magick", "gimp"] if args.gimp else ["magick"])}
     rows = []
-    for path, expected, flat in cases(args.root):
+    for path, expected, doc in cases(args.root):
         digest = sha256(path.read_bytes()).hexdigest()
         row = dict(file=path.relative_to(args.root).as_posix(), sha256=digest)
         rows.append(row)
         try:
             row["direct8"] = magick(path, expected, 8)
             row["rounded16"] = magick(path, expected, 16)
-            if flat and args.gimp:
-                row["gimp"] = gimp(path, flat)
+            if args.gimp:
+                row["gimp"] = gimp(path, doc, tree=path.parent.name == "verified")
             row["passed"] = (row["rounded16"]["passed"] and not row.get("gimp", {}).get("differences")
                              and digest == sha256(path.read_bytes()).hexdigest())
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             row.update(passed=False, error=str(exc))
     passed = (len(rows) == 14 and all(r["passed"] for r in rows)
-              and (not args.gimp or sum("gimp" in r for r in rows) == 6))
+              and (not args.gimp or sum("gimp" in r for r in rows) == 14))
     report = dict(versions=versions, files=rows, gimp_requested=args.gimp, passed=passed)
     (args.root / "external-readers.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report))
