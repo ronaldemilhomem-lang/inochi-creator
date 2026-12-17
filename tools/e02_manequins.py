@@ -140,14 +140,15 @@ def corpo(medidas: dict) -> tuple[dict, dict]:
     r_olho = 0.06 * H * m["olhos_tamanho"]
     for lado, s in (("e", 1), ("d", -1)):
         x = s * 0.42 * cx
-        z = 0.55 * H * math.sqrt(max(0.0, 1 - (x / cx) ** 2 - ((olho_y - queixo - H / 2) / (H / 2)) ** 2))
+        z = na_cabeca(x, olho_y, cx, H, queixo)
         partes[f"olho_{lado}"] = ((x, olho_y, z), (r_olho, r_olho * 1.2, r_olho * 0.4), 0.0)
         marcos[f"olho_{lado}"] = (x, olho_y, z)
         marcos[f"orelha_{lado}"] = (s * cx, queixo + 0.5 * H, 0.0)
     marcos["topo"] = (0.0, topo, 0.0)
-    marcos["queixo"] = (0.0, queixo, 0.25 * H)
-    marcos["nariz"] = (0.0, queixo + 0.3 * H, 0.55 * H * 0.9)
-    marcos["boca"] = (0.0, queixo + 0.15 * H, 0.55 * H * 0.75)
+    # rosto na superfície da cabeça (as guias da E04 passam por eles)
+    for nome, fy in (("queixo", 0.05), ("boca", 0.15), ("nariz", 0.3)):
+        y = queixo + fy * H
+        marcos[nome] = (0.0, y, na_cabeca(0.0, y, cx, H, queixo))
     partes["pescoco"] = ((0.0, (queixo + base_pescoco) / 2 + 0.05 * H, 0.0),
                          (0.18 * H, max(pescoco(m) * H, 0.1 * H) / 2 + 0.1 * H, 0.18 * H), 0.0)
     # tronco: peito do pescoço até 55% do tronco, cintura no meio, quadril embaixo
@@ -179,6 +180,11 @@ def corpo(medidas: dict) -> tuple[dict, dict]:
         partes[f"pe_{lado}"] = ((q[0], 0.04 * H, 0.1 * H), (rp * 0.7, 0.04 * H, 0.2 * H), 0.0)
         marcos[f"quadril_{lado}"], marcos[f"joelho_{lado}"], marcos[f"tornozelo_{lado}"] = q, joe, tor
     return partes, marcos
+
+
+def na_cabeca(x: float, y: float, cx: float, H: float, queixo: float) -> float:
+    """z da frente da cabeça (elipsoide de semi-eixos cx, H/2 e 0.55 H) no ponto (x, y)."""
+    return 0.55 * H * math.sqrt(max(0.0, 1 - (x / cx) ** 2 - ((y - queixo - H / 2) / (H / 2)) ** 2))
 
 
 def _meio(a, b):

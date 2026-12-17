@@ -90,6 +90,8 @@ jobs:
         run: python tools/e02_manequins.py
       - name: E03 (rascunho) - convencao X/Y/Z igual a P10 e P11, limites e reset
         run: python tools/e03_controles.py
+      - name: E04 (rascunho) - guias anatomicas passam pelos marcos em varias poses
+        run: python tools/e04_guias.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
