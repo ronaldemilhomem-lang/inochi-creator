@@ -97,15 +97,35 @@ def compare_tree(expected, actual):
                 exact=not differences and not renamed)
 
 
-def gimp(path, doc, *, tree):
+def projection_metrics(expected, actual, *, swatches=False):
+    pixels = bytes.fromhex(actual["projection"])
+    metrics = appearance_metrics(expected, pixels)
+    metrics["sha256"] = sha256(pixels).hexdigest()
+    alpha = np.frombuffer(pixels, dtype="u1")[3::4].astype(np.int16)
+    metrics["alpha_max_delta"] = int(np.abs(alpha - np.frombuffer(expected, dtype="u1")[3::4]).max())
+    if swatches:
+        if (actual["width"], actual["height"]) != (3, 1) or len(actual["layers"]) != 4:
+            raise ValueError("Controle de modos de mistura incompatível.")
+        samples = {}
+        for i, name in enumerate(("multiply", "screen", "hue")):
+            layer = actual["layers"][2-i]
+            ref, got = expected[4*i:4*i+4], pixels[4*i:4*i+4]
+            samples[name] = dict(mode=layer["mode"], blend_space=layer["blend_space"],
+                                 composite_space=layer["composite_space"],
+                                 expected=list(ref), observed=list(got), exact=ref == got)
+        metrics["swatches"] = samples
+    return metrics
+
+
+def gimp(path, doc, expected, *, tree):
     with tempfile.TemporaryDirectory() as folder:
         output = Path(folder) / "layers.json"
         subprocess.run([sys.executable, str(Path(__file__).with_name("gimp_adapter.py")),
                         "read", str(path), str(output)], timeout=60, check=True)
         actual = json.loads(output.read_text(encoding="utf-8"))
-        if tree:
-            return compare_tree(doc, actual)
-        return compare_layers(doc, actual)
+        report = compare_tree(doc, actual) if tree else compare_layers(doc, actual)
+        report["render"] = projection_metrics(expected, actual, swatches=path.name == "preview-blends.psd")
+        return report
 
 
 def cases(root):
@@ -116,6 +136,30 @@ def cases(root):
     for name, doc in documents(root):
         image = compose((doc["width"], doc["height"]), doc["layers"], bottom_first=True)
         yield root / "verified" / f"{name}.psd", image.tobytes(), doc
+
+
+def render_summary(rows):
+    """Report strict visual parity independently from the structural checks."""
+    renders = [row["gimp"]["render"] for row in rows if "gimp" in row]
+    matched = sum(r["passed"] for r in renders)
+    return dict(checked=len(renders), matched=matched,
+                passed=len(renders) == 14 and matched == len(renders))
+
+
+def within_render_baseline(filename, render):
+    """Only tolerate the specific GIMP 3.0.4 deviations measured in the pilot."""
+    if filename == "verified/preview-blends.psd":
+        samples = render["swatches"]
+        hue = samples["hue"]
+        return (samples["multiply"]["exact"] and samples["screen"]["exact"]
+                and (hue["exact"] or (hue["mode"] == "lch-hue"
+                     and hue["observed"] == [255, 133, 83, 255])))
+    alpha_counts = {"flat/camadas-ag-psd.psd": 5, "flat/camadas-photoshopapi.psd": 5,
+                    "verified/camadas.psd": 5, "verified/preview-normal.psd": 1,
+                    "verified/advanced-mask.psd": 1}
+    return (render["alpha_differences"] <= alpha_counts.get(filename, 0)
+            and render["alpha_max_delta"] <= 1 and render["background_rgb_max_delta"] <= 1
+            and render["opaque_rgb_differences"] == 0)
 
 
 def main():
@@ -134,7 +178,7 @@ def main():
             row["direct8"] = magick(path, expected, 8)
             row["rounded16"] = magick(path, expected, 16)
             if args.gimp:
-                row["gimp"] = gimp(path, doc, tree=path.parent.name == "verified")
+                row["gimp"] = gimp(path, doc, expected, tree=path.parent.name == "verified")
             row["passed"] = (row["rounded16"]["passed"] and not row.get("gimp", {}).get("differences")
                              and digest == sha256(path.read_bytes()).hexdigest())
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
@@ -142,6 +186,18 @@ def main():
     passed = (len(rows) == 14 and all(r["passed"] for r in rows)
               and (not args.gimp or sum("gimp" in r for r in rows) == 14))
     report = dict(versions=versions, files=rows, gimp_requested=args.gimp, passed=passed)
+    if args.gimp:
+        report["gimp_render"] = render_summary(rows)
+        # Keep measured incompatibilities visible. Fail CI on new discrepancies.
+        for row in rows:
+            if "gimp" not in row:
+                continue
+            render = row["gimp"]["render"]
+            compatible = within_render_baseline(row["file"], render)
+            row["within_render_baseline"] = compatible
+            row["passed"] = row["passed"] and compatible
+            passed = passed and compatible
+        report["passed"] = passed
     (args.root / "external-readers.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report))
     return 0 if passed else 1

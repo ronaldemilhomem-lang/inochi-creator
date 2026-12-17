@@ -61,3 +61,58 @@ class GimpTreeTests(unittest.TestCase):
         for value in (mask, None, dict(mask, enabled=False), dict(mask, gray="00ac")):
             actual = dict(self.got, children=[self.got["children"][0], dict(self.layer, mask=value)])
             self.assertEqual(self.compare(actual)["exact"], value == mask)
+
+
+class GimpProjectionTests(unittest.TestCase):
+    def setUp(self):
+        self.expected = bytes.fromhex("204040ffa0c0ffffff6a6aff")
+        self.actual = dict(width=3, height=1, projection=self.expected.hex(),
+                           layers=[dict(mode=mode, blend_space="auto", composite_space="auto")
+                                   for mode in ("hsv-hue", "screen", "multiply", "normal")])
+
+    def test_swatches_follow_front_first_gimp_order(self):
+        from external_readers import projection_metrics
+        report = projection_metrics(self.expected, self.actual, swatches=True)
+        self.assertTrue(report["passed"])
+        self.assertEqual(report["swatches"]["multiply"]["mode"], "multiply")
+        self.assertEqual(report["swatches"]["screen"]["observed"], [160, 192, 255, 255])
+        self.assertEqual(report["swatches"]["hue"]["mode"], "hsv-hue")
+
+    def test_hue_difference_is_not_hidden(self):
+        from external_readers import projection_metrics
+        self.actual["projection"] = self.expected[:8].hex() + "ff0000ff"
+        report = projection_metrics(self.expected, self.actual, swatches=True)
+        self.assertFalse(report["passed"])
+        self.assertEqual(report["pixels_over_one_level"], 1)
+        self.assertFalse(report["swatches"]["hue"]["exact"])
+        self.assertTrue(report["swatches"]["screen"]["exact"])
+
+    def test_bad_projection_fails(self):
+        from external_readers import projection_metrics
+        for bad in (dict(self.actual, layers=[]), dict(self.actual, width=1),
+                    dict(self.actual, projection="00")):
+            with self.assertRaises(ValueError):
+                projection_metrics(self.expected, bad, swatches=True)
+
+    def test_alpha_drift_is_measured_without_relaxing_strict_result(self):
+        from external_readers import projection_metrics, render_summary
+        report = projection_metrics(bytes([1, 2, 3, 127]), dict(projection="01020380"))
+        self.assertEqual(report["alpha_max_delta"], 1)
+        self.assertFalse(report["passed"])
+        rows = [dict(gimp=dict(render=report))] * 14
+        self.assertEqual(render_summary(rows), dict(checked=14, matched=0, passed=False))
+        self.assertFalse(render_summary([])["passed"])
+
+    def test_known_hue_does_not_excuse_other_changes(self):
+        from external_readers import projection_metrics, within_render_baseline
+        name = "verified/preview-blends.psd"
+        self.actual["projection"] = self.expected[:8].hex() + "ff8553ff"
+        self.actual["layers"][0]["mode"] = "lch-hue"
+        report = projection_metrics(self.expected, self.actual, swatches=True)
+        self.assertFalse(report["passed"])
+        self.assertTrue(within_render_baseline(name, report))
+        report["swatches"]["multiply"]["exact"] = False
+        self.assertFalse(within_render_baseline(name, report))
+        report["swatches"]["multiply"]["exact"] = True
+        report["swatches"]["hue"]["observed"][1] += 1
+        self.assertFalse(within_render_baseline(name, report))
