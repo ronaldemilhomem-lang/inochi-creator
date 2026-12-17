@@ -14,8 +14,8 @@ no mundo é R_corpo · R_cabeca. O que fica aqui:
 - `matriz` e `angulos` (ida e volta, com o caso de Y = ±90°, em que X e Z se confundem);
 - limites editáveis dentro de um teto fixo; valor fora do limite é preso e **avisado**;
 - reset de um eixo, de um grupo ou de tudo;
-- passo do teclado (1°, 5° com Shift) e mapeamento linear para os parâmetros do Inochi2D
-  (`cabeca.angulo_x`... da D01);
+- passo do teclado (1°, 5° com Shift) e posição normalizada do controle (o limite vira o fim
+  do slider); o valor dos parâmetros do modelo é da E06 (L05: 30°/20°/30°), não daqui;
 - salvar e carregar com versão.
 
 Uso: python tools/e03_controles.py     (confere a convenção contra a P10 e a P11)
@@ -38,7 +38,7 @@ EIXOS = ("x", "y", "z")
 GRUPOS = ("cabeca", "corpo")
 # teto fixo (o usuário não passa disso) e limite padrão (editável dentro do teto)
 TETO = {"cabeca": {"x": 90.0, "y": 60.0, "z": 45.0}, "corpo": {"x": 45.0, "y": 30.0, "z": 30.0}}
-PADRAO = {"cabeca": {"x": [-60.0, 60.0], "y": [-30.0, 30.0], "z": [-25.0, 25.0]},
+PADRAO = {"cabeca": {"x": [-60.0, 60.0], "y": [-30.0, 30.0], "z": [-30.0, 30.0]},
           "corpo": {"x": [-30.0, 30.0], "y": [-15.0, 15.0], "z": [-15.0, 15.0]}}
 PASSO = {"normal": 1.0, "shift": 5.0}
 PARAMETRO = {(g, e): f"{g}.angulo_{e}" for g in GRUPOS for e in EIXOS}
@@ -141,7 +141,8 @@ def cabeca_no_mundo(est: dict):
 
 
 def para_parametro(est: dict, grupo: str, eixo: str, faixa_param=(-1.0, 1.0)) -> float:
-    """Ângulo -> valor do parâmetro do Inochi2D, linear: o limite vira o extremo da faixa."""
+    """Ângulo -> posição normalizada do controle (o limite vira o extremo). Para o valor do
+    parâmetro do modelo use a E06 (tools/e06_sincronizar.py), que segue a L05."""
     lo, hi = est["limites"][grupo][eixo]
     v = est["valores"][grupo][eixo]
     pl, ph = faixa_param

@@ -134,7 +134,7 @@ class Persistencia(unittest.TestCase):
         e = m.novo()
         e["valores"]["cabeca"]["z"] = 80.0
         e2, av = m.carregar(m.salvar(e))
-        self.assertEqual(e2["valores"]["cabeca"]["z"], 25.0)
+        self.assertEqual(e2["valores"]["cabeca"]["z"], 30.0)
         self.assertTrue(av)
         e["versao"] = 7
         with self.assertRaisesRegex(ValueError, "versão"):

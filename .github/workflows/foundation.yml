@@ -94,6 +94,8 @@ jobs:
         run: python tools/e04_guias.py
       - name: E05 (rascunho) - sobreposicao alinhada por pontos com erro medido
         run: python tools/e05_sobreposicao.py
+      - name: E06 (rascunho) - sincronizacao L05 (30 graus de giro = parametro 1,0)
+        run: python tools/e06_sincronizar.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido

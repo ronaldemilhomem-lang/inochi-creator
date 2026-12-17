@@ -26,19 +26,20 @@ feitas sem olhar esta: a da cabeça de teste da P10 e a do rastreamento da P11.
 |---|---|---|---|
 | cabeça | X | ±60° | ±90° |
 | cabeça | Y | ±30° | ±60° |
-| cabeça | Z | ±25° | ±45° |
+| cabeça | Z | ±30° | ±45° |
 | corpo | X | ±30° | ±45° |
 | corpo | Y | ±15° | ±30° |
 | corpo | Z | ±15° | ±30° |
 
-- O limite padrão vem da grade de poses da P11. O usuário pode mudar o limite, mas não passar do
+- O limite padrão vem da grade de poses da P11. O Z da cabeça subiu de ±25° para ±30° na E06,
+  para o parâmetro Z poder chegar a 1,0 (L05: inclinação ÷ 30°). O usuário pode mudar o limite, mas não passar do
   teto.
 - Valor fora do limite (slider, teclado, arquivo, parâmetro) é preso no limite **com aviso**.
 - Teclado: 1° por toque, 5° com Shift.
 - Reset de um eixo, de um grupo ou de tudo volta para 0°. O reset não mexe nos limites, e eles
   têm reset próprio.
-- Parâmetros do Inochi2D (`cabeca.angulo_x`... da D01): linear, e o limite vira o extremo da
-  faixa do parâmetro, também quando o limite não é simétrico.
+- Posição do controle: linear, e o limite vira o fim do slider, também quando o limite não é
+  simétrico. O valor dos parâmetros do modelo segue a L05 e fica na E06.
 - Salvar e carregar com versão. Arquivo com valor fora do limite carrega preso e avisa.
 
 ## Achado
