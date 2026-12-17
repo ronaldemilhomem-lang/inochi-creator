@@ -1,0 +1,695 @@
+{
+ "nota": "Fixtures escritas à mão para a R03 (meta inicial de 90%). Lado = do personagem: à esquerda de quem olha é o direito. Largura do modelo 1000 px. Não substituem modelos reais de artistas (medir na D01 com os modelos da P02/P04). O grupo 'dificil' foi escrito depois do dicionário e não foi usado para ajustá-lo.",
+ "camadas": [
+  {
+   "caminho": "Rosto/Olho esquerdo",
+   "grupo": "padrao_pt",
+   "esperado": {
+    "papel": "olho",
+    "lado": "esq"
+   },
+   "centro_x": 600,
+   "largura": 1000
+  },
+  {
+   "caminho": "Rosto/Olho direito",
+   "grupo": "padrao_pt",
+   "esperado": {
+    "papel": "olho",
+    "lado": "dir"
+   },
+   "centro_x": 400,
+   "largura": 1000
+  },
+  {
+   "caminho": "Rosto/Sobrancelha_E",
+   "grupo": "padrao_pt",
+   "esperado": {
+    "papel": "sobrancelha",
+    "lado": "esq"
+   },
+   "centro_x": 600,
+   "largura": 1000
+  },
+  {
+   "caminho": "Rosto/Sobrancelha_D",
+   "grupo": "padrao_pt",
+   "esperado": {
+    "papel": "sobrancelha",
+    "lado": "dir"
+   },
+   "centro_x": 400,
+   "largura": 1000
+  },
+  {
+   "caminho": "Rosto/Boca",
+   "grupo": "padrao_pt",
+   "esperado": {
+    "papel": "boca",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "Rosto/Nariz",
+   "grupo": "padrao_pt",
+   "esperado": {
+    "papel": "nariz",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "Cabelo/Franja",
+   "grupo": "padrao_pt",
+   "esperado": {
+    "papel": "cabelo_frente",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "Cabelo/Cabelo de trás",
+   "grupo": "padrao_pt",
+   "esperado": {
+    "papel": "cabelo_tras",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "Corpo/Braço esquerdo",
+   "grupo": "padrao_pt",
+   "esperado": {
+    "papel": "braco",
+    "lado": "esq"
+   },
+   "centro_x": 700,
+   "largura": 1000
+  },
+  {
+   "caminho": "Corpo/Pescoço",
+   "grupo": "padrao_pt",
+   "esperado": {
+    "papel": "pescoco",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "Rosto/Íris D",
+   "grupo": "padrao_pt",
+   "esperado": {
+    "papel": "iris",
+    "lado": "dir"
+   },
+   "centro_x": 400,
+   "largura": 1000
+  },
+  {
+   "caminho": "Rosto/Pálpebra E",
+   "grupo": "padrao_pt",
+   "esperado": {
+    "papel": "palpebra",
+    "lado": "esq"
+   },
+   "centro_x": 600,
+   "largura": 1000
+  },
+  {
+   "caminho": "Head/Eye_L",
+   "grupo": "padrao_en",
+   "esperado": {
+    "papel": "olho",
+    "lado": "esq"
+   },
+   "centro_x": 600,
+   "largura": 1000
+  },
+  {
+   "caminho": "Head/Eye_R",
+   "grupo": "padrao_en",
+   "esperado": {
+    "papel": "olho",
+    "lado": "dir"
+   },
+   "centro_x": 400,
+   "largura": 1000
+  },
+  {
+   "caminho": "Head/Brow L",
+   "grupo": "padrao_en",
+   "esperado": {
+    "papel": "sobrancelha",
+    "lado": "esq"
+   },
+   "centro_x": 600,
+   "largura": 1000
+  },
+  {
+   "caminho": "Head/Mouth",
+   "grupo": "padrao_en",
+   "esperado": {
+    "papel": "boca",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "Head/Teeth",
+   "grupo": "padrao_en",
+   "esperado": {
+    "papel": "dente",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "Head/Tongue",
+   "grupo": "padrao_en",
+   "esperado": {
+    "papel": "lingua",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "Hair/Front Hair",
+   "grupo": "padrao_en",
+   "esperado": {
+    "papel": "cabelo_frente",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "Hair/Back Hair",
+   "grupo": "padrao_en",
+   "esperado": {
+    "papel": "cabelo_tras",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "Hair/Side Hair R",
+   "grupo": "padrao_en",
+   "esperado": {
+    "papel": "cabelo_lado",
+    "lado": "dir"
+   },
+   "centro_x": 350,
+   "largura": 1000
+  },
+  {
+   "caminho": "Body/Body",
+   "grupo": "padrao_en",
+   "esperado": {
+    "papel": "corpo",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "Head/Iris_R",
+   "grupo": "padrao_en",
+   "esperado": {
+    "papel": "iris",
+    "lado": "dir"
+   },
+   "centro_x": 400,
+   "largura": 1000
+  },
+  {
+   "caminho": "Head/Eyelash_L",
+   "grupo": "padrao_en",
+   "esperado": {
+    "papel": "cilio",
+    "lado": "esq"
+   },
+   "centro_x": 600,
+   "largura": 1000
+  },
+  {
+   "caminho": "Head/Blush",
+   "grupo": "padrao_en",
+   "esperado": {
+    "papel": "bochecha",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "顔/目 左",
+   "grupo": "ja",
+   "esperado": {
+    "papel": "olho",
+    "lado": "esq"
+   },
+   "centro_x": 600,
+   "largura": 1000
+  },
+  {
+   "caminho": "顔/目 右",
+   "grupo": "ja",
+   "esperado": {
+    "papel": "olho",
+    "lado": "dir"
+   },
+   "centro_x": 400,
+   "largura": 1000
+  },
+  {
+   "caminho": "顔/口",
+   "grupo": "ja",
+   "esperado": {
+    "papel": "boca",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "顔/眉 右",
+   "grupo": "ja",
+   "esperado": {
+    "papel": "sobrancelha",
+    "lado": "dir"
+   },
+   "centro_x": 400,
+   "largura": 1000
+  },
+  {
+   "caminho": "髪/前髪",
+   "grupo": "ja",
+   "esperado": {
+    "papel": "cabelo_frente",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "髪/後ろ髪",
+   "grupo": "ja",
+   "esperado": {
+    "papel": "cabelo_tras",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "顔/白目 左",
+   "grupo": "ja",
+   "esperado": {
+    "papel": "branco_olho",
+    "lado": "esq"
+   },
+   "centro_x": 600,
+   "largura": 1000
+  },
+  {
+   "caminho": "体",
+   "grupo": "ja",
+   "esperado": {
+    "papel": "corpo",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "顔/瞳_hidari",
+   "grupo": "ja",
+   "esperado": {
+    "papel": "iris",
+    "lado": "esq"
+   },
+   "centro_x": 600,
+   "largura": 1000
+  },
+  {
+   "caminho": "kao/me_migi",
+   "grupo": "ja",
+   "esperado": {
+    "papel": "olho",
+    "lado": "dir"
+   },
+   "centro_x": 400,
+   "largura": 1000
+  },
+  {
+   "caminho": "Eye L/ArtMesh12",
+   "grupo": "grupos",
+   "esperado": {
+    "papel": "olho",
+    "lado": "esq"
+   },
+   "centro_x": 600,
+   "largura": 1000
+  },
+  {
+   "caminho": "Eye L/ArtMesh13",
+   "grupo": "grupos",
+   "esperado": {
+    "papel": "olho",
+    "lado": "esq"
+   },
+   "centro_x": 600,
+   "largura": 1000
+  },
+  {
+   "caminho": "Mouth/Layer 3",
+   "grupo": "grupos",
+   "esperado": {
+    "papel": "boca",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "Cabelo/Mecha 2",
+   "grupo": "grupos",
+   "esperado": {
+    "papel": "cabelo",
+    "lado": null
+   },
+   "centro_x": 520,
+   "largura": 1000
+  },
+  {
+   "caminho": "Corpo/Braço D/Camada 7",
+   "grupo": "grupos",
+   "esperado": {
+    "papel": "braco",
+    "lado": "dir"
+   },
+   "centro_x": 250,
+   "largura": 1000
+  },
+  {
+   "caminho": "olhoE",
+   "grupo": "fora_do_padrao",
+   "esperado": {
+    "papel": "olho",
+    "lado": "esq"
+   },
+   "centro_x": 600,
+   "largura": 1000
+  },
+  {
+   "caminho": "eyeR_white",
+   "grupo": "fora_do_padrao",
+   "esperado": {
+    "papel": "olho",
+    "lado": "dir"
+   },
+   "centro_x": 400,
+   "largura": 1000
+  },
+  {
+   "caminho": "Mouth_Open_1",
+   "grupo": "fora_do_padrao",
+   "esperado": {
+    "papel": "boca",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "MouthClosed",
+   "grupo": "fora_do_padrao",
+   "esperado": {
+    "papel": "boca",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "LeftEyebrow",
+   "grupo": "fora_do_padrao",
+   "esperado": {
+    "papel": "sobrancelha",
+    "lado": "esq"
+   },
+   "centro_x": 600,
+   "largura": 1000
+  },
+  {
+   "caminho": "hair_front_02",
+   "grupo": "fora_do_padrao",
+   "esperado": {
+    "papel": "cabelo_frente",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "EYE-L-iris",
+   "grupo": "fora_do_padrao",
+   "esperado": {
+    "papel": "iris",
+    "lado": "esq"
+   },
+   "centro_x": 600,
+   "largura": 1000
+  },
+  {
+   "caminho": "sobrancelhaD",
+   "grupo": "fora_do_padrao",
+   "esperado": {
+    "papel": "sobrancelha",
+    "lado": "dir"
+   },
+   "centro_x": 400,
+   "largura": 1000
+  },
+  {
+   "caminho": "BODY",
+   "grupo": "fora_do_padrao",
+   "esperado": {
+    "papel": "corpo",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "cabelo trás 2",
+   "grupo": "fora_do_padrao",
+   "esperado": {
+    "papel": "cabelo_tras",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "Rosto/Olho",
+   "grupo": "assimetrico",
+   "esperado": {
+    "papel": "olho",
+    "lado": "dir"
+   },
+   "centro_x": 380,
+   "largura": 1000
+  },
+  {
+   "caminho": "Rosto/Olho (2)",
+   "grupo": "assimetrico",
+   "esperado": {
+    "papel": "olho",
+    "lado": "esq"
+   },
+   "centro_x": 640,
+   "largura": 1000
+  },
+  {
+   "caminho": "Head/Ear",
+   "grupo": "assimetrico",
+   "esperado": {
+    "papel": "orelha",
+    "lado": "esq"
+   },
+   "centro_x": 820,
+   "largura": 1000
+  },
+  {
+   "caminho": "Head/Eyebrow",
+   "grupo": "assimetrico",
+   "esperado": {
+    "papel": "sobrancelha",
+    "lado": "dir"
+   },
+   "centro_x": 360,
+   "largura": 1000
+  },
+  {
+   "caminho": "Arm",
+   "grupo": "assimetrico",
+   "esperado": {
+    "papel": "braco",
+    "lado": "esq"
+   },
+   "centro_x": 760,
+   "largura": 1000
+  },
+  {
+   "caminho": "Layer 12",
+   "grupo": "sem_papel",
+   "esperado": {
+    "papel": null,
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "Camada 3",
+   "grupo": "sem_papel",
+   "esperado": {
+    "papel": null,
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "Effects/Sparkle",
+   "grupo": "sem_papel",
+   "esperado": {
+    "papel": null,
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "Fundo",
+   "grupo": "sem_papel",
+   "esperado": {
+    "papel": null,
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "Pupil highlight L",
+   "grupo": "dificil",
+   "esperado": {
+    "papel": "iris",
+    "lado": "esq"
+   },
+   "centro_x": 600,
+   "largura": 1000
+  },
+  {
+   "caminho": "EyeSmile_R",
+   "grupo": "dificil",
+   "esperado": {
+    "papel": "olho",
+    "lado": "dir"
+   },
+   "centro_x": 400,
+   "largura": 1000
+  },
+  {
+   "caminho": "olho fechado esq",
+   "grupo": "dificil",
+   "esperado": {
+    "papel": "olho",
+    "lado": "esq"
+   },
+   "centro_x": 600,
+   "largura": 1000
+  },
+  {
+   "caminho": "Hairband",
+   "grupo": "dificil",
+   "esperado": {
+    "papel": "roupa",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "Earring L",
+   "grupo": "dificil",
+   "esperado": {
+    "papel": "orelha",
+    "lado": "esq"
+   },
+   "centro_x": 620,
+   "largura": 1000
+  },
+  {
+   "caminho": "Mouth Line",
+   "grupo": "dificil",
+   "esperado": {
+    "papel": "boca",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "Face/Shadow",
+   "grupo": "dificil",
+   "esperado": {
+    "papel": "cabeca",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "Head/Hair/Ahoge",
+   "grupo": "dificil",
+   "esperado": {
+    "papel": "cabelo",
+    "lado": null
+   },
+   "centro_x": 500,
+   "largura": 1000
+  },
+  {
+   "caminho": "目のハイライト右",
+   "grupo": "dificil",
+   "esperado": {
+    "papel": "iris",
+    "lado": "dir"
+   },
+   "centro_x": 400,
+   "largura": 1000
+  },
+  {
+   "caminho": "Eye_L (copy)",
+   "grupo": "dificil",
+   "esperado": {
+    "papel": "olho",
+    "lado": "esq"
+   },
+   "centro_x": 600,
+   "largura": 1000
+  }
+ ]
+}

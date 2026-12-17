@@ -72,6 +72,8 @@ jobs:
         run: python tools/c05_densidade.py check
       - name: C06 (rascunho) - lacunas do validador de malha batem com o codigo
         run: python tools/c06_malha.py check
+      - name: D01 (rascunho) - reconhecimento de camadas atinge a meta e nao erra com confianca alta
+        run: python tools/d01_associar.py check
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
