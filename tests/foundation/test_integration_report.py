@@ -1,16 +1,19 @@
 """A zero process exit or green summary must not hide incomplete integration evidence."""
 import copy
+import hashlib
+import json
+import tempfile
 from pathlib import Path
 import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from run_integration_tests import CASE_IDS, TRACKING_IDS, suite_failures
+from run_integration_tests import CASE_IDS, TRACKING_IDS, read_suite, suite_failures
 
 
 def valid():
-    return {"result": "aprovado", "passed": len(CASE_IDS), "failed": 0,
+    return {"stage": "Q03", "result": "aprovado", "passed": len(CASE_IDS), "failed": 0,
             "cases": [{"id": case, "passed": True, "native_live_after": 0} for case in CASE_IDS]}
 
 
@@ -44,7 +47,7 @@ class TrackingReport(unittest.TestCase):
     """Incrementos de rastreio (IR01-IR12): sem objetos nativos, mas o mesmo rigor no resumo."""
 
     def valid(self):
-        return {"result": "aprovado", "passed": len(TRACKING_IDS), "failed": 0,
+        return {"stage": "Q03", "result": "aprovado", "increment": "rastreio", "passed": len(TRACKING_IDS), "failed": 0,
                 "cases": [{"id": case, "passed": True} for case in TRACKING_IDS]}
 
     def test_complete(self):
@@ -66,3 +69,48 @@ class TrackingReport(unittest.TestCase):
         self.assertTrue(suite_failures(valid(), TRACKING_IDS, native=False))
 
 
+class ReportIntegrity(unittest.TestCase):
+    def test_bad_case_shapes(self):
+        for bad in (None, 1, {}, {"id": []}, {"id": None}):
+            report = valid()
+            report["cases"][0] = bad
+            self.assertTrue(suite_failures(report))
+
+    def test_wrong_stage_or_increment(self):
+        r = valid()
+        r["stage"] = "Q02"
+        self.assertTrue(suite_failures(r))
+        r = TrackingReport().valid()
+        del r["increment"]
+        self.assertTrue(suite_failures(r, TRACKING_IDS, native=False))
+
+    def test_invalid_counters(self):
+        for value in (False, 0.0, "0", None):
+            r = valid()
+            r["failed"] = value
+            self.assertTrue(suite_failures(r))
+            r = valid()
+            r["cases"][0]["native_live_after"] = value
+            self.assertTrue(suite_failures(r))
+        r = valid()
+        r["passed"] = float(len(CASE_IDS))
+        self.assertTrue(suite_failures(r))
+
+    def test_damaged_report_preserves_other_suite(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cases.json"
+            raw = json.dumps(valid()).encode()
+            path.write_bytes(raw)
+            for bad in (None, b"{", b"\xff", b"[]", b'{"passed":0,"passed":12}', b'{"ms":NaN}'):
+                report = {"failures": []}
+                read_suite(path, report, "suite", CASE_IDS, True)
+                self.assertFalse(report["failures"])
+                self.assertEqual(report["suite_sha256"]["suite"], hashlib.sha256(raw).hexdigest())
+                tracker = path.with_name("rastreio.json")
+                if bad is not None:
+                    tracker.write_bytes(bad)
+                read_suite(tracker, report, "tracking_suite", TRACKING_IDS, False)
+                self.assertTrue(report["failures"])
+                self.assertIsNone(report["tracking_suite"])
+                self.assertEqual(report["suite"], valid())
+                json.dumps(report, allow_nan=False)
