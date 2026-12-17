@@ -1,0 +1,374 @@
+{
+  "versions": {
+    "magick": "Version: ImageMagick 7.1.1-43 Q16 x86_64 22550 https://imagemagick.org",
+    "gimp": "GNU Image Manipulation Program version 3.0.4"
+  },
+  "files": [
+    {
+      "file": "flat/camadas-ag-psd.psd",
+      "sha256": "2d8a1b057391ca0aa4c486b620d93b01143990b61b4ac6b0301463c0ce7de5cf",
+      "direct8": {
+        "pixels": 1073,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 248,
+        "background_rgb_max_delta": 2,
+        "pixels_over_one_level": 146,
+        "passed": false
+      },
+      "rounded16": {
+        "pixels": 1073,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 248,
+        "background_rgb_max_delta": 1,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "gimp": {
+        "duplicate_renames": [],
+        "differences": [],
+        "exact": true
+      },
+      "passed": true
+    },
+    {
+      "file": "flat/camadas-photoshopapi.psd",
+      "sha256": "f2ea419d99c7e414b818a1b24e05d840e1ba9d7ba8167b8d22f93a8cb015fae8",
+      "direct8": {
+        "pixels": 1073,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 255,
+        "background_rgb_max_delta": 1,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "rounded16": {
+        "pixels": 1073,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 255,
+        "background_rgb_max_delta": 0,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "gimp": {
+        "duplicate_renames": [],
+        "differences": [],
+        "exact": true
+      },
+      "passed": true
+    },
+    {
+      "file": "flat/limites-ag-psd.psd",
+      "sha256": "347649babc87814d425d6753be2c771484ec86b1f603f1e5c95c11cb760ae4cd",
+      "direct8": {
+        "pixels": 527,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 170,
+        "background_rgb_max_delta": 1,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "rounded16": {
+        "pixels": 527,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 170,
+        "background_rgb_max_delta": 1,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "gimp": {
+        "duplicate_renames": [
+          {
+            "index": 2,
+            "original": "duplicada",
+            "observed": "duplicada #1"
+          }
+        ],
+        "differences": [],
+        "exact": false
+      },
+      "passed": true
+    },
+    {
+      "file": "flat/limites-photoshopapi.psd",
+      "sha256": "c1a550f4f5c7b6b1b9c6cba7d975755037370b11346ff3e0a3e6c94cdb4784a7",
+      "direct8": {
+        "pixels": 527,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 255,
+        "background_rgb_max_delta": 0,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "rounded16": {
+        "pixels": 527,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 255,
+        "background_rgb_max_delta": 0,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "gimp": {
+        "duplicate_renames": [
+          {
+            "index": 2,
+            "original": "duplicada",
+            "observed": "duplicada #1"
+          }
+        ],
+        "differences": [],
+        "exact": false
+      },
+      "passed": true
+    },
+    {
+      "file": "flat/nome-longo-ag-psd.psd",
+      "sha256": "c39248bbeb3be4c83f617bf8f00f89347550cd5825c94dd1f0a9c127c1f702f5",
+      "direct8": {
+        "pixels": 480,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 61,
+        "background_rgb_max_delta": 2,
+        "pixels_over_one_level": 3,
+        "passed": false
+      },
+      "rounded16": {
+        "pixels": 480,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 61,
+        "background_rgb_max_delta": 1,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "gimp": {
+        "duplicate_renames": [],
+        "differences": [],
+        "exact": true
+      },
+      "passed": true
+    },
+    {
+      "file": "flat/nome-longo-photoshopapi.psd",
+      "sha256": "26a5a11d49862feb74ed96dba0faa3a18c9f4efd09e2b78a5a2c1ac7b1fa2c0a",
+      "direct8": {
+        "pixels": 480,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 255,
+        "background_rgb_max_delta": 1,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "rounded16": {
+        "pixels": 480,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 255,
+        "background_rgb_max_delta": 0,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "gimp": {
+        "duplicate_renames": [],
+        "differences": [],
+        "exact": true
+      },
+      "passed": true
+    },
+    {
+      "file": "verified/camadas.psd",
+      "sha256": "2d8a1b057391ca0aa4c486b620d93b01143990b61b4ac6b0301463c0ce7de5cf",
+      "direct8": {
+        "pixels": 1073,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 248,
+        "background_rgb_max_delta": 2,
+        "pixels_over_one_level": 146,
+        "passed": false
+      },
+      "rounded16": {
+        "pixels": 1073,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 248,
+        "background_rgb_max_delta": 1,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "passed": true
+    },
+    {
+      "file": "verified/limites.psd",
+      "sha256": "347649babc87814d425d6753be2c771484ec86b1f603f1e5c95c11cb760ae4cd",
+      "direct8": {
+        "pixels": 527,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 170,
+        "background_rgb_max_delta": 1,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "rounded16": {
+        "pixels": 527,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 170,
+        "background_rgb_max_delta": 1,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "passed": true
+    },
+    {
+      "file": "verified/nome-longo.psd",
+      "sha256": "c39248bbeb3be4c83f617bf8f00f89347550cd5825c94dd1f0a9c127c1f702f5",
+      "direct8": {
+        "pixels": 480,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 61,
+        "background_rgb_max_delta": 2,
+        "pixels_over_one_level": 3,
+        "passed": false
+      },
+      "rounded16": {
+        "pixels": 480,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 61,
+        "background_rgb_max_delta": 1,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "passed": true
+    },
+    {
+      "file": "verified/preview-normal.psd",
+      "sha256": "5f963089bc3894a11e23a43b5fccf324bf72bf6686dc741ead1d9ae7a9c70611",
+      "direct8": {
+        "pixels": 1200,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 58,
+        "background_rgb_max_delta": 2,
+        "pixels_over_one_level": 1,
+        "passed": false
+      },
+      "rounded16": {
+        "pixels": 1200,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 58,
+        "background_rgb_max_delta": 1,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "passed": true
+    },
+    {
+      "file": "verified/preview-blends.psd",
+      "sha256": "63b772c3713d6c17fad7366806ffdb074acdc66897deaffa8ca516fe8b8ca0ab",
+      "direct8": {
+        "pixels": 3,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 0,
+        "background_rgb_max_delta": 0,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "rounded16": {
+        "pixels": 3,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 0,
+        "background_rgb_max_delta": 0,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "passed": true
+    },
+    {
+      "file": "verified/advanced-mask.psd",
+      "sha256": "020fb50054566c51bd295681f7030d4d89035225c097e990829738acb3ec1c39",
+      "direct8": {
+        "pixels": 1200,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 58,
+        "background_rgb_max_delta": 2,
+        "pixels_over_one_level": 1,
+        "passed": false
+      },
+      "rounded16": {
+        "pixels": 1200,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 58,
+        "background_rgb_max_delta": 1,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "passed": true
+    },
+    {
+      "file": "verified/mask-offset-white.psd",
+      "sha256": "2d3e80e17edef6b882c0036019e2958cd508b2eda37f505a88f00e75eed76050",
+      "direct8": {
+        "pixels": 1200,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 34,
+        "background_rgb_max_delta": 2,
+        "pixels_over_one_level": 1,
+        "passed": false
+      },
+      "rounded16": {
+        "pixels": 1200,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 34,
+        "background_rgb_max_delta": 1,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "passed": true
+    },
+    {
+      "file": "verified/advanced-no-mask.psd",
+      "sha256": "731c56a78e002e9ca558a4703b2c0c558143f5f3508f7672d1a520454ba53a3f",
+      "direct8": {
+        "pixels": 1200,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 4,
+        "background_rgb_max_delta": 2,
+        "pixels_over_one_level": 1,
+        "passed": false
+      },
+      "rounded16": {
+        "pixels": 1200,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 4,
+        "background_rgb_max_delta": 1,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "passed": true
+    }
+  ],
+  "gimp_requested": true,
+  "passed": true
+}

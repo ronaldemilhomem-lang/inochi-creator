@@ -278,3 +278,27 @@ leitura e o bloqueio de ZIP no leitor legado continuam ativos. Na matriz,
 a prévia dos dois gravadores precisa passar pela leitura do Pillow e do
 ag-psd. A composição RAW pode aumentar o tamanho do arquivo. Este caminho
 é restrito aos documentos RGB8 planos do piloto e não gera miniaturas.
+
+### Leitura externa após a correção da composição
+
+[Execução 50166291464](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/50166291464)
+e [relatório com hashes e diferenças](leitores-50166291464.json). O job Linux usa
+uma tela virtual no Debian 13. Para repetir com os mesmos aplicativos instalados,
+execute `xvfb-run -a python3 tools/p17/external_readers.py build/p17-results --gimp`
+após gerar a matriz. Sem `--gimp`, o relatório indica que só houve leitura das prévias.
+
+- GIMP 3.0.4 abriu os seis PSDs planos. Todas as 18 camadas mantiveram pixels,
+  ordem, posição, dimensões, visibilidade e opacidade. Em cada arquivo de limites,
+  o GIMP exibiu uma das camadas como `duplicada #1`. Esses dois casos ficam
+  com `exact=false`. A verificação admite o sufixo apenas em nomes duplicados
+  e exige igualdade dos demais campos. A árvore dos oito casos do exportador
+  não foi avaliada no GIMP nesta execução.
+- ImageMagick 7.1.1-43 Q16 leu a composição de 14 arquivos. Nos 14, a leitura
+  de 16 bits por canal arredondada para 8 respeitou o limite de um nível em
+  fundos preto e branco, com alfa e RGB opaco exatos. A saída direta de 8 bits
+  respeitou o mesmo limite em 6 arquivos e chegou a dois níveis nos outros 8.
+  O campo `passed` usa a leitura arredondada e a comparação de camadas quando
+  solicitada. A métrica `direct8` continua separada para mostrar essa diferença.
+
+A matriz usa arquivos sintéticos. Estes resultados não comprovam compatibilidade
+com projetos de artistas, Photoshop ou Krita.
