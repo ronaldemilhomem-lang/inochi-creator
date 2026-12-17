@@ -261,3 +261,20 @@ O teste de posição compara os retângulos gravados no PSD com os originais
 em 40 casos, incluindo camadas de um pixel, coordenadas negativas e camadas
 fora da tela. A matriz exige também que os três PSDs ZIP mantenham as
 posições. O teste não aprova a composição embutida do PhotoshopAPI.
+
+### Imagem incorporada pelo adaptador PhotoshopAPI
+
+Na execução 50163715609, os três PSDs planos desse gravador tinham apenas
+uma imagem RGB preta na composição. O adaptador agora gera o PSD em uma
+pasta temporária, recompõe as camadas do manifesto na ordem de desenho e
+grava a composição RAW em quatro planos. Os canais RGB recebem o fundo
+branco previsto para o armazenamento e o quarto plano mantém o alfa.
+O cabeçalho indica quatro canais e a contagem negativa de camadas sinaliza
+a transparência da composição.
+
+O adaptador compara os registros e hashes das camadas antes e depois,
+relê a composição com Pillow e só então substitui o destino. O orçamento de
+leitura e o bloqueio de ZIP no leitor legado continuam ativos. Na matriz,
+a prévia dos dois gravadores precisa passar pela leitura do Pillow e do
+ag-psd. A composição RAW pode aumentar o tamanho do arquivo. Este caminho
+é restrito aos documentos RGB8 planos do piloto e não gera miniaturas.

@@ -6,6 +6,7 @@ import sys
 
 import numpy as np
 import photoshopapi as api
+from embedded_preview import publish
 
 
 def write(source, target):
@@ -26,7 +27,7 @@ def write(source, target):
         image.center_x = layer["left"] + layer_width / 2
         image.center_y = layer["top"] + layer_height / 2
         doc.add_layer(image)
-    doc.write(target)
+    publish(source, target, doc.write)
 
 
 def read(source):

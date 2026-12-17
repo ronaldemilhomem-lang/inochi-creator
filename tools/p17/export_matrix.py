@@ -128,7 +128,7 @@ def main():
     a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=True)
     rows=[]
-    # Compare the old embedded previews using the new independent visible metric.
+    # Check both flat writers with Pillow and the ag-psd composite reader.
     baseline=[]
     zip_channels=[]
     for name in ("camadas","limites","nome-longo"):
@@ -139,7 +139,12 @@ def main():
             zip_channels.append(dict(case=name, error=f"{type(exc).__name__}: {exc}"))
         for writer in ("ag-psd","photoshopapi"):
             got=(a.fixtures/"flat"/f"{name}-{writer}-composite.hex").read_text(encoding="ascii")
-            baseline.append(dict(case=name,writer=writer,**appearance_metrics(bytes.fromhex(d["composite"]),bytes.fromhex(got))))
+            reference = bytes.fromhex(d["composite"])
+            expected = Image.frombytes("RGBA", (d["width"], d["height"]), reference)
+            with Image.open(a.fixtures/"flat"/f"{name}-{writer}.psd", formats=["PSD"]) as image:
+                independent = composite_metrics(expected, image)
+            baseline.append(dict(case=name, writer=writer, independent=independent,
+                                 **appearance_metrics(reference, bytes.fromhex(got))))
     for name,doc in documents(a.fixtures):
         target=a.output/f"{name}.psd"
         try:
@@ -155,6 +160,7 @@ def main():
         for r in rows
     )
     passed = passed and all(z.get("pixels_exact") and z["placement_exact"] for z in zip_channels)
+    passed = passed and all(b["passed"] and b["independent"]["passed"] for b in baseline)
     result = dict(baseline=baseline, zip_channels=zip_channels, files=rows, passed=passed)
     (a.output/"export-report.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(result,ensure_ascii=False))
