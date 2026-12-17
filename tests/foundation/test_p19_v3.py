@@ -222,7 +222,8 @@ with patch.object(b, 'tasklist_pid', return_value=123), patch.object(b.subproces
     def previa(self):
         proc = {"cpu_pct_do_pc": {"p95": 10}, "memoria_ws_mb_max": 350, "segundos_com_amostra": 25}
         s = {"rastreio": {"fps": 15, "ms_captura_ate_resultado": {"p95": 75}},
-             "editor": {"fps": 23, "falhas_envio": 0}, "editor_rc": 0, "rastreio_rc": 0,
+             "editor": {"fps": 23, "falhas_envio": 0,
+                        "spout": {"modo_cpu": True, "enviados": 40, "falhas": 0}}, "editor_rc": 0, "rastreio_rc": 0,
              "amostrador_rc": 0, "amostras": 25, "cpu_pc_pct": {"p95": 95, "n": 25},
              "processos": {"editor": dict(proc), "rastreio": dict(proc)},
              "gpu_contadores": True, "gpu3d_pc_pct": {"p95": 98, "n": 25},
@@ -335,6 +336,31 @@ with patch.object(b, 'tasklist_pid', return_value=123), patch.object(b.subproces
                     self.assertEqual(bench.main(args), 1)
                     self.assertEqual(falha.call_count, 1)
                 self.assertEqual(origem.read_bytes(), original)
+
+    def test_previa_exige_confirmacao_cpu(self):
+        for dado in (None, [], {}, {"modo_cpu": False}, {"modo_cpu": 1}, {"modo_cpu": "true"}):
+            with self.subTest(dado=dado):
+                s = self.previa()
+                s["editor"]["spout"] = dado
+                self.assertIn("Spout2 sem confirmação do modo CPU", bench.verificar_previa(s))
+
+    def test_previa_exige_envios_validos(self):
+        for campo, valor in (("enviados", 0), ("enviados", True), ("enviados", 0.5),
+                             ("falhas", 1), ("falhas", False), ("falhas", None),
+                             ("falhas_envio", False), ("falhas_envio", 1)):
+            with self.subTest(campo=campo, valor=valor):
+                s = self.previa()
+                e = s["editor"]
+                alvo = e if campo == "falhas_envio" else e["spout"]
+                alvo[campo] = valor
+                self.assertIn("editor/Spout2", bench.verificar_previa(s))
+
+    def test_retomada_nao_reutiliza_sessao_sem_modo_cpu(self):
+        anterior = self.fixture_parcial()
+        del anterior["sessoes"][0]["editor"]["spout"]["modo_cpu"]
+        validas, aberturas = bench.plano_retomada(anterior, self.fixture_parcial(), 3, 30)
+        self.assertEqual(validas, [])
+        self.assertEqual(aberturas, anterior["aberturas"])
 
     def test_preflight_fail_closed(self):
         self.assertIn("FPS e latência do rastreamento", bench.verificar_previa({}))

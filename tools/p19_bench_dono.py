@@ -165,7 +165,7 @@ def parar_processo(p):
 
 
 def verificar_previa(s, exigir_gpu=True, segundos=None, camera=False):
-    from analise import numero
+    from analise import erro_transporte_cpu, numero
     import math
     minimo = max(10, math.ceil((segundos or 0) * 0.9))
     r, e = s.get("rastreio") or {}, s.get("editor") or {}
@@ -177,10 +177,11 @@ def verificar_previa(s, exigir_gpu=True, segundos=None, camera=False):
         faltou.append("webcam sem detecção de rosto")
     if not numero(s.get("latencia_estimada_p95_ms"), 0):
         faltou.append("latência estimada sem intervalo do editor ou rastreamento")
-    if not numero(e.get("fps"), 0.001) or e.get("passos_com_falha") or e.get("falhas_envio") != 0:
+    if not numero(e.get("fps"), 0.001) or e.get("passos_com_falha"):
         faltou.append("editor/Spout2")
-    if (e.get("spout") or {}).get("modo_cpu") is False:
-        faltou.append("Spout2 fora do modo CPU canônico")
+    erro = erro_transporte_cpu(e)
+    if erro:
+        faltou.append(erro)
     if s.get("amostrador_parcial") or s.get("amostrador_erro"):
         faltou.append("coleta de recursos interrompida")
     if s.get("editor_rc") != 0 or s.get("rastreio_rc") != 0 or s.get("amostrador_rc") != 0:

@@ -7,6 +7,8 @@ import subprocess
 import sys
 import time
 
+from p19.analise import erro_transporte_cpu
+
 
 def exigir(ok, mensagem):
     if not ok:
@@ -29,6 +31,7 @@ def conferir(antes, depois, digest):
     exigir(len(depois["metas"]) == 5 and all(m["resultado"] == "inconclusiva" for m in depois["metas"].values()),
            "ensaio sintético não pode avaliar metas")
     for s in [depois["preflight"], *depois["sessoes"]]:
+        exigir(not erro_transporte_cpu(s["editor"]), "Spout2 sem envio CPU válido")
         exigir(not s["faltou"] and not s["amostrador_parcial"] and s["rastreio"]["fonte"] == "sintetica"
                and s["rastreio"]["fps"] > 0 and s["editor"]["fps"] > 0 and s["receptor"]["quadros_novos"] > 0
                and s["latencia_estimada_p95_ms"] is not None, "telemetria incompleta")

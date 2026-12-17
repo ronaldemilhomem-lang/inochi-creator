@@ -27,6 +27,19 @@ def numero(x, minimo=None, maximo=None):
             and (minimo is None or x >= minimo) and (maximo is None or x <= maximo))
 
 
+def erro_transporte_cpu(editor):
+    """Confere os contadores finais do Spout2 e o modo observado no editor."""
+    spout = editor.get("spout")
+    if not isinstance(spout, dict) or spout.get("modo_cpu") is not True:
+        return "Spout2 sem confirmação do modo CPU"
+    enviados = spout.get("enviados")
+    falhas = (editor.get("falhas_envio"), spout.get("falhas"))
+    if (type(enviados) is not int or enviados <= 0
+            or any(type(n) is not int or n != 0 for n in falhas)):
+        return "editor/Spout2"
+    return None
+
+
 def pct(v: list[float], p: float):
     if not v:
         return None
