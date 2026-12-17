@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "etapa": "C02",
+  "estado": "rascunho; C02 pendente no plano (depende da C01 e da P20)",
+  "metodo": "Leitura de como a UV nasce e muda no editor (mesh.d, mesheditor/operations/drawable.d, psdmerge.d, kramerge.d, inspector.d) contra o critério da C02 e a R12.",
+  "modelo_atual": "A UV não é independente: ao aplicar a malha, cada UV = posição do vértice em pixels / tamanho do albedo + 0,5. A UV fica salva no arquivo, mas é refeita a partir dos vértices em toda edição de malha.",
+  "o_que_ja_existe": [
+    "a UV é salva no modelo e copiada no desfazer da malha (DrawableChangeAction)",
+    "remapear só a UV não mexe nos vértices, então deformações e chaves dos parâmetros continuam válidas"
+  ],
+  "lacunas": [
+    {
+      "id": "uv-presa-aos-vertices",
+      "arquivo": "source/creator/viewport/common/mesh.d",
+      "trecho": "newData.uvs ~= vertex.position;",
+      "operacao": "Não existe UV própria: qualquer remapeamento é perdido na próxima edição da malha, porque a UV volta a ser copiada dos vértices.",
+      "prioridade": "alta",
+      "proposta": "guardar na parte uma transformação de UV (escala e deslocamento por eixo) e aplicá-la toda vez que a UV for refeita"
+    },
+    {
+      "id": "uv-muda-depois",
+      "arquivo": "source/creator/viewport/common/mesheditor/operations/drawable.d",
+      "trecho": "data.uvs[i].x /= cast(float)tex.width;",
+      "operacao": "Depois de trocar o albedo pelo Inspector, a imagem aparece esticada (UV velha); na primeira edição de malha a UV é refeita com o tamanho novo e a imagem pula de lugar sem aviso.",
+      "prioridade": "alta",
+      "proposta": "remapear na hora da troca (C01) e marcar a parte como remapeada para a edição de malha manter o resultado"
+    },
+    {
+      "id": "mescla-escala-de-pixel",
+      "arquivo": "source/creator/windows/kramerge.d",
+      "trecho": "data.uvs[i].x /= cast(float)tex.width;",
+      "operacao": "A mesclagem KRA (igual à PSD) sempre mantém a escala de pixel centrada; se a camada nova cresceu de um lado só, o desenho fica deslocado na malha.",
+      "prioridade": "média",
+      "proposta": "escolher o remapeamento pelo contorno alfa (esticar, pixel centrado ou alinhar caixas) e mostrar o resultado na prévia"
+    },
+    {
+      "id": "sem-aviso-uv-fora",
+      "arquivo": "source/creator/windows/psdmerge.d",
+      "trecho": "part.rebuffer(data);",
+      "operacao": "Nada avisa quando UVs caem fora da imagem (0..1) ou em área transparente depois da troca: a parte fica com buraco ou borda repetida.",
+      "prioridade": "média",
+      "proposta": "contar UVs fora e em área transparente; acima do limite de risco avisar e oferecer refazer a malha (C03–C05)"
+    }
+  ]
+}
