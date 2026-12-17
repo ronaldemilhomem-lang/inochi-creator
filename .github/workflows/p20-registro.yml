@@ -1,6 +1,8 @@
 name: P20 - consistência do registro
 on:
   workflow_dispatch:
+  push:
+    branches: ['codex/p20-verificacao']
   pull_request:
     paths:
       - 'tools/p20_registro.py'
@@ -9,6 +11,12 @@ on:
       - 'docs/licencas/**'
       - 'docs/dependencias*.csv'
       - 'BASE.lock'
+      - '.github/workflows/foundation.yml'
+      - 'docs/p*/candidatos.json'
+      - 'docs/p02/catalogo.json'
+      - 'docs/evidencias/etapas/dados/p15/**'
+      - 'tools/p15_obs.py'
+      - 'patches/psd-d/**'
       - '.github/workflows/p20-registro.yml'
 permissions:
   contents: read

@@ -9,7 +9,7 @@ A I06 reúne os ajustes de desempenho. O transporte por textura na GPU é opcion
   com commit ou SHA-256, licença SPDX, obrigações, plano B e a etapa em que entra no produto.
 - `tools/p20_registro.py`: confere o registro contra o arquivo de origem de cada etapa (commit,
   versão, licença e SHA-256 iguais), contra a política de licenças da P01
-  (`docs/licencas/inventario.json`) e contra o estado das etapas no plano. O fluxo dedicado roda nas alterações monitoradas da PR e por acionamento manual.
+  (`docs/licencas/inventario.json`) e contra o estado das etapas no plano. O fluxo dedicado roda em cada envio para codex/p20-verificacao, nas alterações monitoradas da PR e por acionamento manual.
 
 O registro cobre 26 itens. Há 10 escolhas de adoção, 2 algoritmos adaptados,
 3 candidatas, 1 plano B, 2 alternativas, 5 rejeições e 3 itens exclusivos de teste.
