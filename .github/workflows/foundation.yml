@@ -56,6 +56,8 @@ jobs:
         run: python tools/p20_registro.py
       - name: B02 (rascunho) - mapa de menus e atalhos cobre o editor, sem atalho repetido
         run: python tools/b02_menus.py check
+      - name: B03/B04 (rascunho) - layouts dos quatro espacos seguem a U04 e cobrem todos os paineis
+        run: python tools/b03_layouts.py check
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
