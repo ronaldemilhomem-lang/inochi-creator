@@ -14,17 +14,27 @@ def read_fixture():
     image = Gimp.file_load(Gimp.RunMode.NONINTERACTIVE, source)
     if image is None:
         raise ValueError("O GIMP não abriu o PSD.")
-    layers = []
-    for layer in image.get_layers():
+    def snapshot(layer):
+        item = dict(name=layer.get_name(), opacity=round(layer.get_opacity() * 255 / 100),
+                    visible=layer.get_visible())
         if layer.is_group():
-            raise ValueError("Esperada camada raster plana.")
-        _, left, top = layer.get_offsets()
-        width, height = layer.get_width(), layer.get_height()
-        rect = Gegl.Rectangle.new(0, 0, width, height)
-        pixels = layer.get_buffer().get(rect, 1.0, "R'G'B'A u8", Gegl.AbyssPolicy.NONE)
-        layers.append(dict(name=layer.get_name(), left=left, top=top,
-                           width=width, height=height, opacity=round(layer.get_opacity() * 255 / 100),
-                           visible=layer.get_visible(), rgba=bytes(pixels).hex()))
+            item["children"] = [snapshot(child) for child in layer.get_children()]
+        else:
+            _, left, top = layer.get_offsets()
+            width, height = layer.get_width(), layer.get_height()
+            rect = Gegl.Rectangle.new(0, 0, width, height)
+            pixels = layer.get_buffer().get(rect, 1.0, "R'G'B'A u8", Gegl.AbyssPolicy.NONE)
+            item.update(left=left, top=top, width=width, height=height, rgba=bytes(pixels).hex())
+        mask = layer.get_mask()
+        if mask is not None:
+            width, height = mask.get_width(), mask.get_height()
+            rect = Gegl.Rectangle.new(0, 0, width, height)
+            gray = mask.get_buffer().get(rect, 1.0, "Y u8", Gegl.AbyssPolicy.NONE)
+            item["mask"] = dict(width=width, height=height, enabled=layer.get_apply_mask(),
+                                gray=bytes(gray).hex())
+        return item
+
+    layers = [snapshot(layer) for layer in image.get_layers()]
     doc = dict(width=image.get_width(), height=image.get_height(), layers=layers)
     Path(os.environ["P17_GIMP_OUTPUT"]).write_text(
         json.dumps(doc, ensure_ascii=False), encoding="utf-8")

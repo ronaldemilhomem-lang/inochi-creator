@@ -46,7 +46,10 @@ def gimp(path, doc):
         output = Path(folder) / "layers.json"
         subprocess.run([sys.executable, str(Path(__file__).with_name("gimp_adapter.py")),
                         "read", str(path), str(output)], timeout=60, check=True)
-        return compare_layers(doc, json.loads(output.read_text(encoding="utf-8")))
+        actual = json.loads(output.read_text(encoding="utf-8"))
+        if doc is None:
+            return actual
+        return compare_layers(doc, actual)
 
 
 def cases(root):
@@ -74,14 +77,14 @@ def main():
         try:
             row["direct8"] = magick(path, expected, 8)
             row["rounded16"] = magick(path, expected, 16)
-            if flat and args.gimp:
+            if args.gimp:
                 row["gimp"] = gimp(path, flat)
             row["passed"] = (row["rounded16"]["passed"] and not row.get("gimp", {}).get("differences")
                              and digest == sha256(path.read_bytes()).hexdigest())
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             row.update(passed=False, error=str(exc))
     passed = (len(rows) == 14 and all(r["passed"] for r in rows)
-              and (not args.gimp or sum("gimp" in r for r in rows) == 6))
+              and (not args.gimp or sum("gimp" in r for r in rows) == 14))
     report = dict(versions=versions, files=rows, gimp_requested=args.gimp, passed=passed)
     (args.root / "external-readers.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report))
