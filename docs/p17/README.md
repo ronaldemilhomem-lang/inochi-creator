@@ -171,3 +171,14 @@ sem autorização. Matriz real de sete documentos sintéticos no CI Linux/Window
 30 testes locais, incluindo controles de falha sem sobrescrita.
 A exportação verificada permanece um piloto, e a adoção de bibliotecas na P20
 e a integração J03 continuam pendentes.
+
+### Resultado da exportação verificada
+
+[CI 49947012300](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/49947012300),
+commit `d749ee9`. Os dois jobs concluíram com sucesso. **7/7 PSDs por sistema**
+foram relidos com árvore, metadados e RGBA de camada exatos. Alfa e RGB opaco
+da composição foram exatos nos 14 resultados. O maior erro de RGB composto
+nos fundos de teste foi 1/255 em seis documentos por sistema e 0/255 no
+controle de misturas. [Relatório completo por sistema](medicoes-export-49947012300.json).
+Os 30 testes estruturais/unidade também passaram em ambos. Validação com
+PSD reais de artistas, leitores externos, perfil ICC e integração J03 continua pendente.

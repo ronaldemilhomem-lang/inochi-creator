@@ -103,8 +103,8 @@ def appearance_metrics(expected, observed):
     """Compare exact alpha/opaque RGB and rendered error over black/white.
 
     Global merged RGB is white-matted in PSD; straight RGB quantization grows
-    as alpha decreases. For exact alpha the two backgrounds bound all solid RGB
-    backgrounds. This does not relax the independent byte-exact layer comparison.
+    as alpha decreases. We test black and white explicitly; we do not claim
+    pixel-exact appearance on other backgrounds. Layer comparison stays byte-exact.
     """
     if len(expected)!=len(observed) or not expected or len(expected)%4:
         raise ValueError("Dimensões incompatíveis na composição.")

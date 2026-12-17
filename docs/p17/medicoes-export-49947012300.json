@@ -1,0 +1,362 @@
+{
+  "run": 49947012300,
+  "commit": "d749ee9c7211e227fa5223b5134a9154d985629b",
+  "systems": {
+    "ubuntu-24.04": {
+      "baseline": [
+        {
+          "case": "camadas",
+          "writer": "ag-psd",
+          "pixels": 1073,
+          "alpha_differences": 0,
+          "opaque_rgb_differences": 0,
+          "raw_rgb_max_delta": 248,
+          "background_rgb_max_delta": 1,
+          "pixels_over_one_level": 0,
+          "passed": true
+        },
+        {
+          "case": "camadas",
+          "writer": "photoshopapi",
+          "pixels": 1073,
+          "alpha_differences": 1070,
+          "opaque_rgb_differences": 3,
+          "raw_rgb_max_delta": 255,
+          "background_rgb_max_delta": 255,
+          "pixels_over_one_level": 1073,
+          "passed": false
+        },
+        {
+          "case": "limites",
+          "writer": "ag-psd",
+          "pixels": 527,
+          "alpha_differences": 0,
+          "opaque_rgb_differences": 0,
+          "raw_rgb_max_delta": 170,
+          "background_rgb_max_delta": 1,
+          "pixels_over_one_level": 0,
+          "passed": true
+        },
+        {
+          "case": "limites",
+          "writer": "photoshopapi",
+          "pixels": 527,
+          "alpha_differences": 527,
+          "opaque_rgb_differences": 0,
+          "raw_rgb_max_delta": 170,
+          "background_rgb_max_delta": 255,
+          "pixels_over_one_level": 527,
+          "passed": false
+        },
+        {
+          "case": "nome-longo",
+          "writer": "ag-psd",
+          "pixels": 480,
+          "alpha_differences": 0,
+          "opaque_rgb_differences": 0,
+          "raw_rgb_max_delta": 61,
+          "background_rgb_max_delta": 1,
+          "pixels_over_one_level": 0,
+          "passed": true
+        },
+        {
+          "case": "nome-longo",
+          "writer": "photoshopapi",
+          "pixels": 480,
+          "alpha_differences": 480,
+          "opaque_rgb_differences": 0,
+          "raw_rgb_max_delta": 65,
+          "background_rgb_max_delta": 255,
+          "pixels_over_one_level": 480,
+          "passed": false
+        }
+      ],
+      "files": [
+        {
+          "case": "camadas",
+          "sha256": "2d8a1b057391ca0aa4c486b620d93b01143990b61b4ac6b0301463c0ce7de5cf",
+          "layer_exact": true,
+          "preflight": "candidato_legado",
+          "appearance": {
+            "pixels": 1073,
+            "alpha_differences": 0,
+            "opaque_rgb_differences": 0,
+            "raw_rgb_max_delta": 248,
+            "background_rgb_max_delta": 1,
+            "pixels_over_one_level": 0,
+            "passed": true
+          }
+        },
+        {
+          "case": "limites",
+          "sha256": "347649babc87814d425d6753be2c771484ec86b1f603f1e5c95c11cb760ae4cd",
+          "layer_exact": true,
+          "preflight": "candidato_legado",
+          "appearance": {
+            "pixels": 527,
+            "alpha_differences": 0,
+            "opaque_rgb_differences": 0,
+            "raw_rgb_max_delta": 170,
+            "background_rgb_max_delta": 1,
+            "pixels_over_one_level": 0,
+            "passed": true
+          }
+        },
+        {
+          "case": "nome-longo",
+          "sha256": "c39248bbeb3be4c83f617bf8f00f89347550cd5825c94dd1f0a9c127c1f702f5",
+          "layer_exact": true,
+          "preflight": "candidato_legado",
+          "appearance": {
+            "pixels": 480,
+            "alpha_differences": 0,
+            "opaque_rgb_differences": 0,
+            "raw_rgb_max_delta": 61,
+            "background_rgb_max_delta": 1,
+            "pixels_over_one_level": 0,
+            "passed": true
+          }
+        },
+        {
+          "case": "preview-normal",
+          "sha256": "5f963089bc3894a11e23a43b5fccf324bf72bf6686dc741ead1d9ae7a9c70611",
+          "layer_exact": true,
+          "preflight": "incompativel_legado",
+          "appearance": {
+            "pixels": 1200,
+            "alpha_differences": 0,
+            "opaque_rgb_differences": 0,
+            "raw_rgb_max_delta": 58,
+            "background_rgb_max_delta": 1,
+            "pixels_over_one_level": 0,
+            "passed": true
+          }
+        },
+        {
+          "case": "preview-blends",
+          "sha256": "63b772c3713d6c17fad7366806ffdb074acdc66897deaffa8ca516fe8b8ca0ab",
+          "layer_exact": true,
+          "preflight": "revisar",
+          "appearance": {
+            "pixels": 3,
+            "alpha_differences": 0,
+            "opaque_rgb_differences": 0,
+            "raw_rgb_max_delta": 0,
+            "background_rgb_max_delta": 0,
+            "pixels_over_one_level": 0,
+            "passed": true
+          }
+        },
+        {
+          "case": "advanced-mask",
+          "sha256": "020fb50054566c51bd295681f7030d4d89035225c097e990829738acb3ec1c39",
+          "layer_exact": true,
+          "preflight": "incompativel_legado",
+          "appearance": {
+            "pixels": 1200,
+            "alpha_differences": 0,
+            "opaque_rgb_differences": 0,
+            "raw_rgb_max_delta": 58,
+            "background_rgb_max_delta": 1,
+            "pixels_over_one_level": 0,
+            "passed": true
+          }
+        },
+        {
+          "case": "advanced-no-mask",
+          "sha256": "731c56a78e002e9ca558a4703b2c0c558143f5f3508f7672d1a520454ba53a3f",
+          "layer_exact": true,
+          "preflight": "revisar",
+          "appearance": {
+            "pixels": 1200,
+            "alpha_differences": 0,
+            "opaque_rgb_differences": 0,
+            "raw_rgb_max_delta": 4,
+            "background_rgb_max_delta": 1,
+            "pixels_over_one_level": 0,
+            "passed": true
+          }
+        }
+      ],
+      "passed": true
+    },
+    "windows-2022": {
+      "baseline": [
+        {
+          "case": "camadas",
+          "writer": "ag-psd",
+          "pixels": 1073,
+          "alpha_differences": 0,
+          "opaque_rgb_differences": 0,
+          "raw_rgb_max_delta": 248,
+          "background_rgb_max_delta": 1,
+          "pixels_over_one_level": 0,
+          "passed": true
+        },
+        {
+          "case": "camadas",
+          "writer": "photoshopapi",
+          "pixels": 1073,
+          "alpha_differences": 1070,
+          "opaque_rgb_differences": 3,
+          "raw_rgb_max_delta": 255,
+          "background_rgb_max_delta": 255,
+          "pixels_over_one_level": 1073,
+          "passed": false
+        },
+        {
+          "case": "limites",
+          "writer": "ag-psd",
+          "pixels": 527,
+          "alpha_differences": 0,
+          "opaque_rgb_differences": 0,
+          "raw_rgb_max_delta": 170,
+          "background_rgb_max_delta": 1,
+          "pixels_over_one_level": 0,
+          "passed": true
+        },
+        {
+          "case": "limites",
+          "writer": "photoshopapi",
+          "pixels": 527,
+          "alpha_differences": 527,
+          "opaque_rgb_differences": 0,
+          "raw_rgb_max_delta": 170,
+          "background_rgb_max_delta": 255,
+          "pixels_over_one_level": 527,
+          "passed": false
+        },
+        {
+          "case": "nome-longo",
+          "writer": "ag-psd",
+          "pixels": 480,
+          "alpha_differences": 0,
+          "opaque_rgb_differences": 0,
+          "raw_rgb_max_delta": 61,
+          "background_rgb_max_delta": 1,
+          "pixels_over_one_level": 0,
+          "passed": true
+        },
+        {
+          "case": "nome-longo",
+          "writer": "photoshopapi",
+          "pixels": 480,
+          "alpha_differences": 480,
+          "opaque_rgb_differences": 0,
+          "raw_rgb_max_delta": 65,
+          "background_rgb_max_delta": 255,
+          "pixels_over_one_level": 480,
+          "passed": false
+        }
+      ],
+      "files": [
+        {
+          "case": "camadas",
+          "sha256": "2d8a1b057391ca0aa4c486b620d93b01143990b61b4ac6b0301463c0ce7de5cf",
+          "layer_exact": true,
+          "preflight": "candidato_legado",
+          "appearance": {
+            "pixels": 1073,
+            "alpha_differences": 0,
+            "opaque_rgb_differences": 0,
+            "raw_rgb_max_delta": 248,
+            "background_rgb_max_delta": 1,
+            "pixels_over_one_level": 0,
+            "passed": true
+          }
+        },
+        {
+          "case": "limites",
+          "sha256": "347649babc87814d425d6753be2c771484ec86b1f603f1e5c95c11cb760ae4cd",
+          "layer_exact": true,
+          "preflight": "candidato_legado",
+          "appearance": {
+            "pixels": 527,
+            "alpha_differences": 0,
+            "opaque_rgb_differences": 0,
+            "raw_rgb_max_delta": 170,
+            "background_rgb_max_delta": 1,
+            "pixels_over_one_level": 0,
+            "passed": true
+          }
+        },
+        {
+          "case": "nome-longo",
+          "sha256": "c39248bbeb3be4c83f617bf8f00f89347550cd5825c94dd1f0a9c127c1f702f5",
+          "layer_exact": true,
+          "preflight": "candidato_legado",
+          "appearance": {
+            "pixels": 480,
+            "alpha_differences": 0,
+            "opaque_rgb_differences": 0,
+            "raw_rgb_max_delta": 61,
+            "background_rgb_max_delta": 1,
+            "pixels_over_one_level": 0,
+            "passed": true
+          }
+        },
+        {
+          "case": "preview-normal",
+          "sha256": "5f963089bc3894a11e23a43b5fccf324bf72bf6686dc741ead1d9ae7a9c70611",
+          "layer_exact": true,
+          "preflight": "incompativel_legado",
+          "appearance": {
+            "pixels": 1200,
+            "alpha_differences": 0,
+            "opaque_rgb_differences": 0,
+            "raw_rgb_max_delta": 58,
+            "background_rgb_max_delta": 1,
+            "pixels_over_one_level": 0,
+            "passed": true
+          }
+        },
+        {
+          "case": "preview-blends",
+          "sha256": "63b772c3713d6c17fad7366806ffdb074acdc66897deaffa8ca516fe8b8ca0ab",
+          "layer_exact": true,
+          "preflight": "revisar",
+          "appearance": {
+            "pixels": 3,
+            "alpha_differences": 0,
+            "opaque_rgb_differences": 0,
+            "raw_rgb_max_delta": 0,
+            "background_rgb_max_delta": 0,
+            "pixels_over_one_level": 0,
+            "passed": true
+          }
+        },
+        {
+          "case": "advanced-mask",
+          "sha256": "020fb50054566c51bd295681f7030d4d89035225c097e990829738acb3ec1c39",
+          "layer_exact": true,
+          "preflight": "incompativel_legado",
+          "appearance": {
+            "pixels": 1200,
+            "alpha_differences": 0,
+            "opaque_rgb_differences": 0,
+            "raw_rgb_max_delta": 58,
+            "background_rgb_max_delta": 1,
+            "pixels_over_one_level": 0,
+            "passed": true
+          }
+        },
+        {
+          "case": "advanced-no-mask",
+          "sha256": "731c56a78e002e9ca558a4703b2c0c558143f5f3508f7672d1a520454ba53a3f",
+          "layer_exact": true,
+          "preflight": "revisar",
+          "appearance": {
+            "pixels": 1200,
+            "alpha_differences": 0,
+            "opaque_rgb_differences": 0,
+            "raw_rgb_max_delta": 4,
+            "background_rgb_max_delta": 1,
+            "pixels_over_one_level": 0,
+            "passed": true
+          }
+        }
+      ],
+      "passed": true
+    }
+  }
+}
