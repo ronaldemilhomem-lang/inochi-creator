@@ -40,6 +40,14 @@ jobs:
         run: python tools/p17/matrix_probe.py build/p17-results
       - name: Exportar e verificar PSDs antes da publicação
         run: python tools/p17/export_matrix.py build/p17-results build/p17-results/verified
+      - name: Ler PSDs com GIMP 3 e ImageMagick 7 em tela virtual
+        if: runner.os == 'Linux'
+        run: |
+          docker run --rm -v "$PWD/tools/p17:/tools:ro" -v "$PWD/build/p17-results:/results" debian:13-slim sh -ec '
+            apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends gimp python3-gi python3-numpy python3-pil xvfb xauth imagemagick > /tmp/install.log
+            xvfb-run -a python3 /tools/external_readers.py /results --gimp
+          '
       - name: Guardar relatórios e fixtures sintéticas
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
