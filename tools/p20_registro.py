@@ -143,6 +143,50 @@ def conferir_sbom_base(lock: dict, sbom: dict) -> tuple[list[str], dict]:
                    "dub_conferidas": conferidos, "escopo": "base P01; não é SBOM final do produto"}
 
 
+def conferir_inventario(lock: dict, sbom: dict, inventario: dict) -> tuple[list[str], dict]:
+    """Cruza a base P01 com o inventário e as saídas de referência da A05."""
+    erros = []
+    indice = {p["SPDXID"]: p for p in sbom["packages"]}
+    arquivos = lock["reproducibility"]["windows"]["reference_outputs_sha256"]
+    componentes = inventario["componentes"]
+    esperados = set()
+    bloqueados, decisoes = [], []
+    licencas = hashes = 0
+    if not arquivos or not componentes:
+        erros.append("P01: inventário ou referências Windows vazios")
+    for nome, digest in arquivos.items():
+        ref = "SPDXRef-File-" + nome
+        esperados.add(ref)
+        item = indice.get(ref, {})
+        valores = [c["checksumValue"] for c in item.get("checksums", []) if c["algorithm"] == "SHA256"]
+        if item.get("name") != nome or not SHA256.fullmatch(digest) or valores != [digest]:
+            erros.append(f"P01: referência Windows ou SHA-256 divergente em {nome}")
+        else:
+            hashes += 1
+    for c in componentes:
+        nome = c["id"]
+        ref = "SPDXRef-" + nome.replace(":", "-")
+        if ref in esperados:
+            erros.append(f"P01: identificador repetido no inventário {nome}")
+        esperados.add(ref)
+        item = indice.get(ref, {})
+        if not c["licenca_concluida"] or item.get("licenseConcluded") != c["licenca_concluida"]:
+            erros.append(f"P01: licença concluída divergente ou pacote ausente em {nome}")
+        else:
+            licencas += 1
+        if c["status"] == "bloqueado" or c["distribuido"] == "bloqueado":
+            bloqueados.append(nome)
+        if c["status"] == "requer_decisao":
+            decisoes.append(nome)
+        campos = item.get("comment", "").split("; ", 2)
+        if campos[:2] != [f"status={c['status']}", f"distribuido={c['distribuido']}"]:
+            erros.append(f"P01: status ou distribuição divergente em {nome}")
+    if set(indice) - esperados:
+        erros.append(f"P01: pacotes sem inventário ou referência {sorted(set(indice) - esperados)}")
+    return erros, {"licencas_conferidas": licencas, "hashes_windows_conferidos": hashes,
+                   "bloqueados_na_base": sorted(bloqueados), "decisoes_na_base": sorted(decisoes)}
+
+
 def conferir_cpu_spout(raiz: Path, d: dict, etapas: dict) -> list[str]:
     """Confronta o registro de aceitação CPU com a evidência já aprovada na P15."""
     if etapas["P15"]["status"] != "concluido":
@@ -331,11 +375,16 @@ def conferir(raiz: Path = ROOT, registro: dict | None = None) -> dict:
         sbom_path = raiz / "docs/licencas/sbom-windows-x64.spdx.json"
         sbom_bytes = sbom_path.read_bytes()
         lock = json.loads((raiz / "BASE.lock").read_text(encoding="utf-8"))
-        falhas_sbom, resumo_sbom = conferir_sbom_base(lock, json.loads(sbom_bytes))
+        sbom = json.loads(sbom_bytes)
+        inventario = json.loads((raiz / "docs/licencas/inventario.json").read_text(encoding="utf-8"))
+        falhas_sbom, resumo_sbom = conferir_sbom_base(lock, sbom)
+        falhas_inv, resumo_inv = conferir_inventario(lock, sbom, inventario)
+        erros += falhas_inv
+        resumo_sbom.update(resumo_inv)
         erros += falhas_sbom
         resumo_sbom["sha256"] = hashlib.sha256(sbom_bytes).hexdigest()
-    except (OSError, ValueError, KeyError, TypeError):
-        erros.append("SBOM P01: base ou lock ausente/inválido")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        erros.append("SBOM P01: base, inventário ou lock ausente/inválido")
         resumo_sbom = None
     todas_previas = etapas_plano["P20"]["depende_de"].split(";")
     previas = [e for e in todas_previas if e.startswith("P")]

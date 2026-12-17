@@ -196,6 +196,58 @@ class PortaoG0(unittest.TestCase):
         dep(reg, "spout2")["validacao_cpu"]["quadros"] = 123
         self.assertTrue(any("validação CPU incompatível" in e for e in self.conferir(reg)["erros"]))
 
+    def inventario_base(self):
+        return [json.loads((ROOT / nome).read_text(encoding="utf-8")) for nome in
+                ("BASE.lock", "docs/licencas/sbom-windows-x64.spdx.json", "docs/licencas/inventario.json")]
+
+    def test_base_windows_e_pendencias_de_distribuicao(self):
+        r = p.conferir()["sbom_base"]
+        self.assertEqual(r["licencas_conferidas"], 71)
+        self.assertEqual(r["hashes_windows_conferidos"], 3)
+        self.assertEqual(r["bloqueados_na_base"], ["imagem-banner", "marca-inochi2d"])
+        self.assertEqual(r["decisoes_na_base"], ["runtime:msvc"])
+
+    def test_licenca_concluida_trocada(self):
+        lock, sbom, inv = self.inventario_base()
+        for ref in ("SPDXRef-dub-psd-d", "SPDXRef-fonte-noto-sans"):
+            with self.subTest(ref=ref):
+                item = next(x for x in sbom["packages"] if x["SPDXID"] == ref)
+                item["licenseConcluded"] = "INVALID"
+                self.assertTrue(any("licença concluída" in x for x in p.conferir_inventario(lock, sbom, inv)[0]))
+                sbom = self.inventario_base()[1]
+
+    def test_sha_windows_trocado_ausente_ou_duplicado(self):
+        for modo in ("trocado", "ausente", "duplicado"):
+            with self.subTest(modo=modo):
+                lock, sbom, inv = self.inventario_base()
+                item = next(x for x in sbom["packages"] if x["name"] == "SDL2.dll")
+                hashes = item["checksums"]
+                if modo == "trocado":
+                    hashes[0]["checksumValue"] = "0" * 64
+                elif modo == "ausente":
+                    hashes.clear()
+                else:
+                    hashes.append(hashes[0])
+                erros, resumo = p.conferir_inventario(lock, sbom, inv)
+                self.assertTrue(any("SDL2.dll" in e for e in erros))
+                self.assertEqual(resumo["hashes_windows_conferidos"], 2)
+
+    def test_status_bloqueado_nao_pode_ser_ocultado(self):
+        lock, sbom, inv = self.inventario_base()
+        item = next(x for x in sbom["packages"] if x["SPDXID"] == "SPDXRef-imagem-banner")
+        item["comment"] = "status=aprovado; distribuido=sim"
+        erros, resumo = p.conferir_inventario(lock, sbom, inv)
+        self.assertTrue(any("imagem-banner" in x for x in erros))
+        self.assertIn("imagem-banner", resumo["bloqueados_na_base"])
+
+    def test_componente_repetido_e_pacote_sem_origem(self):
+        lock, sbom, inv = self.inventario_base()
+        inv["componentes"].append(inv["componentes"][0])
+        sbom["packages"].append({"SPDXID": "SPDXRef-desconhecido"})
+        erros, _ = p.conferir_inventario(lock, sbom, inv)
+        self.assertTrue(any("repetido" in e for e in erros))
+        self.assertTrue(any("desconhecido" in e for e in erros))
+
     def test_sbom_perde_item_ou_versao(self):
         lock = json.loads((p.ROOT / "BASE.lock").read_text(encoding="utf-8"))
         sbom = json.loads((p.ROOT / "docs/licencas/sbom-windows-x64.spdx.json").read_text(encoding="utf-8"))
