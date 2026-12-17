@@ -60,6 +60,8 @@ jobs:
         run: python tools/b03_layouts.py check
       - name: B05/B06 (rascunho) - lacunas de desfazer e de salvar ainda batem com o codigo
         run: python tools/b05_desfazer.py
+      - name: C01 (rascunho) - lacunas de troca de textura batem com o codigo e limites sao validos
+        run: python tools/c01_texturas.py check
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido

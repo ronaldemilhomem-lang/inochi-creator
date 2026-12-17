@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "etapa": "C01",
+  "estado": "rascunho; C01 pendente no plano (depende da B06 e da P20)",
+  "metodo": "Leitura dos dois caminhos que trocam imagem de uma parte hoje: o slot de textura do Inspector (inspector.d) e a mesclagem de PSD/KRA (psdmerge.d, kramerge.d), contra a R12 da auditoria.",
+  "heuristica": {
+    "nota": "R12: 5%/20% são só limites iniciais; recalibrar com modelos reais na C01.",
+    "compativel_ate": 0.05,
+    "risco_ate": 0.2,
+    "limiar_alfa": 8,
+    "medidas": [
+      "proporcao",
+      "contorno",
+      "vertices_fora"
+    ]
+  },
+  "o_que_ja_existe": [
+    "as duas rotas reaproveitam o mesmo nó: o UUID da parte, os vínculos de parâmetros, deformadores e física continuam",
+    "a mesclagem tem opções de renomear e reposicionar a parte pela camada",
+    "texturas emissiva e bump de tamanho diferente do albedo são recusadas no Inspector"
+  ],
+  "lacunas": [
+    {
+      "id": "albedo-sem-aviso",
+      "arquivo": "source/creator/panels/inspector.d",
+      "trecho": "if (usage != TextureUsage.Albedo) {",
+      "operacao": "Trocar o albedo aceita qualquer tamanho e proporção sem aviso nem prévia; a UV fica igual, então a imagem nova estica sobre a malha antiga.",
+      "prioridade": "alta",
+      "proposta": "comparar velho x novo (proporção, contorno alfa, vértices fora do alfa) e mostrar prévia; risco ou incompatível pede confirmação e oferece remapear (C02)"
+    },
+    {
+      "id": "indice-secundarias",
+      "arquivo": "source/creator/panels/inspector.d",
+      "trecho": "foreach(i, _; p.textures[1..$]) {",
+      "operacao": "Erro de índice: o laço anda sobre a fatia [1..$] mas usa i a partir de 0, então confere o albedo contra ele mesmo e nunca confere a textura bump; bump de tamanho errado sobra depois de trocar o albedo.",
+      "prioridade": "alta",
+      "proposta": "usar foreach(i; 1..TextureUsage.COUNT) e teste que troca o albedo com emissiva e bump presentes"
+    },
+    {
+      "id": "secundarias-somem",
+      "arquivo": "source/creator/panels/inspector.d",
+      "trecho": "p.textures[i] = null;",
+      "operacao": "Quando o albedo muda de tamanho, a emissiva é apagada em silêncio, sem aviso e sem desfazer.",
+      "prioridade": "média",
+      "proposta": "avisar quais texturas vão sair, guardar no comando de desfazer e oferecer redimensionar"
+    },
+    {
+      "id": "erro-curto",
+      "arquivo": "source/creator/panels/inspector.d",
+      "trecho": "if (ex.msg[0..11] == \"unsupported\") {",
+      "operacao": "Se a mensagem de erro tiver menos de 11 letras, o fatiamento derruba o editor no meio do tratamento do erro.",
+      "prioridade": "média",
+      "proposta": "usar startsWith(\"unsupported\")"
+    },
+    {
+      "id": "psd-descarta-original",
+      "arquivo": "source/creator/windows/psdmerge.d",
+      "trecho": "(cast(ExPart)binding.node).textures[0].dispose();",
+      "operacao": "Mesclar PSD libera a imagem antiga na hora, sem conferir compatibilidade com a malha e sem como voltar.",
+      "prioridade": "alta",
+      "proposta": "guardar a textura antiga no comando de desfazer (B05 mesclar-psd), classificar cada troca e marcar as de risco na janela antes de aplicar"
+    },
+    {
+      "id": "kra-descarta-original",
+      "arquivo": "source/creator/windows/kramerge.d",
+      "trecho": "(cast(ExPart)binding.node).textures[0].dispose();",
+      "operacao": "Mesclar KRA faz o mesmo que o PSD: libera a imagem antiga sem conferir nem poder voltar.",
+      "prioridade": "alta",
+      "proposta": "mesma correção do PSD, num só código para as duas rotas"
+    },
+    {
+      "id": "mescla-tamanho-diferente",
+      "arquivo": "source/creator/windows/psdmerge.d",
+      "trecho": "updatePart(puppet.root);",
+      "operacao": "Depois de mesclar, a UV de toda parte é recalculada da posição dos vértices dividida pelo tamanho da imagem nova: camada maior ou menor que a antiga fica cortada ou desalinhada na malha antiga, sem aviso.",
+      "prioridade": "média",
+      "proposta": "detectar mudança de tamanho na prévia e mandar para o remapeamento da C02"
+    },
+    {
+      "id": "mescla-secundarias",
+      "arquivo": "source/creator/windows/psdmerge.d",
+      "trecho": "(cast(ExPart)binding.node).textures[0] = binding.layerTexture;",
+      "operacao": "A mesclagem só troca o albedo; emissiva e bump do tamanho antigo continuam na parte e ficam fora de lugar.",
+      "prioridade": "média",
+      "proposta": "conferir tamanho das secundárias e avisar ou tirar junto (com desfazer)"
+    }
+  ]
+}
