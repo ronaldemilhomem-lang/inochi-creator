@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P16 · Avaliação de sincronização labial</title>
+<style>
+body { max-width: 34rem; margin: 3rem auto; padding: 0 1rem; font: 1rem system-ui; color: #202332; }
+label { display: block; margin: .75rem 0; }
+canvas { display: block; width: 16rem; max-width: 100%; margin: 1rem 0; background: #faf0ea; }
+</style>
+<h1>Avaliação de sincronização labial</h1>
+<label>Frase <select id="clip"></select></label>
+<label>Trilha <select id="track"><option>A</option><option>B</option></select></label>
+<p id="phrase"></p>
+<audio id="audio" controls></audio>
+<canvas id="mouth" width="256" height="144" aria-label="Prévia da boca"></canvas>
+<label>Prévia de uma trilha editada <input id="edited" type="file" accept=".json,application/json"></label>
+<fieldset>
+<legend>Editar visemas</legend>
+<label>Intervalo <select id="cue"></select></label>
+<label>Forma <select id="shape"></select></label>
+<button id="changeShape" type="button">Alterar forma</button>
+<label>Fim do intervalo (amostra a 16 kHz) <input id="boundary" type="number" min="1" step="1"></label>
+<button id="move" type="button">Ajustar fronteira</button>
+<button id="split" type="button">Dividir na posição do áudio</button>
+<button id="merge" type="button">Unir com o seguinte</button>
+<button id="undo" type="button">Desfazer</button>
+<button id="download" type="button">Salvar JSON</button>
+</fieldset>
+<p id="status" role="status"></p>
+<script src="review-data.js"></script>
+<script src="timeline.js"></script>
+<script>
+const clip = document.querySelector("#clip");
+const track = document.querySelector("#track");
+const phrase = document.querySelector("#phrase");
+const audio = document.querySelector("#audio");
+const mouth = document.querySelector("#mouth");
+const ctx = mouth.getContext("2d");
+const edited = document.querySelector("#edited");
+const status = document.querySelector("#status");
+const T = P16Timeline;
+const cueSelect = document.querySelector("#cue");
+const shapeSelect = document.querySelector("#shape");
+const boundary = document.querySelector("#boundary");
+let timeline = null;
+let history = [];
+let revision = 0;
+const shapes = { A: [39, 3], B: [39, 8], C: [39, 17], D: [40, 28],
+                 E: [26, 21], F: [15, 14], G: [36, 6], H: [34, 13], X: [34, 2] };
+
+for (const sample of samples) clip.add(new Option(sample.id));
+for (const value of T.SHAPES) shapeSelect.add(new Option(value));
+
+function baseTrack() {
+    const index = clip.selectedIndex;
+    const source = (index + track.selectedIndex) % 2 ? "rhubarb" : "acoustic";
+    return samples[index].tracks[source];
+}
+
+function refreshEditor(index = 0) {
+    cueSelect.replaceChildren();
+    for (const [i, c] of timeline.cues.entries()) {
+        cueSelect.add(new Option(
+            `${(c.start / T.RATE).toFixed(4)}–${(c.end / T.RATE).toFixed(4)} s · ${c.value}`, i));
+    }
+    cueSelect.selectedIndex = Math.min(index, timeline.cues.length - 1);
+    updateFields();
+    document.querySelector("#undo").disabled = !history.length;
+}
+function updateFields() {
+    const index = cueSelect.selectedIndex;
+    const c = timeline.cues[index];
+    shapeSelect.value = c.value;
+    boundary.value = c.end;
+    boundary.disabled = document.querySelector("#move").disabled =
+        document.querySelector("#merge").disabled = index === timeline.cues.length - 1;
+}
+function apply(action, value, index = cueSelect.selectedIndex) {
+    revision++;
+    audio.pause();
+    try {
+        const next = T.edit(timeline, index, action, value);
+        history.push(timeline);
+        timeline = next;
+        refreshEditor(index);
+        status.textContent = "Edição aplicada; salve o JSON para conservar a alteração.";
+    } catch (error) {
+        status.textContent = error.message;
+    }
+}
+cueSelect.addEventListener("change", () => {
+    updateFields();
+    audio.pause();
+    audio.currentTime = timeline.cues[cueSelect.selectedIndex].start / T.RATE;
+});
+document.querySelector("#changeShape").onclick = () => apply("shape", shapeSelect.value);
+document.querySelector("#move").onclick = () => apply("boundary", boundary.valueAsNumber);
+document.querySelector("#split").onclick = () => {
+    const position = Math.round(audio.currentTime * T.RATE);
+    apply("split", position, T.indexAt(timeline, audio.currentTime));
+};
+document.querySelector("#merge").onclick = () => apply("merge");
+document.querySelector("#undo").onclick = () => {
+    if (!history.length) return;
+    revision++;
+    audio.pause();
+    timeline = history.pop();
+    refreshEditor(cueSelect.selectedIndex);
+    status.textContent = "Edição desfeita.";
+};
+document.querySelector("#download").onclick = () => {
+    const blob = new Blob([JSON.stringify(T.exportTrack(timeline), null, 2) + "\n"],
+        {type: "application/json"});
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = samples[clip.selectedIndex].id + "-" + track.value + "-manual.json";
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+function selectClip() {
+    const sample = samples[clip.selectedIndex];
+    phrase.textContent = sample.phrase;
+    audio.src = sample.wav;
+}
+
+function clearOverride() {
+    revision++;
+    audio.pause();
+    timeline = T.load(baseTrack());
+    history = [];
+    edited.value = "";
+    status.textContent = "";
+    refreshEditor();
+}
+
+function render() {
+    const shape = audio.ended ? "X" : T.shapeAt(timeline, audio.currentTime);
+    const [width, height] = shapes[shape];
+    ctx.clearRect(0, 0, mouth.width, mouth.height);
+    ctx.beginPath();
+    ctx.ellipse(128, 72, width, height, 0, 0, 2 * Math.PI);
+    ctx.fillStyle = "#532235";
+    ctx.fill();
+    if (["B", "C", "G", "H"].includes(shape)) {
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = "#fff4e7";
+        ctx.fillRect(128 - width, 72 - height, width * 2, height / 1.5);
+        ctx.restore();
+    }
+    requestAnimationFrame(render);
+}
+
+clip.addEventListener("change", () => {
+    clearOverride();
+    selectClip();
+});
+track.addEventListener("change", clearOverride);
+edited.addEventListener("change", async () => {
+    const file = edited.files[0];
+    if (!file) return;
+    const request = ++revision;
+    try {
+        const edit = JSON.parse(await file.text());
+        if (request !== revision || edited.files[0] !== file) return;
+        const incoming = T.load(edit, baseTrack().duration);
+        audio.pause();
+        history.push(timeline);
+        timeline = incoming;
+        refreshEditor();
+        status.textContent = "Mostrando a trilha editada.";
+    } catch (error) {
+        if (request === revision && edited.files[0] === file) status.textContent = error.message;
+    }
+});
+selectClip();
+clearOverride();
+render();
+</script>
+</html>

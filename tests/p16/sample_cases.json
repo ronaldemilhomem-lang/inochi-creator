@@ -1,0 +1,13 @@
+[
+  ["one sample", true, 0, 0.0000625, 0.0000625],
+  ["partial frame", true, 0, 0.0300625, 0.0300625],
+  ["rounded microseconds", true, 0, 0.030063, 0.0300625],
+  ["between samples", false, 0, 0.03003125, 0.03003125],
+  ["negative start", false, -0.0000001, 1, 1],
+  ["empty after rounding", false, 0, 0.0000005, 0.0000005],
+  ["boolean start", false, false, 1, 1],
+  ["boolean duration", false, 0, 1, true],
+  ["missing boundary", false, null, 1, 1],
+  ["unsafe sample index", false, 0, 1000000000000, 1000000000000],
+  ["missing final sample", false, 0, 0.03, 0.0300625]
+]
