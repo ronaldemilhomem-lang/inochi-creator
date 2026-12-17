@@ -1,0 +1,482 @@
+{
+  "data": "2026-12-16",
+  "escopo": "controle Linux com encoder do sistema (não serve para aprovação de distribuição)",
+  "ambiente": {
+    "sistema": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "pillow": "13.0.0",
+    "psutil": "7.2.2"
+  },
+  "testes": {
+    "total": 9,
+    "aprovados": 9,
+    "log": "test_already_cancelled_does_not_start_encoder (test_pilot.ExportPilotTests.test_already_cancelled_does_not_start_encoder) ... ok\ntest_audio_reference_has_exact_length_and_silent_margins (test_pilot.ExportPilotTests.test_audio_reference_has_exact_length_and_silent_margins) ... ok\ntest_cancel_unblocks_pipe_when_encoder_stops_reading (test_pilot.ExportPilotTests.test_cancel_unblocks_pipe_when_encoder_stops_reading) ... ok\ntest_failed_encoder_leaves_existing_destination_intact (test_pilot.ExportPilotTests.test_failed_encoder_leaves_existing_destination_intact) ... ok\ntest_gif_validation_rejects_stale_pixels_from_previous_frames (test_pilot.ExportPilotTests.test_gif_validation_rejects_stale_pixels_from_previous_frames) ... ok\ntest_invalid_dimensions_and_empty_clip_rejected (test_pilot.ExportPilotTests.test_invalid_dimensions_and_empty_clip_rejected) ... ok\ntest_mp4_without_audio (test_pilot.ExportPilotTests.test_mp4_without_audio) ... ok\ntest_real_cancel_preserves_mp4_and_gif_and_removes_temporary_files (test_pilot.ExportPilotTests.test_real_cancel_preserves_mp4_and_gif_and_removes_temporary_files) ... ok\ntest_rgba_fixture_uses_both_sides_of_gif_alpha_threshold (test_pilot.ExportPilotTests.test_rgba_fixture_uses_both_sides_of_gif_alpha_threshold) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.965s\n\nOK\n"
+  },
+  "exemplos_curtos": {
+    "encoder_build": [
+      "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+      "built with gcc 14 (Debian 14.2.0-19)",
+      "configuration: --prefix=/usr --extra-version=0+deb13u1 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-libmfx --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libcaca --enable-libdvdnav --enable-libdvdread --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared"
+    ],
+    "encoder_license": "ffmpeg is free software; you can redistribute it and/or modify\nit under the terms of the GNU General Public License as published by\nthe Free Software Foundation; either version 2 of the License, or\n(at your option) any later version.\n\nffmpeg is distributed in the hope that it will be useful,\nbut WITHOUT ANY WARRANTY; without even the implied warranty of\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\nGNU General Public License for more details.\n\nYou should have received a copy of the GNU General Public License\nalong with ffmpeg; if not, write to the Free Software\nFoundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA\n",
+    "profile_lgpl_flags_ok": false,
+    "test_only_encoder": true,
+    "reader": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "cases": [
+      {
+        "file": "320x180-24fps.mp4",
+        "expected_fps": 24,
+        "expected_frames": 48,
+        "bytes": 58454,
+        "sha256": "92ceec8a6816c2fa1dc311d3d254aa1e4a1ecc0583dcf0c3f6808b28d7ba4f94",
+        "encode_runs": [
+          {
+            "seconds": 0.102,
+            "ffmpeg_peak_rss_kib": null
+          }
+        ],
+        "streams": [
+          {
+            "codec_name": "mpeg4",
+            "codec_type": "video",
+            "width": 320,
+            "height": 180,
+            "pix_fmt": "yuv420p",
+            "avg_frame_rate": "24/1",
+            "r_frame_rate": "24/1",
+            "nb_read_frames": "48",
+            "duration": "2.000000"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "avg_frame_rate": "0/0",
+            "r_frame_rate": "0/0",
+            "nb_read_frames": "94",
+            "duration": "2.000000",
+            "sample_rate": "48000",
+            "channels": 1
+          }
+        ],
+        "verification": {
+          "sampled_frames": [
+            0,
+            24,
+            47
+          ],
+          "rgb_psnr_db": [
+            37.49,
+            36.47,
+            37.31
+          ],
+          "decoded_audio_seconds": 2.005333,
+          "first_active_audio_ms": 100,
+          "last_active_audio_end_ms": 1900,
+          "tone_hz": [
+            440,
+            880
+          ]
+        }
+      },
+      {
+        "file": "1280x720-30fps.mp4",
+        "expected_fps": 30,
+        "expected_frames": 60,
+        "bytes": 339156,
+        "sha256": "500462df66ce27944de538f159392ba71bbb5b387ef3f3583c1a7faa27cdeb13",
+        "encode_runs": [
+          {
+            "seconds": 0.428,
+            "ffmpeg_peak_rss_kib": null
+          }
+        ],
+        "streams": [
+          {
+            "codec_name": "mpeg4",
+            "codec_type": "video",
+            "width": 1280,
+            "height": 720,
+            "pix_fmt": "yuv420p",
+            "avg_frame_rate": "30/1",
+            "r_frame_rate": "30/1",
+            "nb_read_frames": "60",
+            "duration": "2.000000"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "avg_frame_rate": "0/0",
+            "r_frame_rate": "0/0",
+            "nb_read_frames": "94",
+            "duration": "2.000000",
+            "sample_rate": "48000",
+            "channels": 1
+          }
+        ],
+        "verification": {
+          "sampled_frames": [
+            0,
+            30,
+            59
+          ],
+          "rgb_psnr_db": [
+            41.71,
+            41.55,
+            41.58
+          ],
+          "decoded_audio_seconds": 2.005333,
+          "first_active_audio_ms": 100,
+          "last_active_audio_end_ms": 1900,
+          "tone_hz": [
+            440,
+            880
+          ]
+        }
+      },
+      {
+        "file": "1920x1080-60fps.mp4",
+        "expected_fps": 60,
+        "expected_frames": 120,
+        "bytes": 1098020,
+        "sha256": "4da5291af0ad4b0c9cb938b92028706c2046ca7c4808350a499b9093db422521",
+        "encode_runs": [
+          {
+            "seconds": 1.462,
+            "ffmpeg_peak_rss_kib": null
+          }
+        ],
+        "streams": [
+          {
+            "codec_name": "mpeg4",
+            "codec_type": "video",
+            "width": 1920,
+            "height": 1080,
+            "pix_fmt": "yuv420p",
+            "avg_frame_rate": "60/1",
+            "r_frame_rate": "60/1",
+            "nb_read_frames": "120",
+            "duration": "2.000000"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "avg_frame_rate": "0/0",
+            "r_frame_rate": "0/0",
+            "nb_read_frames": "94",
+            "duration": "2.000000",
+            "sample_rate": "48000",
+            "channels": 1
+          }
+        ],
+        "verification": {
+          "sampled_frames": [
+            0,
+            60,
+            119
+          ],
+          "rgb_psnr_db": [
+            42.7,
+            42.52,
+            42.52
+          ],
+          "decoded_audio_seconds": 2.005333,
+          "first_active_audio_ms": 100,
+          "last_active_audio_end_ms": 1900,
+          "tone_hz": [
+            440,
+            880
+          ]
+        }
+      },
+      {
+        "file": "320x180-24fps.gif",
+        "expected_fps": 24,
+        "expected_frames": 48,
+        "bytes": 48314,
+        "sha256": "a974f72a9fd2bc8c34445e105973aa67b8ee708ceb4f59999a967a05306e2105",
+        "encode_runs": [
+          {
+            "seconds": 0.072,
+            "ffmpeg_peak_rss_kib": null
+          },
+          {
+            "seconds": 0.074,
+            "ffmpeg_peak_rss_kib": null
+          }
+        ],
+        "streams": [
+          {
+            "codec_name": "gif",
+            "codec_type": "video",
+            "width": 320,
+            "height": 180,
+            "pix_fmt": "bgra",
+            "avg_frame_rate": "25/1",
+            "r_frame_rate": "24/1",
+            "nb_read_frames": "48",
+            "duration": "2.000000"
+          }
+        ],
+        "verification": {
+          "frames": 48,
+          "duration_ms": 2000,
+          "loop": 0,
+          "alpha_mask_differences": 0,
+          "visible_rgb_differences": 0,
+          "max_cumulative_drift_ms": 5.0
+        }
+      },
+      {
+        "file": "640x360-30fps.gif",
+        "expected_fps": 30,
+        "expected_frames": 60,
+        "bytes": 125674,
+        "sha256": "e463ad38b93a1016c2af1309f3d4542fb1e24face43ce67de0609db6a13722a2",
+        "encode_runs": [
+          {
+            "seconds": 0.105,
+            "ffmpeg_peak_rss_kib": null
+          },
+          {
+            "seconds": 0.129,
+            "ffmpeg_peak_rss_kib": null
+          }
+        ],
+        "streams": [
+          {
+            "codec_name": "gif",
+            "codec_type": "video",
+            "width": 640,
+            "height": 360,
+            "pix_fmt": "bgra",
+            "avg_frame_rate": "100/3",
+            "r_frame_rate": "30/1",
+            "nb_read_frames": "60",
+            "duration": "2.000000"
+          }
+        ],
+        "verification": {
+          "frames": 60,
+          "duration_ms": 2000,
+          "loop": 0,
+          "alpha_mask_differences": 0,
+          "visible_rgb_differences": 0,
+          "max_cumulative_drift_ms": 3.333
+        }
+      },
+      {
+        "file": "3840x2160-24fps.mp4",
+        "expected_fps": 24,
+        "expected_frames": 24,
+        "bytes": 1066342,
+        "sha256": "3be1e6a98f3688d0ced1d3944b4ef27076ca98f81104937e5ae58ddc8fa9b4e5",
+        "encode_runs": [
+          {
+            "seconds": 1.522,
+            "ffmpeg_peak_rss_kib": null
+          }
+        ],
+        "streams": [
+          {
+            "codec_name": "mpeg4",
+            "codec_type": "video",
+            "width": 3840,
+            "height": 2160,
+            "pix_fmt": "yuv420p",
+            "avg_frame_rate": "24/1",
+            "r_frame_rate": "24/1",
+            "nb_read_frames": "24",
+            "duration": "1.000000"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "avg_frame_rate": "0/0",
+            "r_frame_rate": "0/0",
+            "nb_read_frames": "47",
+            "duration": "1.000000",
+            "sample_rate": "48000",
+            "channels": 1
+          }
+        ],
+        "verification": {
+          "sampled_frames": [
+            0,
+            12,
+            23
+          ],
+          "rgb_psnr_db": [
+            44.02,
+            44.01,
+            43.58
+          ],
+          "decoded_audio_seconds": 1.002667,
+          "first_active_audio_ms": 100,
+          "last_active_audio_end_ms": 900,
+          "tone_hz": [
+            440,
+            880
+          ]
+        }
+      },
+      {
+        "file": "3840x2160-30fps.mp4",
+        "expected_fps": 30,
+        "expected_frames": 30,
+        "bytes": 1312710,
+        "sha256": "c1b33c9e1f777e0896d4ca40f692f880ca547e2f9024f3c96da60ab1d99bcc80",
+        "encode_runs": [
+          {
+            "seconds": 1.582,
+            "ffmpeg_peak_rss_kib": null
+          }
+        ],
+        "streams": [
+          {
+            "codec_name": "mpeg4",
+            "codec_type": "video",
+            "width": 3840,
+            "height": 2160,
+            "pix_fmt": "yuv420p",
+            "avg_frame_rate": "30/1",
+            "r_frame_rate": "30/1",
+            "nb_read_frames": "30",
+            "duration": "1.000000"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "avg_frame_rate": "0/0",
+            "r_frame_rate": "0/0",
+            "nb_read_frames": "47",
+            "duration": "1.000000",
+            "sample_rate": "48000",
+            "channels": 1
+          }
+        ],
+        "verification": {
+          "sampled_frames": [
+            0,
+            15,
+            29
+          ],
+          "rgb_psnr_db": [
+            44.02,
+            43.71,
+            43.7
+          ],
+          "decoded_audio_seconds": 1.002667,
+          "first_active_audio_ms": 100,
+          "last_active_audio_end_ms": 900,
+          "tone_hz": [
+            440,
+            880
+          ]
+        }
+      },
+      {
+        "file": "3840x2160-60fps.mp4",
+        "expected_fps": 60,
+        "expected_frames": 60,
+        "bytes": 2038233,
+        "sha256": "2f82d78e8f441bc55f0461f0bc669903cf6dfd11124145e685ea13c94418f197",
+        "encode_runs": [
+          {
+            "seconds": 3.03,
+            "ffmpeg_peak_rss_kib": null
+          }
+        ],
+        "streams": [
+          {
+            "codec_name": "mpeg4",
+            "codec_type": "video",
+            "width": 3840,
+            "height": 2160,
+            "pix_fmt": "yuv420p",
+            "avg_frame_rate": "60/1",
+            "r_frame_rate": "60/1",
+            "nb_read_frames": "60",
+            "duration": "1.000000"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "avg_frame_rate": "0/0",
+            "r_frame_rate": "0/0",
+            "nb_read_frames": "47",
+            "duration": "1.000000",
+            "sample_rate": "48000",
+            "channels": 1
+          }
+        ],
+        "verification": {
+          "sampled_frames": [
+            0,
+            30,
+            59
+          ],
+          "rgb_psnr_db": [
+            44.02,
+            43.7,
+            43.65
+          ],
+          "decoded_audio_seconds": 1.002667,
+          "first_active_audio_ms": 100,
+          "last_active_audio_end_ms": 900,
+          "tone_hz": [
+            440,
+            880
+          ]
+        }
+      }
+    ]
+  },
+  "sincronismo_10min": {
+    "sistema": "Linux",
+    "encoder": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "reader": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "resolucao": [
+      160,
+      90
+    ],
+    "fps": 30,
+    "quadros": 18000,
+    "duracao_video_s": 600.0,
+    "duracao_audio_s": 600.0,
+    "duracao_pcm_s": 600.0,
+    "erro_pts_max_ms": 0.000333,
+    "marcadores": [
+      {
+        "previsto_ms": 1000,
+        "video_ms": 1000.0,
+        "audio_ms": 1000.0,
+        "erro_abs_ms": 0.0
+      },
+      {
+        "previsto_ms": 300000,
+        "video_ms": 300000.0,
+        "audio_ms": 300000.0,
+        "erro_abs_ms": 0.0
+      },
+      {
+        "previsto_ms": 599000,
+        "video_ms": 599000.0,
+        "audio_ms": 599000.0,
+        "erro_abs_ms": 0.0
+      }
+    ],
+    "erro_av_max_ms": 0.0,
+    "codificacao": {
+      "seconds": 2.132,
+      "ffmpeg_peak_rss_kib": null
+    },
+    "picos_rss_amostrados_50ms": {
+      "python_rss_bytes": 31473664,
+      "filhos_rss_bytes": 44052480,
+      "total_rss_bytes": 75522048
+    },
+    "bytes": 1946677,
+    "resultado": "aprovado_no_caso_sintetico"
+  }
+}

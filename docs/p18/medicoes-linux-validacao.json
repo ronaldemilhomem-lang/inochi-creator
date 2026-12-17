@@ -1,0 +1,475 @@
+{
+  "escopo": "Controle local Linux com FFmpeg do sistema, exclusivamente testes; não é binário redistribuível nem medição do notebook.",
+  "unittest": {
+    "executados": 14,
+    "aprovados": 14
+  },
+  "encoder": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "perfil_lgpl_ok": false,
+  "casos": [
+    {
+      "file": "320x180-24fps.mp4",
+      "expected_fps": 24,
+      "expected_frames": 48,
+      "bytes": 58454,
+      "sha256": "92ceec8a6816c2fa1dc311d3d254aa1e4a1ecc0583dcf0c3f6808b28d7ba4f94",
+      "encode_runs": [
+        {
+          "seconds": 0.14,
+          "ffmpeg_peak_rss_kib": null,
+          "verification_seconds": 0.06
+        }
+      ],
+      "streams": [
+        {
+          "codec_name": "mpeg4",
+          "codec_type": "video",
+          "width": 320,
+          "height": 180,
+          "pix_fmt": "yuv420p",
+          "avg_frame_rate": "24/1",
+          "r_frame_rate": "24/1",
+          "nb_read_frames": "48",
+          "duration": "2.000000"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "avg_frame_rate": "0/0",
+          "r_frame_rate": "0/0",
+          "nb_read_frames": "94",
+          "duration": "2.000000",
+          "sample_rate": "48000",
+          "channels": 1
+        }
+      ],
+      "verification": {
+        "sampled_frames": [
+          0,
+          24,
+          47
+        ],
+        "rgb_psnr_db": [
+          37.49,
+          36.47,
+          37.31
+        ],
+        "decoded_audio_seconds": 2.005333,
+        "first_active_audio_ms": 100,
+        "last_active_audio_end_ms": 1900,
+        "tone_hz": [
+          440,
+          880
+        ]
+      }
+    },
+    {
+      "file": "1280x720-30fps.mp4",
+      "expected_fps": 30,
+      "expected_frames": 60,
+      "bytes": 339156,
+      "sha256": "500462df66ce27944de538f159392ba71bbb5b387ef3f3583c1a7faa27cdeb13",
+      "encode_runs": [
+        {
+          "seconds": 0.393,
+          "ffmpeg_peak_rss_kib": null,
+          "verification_seconds": 0.086
+        }
+      ],
+      "streams": [
+        {
+          "codec_name": "mpeg4",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p",
+          "avg_frame_rate": "30/1",
+          "r_frame_rate": "30/1",
+          "nb_read_frames": "60",
+          "duration": "2.000000"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "avg_frame_rate": "0/0",
+          "r_frame_rate": "0/0",
+          "nb_read_frames": "94",
+          "duration": "2.000000",
+          "sample_rate": "48000",
+          "channels": 1
+        }
+      ],
+      "verification": {
+        "sampled_frames": [
+          0,
+          30,
+          59
+        ],
+        "rgb_psnr_db": [
+          41.71,
+          41.55,
+          41.58
+        ],
+        "decoded_audio_seconds": 2.005333,
+        "first_active_audio_ms": 100,
+        "last_active_audio_end_ms": 1900,
+        "tone_hz": [
+          440,
+          880
+        ]
+      }
+    },
+    {
+      "file": "1920x1080-60fps.mp4",
+      "expected_fps": 60,
+      "expected_frames": 120,
+      "bytes": 1098020,
+      "sha256": "4da5291af0ad4b0c9cb938b92028706c2046ca7c4808350a499b9093db422521",
+      "encode_runs": [
+        {
+          "seconds": 1.572,
+          "ffmpeg_peak_rss_kib": null,
+          "verification_seconds": 0.166
+        }
+      ],
+      "streams": [
+        {
+          "codec_name": "mpeg4",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080,
+          "pix_fmt": "yuv420p",
+          "avg_frame_rate": "60/1",
+          "r_frame_rate": "60/1",
+          "nb_read_frames": "120",
+          "duration": "2.000000"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "avg_frame_rate": "0/0",
+          "r_frame_rate": "0/0",
+          "nb_read_frames": "94",
+          "duration": "2.000000",
+          "sample_rate": "48000",
+          "channels": 1
+        }
+      ],
+      "verification": {
+        "sampled_frames": [
+          0,
+          60,
+          119
+        ],
+        "rgb_psnr_db": [
+          42.7,
+          42.52,
+          42.52
+        ],
+        "decoded_audio_seconds": 2.005333,
+        "first_active_audio_ms": 100,
+        "last_active_audio_end_ms": 1900,
+        "tone_hz": [
+          440,
+          880
+        ]
+      }
+    },
+    {
+      "file": "320x180-24fps.gif",
+      "expected_fps": 24,
+      "expected_frames": 48,
+      "bytes": 48314,
+      "sha256": "a974f72a9fd2bc8c34445e105973aa67b8ee708ceb4f59999a967a05306e2105",
+      "encode_runs": [
+        {
+          "seconds": 0.08,
+          "ffmpeg_peak_rss_kib": null,
+          "verification_seconds": 0.003
+        },
+        {
+          "seconds": 0.077,
+          "ffmpeg_peak_rss_kib": null,
+          "verification_seconds": 0.087
+        }
+      ],
+      "streams": [
+        {
+          "codec_name": "gif",
+          "codec_type": "video",
+          "width": 320,
+          "height": 180,
+          "pix_fmt": "bgra",
+          "avg_frame_rate": "25/1",
+          "r_frame_rate": "24/1",
+          "nb_read_frames": "48",
+          "duration": "2.000000"
+        }
+      ],
+      "verification": {
+        "frames": 48,
+        "duration_ms": 2000,
+        "loop": 0,
+        "alpha_mask_differences": 0,
+        "visible_rgb_differences": 0,
+        "max_cumulative_drift_ms": 5.0
+      }
+    },
+    {
+      "file": "640x360-30fps.gif",
+      "expected_fps": 30,
+      "expected_frames": 60,
+      "bytes": 125674,
+      "sha256": "e463ad38b93a1016c2af1309f3d4542fb1e24face43ce67de0609db6a13722a2",
+      "encode_runs": [
+        {
+          "seconds": 0.114,
+          "ffmpeg_peak_rss_kib": null,
+          "verification_seconds": 0.0
+        },
+        {
+          "seconds": 0.13,
+          "ffmpeg_peak_rss_kib": null,
+          "verification_seconds": 0.193
+        }
+      ],
+      "streams": [
+        {
+          "codec_name": "gif",
+          "codec_type": "video",
+          "width": 640,
+          "height": 360,
+          "pix_fmt": "bgra",
+          "avg_frame_rate": "100/3",
+          "r_frame_rate": "30/1",
+          "nb_read_frames": "60",
+          "duration": "2.000000"
+        }
+      ],
+      "verification": {
+        "frames": 60,
+        "duration_ms": 2000,
+        "loop": 0,
+        "alpha_mask_differences": 0,
+        "visible_rgb_differences": 0,
+        "max_cumulative_drift_ms": 3.333
+      }
+    },
+    {
+      "file": "3840x2160-24fps.mp4",
+      "expected_fps": 24,
+      "expected_frames": 24,
+      "bytes": 1066342,
+      "sha256": "3be1e6a98f3688d0ced1d3944b4ef27076ca98f81104937e5ae58ddc8fa9b4e5",
+      "encode_runs": [
+        {
+          "seconds": 1.394,
+          "ffmpeg_peak_rss_kib": null,
+          "verification_seconds": 0.272
+        }
+      ],
+      "streams": [
+        {
+          "codec_name": "mpeg4",
+          "codec_type": "video",
+          "width": 3840,
+          "height": 2160,
+          "pix_fmt": "yuv420p",
+          "avg_frame_rate": "24/1",
+          "r_frame_rate": "24/1",
+          "nb_read_frames": "24",
+          "duration": "1.000000"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "avg_frame_rate": "0/0",
+          "r_frame_rate": "0/0",
+          "nb_read_frames": "47",
+          "duration": "1.000000",
+          "sample_rate": "48000",
+          "channels": 1
+        }
+      ],
+      "verification": {
+        "sampled_frames": [
+          0,
+          12,
+          23
+        ],
+        "rgb_psnr_db": [
+          44.02,
+          44.01,
+          43.58
+        ],
+        "decoded_audio_seconds": 1.002667,
+        "first_active_audio_ms": 100,
+        "last_active_audio_end_ms": 900,
+        "tone_hz": [
+          440,
+          880
+        ]
+      }
+    },
+    {
+      "file": "3840x2160-30fps.mp4",
+      "expected_fps": 30,
+      "expected_frames": 30,
+      "bytes": 1312710,
+      "sha256": "c1b33c9e1f777e0896d4ca40f692f880ca547e2f9024f3c96da60ab1d99bcc80",
+      "encode_runs": [
+        {
+          "seconds": 1.759,
+          "ffmpeg_peak_rss_kib": null,
+          "verification_seconds": 0.245
+        }
+      ],
+      "streams": [
+        {
+          "codec_name": "mpeg4",
+          "codec_type": "video",
+          "width": 3840,
+          "height": 2160,
+          "pix_fmt": "yuv420p",
+          "avg_frame_rate": "30/1",
+          "r_frame_rate": "30/1",
+          "nb_read_frames": "30",
+          "duration": "1.000000"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "avg_frame_rate": "0/0",
+          "r_frame_rate": "0/0",
+          "nb_read_frames": "47",
+          "duration": "1.000000",
+          "sample_rate": "48000",
+          "channels": 1
+        }
+      ],
+      "verification": {
+        "sampled_frames": [
+          0,
+          15,
+          29
+        ],
+        "rgb_psnr_db": [
+          44.02,
+          43.71,
+          43.7
+        ],
+        "decoded_audio_seconds": 1.002667,
+        "first_active_audio_ms": 100,
+        "last_active_audio_end_ms": 900,
+        "tone_hz": [
+          440,
+          880
+        ]
+      }
+    },
+    {
+      "file": "3840x2160-60fps.mp4",
+      "expected_fps": 60,
+      "expected_frames": 60,
+      "bytes": 2038233,
+      "sha256": "2f82d78e8f441bc55f0461f0bc669903cf6dfd11124145e685ea13c94418f197",
+      "encode_runs": [
+        {
+          "seconds": 3.408,
+          "ffmpeg_peak_rss_kib": null,
+          "verification_seconds": 0.369
+        }
+      ],
+      "streams": [
+        {
+          "codec_name": "mpeg4",
+          "codec_type": "video",
+          "width": 3840,
+          "height": 2160,
+          "pix_fmt": "yuv420p",
+          "avg_frame_rate": "60/1",
+          "r_frame_rate": "60/1",
+          "nb_read_frames": "60",
+          "duration": "1.000000"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "avg_frame_rate": "0/0",
+          "r_frame_rate": "0/0",
+          "nb_read_frames": "47",
+          "duration": "1.000000",
+          "sample_rate": "48000",
+          "channels": 1
+        }
+      ],
+      "verification": {
+        "sampled_frames": [
+          0,
+          30,
+          59
+        ],
+        "rgb_psnr_db": [
+          44.02,
+          43.7,
+          43.65
+        ],
+        "decoded_audio_seconds": 1.002667,
+        "first_active_audio_ms": 100,
+        "last_active_audio_end_ms": 900,
+        "tone_hz": [
+          440,
+          880
+        ]
+      }
+    }
+  ],
+  "sincronismo": {
+    "sistema": "Linux",
+    "encoder": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "reader": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "resolucao": [
+      160,
+      90
+    ],
+    "fps": 30,
+    "quadros": 18000,
+    "duracao_video_s": 600.0,
+    "duracao_audio_s": 600.0,
+    "duracao_pcm_s": 600.0,
+    "erro_pts_max_ms": 0.000333,
+    "marcadores": [
+      {
+        "previsto_ms": 1000,
+        "video_ms": 1000.0,
+        "audio_ms": 1000.0,
+        "erro_abs_ms": 0.0
+      },
+      {
+        "previsto_ms": 300000,
+        "video_ms": 300000.0,
+        "audio_ms": 300000.0,
+        "erro_abs_ms": 0.0
+      },
+      {
+        "previsto_ms": 599000,
+        "video_ms": 599000.0,
+        "audio_ms": 599000.0,
+        "erro_abs_ms": 0.0
+      }
+    ],
+    "erro_av_max_ms": 0.0,
+    "codificacao": {
+      "seconds": 2.239,
+      "ffmpeg_peak_rss_kib": null,
+      "verification_seconds": 0.265
+    },
+    "picos_rss_amostrados_50ms": {
+      "python_rss_bytes": 31592448,
+      "filhos_rss_bytes": 44019712,
+      "total_rss_bytes": 75583488
+    },
+    "bytes": 1946677,
+    "resultado": "aprovado_no_caso_sintetico"
+  }
+}
