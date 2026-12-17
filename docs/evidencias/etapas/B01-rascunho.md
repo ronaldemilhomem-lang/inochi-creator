@@ -12,7 +12,7 @@
 
 `tools/b01_marca.py gerar` desenha uma identidade original só com formas geométricas e a Noto
 Sans que já vem em `res/` (OFL-1.1), e grava em `res/marca/`, com o mesmo tamanho de cada arquivo
-que substitui (ver `res/marca/manifesto.json`):
+que substitui (ver `docs/b01/manifesto-marca.json`):
 
 | Novo | Substitui |
 |---|---|

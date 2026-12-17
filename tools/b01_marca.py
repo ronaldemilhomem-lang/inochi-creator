@@ -174,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("acao", choices=("gerar", "verificar"))
     a = ap.parse_args(argv)
-    manifesto = SAIDA / "manifesto.json"
+    manifesto = ROOT / "docs/b01/manifesto-marca.json"
     if a.acao == "gerar":
         hashes = gerar(SAIDA)
         doc = {"etapa": "B01", "estado": "rascunho aguardando aprovação do dono (U01)", "nome": NOME,
