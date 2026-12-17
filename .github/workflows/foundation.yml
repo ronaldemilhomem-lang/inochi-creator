@@ -873,6 +873,7 @@ jobs:
           foreach ($t in 'rastreio', 'amostrador', 'analise') { Copy-Item "tools/p19/$t.py" "$b/tools/p19/" }
           Copy-Item tools/p19_bench_dono.py "$b/medir.py"
           Copy-Item tools/p19_bench_leia-me.txt "$b/LEIA-ME.txt"
+          Copy-Item tools/p19_diagnostico.cmd "$b/DIAGNOSTICO-P19.cmd"
           Copy-Item docs/p19/fontes.json "$b/fontes-p19.json"
           Copy-Item LICENSE, THIRD-PARTY-NOTICES.txt "$b/"
           $hashes = @{}
@@ -887,7 +888,7 @@ jobs:
           Write-Output "===== artifacts/p19-medicao-ci.json"; Get-Content artifacts/p19-medicao-ci.json
           if ($rc) { exit $rc }
           # o pacote tem de ter rodado de ponta a ponta: editor, rastreamento e amostrador em cada sessao
-          python -c "import json,sys; r=json.load(open('artifacts/p19-medicao-ci.json',encoding='utf-8')); s=r['sessoes']; bad=[i for i,x in enumerate(s) if x['editor'].get('fps') is None or x['rastreio'].get('fps') is None or x['amostras']<10 or x['editor'].get('passos_com_falha') or not x['editor'].get('parametros_movidos') or not (x['processos'].get('rastreio') or {}).get('memoria_ws_mb_max',0)>50 or not (x.get('receptor') or {}).get('quadros_novos')]; sys.exit('sessoes incompletas: '+str(bad) if bad or len(s)!=2 else 0)"
+          python -c "import json,sys; r=json.load(open('artifacts/p19-medicao-ci.json',encoding='utf-8')); assert r['versao']==3 and not r['preflight_faltou']; s=r['sessoes']; bad=[i for i,x in enumerate(s) if x['editor'].get('fps') is None or x['rastreio'].get('fps') is None or x['amostras']<10 or x['editor'].get('passos_com_falha') or not x['editor'].get('parametros_movidos') or not (x['processos'].get('rastreio') or {}).get('memoria_ws_mb_max',0)>50 or not (x.get('receptor') or {}).get('quadros_novos')]; sys.exit('sessoes incompletas: '+str(bad) if bad or len(s)!=2 else 0)"
       - name: P19 - pasta de medicao para o dono (artefato de 7 dias, uso interno)
         if: matrix.label == 'windows-fork' && success()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1777,3 +1778,4 @@ jobs:
           path: artifacts/q05-*
           if-no-files-found: warn
           retention-days: 14
+
