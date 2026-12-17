@@ -179,6 +179,18 @@ def verificar_previa(s, exigir_gpu=True):
     return sorted(set(faltou))
 
 
+def iniciar_rastreio(py, modelos_mp, fonte, aquec, medir, w, log):
+    return subprocess.Popen([str(py), "-I", str(HERE / "tools" / "p19" / "rastreio.py"),
+                             "--modelos", str(modelos_mp), "--fonte", fonte,
+                             "--aquecimento", str(aquec), "--segundos", str(medir),
+                             "--saida", str(w / "rastreio.json")], cwd=w,
+                            stdout=subprocess.DEVNULL, stderr=log)
+
+
+def sem_progresso(agora, ultimo_sinal, mtime):
+    return agora - ultimo_sinal > (60 if mtime is None else 25)
+
+
 def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path, fonte: str, aquec: float, medir: float,
            env: dict, work: Path) -> dict:
     import analise
@@ -212,10 +224,7 @@ def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path
             time.sleep(0.5)
         s_abrir = round(time.monotonic() - t0, 1)
         log_r = (w / "rastreio.stderr").open("w", encoding="utf-8")
-        procs["rastreio"] = subprocess.Popen([str(py), "-I", str(HERE / "tools" / "p19" / "rastreio.py"), "--modelos", str(modelos_mp),
-                                              "--fonte", fonte, "--aquecimento", str(aquec), "--segundos", str(medir),
-                                              "--saida", str(w / "rastreio.json")], cwd=w,
-                                             stdout=subprocess.DEVNULL, stderr=log_r)
+        procs["rastreio"] = iniciar_rastreio(py, modelos_mp, fonte, aquec, medir, w, log_r)
         pids["rastreio"] = procs["rastreio"].pid
         # Drain native diagnostics to disk, never leave a pipe unread for eleven minutes.
         # The progress file is written atomically by the actual worker, including its PID.
@@ -232,7 +241,7 @@ def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path
                 novo = rp.stat().st_mtime_ns
                 if novo != mtime:
                     mtime, ultimo_sinal = novo, time.monotonic()
-            if time.monotonic() - ultimo_sinal > (60 if mtime is None else 25):
+            if sem_progresso(time.monotonic(), ultimo_sinal, mtime):
                 erro_r = "rastreamento sem progresso durante aquecimento"
                 parar_processo(procs["rastreio"])
                 break
@@ -252,9 +261,18 @@ def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path
                 novo = rp.stat().st_mtime_ns
                 if novo != mtime:
                     mtime, ultimo_sinal = novo, agora
-            if procs["rastreio"].poll() is None and agora - ultimo_sinal > (60 if mtime is None else 25):
+            if procs["rastreio"].poll() is None and sem_progresso(agora, ultimo_sinal, mtime):
                 erro_r = "rastreamento sem progresso; watchdog encerrou o processo"
                 parar_processo(procs["rastreio"])
+            if procs["rastreio"].poll() is not None:
+                parcial_r = ler_json(rp)
+                if procs["rastreio"].returncode != 0 or parcial_r.get("parcial") or not parcial_r.get("fps"):
+                    erro_r = erro_r or parcial_r.get("erro") or "rastreamento terminou sem resultado final válido"
+                    # No need to keep an invalid session running for 10 min.
+                    for k in ("amostrador", "editor", "receptor"):
+                        if k in procs:
+                            parar_processo(procs[k])
+                    break
             if agora > prazo:
                 erro_r = erro_r or "tempo limite da sessão excedido"
                 for k in ("rastreio", "amostrador"):

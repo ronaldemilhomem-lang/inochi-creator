@@ -3,6 +3,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -65,6 +66,30 @@ class P19V3(unittest.TestCase):
         self.assertEqual(bench.verificar_previa(s), [])
         s["rastreio_rc"] = 1
         self.assertTrue(bench.verificar_previa(s))
+
+    def test_stderr_flood_does_not_block_worker(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            script = root / "tools" / "p19" / "rastreio.py"
+            script.parent.mkdir(parents=True)
+            script.write_text("import sys, pathlib, json\n"
+                              "sys.stderr.write('x' * 1000000)\n"
+                              "pathlib.Path(sys.argv[sys.argv.index('--saida')+1]).write_text(json.dumps({'fps': 15}))\n",
+                              encoding="utf-8")
+            with patch.object(bench, "HERE", root), (root/"stderr").open("w") as log:
+                p = bench.iniciar_rastreio(Path(sys.executable), root, "sintetica", 3, 20, root, log)
+                try:
+                    self.assertEqual(p.wait(timeout=10), 0)
+                finally:
+                    bench.parar_processo(p)
+            self.assertEqual((root/"stderr").stat().st_size, 1000000)
+            self.assertEqual(bench.ler_json(root/"rastreio.json")["fps"], 15)
+
+    def test_watchdog_startup_and_stall(self):
+        self.assertFalse(bench.sem_progresso(59, 0, None))
+        self.assertTrue(bench.sem_progresso(61, 0, None))
+        self.assertFalse(bench.sem_progresso(30, 10, 123))
+        self.assertTrue(bench.sem_progresso(36, 10, 123))
 
     def test_cpu_transport_recipe_unchanged(self):
         steps = bench.roteiro(Path("model.inx"), Path("ivt_spout.dll"), 10, 25)
