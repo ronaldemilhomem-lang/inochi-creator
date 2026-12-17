@@ -1,0 +1,88 @@
+{
+ "schema_version": 1,
+ "etapa": "E02",
+ "estado": "rascunho (etapa pendente no plano)",
+ "nota": "Manequins próprios gerados por tools/e02_manequins.py (fonte editável, BSD-2-Clause, sem ativo de terceiros). O .glb não fica no repositório: o CI gera de novo e confere o SHA-256 daqui (L02).",
+ "marcos_obrigatorios": [
+  "topo",
+  "queixo",
+  "olho_e",
+  "olho_d",
+  "nariz",
+  "boca",
+  "orelha_e",
+  "orelha_d",
+  "ombro_e",
+  "ombro_d",
+  "cotovelo_e",
+  "cotovelo_d",
+  "pulso_e",
+  "pulso_d",
+  "umbigo",
+  "quadril_e",
+  "quadril_d",
+  "joelho_e",
+  "joelho_d",
+  "tornozelo_e",
+  "tornozelo_d"
+ ],
+ "manequins": {
+  "adulto-feminino": {
+   "sha256": "b68f70024a6478ed6a202729538408e39c7e49106ad1a99dfaab84559e752c93",
+   "licenca": "BSD-2-Clause",
+   "fonte": "tools/e02_manequins.py",
+   "medidas": {
+    "versao": 1,
+    "altura_m": 1.65,
+    "altura_cabecas": 7.0,
+    "pernas": 3.6,
+    "ombros": 1.6,
+    "cintura": 1.0,
+    "quadril": 1.5,
+    "bracos": 2.6,
+    "largura_cabeca": 0.78,
+    "olhos_altura": 0.45,
+    "olhos_tamanho": 1.0
+   },
+   "bytes": 9532
+  },
+  "adulto-masculino": {
+   "sha256": "61be77724b80dfeb2f00a8ee46d196c5598b311d32acf5aa925c6dff1086e2ed",
+   "licenca": "BSD-2-Clause",
+   "fonte": "tools/e02_manequins.py",
+   "medidas": {
+    "versao": 1,
+    "altura_m": 1.78,
+    "altura_cabecas": 7.5,
+    "pernas": 3.8,
+    "ombros": 2.0,
+    "cintura": 1.25,
+    "quadril": 1.4,
+    "bracos": 2.8,
+    "largura_cabeca": 0.8,
+    "olhos_altura": 0.45,
+    "olhos_tamanho": 0.9
+   },
+   "bytes": 9532
+  },
+  "chibi": {
+   "sha256": "e87cd924aaaa7affc2440a0812757d2e3b86b83fecb506eb19777324524a9c75",
+   "licenca": "BSD-2-Clause",
+   "fonte": "tools/e02_manequins.py",
+   "medidas": {
+    "versao": 1,
+    "altura_m": 0.9,
+    "altura_cabecas": 2.5,
+    "pernas": 0.8,
+    "ombros": 1.1,
+    "cintura": 0.9,
+    "quadril": 1.0,
+    "bracos": 0.8,
+    "largura_cabeca": 1.1,
+    "olhos_altura": 0.38,
+    "olhos_tamanho": 2.0
+   },
+   "bytes": 9256
+  }
+ }
+}
