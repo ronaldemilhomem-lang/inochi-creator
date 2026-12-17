@@ -182,3 +182,20 @@ nos fundos de teste foi 1/255 em seis documentos por sistema e 0/255 no
 controle de misturas. [Relatório completo por sistema](medicoes-export-49947012300.json).
 Os 30 testes estruturais/unidade também passaram em ambos. Validação com
 PSD reais de artistas, leitores externos, perfil ICC e integração J03 continua pendente.
+
+### Segunda leitura da composição embutida
+
+A matriz exige também a aprovação do campo `independent_composite` de cada
+arquivo em `verified/export-report.json`. O Pillow 13 abre a imagem composta
+do PSD gerado pelo ag-psd. Para esse par de versões, o RGB semitransparente
+já inclui o fundo branco. Por isso apenas a referência recomposta a partir
+das camadas recebe o fundo branco. Aplicá-lo novamente na leitura distorceria
+as bordas.
+
+A comparação exige dimensões corretas, alfa exato e RGB opaco exato. Tolera
+um nível por canal nos pixels semitransparentes e ignora RGB invisível onde
+alfa é zero. A leitura RGB sem canal alfa só passa com referência toda opaca.
+Esse teste de CI cobre a composição dos sete casos sintéticos. A árvore de
+camadas continua verificada pelo ag-psd. A enumeração de camadas pelo Pillow
+falhou em um arquivo de limites e não é usada como prova de compatibilidade.
+Abertura em aplicativos de artistas e perfis ICC permanecem pendentes.

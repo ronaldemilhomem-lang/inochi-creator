@@ -4,7 +4,35 @@ from pathlib import Path
 import json
 from hashlib import sha256
 
+import numpy as np
+from PIL import Image, __version__ as pillow_version
+from preview import compose
 from export_verified import verified_export, appearance_metrics
+
+
+def composite_metrics(expected, decoded):
+    """Compare ag-psd's white-matted composite as exposed by Pillow 13."""
+    if decoded.size != expected.size or decoded.mode not in ("RGB", "RGBA"):
+        raise ValueError("Composição PSD com tamanho ou modo inesperado.")
+    got = np.asarray(decoded.convert("RGBA"))
+    alpha = np.asarray(expected.getchannel("A"))
+    alpha_errors = int(np.count_nonzero(got[:, :, 3] != alpha))
+    # Apply the matte exactly once, only to the straight RGBA reference.
+    white = Image.new("RGBA", expected.size, "white")
+    rgb = np.asarray(Image.alpha_composite(white, expected).convert("RGB"))
+    delta = np.abs(rgb.astype(np.int16) - got[:, :, :3]).max(axis=2)
+    opaque_errors = int(np.count_nonzero((alpha == 255) & (delta != 0)))
+    visible_max = int(delta.max(where=alpha != 0, initial=0))
+    return dict(pillow=pillow_version, mode=decoded.mode, alpha_differences=alpha_errors,
+                opaque_rgb_differences=opaque_errors, visible_white_max_delta=visible_max,
+                passed=alpha_errors == opaque_errors == 0 and visible_max <= 1)
+
+
+def read_composite(path, doc):
+    expected = compose((doc["width"], doc["height"]), doc["layers"], bottom_first=True)
+    with Image.open(path, formats=["PSD"]) as decoded:
+        return composite_metrics(expected, decoded)
+
 
 def documents(source):
     for name in ("camadas","limites","nome-longo"):
@@ -35,10 +63,15 @@ def main():
         target=a.output/f"{name}.psd"
         try:
             result=verified_export(doc,target)
+            result["independent_composite"] = read_composite(target, doc)
             rows.append(dict(case=name,sha256=sha256(target.read_bytes()).hexdigest(),**result))
         except Exception as exc:
             rows.append(dict(case=name,error=f"{type(exc).__name__}: {exc}"))
-    result=dict(baseline=baseline,files=rows,passed=len(rows)==7 and all(r.get("layer_exact") and r.get("appearance",{}).get("passed") for r in rows))
+    passed = len(rows) == 7 and all(
+        r.get("layer_exact") and r["appearance"]["passed"] and r["independent_composite"]["passed"]
+        for r in rows
+    )
+    result = dict(baseline=baseline, files=rows, passed=passed)
     (a.output/"export-report.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(result,ensure_ascii=False))
     return 0 if result["passed"] else 1
