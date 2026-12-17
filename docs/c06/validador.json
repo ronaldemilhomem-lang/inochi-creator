@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "etapa": "C06",
+  "estado": "rascunho; C06 pendente no plano (depende da C05, da B05 e da P20)",
+  "metodo": "Leitura do caminho que aplica a malha editada (mesheditor/operations/drawable.d, IncMesh.mExport em mesh.d, MeshData.fixWinding do Inochi2D fixado) contra o critério da C06: edição, winding, área, índices e triângulos inválidos.",
+  "o_que_ja_existe": [
+    "o fixWinding do Inochi2D vira todos os triângulos para o mesmo sentido antes de aplicar",
+    "aplicar a malha entra no desfazer (DrawableChangeAction) e recalcula as deformações dos parâmetros"
+  ],
+  "regras": {
+    "erros": [
+      "contagem_indices",
+      "indice_fora",
+      "acima_do_limite",
+      "degenerado",
+      "sobreposicao",
+      "aresta_nao_manifold"
+    ],
+    "avisos": [
+      "winding_misto",
+      "triangulo_repetido",
+      "vertice_solto",
+      "vertices_iguais"
+    ],
+    "nota": "erro = não aplicar sem o usuário confirmar; aviso = aplica e mostra. A lista tem de ser igual à do tools/c06_malha.py (o check confere)."
+  },
+  "lacunas": [
+    {
+      "id": "aplica-sem-validar",
+      "arquivo": "source/creator/viewport/common/mesheditor/operations/drawable.d",
+      "trecho": "target.rebuffer(data);",
+      "operacao": "A malha é aplicada sem nenhuma conferência: triângulo degenerado, sobreposto, aresta usada por 3 triângulos ou índice inválido vão direto para o modelo e para as deformações.",
+      "prioridade": "alta",
+      "proposta": "rodar o validador antes do rebuffer; erro pede confirmação e mostra os triângulos em vermelho no viewport"
+    },
+    {
+      "id": "winding-esconde-degenerado",
+      "arquivo": "source/creator/viewport/common/mesheditor/operations/drawable.d",
+      "trecho": "data.fixWinding();",
+      "operacao": "O fixWinding só olha o sinal da área: triângulo de área zero passa sem ser notado e some na tela, mas continua no modelo.",
+      "prioridade": "média",
+      "proposta": "tirar degenerados na correção automática (corrigir) e contar no aviso"
+    },
+    {
+      "id": "vertices-soltos",
+      "arquivo": "source/creator/viewport/common/mesh.d",
+      "trecho": "newData.vertices ~= vertex.position;",
+      "operacao": "Todo vértice vai para o modelo, mesmo sem triângulo: ocupa chave de deformação e física sem desenhar nada.",
+      "prioridade": "baixa",
+      "proposta": "avisar e oferecer tirar, remapeando as deformações pelo mapa antigo -> novo"
+    },
+    {
+      "id": "sem-indicacao-visual",
+      "arquivo": "source/creator/viewport/common/mesheditor/operations/drawable.d",
+      "trecho": "if (data.vertices.length != target.vertices.length)",
+      "operacao": "Mudar o número de vértices recalcula as deformações de todos os parâmetros sem mostrar o que mudou nem quantas chaves foram afetadas.",
+      "prioridade": "média",
+      "proposta": "antes de aplicar, resumo: vértices +/-, triângulos, chaves de deformação recalculadas; tudo num só passo de desfazer (B05)"
+    }
+  ]
+}
