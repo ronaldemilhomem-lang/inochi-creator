@@ -87,6 +87,10 @@ Os achados 3 (grupo oculto) e 4 (Hue → Normal) não mudam: são do importador 
 
 Dados: `dados/p17-psd-d/ci-49775002384-corrigido-{linux,windows}.json`.
 
+## Relato do dono (16/12/2026, 21:47)
+
+O dono testou a importação de um PSD real no editor e informou **"Importar ok"** na thread do projeto. O relato veio sem arquivo, sem o programa de origem e sem o tipo de compressão do PSD, por isso não substitui a medição. Ele entra como evidência do teste com arte real que a P17 pedia, para a decisão da P17 (Codex e dono).
+
 ## Limites
 
 Sem PSD de artista real (o piloto também não tem), sem Photoshop e Krita, sem 16 bits.

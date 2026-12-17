@@ -88,3 +88,7 @@ python -m unittest discover -s tests/foundation -p test_p18_cancelar.py
 
 O comando falha se a versão corrigida falhar em qualquer caso ou se alguma das duas falhar sem
 cancelamento. Os problemas do piloto são o achado e não derrubam o job.
+
+## Relato do dono (16/12/2026, 21:47)
+
+O dono exportou vídeo de um projeto real e informou **"vídeos ok"** na thread do projeto. O relato veio sem arquivo e sem duração ou formato, por isso não substitui a medição. Ele entra como evidência do teste com projeto real que a P18 pedia, para a decisão da P18 (Codex e dono).
