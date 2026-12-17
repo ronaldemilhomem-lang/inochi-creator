@@ -156,23 +156,37 @@ def parar_processo(p):
     p.wait(timeout=10)
 
 
-def verificar_previa(s, exigir_gpu=True):
+def verificar_previa(s, exigir_gpu=True, segundos=None, camera=False):
+    from analise import numero
+    import math
+    minimo = max(10, math.ceil((segundos or 0) * 0.9))
     r, e = s.get("rastreio") or {}, s.get("editor") or {}
     faltou = list(s.get("faltou") or [])
-    if not r.get("fps") or (r.get("ms_captura_ate_resultado") or {}).get("p95") is None:
+    if (not numero(r.get("fps"), 0.001) or r.get("parcial") or r.get("erro")
+            or not numero((r.get("ms_captura_ate_resultado") or {}).get("p95"), 0)):
         faltou.append("FPS e latência do rastreamento")
-    if not e.get("fps") or e.get("passos_com_falha") or e.get("falhas_envio") != 0:
+    if camera and (r.get("fonte") != "camera" or not numero((r.get("achou_pct") or {}).get("rosto"), 0.001, 100)):
+        faltou.append("webcam sem detecção de rosto")
+    if not numero(s.get("latencia_estimada_p95_ms"), 0):
+        faltou.append("latência estimada sem intervalo do editor ou rastreamento")
+    if not numero(e.get("fps"), 0.001) or e.get("passos_com_falha") or e.get("falhas_envio") != 0:
         faltou.append("editor/Spout2")
     if (e.get("spout") or {}).get("modo_cpu") is False:
         faltou.append("Spout2 fora do modo CPU canônico")
     if s.get("editor_rc") != 0 or s.get("rastreio_rc") != 0 or s.get("amostrador_rc") != 0:
         faltou.append("processo terminou com erro")
-    if s.get("amostras", 0) < 10 or (s.get("cpu_pc_pct") or {}).get("p95") is None:
+    cpu = s.get("cpu_pc_pct") or {}
+    if not numero(s.get("amostras"), minimo) or not numero(cpu.get("p95"), 0, 100) or not numero(cpu.get("n"), minimo):
         faltou.append("amostras de CPU")
     for nome in ("editor", "rastreio"):
-        if not (s.get("processos") or {}).get(nome):
+        proc = (s.get("processos") or {}).get(nome) or {}
+        if (not numero(proc.get("segundos_com_amostra"), minimo)
+                or not numero(proc.get("memoria_ws_mb_max"), 0.001)
+                or not numero((proc.get("cpu_pct_do_pc") or {}).get("p95"), 0)):
             faltou.append("memória/CPU do " + nome)
-    if exigir_gpu and (not s.get("gpu_contadores") or (s.get("gpu3d_pc_pct") or {}).get("p95") is None):
+    gpu = s.get("gpu3d_pc_pct") or {}
+    if exigir_gpu and (not s.get("gpu_contadores") or not numero(gpu.get("p95"), 0, 100)
+                       or not numero(gpu.get("n"), minimo)):
         faltou.append("contador GPU")
     if not s.get("obs_aberto") and not (s.get("receptor") or {}).get("quadros_novos"):
         faltou.append("receptor sem quadros")
@@ -390,7 +404,7 @@ def main(argv: list[str] | None = None) -> int:
         rel["baseline"] = {k: base.get(k) for k in ("amostras", "cpu_pc_pct", "gpu3d_pc_pct", "gpu_contadores")}
         rel["preflight"] = sessao(0, work / "app", "inochi-creator-automacao.exe", py, modelos_mp,
                                   pesado, a.fonte, 10, 25, env, work)
-        rel["preflight_faltou"] = verificar_previa(rel["preflight"], exigir_gpu=not a.mesa)
+        rel["preflight_faltou"] = verificar_previa(rel["preflight"], exigir_gpu=not a.mesa, segundos=25, camera=a.fonte.isdigit())
         gravar(rel, saida)
         if rel["preflight_faltou"]:
             print("Diagnóstico falhou. Sessões longas não iniciadas.", rel["preflight_faltou"], flush=True)
@@ -429,13 +443,16 @@ def main(argv: list[str] | None = None) -> int:
                 s = analise.sessao({}, [], {"erro": "sessão interrompida"})
                 s["erro_sessao"] = f"{exc.__class__.__name__}: {exc}"[:500]
                 s["faltou"] = ["sessão interrompida: " + s["erro_sessao"]]
+            s["faltou"] = verificar_previa(s, exigir_gpu=not a.mesa, segundos=medir, camera=a.fonte.isdigit())
             rel["sessoes"].append(s)
             print(f"    rastreamento {s['rastreio'].get('fps')} FPS, editor {s['editor'].get('fps')} FPS, "
                   f"CPU do PC p95 {(s.get('cpu_pc_pct') or {}).get('p95')}%", flush=True)
             for f in s.get("faltou", []):
                 print(f"    faltou: {f[:300]}", flush=True)
             gravar(rel, saida)
-            if verificar_previa(s, exigir_gpu=not a.mesa):
+            if s["faltou"]:
+                rel["combinado"] = analise.combinar(rel["sessoes"])
+                rel["faltou"] = [f"sessão {n}: {f}" for f in s["faltou"]]
                 rel["interrompido"] = "sessão incompleta; não repetir as restantes"
                 gravar(rel, saida)
                 print("Sessão incompleta. Resultados preservados; teste interrompido.")
@@ -451,8 +468,8 @@ def main(argv: list[str] | None = None) -> int:
         rel["metas"] = {k: {"valor": None, "resultado": "inconclusiva", "erro": f"{exc.__class__.__name__}: {exc}"[:300]}
                         for k in ("M01_fps_rastreio", "M01_latencia_p95_ms", "M02_cpu_p95_minimo",
                                   "M03_memoria_editor_mb", "M03_crescimento_mb_h")}
-    if a.fonte == "sintetica" or a.escala != 1.0 or a.sessoes != 3 or a.mesa:
-        rel["metas"] = {k: dict(v, resultado="inconclusiva", motivo="ensaio reduzido ou sintético") for k, v in rel["metas"].items()}
+    if not a.fonte.isdigit() or a.escala != 1.0 or a.sessoes != 3 or a.mesa:
+        rel["metas"] = {k: dict(v, resultado="inconclusiva", motivo="ensaio reduzido, simulado ou sem webcam") for k, v in rel["metas"].items()}
     rel["faltou"] = [f"sessão {i}: {f}" for i, s in enumerate(rel["sessoes"], 1) for f in s.get("faltou", [])]
     gravar(rel, saida)
     print("\n5/5 Duas perguntas:", flush=True)

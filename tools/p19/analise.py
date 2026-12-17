@@ -22,6 +22,11 @@ TOLERANCIA_FPS = 0.5
 MIN_MINUTOS_CRESCIMENTO = 9
 
 
+def numero(x, minimo=None, maximo=None):
+    return (isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+            and (minimo is None or x >= minimo) and (maximo is None or x <= maximo))
+
+
 def pct(v: list[float], p: float):
     if not v:
         return None
@@ -59,6 +64,9 @@ def processo(amostras: list[dict], rotulo: str) -> dict | None:
     k = inclinacao([(t / 3600, x["privada_mb"]) for t, x in linhas])
     minutos = (linhas[-1][0] - linhas[0][0]) / 60
     out["minutos"] = round(minutos, 1)
+    # Uma amostra por segundo. Contar segundos distintos evita aceitar duplicatas.
+    out["segundos_com_amostra"] = len({int(t) for t, _ in linhas})
+    out["duracao_s"] = linhas[-1][0] - linhas[0][0]
     out["amostras"] = len(linhas)
     # A série permite distinguir picos, patamar de cache e tendência persistente.
     out["memoria_privada_serie_mb"] = [[round(t, 1), x["privada_mb"]]
@@ -165,7 +173,7 @@ def metas(sessoes: list[dict], modelo_pesado: bool) -> dict:
                 x = f(s)
             except (KeyError, TypeError, AttributeError):
                 x = None
-            if isinstance(x, (int, float)) and not isinstance(x, bool):
+            if numero(x):
                 v.append(x)
         valor = (max(v) if maior else min(v)) if v else None
         out = {"valor": valor, "sessoes_com_dado": f"{len(v)}/{len(base)}"}
@@ -179,7 +187,16 @@ def metas(sessoes: list[dict], modelo_pesado: bool) -> dict:
             out["resultado"] = "aprovada"
         return out
 
-    cres_s = [s for s in sessoes if (_get(s, "processos", "editor", "minutos") or 0) >= MIN_MINUTOS_CRESCIMENTO]
+    def crescimento(s):
+        e = _get(s, "processos", "editor") or {}
+        duracao = e.get("duracao_s", (e.get("minutos") or 0) * 60)
+        if duracao < MIN_MINUTOS_CRESCIMENTO * 60:
+            return None
+        # Relatórios antigos só registravam a duração e a inclinação.
+        if "segundos_com_amostra" in e and e["segundos_com_amostra"] < duracao * 0.9:
+            return None
+        return e.get("crescimento_privada_mb_h")
+
     out = {
         "M01_fps_rastreio": nota(lambda s: _get(s, "rastreio", "fps"), lambda v: v >= META_FPS_RASTREIO - TOLERANCIA_FPS,
                                  maior=False),
@@ -188,7 +205,7 @@ def metas(sessoes: list[dict], modelo_pesado: bool) -> dict:
         "M03_memoria_editor_mb": nota(lambda s: _get(s, "processos", "editor", "memoria_ws_mb_max") if modelo_pesado else None,
                                       lambda v: v <= META_MEMORIA_MODELO_PESADO_MB),
         # crescimento por hora só nas séries longas; sem nenhuma, inconclusiva
-        "M03_crescimento_mb_h": nota(lambda s: _get(s, "processos", "editor", "crescimento_privada_mb_h") if s in cres_s else None,
+        "M03_crescimento_mb_h": nota(crescimento,
                                      lambda v: v <= META_CRESCIMENTO_MB_H, sessoes_validas=sessoes),
     }
     return out
@@ -199,7 +216,7 @@ def combinar(sessoes: list[dict]) -> dict:
     sessoes = [s for s in sessoes if isinstance(s, dict)]
 
     def serie(*chaves, maior_melhor=False):
-        v = [x for x in (_get(s, *chaves) for s in sessoes) if isinstance(x, (int, float)) and not isinstance(x, bool)]
+        v = [x for x in (_get(s, *chaves) for s in sessoes) if numero(x)]
         return {"mediana": round(statistics.median(v), 2), "pior": round(min(v) if maior_melhor else max(v), 2), "melhor": round(max(v) if maior_melhor else min(v), 2),
                 "sessoes": f"{len(v)}/{len(sessoes)}"} if v else None
 

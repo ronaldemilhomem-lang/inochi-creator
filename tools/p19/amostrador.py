@@ -97,6 +97,8 @@ def gpu_por_pid(inst: dict[str, float], pids: dict, filtro: str = "") -> dict:
             if pid in ps:
                 out[r] += v
                 por_rotulo[r][motor] = por_rotulo[r].get(motor, 0.0) + v
+    if filtro and not motores:
+        return dict.fromkeys([*conj, "_pc"])
     if filtro:  # busiest physical 3D engine, not the sum of different engines
         out = {r: min(100.0, max(v.values(), default=0.0)) for r, v in por_rotulo.items()}
         total = max(motores.values(), default=0.0)
@@ -183,7 +185,7 @@ def amostrar(pids: dict[str, int], segundos: float, intervalo: float = 1.0) -> d
             # todas as instâncias e o filtro aqui: o curinga parcial nem sempre vale no PDH
             g = gpu_por_pid(v.get("gpu3d", {}), pids_arvore, "engtype_3D")
             # Empty array means missing counter, not measured zero.
-            motor_valido = bool(v.get("gpu3d"))
+            motor_valido = g["_pc"] is not None
             total_gpu = g.pop("_pc")
             a["gpu3d_pc"] = round(total_gpu, 1) if motor_valido else None
             for r in pids:

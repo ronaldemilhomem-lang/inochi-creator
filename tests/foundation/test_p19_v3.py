@@ -55,17 +55,61 @@ class P19V3(unittest.TestCase):
             self.assertEqual(json.loads(p.read_text())["quadros"], 20)
             self.assertFalse(p.with_suffix(".json.tmp").exists())
 
-    def test_preflight_fail_closed(self):
-        self.assertIn("FPS e latência do rastreamento", bench.verificar_previa({}))
+    def previa(self):
+        proc = {"cpu_pct_do_pc": {"p95": 10}, "memoria_ws_mb_max": 350, "segundos_com_amostra": 25}
         s = {"rastreio": {"fps": 15, "ms_captura_ate_resultado": {"p95": 75}},
              "editor": {"fps": 23, "falhas_envio": 0}, "editor_rc": 0, "rastreio_rc": 0,
-             "amostrador_rc": 0, "amostras": 25, "cpu_pc_pct": {"p95": 95},
-             "processos": {"editor": {"cpu": 10}, "rastreio": {"cpu": 10}},
-             "gpu_contadores": True, "gpu3d_pc_pct": {"p95": 98},
+             "amostrador_rc": 0, "amostras": 25, "cpu_pc_pct": {"p95": 95, "n": 25},
+             "processos": {"editor": dict(proc), "rastreio": dict(proc)},
+             "gpu_contadores": True, "gpu3d_pc_pct": {"p95": 98, "n": 25},
              "receptor": {"quadros_novos": 40}}
-        self.assertEqual(bench.verificar_previa(s), [])
+        s["latencia_estimada_p95_ms"] = 120
+        s["rastreio"].update(fonte="camera", achou_pct={"rosto": 50})
+        return s
+
+    def test_preflight_fail_closed(self):
+        self.assertIn("FPS e latência do rastreamento", bench.verificar_previa({}))
+        s = self.previa()
+        self.assertEqual(bench.verificar_previa(s, segundos=25, camera=True), [])
         s["rastreio_rc"] = 1
         self.assertTrue(bench.verificar_previa(s))
+
+    def test_no_face_or_wrong_source(self):
+        for source, face in (("camera", 0), ("camera", None), ("video", 99)):
+            s = self.previa()
+            s["rastreio"].update(fonte=source, achou_pct={"rosto": face})
+            self.assertTrue(bench.verificar_previa(s, camera=True))
+            self.assertFalse(bench.verificar_previa(s, camera=False))
+
+    def test_invalid_numbers(self):
+        for x in (float("nan"), float("inf"), -1, True):
+            s = self.previa()
+            s["rastreio"]["fps"] = x
+            self.assertTrue(bench.verificar_previa(s))
+        s = self.previa()
+        s["latencia_estimada_p95_ms"] = None
+        self.assertTrue(bench.verificar_previa(s))
+
+    def test_counter_coverage(self):
+        for k in ("cpu_pc_pct", "gpu3d_pc_pct"):
+            s = self.previa()
+            s[k]["n"] = 1
+            self.assertTrue(bench.verificar_previa(s, segundos=25))
+        s = self.previa()
+        s["processos"]["rastreio"]["segundos_com_amostra"] = 22
+        self.assertTrue(bench.verificar_previa(s, segundos=25))
+        self.assertTrue(bench.verificar_previa(self.previa(), segundos=600))
+
+    def test_missing_3d_is_not_zero(self):
+        for engine, expected in (("Copy", None), ("3D", 0)):
+            inst = {"pid_1_luid_X_phys_0_eng_0_engtype_" + engine: 0}
+            self.assertEqual(amostrador.gpu_por_pid(inst, {"editor": 1}, "engtype_3D")["_pc"], expected)
+
+    def test_sparse_memory_cannot_pass(self):
+        for times in ([1, 300, 600], [1] * 599 + [600], range(1, 540)):
+            samples = [{"t": t, "editor": {"cpu": 10, "ws_mb": 100, "privada_mb": 90}} for t in times]
+            s = {"processos": {"editor": analise.processo(samples, "editor")}}
+            self.assertEqual(analise.metas([s], True)["M03_crescimento_mb_h"]["resultado"], "inconclusiva")
 
     def test_stderr_flood_does_not_block_worker(self):
         with tempfile.TemporaryDirectory() as d:
