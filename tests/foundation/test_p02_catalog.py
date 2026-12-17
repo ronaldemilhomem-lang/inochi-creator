@@ -7,11 +7,14 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from p02_catalog import CATALOG, CatalogError, check, iso, load, measure, verify_candidate  # noqa: E402
+
+from p02_catalog import HISTORICO_ID, evidencia_historica, verify  # noqa: E402
 
 HAS_GIT = shutil.which("git") is not None
 
@@ -182,6 +185,51 @@ class CatalogVerifyTests(unittest.TestCase):
         run_git(repo, "init", "-q")
         run_git(repo, "fetch", "-q", self.source.as_uri(), "HEAD")
         self.assertEqual(measure(repo, self.commit)["commits"], 1)
+
+
+class HistoricoP02(unittest.TestCase):
+    def setUp(self):
+        self.catalog = load(CATALOG)
+        self.item = next(c for c in self.catalog["candidatos"] if c["id"] == HISTORICO_ID)
+
+    @staticmethod
+    def resultado(c, work, metrics):
+        return {"id": c["id"], "ok": True, "simbolos_conferidos": len(c["simbolos"])}
+
+    def test_historico_separado_da_contagem(self):
+        with patch("p02_catalog.verify_candidate", side_effect=self.resultado) as remote:
+            r = verify(self.catalog, ROOT, historico=True)
+        self.assertEqual((remote.call_count, r["aprovados"], r["simbolos_conferidos"]), (16, 16, 56))
+        self.assertEqual(r["historicos"][0]["simbolos_historicos"], 2)
+        self.assertNotIn(HISTORICO_ID, [x["id"] for x in r["resultados"]])
+
+    def test_padrao_continua_estrito(self):
+        with patch("p02_catalog.verify_candidate", side_effect=self.resultado) as remote:
+            r = verify(self.catalog, ROOT)
+        self.assertEqual(remote.call_count, 17)
+        self.assertEqual(r["historicos"], [])
+
+    def test_mudanca_de_registro_exige_revisao(self):
+        for campo in ("commit", "decisao", "repositorio", "maturidade", "simbolos"):
+            c = copy.deepcopy(self.item)
+            c[campo] = "adaptar"
+            with self.subTest(campo=campo), self.assertRaises(CatalogError):
+                evidencia_historica(c)
+
+    def test_falha_de_outro_projeto_continua_bloqueando(self):
+        with patch("p02_catalog.verify_candidate", return_value={
+                "ok": False, "id": "libretoon", "simbolos_conferidos": 0}):
+            r = verify(self.catalog, ROOT, {HISTORICO_ID, "libretoon"}, historico=True)
+        self.assertEqual(r["reprovados"], ["libretoon"])
+        self.assertEqual(r["aprovados"], 0)
+
+    def test_sem_verificacao_remota_nao_passa(self):
+        for only in ({HISTORICO_ID}, {"inexistente"}, set()):
+            with self.assertRaises(CatalogError):
+                verify(self.catalog, ROOT, only, historico=True)
+        self.catalog["candidatos"].remove(self.item)
+        with self.assertRaises(CatalogError):
+            verify(self.catalog, ROOT, historico=True)
 
 
 if __name__ == "__main__":
