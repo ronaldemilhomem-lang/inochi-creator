@@ -119,3 +119,55 @@ pixels esperados são fixos e independentes do compositor. Testes unitários
 cobrem alfa parcial, recorte, cinzas e ajuste de matiz fora da gama.
 A equivalência com o Photoshop e a gestão de perfis ICC continuam em aberto.
 O piloto não altera a imagem embutida no PSD nem o editor.
+
+## Exportação verificada — P17, incremento Codex de 16/12/2026
+
+A partir dos artefatos reais de [CI 49851287029](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/49851287029)
+reavaliamos a imagem composta, em vez de confundir diferença de RGB reto em alfa baixo
+com diferença visível. O RGB combinado global do PSD com transparência usa uma
+cor de fundo branca na representação do ag-psd; a quantização ao remover essa
+contribuição pode amplificar diferenças no RGB reto. A comparação continua exigindo
+**alfa idêntico, RGB opaco idêntico e no máximo 1 nível de diferença em RGB
+composto sobre preto e sobre branco** (arredondamento a 8 bits).
+A comparação dos bytes RGBA das camadas é separada e continua exata.
+
+| Gravador (versão fixada) | Prévias planas aprovadas | Alfa divergente | Maior erro de aparência |
+|---|---:|---:|---:|
+| ag-psd 34.2.6 | 3/3 | 0 pixels | 1/255 |
+| PhotoshopAPI 0.9.1 (adaptador do piloto) | 0/3 | 2077 pixels | 255/255 |
+
+Dados por arquivo em [medicoes-composicao-baseline.json](medicoes-composicao-baseline.json).
+Os resultados medem os bytes decodificados pelo ag-psd a partir dos artefatos,
+não uma afirmação de incompatibilidade geral da biblioteca PhotoshopAPI.
+A nova métrica é um critério explícito do piloto e não altera M13 do projeto.
+Não demonstra equivalência com Photoshop, Krita ou perfis de cor reais.
+
+### Exportador piloto
+
+`export_verified.py` recebe um manifesto RGB8 normalizado (width, height, layers;
+ordem fundo → frente; cada camada declara blend). Valida geometria, recursos,
+opacidade, RGBA e máscaras monocromáticas, recompõe a imagem, grava PSD via
+ag-psd, relê camadas e composição e executa o pré-verificador estrutural.
+Se a estrutura, os buffers RGBA, nomes, ordem, grupo/máscara ou a imagem
+composta divergirem dos critérios, o destino não é publicado/trocado.
+
+```sh
+python tools/p17/export_verified.py manifesto.json saida.psd
+# Para substituir um arquivo existente explicitamente:
+python tools/p17/export_verified.py manifesto.json saida.psd --replace
+python tools/p17/matrix_probe.py build/p17-results
+python tools/p17/export_matrix.py build/p17-results build/p17-results/verified
+```
+
+A publicação usa pasta temporária adjacente ao destino, sincroniza o arquivo e
+usa link sem sobrescrita ou substituição atômica quando solicitada. Não é
+um sistema completo de recuperação de projeto nem garantia contra perda de
+energia/disco (B06/Q10). O orçamento explícito do piloto soma até 16 M pixels
+(tela, grupos, camadas e máscaras), profundidade 32 e 4096 camadas. Não é
+um limite de produto. Recursos não testados são recusados. PSDs com grupo
+oculto, Hue ou máscara podem exigir alternativa ao leitor legado; a ferramenta
+não modifica psd-d, a importação nem o editor. Não utiliza imagens de artistas
+sem autorização. Matriz real de sete documentos sintéticos no CI Linux/Windows;
+30 testes locais, incluindo controles de falha sem sobrescrita.
+A exportação verificada permanece um piloto, e a adoção de bibliotecas na P20
+e a integração J03 continuam pendentes.

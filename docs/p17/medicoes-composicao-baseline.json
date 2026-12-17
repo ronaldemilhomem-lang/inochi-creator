@@ -1,0 +1,71 @@
+{
+  "origem": "CI 49851287029, artefato Ubuntu",
+  "files": [
+    {
+      "case": "camadas",
+      "writer": "ag-psd",
+      "pixels": 1073,
+      "alpha_differences": 0,
+      "opaque_rgb_differences": 0,
+      "raw_rgb_max_delta": 248,
+      "background_rgb_max_delta": 1,
+      "pixels_over_one_level": 0,
+      "passed": true
+    },
+    {
+      "case": "camadas",
+      "writer": "photoshopapi",
+      "pixels": 1073,
+      "alpha_differences": 1070,
+      "opaque_rgb_differences": 3,
+      "raw_rgb_max_delta": 255,
+      "background_rgb_max_delta": 255,
+      "pixels_over_one_level": 1073,
+      "passed": false
+    },
+    {
+      "case": "limites",
+      "writer": "ag-psd",
+      "pixels": 527,
+      "alpha_differences": 0,
+      "opaque_rgb_differences": 0,
+      "raw_rgb_max_delta": 170,
+      "background_rgb_max_delta": 1,
+      "pixels_over_one_level": 0,
+      "passed": true
+    },
+    {
+      "case": "limites",
+      "writer": "photoshopapi",
+      "pixels": 527,
+      "alpha_differences": 527,
+      "opaque_rgb_differences": 0,
+      "raw_rgb_max_delta": 170,
+      "background_rgb_max_delta": 255,
+      "pixels_over_one_level": 527,
+      "passed": false
+    },
+    {
+      "case": "nome-longo",
+      "writer": "ag-psd",
+      "pixels": 480,
+      "alpha_differences": 0,
+      "opaque_rgb_differences": 0,
+      "raw_rgb_max_delta": 61,
+      "background_rgb_max_delta": 1,
+      "pixels_over_one_level": 0,
+      "passed": true
+    },
+    {
+      "case": "nome-longo",
+      "writer": "photoshopapi",
+      "pixels": 480,
+      "alpha_differences": 480,
+      "opaque_rgb_differences": 0,
+      "raw_rgb_max_delta": 65,
+      "background_rgb_max_delta": 255,
+      "pixels_over_one_level": 480,
+      "passed": false
+    }
+  ]
+}
