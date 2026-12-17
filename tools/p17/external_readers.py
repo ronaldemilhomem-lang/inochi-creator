@@ -97,15 +97,33 @@ def compare_tree(expected, actual):
                 exact=not differences and not renamed)
 
 
-def gimp(path, doc, *, tree):
+def projection_metrics(expected, actual, *, swatches=False):
+    pixels = bytes.fromhex(actual["projection"])
+    metrics = appearance_metrics(expected, pixels)
+    metrics["sha256"] = sha256(pixels).hexdigest()
+    if swatches:
+        if (actual["width"], actual["height"]) != (3, 1) or len(actual["layers"]) != 4:
+            raise ValueError("Controle de modos de mistura incompatível.")
+        samples = {}
+        for i, name in enumerate(("multiply", "screen", "hue")):
+            layer = actual["layers"][2-i]
+            ref, got = expected[4*i:4*i+4], pixels[4*i:4*i+4]
+            samples[name] = dict(mode=layer["mode"], blend_space=layer["blend_space"],
+                                 composite_space=layer["composite_space"],
+                                 expected=list(ref), observed=list(got), exact=ref == got)
+        metrics["swatches"] = samples
+    return metrics
+
+
+def gimp(path, doc, expected, *, tree):
     with tempfile.TemporaryDirectory() as folder:
         output = Path(folder) / "layers.json"
         subprocess.run([sys.executable, str(Path(__file__).with_name("gimp_adapter.py")),
                         "read", str(path), str(output)], timeout=60, check=True)
         actual = json.loads(output.read_text(encoding="utf-8"))
-        if tree:
-            return compare_tree(doc, actual)
-        return compare_layers(doc, actual)
+        report = compare_tree(doc, actual) if tree else compare_layers(doc, actual)
+        report["render"] = projection_metrics(expected, actual, swatches=path.name == "preview-blends.psd")
+        return report
 
 
 def cases(root):
@@ -134,7 +152,7 @@ def main():
             row["direct8"] = magick(path, expected, 8)
             row["rounded16"] = magick(path, expected, 16)
             if args.gimp:
-                row["gimp"] = gimp(path, doc, tree=path.parent.name == "verified")
+                row["gimp"] = gimp(path, doc, expected, tree=path.parent.name == "verified")
             row["passed"] = (row["rounded16"]["passed"] and not row.get("gimp", {}).get("differences")
                              and digest == sha256(path.read_bytes()).hexdigest())
         except (OSError, ValueError, subprocess.SubprocessError) as exc:

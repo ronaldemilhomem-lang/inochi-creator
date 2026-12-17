@@ -16,7 +16,9 @@ def read_fixture():
         raise ValueError("O GIMP não abriu o PSD.")
     def snapshot(layer):
         item = dict(name=layer.get_name(), opacity=round(layer.get_opacity() * 255 / 100),
-                    visible=layer.get_visible())
+                    visible=layer.get_visible(), mode=layer.get_mode().value_nick,
+                    blend_space=layer.get_blend_space().value_nick,
+                    composite_space=layer.get_composite_space().value_nick)
         if layer.is_group():
             item["children"] = [snapshot(child) for child in layer.get_children()]
         else:
@@ -35,7 +37,14 @@ def read_fixture():
         return item
 
     layers = [snapshot(layer) for layer in image.get_layers()]
-    doc = dict(width=image.get_width(), height=image.get_height(), layers=layers)
+    width, height = image.get_width(), image.get_height()
+    # Sample GIMP's projection, without flattening or changing the PSD.
+    rendered = Gimp.Layer.new_from_visible(image, image, "P17")
+    if rendered is None or (rendered.get_width(), rendered.get_height()) != (width, height):
+        raise ValueError("Projeção do GIMP ausente ou com dimensões divergentes.")
+    rect = Gegl.Rectangle.new(0, 0, width, height)
+    pixels = rendered.get_buffer().get(rect, 1.0, "R'G'B'A u8", Gegl.AbyssPolicy.NONE)
+    doc = dict(width=width, height=height, layers=layers, projection=bytes(pixels).hex())
     Path(os.environ["P17_GIMP_OUTPUT"]).write_text(
         json.dumps(doc, ensure_ascii=False), encoding="utf-8")
     image.delete()
