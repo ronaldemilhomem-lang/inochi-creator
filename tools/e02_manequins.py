@@ -353,12 +353,12 @@ def previa(destino: Path) -> None:
             for k in range(48):
                 t = 2 * math.pi * k / 48
                 px, py = rx * math.cos(t), ry * math.sin(t)
-                # de frente: o lado esquerdo do personagem fica à direita da tela
-                pts.append((cx - (x + px * math.cos(a) - py * math.sin(a)) * S,
+                # câmera de frente (em +Z): +X, o lado esquerdo do personagem, fica à direita da tela
+                pts.append((cx + (x + px * math.cos(a) - py * math.sin(a)) * S,
                             base - (y + px * math.sin(a) + py * math.cos(a)) * S))
             d.polygon(pts, fill=(40, 50, 90) if nome.startswith("olho") else (205, 175, 155), outline=(120, 90, 80))
         for x, y, _ in marcos.values():
-            d.ellipse((cx - x * S - 4, base - y * S - 4, cx - x * S + 4, base - y * S + 4), fill=(220, 30, 30))
+            d.ellipse((cx + x * S - 4, base - y * S - 4, cx + x * S + 4, base - y * S + 4), fill=(220, 30, 30))
         d.text((cx - 70, base + 20), f"{n} ({md['altura_m']} m, {md['altura_cabecas']} cabecas)", fill=(0, 0, 0))
     d.line((0, base, W, base), fill=(150, 150, 150))
     img.save(destino)
