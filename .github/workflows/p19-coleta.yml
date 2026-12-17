@@ -1,0 +1,32 @@
+name: P19 - recuperação da coleta
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/p19-recuperacao]
+  pull_request:
+    paths:
+      - 'tools/p19/**'
+      - 'tools/p19_bench_dono.py'
+      - 'tests/foundation/test_p19*.py'
+      - '.github/workflows/p19-coleta.yml'
+permissions:
+  contents: read
+jobs:
+  coleta:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13.17'
+      - run: python -m pip install psutil==7.2.2
+      - run: python -m unittest discover -s tests/foundation -p "test_p19*.py" -v

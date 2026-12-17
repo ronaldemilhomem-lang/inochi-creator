@@ -106,13 +106,21 @@ def roteiro(modelo: Path, dll: Path, aquec: float, medir: float) -> list[dict]:
 def gravar(rel: dict, saida: Path) -> str:
     """Grava o que já foi medido. Chamado depois de cada parte: se algo der errado no meio, o que
     deu certo fica no arquivo (marcado como parcial)."""
-    texto = json.dumps(rel, ensure_ascii=False, indent=1)
+    texto = json.dumps(rel, ensure_ascii=False, indent=1, allow_nan=False)
+    tmp = None
     try:
-        tmp = Path(saida).with_suffix(Path(saida).suffix + ".tmp")
-        tmp.write_text(texto, encoding="utf-8")
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=saida.parent,
+                                         prefix="p19-", suffix=".tmp", delete=False) as f:
+            tmp = Path(f.name)
+            f.write(texto)
+            f.flush()
+            os.fsync(f.fileno())
         tmp.replace(saida)
     except OSError as exc:
-        print(f"  (não consegui gravar {Path(saida).name}: {exc})", flush=True)
+        raise OSError(f"Não foi possível salvar {saida.name}: {exc}") from exc
+    finally:
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)
     return texto
 
 
@@ -173,6 +181,8 @@ def verificar_previa(s, exigir_gpu=True, segundos=None, camera=False):
         faltou.append("editor/Spout2")
     if (e.get("spout") or {}).get("modo_cpu") is False:
         faltou.append("Spout2 fora do modo CPU canônico")
+    if s.get("amostrador_parcial") or s.get("amostrador_erro"):
+        faltou.append("coleta de recursos interrompida")
     if s.get("editor_rc") != 0 or s.get("rastreio_rc") != 0 or s.get("amostrador_rc") != 0:
         faltou.append("processo terminou com erro")
     cpu = s.get("cpu_pc_pct") or {}
@@ -205,8 +215,45 @@ def sem_progresso(agora, ultimo_sinal, mtime):
     return agora - ultimo_sinal > (60 if mtime is None else 25)
 
 
+class ProgressoSessao:
+    """Mantém a coleta ativa separada das sessões usadas para calcular metas."""
+
+    def __init__(self, rel, saida, numero):
+        self.rel = rel
+        self.saida = saida
+        self.numero = numero
+        self.ultimo = {}
+        self.proxima = 0.0
+
+    def atualizar(self, pasta, *, forcar=False):
+        import analise
+        agora = time.monotonic()
+        if not forcar and agora < self.proxima:
+            return
+        self.proxima = agora + 2
+        dados = dict(self.ultimo)
+        amostras = ler_json(pasta / "amostras.json")
+        rastreio = ler_json(pasta / "rastreio.json")
+        if amostras.get("amostras"):
+            resumo = analise.sessao(amostras, [], {})
+            if resumo["amostras"] >= dados.get("amostras", 0):
+                for chave in ("amostras", "cpu_pc_pct", "gpu3d_pc_pct", "gpu_contadores", "processos"):
+                    dados[chave] = resumo.get(chave)
+        if rastreio and rastreio.get("quadros", 0) >= dados.get("rastreio", {}).get("quadros", 0):
+            dados["rastreio"] = {k: rastreio[k] for k in (
+                "fase", "quadros", "segundos_medidos", "fps", "ms_captura_ate_resultado",
+                "falhas_leitura") if k in rastreio}
+            dados["rastreio"]["parcial"] = True
+        if not dados or dados == self.ultimo:
+            return
+        dados.update(numero=self.numero, parcial=True,
+                     tipo="diagnostico" if self.numero == 0 else "sessao")
+        gravar(dict(self.rel, parcial=True, coleta_em_andamento=dados), self.saida)
+        self.ultimo = dados
+
+
 def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path, fonte: str, aquec: float, medir: float,
-           env: dict, work: Path) -> dict:
+           env: dict, work: Path, *, progresso_sessao=None) -> dict:
     import analise
     w = work / f"sessao{n}"
     w.mkdir(parents=True)
@@ -250,6 +297,8 @@ def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path
         while time.monotonic() - inicio_r < aquec:
             if procs["rastreio"].poll() is not None:
                 break
+            if progresso_sessao:
+                progresso_sessao.atualizar(w)
             progresso = ler_json(rp)
             if rp.exists():
                 novo = rp.stat().st_mtime_ns
@@ -271,6 +320,8 @@ def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path
         aviso = time.monotonic()
         while amostrador.poll() is None or procs["rastreio"].poll() is None:
             agora = time.monotonic()
+            if progresso_sessao:
+                progresso_sessao.atualizar(w)
             if rp.exists():
                 novo = rp.stat().st_mtime_ns
                 if novo != mtime:
@@ -287,6 +338,11 @@ def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path
                         if k in procs:
                             parar_processo(procs[k])
                     break
+            if amostrador.poll() is not None and amostrador.returncode != 0:
+                for k in ("rastreio", "editor", "receptor"):
+                    if k in procs:
+                        parar_processo(procs[k])
+                break
             if agora > prazo:
                 erro_r = erro_r or "tempo limite da sessão excedido"
                 for k in ("rastreio", "amostrador"):
@@ -298,6 +354,8 @@ def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path
                       f"{progresso.get('quadros', 0)} quadros de rastreamento", flush=True)
                 aviso = agora + 15
             time.sleep(0.5)
+        if progresso_sessao:
+            progresso_sessao.atualizar(w, forcar=True)
         log_r.close()
         with (w / "rastreio.stderr").open("rb") as f:
             f.seek(max(0, (w / "rastreio.stderr").stat().st_size - 4096))
@@ -323,8 +381,10 @@ def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path
             out["rastreio_stderr"] = err_r.strip()[-600:]
         out.update({"s_ate_editor_pronto": s_abrir, "editor_rc": procs["editor"].returncode, "obs_aberto": bool(obs),
                     "amostrador_rc": amostrador.returncode, "rastreio_rc": rc_r})
-        if amostrador.returncode:
-            out["amostrador_erro"] = (amostras.get("erro") or "")[-600:]
+        out["amostrador_parcial"] = amostras.get("parcial") is not False
+        if amostrador.returncode or amostras.get("erro") or out["amostrador_parcial"]:
+            out["amostrador_erro"] = (amostras.get("erro") or
+                f"amostrador sem relatório final válido (rc={amostrador.returncode})")[-600:]
         if "receptor" in procs:
             rx = ler_json(w / "receptor.json")
             out["receptor"] = {k: rx.get(k) for k in ("quadros_novos", "fps_recebido", "limite_fps", "maior_intervalo_ms", "buracos_acima_de_100ms")}
@@ -334,6 +394,54 @@ def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path
             log_r.close()
         for proc in reversed(list(procs.values())):
             parar_processo(proc)
+
+
+def plano_retomada(antigo, atual, total, repeticoes):
+    """Reaproveita apenas o prefixo completo, após um novo diagnóstico."""
+    if (antigo.get("parcial") is not True or antigo.get("tipo") != "benchmark"
+            or antigo.get("etapa") != "P19" or antigo.get("versao") != VERSAO):
+        raise ValueError("A retomada exige um benchmark P19 v3 parcial.")
+    for campo in ("perfil_retomada", "commit", "executaveis_sha256", "hardware",
+                  "gl", "escala", "aquecimento_s", "sessao_s", "fonte",
+                  "modelo_ao_vivo", "receptor_limite_fps"):
+        if atual.get(campo) is None or antigo.get(campo) != atual[campo]:
+            raise ValueError(f"Configuração incompatível para retomada ({campo}).")
+    sessoes = antigo.get("sessoes", [])
+    if not isinstance(sessoes, list) or len(sessoes) > total:
+        raise ValueError("Quantidade de sessões inválida.")
+    from analise import numero
+    obs = atual["preflight"]["obs_aberto"]
+    validas = []
+    for i, s in enumerate(sessoes, 1):
+        if not isinstance(s, dict) or s.get("numero") != i:
+            raise ValueError("Sessões ausentes, repetidas ou fora de ordem.")
+        if (s.get("amostrador_parcial") is not False or s.get("erro_sessao")
+                or not numero((s.get("rastreio") or {}).get("segundos_medidos"), atual["sessao_s"] * 0.9)
+                or verificar_previa(s, exigir_gpu=atual["gl"] != "Mesa (CI)",
+                                    segundos=atual["sessao_s"], camera=atual["fonte"] == "camera")):
+            if i != len(sessoes):
+                raise ValueError("Sessão incompleta antes de outra sessão.")
+            break
+        if s.get("obs_aberto") is not obs:
+            raise ValueError("Uso do OBS diferente da sessão anterior.")
+        validas.append(s)
+    ab = antigo.get("aberturas")
+    modelos = atual["perfil_retomada"]["modelos"]
+    if (not isinstance(ab, dict) or set(ab) != set(modelos)
+            or not all(isinstance(v, dict) and v.get("abertas") == f"{repeticoes}/{repeticoes}"
+                       for v in ab.values())):
+        ab = None
+    return validas, ab
+
+
+def perfil_retomada(a, modelos):
+    return {"sessoes": a.sessoes, "aberturas": a.aberturas, "fonte": a.fonte,
+            "dlls": {f.name: sha256(f) for f in (HERE / "programa").glob("*.dll")},
+            "sem_ambiente": a.sem_ambiente, "modelos": {m.name: sha256(m) for m in modelos},
+            "arquivos": {nome: sha256(HERE / nome) for nome in (
+                "fontes-p19.json", "programa/inochi-creator.exe", "programa/inochi-creator-automacao.exe", "p15/ivt_spout.dll",
+                "p15/p15_receber.exe", "tools/p19/rastreio.py", "tools/p19/amostrador.py",
+                "tools/p19/analise.py", "medir.py")}}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -347,9 +455,35 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--modelo-oficial", type=Path, action="append", default=[], help="só no CI: Aka/Midori locais")
     ap.add_argument("--sem-ambiente", action="store_true", help="usa o Python atual (já com mediapipe e psutil)")
     ap.add_argument("--somente-preflight", action="store_true", help="só diagnóstico curto; não repete aberturas nem sessões longas")
-    ap.add_argument("--saida", default=str(HERE / "resultado-p19.json"))
+    ap.add_argument("--retomar", type=Path, help="relatório parcial compatível, preservado em arquivo separado")
+    ap.add_argument("--saida", type=Path)
     a = ap.parse_args(argv)
-    if os.name != "nt":
+    if a.sessoes < 1 or a.aberturas < 1:
+        ap.error("Use pelo menos uma sessão e uma abertura.")
+    anterior = None
+    if a.retomar:
+        if a.somente_preflight:
+            ap.error("--retomar requer o teste completo")
+        try:
+            original = a.retomar.read_bytes()
+            anterior = json.loads(original.decode("utf-8-sig"))
+            if not isinstance(anterior, dict):
+                raise ValueError("esperado um objeto JSON")
+            origem_sha = hashlib.sha256(original).hexdigest()
+        except (OSError, ValueError) as exc:
+            print("Não foi possível ler o relatório parcial.", exc)
+            return 2
+        if (anterior.get("parcial") is not True or anterior.get("tipo") != "benchmark"
+                or not anterior.get("perfil_retomada")):
+            print("Relatório incompatível. Use um parcial criado com suporte à retomada.")
+            return 2
+        if a.saida is None:
+            a.saida = a.retomar.with_name(a.retomar.stem + "-retomado.json")
+    saida = (a.saida or HERE / "resultado-p19.json").resolve()
+    if saida.exists():
+        print("Resultado anterior existente. Escolha outro arquivo com --saida.")
+        return 2
+    if platform.system() != "Windows":
         print("Esta medição roda no Windows.")
         return 2
     import a06_medicao_dono as a06
@@ -366,10 +500,6 @@ def main(argv: list[str] | None = None) -> int:
     print("1/5 Lendo o hardware...", flush=True)
     rel["hardware"] = a06.hardware()
     print("2/5 Preparando o ambiente do rastreamento (só na primeira vez demora)...", flush=True)
-    saida = Path(a.saida).resolve()
-    if saida.exists():
-        print("Resultado anterior existente. Escolha outro arquivo com --saida.")
-        return 2
     rel["parcial"] = True
     rel["tipo"] = "somente_preflight" if a.somente_preflight else "benchmark"
     rel["receptor_limite_fps"] = 30
@@ -391,6 +521,11 @@ def main(argv: list[str] | None = None) -> int:
         nomes = {m.name: m for m in oficiais}
         pesado = nomes.get("Midori.inx") or nomes.get("Aka.inx") or HERE / "modelos" / "assimetrico-400.inx"
         rel["modelo_ao_vivo"] = pesado.name
+        modelos = list(nomes.values()) or [pesado]
+        rel["perfil_retomada"] = perfil_retomada(a, modelos)
+        if anterior is not None and anterior["perfil_retomada"] != rel["perfil_retomada"]:
+            print("Pacote, modelo, fonte ou opções incompatíveis. Retomada cancelada.")
+            return 2
         app_info = opener.prepare_app(HERE / "programa", work, a.mesa)
         env = dict(os.environ)
         if a.mesa:
@@ -403,7 +538,8 @@ def main(argv: list[str] | None = None) -> int:
         base = analise.sessao(ler_json(work / "baseline.json"), [], {})
         rel["baseline"] = {k: base.get(k) for k in ("amostras", "cpu_pc_pct", "gpu3d_pc_pct", "gpu_contadores")}
         rel["preflight"] = sessao(0, work / "app", "inochi-creator-automacao.exe", py, modelos_mp,
-                                  pesado, a.fonte, 10, 25, env, work)
+                                  pesado, a.fonte, 10, 25, env, work,
+                                  progresso_sessao=ProgressoSessao(rel, saida, 0))
         rel["preflight_faltou"] = verificar_previa(rel["preflight"], exigir_gpu=not a.mesa, segundos=25, camera=a.fonte.isdigit())
         gravar(rel, saida)
         if rel["preflight_faltou"]:
@@ -415,35 +551,53 @@ def main(argv: list[str] | None = None) -> int:
             gravar(rel, saida)
             print("Diagnóstico curto concluído; resultado parcial em", saida.name)
             return 0
-        print(f"3/5 Abrindo {', '.join(nomes) or 'os modelos de teste'} {a.aberturas} vezes cada. Não use o PC...", flush=True)
-        modelos = list(nomes.values()) or [HERE / "modelos" / "assimetrico-400.inx"]
-        common = ["--out-dir", str(HERE / "programa")] + (["--mesa"] if a.mesa else [])
-        if not a.somente_preflight:
+        anteriores, ab_salvas = [], None
+        if anterior is not None:
+            try:
+                anteriores, ab_salvas = plano_retomada(anterior, rel, a.sessoes, a.aberturas)
+            except (TypeError, ValueError, KeyError, AttributeError) as exc:
+                print("Retomada cancelada.", exc)
+                return 2
+            rel["retomada"] = {"origem_sha256": origem_sha, "sessoes_reutilizadas": len(anteriores),
+                               "aberturas_reutilizadas": ab_salvas is not None}
+            print(f"Retomada: {len(anteriores)} de {a.sessoes} sessões aproveitadas.")
+        rel["sessoes"] = list(anteriores)
+        if ab_salvas is not None:
+            rel["aberturas"] = ab_salvas
+            print("3/5 Aberturas anteriores completas. Etapa reaproveitada.")
+        else:
+            print(f"3/5 Abrindo {', '.join(nomes) or 'os modelos de teste'} {a.aberturas} vezes cada. Não use o PC...", flush=True)
+            common = ["--out-dir", str(HERE / "programa")] + (["--mesa"] if a.mesa else [])
             opener.main(common + [x for m in modelos for x in ("--fixture", str(m))] +
-                    ["--repeat", str(a.aberturas), "--settle", "3", "--output", str(work / "aberturas.json")])
-        ab = ler_json(work / "aberturas.json")
-        rel["aberturas"] = {r.get("fixture"): {"abertas": f"{r.get('abertas')}/{r.get('repeticoes')}",
-                                               "s_ate_janela": r.get("tempo_ate_janela_s"), "pico_mib": r.get("pico_working_set_mib")}
-                            for r in ab.get("fixtures", []) if isinstance(r, dict)}
+                        ["--repeat", str(a.aberturas), "--settle", "3", "--output", str(work / "aberturas.json")])
+            ab = ler_json(work / "aberturas.json")
+            rel["aberturas"] = {r.get("fixture"): {"abertas": f"{r.get('abertas')}/{r.get('repeticoes')}",
+                                                   "s_ate_janela": r.get("tempo_ate_janela_s"), "pico_mib": r.get("pico_working_set_mib")}
+                                for r in ab.get("fixtures", []) if isinstance(r, dict)}
         gravar(rel, saida)
-        if not a.sem_pausas:
-            print("\n4/5 Agora vêm 3 sessões de 11 minutos, como numa live (uns 35 minutos no total).\n"
+        if not a.sem_pausas and len(anteriores) < a.sessoes:
+            print(f"\n4/5 Sessões restantes: {a.sessoes - len(anteriores)} de {a.sessoes}.\n"
                   " - Deixe o notebook na tomada e feche jogos e vídeos.\n"
-                  " - Se quiser, abra o OBS com a fonte Spout2 'InochiVTuber' (como na P15).\n"
+                  " - Mantenha o OBS como estava no diagnóstico (aberto ou fechado).\n"
                   " - Sente na frente da câmera. Mexa a cabeça, as mãos e os braços de vez em quando.\n"
                   " - O editor abre e fecha sozinho a cada sessão. Não feche nada.", flush=True)
             input("Aperte Enter para começar... ")
-        rel["sessoes"] = []
-        for n in range(1, a.sessoes + 1):
+        for n in range(len(anteriores) + 1, a.sessoes + 1):
             print(f"  sessão {n} de {a.sessoes}...", flush=True)
+            progresso_sessao = ProgressoSessao(rel, saida, n)
             try:
                 s = sessao(n, work / "app", "inochi-creator-automacao.exe", py, modelos_mp, pesado, a.fonte, aquec, medir,
-                           env, work)
+                           env, work, progresso_sessao=progresso_sessao)
             except Exception as exc:  # noqa: BLE001 - uma sessão ruim não pode levar as outras junto
                 s = analise.sessao({}, [], {"erro": "sessão interrompida"})
+                if progresso_sessao.ultimo:
+                    s["coleta_interrompida"] = progresso_sessao.ultimo
                 s["erro_sessao"] = f"{exc.__class__.__name__}: {exc}"[:500]
                 s["faltou"] = ["sessão interrompida: " + s["erro_sessao"]]
             s["faltou"] = verificar_previa(s, exigir_gpu=not a.mesa, segundos=medir, camera=a.fonte.isdigit())
+            s["numero"] = n
+            if s.get("obs_aberto") is not rel["preflight"].get("obs_aberto"):
+                s["faltou"].append("uso do OBS mudou após o diagnóstico")
             rel["sessoes"].append(s)
             print(f"    rastreamento {s['rastreio'].get('fps')} FPS, editor {s['editor'].get('fps')} FPS, "
                   f"CPU do PC p95 {(s.get('cpu_pc_pct') or {}).get('p95')}%", flush=True)
@@ -504,13 +658,12 @@ def principal() -> int:
     try:
         return main()
     except KeyboardInterrupt:
-        print("\nInterrompido. O que já foi medido ficou em resultado-p19.json.")
+        print("\nInterrompido. Confira o último relatório salvo, se disponível.")
         return 1
     except Exception:  # noqa: BLE001
         import traceback
         traceback.print_exc()
-        print("\nDeu erro. O que já foi medido ficou em resultado-p19.json (marcado como parcial).\n"
-              "Cole no chat esse arquivo e as linhas de erro acima.")
+        print("\nFalha na medição. Confira o último relatório salvo, se disponível, e o erro acima.")
         try:
             input("\nAperte Enter para fechar.")
         except EOFError:
