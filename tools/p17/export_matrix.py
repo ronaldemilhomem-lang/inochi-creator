@@ -6,6 +6,7 @@ from hashlib import sha256
 
 import numpy as np
 from PIL import Image, __version__ as pillow_version
+from preflight import inspect
 from preview import compose
 from export_verified import verified_export, appearance_metrics
 
@@ -32,6 +33,36 @@ def read_composite(path, doc):
     expected = compose((doc["width"], doc["height"]), doc["layers"], bottom_first=True)
     with Image.open(path, formats=["PSD"]) as decoded:
         return composite_metrics(expected, decoded)
+
+
+def verify_channels(path, doc):
+    """Compare raster planes in file order, including hidden and off-canvas pixels."""
+    def leaves(layers):
+        for layer in layers:
+            if "children" in layer:
+                yield from leaves(layer["children"])
+            else:
+                yield layer
+
+    report = inspect(path, hash_channels=True)
+    if report["status"] in ("invalido", "fora_escopo"):
+        raise ValueError("Estrutura PSD inválida ou fora do piloto.")
+    rasters = (layer for layer in report["layers"] if not layer["group_type"])
+    checked = odd = 0
+    for index, (layer, source) in enumerate(zip(rasters, leaves(doc["layers"]), strict=True)):
+        if any(layer[k] != source[k] for k in ("left", "top", "width", "height")):
+            raise ValueError(f"Geometria divergente na camada {index}.")
+        rgba = bytes.fromhex(source["rgba"])
+        planes = {c["id"]: c for c in layer["channels"]}
+        for offset, channel_id in enumerate((0, 1, 2, -1)):
+            channel = planes.get(channel_id, {})
+            if channel.get("sha256") != sha256(rgba[offset::4]).hexdigest():
+                raise ValueError(f"Pixels divergentes na camada {index}, canal {channel_id}.")
+            checked += 1
+            odd += channel["length"] % 2
+    if not checked:
+        raise ValueError("Nenhum canal verificado.")
+    return dict(checked=checked, odd_lengths=odd, passed=True)
 
 
 def documents(source):
@@ -63,12 +94,14 @@ def main():
         target=a.output/f"{name}.psd"
         try:
             result=verified_export(doc,target)
+            result["raster_channels"] = verify_channels(target, doc)
             result["independent_composite"] = read_composite(target, doc)
             rows.append(dict(case=name,sha256=sha256(target.read_bytes()).hexdigest(),**result))
         except Exception as exc:
             rows.append(dict(case=name,error=f"{type(exc).__name__}: {exc}"))
     passed = len(rows) == 7 and all(
         r.get("layer_exact") and r["appearance"]["passed"] and r["independent_composite"]["passed"]
+        and r["raster_channels"]["passed"]
         for r in rows
     )
     result = dict(baseline=baseline, files=rows, passed=passed)

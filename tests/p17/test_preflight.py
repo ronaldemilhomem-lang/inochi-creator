@@ -85,6 +85,38 @@ class PreflightTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
             return result
 
+    def test_odd_rle_planes_without_padding(self):
+        from export_matrix import verify_channels
+        # 2 compression bytes + 3 * 2 row lengths + 3 * 5 literal bytes = 23.
+        record, _ = make_layer(width=4, height=3, compression=1, left=-4, hidden=True)
+        for channel in range(4):
+            pos = 18 + channel * 6 + 2
+            record = record[:pos] + pack("I", 23) + record[pos+4:]
+        def plane(value):
+            return pack("4H", 1, 5, 5, 5) + (b"\x03" + bytes([value])*4)*3
+        pixels = b"".join(plane(v) for v in (1, 2, 3, 255))
+        doc = dict(layers=[dict(left=-4, top=0, width=4, height=3, rgba="010203ff"*12)])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "odd.psd"
+            path.write_bytes(make_psd([(record, pixels)]))
+            self.assertEqual(verify_channels(path, doc)["odd_lengths"], 4)
+            path.write_bytes(make_psd([(record, pixels[:-1] + b"\x00")]))
+            with self.assertRaisesRegex(ValueError, "canal -1"):
+                verify_channels(path, doc)
+
+    def test_digest_raw_rle_and_noop(self):
+        from preflight import _packbits_row
+        for compression in (0, 1):
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "planes.psd"
+                path.write_bytes(make_psd([make_layer(compression=compression)]))
+                plane = inspect(path, hash_channels=True)["layers"][0]["channels"][0]
+                self.assertEqual(plane["sha256"], hashlib.sha256(b"@" * 4).hexdigest())
+                self.assertNotIn("sha256", inspect(path)["layers"][0]["channels"][0])
+        digest = hashlib.sha256()
+        _packbits_row(bytes([128, 0, 1, 255, 2, 128]), 3, digest)
+        self.assertEqual(digest.digest(), hashlib.sha256(bytes([1, 2, 2])).digest())
+
     def test_raw_unicode_negative_offset_and_duplicate_names(self):
         raw = make_psd([make_layer("Olho🌟", left=-3), make_layer("Olho🌟", top=-2)])
         r = self.check(raw)

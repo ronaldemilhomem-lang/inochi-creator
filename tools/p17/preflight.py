@@ -8,6 +8,7 @@ Formato: https://www.adobe.com/devnet-apps/photoshop/fileformatashtml/
 from __future__ import annotations
 
 import argparse
+from hashlib import sha256
 from dataclasses import dataclass
 import json
 import os
@@ -182,8 +183,8 @@ def _read_layer(r: Reader, index: int, limits: Limits):
     return layer, channel_data
 
 
-def _packbits_row(data: bytes, width: int):
-    """Conta samples da linha sem descompactar; rejeita leitura/expansão fora dos limites."""
+def _packbits_row(data: bytes, width: int, digest=None):
+    """Valida a linha e, opcionalmente, atualiza o hash dos pixels por trecho."""
     i = out = 0
     while i < len(data):
         code = data[i]
@@ -194,16 +195,26 @@ def _packbits_row(data: bytes, width: int):
             out += count
         elif code >= 129:
             i += 1
-            out += 257 - code
+            count = 257 - code
+            out += count
         if i > len(data) or out > width:
             raise InvalidPSD("Linha RLE truncada ou expande além da largura.")
+        if digest is not None:
+            if code <= 127:
+                digest.update(data[i-count:i])
+            elif code >= 129:
+                digest.update(data[i-1:i] * count)
     if out != width:
         raise InvalidPSD("Linha RLE não produz a largura declarada.")
 
 
-def _raster(r, compression, width, height):
+def _raster(r, compression, width, height, digest=None):
     if compression == 0:
-        r.skip(width * height)
+        if digest is None:
+            r.skip(width * height)
+        else:
+            for _ in range(height):
+                digest.update(r.read(width))
         r.pad_end()
     elif compression == 1:
         # PSD v1 usa um tamanho uint16 por linha.
@@ -211,7 +222,7 @@ def _raster(r, compression, width, height):
         counts = [r.u16() for _ in range(height)]
         r.need(sum(counts))
         for size in counts:
-            _packbits_row(r.read(size), width)
+            _packbits_row(r.read(size), width, digest)
         r.pad_end()
 
 
@@ -239,7 +250,7 @@ def _tree(layers):
         raise InvalidPSD("Grupo sem fechamento.")
 
 
-def _inspect(file, size, limits, report):
+def _inspect(file, size, limits, report, hash_channels):
     r = Reader(file, size)
     if r.read(4) != b"8BPS":
         raise InvalidPSD("Assinatura PSD incorreta.")
@@ -292,7 +303,10 @@ def _inspect(file, size, limits, report):
                     elif compression not in (0, 1):
                         raise InvalidPSD("Código de compressão inválido.")
                     elif channel_id in (0, 1, 2, -1):
-                        _raster(channel, compression, layer["width"], layer["height"])
+                        digest = sha256() if hash_channels else None
+                        _raster(channel, compression, layer["width"], layer["height"], digest)
+                        if digest is not None:
+                            layer["channels"][-1].update(length=length, sha256=digest.hexdigest())
                     channel.finish()
             info.pad_end(3)  # alguns gravadores alinham os dados de camadas a 4 bytes
         if lm.remaining:
@@ -325,7 +339,7 @@ def _inspect(file, size, limits, report):
         raise InvalidPSD("Código de compressão da composição inválido.")
 
 
-def inspect(path: Path, limits: Limits = Limits()):
+def inspect(path: Path, limits: Limits = Limits(), *, hash_channels=False):
     report = {"schema_version": 1, "scope": "psd-d_0.6.3_preflight", "issues": [], "layers": []}
     try:
         with path.open("rb") as file:
@@ -333,7 +347,7 @@ def inspect(path: Path, limits: Limits = Limits()):
             report["file_bytes"] = size
             if size > limits.file_bytes:
                 raise OutOfScope("Arquivo excede o orçamento de bytes do piloto.")
-            _inspect(file, size, limits, report)
+            _inspect(file, size, limits, report, hash_channels)
         codes = {i["code"] for i in report["issues"]}
         codes.update(i["code"] for layer in report["layers"] for i in layer["issues"])
         if codes & {"ZIP", "MASCARA", "CANAIS", "VAZIA"}:

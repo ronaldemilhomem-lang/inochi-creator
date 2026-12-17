@@ -199,3 +199,20 @@ Esse teste de CI cobre a composição dos sete casos sintéticos. A árvore de
 camadas continua verificada pelo ag-psd. A enumeração de camadas pelo Pillow
 falhou em um arquivo de limites e não é usada como prova de compatibilidade.
 Abertura em aplicativos de artistas e perfis ICC permanecem pendentes.
+
+### Canais de tamanho ímpar no PSD de limites
+
+No arquivo `limites.psd` da execução 50106124201, o primeiro canal começa
+na posição 548 do bloco lido pelo Pillow 13 e mede 23 bytes. O segundo começa
+em 571. Ao enumerar camadas, o Pillow lê um byte adicional após o primeiro
+canal e procura o próximo em 572. O erro de leitura aparece mais tarde.
+A composição embutida usa outro caminho e continua legível.
+
+Na matriz, `inspect(..., hash_channels=True)` percorre os canais pelos
+comprimentos declarados, inclusive quando ímpares. Calcula SHA-256 dos pixels
+RAW ou PackBits por trechos. O campo `raster_channels` registra quantos planos
+RGBA foram comparados e quantos tinham comprimento ímpar. A comparação usa a
+ordem de gravação, a geometria e os IDs dos canais, inclusive fora da tela e
+em camadas ocultas ou de mesmo nome. Não compara o plano separado de máscara,
+não decodifica ZIP nem muda o arquivo ou o Pillow. A inspeção comum mantém
+os hashes desligados. O resultado não garante leitura por terceiros.
