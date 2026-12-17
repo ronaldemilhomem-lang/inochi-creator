@@ -343,3 +343,23 @@ documentados de alfa por arquivo e a cor observada neste controle LCh, além de
 aceitar o resultado de referência. Uma mudança de cor nesse controle ou o
 aumento dos limites de alfa exige nova análise. O resultado não autoriza
 declarar fidelidade visual geral ou alterar o modo dos arquivos originais.
+
+### Prévia específica para GIMP 3.0.4
+
+O piloto calcula uma segunda imagem a partir do manifesto RGB8 com
+`gimp_preview.compose_gimp`. A função usa componentes LCh sobre Lab D50
+para Matiz, mantém a precisão de máscaras, opacidades e grupos até o fim
+e só então arredonda para RGBA8. O cálculo não recebe pixels do GIMP.
+O caminho padrão da exportação e os PSDs são preservados.
+
+O comando de leitores externos com `--gimp` salva os PNGs previstos em
+`gimp-previews/flat/` e `gimp-previews/verified/`. O relatório separa
+`gimp_render` (referência original) de `gimp_preview` (previsão para o GIMP).
+A segunda comparação é obrigatória na CI Linux. Ambas exigem alfa e RGB
+opaco exatos, com erro visual máximo de 1/255 sobre preto e branco. Valores
+de RGB ocultos por transparência podem diferir. A imagem prevista serve para
+inspecionar a aparência de importação. Não substitui as camadas editáveis.
+
+Esta experiência usa imagens sintéticas pequenas, sem perfis ICC personalizados.
+A implementação em ponto flutuante mantém telas por grupo em memória e ainda
+não foi integrada à interface ou validada em projetos grandes de artistas.
