@@ -113,6 +113,8 @@ def gravar(rel: dict, saida: Path) -> str:
                                          prefix="p19-", suffix=".tmp", delete=False) as f:
             tmp = Path(f.name)
             f.write(texto)
+            f.flush()
+            os.fsync(f.fileno())
         tmp.replace(saida)
     except OSError as exc:
         raise OSError(f"Não foi possível salvar {saida.name}: {exc}") from exc
@@ -213,8 +215,45 @@ def sem_progresso(agora, ultimo_sinal, mtime):
     return agora - ultimo_sinal > (60 if mtime is None else 25)
 
 
+class ProgressoSessao:
+    """Mantém a coleta ativa separada das sessões usadas para calcular metas."""
+
+    def __init__(self, rel, saida, numero):
+        self.rel = rel
+        self.saida = saida
+        self.numero = numero
+        self.ultimo = {}
+        self.proxima = 0.0
+
+    def atualizar(self, pasta, *, forcar=False):
+        import analise
+        agora = time.monotonic()
+        if not forcar and agora < self.proxima:
+            return
+        self.proxima = agora + 2
+        dados = dict(self.ultimo)
+        amostras = ler_json(pasta / "amostras.json")
+        rastreio = ler_json(pasta / "rastreio.json")
+        if amostras.get("amostras"):
+            resumo = analise.sessao(amostras, [], {})
+            if resumo["amostras"] >= dados.get("amostras", 0):
+                for chave in ("amostras", "cpu_pc_pct", "gpu3d_pc_pct", "gpu_contadores", "processos"):
+                    dados[chave] = resumo.get(chave)
+        if rastreio and rastreio.get("quadros", 0) >= dados.get("rastreio", {}).get("quadros", 0):
+            dados["rastreio"] = {k: rastreio[k] for k in (
+                "fase", "quadros", "segundos_medidos", "fps", "ms_captura_ate_resultado",
+                "falhas_leitura") if k in rastreio}
+            dados["rastreio"]["parcial"] = True
+        if not dados or dados == self.ultimo:
+            return
+        dados.update(numero=self.numero, parcial=True,
+                     tipo="diagnostico" if self.numero == 0 else "sessao")
+        gravar(dict(self.rel, parcial=True, coleta_em_andamento=dados), self.saida)
+        self.ultimo = dados
+
+
 def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path, fonte: str, aquec: float, medir: float,
-           env: dict, work: Path) -> dict:
+           env: dict, work: Path, *, progresso_sessao=None) -> dict:
     import analise
     w = work / f"sessao{n}"
     w.mkdir(parents=True)
@@ -258,6 +297,8 @@ def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path
         while time.monotonic() - inicio_r < aquec:
             if procs["rastreio"].poll() is not None:
                 break
+            if progresso_sessao:
+                progresso_sessao.atualizar(w)
             progresso = ler_json(rp)
             if rp.exists():
                 novo = rp.stat().st_mtime_ns
@@ -279,6 +320,8 @@ def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path
         aviso = time.monotonic()
         while amostrador.poll() is None or procs["rastreio"].poll() is None:
             agora = time.monotonic()
+            if progresso_sessao:
+                progresso_sessao.atualizar(w)
             if rp.exists():
                 novo = rp.stat().st_mtime_ns
                 if novo != mtime:
@@ -311,6 +354,8 @@ def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path
                       f"{progresso.get('quadros', 0)} quadros de rastreamento", flush=True)
                 aviso = agora + 15
             time.sleep(0.5)
+        if progresso_sessao:
+            progresso_sessao.atualizar(w, forcar=True)
         log_r.close()
         with (w / "rastreio.stderr").open("rb") as f:
             f.seek(max(0, (w / "rastreio.stderr").stat().st_size - 4096))
@@ -418,7 +463,8 @@ def main(argv: list[str] | None = None) -> int:
         base = analise.sessao(ler_json(work / "baseline.json"), [], {})
         rel["baseline"] = {k: base.get(k) for k in ("amostras", "cpu_pc_pct", "gpu3d_pc_pct", "gpu_contadores")}
         rel["preflight"] = sessao(0, work / "app", "inochi-creator-automacao.exe", py, modelos_mp,
-                                  pesado, a.fonte, 10, 25, env, work)
+                                  pesado, a.fonte, 10, 25, env, work,
+                                  progresso_sessao=ProgressoSessao(rel, saida, 0))
         rel["preflight_faltou"] = verificar_previa(rel["preflight"], exigir_gpu=not a.mesa, segundos=25, camera=a.fonte.isdigit())
         gravar(rel, saida)
         if rel["preflight_faltou"]:
@@ -451,11 +497,14 @@ def main(argv: list[str] | None = None) -> int:
         rel["sessoes"] = []
         for n in range(1, a.sessoes + 1):
             print(f"  sessão {n} de {a.sessoes}...", flush=True)
+            progresso_sessao = ProgressoSessao(rel, saida, n)
             try:
                 s = sessao(n, work / "app", "inochi-creator-automacao.exe", py, modelos_mp, pesado, a.fonte, aquec, medir,
-                           env, work)
+                           env, work, progresso_sessao=progresso_sessao)
             except Exception as exc:  # noqa: BLE001 - uma sessão ruim não pode levar as outras junto
                 s = analise.sessao({}, [], {"erro": "sessão interrompida"})
+                if progresso_sessao.ultimo:
+                    s["coleta_interrompida"] = progresso_sessao.ultimo
                 s["erro_sessao"] = f"{exc.__class__.__name__}: {exc}"[:500]
                 s["faltou"] = ["sessão interrompida: " + s["erro_sessao"]]
             s["faltou"] = verificar_previa(s, exigir_gpu=not a.mesa, segundos=medir, camera=a.fonte.isdigit())

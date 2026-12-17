@@ -19,3 +19,8 @@ Quando o responsável solicitar um novo teste:
 O script não grava imagens. Apenas as dependências e modelos são baixados.
 O editor ainda move o modelo automaticamente; a latência estimada soma dois p95 independentes,
 não é a latência ponta a ponta real do avatar. Um diagnóstico curto não aprova a P19.
+
+Se a janela fechar durante uma sessão, guarde o JSON que ficou na pasta.
+O campo coleta_em_andamento mostra o último resumo parcial gravado, quando
+disponível. Os valores são provisórios. Não é necessário reiniciar o teste
+para recuperar esse resumo. O programa não retoma uma sessão interrompida.

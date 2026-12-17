@@ -1,6 +1,7 @@
 """Regressions from the P19 v2 owner report; no camera or Windows required."""
 import importlib.util
 import json
+import shutil
 import subprocess
 import time
 import sys
@@ -110,6 +111,105 @@ class P19V3(unittest.TestCase):
             r = bench.ler_json(destino)
             self.assertIs(r["parcial"], False)
             self.assertGreaterEqual(len(r["amostras"]), 1)
+
+    def test_parcial_separado_das_sessoes_e_sem_pid(self):
+        with tempfile.TemporaryDirectory() as td:
+            pasta = Path(td)
+            destino = pasta / "resultado.json"
+            rel = {"parcial": True, "sessoes": [{"amostras": 600}]}
+            cp = bench.ProgressoSessao(rel, destino, 2)
+            bench.gravar({"pid_real": 123, "quadros": 10, "fps": 30, "parcial": False,
+                          "caminho": "privado"}, pasta / "rastreio.json")
+            cp.atualizar(pasta)
+            r = bench.ler_json(destino)
+            self.assertEqual(r["sessoes"], rel["sessoes"])
+            self.assertNotIn("coleta_em_andamento", rel)
+            self.assertNotIn("metas", r)
+            self.assertEqual(r["coleta_em_andamento"]["rastreio"],
+                             {"quadros": 10, "fps": 30, "parcial": True})
+            bench.gravar(rel, destino)
+            self.assertNotIn("coleta_em_andamento", bench.ler_json(destino))
+
+    def test_leitura_incompleta_nao_apaga_ultima_coleta(self):
+        with tempfile.TemporaryDirectory() as td:
+            pasta = Path(td)
+            destino = pasta / "diagnóstico.json"
+            cp = bench.ProgressoSessao({}, destino, 0)
+            bench.gravar({"amostras": [{"t": 1, "cpu_pc": 55, "gpu3d_pc": 83}]},
+                         pasta / "amostras.json")
+            cp.atualizar(pasta)
+            (pasta / "amostras.json").write_text("{", encoding="utf-8")
+            bench.gravar({"quadros": 8}, pasta / "rastreio.json")
+            cp.atualizar(pasta, forcar=True)
+            dados = bench.ler_json(destino)["coleta_em_andamento"]
+            self.assertEqual(dados["tipo"], "diagnostico")
+            self.assertEqual(dados["cpu_pc_pct"]["p95"], 55)
+            self.assertEqual(dados["gpu3d_pc_pct"]["p95"], 83)
+            self.assertEqual(dados["rastreio"]["quadros"], 8)
+
+    def test_sem_regravacao_de_dados_iguais(self):
+        with tempfile.TemporaryDirectory() as td:
+            pasta = Path(td)
+            cp = bench.ProgressoSessao({}, pasta / "r.json", 1)
+            bench.gravar({"quadros": 10}, pasta / "rastreio.json")
+            with patch.object(bench, "gravar") as salvar:
+                cp.atualizar(pasta)
+                cp.atualizar(pasta, forcar=True)
+                salvar.assert_called_once()
+
+    def test_encerramento_forcado_do_supervisor_durante_sessao(self):
+        # Supervisor real, subprocessos do editor e da câmera simulados.
+        script = """
+import sys, time
+from pathlib import Path
+from unittest.mock import Mock, patch
+sys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / 'p19')]
+import p19_bench_dono as b
+raiz = Path(sys.argv[2])
+destino = raiz / 'resultado.json'
+rel = {'parcial': True, 'sessoes': [{'amostras': 600}]}
+b.gravar(rel, destino)
+cp = b.ProgressoSessao(rel, destino, 2)
+def abrir(cmd, **kwargs):
+    w = raiz / 'sessao2'
+    if 'amostrador.py' in str(cmd):
+        amostra = {'t': 1, 'cpu_pc': 42, 'gpu3d_pc': 80,
+                   'editor': {'cpu': 11, 'ws_mb': 912, 'privada_mb': 811}}
+        b.gravar({'rotulos': ['editor'], 'amostras': [amostra]}, w / 'amostras.json')
+    elif 'rastreio.py' in str(cmd):
+        b.gravar({'quadros': 19, 'fps': 22}, w / 'rastreio.json')
+    else:
+        b.gravar({'passos': [{'acao': 'spout_fase'}]}, w / 'automacao.json')
+    return Mock(pid=123, poll=Mock(return_value=None))
+with patch.object(b, 'tasklist_pid', return_value=123), patch.object(b.subprocess, 'Popen', abrir):
+    b.sessao(2, raiz, 'teste', Path(sys.executable), raiz, raiz/'modelo', 'sintetica',
+             0, 60, {}, raiz, progresso_sessao=cp)
+"""
+        with tempfile.TemporaryDirectory() as td:
+            destino = Path(td) / "resultado.json"
+            p = subprocess.Popen([sys.executable, "-c", script, str(ROOT / "tools"), td],
+                                 stdout=subprocess.DEVNULL)
+            try:
+                limite = time.monotonic() + 12
+                while time.monotonic() < limite and p.poll() is None:
+                    if bench.ler_json(destino).get("coleta_em_andamento", {}).get("amostras"):
+                        break
+                    time.sleep(0.05)
+                self.assertIsNone(p.poll())
+            finally:
+                if p.poll() is None:
+                    p.kill()
+                p.wait(timeout=10)
+            shutil.rmtree(Path(td) / "sessao2")
+            r = bench.ler_json(destino)
+            self.assertTrue(r["parcial"])
+            self.assertEqual(r["sessoes"], [{"amostras": 600}])
+            dados = r["coleta_em_andamento"]
+            self.assertEqual(dados["numero"], 2)
+            self.assertEqual(dados["processos"]["editor"]["memoria_ws_mb_max"], 912)
+            self.assertEqual(dados["cpu_pc_pct"]["p95"], 42)
+            self.assertEqual(dados["gpu3d_pc_pct"]["p95"], 80)
+            self.assertEqual(dados["rastreio"]["quadros"], 19)
 
     def test_checkpoint(self):
         with tempfile.TemporaryDirectory() as d:
