@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [v0_8]
   push:
-    branches: [codex/a01-fundacao, 'inochivtuber/**', 'claude/**']
+    branches: [codex/a01-fundacao, codex/p19-v3-diagnostico, 'inochivtuber/**', 'claude/**']
   workflow_dispatch:
     inputs:
       build_application:
@@ -1778,4 +1778,5 @@ jobs:
           path: artifacts/q05-*
           if-no-files-found: warn
           retention-days: 14
+
 
