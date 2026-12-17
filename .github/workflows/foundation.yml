@@ -74,6 +74,8 @@ jobs:
         run: python tools/c06_malha.py check
       - name: D01 (rascunho) - reconhecimento de camadas atinge a meta e nao erra com confianca alta
         run: python tools/d01_associar.py check
+      - name: D02 (rascunho) - lacunas do espelho batem com o codigo e o caso do aceite R07 fica em 2 px
+        run: python tools/d02_espelhar.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
