@@ -92,6 +92,8 @@ jobs:
         run: python tools/e03_controles.py
       - name: E04 (rascunho) - guias anatomicas passam pelos marcos em varias poses
         run: python tools/e04_guias.py
+      - name: E05 (rascunho) - sobreposicao alinhada por pontos com erro medido
+        run: python tools/e05_sobreposicao.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
