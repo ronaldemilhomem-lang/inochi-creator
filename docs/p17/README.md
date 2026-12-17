@@ -318,3 +318,28 @@ recorta a interseção e compara cada byte, além do estado de ativação.
 A comparação não exige que a máscara conserve o retângulo de armazenamento
 original no GIMP. Modos de mistura e a aparência da renderização pelo GIMP
 não são avaliados aqui. O teste de prévias usa o ImageMagick.
+
+### Projeção das camadas pelo GIMP 3.0.4
+
+[Relatório da execução 50171522068](render-gimp-50171522068.json). O adaptador
+captura a projeção das camadas visíveis em RGBA8. A leitura da prévia embutida
+pelo ImageMagick continua separada. A comparação usa a referência do piloto,
+sem assumir equivalência entre os espaços de cor dos aplicativos.
+
+| Controle opaco | RGB de referência | RGB no GIMP | Modo importado |
+|---|---|---|---|
+| Multiplicação | 32, 64, 64 | 32, 64, 64 | multiply |
+| Tela | 160, 192, 255 | 160, 192, 255 | screen |
+| Matiz | 255, 106, 106 | 255, 133, 83 | lch-hue |
+
+O campo `gimp_render.passed` é falso. Oito dos 14 arquivos passaram no critério
+visual do piloto (alfa e RGB opaco exatos, até um nível no RGB sobre preto e
+branco). Em cinco, 17 pixels ao todo tiveram diferença de um nível no alfa.
+No controle de Matiz a diferença máxima foi 27 níveis no verde. O piloto usa
+a operação de matiz baseada em luminância e saturação e o GIMP importou LCh.
+
+O campo geral `passed` acompanha regressões. A verificação admite os desvios
+documentados de alfa por arquivo e a cor observada neste controle LCh, além de
+aceitar o resultado de referência. Uma mudança de cor nesse controle ou o
+aumento dos limites de alfa exige nova análise. O resultado não autoriza
+declarar fidelidade visual geral ou alterar o modo dos arquivos originais.
