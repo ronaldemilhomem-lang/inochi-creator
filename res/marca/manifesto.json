@@ -1,0 +1,38 @@
+{
+ "etapa": "B01",
+ "estado": "rascunho aguardando aprovação do dono (U01)",
+ "nome": "InochiVTuber",
+ "paleta": {
+  "fundo": "#1E2230",
+  "verde": "#19B3A6",
+  "coral": "#FF6F61",
+  "claro": "#F4F1EA",
+  "amarelo": "#FFC43D"
+ },
+ "fonte": "res/NotoSans-Regular.ttf (OFL-1.1)",
+ "pillow": "13.0.0",
+ "substitui": {
+  "icon.png": "res/icon.png",
+  "logo.png": "res/logo.png",
+  "logo_256.png": "res/logo_256.png",
+  "banner.png": "res/ui/banner.png",
+  "banner-logo.png": "res/ui/banner-logo.png",
+  "ui-info.png": "res/ui/ui-info.png",
+  "ui-warning.png": "res/ui/ui-warning.png",
+  "ui-error.png": "res/ui/ui-error.png",
+  "ui-mascote.png": "res/ui/ui-ada.png",
+  "inochivtuber.ico": "build-aux/windows/inochi-creator.ico"
+ },
+ "sha256": {
+  "banner-logo.png": "1deaddf649791a0990e9e3fe009d5f0c3d8fedcb7a1d016285a998a2c37a47ab",
+  "banner.png": "2760facc2720bdeb92211b31ebd69c4d37c6908241305733c26a3ba761cfc548",
+  "icon.png": "7ee675ef234b2345ba6898c99b5cfe0aefe668eefdfe65b9fac10fb0cd86a0fd",
+  "inochivtuber.ico": "3830ce2209d70087dcb7f2ce4a9c49eb4a7ab0c83c287641dd96a4a21c8b3af2",
+  "logo.png": "293fada1371bfb6279717cb12448f0c2484f033c8b2050ef026a30b4601365d3",
+  "logo_256.png": "b3b82ec9a20d7f9e5c7a1642f7c41d3690d978a349670950ab96bd0915dcc9bd",
+  "ui-error.png": "6cf24963030e6fc66918f5012f20fc5d119c7fd26e3d81aebeaa7d8b1d625e40",
+  "ui-info.png": "03fc2baeda87fb13a7b39f98476b05a73581d4fcb0c7c0df473d6e5f4399471b",
+  "ui-mascote.png": "dd3aaa202d1f26209134987f3fc6c281b535105e7bbd70423bd671503c10d651",
+  "ui-warning.png": "0bb74883109e889978f5e4e3600a30d4bc8177358af01ec271afed9bda076e8d"
+ }
+}
