@@ -13,6 +13,7 @@ from benchmark import diff
 from export_matrix import documents
 from export_verified import appearance_metrics
 from preview import compose
+from gimp_preview import compose_gimp
 
 
 def rounded_rgba(raw):
@@ -125,6 +126,9 @@ def gimp(path, doc, expected, *, tree):
         actual = json.loads(output.read_text(encoding="utf-8"))
         report = compare_tree(doc, actual) if tree else compare_layers(doc, actual)
         report["render"] = projection_metrics(expected, actual, swatches=path.name == "preview-blends.psd")
+        preview = compose_gimp((doc["width"], doc["height"]), doc["layers"], bottom_first=tree)
+        report["gimp_preview"] = projection_metrics(preview.tobytes(), actual,
+                                                    swatches=path.name == "preview-blends.psd")
         return report
 
 
@@ -138,9 +142,9 @@ def cases(root):
         yield root / "verified" / f"{name}.psd", image.tobytes(), doc
 
 
-def render_summary(rows):
+def render_summary(rows, key="render"):
     """Report strict visual parity independently from the structural checks."""
-    renders = [row["gimp"]["render"] for row in rows if "gimp" in row]
+    renders = [row["gimp"][key] for row in rows if "gimp" in row]
     matched = sum(r["passed"] for r in renders)
     return dict(checked=len(renders), matched=matched,
                 passed=len(renders) == 14 and matched == len(renders))
@@ -188,6 +192,8 @@ def main():
     report = dict(versions=versions, files=rows, gimp_requested=args.gimp, passed=passed)
     if args.gimp:
         report["gimp_render"] = render_summary(rows)
+        report["gimp_preview"] = render_summary(rows, "gimp_preview")
+        passed = passed and report["gimp_preview"]["passed"]
         # Keep measured incompatibilities visible. Fail CI on new discrepancies.
         for row in rows:
             if "gimp" not in row:
@@ -195,7 +201,7 @@ def main():
             render = row["gimp"]["render"]
             compatible = within_render_baseline(row["file"], render)
             row["within_render_baseline"] = compatible
-            row["passed"] = row["passed"] and compatible
+            row["passed"] = row["passed"] and compatible and row["gimp"]["gimp_preview"]["passed"]
             passed = passed and compatible
         report["passed"] = passed
     (args.root / "external-readers.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
