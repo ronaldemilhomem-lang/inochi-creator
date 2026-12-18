@@ -389,12 +389,12 @@ def main(argv: list[str] | None = None) -> int:
         falhou = False
         for a in args:
             probs = validar_arquivo(Path(a).read_bytes())
-            print(json.dumps({"arquivo": a, **resumo(probs), "problemas": probs}, ensure_ascii=False))
+            print(json.dumps({"arquivo": a, **resumo(probs), "problemas": probs}, ensure_ascii=True))  # o console do Windows não é UTF-8
             falhou |= any(x["gravidade"] == ERRO for x in probs)
         return 1 if falhou else 0
     erros = conferir()
     print(json.dumps({"h03": "ok" if not erros else "falhou", "mutacoes": len(mutacoes()), "erros": erros},
-                     ensure_ascii=False))
+                     ensure_ascii=True))  # o console do Windows não é UTF-8
     return 1 if erros else 0
 
 
