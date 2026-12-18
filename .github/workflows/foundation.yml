@@ -1773,7 +1773,10 @@ jobs:
       - name: J02 (rascunho) - GIF com o FFmpeg LGPL (paleta, repeticao, transparencia, fila)
         shell: pwsh
         run: |
-          python tools/j02_gif.py --ffmpeg $env:P18_FFMPEG --ffprobe $env:P18_FFPROBE --work "${{ runner.temp }}/j02" --output artifacts/j02-gif.json
+          # o perfil LGPL grava GIF mas nao le (sem o parser gif); no Linux, o FFmpeg do Ubuntu (instalado no passo da J01) le
+          $leitor = @()
+          if ($IsLinux) { $leitor = @('--leitor', '/usr/bin/ffmpeg') }
+          python tools/j02_gif.py --ffmpeg $env:P18_FFMPEG --ffprobe $env:P18_FFPROBE @leitor --work "${{ runner.temp }}/j02" --output artifacts/j02-gif.json
           $rc = $LASTEXITCODE
           Write-Output "===== artifacts/j02-gif.json"; Get-Content artifacts/j02-gif.json
           exit $rc

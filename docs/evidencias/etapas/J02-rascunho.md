@@ -55,6 +55,14 @@ vermelho na 2ª**. Números daqui, com o FFmpeg 6.1 do sistema:
 | Piloto da P18 (paleta só do 1º quadro) | 57,8 (**2ª metade: 115**, o vermelho sai errado) | 0 |
 | Editor atual (`bgr8`, sem paleta) | 24,8 | **363.104** (o fundo transparente virou opaco) |
 
+- **Achado: o FFmpeg do perfil aprovado grava GIF, mas não consegue lê-lo.** O perfil não tem o
+  parser `gif`, e o decodificador recusa os pacotes ("Invalid data found when processing input").
+  - Para gravar, não faz falta.
+  - Faz falta para conferir a saída e para **importar GIF** como referência.
+  - Proposta para a P20: acrescentar `--enable-parser=gif` ao perfil. É LGPL, como o resto.
+  - Até lá, a qualidade é lida no Linux do CI pelo FFmpeg do Ubuntu, usado só para ler (como a
+    claquete da J01). No Windows rodam os outros casos, e o GIF é lido pelo leitor de blocos em
+    Python (`ler_gif`).
 - **Repetição:** "uma vez só" não grava o bloco; "3" grava 3.
 - **Qps:** 29,97 e 30 somam 200 cs em 2 s (a 29,97, o esperado é 200,2). 60 qps virou 50, e o
   menor atraso ficou em 2 cs. Os atrasos do arquivo são **iguais** aos calculados.

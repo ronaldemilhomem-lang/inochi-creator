@@ -339,7 +339,9 @@ def conferir() -> list[str]:
     return erros
 
 
-def conferir_ffmpeg(ffmpeg, ffprobe, work: Path) -> dict:
+def conferir_ffmpeg(ffmpeg, ffprobe, work: Path, leitor=None) -> dict:
+    """leitor: um FFmpeg completo usado só para ler. O perfil LGPL do piloto grava GIF mas não lê
+    (falta o parser `gif`; o decodificador recusa os pacotes: "Invalid data found")."""
     work.mkdir(parents=True, exist_ok=True)
     rel = {"ffmpeg": subprocess.run([str(ffmpeg), "-version"], capture_output=True, text=True).stdout.splitlines()[0],
            "casos": {}, "erros": []}
@@ -350,20 +352,37 @@ def conferir_ffmpeg(ffmpeg, ffprobe, work: Path) -> dict:
     # 1. nossa exportação x piloto (paleta do 1º quadro) x editor atual (sem paleta, bgr8)
     p = validar(work / "j02.gif", L, A, "24", n, repetir=0)
     r = exportar(ffmpeg, p, q)
-    nosso = comparar(origem, decodificar(ffmpeg, p.destino, L, A))
+    g = r["gif"]
+    if g["repeticao"] != 0 or g["quadros"] != n or not all(g["transparente"]):
+        erros.append(f"gif: {g}")
+    try:
+        decodificar(ffmpeg, p.destino, L, A)
+        rel["perfil_le_gif"] = True
+    except RuntimeError as e:
+        rel["perfil_le_gif"] = str(e)[:200]
+    if leitor:
+        rel["qualidade"] = _qualidade(ffmpeg, leitor, work, q, origem, p, r, L, A, n, erros)
+    else:
+        rel["qualidade"] = "sem leitor de referência neste sistema"
+    _resto(ffmpeg, work, q, n, L, A, rel, erros)
+    return rel
+
+
+def _qualidade(ffmpeg, leitor, work, q, origem, p, r, L, A, n, erros) -> dict:
+    nosso = comparar(origem, decodificar(leitor, p.destino, L, A))
     pp = validar(work / "piloto.gif", L, A, "24", n)
     exportar(ffmpeg, pp, q, paleta_do_primeiro=True)
-    piloto = comparar(origem, decodificar(ffmpeg, pp.destino, L, A))
+    piloto = comparar(origem, decodificar(leitor, pp.destino, L, A))
     ed = work / "editor.gif"
     subprocess.run([str(ffmpeg), "-v", "error", "-y", "-f", "rawvideo", "-vcodec", "rawvideo", "-pix_fmt", "rgba",
                     "-s", f"{L}x{A}", "-r", "24", "-i", "-", "-vframes", str(n), "-an", "-pix_fmt", "yuva420p", str(ed)],
                    input=b"".join(origem), check=True, capture_output=True)
-    editor = comparar(origem, decodificar(ffmpeg, ed, L, A))
+    editor = comparar(origem, decodificar(leitor, ed, L, A))
     # só a 2ª metade (vermelha) mostra a diferença da paleta do 1º quadro
     meio = n // 2
-    nosso2 = comparar(origem[meio:], decodificar(ffmpeg, p.destino, L, A)[meio:])
-    piloto2 = comparar(origem[meio:], decodificar(ffmpeg, pp.destino, L, A)[meio:])
-    rel["qualidade"] = {"nosso": nosso, "piloto_paleta_do_1o": piloto, "editor_bgr8": editor,
+    nosso2 = comparar(origem[meio:], decodificar(leitor, p.destino, L, A)[meio:])
+    piloto2 = comparar(origem[meio:], decodificar(leitor, pp.destino, L, A)[meio:])
+    qual = {"nosso": nosso, "piloto_paleta_do_1o": piloto, "editor_bgr8": editor,
                         "nosso_2a_metade": nosso2, "piloto_2a_metade": piloto2,
                         "bytes": r["bytes"], "segundos": r["segundos"]}
     if nosso["transparencia_errada"] or nosso["erro_medio"] > 8:
@@ -372,9 +391,10 @@ def conferir_ffmpeg(ffmpeg, ffprobe, work: Path) -> dict:
         erros.append(f"a paleta do 1º quadro devia errar mais na 2ª metade: {piloto2} x {nosso2}")
     if not editor["transparencia_errada"] > 0:
         erros.append(f"o jeito do editor devia perder a transparência: {editor}")
-    g = r["gif"]
-    if g["repeticao"] != 0 or g["quadros"] != n or not all(g["transparente"]):
-        erros.append(f"gif: {g}")
+    return qual
+
+
+def _resto(ffmpeg, work, q, n, L, A, rel, erros) -> None:
     # 2. repetição: uma vez só (sem bloco NETSCAPE) e 3 repetições
     for rep, esperado in ((-1, None), (3, 3)):
         pr = validar(work / f"rep{rep}.gif", 32, 24, "24", 4, repetir=rep)
@@ -409,20 +429,20 @@ def conferir_ffmpeg(ffmpeg, ffprobe, work: Path) -> dict:
         erros.append(f"fila: {rel['fila']}")
     if any(x.name.startswith(".exportando-") for x in work.iterdir()):
         erros.append("sobrou temporário")
-    return rel
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ffmpeg")
     ap.add_argument("--ffprobe")
+    ap.add_argument("--leitor", help="FFmpeg completo usado só para ler")
     ap.add_argument("--work", type=Path)
     ap.add_argument("--output", type=Path)
     a = ap.parse_args(argv)
     erros = conferir()
     rel: dict = {"j02": None, "erros_regras": erros}
     if a.ffmpeg:
-        r = conferir_ffmpeg(a.ffmpeg, a.ffprobe, a.work or Path(tempfile.mkdtemp()))
+        r = conferir_ffmpeg(a.ffmpeg, a.ffprobe, a.work or Path(tempfile.mkdtemp()), a.leitor)
         rel.update(r)
         erros = erros + r["erros"]
     rel["j02"] = "ok" if not erros else "falhou"
