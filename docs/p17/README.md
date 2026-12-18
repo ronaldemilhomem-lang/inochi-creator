@@ -433,3 +433,33 @@ dados do ensaio e força a coleta de lixo. Não houve evidência de crescimento
 privado contínuo nas janelas do Windows. Os 60 ciclos somaram cerca de 355 s
 de composição. Não excluem vazamentos lentos ou nativos, nem avaliam o editor
 completo durante uma transmissão.
+
+### Exportação e reabertura em 4K
+
+Execute `python tools/p17/roundtrip_4k.py build/p17-uhd` após instalar as
+dependências do piloto. Use um diretório novo para preservar o PSD anterior.
+O caso sintético de 3840 × 2160 contém 12 camadas parciais, três máscaras,
+nomes repetidos, transparência, sobreposições e pixels ocultos e fora da tela.
+Não há grupos neste caso. O limite de 16 milhões de pixels permanece ativo.
+
+Na [execução 50197923751](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/50197923751),
+os 74 testes passaram em cada sistema. A exportação inclui a validação da
+árvore e da aparência com ag-psd antes da publicação. A segunda leitura usa
+o analisador de canais e o Pillow no arquivo final.
+
+| Sistema da CI | Exportação verificada | Segunda leitura |
+| --- | ---: | ---: |
+| Windows 2022 | 6,116 s | 0,986 s |
+| Ubuntu 24.04 | 3,081 s | 0,686 s |
+
+Uma execução por ambiente, sem medir o notebook. Os arquivos de 1.175.814 bytes
+foram idênticos na comparação local. Os 48 canais RGBA e 91.053 pixels de
+máscara coincidiram com a referência. Na composição, alfa e RGB opaco foram
+exatos. A diferença máxima de RGB bruto foi 2 e sobre preto e branco foi 1
+em 255, inclusive na conferência local com ImageMagick Q16. O leitor antigo
+continua bloqueado para as máscaras. Este ensaio valida o piloto isolado.
+
+Nos [resultados](psd-4k-50197923751.json), os controles negativos locais
+registram as divergências esperadas ao alterar separadamente na referência
+o primeiro byte vermelho da camada 7 oculta, a coordenada horizontal da
+camada 0 e o primeiro pixel da máscara da camada 11. Os PSDs ficaram intactos.
