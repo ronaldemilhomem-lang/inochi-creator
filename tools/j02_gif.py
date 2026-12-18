@@ -374,7 +374,8 @@ def _qualidade(ffmpeg, leitor, work, q, origem, p, r, L, A, n, erros) -> dict:
     exportar(ffmpeg, pp, q, paleta_do_primeiro=True)
     piloto = comparar(origem, decodificar(leitor, pp.destino, L, A))
     ed = work / "editor.gif"
-    subprocess.run([str(ffmpeg), "-v", "error", "-y", "-f", "rawvideo", "-vcodec", "rawvideo", "-pix_fmt", "rgba",
+    # o editor usa o FFmpeg do PATH (completo): aqui, o leitor faz esse papel, com a linha do editor
+    subprocess.run([str(leitor), "-v", "error", "-y", "-f", "rawvideo", "-vcodec", "rawvideo", "-pix_fmt", "rgba",
                     "-s", f"{L}x{A}", "-r", "24", "-i", "-", "-vframes", str(n), "-an", "-pix_fmt", "yuva420p", str(ed)],
                    input=b"".join(origem), check=True, capture_output=True)
     editor = comparar(origem, decodificar(leitor, ed, L, A))
