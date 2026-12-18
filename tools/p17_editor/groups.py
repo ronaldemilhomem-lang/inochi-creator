@@ -55,7 +55,8 @@ def colored_pair(kind):
         whole = Image.alpha_composite(blue, red)
         whole.putalpha(128)
         return make_psd([part("Merged", whole)], side, side)
-    shifted = kind in ("offset-black", "offset-white")
+    paired = kind in ("paired-black", "paired-white")
+    shifted = paired or kind in ("offset-black", "offset-white")
     if kind.startswith("baked-"):
         # Independent reference in document coordinates, without a group.
         alpha = Image.new("L", blue.size, 255 if kind == "baked-white" else 0)
@@ -77,9 +78,22 @@ def colored_pair(kind):
         pixels = pack("H", 0) + b"".join(bytes([v])*32 for v in (0, 64, 128, 255))*side
     elif masked:
         pixels = pack("H", 0) + bytes([128]) * (side * side)
-    if kind in ("white", "offset-white"):
+    if kind in ("white", "offset-white", "paired-white"):
         offset = pos + 8 + 4 + 16
         folder = folder[:offset] + bytes([255]) + folder[offset+1:]
+    if paired:
+        # A vertical split on the inner mask crosses a four-level outer
+        # mask. Rounded products equal the offset fixture in every quadrant.
+        outer, _ = make_layer("Outer", kind=1, mask=True, **bounds)
+        if kind == "paired-white":
+            outer = outer[:offset] + bytes([255]) + outer[offset+1:]
+        inner_data = pack("H", 0) + bytes([128])*85*35 + bytes([255])*85*36
+        outer_data = pack("H", 0) + b"".join(
+            (bytes([left])*42 + bytes([right])*43)*rows
+            for left, right, rows in [(64, 192, 35), (160, 224, 36)])
+        divider = make_layer("Divider", kind=3, width=0, height=0)
+        return make_psd([divider, divider, part("Blue", blue), part("Red", red),
+                         (folder, inner_data), (outer, outer_data)], side, side)
     return make_psd([make_layer("Divider", kind=3, width=0, height=0), part("Blue", blue),
                      part("Red", red), (folder, pixels)], side, side)
 
@@ -307,6 +321,29 @@ def check_groups(root, exe):
         print("offset-check", bg, offsets[bg], flush=True)
         if max(errors.values()) > 2:
             raise RuntimeError("A cobertura deslocada divergiu da referência.")
-    return dict(offsets=offsets, edges=edges, variable=variable, motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
+    paired = {}
+    for bg in ("black", "white"):
+        label = "paired-"+bg
+        (root/(label+".psd")).write_bytes(colored_pair(label))
+        steps = [load(label), save(label), *capture(label)]
+        if not all(r["ok"] for r in execute("pair-import-"+bg, steps)):
+            raise RuntimeError("Falha ao importar duas máscaras alinhadas.")
+        nodes = read(label)
+        if not {"/Outer", "/Outer/Group", "/Outer/Group/Blue", "/Outer/Group/Red"} <= set(nodes):
+            raise RuntimeError("A composição perdeu a hierarquia do PSD.")
+        prefix = label+"-"
+        poses = execute("pair-motion-"+bg, [dict(acao="abrir", arquivo=str(root/(label+".inx"))),
+                        *capture(prefix+"again"), *sequence()])
+        if not all(r["ok"] for r in poses):
+            raise RuntimeError("Falha ao animar peças no subgrupo.")
+        suffixes = ("", "-again", "-32", "-64", "-96", "-128", "-hidden", "-0")
+        for suffix in suffixes:
+            actual = root/(label+suffix+".rgba")
+            expected_frame = root/("offset-"+bg+suffix+".rgba")
+            if actual.read_bytes() != expected_frame.read_bytes():
+                raise RuntimeError(f"Duas máscaras divergiram da referência em {label}{suffix}.")
+        paired[bg] = dict(exact_frames=len(suffixes), hierarchy=True)
+        print("paired-check", bg, paired[bg], flush=True)
+    return dict(paired=paired, offsets=offsets, edges=edges, variable=variable, motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
                 nested_overlap=True, reference_exact=True, reopen_exact=True,
                 colored_overlap=metrics, opacity_matches_mask=True, colored_reopen_exact=True)

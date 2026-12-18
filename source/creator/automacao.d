@@ -1026,7 +1026,11 @@ void incAutomacaoPasso() {
             case "pose_grupo_psd": {
                 auto rootPSD = incActivePuppet().root;
                 bool moved = false;
-                foreach (nodePSD; rootPSD.children) {
+                auto containerPSD = rootPSD;
+                foreach (candidate; rootPSD.children) {
+                    if (candidate.name == "Outer") containerPSD = candidate;
+                }
+                foreach (nodePSD; containerPSD.children) {
                     auto groupPSD = cast(Composite)nodePSD;
                     if (groupPSD is null || groupPSD.name != "Group") continue;
                     r["opacidade_grupo"] = groupPSD.opacity;

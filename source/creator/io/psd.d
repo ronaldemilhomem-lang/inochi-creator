@@ -206,7 +206,7 @@ private class ConfirmPSD : DialogHandler {
     void show() {
         register();
         incDialog(tagPSD, __("File import"),
-            (live ? _("A opacidade dos grupos compatíveis acompanha o movimento. Mantenha a peça Máscara PSD na frente das demais peças do grupo.\n\n") : "") ~
+            (live ? _("A opacidade dos grupos compatíveis acompanha o movimento. Máscaras aninhadas combinadas se movem juntas com o subgrupo. Mantenha a peça Máscara PSD na frente das demais peças do grupo.\n\n") : "") ~
             (applied ? _("Recortes e demais máscaras ficam nas texturas, na posição importada. Guarde o PSD original.\n\n") : "") ~
             _("Substituir o projeto aberto pelo PSD? Alterações não salvas serão perdidas. Cancele para salvar antes."),
             DialogLevel.Warning, DialogButtons.Yes | DialogButtons.Cancel);
@@ -392,8 +392,27 @@ private void applyMask(ref Layer layer, RasterMask plane, bool contributes, ref 
 }
 
 // Composite draws immediate pieces to one surface before applying opacity.
-// The SDK does not nest those surfaces. Leave nested attenuation on the
-// existing import path instead of silently losing an inner group effect.
+// The SDK cannot nest composite surfaces. A parent with only this group
+// has no siblings to blend between the two mask operations. Multiply the
+// two aligned planes in document space and draw one field on the inner group.
+private float pairedOpacity(IncPSDLayer layer, RasterMask outer, RasterMask inner) {
+    if (layer.parent is null || layer.parent.children.length != 1 ||
+        !layer.parent.psdLayerRef.layerMask.length || !layer.children.length ||
+        !outer.coverage.length || !inner.coverage.length) return -1;
+    foreach (piece; layer.children)
+        if (piece.isLayerGroup) return -1;
+    auto a = outer.rect;
+    auto b = inner.rect;
+    if (a.left != b.left || a.top != b.top || a.right != b.right || a.bottom != b.bottom)
+        return -1;
+    foreach (i, ref value; inner.coverage)
+        value = cast(ubyte)((value * outer.coverage[i] + 127) / 255);
+    inner.rect.defaultColor = cast(ubyte)(a.defaultColor & b.defaultColor);
+    outer.spatial = true;
+    inner.spatial = true;
+    return (cast(float)outer.opacity * inner.opacity) / 65025.0f;
+}
+
 private float liveOpacity(IncPSDLayer layer, RasterMask plane) {
     if (layer.children.length == 0) return -1;
     foreach (piece; layer.children)
@@ -609,10 +628,11 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
         void recurseAdd(Node n, IncPSDLayer layer, bool visible = true) {
             auto plane = readMask(input, layer.psdLayerRef, layer.isLayerGroup);
             float live = -1;
-            if (layer.isLayerGroup && settings.keepStructure && !parents.length && plane !is null)
-                live = liveOpacity(layer, plane);
+            if (layer.isLayerGroup && settings.keepStructure && plane !is null) {
+                if (!parents.length) live = liveOpacity(layer, plane);
+                else if (parents.length == 1) live = pairedOpacity(layer, parents[0], plane);
+            }
             if (live >= 0) dynamicGroups = true;
-            if (plane !is null && !plane.spatial && (live < 0 || plane.coverage.length)) baked = true;
             bool shown = (layer.psdLayerRef.flags & LayerFlags.Visible) == 0;
             bool pushed = layer.isLayerGroup && plane !is null;
             if (pushed) parents ~= plane;
@@ -704,6 +724,8 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                     }
                 }
             }
+            // A sole subgroup can consume its parent mask during recursion.
+            if (plane !is null && !plane.spatial && (live < 0 || plane.coverage.length)) baked = true;
             if (live >= 0 && plane.spatial)
                 attachCoverage(cast(Composite)child, plane, docCenter, layer.getLayerPath());
         }
