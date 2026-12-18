@@ -140,6 +140,8 @@ jobs:
         run: python tools/i03_celular.py
       - name: I04 (rascunho) - corpo com calibracao, oclusao e confianca
         run: python tools/i04_corpo.py
+      - name: I05 (rascunho) - maos com lateralidade, oclusao e limites
+        run: python tools/i05_maos.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
