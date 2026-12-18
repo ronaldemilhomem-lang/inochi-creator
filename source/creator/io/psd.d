@@ -204,7 +204,7 @@ private class ConfirmPSD : DialogHandler {
     void show() {
         register();
         incDialog(tagPSD, __("File import"),
-            (applied ? _("As máscaras serão aplicadas à transparência das peças. Elas continuam editáveis apenas no PSD original.\n\n") : "") ~
+            (applied ? _("Máscaras e opacidade dos grupos serão aplicadas às peças na posição atual. Mover ou ocultar peças não recalcula a sobreposição. Guarde o PSD original.\n\n") : "") ~
             _("Substituir o projeto aberto pelo PSD? Alterações não salvas serão perdidas. Cancele para salvar antes."),
             DialogLevel.Warning, DialogButtons.Yes | DialogButtons.Cancel);
     }
@@ -288,11 +288,48 @@ private bool[] maskRecords(ref File input) {
 private class RasterMask {
     LayerMask rect;
     ubyte[] coverage;
-    bool[] occupied;
+    bool group;
+    ubyte opacity = 255;
+
+    // Front-to-back alpha of unattenuated children. Allocate only tiles
+    // touched by fractional coverage, including outside a white mask.
+    ushort[][ulong] tiles;
+    size_t allocated;
+
+    ubyte attenuate(int x, int y, ubyte alpha, ubyte partOpacity, ubyte coverage,
+                    bool contributes, ref size_t activePixels) {
+        if (coverage == 0 || opacity == 0) return 0;
+        if (coverage == 255 && opacity == 255) return alpha;
+        double m = (cast(double)coverage * opacity) / 65025.0;
+        if (!contributes || partOpacity == 0) return cast(ubyte)(alpha * m + 0.5);
+        ulong key = (cast(ulong)(cast(uint)x >> 5) << 32) | (cast(uint)y >> 5);
+        auto slot = key in tiles;
+        if (slot is null) {
+            enforce(activePixels + 1024 <= 64_000_000, "Composição de grupos excede o limite de memória.");
+            tiles[key] = new ushort[1024];
+            allocated += 1024;
+            activePixels += 1024;
+            slot = key in tiles;
+        }
+        auto front = &(*slot)[(y & 31) * 32 + (x & 31)];
+        double f = *front / 65535.0;
+        double a = (cast(double)alpha * partOpacity) / 65025.0;
+        *front = cast(ushort)((f + (1.0 - f) * a) * 65535.0 + 0.5);
+        // For foreground alpha f, the new part must contribute m*(1-f)*a
+        // after the already emitted foreground of alpha m*f.
+        return cast(ubyte)(alpha * m * (1.0 - f) / (1.0 - m * f) + 0.5);
+    }
 }
 
 private RasterMask readMask(ref File input, ref Layer layer, bool group) {
-    if (!layer.layerMask.length) return null;
+    if (!layer.layerMask.length) {
+        if (!group || layer.opacity == 255) return null;
+        auto uniform = new RasterMask;
+        uniform.group = true;
+        uniform.opacity = layer.opacity;
+        uniform.rect.defaultColor = 255;
+        return uniform;
+    }
     auto mask = layer.layerMask[0];
     auto mw = cast(size_t)(mask.right - mask.left);
     auto mh = cast(size_t)(mask.bottom - mask.top);
@@ -319,11 +356,12 @@ private RasterMask readMask(ref File input, ref Layer layer, bool group) {
     auto result = new RasterMask;
     result.rect = mask;
     result.coverage = coverage;
-    if (group) result.occupied = new bool[coverage.length];
+    result.group = group;
+    if (group) result.opacity = layer.opacity;
     return result;
 }
 
-private void applyMask(ref Layer layer, RasterMask plane) {
+private void applyMask(ref Layer layer, RasterMask plane, bool contributes, ref size_t activePixels) {
     auto mask = plane.rect;
     auto mw = cast(size_t)(mask.right - mask.left);
     auto mh = cast(size_t)(mask.bottom - mask.top);
@@ -338,15 +376,13 @@ private void applyMask(ref Layer layer, RasterMask plane) {
             if (mx >= 0 && my >= 0 && mx < mw && my < mh) {
                 auto index = cast(size_t)my * mw + cast(size_t)mx;
                 value = plane.coverage[index];
-                // Binary coverage distributes over compositing. Fractional
-                // coverage only does when at most one piece contributes.
-                if (plane.occupied.length && value != 0 && value != 255) {
-                    enforce(!plane.occupied[index],
-                        "Peças sobrepostas em área semitransparente da máscara do grupo. O projeto foi mantido.");
-                    plane.occupied[index] = true;
-                }
             }
-            layer.data[alpha] = cast(ubyte)(layer.data[alpha] * value / 255);
+            if (plane.group) {
+                layer.data[alpha] = plane.attenuate(layer.left + cast(int)x, layer.top + cast(int)y,
+                    layer.data[alpha], layer.opacity, value, contributes, activePixels);
+            } else {
+                layer.data[alpha] = cast(ubyte)(layer.data[alpha] * value / 255);
+            }
         }
     }
 }
@@ -360,6 +396,9 @@ private bool checkLayers(ref File input, ref PSD doc, bool[] masks) {
             "Esperado PSD RGB de 8 bits.");
     enforce(doc.layers.length == masks.length, "Lista de camadas divergente.");
     bool applied = masks.canFind(true);
+    foreach (ref entry; doc.layers)
+        if ((entry.type == LayerType.OpenFolder || entry.type == LayerType.ClosedFolder) &&
+            entry.opacity != 255) applied = true;
     ulong total;
     foreach (index, ref layer; doc.layers) {
         enforce(!layer.vectorMask.length && layer.layerMask.length == (masks[index] ? 1 : 0),
@@ -374,7 +413,6 @@ private bool checkLayers(ref File input, ref PSD doc, bool[] masks) {
             enforce(layer.clipping && (layer.blendModeKey == BlendingMode.Normal ||
                     (group && layer.blendModeKey == BlendingMode.PassThrough)),
                     "Use mistura Normal e camadas sem recorte para aplicar máscaras.");
-            enforce(!group || layer.opacity == 255, "A opacidade do grupo deve ser 100% para aplicar máscaras.");
         }
         if (masks[index]) {
             auto m = layer.layerMask[0];
@@ -487,12 +525,16 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
 
         RasterMask[] parents;
         ulong visits;
+        size_t activePixels;
         void recurseAdd(Node n, IncPSDLayer layer, bool visible = true) {
             auto plane = readMask(input, layer.psdLayerRef, layer.isLayerGroup);
             bool shown = (layer.psdLayerRef.flags & LayerFlags.Visible) == 0;
             bool pushed = layer.isLayerGroup && plane !is null;
             if (pushed) parents ~= plane;
-            scope(exit) if (pushed) parents.length--;
+            scope(exit) if (pushed) {
+                activePixels -= plane.allocated;
+                parents.length--;
+            }
             
             Node child;
             if (layer.isLayerGroup) {
@@ -508,8 +550,15 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                 visits += cast(ulong)layer.psdLayerRef.width * layer.psdLayerRef.height *
                           (parents.length + (plane !is null ? 1 : 0));
                 enforce(visits <= 256_000_000, "Máscaras aninhadas excedem o limite de processamento.");
-                if (plane !is null) applyMask(layer.psdLayerRef, plane);
-                foreach_reverse (parent; parents) applyMask(layer.psdLayerRef, parent);
+                if (plane !is null) applyMask(layer.psdLayerRef, plane, true, activePixels);
+                // Hidden ancestors must not obscure siblings outside their group.
+                bool contributes = shown;
+                size_t depth = parents.length;
+                for (auto ancestor = layer.parent; ancestor !is null; ancestor = ancestor.parent) {
+                    if (ancestor.psdLayerRef.layerMask.length || ancestor.psdLayerRef.opacity != 255)
+                        applyMask(layer.psdLayerRef, parents[--depth], contributes, activePixels);
+                    if ((ancestor.psdLayerRef.flags & LayerFlags.Visible) != 0) contributes = false;
+                }
                 inTexPremultiply(layer.psdLayerRef.data);
                 auto tex = new Texture(layer.psdLayerRef.data, layer.psdLayerRef.width, layer.psdLayerRef.height);
                 ExPart part = incCreateExPart(tex, null, layer.name);

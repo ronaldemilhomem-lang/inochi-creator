@@ -40,8 +40,34 @@ def fixture(reference=False, overlap=False, hidden=False):
     ], width=192, height=64)
 
 
+def colored_pair(kind):
+    """Independent reference: compose two colored pieces first, then fade the group."""
+    from PIL import Image
+    from test_preflight import pack
+    side = 128
+    def part(name, image):
+        record, _ = make_layer(name, width=side, height=side)
+        return record, b"".join(pack("H", 0) + band.tobytes() for band in image.split())
+
+    blue = Image.new("RGBA", (side, side), (0, 0, 255, 255))
+    red = Image.new("RGBA", blue.size, (255, 0, 0, 128))
+    if kind == "reference":
+        whole = Image.alpha_composite(blue, red)
+        whole.putalpha(128)
+        return make_psd([part("Merged", whole)], side, side)
+    masked = kind == "masked"
+    opacity = 255 if masked else 128
+    folder, pixels = make_layer("Group", kind=1, width=side, height=side, mask=masked)
+    pos = folder.index(b"8BIMnorm") + 8
+    folder = folder[:pos] + bytes([opacity]) + folder[pos+1:]
+    if masked:
+        pixels = pack("H", 0) + bytes([128]) * (side * side)
+    return make_psd([make_layer("Divider", kind=3, width=0, height=0), part("Blue", blue),
+                     part("Red", red), (folder, pixels)], side, side)
+
+
 def check_groups(root, exe):
-    from a06_roundtrip import run_script, puppet_json, texture_contents, SETTLE_FRAMES
+    from a06_roundtrip import run_script, puppet_json, texture_contents, SETTLE_FRAMES, compare_rgba
 
     def execute(label, steps):
         log = run_script(root/"app", exe, root/label, steps, 180, False)
@@ -70,11 +96,8 @@ def check_groups(root, exe):
                               load("overlap"), dict(acao="estado")])
     if not all(row["ok"] for row in rows[:8]):
         raise RuntimeError("Falha ao importar grupos.")
-    rejected = rows[8]
-    if (rejected["ok"] or not rejected["mesmo_projeto"] or not rejected["mesmo_modelo"]
-            or not any("sobrepostas" in s for s in rejected["dialogos"])
-            or Path(rows[9]["projeto"]) != root/"nested.inx"):
-        raise RuntimeError("Sobreposição parcial não foi protegida.")
+    if not rows[8]["ok"] or rows[8]["mesmo_projeto"] or rows[9]["texturas"] != 3:
+        raise RuntimeError("Sobreposição aninhada não foi importada.")
     reopened = execute("groups-reopen", [
         dict(acao="abrir", arquivo=str(root/"nested.inx")), save("again"), *capture("again"),
         load("hidden"), save("hidden"), load("hidden", False), save("flat")])
@@ -109,5 +132,30 @@ def check_groups(root, exe):
     if (not any(image[3::4]) or image != (root/"nested.rgba").read_bytes()
             or image != (root/"again.rgba").read_bytes()):
         raise RuntimeError("Aparência dos grupos divergente.")
+    steps = []
+    for name in ("reference", "masked", "opacity"):
+        filename = "colored-" + name
+        (root/(filename+".psd")).write_bytes(colored_pair(name))
+        steps.extend([load(filename), save(filename), *capture(filename)])
+    results = execute("colors", steps)
+    if not all(row["ok"] for row in results):
+        raise RuntimeError("Falha ao compor as camadas coloridas.")
+    pieces = read("colored-masked")
+    if set(pieces) != {"/Group", "/Group/Red", "/Group/Blue"} or pieces != read("colored-opacity"):
+        raise RuntimeError("A composição perdeu as peças ou alterou as texturas.")
+    again = execute("colors-reopen", [dict(acao="abrir", arquivo=str(root/"colored-masked.inx")),
+                    save("colored-again"), *capture("colored-again")])
+    if not all(r["ok"] for r in again) or read("colored-again") != pieces:
+        raise RuntimeError("As peças mudaram após reabrir o grupo.")
+    def pixels(name):
+        return (root/("colored-"+name+".rgba")).read_bytes()
+    if not pixels("masked") == pixels("opacity") == pixels("again"):
+        raise RuntimeError("Máscara, opacidade e reabertura divergiram.")
+    w, h = results[3]["largura"], results[3]["altura"]
+    metrics = compare_rgba(pixels("reference"), pixels("masked"), w, h)
+    print("group-comparison", metrics, flush=True)
+    if not metrics["aprovado"]:
+        raise RuntimeError("A cena com sobreposição divergiu da referência composta.")
     return dict(paths=sorted(expected), textures=3, inherited_visibility=True,
-                partial_overlap_rejected=True, reference_exact=True, reopen_exact=True)
+                nested_overlap=True, reference_exact=True, reopen_exact=True,
+                colored_overlap=metrics, opacity_matches_mask=True, colored_reopen_exact=True)
