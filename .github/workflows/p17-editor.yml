@@ -48,5 +48,6 @@ jobs:
           path: |
             build/native/report.json
             build/native/session/saida.log
+            build/native/reopen/saida.log
           if-no-files-found: ignore
           retention-days: 14
