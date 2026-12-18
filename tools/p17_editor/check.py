@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from a06_roundtrip import run_script, opener, texture_check, compare_rgba, SETTLE_FRAMES
+from a06_roundtrip import run_script, opener, texture_contents, texture_check, compare_rgba, SETTLE_FRAMES
 
 
 def main():
@@ -14,6 +14,21 @@ def main():
     exe = "inochi-creator-automacao.exe"
     info = opener.prepare_app(Path("out"), root, True, exe)
     (root/"broken.psd").write_bytes(b"8BPS")
+    original = root/"roundtrip-4k.psd"
+    raw = bytearray(original.read_bytes())
+    source_hash = sha256(raw).hexdigest()
+    # First layer of the controlled fixture has a simple 20-byte mask.
+    def field(offset, width=4):
+        return int.from_bytes(raw[offset:offset+width], "big")
+    offset = 26
+    for _ in range(2):
+        offset += 4 + field(offset)
+    record = offset + 10
+    mask = record + 18 + 6 * field(record+16, 2) + 16
+    if field(mask) != 20:
+        raise RuntimeError("Máscara de controle não encontrada.")
+    raw[mask+4+17] = 4  # invert: psd-d discards this flag
+    (root/"unsupported.psd").write_bytes(raw)
     state = dict(acao="estado")
     saved = root/"Salvo.inx"
 
@@ -25,8 +40,8 @@ def main():
                 dict(acao="capturar", arquivo=str(root/name), medir_camera=True)]
 
     steps = [load("copy.psd"), state, dict(acao="salvar_como", arquivo=str(saved)), state,
-             load("copy.psd", False), state, load("broken.psd"), state,
-             load("roundtrip-4k.psd"), state, load("copy.psd", keep=False), state]
+             load("roundtrip-4k.psd", False), state, load("broken.psd"), state,
+             load("unsupported.psd"), state, load("roundtrip-4k.psd", keep=False), state]
     steps += capture("before.rgba") + [dict(acao="salvar_como", arquivo=str(root/"Base.inx"))]
     log = run_script(root/"app", exe, root/"session", steps, 180, False)
     log["editor"] = info
@@ -55,6 +70,18 @@ def main():
     if not all(r["ok"] for r in rows[12:]):
         raise RuntimeError("Falha ao registrar o modelo importado.")
     baseline, second = root/"Base.inx", root/"Reaberto.inx"
+    if sha256(original.read_bytes()).hexdigest() != source_hash:
+        raise RuntimeError("O editor modificou o PSD original.")
+    if rows[4]["dialogos"] or not any("Opções de máscara" in msg for msg in rows[8]["dialogos"]):
+        raise RuntimeError("Cancelamento ou máscara incompatível seguiram o caminho errado.")
+    # The two independent imports generate different node UUIDs. Compare each
+    # texture in slot order, then use the stable UUIDs for the INX round trip.
+    control = texture_contents(saved)[1]
+    direct = texture_contents(baseline)[1]
+    if len(control) != 12 or None in control or control != direct:
+        raise RuntimeError("Texturas diferentes entre importação direta e cópia de referência.")
+    log["mascaras"] = dict(source_sha256=source_hash, unchanged=True, matching_slots=len(control))
+    print(json.dumps(log["mascaras"]))
     digest = sha256(baseline.read_bytes()).hexdigest()
     reopen = [dict(acao="abrir", arquivo=str(baseline)), state, *capture("after.rgba"),
               dict(acao="salvar_como", arquivo=str(second))]

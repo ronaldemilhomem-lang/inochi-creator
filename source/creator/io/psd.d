@@ -181,12 +181,14 @@ class PSDLoadHandler : ImportKeepHandler {
 private class ConfirmPSD : DialogHandler {
     private Puppet pending;
     private string filename;
+    private bool applied;
     private typeof(incActiveProject()) previous;
     private enum tagPSD = "ConfirmPSDReplacement";
 
-    this(Puppet puppet, string file) {
+    this(Puppet puppet, string file, bool applied) {
         super(tagPSD);
         pending = puppet;
+        this.applied = applied;
         filename = file;
         previous = incActiveProject();
     }
@@ -194,6 +196,7 @@ private class ConfirmPSD : DialogHandler {
     void show() {
         register();
         incDialog(tagPSD, __("File import"),
+            (applied ? _("As máscaras serão aplicadas à transparência das peças. Elas continuam editáveis apenas no PSD original.\n\n") : "") ~
             _("Substituir o projeto aberto pelo PSD? Alterações não salvas serão perdidas. Cancele para salvar antes."),
             DialogLevel.Warning, DialogButtons.Yes | DialogButtons.Cancel);
     }
@@ -216,31 +219,151 @@ private class ConfirmPSD : DialogHandler {
     }
 }
 
+// psd-d 0.6.3 drops the mask flags. Inspect the original records first so
+// relative, disabled, inverted and parameterized masks cannot look ordinary.
+private bool[] maskRecords(ref File input) {
+    ulong end = input.size;
+    void need(ulong n) {
+        auto pos = input.tell();
+        enforce(pos <= end && n <= end-pos, "Registro de camada PSD truncado.");
+    }
+    void skip(ulong n) {
+        need(n);
+        input.seek(input.tell() + n);
+    }
+    uint number(size_t n) {
+        need(n);
+        ubyte[4] buf;
+        enforce(input.rawRead(buf[0 .. n]).length == n, "PSD truncado.");
+        uint value;
+        foreach (b; buf[0 .. n]) value = (value << 8) | b;
+        return value;
+    }
+    enforce(number(4) == 0x38425053 && number(2) == 1, "Esperado PSD versão 1.");
+    skip(20);
+    skip(number(4)); // Color mode
+    skip(number(4)); // Resources
+    auto outer = number(4);
+    need(outer);
+    end = input.tell() + outer;
+    auto info = number(4);
+    need(info);
+    end = input.tell() + info;
+    int count = cast(short)number(2);
+    if (count < 0) count = -count;
+    enforce(count > 0 && count <= 4096, "Número de camadas fora do limite.");
+    auto masked = new bool[count];
+    foreach (ref hasMask; masked) {
+        skip(16);
+        auto channels = number(2);
+        enforce(channels <= 56, "Quantidade de canais inválida.");
+        skip(channels * 6 + 12); // descriptors, blend, opacity, clipping, flags, filler
+        auto extra = number(4);
+        need(extra);
+        enforce(extra >= 4, "Registro de máscara incompleto.");
+        auto next = input.tell() + extra;
+        auto size = number(4);
+        if (size) {
+            enforce(size == 20 && extra >= 24, "Apenas máscaras raster simples são suportadas.");
+            skip(16);
+            auto background = number(1);
+            enforce((background == 0 || background == 255) && number(1) == 0 && number(2) == 0,
+                    "Opções de máscara incompatíveis. O projeto foi mantido.");
+            hasMask = true;
+        }
+        input.seek(next);
+    }
+    input.seek(0);
+    return masked;
+}
+
+private void extractWithMask(ref File input, ref Layer layer) {
+    if (!layer.layerMask.length) {
+        layer.extractLayerImage();
+        return;
+    }
+    auto mask = layer.layerMask[0];
+    auto mw = cast(size_t)(mask.right - mask.left);
+    auto mh = cast(size_t)(mask.bottom - mask.top);
+    auto coverage = new ubyte[mw * mh];
+    // Never pass channel -2 to the fixed four-pointer RGBA extractor.
+    ChannelInfo[] colors;
+    foreach (ch; layer.channels) {
+        if (ch.type != -2) {
+            colors ~= ch;
+            continue;
+        }
+        input.seek(ch.fileOffset);
+        ubyte[2] code;
+        enforce(input.rawRead(code[]).length == 2 && code[0] == 0 && code[1] <= 1,
+                "Compressão de máscara incompatível.");
+        if (code[1] == 0) {
+            enforce(ch.dataLength == 2 + coverage.length &&
+                    input.rawRead(coverage).length == coverage.length, "Máscara RAW truncada.");
+        } else {
+            checkRLE(input, ch.dataLength - 2, mw, mh, coverage);
+        }
+    }
+    layer.channels = colors;
+    layer.extractLayerImage();
+    auto width = cast(size_t)layer.width;
+    foreach (y; 0 .. cast(size_t)layer.height) {
+        auto my = cast(long)layer.top - mask.top + cast(long)y;
+        foreach (x; 0 .. width) {
+            auto mx = cast(long)layer.left - mask.left + cast(long)x;
+            auto alpha = (y * width + x) * 4 + 3;
+            ubyte value = mask.defaultColor;
+            if (mx >= 0 && my >= 0 && mx < mw && my < mh)
+                value = coverage[cast(size_t)my * mw + cast(size_t)mx];
+            layer.data[alpha] = cast(ubyte)(layer.data[alpha] * value / 255);
+        }
+    }
+}
+
 // Read through the same handle used by psd-d. Reject unsupported channels
 // before its RGBA extractor indexes the four available color pointers.
-private void checkLayers(ref File input, ref PSD doc) {
+private bool checkLayers(ref File input, ref PSD doc, bool[] masks) {
+    import std.algorithm.searching : canFind;
     enforce(doc.colorMode == ColorMode.RGB && doc.bitsPerChannel == 8 &&
             doc.width > 0 && doc.height > 0 && doc.width <= 30000 && doc.height <= 30000,
             "Esperado PSD RGB de 8 bits.");
+    enforce(doc.layers.length == masks.length, "Lista de camadas divergente.");
+    bool applied = masks.canFind(true);
     ulong total;
-    foreach (ref layer; doc.layers) {
-        enforce(!layer.layerMask.length && !layer.vectorMask.length,
-            "Este PSD contém máscaras. Importe uma cópia com as máscaras aplicadas à transparência das camadas.");
-        if (layer.type != LayerType.Any || layer.name == "</Layer set>" || layer.name == "</Layer group>")
-            continue;
+    foreach (index, ref layer; doc.layers) {
+        enforce(!layer.vectorMask.length && layer.layerMask.length == (masks[index] ? 1 : 0),
+                "Máscara vetorial ou registro de máscara incompatível.");
+        bool group = layer.type != LayerType.Any || layer.name == "</Layer set>" || layer.name == "</Layer group>";
+        if (applied)
+            enforce(!group && layer.blendModeKey == BlendingMode.Normal && layer.clipping,
+                    "Use camadas sem grupos, sem recorte e com mistura Normal para aplicar máscaras.");
+        if (group) continue;
+        if (masks[index]) {
+            auto m = layer.layerMask[0];
+            long mw = cast(long)m.right - m.left;
+            long mh = cast(long)m.bottom - m.top;
+            enforce(mw > 0 && mh > 0 && mw <= 30000 && mh <= 30000, "Dimensões de máscara inválidas.");
+            total += mw * mh;
+        }
         auto w = cast(long)layer.right - layer.left;
         auto h = cast(long)layer.bottom - layer.top;
         enforce(w > 0 && h > 0 && w <= 30000 && h <= 30000, "Dimensões de camada inválidas.");
         total += w * h;
         enforce(total <= 64_000_000, "Camadas excedem o limite de 64 milhões de pixels.");
+        bool maskChannel;
         uint seen;
         foreach (ch; layer.channels) {
+            enforce(ch.dataLength >= 2 && cast(ulong)ch.fileOffset + ch.dataLength <= input.size,
+                    "Canal truncado.");
+            if (ch.type == -2) {
+                enforce(!maskChannel && masks[index], "Canal de máscara inesperado.");
+                maskChannel = true;
+                continue;
+            }
             enforce(ch.type >= -1 && ch.type <= 2, "Canal de máscara ou canal extra incompatível.");
             uint bit = 1u << (ch.type + 1);
             enforce(!(seen & bit), "Canal duplicado.");
             seen |= bit;
-            enforce(ch.dataLength >= 2 && cast(ulong)ch.fileOffset + ch.dataLength <= input.size,
-                    "Canal truncado.");
             input.seek(ch.fileOffset);
             ubyte[2] code;
             enforce(input.rawRead(code[]).length == 2 && code[0] == 0 && code[1] <= 1,
@@ -250,11 +373,13 @@ private void checkLayers(ref File input, ref PSD doc) {
             else
                 checkRLE(input, ch.dataLength - 2, cast(size_t)w, cast(size_t)h);
         }
+        enforce(maskChannel == masks[index], "Canal de máscara ausente.");
         enforce(seen == 14 || seen == 15, "Canais RGB incompletos.");
     }
+    return applied;
 }
 
-private void checkRLE(ref File input, size_t length, size_t width, size_t height) {
+private void checkRLE(ref File input, size_t length, size_t width, size_t height, ubyte[] decoded = null) {
     enforce(length >= 2 * height, "Tabela RLE truncada.");
     auto sizes = new ubyte[height * 2];
     enforce(input.rawRead(sizes).length == sizes.length, "Tabela RLE inválida.");
@@ -268,9 +393,16 @@ private void checkRLE(ref File input, size_t length, size_t width, size_t height
         for (size_t i = 0; i < n;) {
             auto op = buffer[i++];
             if (op == 128) continue;
-            pixels += op < 128 ? op + 1 : 257 - op;
-            i += op < 128 ? op + 1 : 1;
-            enforce(i <= n && pixels <= width, "Dados RLE inválidos.");
+            size_t count = op < 128 ? op + 1 : 257 - op;
+            size_t bytes = op < 128 ? count : 1;
+            enforce(i + bytes <= n && pixels + count <= width, "Dados RLE inválidos.");
+            if (decoded.length) {
+                auto start = y * width + pixels;
+                if (op < 128) decoded[start .. start + count] = buffer[i .. i + count];
+                else decoded[start .. start + count] = buffer[i];
+            }
+            i += bytes;
+            pixels += count;
         }
         enforce(pixels == width, "Linha RLE incompleta.");
     }
@@ -292,8 +424,9 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
 
         auto input = File(file, "rb");
         enforce(input.size >= 38 && input.size <= uint.max, "Tamanho de PSD inválido.");
+        auto masks = maskRecords(input);
         PSD doc = parseDocument(input);
-        checkLayers(input, doc);
+        bool applied = checkLayers(input, doc, masks);
         IncPSDLayer[] layers = incPSDBuildLayerLayout(doc);
         vec2i docCenter = vec2i(doc.width/2, doc.height/2);
         Puppet puppet = new ExPuppet();
@@ -310,7 +443,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                 }
             } else {
                 
-                layer.psdLayerRef.extractLayerImage();
+                extractWithMask(input, layer.psdLayerRef);
                 inTexPremultiply(layer.psdLayerRef.data);
                 auto tex = new Texture(layer.psdLayerRef.data, layer.psdLayerRef.width, layer.psdLayerRef.height);
                 ExPart part = incCreateExPart(tex, null, layer.name);
@@ -374,7 +507,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
         puppet.update();
         puppet.root.getCombinedBounds!true();
         puppet.populateTextureSlots();
-        auto confirmation = new ConfirmPSD(puppet, file);
+        auto confirmation = new ConfirmPSD(puppet, file, applied);
         version (InAutomation) {
             if (testDecision > 0) return confirmation.onClickYes();
             if (testDecision < 0) return confirmation.onClickCancel();
