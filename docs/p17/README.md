@@ -506,3 +506,48 @@ O alfa e os pixels opacos da composição foram exatos, com desvio máximo de
 `8e71f27f0e76ab5899606ab94c2c5a0d837edb2c08a89790fe6a1d4e484e0c83`.
 A interface, a criação de texturas e a troca do projeto ativo ainda exigem
 validação no editor. O piloto não altera incImportPSD.
+
+### Importação no editor Windows e proteção do projeto
+
+A integração em `source/creator/io/psd.d` mantém o caminho de leitura do
+Creator para PSD RGB8 com canais RAW ou RLE. A abertura de uma cópia com as
+máscaras já aplicadas usa o menu de importação PSD. O conversor continua
+separado. O editor recusa máscaras ainda presentes e orienta o uso de uma
+cópia. A preparação verifica dimensões, canais, limites de leitura e linhas
+RLE antes de extrair pixels. O limite acumulado é de 64 milhões de pixels
+de camadas raster. Essas verificações ocorrem depois da análise inicial
+pelo psd-d e não isolam falhas internas do analisador.
+
+O editor prepara o novo modelo e suas texturas antes de perguntar se pode
+substituir o projeto. Cancelar descarta o modelo preparado. A confirmação
+só vale se o projeto anterior continuar ativo. Confirmar descarta mudanças
+não salvas e inicia um projeto sem caminho. A proteção cobre cancelamento
+e erros de preparação. Não há recuperação automática após o início da troca.
+
+Na [execução Windows 50202991244](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/50202991244),
+o editor de automação com Mesa llvmpipe importou a cópia 4K nas duas opções
+de estrutura de pastas. O exemplo possui 12 peças sem grupos. Em cada uma das
+três tentativas recusadas (cancelamento, arquivo de quatro bytes e PSD com
+máscaras), a instância do projeto, o modelo, o caminho salvo, os 13 nós
+(incluindo a raiz) e as 12 texturas permaneceram ativos. A automação chama
+os métodos de confirmação e cancelamento diretamente, sem cliques na janela.
+
+### Reabertura do INX em outro processo
+
+O [teste inicial](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/50262598560)
+encontrou as mesmas texturas e apenas 29,92% dos pixels da cena dentro da
+tolerância. As peças recebiam suas posições depois de criadas. O importador
+agora atualiza a árvore, as transformações e os limites antes de enquadrar
+o modelo. Na [segunda execução](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/50263711739)
+os limites e o destino coincidiram, mas a câmera ainda se movia após 60
+quadros na segunda sessão. O zoom estava em 0,160032 e o alvo em 0,158431.
+
+Na [execução aprovada](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/50264494822)
+a automação aguardou 300 quadros em cada processo e conferiu a estabilização
+sem alterar a câmera nem os critérios visuais da A06. A cópia PSD 3840 × 2160
+foi importada, capturada e salva em Base.inx. Outro processo abriu esse INX,
+capturou a cena e salvou em outro caminho. O arquivo Base.inx permaneceu
+inalterado. As duas capturas RGBA de 917 × 689 coincidiram byte a byte e
+os 12 nós com textura conservaram os mesmos pixels e referências nos dois
+arquivos INX. A comparação mede a persistência do modelo após a importação,
+sem afirmar fidelidade à composição do Photoshop. [Medições](editor-50264494822.json).
