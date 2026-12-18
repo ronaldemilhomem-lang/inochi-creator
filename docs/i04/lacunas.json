@@ -1,0 +1,23 @@
+{
+ "schema_version": 1,
+ "etapa": "I04",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "corpo-so-por-app-externo",
+   "arquivo": "source/creator/viewport/test/package.d",
+   "trecho": "adaptor = new VMCAdaptor();",
+   "operacao": "O único caminho de corpo do editor é o receptor VMC: precisa de outro programa (VSeeFace, VNyan…) rastreando e mandando ossos. Não há rastreamento de corpo pela webcam dentro do InochiVTuber.",
+   "prioridade": "alta",
+   "proposta": "Pose Landmarker lite (P12) atrás do provedor da I01, com a camada tools/i04_corpo por cima"
+  },
+  {
+   "id": "osso-sem-confianca",
+   "arquivo": "source/creator/viewport/test/package.d",
+   "trecho": "case TrackingBindingMode.BoneRotX:",
+   "operacao": "Cada osso recebido vai direto ao parâmetro: sem calibração da pose neutra, sem saber se o ponto foi visto ou adivinhado, e o osso que some fica congelado no último valor. A rotação entra em radianos presa em 0..1 (o mesmo defeito da cabeça na I01).",
+   "prioridade": "alta",
+   "proposta": "confiança por ponto (visibilidade + dentro da imagem + continuidade), calibração de 2 s, ângulo a ângulo segura 0,3 s e volta ao neutro; cotovelo segura quando o antebraço aponta para a câmera"
+  }
+ ]
+}
