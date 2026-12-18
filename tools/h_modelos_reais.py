@@ -14,9 +14,11 @@ SPDX-License-Identifier: BSD-2-Clause
 from __future__ import annotations
 
 from collections import Counter
+import faulthandler
 import json
 from pathlib import Path
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -26,21 +28,36 @@ import h05_sugestoes as h5  # noqa: E402
 import h06_assistente as h6  # noqa: E402
 
 
+def _t(nome, f, tempos):
+    t0 = time.perf_counter()
+    print(f"  {nome}...", file=sys.stderr, flush=True)
+    r = f()
+    tempos[nome] = round(time.perf_counter() - t0, 2)
+    print(f"  {nome}: {tempos[nome]} s", file=sys.stderr, flush=True)
+    return r
+
+
 def conferir(caminho: Path) -> dict:
+    tempos: dict = {}
+    print(caminho.name, file=sys.stderr, flush=True)
     dados = caminho.read_bytes()
     puppet, texturas = h3.ler_puppet(dados)
-    est = h3.validar_arquivo(dados)
+    partes = [n for n, _ in h3._nos(puppet["nodes"]) if isinstance(n.get("mesh"), dict)]
+    tri = [len((n["mesh"].get("indices") or [])) // 3 for n in partes]
+    print(f"  {len(partes)} malhas, {sum(tri)} triângulos (maior {max(tri, default=0)}), "
+          f"{len(puppet.get('param') or [])} parâmetros", file=sys.stderr, flush=True)
+    est = _t("H03", lambda: h3.validar_arquivo(dados), tempos)
     uvs = [x for n, _ in h3._nos(puppet["nodes"]) for x in ((n.get("mesh") or {}).get("uvs") or [])
            if isinstance(x, (int, float))]
-    d = h4.varrer_arquivo(dados)
-    s = h5.sugerir(puppet, texturas)
-    a = h6.Assistente(puppet, texturas).rodar()
+    d = _t("H04", lambda: h4.varrer_arquivo(dados), tempos)
+    s = _t("H05", lambda: h5.sugerir(puppet, texturas), tempos)
+    a = _t("H06", lambda: h6.Assistente(puppet, texturas).rodar(), tempos)
     r = {"arquivo": caminho.name, "bytes": len(dados), "texturas": len(texturas),
          "maior_textura_bytes": max((t.get("bytes", 0) for t in texturas), default=0),
          "h03": dict(Counter(f"{p['codigo']} {p['gravidade']}" for p in est)),
          "uv": [round(min(uvs), 3), round(max(uvs), 3)] if uvs else None,
          "h04": dict(Counter(p["codigo"] for p in d)), "h05_sugestoes": len(s["sugestoes"]),
-         "h06": a["estado"], "h06_parou": a.get("parou")}
+         "h06": a["estado"], "h06_parou": a.get("parou"), "segundos": tempos}
     r["erros"] = []
     if any(p["codigo"] == "A01" for p in est):
         r["erros"].append("H03 não abriu o arquivo")
@@ -53,6 +70,7 @@ def conferir(caminho: Path) -> dict:
 
 def main(argv=None) -> int:
     args = sys.argv[1:] if argv is None else argv
+    faulthandler.dump_traceback_later(60, repeat=True)   # mostra onde está, se demorar
     rels = [conferir(Path(a)) for a in args]
     print(json.dumps(rels, ensure_ascii=True, indent=1))
     return 1 if any(r["erros"] for r in rels) else 0
