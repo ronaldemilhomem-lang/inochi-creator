@@ -987,6 +987,14 @@ void incAutomacaoPasso() {
                 r["arquivo"] = passo["arquivo"].str;
                 r["largura"] = largura;
                 r["altura"] = altura;
+                version (InAutomation) {
+                    import creator.viewport : incViewportZoom, incViewportTargetZoom, incViewportTargetPosition;
+                    auto posPSD = inGetCamera().position;
+                    auto boundsPSD = incActivePuppet().root.getCombinedBounds();
+                    r["camera"] = [posPSD.x, posPSD.y, incViewportZoom, incViewportTargetZoom,
+                                   incViewportTargetPosition.x, incViewportTargetPosition.y];
+                    r["limites"] = [boundsPSD.x, boundsPSD.y, boundsPSD.z, boundsPSD.w];
+                }
                 r["ok"] = true;
                 break;
             case "estado":

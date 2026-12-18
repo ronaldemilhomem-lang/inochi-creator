@@ -49,5 +49,7 @@ jobs:
             build/native/report.json
             build/native/session/saida.log
             build/native/reopen/saida.log
+            build/native/*.rgba
+            build/native/*.inx
           if-no-files-found: ignore
           retention-days: 14

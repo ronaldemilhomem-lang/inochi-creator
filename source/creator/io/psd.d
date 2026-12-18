@@ -368,6 +368,11 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
             recurseAdd(puppet.root, layer);
         }
 
+        // Parts are created before their final translations are assigned.
+        // Refresh world transforms and geometry before the camera reads bounds.
+        puppet.rescanNodes();
+        puppet.update();
+        puppet.root.getCombinedBounds!true();
         puppet.populateTextureSlots();
         auto confirmation = new ConfirmPSD(puppet, file);
         version (InAutomation) {
