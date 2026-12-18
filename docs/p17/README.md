@@ -559,7 +559,7 @@ com as máscaras editáveis. O projeto importado mantém as peças separadas,
 com as máscaras já aplicadas. O editor executa a operação em memória e
 não precisa de Python, Node ou uma cópia intermediária para essa conversão.
 
-O caminho com máscaras aceita camadas RGB8 sem grupos ou recorte, mistura
+O teste inicial de máscaras usou camadas RGB8 sem grupos ou recorte, mistura
 Normal, canal de máscara raster simples -2, fundo 0 ou 255, sem opções
 adicionais, compressão RAW ou RLE. O limite de 64 milhões de pixels inclui
 as máscaras. A leitura verifica as opções ausentes na representação do
@@ -577,3 +577,34 @@ depois de reabrir o INX. O controle RAW usou uma máscara deslocada, fundo
 preto e pixels semitransparentes. O cancelamento e a rejeição de máscara
 invertida mantiveram o projeto aberto. A CI usa o conversor externo só
 para produzir a referência. [Resultados](editor-50270229046.json).
+
+### Máscaras de grupos e subgrupos
+
+Para manter a árvore do PSD, escolha preservar a estrutura de pastas.
+A máscara da peça é aplicada primeiro, seguida pelas máscaras dos grupos
+do mais interno ao mais externo. Cada máscara usa as coordenadas do PSD.
+O editor incorpora o resultado ao alfa da textura durante a importação.
+Mover uma peça depois move também o recorte aplicado. Guarde o PSD para
+editar as máscaras. Sem as pastas, os descendentes de um grupo oculto
+herdam a invisibilidade.
+
+O caminho com máscaras admite peças em modo Normal e grupos em Normal ou
+Pass Through com opacidade de 100%, sem máscaras de recorte. Mantêm-se os
+limites de RGB8 e máscaras raster simples RAW/RLE. O limite de profundidade
+é 64. O orçamento de 64 milhões de pixels inclui máscaras de grupos e
+há um limite de 256 milhões de aplicações de máscara por pixel somadas.
+
+Uma máscara de grupo com cobertura intermediária sobre vários pixels de
+peças sobrepostas precisa ser aplicada depois da composição. Multiplicar
+o alfa das peças separadamente mudaria o resultado. Ao encontrar duas
+peças com alfa positivo no mesmo ponto de cobertura parcial, inclusive
+em peças ocultas, o editor interrompe a importação antes da troca de
+projeto. A restrição não se aplica à cobertura preta ou branca.
+
+A [execução Windows](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/50272867654)
+comparou uma referência sintética com três peças e dois grupos ao PSD
+com máscaras aninhadas e ao INX reaberto em outro processo. Conferiu os
+caminhos e as texturas, a peça externa, a visibilidade ao remover as
+pastas e a recusa por sobreposição. As três capturas RGBA de 917 × 689
+tiveram o mesmo [SHA-256](grupos-50272867654.json). O teste 4K separado
+com doze camadas também passou.

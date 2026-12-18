@@ -1,0 +1,29 @@
+{
+  "run": 50272867654,
+  "commit": "163e7a063863e415efb6378558499ec49cbe66f5",
+  "platform": "windows-2022",
+  "groups": {
+    "paths": [
+      "/Fora",
+      "/Rosto",
+      "/Rosto/Cabelo",
+      "/Rosto/Olhos",
+      "/Rosto/Olhos/Iris"
+    ],
+    "textures": 3,
+    "inherited_visibility": true,
+    "partial_overlap_rejected": true,
+    "reference_exact": true,
+    "reopen_exact": true
+  },
+  "captures": {
+    "files": [
+      "expected.rgba",
+      "nested.rgba",
+      "again.rgba"
+    ],
+    "width": 917,
+    "height": 689,
+    "sha256": "1906e95da22cdb439ea9736901d700af80ceaf73b7c32055f7a599f56c27705b"
+  }
+}
