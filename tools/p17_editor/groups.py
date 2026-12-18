@@ -91,6 +91,10 @@ def colored_pair(kind):
         return make_psd([divider, divider, part("Blue", blue), part("Red", red),
                          mask("Group", *b), mask("Outer", *a)], side, side)
 
+    siblings = kind.startswith(("siblings-", "baseline-"))
+    if siblings:
+        layout, bg = kind.split("-")
+        kind = "offset-" + bg
     paired = kind in ("paired-black", "paired-white")
     shifted = paired or kind in ("offset-black", "offset-white")
     if kind.startswith("baked-"):
@@ -117,6 +121,16 @@ def colored_pair(kind):
     if kind in ("white", "offset-white", "paired-white"):
         offset = pos + 8 + 4 + 16
         folder = folder[:offset] + bytes([255]) + folder[offset+1:]
+    if siblings:
+        # Direct green sibling between two subgroups. Both it and the red
+        # piece are translucent, so changing the order affects all channels.
+        green = Image.new("RGBA", blue.size, (0, 255, 0, 128))
+        divider = make_layer("Divider", kind=3, width=0, height=0)
+        bottom, top = [part("Blue", blue)], [part("Red", red)]
+        if layout == "siblings":
+            bottom = [divider, *bottom, make_layer("Back", kind=1, width=0, height=0)]
+            top = [divider, *top, make_layer("Front", kind=1, blend=b"pass", width=0, height=0)]
+        return make_psd([divider, *bottom, part("Green", green), *top, (folder, pixels)], side, side)
     if paired:
         # A vertical split on the inner mask crosses a four-level outer
         # mask. Rounded products equal the offset fixture in every quadrant.
@@ -357,6 +371,7 @@ def check_groups(root, exe):
         print("offset-check", bg, offsets[bg], flush=True)
         if max(errors.values()) > 2:
             raise RuntimeError("A cobertura deslocada divergiu da referência.")
+    suffixes = ("", "-again", "-32", "-64", "-96", "-128", "-hidden", "-0")
     paired = {}
     for bg in ("black", "white", "bb", "ww", "bw", "wb", "empty"):
         label = ("paired-" if bg in ("black", "white") else "pair-") + bg
@@ -373,7 +388,6 @@ def check_groups(root, exe):
                         *capture(prefix+"again"), *sequence()])
         if not all(r["ok"] for r in poses):
             raise RuntimeError("Falha ao animar peças no subgrupo.")
-        suffixes = ("", "-again", "-32", "-64", "-96", "-128", "-hidden", "-0")
         for suffix in suffixes:
             actual = root/(label+suffix+".rgba")
             if bg == "empty":
@@ -385,6 +399,38 @@ def check_groups(root, exe):
                 raise RuntimeError(f"Duas máscaras divergiram da referência em {label}{suffix}.")
         paired[bg] = dict(exact_frames=len(suffixes), hierarchy=True)
         print("paired-check", bg, paired[bg], flush=True)
-    return dict(paired=paired, offsets=offsets, edges=edges, variable=variable, motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
+    siblings = {}
+    for bg in ("black", "white"):
+        for layout in ("baseline", "siblings"):
+            label = layout+"-"+bg
+            (root/(label+".psd")).write_bytes(colored_pair(label))
+            if not all(r["ok"] for r in execute("import-"+label, [load(label), save(label), *capture(label)])):
+                raise RuntimeError("Falha ao importar peças irmãs.")
+            prefix = label+"-"
+            poses = execute("motion-"+label, [dict(acao="abrir", arquivo=str(root/(label+".inx"))),
+                            *capture(prefix+"again"), *sequence()])
+            if not all(r["ok"] for r in poses):
+                raise RuntimeError("Falha ao mover a peça no grupo compartilhado.")
+        nodes = read("siblings-"+bg)
+        if not {"/Group/Back/Blue", "/Group/Green", "/Group/Front/Red"} <= set(nodes):
+            raise RuntimeError("A estrutura de pastas mudou.")
+        for suffix in suffixes:
+            actual = root/("siblings-"+bg+suffix+".rgba")
+            reference = root/("baseline-"+bg+suffix+".rgba")
+            if not np.array_equal(frame(actual)[:, :, 3][footprint],
+                                  frame(root/("offset-"+bg+suffix+".rgba"))[:, :, 3][footprint]):
+                raise RuntimeError(f"Alfa do grupo divergente em {bg}{suffix}.")
+            if actual.read_bytes() != reference.read_bytes():
+                raise RuntimeError(f"Composição de subgrupos divergente em {bg}{suffix}.")
+        initial = frame(root/("siblings-"+bg+".rgba"))
+        hidden = frame(root/("siblings-"+bg+"-hidden.rgba"))
+        if (not np.array_equal(initial, frame(root/("siblings-"+bg+"-0.rgba")))
+                or not np.array_equal(initial, frame(root/("siblings-"+bg+"-again.rgba")))
+                or not np.any(initial[:,:,0] > 90) or np.any(hidden[:,:,0] > 1)
+                or not np.any((hidden[:,:,1] > 90) & (hidden[:,:,2] > 90))):
+            raise RuntimeError("Cores ou restauração incorretas entre subgrupos.")
+        siblings[bg] = dict(exact_frames=len(suffixes), hierarchy=True, restored=True)
+        print("siblings-check", bg, siblings[bg], flush=True)
+    return dict(siblings=siblings, paired=paired, offsets=offsets, edges=edges, variable=variable, motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
                 nested_overlap=True, reference_exact=True, reopen_exact=True,
                 colored_overlap=metrics, opacity_matches_mask=True, colored_reopen_exact=True)

@@ -1034,7 +1034,11 @@ void incAutomacaoPasso() {
                     auto groupPSD = cast(Composite)nodePSD;
                     if (groupPSD is null || groupPSD.name != "Group") continue;
                     r["opacidade_grupo"] = groupPSD.opacity;
-                    foreach (piecePSD; groupPSD.children) {
+                    Node targetPSD = groupPSD;
+                    foreach (folderPSD; groupPSD.children) {
+                        if (folderPSD.name == "Front") targetPSD = folderPSD;
+                    }
+                    foreach (piecePSD; targetPSD.children) {
                         if (piecePSD.name != "Red") continue;
                         piecePSD.localTransform.translation.x = cast(float)numero(passo["x"]);
                         piecePSD.enabled = passo["visivel"].boolean;

@@ -458,10 +458,19 @@ private float pairedOpacity(IncPSDLayer layer, RasterMask outer, RasterMask inne
     return (cast(float)outer.opacity * inner.opacity) / 65025.0f;
 }
 
+// Composite scans through ordinary nodes and sorts descendant pieces by
+// their document order. A nested attenuation would need a separate surface.
+private bool sharedSurface(IncPSDLayer layer) {
+    foreach (child; layer.children) {
+        if (!child.isLayerGroup) continue;
+        if (child.psdLayerRef.layerMask.length || child.psdLayerRef.opacity != 255 ||
+            !sharedSurface(child)) return false;
+    }
+    return true;
+}
+
 private float liveOpacity(IncPSDLayer layer, RasterMask plane) {
-    if (layer.children.length == 0) return -1;
-    foreach (piece; layer.children)
-        if (piece.isLayerGroup) return -1;
+    if (layer.children.length == 0 || !sharedSurface(layer)) return -1;
     ubyte factor = 255;
     if (plane.coverage.length) {
         // Preserve a varying field as one drawable in group space. A
