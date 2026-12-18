@@ -116,6 +116,8 @@ jobs:
         run: python tools/g03_curvas.py
       - name: G04 (rascunho) - formato ivtmov, mapeamento entre modelos, camadas e busca
         run: python tools/g04_movimentos.py
+      - name: G05 (rascunho) - forma de onda exata, seek por amostra e relogio mestre (AN06)
+        run: python tools/g05_audio.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
