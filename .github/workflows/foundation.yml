@@ -110,6 +110,8 @@ jobs:
         run: python tools/f06_validar.py
       - name: G01 (rascunho) - trilhas, zoom por entalhe, marcadores, timecode e atalhos sem conflito
         run: python tools/g01_linha_tempo.py
+      - name: G02 (rascunho) - edicao multipla tudo ou nada, copiar/colar e desfazer
+        run: python tools/g02_chaves.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
