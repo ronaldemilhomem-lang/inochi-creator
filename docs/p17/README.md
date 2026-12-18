@@ -405,3 +405,31 @@ O teste verifica a repetibilidade dentro do processo. Não avalia importação
 ou exportação PSD 4K, sessão prolongada no Windows, uso de memória no editor
 ou desempenho do notebook. Os tempos de máquinas diferentes não isolam o
 efeito do sistema operacional.
+
+### Estabilidade da prévia 4K em 60 ciclos
+
+[Execução 50193281506](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/50193281506)
+e [medições por ciclo](estabilidade-4k-50193281506.json). Para repetir, use
+`python tools/p17/stress_preview.py previa.json --cycles 60` com
+`OPENBLAS_NUM_THREADS=1`. A CI passou a executar 60 ciclos no Windows e
+mantém seis no Ubuntu. A série local Linux com 60 ciclos usa a mesma cena.
+
+| Ambiente | Pico residente | Tempo mediano | Variação residente | Variação privada |
+|---|---:|---:|---:|---:|
+| Windows 2022 da CI | 240,34 MiB | 5,62 s | −21,99 MiB | +0,21 MiB |
+| Linux local | 237,45 MiB | 2,93 s | +0,04 MiB | Não medida |
+
+A variação compara as medianas dos ciclos 7–12 e 55–60 depois de liberar
+a imagem e executar a coleta de lixo. No Windows a memória privada oscilou
+entre janelas, com 199,60 MiB na primeira e 199,81 MiB na última. A mediana
+de handles passou de 155 para 154. A queda da memória residente isoladamente
+não comprova liberação de memória privada.
+
+As referências fracas confirmaram a liberação dos objetos de imagem e os
+hashes dos pixels foram iguais nas 126 renderizações, incluindo as seis do
+Ubuntu. A CI falha se retiver uma imagem ou produzir imagens diferentes na
+mesma série. As medições de memória são diagnósticas. O processo mantém os
+dados do ensaio e força a coleta de lixo. Não houve evidência de crescimento
+privado contínuo nas janelas do Windows. Os 60 ciclos somaram cerca de 355 s
+de composição. Não excluem vazamentos lentos ou nativos, nem avaliam o editor
+completo durante uma transmissão.
