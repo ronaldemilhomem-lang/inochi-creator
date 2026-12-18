@@ -1,0 +1,39 @@
+{
+ "schema_version": 1,
+ "etapa": "G01",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "navegacao-so-clique",
+   "arquivo": "source/creator/panels/timeline.d",
+   "trecho": "incAnimationGet().seek(xframe);",
+   "operacao": "Na linha do tempo só se navega clicando num quadro. Não há ir para a chave ou marcador anterior/próximo, início/fim, ±10 quadros, nem digitar um tempo; o tempo não aparece em timecode.",
+   "prioridade": "alta",
+   "proposta": "tools/g01_linha_tempo.navegar e ATALHOS (só com a linha do tempo em foco, sem brigar com a B02); 'ir para' aceita quadro, segundos e timecode SMPTE com drop-frame (ler_tempo/timecode)"
+  },
+  {
+   "id": "sem-marcadores-e-faixa",
+   "arquivo": "source/creator/windows/editanim.d",
+   "trecho": "newAnim.leadOut = newAnim.length;",
+   "operacao": "Não há marcadores. O SDK já tem faixa de repetição (leadIn/leadOut, usada pelo player), mas o editor só grava leadOut = length ao criar a animação e nunca deixa editar.",
+   "prioridade": "alta",
+   "proposta": "Marcadores com nome e cor presos ao quadro, guardados na extensão do projeto; faixa entrada/saída (I/O) que vai para leadIn/leadOut quando o player entende (plano_original declara o resto como perda)"
+  },
+  {
+   "id": "trilhas-sem-organizacao",
+   "arquivo": "source/creator/panels/timeline.d",
+   "trecho": "incTimelineLane(lane, *incAnimationGet().animation, zoom, cast(int)i, &frame, &offset);",
+   "operacao": "Cada eixo de parâmetro é uma linha solta, sempre visível. Não dá para agrupar X/Y, recolher, ocultar, travar nem tocar uma trilha só (solo); com dezenas de parâmetros a lista fica longa e todas são desenhadas.",
+   "prioridade": "média",
+   "proposta": "Trilhas agrupadas por parâmetro, recolher/ocultar/travar/solo, e só as linhas visíveis desenhadas (Trilhas.linhas_visiveis)"
+  },
+  {
+   "id": "zoom-pelo-tempo-do-quadro",
+   "arquivo": "source/creator/panels/timeline.d",
+   "trecho": "float delta = (igGetIO().MouseWheel*2*zoom)*deltaTime();",
+   "operacao": "O zoom (e a rolagem) multiplica o entalhe da roda pelo tempo do quadro do aplicativo: o mesmo gesto dá zoom diferente a 30 e a 144 FPS (achado da P07). Também não há enquadrar tudo/seleção nem seguir o cursor na reprodução.",
+   "prioridade": "média",
+   "proposta": "Vista: ×1,25 por entalhe ancorado no cursor, de 64 px por quadro até a animação inteira em ¼ da largura; F enquadra tudo, Shift+F a seleção; seguir() vira a página durante a reprodução"
+  }
+ ]
+}
