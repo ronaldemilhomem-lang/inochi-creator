@@ -156,6 +156,48 @@ def check_groups(root, exe):
     print("group-comparison", metrics, flush=True)
     if not metrics["aprovado"]:
         raise RuntimeError("A cena com sobreposição divergiu da referência composta.")
-    return dict(paths=sorted(expected), textures=3, inherited_visibility=True,
+    # Move the upper part without changing the camera or importing a new PSD.
+    # The revealed blue must regain the group's full alpha, not its old
+    # contribution under the red part.
+    import numpy as np
+    def sequence():
+        steps = []
+        for dx, visible in [(32, True), (64, True), (96, True), (128, True),
+                            (0, False), (0, True)]:
+            label = str(dx) if visible else "hidden"
+            steps += [dict(acao="pose_grupo_psd", x=dx, visivel=visible),
+                      dict(acao="esperar", quadros=5),
+                      dict(acao="capturar", arquivo=str(root/(prefix+label+".rgba")))]
+        return steps
+
+    def frame(path):
+        return np.fromfile(path, dtype=np.uint8).reshape(h, w, 4).astype(np.int16)
+
+    motion = {}
+    for name in ("opacity", "masked"):
+        prefix = "pose-" + name + "-"
+        scripted = [dict(acao="abrir", arquivo=str(root/("colored-"+name+".inx"))),
+                    dict(acao="esperar", quadros=5*SETTLE_FRAMES), *sequence()]
+        poses = execute("motion-"+name, scripted)
+        if not all(r["ok"] for r in poses) or any(
+                abs(r["opacidade_grupo"] - 128/255) > 0.0001 for r in poses[2::3]):
+            raise RuntimeError("O grupo perdeu a opacidade dinâmica após reabrir.")
+        original = frame(root/("colored-"+name+".rgba"))
+        hidden = frame(root/(prefix+"hidden.rgba"))
+        restored = frame(root/(prefix+"0.rgba"))
+        counts = []
+        for dx in (32, 64, 96, 128):
+            moved = frame(root/(prefix+str(dx)+".rgba"))
+            exposed = (hidden[:,:,3] >= 126) & (moved[:,:,0] <= 1)
+            exact = np.max(np.abs(hidden-moved), axis=2) <= 1
+            counts.append(int(np.count_nonzero(exposed & exact)))
+        center = hidden[h//2, w//2].tolist()
+        motion[name] = dict(exposed=counts, hidden_center=center, restored=bool(np.array_equal(original, restored)))
+        print("motion-check", name, motion[name], flush=True)
+        if (counts[0] == 0 or any(a >= b for a,b in zip(counts, counts[1:]))
+                or abs(center[3]-128) > 1 or center[2] < 126 or center[0] > 1
+                or not motion[name]["restored"]):
+            raise RuntimeError("Transparência incorreta durante o movimento.")
+    return dict(motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
                 nested_overlap=True, reference_exact=True, reopen_exact=True,
                 colored_overlap=metrics, opacity_matches_mask=True, colored_reopen_exact=True)

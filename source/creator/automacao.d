@@ -1023,6 +1023,24 @@ void incAutomacaoPasso() {
                 r["atlas"] = opcoes.atlasResolution;
                 r["ok"] = true;
                 break;
+            case "pose_grupo_psd": {
+                auto rootPSD = incActivePuppet().root;
+                bool moved = false;
+                foreach (nodePSD; rootPSD.children) {
+                    auto groupPSD = cast(Composite)nodePSD;
+                    if (groupPSD is null || groupPSD.name != "Group") continue;
+                    r["opacidade_grupo"] = groupPSD.opacity;
+                    foreach (piecePSD; groupPSD.children) {
+                        if (piecePSD.name != "Red") continue;
+                        piecePSD.localTransform.translation.x = cast(float)numero(passo["x"]);
+                        piecePSD.enabled = passo["visivel"].boolean;
+                        piecePSD.transformChanged();
+                        moved = true;
+                    }
+                }
+                r["ok"] = moved;
+                break;
+            }
             case "importar_psd": {
                 import creator.io.psd : incTestPSD;
                 auto projetoAnterior = incActiveProject();

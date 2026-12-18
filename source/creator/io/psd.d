@@ -190,13 +190,15 @@ private class ConfirmPSD : DialogHandler {
     private Puppet pending;
     private string filename;
     private bool applied;
+    private bool live;
     private typeof(incActiveProject()) previous;
     private enum tagPSD = "ConfirmPSDReplacement";
 
-    this(Puppet puppet, string file, bool applied) {
+    this(Puppet puppet, string file, bool applied, bool live) {
         super(tagPSD);
         pending = puppet;
         this.applied = applied;
+        this.live = live;
         filename = file;
         previous = incActiveProject();
     }
@@ -204,7 +206,8 @@ private class ConfirmPSD : DialogHandler {
     void show() {
         register();
         incDialog(tagPSD, __("File import"),
-            (applied ? _("Máscaras e opacidade dos grupos serão aplicadas às peças na posição atual. Mover ou ocultar peças não recalcula a sobreposição. Guarde o PSD original.\n\n") : "") ~
+            (live ? _("A opacidade dos grupos compatíveis acompanhará o movimento das peças.\n\n") : "") ~
+            (applied ? _("Recortes e demais máscaras ficam nas texturas, na posição importada. Guarde o PSD original.\n\n") : "") ~
             _("Substituir o projeto aberto pelo PSD? Alterações não salvas serão perdidas. Cancele para salvar antes."),
             DialogLevel.Warning, DialogButtons.Yes | DialogButtons.Cancel);
     }
@@ -387,6 +390,37 @@ private void applyMask(ref Layer layer, RasterMask plane, bool contributes, ref 
     }
 }
 
+// Composite draws immediate pieces to one surface before applying opacity.
+// The SDK does not nest those surfaces. Leave nested attenuation on the
+// existing import path instead of silently losing an inner group effect.
+private float liveOpacity(IncPSDLayer layer, RasterMask plane) {
+    if (layer.children.length == 0) return -1;
+    foreach (piece; layer.children)
+        if (piece.isLayerGroup) return -1;
+    ubyte factor = 255;
+    if (plane.coverage.length) {
+        // A binary cutout can travel with the piece. Extract a single
+        // nonzero coverage level only when it is shared by the entire mask.
+        ubyte level = plane.rect.defaultColor;
+        foreach (v; plane.coverage) {
+            if (!v) continue;
+            if (level && v != level) {
+                level = 255;
+                break;
+            }
+            level = v;
+        }
+        if (level && level < 255) factor = level;
+    }
+    if (factor == 255 && plane.opacity == 255) return -1;
+    float opacity = (cast(float)factor * plane.opacity) / 65025.0f;
+    plane.opacity = 255;
+    if (factor != 255) {
+        foreach (ref v; plane.coverage) if (v) v = 255;
+    }
+    return opacity;
+}
+
 // Read through the same handle used by psd-d. Reject unsupported channels
 // before its RGBA extractor indexes the four available color pointers.
 private bool checkLayers(ref File input, ref PSD doc, bool[] masks) {
@@ -518,7 +552,8 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
         enforce(input.size >= 38 && input.size <= uint.max, "Tamanho de PSD inválido.");
         auto masks = maskRecords(input);
         PSD doc = parseDocument(input);
-        bool applied = checkLayers(input, doc, masks);
+        checkLayers(input, doc, masks);
+        bool baked, dynamicGroups;
         IncPSDLayer[] layers = incPSDBuildLayerLayout(doc);
         vec2i docCenter = vec2i(doc.width/2, doc.height/2);
         Puppet puppet = new ExPuppet();
@@ -528,6 +563,11 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
         size_t activePixels;
         void recurseAdd(Node n, IncPSDLayer layer, bool visible = true) {
             auto plane = readMask(input, layer.psdLayerRef, layer.isLayerGroup);
+            float live = -1;
+            if (layer.isLayerGroup && settings.keepStructure && !parents.length && plane !is null)
+                live = liveOpacity(layer, plane);
+            if (live >= 0) dynamicGroups = true;
+            if (plane !is null && (live < 0 || plane.coverage.length)) baked = true;
             bool shown = (layer.psdLayerRef.flags & LayerFlags.Visible) == 0;
             bool pushed = layer.isLayerGroup && plane !is null;
             if (pushed) parents ~= plane;
@@ -538,7 +578,12 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
             
             Node child;
             if (layer.isLayerGroup) {
-                if (layer.psdLayerRef.blendModeKey == BlendingMode.PassThrough || layer.psdLayerRef.blendModeKey == BlendingMode.Normal) {
+                if (live >= 0) {
+                    auto surface = new Composite(null);
+                    surface.blendingMode = BlendMode.Normal;
+                    surface.opacity = live;
+                    child = surface;
+                } else if (layer.psdLayerRef.blendModeKey == BlendingMode.PassThrough || layer.psdLayerRef.blendModeKey == BlendingMode.Normal) {
                     if (settings.keepStructure) child = new Node(cast(Node)null);
                 } else {
                     child = new Composite(null);
@@ -623,7 +668,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
         puppet.update();
         puppet.root.getCombinedBounds!true();
         puppet.populateTextureSlots();
-        auto confirmation = new ConfirmPSD(puppet, file, applied);
+        auto confirmation = new ConfirmPSD(puppet, file, baked, dynamicGroups);
         version (InAutomation) {
             if (testDecision > 0) return confirmation.onClickYes();
             if (testDecision < 0) return confirmation.onClickCancel();
