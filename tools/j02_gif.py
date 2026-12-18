@@ -287,8 +287,11 @@ def cena(L: int, A: int, quadros: int):
 
 
 def decodificar(ffmpeg, arq: Path, L: int, A: int) -> list[bytes]:
-    out = subprocess.run([str(ffmpeg), "-v", "error", "-i", str(arq), "-f", "rawvideo", "-pix_fmt", "rgba", "-"],
-                         check=True, capture_output=True).stdout
+    r = subprocess.run([str(ffmpeg), "-v", "error", "-i", str(arq), "-f", "rawvideo", "-pix_fmt", "rgba", "-"],
+                       capture_output=True)
+    if r.returncode:
+        raise RuntimeError(f"decodificar {arq.name}: código {r.returncode}: {r.stderr.decode('utf-8', 'replace')[-600:]}")
+    out = r.stdout
     n = L * A * 4
     return [out[i:i + n] for i in range(0, len(out), n)]
 
