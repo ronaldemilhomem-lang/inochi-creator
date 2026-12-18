@@ -382,3 +382,26 @@ Para repetir, execute três vezes em Linux
 `OPENBLAS_NUM_THREADS=1 python tools/p17/measure_preview.py`. Para medir
 a versão anterior, use o mesmo script em uma cópia com
 `tools/p17/gimp_preview.py` do commit `8b7cf933`.
+
+### Repetição da prévia em 4K
+
+[Dados por ciclo](previa-4k-50192638192.json) e [execução da CI](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/50192638192).
+A cena sintética de 3840 × 2160 tem 12 camadas, três grupos aninhados e três
+máscaras. Cada processo mantém o manifesto e libera a imagem entre ciclos.
+Os 48 hashes dos pixels RGBA coincidiram. O tempo mede apenas a composição.
+O pico inclui o processo Python, a cena e a conferência dos pixels. A variação
+é a diferença de memória residente após liberar a última e a primeira prévia.
+
+| Ambiente | Ciclos | Pico (MiB) | Mediana (s) | Variação (MiB) |
+|---|---:|---:|---:|---:|
+| Windows 2022 da CI | 6 | 239,17 | 4,39 | +0,29 |
+| Ubuntu 24.04 da CI | 6 | 254,23 | 2,92 | −5,86 |
+| Linux local | 6 | 236,66 | 2,94 | −2,87 |
+| Linux local prolongado | 30 | 236,43 | 2,95 | −2,84 |
+
+Para repetir seis ciclos, execute `python tools/p17/stress_preview.py` com
+`OPENBLAS_NUM_THREADS=1` e as dependências de CI, incluindo psutil 7.2.2.
+O teste verifica a repetibilidade dentro do processo. Não avalia importação
+ou exportação PSD 4K, sessão prolongada no Windows, uso de memória no editor
+ou desempenho do notebook. Os tempos de máquinas diferentes não isolam o
+efeito do sistema operacional.
