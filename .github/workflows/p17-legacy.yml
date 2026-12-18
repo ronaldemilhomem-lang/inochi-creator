@@ -1,0 +1,45 @@
+name: P17 - leitura nativa de copias com mascara aplicada
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/p17_legacy/**'
+      - 'tools/p17/**'
+      - '.github/workflows/p17-legacy.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13.17'
+      - run: python tools/setup_ldc.py --destination "${{ runner.temp }}/ivt-ldc"
+      - run: python tools/pinned_deps.py fetch --only psd-d
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          ldc2 -i=psd -I.deps/psd-d/source -boundscheck=on -of=reader.exe tools/p17_legacy/read_layers.d
+      - if: runner.os == 'Linux'
+        run: ldc2 -i=psd -I.deps/psd-d/source -boundscheck=on -of=reader.exe tools/p17_legacy/read_layers.d
+      - run: python -m pip install numpy==2.3.5 Pillow==13.0.0
+      - run: npm install --prefix tools/p17 --no-audit --no-fund --save-exact ag-psd@34.2.6
+      - run: python tools/p17/roundtrip_4k.py build/native
+      - run: python tools/p17_legacy/compat.py build/native/roundtrip-4k.psd build/native/copy.psd reader.exe --apply-masks
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: masked-${{ matrix.os }}
+          path: build/native/
+          retention-days: 14
