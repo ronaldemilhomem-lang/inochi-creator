@@ -144,6 +144,8 @@ jobs:
         run: python tools/i05_maos.py
       - name: I06 (rascunho) - saida OBS, linhas, modo leve e falhas isoladas
         run: python tools/i06_saida.py
+      - name: J01 (rascunho) - regras do MP4, estimativa e fila
+        run: python tools/j01_mp4.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
@@ -1751,6 +1753,20 @@ jobs:
           python tools/p18_cancelar.py --piloto piloto-p18-codex --ffmpeg $env:P18_FFMPEG --ffprobe $env:P18_FFPROBE --work "${{ runner.temp }}/p18-cancelar" --output artifacts/p18-cancelar.json
           $rc = $LASTEXITCODE
           Write-Output "===== artifacts/p18-cancelar.json"; Get-Content artifacts/p18-cancelar.json
+          exit $rc
+      - name: J01 (rascunho) - MP4 com o FFmpeg LGPL (qps, 4K, fila, 10 min e claquete)
+        shell: pwsh
+        run: |
+          $leitor = @()
+          if ($IsLinux) {
+            # leitor de referencia (FFmpeg completo do Ubuntu), usado so para ler a claquete
+            sudo apt-get install -y -q ffmpeg | Out-Null
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            $leitor = @('--leitor', '/usr/bin/ffmpeg')
+          }
+          python tools/j01_mp4.py --ffmpeg $env:P18_FFMPEG --ffprobe $env:P18_FFPROBE @leitor --work "${{ runner.temp }}/j01" --output artifacts/j01-mp4.json
+          $rc = $LASTEXITCODE
+          Write-Output "===== artifacts/j01-mp4.json"; Get-Content artifacts/j01-mp4.json
           exit $rc
       - name: Guardar relatorio da P18 (cancelamento)
         if: always()

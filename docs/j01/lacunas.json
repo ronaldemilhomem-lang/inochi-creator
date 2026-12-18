@@ -1,0 +1,47 @@
+{
+ "schema_version": 1,
+ "etapa": "J01",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "mp4-sem-som",
+   "arquivo": "source/creator/io/videoexport.d",
+   "trecho": "\"-an\",",
+   "operacao": "A exportação sempre manda o FFmpeg tirar o áudio: o MP4 sai mudo, mesmo quando a animação tem trilha.",
+   "prioridade": "alta",
+   "proposta": "segunda entrada com o WAV do relógio mestre (G05), cortado na amostra exata do último quadro; aac no perfil aprovado"
+  },
+  {
+   "id": "ffmpeg-qualquer-do-path",
+   "arquivo": "source/creator/io/videoexport.d",
+   "trecho": "\"ffmpeg\", ",
+   "operacao": "Usa o FFmpeg que estiver no PATH, com qualquer codec que ele tiver (inclusive H.264/GPL) e opções livres digitadas pela pessoa. O codec e a licença do arquivo exportado dependem da máquina.",
+   "prioridade": "alta",
+   "proposta": "só o FFmpeg 7.1.5 do perfil LGPL aprovado na P20, codec mpeg4; H.264 recusado com o motivo até a E02"
+  },
+  {
+   "id": "qps-inteiro",
+   "arquivo": "source/creator/windows/videoexport.d",
+   "trecho": "igDragInt(__(\"Framerate\"), &framerate, 1, -1, 240);",
+   "operacao": "O qps é um inteiro: 29,97 (30000/1001), comum em vídeo, não dá para pedir.",
+   "prioridade": "média",
+   "proposta": "qps como fração (24, 25, 29,97, 30, 50, 60), passado ao FFmpeg como num/den"
+  },
+  {
+   "id": "tamanho-impar-trava",
+   "arquivo": "source/creator/windows/videoexport.d",
+   "trecho": "bool userAssertOdd = incVerifyCameraSizeShowWarning(selectedCamera);",
+   "operacao": "Com a câmera em tamanho ímpar, o botão de exportar fica desligado e a pessoa tem de descobrir o porquê.",
+   "prioridade": "baixa",
+   "proposta": "ajustar para o par de cima com aviso; a câmera desenha 1 px a mais"
+  },
+  {
+   "id": "sem-fila-nem-espaco",
+   "arquivo": "source/creator/io/videoexport.d",
+   "trecho": "\"-y\",",
+   "operacao": "Uma exportação por vez, escrita direto no destino (que é apagado na hora), sem estimar disco nem tempo. Disco cheio no meio estraga o arquivo anterior.",
+   "prioridade": "alta",
+   "proposta": "Fila com estimativa de disco antes de começar, temporário na mesma pasta e troca só no fim; disco cheio vira 'sem_espaco' e o arquivo antigo fica"
+  }
+ ]
+}
