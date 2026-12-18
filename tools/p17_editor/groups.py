@@ -55,13 +55,18 @@ def colored_pair(kind):
         whole = Image.alpha_composite(blue, red)
         whole.putalpha(128)
         return make_psd([part("Merged", whole)], side, side)
-    masked = kind == "masked"
+    masked = kind in ("masked", "black", "white")
     opacity = 255 if masked else 128
     folder, pixels = make_layer("Group", kind=1, width=side, height=side, mask=masked)
     pos = folder.index(b"8BIMnorm") + 8
     folder = folder[:pos] + bytes([opacity]) + folder[pos+1:]
     if masked:
         pixels = pack("H", 0) + bytes([128]) * (side * side)
+    if kind in ("black", "white"):
+        pixels = pack("H", 0) + b"".join(bytes([v])*32 for v in (0, 64, 128, 255))*side
+        if kind == "white":
+            offset = pos + 8 + 4 + 16
+            folder = folder[:offset] + bytes([255]) + folder[offset+1:]
     return make_psd([make_layer("Divider", kind=3, width=0, height=0), part("Blue", blue),
                      part("Red", red), (folder, pixels)], side, side)
 
@@ -198,6 +203,42 @@ def check_groups(root, exe):
                 or abs(center[3]-128) > 1 or center[2] < 126 or center[0] > 1
                 or not motion[name]["restored"]):
             raise RuntimeError("Transparência incorreta durante o movimento.")
-    return dict(motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
+    # Group-local coverage is sampled after the two pieces are composited.
+    variable = {}
+    for bg in ("black", "white"):
+        label = "field-" + bg
+        source = root/(label+".psd")
+        source.write_bytes(colored_pair(bg))
+        steps = [load(label), save(label), *capture(label)]
+        if not all(r["ok"] for r in execute("import-"+bg, steps)):
+            raise RuntimeError("Falha ao importar máscara variável.")
+        prefix = label+"-"
+        poses = execute("test-"+bg, [dict(acao="abrir", arquivo=str(root/(label+".inx"))),
+                        *capture(prefix+"again"), *sequence()])
+        if not all(r["ok"] for r in poses):
+            raise RuntimeError("Falha ao mover peças com máscara variável.")
+        initial = frame(root/(label+".rgba"))
+        after = frame(root/(prefix+"again.rgba"))
+        hidden = frame(root/(prefix+"hidden.rgba"))
+        restored = frame(root/(prefix+"0.rgba"))
+        yy, xx = h//2, w//2
+        samples = [xx-120, xx-40, xx+40, xx+120]
+        target = np.array([0, 64, 128, 255])
+        levels = initial[yy, samples, 3]
+        moved = [frame(root/(prefix+str(dx)+".rgba")) for dx in (32, 64, 96, 128)]
+        outside = int(moved[-1][yy,xx+230,3])
+        variable[bg] = dict(levels=levels.tolist(), outside=outside,
+                            hidden_blue=hidden[yy,samples,2].tolist(),
+                            reopened=bool(np.array_equal(initial, after)),
+                            restored=bool(np.array_equal(initial, restored)))
+        print("field-check", bg, variable[bg], flush=True)
+        if (not variable[bg]["reopened"] or not variable[bg]["restored"]
+                or any(np.max(np.abs(image[yy,samples,3]-target)) > 2
+                       for image in [initial, hidden, *moved])
+                or np.max(np.abs(hidden[yy,samples,2]-target)) > 2
+                or abs(outside - (128 if bg == "white" else 0)) > 2
+                or initial[yy,samples[-1],0] < 125 or moved[-1][yy,samples[-1],0] > 1):
+            raise RuntimeError("Cobertura variável incorreta durante movimento.")
+    return dict(variable=variable, motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
                 nested_overlap=True, reference_exact=True, reopen_exact=True,
                 colored_overlap=metrics, opacity_matches_mask=True, colored_reopen_exact=True)

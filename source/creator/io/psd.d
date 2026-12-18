@@ -206,7 +206,7 @@ private class ConfirmPSD : DialogHandler {
     void show() {
         register();
         incDialog(tagPSD, __("File import"),
-            (live ? _("A opacidade dos grupos compatíveis acompanhará o movimento das peças.\n\n") : "") ~
+            (live ? _("A opacidade dos grupos compatíveis acompanha o movimento. Mantenha a peça Máscara PSD na frente das demais peças do grupo.\n\n") : "") ~
             (applied ? _("Recortes e demais máscaras ficam nas texturas, na posição importada. Guarde o PSD original.\n\n") : "") ~
             _("Substituir o projeto aberto pelo PSD? Alterações não salvas serão perdidas. Cancele para salvar antes."),
             DialogLevel.Warning, DialogButtons.Yes | DialogButtons.Cancel);
@@ -292,6 +292,7 @@ private class RasterMask {
     LayerMask rect;
     ubyte[] coverage;
     bool group;
+    bool spatial;
     ubyte opacity = 255;
 
     // Front-to-back alpha of unattenuated children. Allocate only tiles
@@ -399,18 +400,16 @@ private float liveOpacity(IncPSDLayer layer, RasterMask plane) {
         if (piece.isLayerGroup) return -1;
     ubyte factor = 255;
     if (plane.coverage.length) {
-        // A binary cutout can travel with the piece. Extract a single
-        // nonzero coverage level only when it is shared by the entire mask.
-        ubyte level = plane.rect.defaultColor;
+        // Preserve a varying field as one drawable in group space. A
+        // constant field still uses the cheaper uniform opacity path.
+        ubyte level = plane.coverage[0];
         foreach (v; plane.coverage) {
-            if (!v) continue;
-            if (level && v != level) {
-                level = 255;
-                break;
+            if (v != level) {
+                plane.spatial = true;
+                return plane.opacity / 255.0f;
             }
-            level = v;
         }
-        if (level && level < 255) factor = level;
+        if (level && level < 255 && !plane.rect.defaultColor) factor = level;
     }
     if (factor == 255 && plane.opacity == 255) return -1;
     float opacity = (cast(float)factor * plane.opacity) / 65025.0f;
@@ -419,6 +418,32 @@ private float liveOpacity(IncPSDLayer layer, RasterMask plane) {
         foreach (ref v; plane.coverage) if (v) v = 255;
     }
     return opacity;
+}
+
+// Draw last inside the composite. DestinationIn multiplies premultiplied
+// color and alpha together. Its stencil clips pixels beyond a black field.
+// For white outside, erase by the inverse coverage only inside the rectangle.
+private void attachCoverage(Composite surface, RasterMask plane, vec2i center, string path) {
+    auto m = plane.rect;
+    int w = m.right - m.left;
+    int h = m.bottom - m.top;
+    bool white = m.defaultColor == 255;
+    auto rgba = new ubyte[plane.coverage.length * 4];
+    foreach (i, v; plane.coverage)
+        rgba[i*4+3] = white ? cast(ubyte)(255-v) : v;
+    auto tex = new Texture(rgba, w, h);
+    auto field = incCreateExPart(tex, null, "Máscara PSD");
+    field.layerPath = path ~ "/Máscara PSD";
+    field.blendingMode = white ? BlendMode.SliceFromLower : BlendMode.DestinationIn;
+    field.localTransform.translation = vec3(
+        (m.left + w/2) - center.x, (m.top + h/2) - center.y, 0);
+    // PSD layer indices are positive after conversion and limited to 4096.
+    field.zSort = -1;
+    field.reparent(surface, 0);
+    if (!white) {
+        field.maskAlphaThreshold = 0;
+        surface.masks ~= MaskBinding(field.uuid, MaskingMode.Mask, field);
+    }
 }
 
 // Read through the same handle used by psd-d. Reject unsupported channels
@@ -567,7 +592,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
             if (layer.isLayerGroup && settings.keepStructure && !parents.length && plane !is null)
                 live = liveOpacity(layer, plane);
             if (live >= 0) dynamicGroups = true;
-            if (plane !is null && (live < 0 || plane.coverage.length)) baked = true;
+            if (plane !is null && !plane.spatial && (live < 0 || plane.coverage.length)) baked = true;
             bool shown = (layer.psdLayerRef.flags & LayerFlags.Visible) == 0;
             bool pushed = layer.isLayerGroup && plane !is null;
             if (pushed) parents ~= plane;
@@ -600,8 +625,11 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                 bool contributes = shown;
                 size_t depth = parents.length;
                 for (auto ancestor = layer.parent; ancestor !is null; ancestor = ancestor.parent) {
-                    if (ancestor.psdLayerRef.layerMask.length || ancestor.psdLayerRef.opacity != 255)
-                        applyMask(layer.psdLayerRef, parents[--depth], contributes, activePixels);
+                    if (ancestor.psdLayerRef.layerMask.length || ancestor.psdLayerRef.opacity != 255) {
+                        auto parentPlane = parents[--depth];
+                        if (!parentPlane.spatial)
+                            applyMask(layer.psdLayerRef, parentPlane, contributes, activePixels);
+                    }
                     if ((ancestor.psdLayerRef.flags & LayerFlags.Visible) != 0) contributes = false;
                 }
                 inTexPremultiply(layer.psdLayerRef.data);
@@ -656,6 +684,8 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                     }
                 }
             }
+            if (live >= 0 && plane.spatial)
+                attachCoverage(cast(Composite)child, plane, docCenter, layer.getLayerPath());
         }
 
         foreach(layer; layers) {
