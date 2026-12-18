@@ -51,7 +51,7 @@ def colored_pair(kind):
 
     blue = Image.new("RGBA", (side, side), (0, 0, 255, 255))
     red = Image.new("RGBA", blue.size, (255, 0, 0, 128))
-    if kind == "independent":
+    if kind in ("independent", "clipped", "partial"):
         # Opposite exteriors and different opacities. Neither rectangle
         # may follow its piece when the two siblings move independently.
         def folder(name, left, opacity, level, outside):
@@ -63,9 +63,12 @@ def colored_pair(kind):
             return bytes(data), pack("H", 0) + bytes([level]) * (64*128)
         divider = make_layer("Divider", kind=3, width=0, height=0)
         red.putalpha(255)
+        outer = make_layer("Outer", kind=1, width=0, height=0)
+        if kind != "independent":
+            outer = folder("Outer", 32, 255, 255 if kind == "clipped" else 128, 0)
         return make_psd([divider, divider, part("Blue", blue), folder("Back", 0, 128, 192, 0),
                          divider, part("Red", red), folder("Group", 64, 192, 128, 255),
-                         make_layer("Outer", kind=1, width=0, height=0)], side, side)
+                         outer], side, side)
     if kind == "reference":
         whole = Image.alpha_composite(blue, red)
         whole.putalpha(128)
@@ -447,36 +450,60 @@ def check_groups(root, exe):
             raise RuntimeError("Cores ou restauração incorretas entre subgrupos.")
         siblings[bg] = dict(exact_frames=len(suffixes), hierarchy=True, restored=True)
         print("siblings-check", bg, siblings[bg], flush=True)
-    (root/"independent.psd").write_bytes(colored_pair("independent"))
-    steps = [load("independent"), save("independent"), *capture("independent")]
-    if not all(r["ok"] for r in execute("independent-import", steps)):
-        raise RuntimeError("Falha na importação de grupos independentes.")
-    nodes = read("independent")
-    if not {"/Outer/Back/Blue", "/Outer/Group/Red"} <= set(nodes):
-        raise RuntimeError("Subgrupos independentes perdidos.")
-    steps = [dict(acao="abrir", arquivo=str(root/"independent.inx")), *capture("independent-again")]
-    changes = [("front", False, 64, True), ("hidden", False, 0, False),
-               ("back", True, 64, True), ("reset", True, 0, True), ("both", False, 0, True)]
-    for label, back, dx, visible in changes:
-        steps += [dict(acao="pose_grupo_psd", x=dx, visivel=visible, fundo=back),
-                  dict(acao="esperar", quadros=5),
-                  dict(acao="capturar", arquivo=str(root/("independent-"+label+".rgba")))]
-    poses = execute("independent-motion", steps)
-    if not all(r["ok"] for r in poses):
-        raise RuntimeError("Falha ao mover subgrupos independentes.")
-    original = frame(root/"independent.rgba")
-    for label in ("again", "both"):
-        if not np.array_equal(original, frame(root/("independent-"+label+".rgba"))):
-            raise RuntimeError("Divergência ao reabrir ou restaurar os subgrupos.")
-    # Premultiplied source-over: 192 + (1 - 192/255) * 96 = 216.
-    samples = {}
-    for label, expected_alpha in [("again", [216, 96]), ("front", [96, 96]),
-                                  ("hidden", [96, 0]), ("back", [0, 0]), ("reset", [96, 0])]:
-        img = frame(root/("independent-"+label+".rgba"))
-        samples[label] = img[h//2, [w//2-40, w//2+40], 3].tolist()
-        print("independent-check", label, samples[label], flush=True)
-        if np.max(np.abs(np.array(samples[label])-expected_alpha)) > 2:
-            raise RuntimeError("Máscara ou opacidade aplicada fora do próprio grupo.")
-    return dict(independent=samples, siblings=siblings, paired=paired, offsets=offsets, edges=edges, variable=variable, motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
+    def check_independent(case):
+        (root/(case+".psd")).write_bytes(colored_pair(case))
+        steps = [load(case), save(case), *capture(case)]
+        if not all(r["ok"] for r in execute(case+"-import", steps)):
+            raise RuntimeError("Falha na importação de grupos independentes.")
+        nodes = read(case)
+        if not {"/Outer/Back/Blue", "/Outer/Group/Red"} <= set(nodes):
+            raise RuntimeError("Subgrupos independentes perdidos.")
+        steps = [dict(acao="abrir", arquivo=str(root/(case+".inx"))), *capture(case+"-again")]
+        changes = [("front", False, 64, True), ("hidden", False, 0, False),
+                   ("back", True, 64, True), ("reset", True, 0, True), ("both", False, 0, True)]
+        for label, back, dx, visible in changes:
+            steps += [dict(acao="pose_grupo_psd", x=dx, visivel=visible, fundo=back),
+                      dict(acao="esperar", quadros=5),
+                      dict(acao="capturar", arquivo=str(root/(case+"-"+label+".rgba")))]
+        poses = execute(case+"-motion", steps)
+        if not all(r["ok"] for r in poses):
+            raise RuntimeError("Falha ao mover subgrupos independentes.")
+        original = frame(root/(case+".rgba"))
+        for label in ("again", "both"):
+            if not np.array_equal(original, frame(root/(case+"-"+label+".rgba"))):
+                raise RuntimeError("Divergência ao reabrir ou restaurar os subgrupos.")
+        if case == "clipped":
+            for label in ("again", "front", "hidden", "back", "reset", "both"):
+                img = frame(root/(case+"-"+label+".rgba"))
+                ref = frame(root/("independent-"+label+".rgba"))
+                # Compare the interiors separately from the filtered boundaries.
+                row = h//2
+                inside = [w//2-40, w//2+40]
+                outside = [w//2-120, w//2+120]
+                if (np.max(np.abs(img[row,inside]-ref[row,inside])) > 2
+                        or np.any(img[row,outside,3] > 1)):
+                    raise RuntimeError(f"Recorte externo incorreto em {label}.")
+        # Premultiplied source-over: 192 + (1 - 192/255) * 96 = 216.
+        samples = {}
+        for label, expected_alpha in [("again", [216, 96]), ("front", [96, 96]),
+                                      ("hidden", [96, 0]), ("back", [0, 0]), ("reset", [96, 0])]:
+            img = frame(root/(case+"-"+label+".rgba"))
+            samples[label] = img[h//2, [w//2-40, w//2+40], 3].tolist()
+            print("independent-check", case, label, samples[label], flush=True)
+            if np.max(np.abs(np.array(samples[label])-expected_alpha)) > 2:
+                raise RuntimeError("Máscara ou opacidade aplicada fora do próprio grupo.")
+        return samples
+
+    independent = check_independent("independent")
+    clipped = check_independent("clipped")
+    # The partial parent must attenuate the composited result only once.
+    (root/"partial.psd").write_bytes(colored_pair("partial"))
+    if not all(r["ok"] for r in execute("partial-import", [load("partial"), *capture("partial")])):
+        raise RuntimeError("Falha ao importar máscara externa parcial.")
+    partial = frame(root/"partial.rgba")[h//2, [w//2-120, w//2-40, w//2+40, w//2+120], 3]
+    print("partial-check", partial.tolist(), flush=True)
+    if np.max(np.abs(partial - [0, 108, 48, 0])) > 2:
+        raise RuntimeError("A máscara parcial alterou a sobreposição.")
+    return dict(independent=independent, clipped=clipped, partial=partial.tolist(), siblings=siblings, paired=paired, offsets=offsets, edges=edges, variable=variable, motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
                 nested_overlap=True, reference_exact=True, reopen_exact=True,
                 colored_overlap=metrics, opacity_matches_mask=True, colored_reopen_exact=True)

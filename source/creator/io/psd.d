@@ -293,6 +293,7 @@ private class RasterMask {
     ubyte[] coverage;
     bool group;
     bool spatial;
+    bool distributeClip;
     ubyte opacity = 255;
 
     // Front-to-back alpha of unattenuated children. Allocate only tiles
@@ -391,10 +392,27 @@ private void applyMask(ref Layer layer, RasterMask plane, bool contributes, ref 
     }
 }
 
-// Composite draws immediate pieces to one surface before applying opacity.
-// The SDK cannot nest composite surfaces. A parent with only this group
-// has no siblings to blend between the two mask operations. Multiply the
-// two planes in document space and draw one field on the inner group.
+// A binary clip commutes with source-over at each source pixel. A partial
+// fade does not: two opaque overlapping pieces at 50% would produce 75%.
+// Qualify the whole family before changing any child. A black exterior
+// bounds each result by the parent rectangle, even for white child masks.
+private bool canDistributeClip(IncPSDLayer layer, RasterMask plane) {
+    if (layer.children.length < 2 || !plane.coverage.length ||
+        plane.opacity != 255 || plane.rect.defaultColor != 0) return false;
+    auto m = plane.rect;
+    ulong padded = (cast(ulong)(m.right - m.left) + 2) * (m.bottom - m.top + 2);
+    if (padded > 64_000_000 / layer.children.length) return false;
+    foreach (child; layer.children) {
+        if (!child.isLayerGroup || !child.psdLayerRef.layerMask.length ||
+            !child.children.length) return false;
+        foreach (piece; child.children)
+            if (piece.isLayerGroup) return false;
+    }
+    foreach (value; plane.coverage)
+        if (value != 0 && value != 255) return false;
+    return true;
+}
+
 private ubyte coverageAt(RasterMask plane, int x, int y) {
     auto rect = plane.rect;
     if (x < rect.left || x >= rect.right || y < rect.top || y >= rect.bottom)
@@ -403,7 +421,7 @@ private ubyte coverageAt(RasterMask plane, int x, int y) {
 }
 
 private float pairedOpacity(IncPSDLayer layer, RasterMask outer, RasterMask inner) {
-    if (layer.parent is null || layer.parent.children.length != 1 ||
+    if (layer.parent is null || (layer.parent.children.length != 1 && !outer.distributeClip) ||
         !layer.parent.psdLayerRef.layerMask.length || !layer.children.length ||
         !outer.coverage.length || !inner.coverage.length) return -1;
     foreach (piece; layer.children)
@@ -680,7 +698,10 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
             auto plane = readMask(input, layer.psdLayerRef, layer.isLayerGroup);
             float live = -1;
             if (layer.isLayerGroup && settings.keepStructure && plane !is null) {
-                if (!parents.length) live = liveOpacity(layer, plane);
+                if (!parents.length) {
+                    plane.distributeClip = canDistributeClip(layer, plane);
+                    live = liveOpacity(layer, plane);
+                }
                 else if (parents.length == 1) live = pairedOpacity(layer, parents[0], plane);
             }
             if (live >= 0) dynamicGroups = true;
