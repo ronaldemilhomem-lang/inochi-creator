@@ -394,7 +394,14 @@ private void applyMask(ref Layer layer, RasterMask plane, bool contributes, ref 
 // Composite draws immediate pieces to one surface before applying opacity.
 // The SDK cannot nest composite surfaces. A parent with only this group
 // has no siblings to blend between the two mask operations. Multiply the
-// two aligned planes in document space and draw one field on the inner group.
+// two planes in document space and draw one field on the inner group.
+private ubyte coverageAt(RasterMask plane, int x, int y) {
+    auto rect = plane.rect;
+    if (x < rect.left || x >= rect.right || y < rect.top || y >= rect.bottom)
+        return rect.defaultColor;
+    return plane.coverage[(y - rect.top) * (rect.right - rect.left) + (x - rect.left)];
+}
+
 private float pairedOpacity(IncPSDLayer layer, RasterMask outer, RasterMask inner) {
     if (layer.parent is null || layer.parent.children.length != 1 ||
         !layer.parent.psdLayerRef.layerMask.length || !layer.children.length ||
@@ -403,10 +410,48 @@ private float pairedOpacity(IncPSDLayer layer, RasterMask outer, RasterMask inne
         if (piece.isLayerGroup) return -1;
     auto a = outer.rect;
     auto b = inner.rect;
-    if (a.left != b.left || a.top != b.top || a.right != b.right || a.bottom != b.bottom)
+    import std.algorithm.comparison : min, max;
+    auto field = b;
+    // A black exterior clips the product. With two white exteriors,
+    // either rectangle can change the result, including disjoint islands.
+    if (!a.defaultColor && !b.defaultColor) {
+        field.left = max(a.left, b.left);
+        field.top = max(a.top, b.top);
+        field.right = min(a.right, b.right);
+        field.bottom = min(a.bottom, b.bottom);
+        if (field.left >= field.right || field.top >= field.bottom) {
+            // Keep both pieces editable even when their intersection is empty.
+            outer.spatial = inner.spatial = true;
+            inner.coverage = null;
+            return 0;
+        }
+    } else if (a.defaultColor && b.defaultColor) {
+        field.left = min(a.left, b.left);
+        field.top = min(a.top, b.top);
+        field.right = max(a.right, b.right);
+        field.bottom = max(a.bottom, b.bottom);
+    } else if (!a.defaultColor) {
+        field = a;
+    }
+    long width = cast(long)field.right - field.left;
+    long height = cast(long)field.bottom - field.top;
+    // Very distant white masks can span much more than both inputs.
+    // Fall back to the static path before allocating or changing either plane.
+    if (width > 30000 || height > 30000 || (width+2)*(height+2) > 64_000_000)
         return -1;
-    foreach (i, ref value; inner.coverage)
-        value = cast(ubyte)((value * outer.coverage[i] + 127) / 255);
+    // Reuse the inner buffer when its coordinates and stride are unchanged.
+    bool reuse = field.left == b.left && field.top == b.top &&
+                 field.right == b.right && field.bottom == b.bottom;
+    auto product = reuse ? inner.coverage : new ubyte[cast(size_t)(width * height)];
+    size_t index;
+    foreach (y; field.top .. field.bottom) {
+        foreach (x; field.left .. field.right) {
+            auto value = coverageAt(outer, x, y) * coverageAt(inner, x, y);
+            product[index++] = cast(ubyte)((value + 127) / 255);
+        }
+    }
+    inner.rect = field;
+    inner.coverage = product;
     inner.rect.defaultColor = cast(ubyte)(a.defaultColor & b.defaultColor);
     outer.spatial = true;
     inner.spatial = true;
@@ -726,7 +771,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
             }
             // A sole subgroup can consume its parent mask during recursion.
             if (plane !is null && !plane.spatial && (live < 0 || plane.coverage.length)) baked = true;
-            if (live >= 0 && plane.spatial)
+            if (live >= 0 && plane.spatial && plane.coverage.length)
                 attachCoverage(cast(Composite)child, plane, docCenter, layer.getLayerPath());
         }
 

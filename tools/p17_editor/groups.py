@@ -55,6 +55,42 @@ def colored_pair(kind):
         whole = Image.alpha_composite(blue, red)
         whole.putalpha(128)
         return make_psd([part("Merged", whole)], side, side)
+    if kind.startswith("pair-"):
+        # Each pair reproduces the independent 85x71 offset reference,
+        # except "empty" where the two black masks have no common pixels.
+        def mask(name, box, outside, sample):
+            left, top, right, bottom = box
+            record, _ = make_layer(name, kind=1, mask=True, left=left, top=top,
+                                   width=right-left, height=bottom-top)
+            pos = record.index(b"8BIMnorm") + 36
+            record = record[:pos] + bytes([outside]) + record[pos+1:]
+            return record, pack("H", 0) + bytes(sample(x, y)
+                for y in range(top, bottom) for x in range(left, right))
+
+        def levels(x, y):
+            return (64 if x < 53 else 192) if y < 58 else (160 if x < 53 else 224)
+
+        def split(x, y):
+            return 128 if y < 58 else 255
+
+        if kind == "pair-bb":
+            a = ((-7, 23, 96, 106), 0, levels)
+            b = ((11, 9, 113, 94), 0, split)
+        elif kind == "pair-ww":
+            a = ((11, 23, 65, 94), 255, lambda x, y: levels(x, y) if x >= 53 or y >= 58 else 32)
+            b = ((53, 23, 96, 94), 255, lambda x, y: split(x, y) if x < 65 else (96 if y < 58 else 224))
+        elif kind == "pair-empty":
+            a = ((2, 5, 42, 63), 0, levels)
+            b = ((42, 9, 113, 94), 0, split)
+        else:
+            a = ((11, 23, 96, 94), 0, levels)
+            b = ((0, 4, 108, 58), 255, split)
+            if kind == "pair-wb":
+                a, b = b, a
+        divider = make_layer("Divider", kind=3, width=0, height=0)
+        return make_psd([divider, divider, part("Blue", blue), part("Red", red),
+                         mask("Group", *b), mask("Outer", *a)], side, side)
+
     paired = kind in ("paired-black", "paired-white")
     shifted = paired or kind in ("offset-black", "offset-white")
     if kind.startswith("baked-"):
@@ -322,12 +358,13 @@ def check_groups(root, exe):
         if max(errors.values()) > 2:
             raise RuntimeError("A cobertura deslocada divergiu da referência.")
     paired = {}
-    for bg in ("black", "white"):
-        label = "paired-"+bg
+    for bg in ("black", "white", "bb", "ww", "bw", "wb", "empty"):
+        label = ("paired-" if bg in ("black", "white") else "pair-") + bg
+        reference_bg = "white" if bg in ("white", "ww") else "black"
         (root/(label+".psd")).write_bytes(colored_pair(label))
         steps = [load(label), save(label), *capture(label)]
         if not all(r["ok"] for r in execute("pair-import-"+bg, steps)):
-            raise RuntimeError("Falha ao importar duas máscaras alinhadas.")
+            raise RuntimeError("Falha ao importar duas máscaras de grupo.")
         nodes = read(label)
         if not {"/Outer", "/Outer/Group", "/Outer/Group/Blue", "/Outer/Group/Red"} <= set(nodes):
             raise RuntimeError("A composição perdeu a hierarquia do PSD.")
@@ -339,7 +376,11 @@ def check_groups(root, exe):
         suffixes = ("", "-again", "-32", "-64", "-96", "-128", "-hidden", "-0")
         for suffix in suffixes:
             actual = root/(label+suffix+".rgba")
-            expected_frame = root/("offset-"+bg+suffix+".rgba")
+            if bg == "empty":
+                if np.any(frame(actual)[:, :, 3]):
+                    raise RuntimeError("Máscaras sem interseção deixaram pixels visíveis.")
+                continue
+            expected_frame = root/("offset-"+reference_bg+suffix+".rgba")
             if actual.read_bytes() != expected_frame.read_bytes():
                 raise RuntimeError(f"Duas máscaras divergiram da referência em {label}{suffix}.")
         paired[bg] = dict(exact_frames=len(suffixes), hierarchy=True)
