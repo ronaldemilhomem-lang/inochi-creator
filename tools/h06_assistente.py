@@ -50,7 +50,7 @@ ETAPAS = ["estrutura", "parametros", "distorcao", "correcoes", "relatorio"]
 NOMES = {"estrutura": "Conferir a estrutura", "parametros": "Criar parâmetros",
          "distorcao": "Procurar distorções", "correcoes": "Corrigir", "relatorio": "Relatório"}
 CODIGOS_ESTRUTURA = {"R01", "R02", "R03", "R04", "R05", "R06", "C01", "V01", "V02", "V03", "V04",
-                     "V05", "V06", "V07", "V08", "T01", "T02", "T03", "T04", "T05", "A01"}
+                     "V05", "V06", "V07", "V08", "V09", "T01", "T02", "T03", "T04", "T05", "A01"}
 REDE = {"socket", "ssl", "http", "urllib", "requests", "ftplib", "smtplib", "xmlrpc", "asyncio",
         "websocket", "httpx", "aiohttp"}
 
@@ -460,8 +460,8 @@ def main(argv: list[str] | None = None) -> int:
     if args:
         for a in args:
             dados = Path(a).read_bytes()
-            puppet, _ = q1.unpack_model(dados)
-            rel = Assistente(puppet, h3.ii.inspect(dados)["texture_slots"]).rodar()
+            puppet, texturas = h3.ler_puppet(dados)
+            rel = Assistente(puppet, texturas).rodar()
             print(rel["texto"].encode("ascii", "backslashreplace").decode("ascii"))
         return 0
     erros = conferir()

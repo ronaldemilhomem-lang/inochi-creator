@@ -406,9 +406,10 @@ SEM_SUGESTAO = {
     "V05": "deformação de outra malha: refazer a deformação depois de mexer na malha.",
     "V07": "alvo desconhecido: pode ser de uma versão mais nova do Inochi2D; mantido.",
     "V08": "malha inválida: use a correção da C06 no editor de malha.",
+    "V09": "malha com dobra ou sobreposição: desenha normal; refazer só se a deformação rasgar.",
     "T01": "textura que falta: importar de novo a imagem da peça.", "T02": "parte sem textura: importar a imagem.",
     "T03": "textura sem uso: apagar no salvar (o editor já refaz os slots ao salvar).",
-    "T04": "textura ilegível ou grande demais: exportar a imagem de novo.", "T05": "UV fora: refazer a malha.",
+    "T04": "textura ilegível ou grande demais: exportar a imagem de novo.", "T05": "UV muito fora: conferir se a malha é desta imagem.",
     "D03": "área muda muito, mas sem dobrar: costuma ser intencional (piscar, abrir a boca).",
 }
 
@@ -544,8 +545,7 @@ def main(argv: list[str] | None = None) -> int:
     if args:
         for a in args:
             dados = Path(a).read_bytes()
-            puppet, _ = q1.unpack_model(dados)
-            texturas = h3.ii.inspect(dados)["texture_slots"]
+            puppet, texturas = h3.ler_puppet(dados)
             r = sugerir(puppet, texturas)
             print(json.dumps({"arquivo": a, "problemas": len(r["problemas"]),
                               "sugestoes": [_sem_previa(s) for s in r["sugestoes"]],

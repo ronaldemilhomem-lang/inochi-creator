@@ -393,7 +393,7 @@ def varrer_arquivo(dados: bytes) -> list[dict]:
     if any(p["gravidade"] == ERRO for p in estrutura):
         return [{"codigo": "H03", "gravidade": ERRO, "onde": "arquivo",
                  "msg": "estrutura inválida; rode a H03 antes", "h03": estrutura}]
-    puppet, _ = q1.unpack_model(dados)
+    puppet, _ = h3.ler_puppet(dados)
     return varrer(puppet)
 
 

@@ -25,14 +25,18 @@ Valores:
 - V05 deformação com número de vértices diferente da malha do nó.
 - V06 opacidade ou limiar de máscara fora de 0..1; escala 0.
 - V07 alvo de ligação desconhecido para o tipo do nó.
-- V08 malha inválida pela C06 (`tools/c06_malha.validar`).
+- V08 malha que quebra o desenho: índice fora da lista ou contagem de índices que não fecha
+  triângulos (C06).
+- V09 malha com dobra, sobreposição, aresta de 3 triângulos ou triângulo degenerado (C06). Aviso:
+  o editor desenha normal (a Aka, modelo oficial, tem uma no cabelo), mas a deformação pode rasgar.
 
 Texturas:
 - T01 índice de textura fora da lista (o renderizador lê fora).
 - T02 parte sem textura de cor (fica invisível).
 - T03 textura que ninguém usa (peso à toa).
 - T04 textura ilegível, de tamanho 0 ou codificação desconhecida; maior que 16384 px (aviso).
-- T05 UV fora de 0..1 (a borda da textura se repete ou estica).
+- T05 UV muito fora de 0..1 (mais de `UV_FOLGA`). Um pouco fora é normal: a malha automática passa da
+  borda da imagem e o SDK desenha essa parte transparente (textura em ClampToBorder com borda 0).
 
 Uso: python tools/h03_estrutura.py [arquivo.inx ...]
 SPDX-License-Identifier: BSD-2-Clause
@@ -55,11 +59,13 @@ import q01_fixtures as q1  # noqa: E402
 LACUNAS = ROOT / "docs/h03/lacunas.json"
 NO_TEXTURE = ii.NO_TEXTURE
 DESENHAVEIS = {"Part", "AnimatedPart", "MeshGroup", "Composite"}
-ALVOS = {"transform.t.x", "transform.t.y", "transform.t.z", "transform.r.x", "transform.r.y", "transform.r.z",
+ALVOS = {"zSort", "transform.t.x", "transform.t.y", "transform.t.z", "transform.r.x", "transform.r.y", "transform.r.z",
          "transform.s.x", "transform.s.y"}
-ALVOS_DESENHAVEL = {"deform", "opacity", "tint.r", "tint.g", "tint.b", "screenTint.r", "screenTint.g",
+ALVOS_DESENHAVEL = {"deform", "opacity", "alphaThreshold", "tint.r", "tint.g", "tint.b", "screenTint.r", "screenTint.g",
                     "screenTint.b", "emissionStrength"}
 TEX_MAX = 16384
+UV_FOLGA = 0.25
+MALHA_FATAL = {"contagem_indices", "indice_fora"}
 ERRO, AVISO = "erro", "aviso"
 
 
@@ -121,10 +127,16 @@ def validar(puppet: dict, texturas: list[dict] | None = None) -> list[dict]:
             pts = [(vs[k], vs[k + 1]) for k in range(0, len(vs) - 1, 2)]
             r = c6.validar(pts, list(mesh.get("indices") or []))
             if not r["valida"]:
-                _no(p, "V08", ERRO, n.get("name", "?"), f"malha inválida: {sorted(r['erros'])}")
+                fatais = sorted(set(r["erros"]) & MALHA_FATAL)
+                if fatais:
+                    _no(p, "V08", ERRO, n.get("name", "?"), f"malha que quebra o desenho: {fatais}")
+                else:
+                    _no(p, "V09", AVISO, n.get("name", "?"), f"malha com {sorted(r['erros'])}: desenha, mas a "
+                                                             "deformação pode rasgar")
             uvs = mesh.get("uvs") or []
-            if any(isinstance(x, (int, float)) and math.isfinite(x) and not -1e-6 <= x <= 1 + 1e-6 for x in uvs):
-                _no(p, "T05", AVISO, n.get("name", "?"), "UV fora de 0..1")
+            if any(isinstance(x, (int, float)) and math.isfinite(x) and not -UV_FOLGA <= x <= 1 + UV_FOLGA for x in uvs):
+                _no(p, "T05", AVISO, n.get("name", "?"), f"UV mais de {UV_FOLGA:.0%} fora de 0..1 (malha muito maior "
+                                                         "que a imagem?)")
         if tipo in ("Part", "AnimatedPart"):
             slots = n.get("textures") or []
             if not slots or slots[0] == NO_TEXTURE:
@@ -231,6 +243,15 @@ def resumo(problemas: list[dict]) -> dict:
            "avisos": sum(x["gravidade"] == AVISO for x in problemas)}
     out["codigos"] = sorted({x["codigo"] for x in problemas})
     return out
+
+
+def ler_puppet(dados: bytes) -> tuple[dict, list[dict]]:
+    """o JSON do boneco e as texturas (de inx_inspect), sem os limites do corpus sintético da Q01
+    (64 KB por textura), que derrubavam a H04–H06 nos modelos reais."""
+    rel = ii.inspect(dados)
+    leitor = ii.Reader(dados)
+    leitor.take(8, "mágicos")
+    return json.loads(leitor.take(leitor.u32("json"), "json").decode("utf-8")), rel["texture_slots"]
 
 
 def validar_arquivo(dados: bytes) -> list[dict]:

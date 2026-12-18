@@ -1686,6 +1686,30 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  modelos-reais-h:
+    name: H03-H06 nos modelos reais (Aka e Midori)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Aka e Midori na revisao fixada da A06 (LFS)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Inochi2D/example-models
+          ref: cd95dd00ddff63b1f7d2b84a19914c3c70d05945
+          path: fixtures/example-models
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: H03, H04, H05 e o assistente da H06 na Aka e na Midori
+        run: python tools/h_modelos_reais.py fixtures/example-models/Aka.inx fixtures/example-models/Midori.inx
+
   cancelar-p18:
     name: P18 - cancelar a exportacao MP4/GIF (piloto x corrigido) - ${{ matrix.os }}
     strategy:
