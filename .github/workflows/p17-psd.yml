@@ -40,6 +40,8 @@ jobs:
         run: python tools/p17/matrix_probe.py build/p17-results
       - name: Exportar e verificar PSDs antes da publicação
         run: python tools/p17/export_matrix.py build/p17-results build/p17-results/verified
+      - name: Exportar e reabrir PSD 4K de 12 camadas
+        run: python tools/p17/roundtrip_4k.py build/p17-results
       - name: Repetir a prévia 4K com grupos e máscaras
         env:
           OPENBLAS_NUM_THREADS: '1'
