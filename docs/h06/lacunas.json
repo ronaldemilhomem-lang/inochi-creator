@@ -1,0 +1,15 @@
+{
+ "schema_version": 1,
+ "etapa": "H06",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "lote-sem-cancelar-nem-relatorio",
+   "arquivo": "source/creator/viewport/vertex/package.d",
+   "trecho": "foreach (drawable; editor.getTargets()) {",
+   "operacao": "A única operação em lote do editor (malha automática em todas as peças selecionadas) roda direto no laço da interface: sem progresso, sem cancelar e sem relatório do que mudou em cada peça. Com muitas peças a janela congela, e se uma peça falha não se sabe qual.",
+   "prioridade": "alta",
+   "proposta": "fluxo do tools/h06_assistente: etapas com ponto de cancelamento entre itens, tudo numa ação só (cancelar ou falhar volta o modelo inteiro) e relatório com o que mudou, o que ficou para a pessoa e o tempo de cada etapa"
+  }
+ ]
+}

@@ -130,6 +130,8 @@ jobs:
         run: python tools/h04_distorcao.py
       - name: H05 (rascunho) - sugerir correcoes com previa, confianca e desfazer
         run: python tools/h05_sugestoes.py
+      - name: H06 (rascunho) - assistente offline com relatorio e cancelamento
+        run: python tools/h06_assistente.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
