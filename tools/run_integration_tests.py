@@ -5,6 +5,7 @@ First increment (IN01-IN11): actual SDK MeshData, P03 C ABI and SDK serializatio
 Second increment (IR01-IR08, tests/integracao/source/rastreio.d): the tracking flow with the
 modules that exist, P14 phone receiver -> P13 One Euro filter -> SDK parameters and bindings,
 including the real receiver over UDP on 127.0.0.1.
+Third increment (IR09-IR12): receiver lifecycle, loss/reconnect, nonfinite inputs and sample order.
 
 Reuses the pinned Q02 build flags and P03 native CMake project, binding and logger.
 No new library or production protocol. Later IPC/Session cases remain explicit gaps.
@@ -23,21 +24,55 @@ import run_unit_tests as unit
 
 ROOT = unit.ROOT
 CASE_IDS = tuple(f"IN{i:02}" for i in range(1, 12))
-TRACKING_IDS = tuple(f"IR{i:02}" for i in range(1, 9))
+TRACKING_IDS = tuple(f"IR{i:02}" for i in range(1, 13))
 
 
 def suite_failures(suite: dict | None, ids: tuple[str, ...] = CASE_IDS, native: bool = True) -> list[str]:
-    if not suite or not isinstance(suite.get("cases"), list):
+    if not isinstance(suite, dict) or not isinstance(suite.get("cases"), list):
         return ["missing case report"]
     cases = suite["cases"]
     failures = []
+    if suite.get("stage") != "Q03" or (not native and suite.get("increment") != "rastreio"):
+        failures.append("wrong integration stage or increment")
+    if any(not isinstance(c, dict) or not isinstance(c.get("id"), str) for c in cases):
+        return failures + ["invalid integration case or identifier"]
     if len(cases) != len(ids) or {c["id"] for c in cases} != set(ids):
         failures.append("missing or duplicate integration case")
-    if any(c.get("passed") is not True or (native and c.get("native_live_after") != 0) for c in cases):
+    def zero(value):
+        return type(value) is int and value == 0
+
+    if any(c.get("passed") is not True or (native and not zero(c.get("native_live_after"))) for c in cases):
         failures.append("case failure or retained native allocation")
-    if suite.get("result") != "aprovado" or suite.get("passed") != len(ids) or suite.get("failed") != 0:
+    if (suite.get("result") != "aprovado" or type(suite.get("passed")) is not int
+            or suite["passed"] != len(ids) or not zero(suite.get("failed"))):
         failures.append("inconsistent or failing summary")
     return failures
+
+
+def read_suite(path: Path, report: dict, key: str, ids: tuple[str, ...], native: bool) -> None:
+    """Keep the other suite and the overall report available on malformed input."""
+    def unique_fields(pairs):
+        result = {}
+        for name, value in pairs:
+            if name in result:
+                raise ValueError("duplicate JSON field")
+            result[name] = value
+        return result
+
+    def invalid_constant(value):
+        raise ValueError("invalid numeric constant")
+
+    report[key] = None
+    try:
+        raw = path.read_bytes()
+        report.setdefault("suite_sha256", {})[key] = hashlib.sha256(raw).hexdigest()
+        suite = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_fields, parse_constant=invalid_constant)
+    except (OSError, ValueError, RecursionError) as exc:
+        report["failures"].append(f"{path.name}: unreadable report ({type(exc).__name__})")
+        return
+    if isinstance(suite, dict):
+        report[key] = suite
+    report["failures"].extend(f"{path.name}: {error}" for error in suite_failures(suite, ids, native))
 
 
 def tracking_command(deps: Path, executable: Path) -> list[str]:
@@ -123,16 +158,12 @@ def main(argv: list[str] | None = None) -> int:
         clean_env = {key: value for key, value in os.environ.items()
                      if key not in ("LD_PRELOAD", "ASAN_OPTIONS", "LSAN_OPTIONS", "UBSAN_OPTIONS")}
         step("run", cmd, cwd=work, env=clean_env, timeout=180)
-        suite = json.loads(result_file.read_text(encoding="utf-8")) if result_file.is_file() else None
-        report["suite"] = suite
-        report["failures"] += suite_failures(suite)
+        read_suite(result_file, report, "suite", CASE_IDS, native=True)
     tracker = work / ("rastreio.exe" if unit.WINDOWS else "rastreio")
     if step("d-build-rastreio", tracking_command(deps, tracker)):
         tracking_file = work / "rastreio.json"
         step("run-rastreio", [str(tracker), "--report", str(tracking_file)], cwd=work, timeout=180)
-        tracking = json.loads(tracking_file.read_text(encoding="utf-8")) if tracking_file.is_file() else None
-        report["tracking_suite"] = tracking
-        report["failures"] += [f"rastreio: {f}" for f in suite_failures(tracking, TRACKING_IDS, native=False)]
+        read_suite(tracking_file, report, "tracking_suite", TRACKING_IDS, native=False)
     report["result"] = "reprovado" if report["failures"] else "aprovado_no_escopo_atual"
     report["stage_complete"] = False
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -145,3 +176,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
