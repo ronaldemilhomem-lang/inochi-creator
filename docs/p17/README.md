@@ -463,3 +463,46 @@ Nos [resultados](psd-4k-50197923751.json), os controles negativos locais
 registram as divergências esperadas ao alterar separadamente na referência
 o primeiro byte vermelho da camada 7 oculta, a coordenada horizontal da
 camada 0 e o primeiro pixel da máscara da camada 11. Os PSDs ficaram intactos.
+
+### Cópia com máscaras aplicadas para o leitor do Creator
+
+A [execução 50201819542](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/50201819542)
+usou o psd-d 0.6.3 de BASE.lock com verificação de limites. A extração
+legada prepara até quatro ponteiros RGBA e itera pelo número total de canais.
+Uma quinta entrada de máscara pode acessar um ponteiro inexistente. O piloto
+mantém o original fora desse caminho e gera outro PSD com as camadas separadas.
+**As máscaras ficam editáveis somente no original.** A cópia multiplica o
+alfa pela cobertura da máscara, com divisão inteira por 255, antes da opacidade.
+Não há substituição de destino existente. A publicação requer um sistema de
+arquivos que aceite links físicos.
+
+Escopo experimental para exemplos controlados RGBA8 sem grupos, mistura
+Normal, máscaras raster simples, até 64 MiB de entrada e orçamento combinado
+de 16 milhões de pixels. Perfis de cor e metadados de recursos de imagem
+não são preservados. Evite entradas não confiáveis. O processo separado
+limita o impacto de falhas do leitor e não oferece isolamento de segurança.
+
+Com LDC, dependências Python e ag-psd do piloto, em ambiente de compilação
+x64 (MSVC no Windows), execute na raiz do repositório em um diretório de
+trabalho limpo.
+
+```sh
+python tools/pinned_deps.py fetch --only psd-d
+python tools/p17_legacy/build.py
+python tools/p17_legacy/test_compat.py
+python tools/p17/roundtrip_4k.py build/native
+python tools/p17_legacy/compat.py build/native/roundtrip-4k.psd build/native/copy.psd reader.exe --apply-masks
+```
+
+Windows 2022 e Ubuntu 24.04 passaram nos quatro testes por ambiente e no
+exemplo 4K com três máscaras. A sonda percorreu as 12 camadas de trás para
+frente no arquivo, como o Creator, usando parseDocument e extractLayerImage.
+Nomes, ordem, posições, dimensões, opacidade, visibilidade e hashes dos pixels
+RGBA coincidiram com a referência da cópia. O controle de divergência simulada
+impediu a publicação. Os arquivos baixados tiveram os 48 canais conferidos
+localmente com uma referência separada feita com Pillow ImageChops.multiply.
+O alfa e os pixels opacos da composição foram exatos, com desvio máximo de
+1/255 sobre branco. As duas cópias tinham 1.173.918 bytes e SHA-256
+`8e71f27f0e76ab5899606ab94c2c5a0d837edb2c08a89790fe6a1d4e484e0c83`.
+A interface, a criação de texturas e a troca do projeto ativo ainda exigem
+validação no editor. O piloto não altera incImportPSD.
