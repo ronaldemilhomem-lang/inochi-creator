@@ -43,7 +43,7 @@ jobs:
       - name: Repetir a prévia 4K com grupos e máscaras
         env:
           OPENBLAS_NUM_THREADS: '1'
-        run: python tools/p17/stress_preview.py build/p17-results/preview-4k.json
+        run: python tools/p17/stress_preview.py build/p17-results/preview-4k.json --cycles ${{ runner.os == 'Windows' && 60 || 6 }}
       - name: Ler PSDs com GIMP 3 e ImageMagick 7 em tela virtual
         if: runner.os == 'Linux'
         run: |
