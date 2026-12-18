@@ -55,20 +55,50 @@ def colored_pair(kind):
         whole = Image.alpha_composite(blue, red)
         whole.putalpha(128)
         return make_psd([part("Merged", whole)], side, side)
-    masked = kind in ("masked", "black", "white")
+    shifted = kind in ("offset-black", "offset-white")
+    if kind.startswith("baked-"):
+        # Independent reference in document coordinates, without a group.
+        alpha = Image.new("L", blue.size, 255 if kind == "baked-white" else 0)
+        for box, level in [((11, 23, 53, 58), 32), ((53, 23, 96, 58), 96),
+                           ((11, 58, 53, 94), 160), ((53, 58, 96, 94), 224)]:
+            alpha.paste(level, box)
+        blue.putalpha(alpha)
+        return make_psd([part("Merged", blue)], side, side)
+    masked = shifted or kind in ("masked", "black", "white")
     opacity = 255 if masked else 128
-    folder, pixels = make_layer("Group", kind=1, width=side, height=side, mask=masked)
+    bounds = dict(left=11, top=23, width=85, height=71) if shifted else dict(width=side, height=side)
+    folder, pixels = make_layer("Group", kind=1, mask=masked, **bounds)
     pos = folder.index(b"8BIMnorm") + 8
     folder = folder[:pos] + bytes([opacity]) + folder[pos+1:]
-    if masked:
-        pixels = pack("H", 0) + bytes([128]) * (side * side)
-    if kind in ("black", "white"):
+    if shifted:
+        pixels = pack("H", 0) + bytes(32 + 64*(x >= 42) + 128*(y >= 35)
+                                      for y in range(71) for x in range(85))
+    elif kind in ("black", "white"):
         pixels = pack("H", 0) + b"".join(bytes([v])*32 for v in (0, 64, 128, 255))*side
-        if kind == "white":
-            offset = pos + 8 + 4 + 16
-            folder = folder[:offset] + bytes([255]) + folder[offset+1:]
+    elif masked:
+        pixels = pack("H", 0) + bytes([128]) * (side * side)
+    if kind in ("white", "offset-white"):
+        offset = pos + 8 + 4 + 16
+        folder = folder[:offset] + bytes([255]) + folder[offset+1:]
     return make_psd([make_layer("Divider", kind=3, width=0, height=0), part("Blue", blue),
                      part("Red", red), (folder, pixels)], side, side)
+
+
+def offset_region(target, footprint, outside):
+    """Keep only flat 9x9 neighborhoods in the shared silhouette."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+    def erode(mask):
+        return np.asarray(Image.fromarray(mask.astype(np.uint8)).filter(ImageFilter.MinFilter(9))) != 0
+    region = np.zeros_like(footprint, dtype=bool)
+    counts = {}
+    for value in (32, 96, 160, 224, outside):
+        flat = erode(footprint & (np.abs(target.astype(np.int16) - value) <= 1))
+        counts[str(value)] = int(flat.sum())
+        if counts[str(value)] < 100:
+            raise RuntimeError(f"Área de referência insuficiente para alfa {value}.")
+        region |= flat
+    return region, counts
 
 
 def check_groups(root, exe):
@@ -248,6 +278,35 @@ def check_groups(root, exe):
     print("field-edges", edges, flush=True)
     if edges["over_four"]:
         raise RuntimeError("Fundo externo contaminou o limite da máscara.")
-    return dict(edges=edges, variable=variable, motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
+    # Compare against a baked layer away from filtered transitions. Use
+    # the opaque blue base as the common footprint even after moving Red.
+    footprint = np.abs(frame(root/"colored-opacity.rgba")[:, :, 3] - 128) <= 1
+    offsets = {}
+    for bg in ("black", "white"):
+        baked, label = "baked-"+bg, "offset-"+bg
+        for name in (baked, label):
+            (root/(name+".psd")).write_bytes(colored_pair(name))
+        steps = [load(baked), *capture(baked), load(label), save(label), *capture(label)]
+        if not all(r["ok"] for r in execute("offset-import-"+bg, steps)):
+            raise RuntimeError("Falha ao importar máscara deslocada.")
+        prefix = label+"-"
+        poses = execute("offset-motion-"+bg, [dict(acao="abrir", arquivo=str(root/(label+".inx"))),
+                        *capture(prefix+"again"), *sequence()])
+        if not all(r["ok"] for r in poses):
+            raise RuntimeError("Falha na sequência com máscara deslocada.")
+        initial = frame(root/(label+".rgba"))
+        if any(not np.array_equal(initial, frame(root/(prefix+n+".rgba"))) for n in ("again", "0")):
+            raise RuntimeError("A máscara deslocada mudou ao reabrir ou restaurar a pose.")
+        target = frame(root/(baked+".rgba"))[:, :, 3]
+        region, counts = offset_region(target, footprint, 255 if bg == "white" else 0)
+        errors = {}
+        for pose in ("again", "32", "64", "96", "128", "hidden"):
+            image = frame(root/(prefix+pose+".rgba"))
+            errors[pose] = int(np.max(np.abs(image[:, :, 3][region] - target[region])))
+        offsets[bg] = dict(samples=counts, max_delta=errors, reopened=True, restored=True)
+        print("offset-check", bg, offsets[bg], flush=True)
+        if max(errors.values()) > 2:
+            raise RuntimeError("A cobertura deslocada divergiu da referência.")
+    return dict(offsets=offsets, edges=edges, variable=variable, motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
                 nested_overlap=True, reference_exact=True, reopen_exact=True,
                 colored_overlap=metrics, opacity_matches_mask=True, colored_reopen_exact=True)
