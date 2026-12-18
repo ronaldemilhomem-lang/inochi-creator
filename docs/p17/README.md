@@ -507,13 +507,12 @@ O alfa e os pixels opacos da composição foram exatos, com desvio máximo de
 A interface, a criação de texturas e a troca do projeto ativo ainda exigem
 validação no editor. O piloto não altera incImportPSD.
 
-### Importação no editor Windows e proteção do projeto
+### Primeira integração no Windows e proteção do projeto (histórico)
 
 A integração em `source/creator/io/psd.d` mantém o caminho de leitura do
 Creator para PSD RGB8 com canais RAW ou RLE. A abertura de uma cópia com as
-máscaras já aplicadas usa o menu de importação PSD. O conversor continua
-separado. O editor recusa máscaras ainda presentes e orienta o uso de uma
-cópia. A preparação verifica dimensões, canais, limites de leitura e linhas
+máscaras já aplicadas usa o menu de importação PSD. Na primeira integração, o editor recusava máscaras e orientava o uso de uma
+cópia. A seção de importação direta abaixo descreve a versão atual. A preparação verifica dimensões, canais, limites de leitura e linhas
 RLE antes de extrair pixels. O limite acumulado é de 64 milhões de pixels
 de camadas raster. Essas verificações ocorrem depois da análise inicial
 pelo psd-d e não isolam falhas internas do analisador.
@@ -551,3 +550,30 @@ inalterado. As duas capturas RGBA de 917 × 689 coincidiram byte a byte e
 os 12 nós com textura conservaram os mesmos pixels e referências nos dois
 arquivos INX. A comparação mede a persistência do modelo após a importação,
 sem afirmar fidelidade à composição do Photoshop. [Medições](editor-50264494822.json).
+
+### Importação direta de máscaras raster no editor
+
+Selecione o PSD original na importação do Creator. A confirmação avisa que
+a máscara será incorporada ao alfa de cada peça. O PSD original continua
+com as máscaras editáveis. O projeto importado mantém as peças separadas,
+com as máscaras já aplicadas. O editor executa a operação em memória e
+não precisa de Python, Node ou uma cópia intermediária para essa conversão.
+
+O caminho com máscaras aceita camadas RGB8 sem grupos ou recorte, mistura
+Normal, canal de máscara raster simples -2, fundo 0 ou 255, sem opções
+adicionais, compressão RAW ou RLE. O limite de 64 milhões de pixels inclui
+as máscaras. A leitura verifica as opções ausentes na representação do
+psd-d e separa o canal -2 antes de extrair a cor. A posição é interpretada
+no espaço do documento. Fora do retângulo vale o fundo da máscara. O novo
+alfa é a parte inteira de (alfa × cobertura) / 255 antes da pré-multiplicação.
+A opacidade da peça continua independente. Máscaras invertidas, relativas
+ou com parâmetros adicionais ficam fora deste suporte.
+
+Na [execução Windows 50270229046](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/50270229046),
+a importação direta do PSD sintético 4K com três máscaras preservou o hash
+da entrada. Os 12 slots de textura e a cena renderizada de 917 × 689
+coincidiram com a cópia de referência. A cena também permaneceu idêntica
+depois de reabrir o INX. O controle RAW usou uma máscara deslocada, fundo
+preto e pixels semitransparentes. O cancelamento e a rejeição de máscara
+invertida mantiveram o projeto aberto. A CI usa o conversor externo só
+para produzir a referência. [Resultados](editor-50270229046.json).
