@@ -12,7 +12,8 @@ Onde o id fica no modelo, sem depender do nome:
   original guarda o espelho e os dados do Inochi Session), então o id sobrevive a abrir e salvar
   no editor original e a renomear o parâmetro (o uuid não muda).
 - Ordem para achar o id: a seção EXT pelo uuid; senão o nome (exato no catálogo, depois os
-  padrões da G04); senão nenhum. Entrada da EXT para parâmetro que sumiu é descartada com aviso;
+  padrões da G04); senão nenhum. Entrada só com null na EXT quer dizer "não é do catálogo": o
+  nome desse parâmetro não liga. Entrada da EXT para parâmetro que sumiu é descartada com aviso;
   id que o catálogo não conhece (catálogo mais novo) é mantido no arquivo e avisado.
 
 `criar(id)` monta um parâmetro novo nas convenções do editor (1D ou par 2D), que volta para o
@@ -128,8 +129,10 @@ def resolver(parametros: list[dict], ext: bytes | None = None) -> tuple[dict, di
                 fixo[i] = None
                 continue
             fixo[i] = (uuids[u]["nome"], eixo)
-    # nomes iguais: o fixo do G04 acha pelo nome; desambigua usando só a lista com o uuid certo
-    mapa, av = g4.mapear(parametros, fixo={i: v for i, v in fixo.items() if v})
+    # entrada só com null = a pessoa disse "este parâmetro não é do catálogo": o nome não liga
+    sem_id = {u for u, ids in limpa.items() if all(i is None for i in ids)}
+    candidatos = [p for p in parametros if p["uuid"] not in sem_id]
+    mapa, av = g4.mapear(candidatos, fixo={i: v for i, v in fixo.items() if v})
     for i, v in fixo.items():
         if v is None:
             mapa.pop(i, None)
@@ -235,6 +238,9 @@ def conferir() -> list[str]:
     volta = ligar(modelo, m2)
     if ler_ext(gravar_ext(volta))[0] != volta:
         erros.append("seção EXT não faz ida e volta")
+    nulo = gravar_ext({modelo[1]["uuid"]: [None]})
+    if "boca.abrir" in resolver(modelo, nulo)[0]:
+        erros.append("entrada null na EXT deveria impedir a ligação pelo nome")
     dup = gravar_ext({modelo[0]["uuid"]: ["boca.abrir"], modelo[1]["uuid"]: ["boca.abrir"]})
     m3, _, av3 = resolver(modelo, dup)
     if "boca.abrir" in m3 and m3["boca.abrir"]["parametro"] == modelo[0]["nome"]:

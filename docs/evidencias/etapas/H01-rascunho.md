@@ -52,6 +52,7 @@ Se nenhum dos três achar, o parâmetro fica sem id.
 | Id de catálogo mais novo | fica no arquivo, sem uso, com aviso |
 | Mesmo id em dois parâmetros na seção | nenhum vale, com aviso |
 | Seção ilegível | liga pelo nome, com aviso |
+| Entrada só com `null` ("não é do catálogo") | o nome desse parâmetro não liga (H02) |
 
 ## Conferência (CI: passo "H01 (rascunho)")
 
