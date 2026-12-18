@@ -1,0 +1,23 @@
+{
+ "schema_version": 1,
+ "etapa": "G03",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "menu-sem-bezier-nem-alcas",
+   "arquivo": "source/creator/panels/timeline.d",
+   "trecho": "if (igMenuItem(__(\"Cubic\"), null, lane.interpolation == InterpolateMode.Cubic)) {",
+   "operacao": "O menu da trilha oferece Nearest, Stepped, Linear e Cubic, um modo para a trilha inteira. Não há Bézier no menu, tensão editável, alças nem gráfico de curva (P08). O 'Bezier' do SDK nem é Bézier.",
+   "prioridade": "alta",
+   "proposta": "interpolação por trecho (constante/linear/Bézier) e alças em 4 modos no editor de curvas da P08, com plana/quebrar e arrastar_alca de tools/g03_curvas.py"
+  },
+  {
+   "id": "curva-passa-do-limite-calada",
+   "arquivo": "source/creator/panels/timeline.d",
+   "trecho": "lane.interpolation = InterpolateMode.Cubic;",
+   "operacao": "Com Cubic (Catmull-Rom do SDK), 52% dos trechos passam das chaves vizinhas (P08). Se a curva sai da faixa do parâmetro, o valor é preso e vira um patamar que nada mostra.",
+   "prioridade": "média",
+   "proposta": "modo limitado como padrão (não passa das chaves) e, para alça livre/alinhada, limitar() encurta só as alças que levam o casco para fora da faixa, avisando quais trechos mudaram"
+  }
+ ]
+}
