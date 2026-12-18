@@ -6,6 +6,8 @@
 */
 module creator.io.psd;
 import creator;
+import std.exception : enforce;
+import std.stdio : File;
 import creator.ext;
 import creator.core.tasks;
 import creator.widgets.dialog;
@@ -130,6 +132,7 @@ IncPSDLayer[] incPSDBuildLayerLayout(PSD document) {
 
     }
 
+    enforce(groupStack.length == 0 && outLayers.length != 0, "PSD sem camadas ou com grupo incompleto.");
     return outLayers;
 }
 
@@ -160,11 +163,9 @@ class PSDLoadHandler : ImportKeepHandler {
     bool load(AskKeepLayerFolder select) {
         switch (select) {
             case AskKeepLayerFolder.NotPreserve:
-                incImportPSD(file, IncPSDImportSettings(false));
-                return true;
+                return incImportPSD(file, IncPSDImportSettings(false));
             case AskKeepLayerFolder.Preserve:
-                incImportPSD(file, IncPSDImportSettings(true));
-                return true;
+                return incImportPSD(file, IncPSDImportSettings(true));
             case AskKeepLayerFolder.Cancel:
                 return false;
             default:
@@ -177,13 +178,122 @@ class PSDLoadHandler : ImportKeepHandler {
     Imports a PSD file.
     Note: You should invoke incAskImportPSD for UI interaction.
 */
-void incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSettings.init) {
-    incNewProject();
-    // TODO: Split this up to a seperate file and make it cleaner
+private class ConfirmPSD : DialogHandler {
+    private Puppet pending;
+    private string filename;
+    private typeof(incActiveProject()) previous;
+    private enum tagPSD = "ConfirmPSDReplacement";
+
+    this(Puppet puppet, string file) {
+        super(tagPSD);
+        pending = puppet;
+        filename = file;
+        previous = incActiveProject();
+    }
+
+    void show() {
+        register();
+        incDialog(tagPSD, __("File import"),
+            _("Substituir o projeto aberto pelo PSD? Alterações não salvas serão perdidas. Cancele para salvar antes."),
+            DialogLevel.Warning, DialogButtons.Yes | DialogButtons.Cancel);
+    }
+
+    override bool onClickYes() {
+        if (pending is null || previous !is incActiveProject()) return false;
+        auto puppet = pending;
+        pending = null;
+        incNewProject();
+        incActiveProject().puppet = puppet;
+        incFocusCamera(puppet.root);
+        incInitAnimationPlayer(puppet);
+        incSetStatus(_("%s was imported...".format(filename)));
+        return true;
+    }
+
+    override bool onClickCancel() {
+        pending = null;
+        return false;
+    }
+}
+
+// Read through the same handle used by psd-d. Reject unsupported channels
+// before its RGBA extractor indexes the four available color pointers.
+private void checkLayers(ref File input, ref PSD doc) {
+    enforce(doc.colorMode == ColorMode.RGB && doc.bitsPerChannel == 8 &&
+            doc.width > 0 && doc.height > 0 && doc.width <= 30000 && doc.height <= 30000,
+            "Esperado PSD RGB de 8 bits.");
+    ulong total;
+    foreach (ref layer; doc.layers) {
+        enforce(!layer.layerMask.length && !layer.vectorMask.length,
+            "Este PSD contém máscaras. Importe uma cópia com as máscaras aplicadas à transparência das camadas.");
+        if (layer.type != LayerType.Any || layer.name == "</Layer set>" || layer.name == "</Layer group>")
+            continue;
+        auto w = cast(long)layer.right - layer.left;
+        auto h = cast(long)layer.bottom - layer.top;
+        enforce(w > 0 && h > 0 && w <= 30000 && h <= 30000, "Dimensões de camada inválidas.");
+        total += w * h;
+        enforce(total <= 64_000_000, "Camadas excedem o limite de 64 milhões de pixels.");
+        uint seen;
+        foreach (ch; layer.channels) {
+            enforce(ch.type >= -1 && ch.type <= 2, "Canal de máscara ou canal extra incompatível.");
+            uint bit = 1u << (ch.type + 1);
+            enforce(!(seen & bit), "Canal duplicado.");
+            seen |= bit;
+            enforce(ch.dataLength >= 2 && cast(ulong)ch.fileOffset + ch.dataLength <= input.size,
+                    "Canal truncado.");
+            input.seek(ch.fileOffset);
+            ubyte[2] code;
+            enforce(input.rawRead(code[]).length == 2 && code[0] == 0 && code[1] <= 1,
+                    "Compressão incompatível. Use PSD sem compressão ou RLE.");
+            if (code[1] == 0)
+                enforce(ch.dataLength == 2 + w*h, "Tamanho de canal RAW inválido.");
+            else
+                checkRLE(input, ch.dataLength - 2, cast(size_t)w, cast(size_t)h);
+        }
+        enforce(seen == 14 || seen == 15, "Canais RGB incompletos.");
+    }
+}
+
+private void checkRLE(ref File input, size_t length, size_t width, size_t height) {
+    enforce(length >= 2 * height, "Tabela RLE truncada.");
+    auto sizes = new ubyte[height * 2];
+    enforce(input.rawRead(sizes).length == sizes.length, "Tabela RLE inválida.");
+    length -= sizes.length;
+    auto buffer = new ubyte[65535];
+    foreach (y; 0 .. height) {
+        size_t n = (sizes[2*y] << 8) | sizes[2*y+1];
+        enforce(n <= length && input.rawRead(buffer[0 .. n]).length == n, "Linha RLE truncada.");
+        length -= n;
+        size_t pixels;
+        for (size_t i = 0; i < n;) {
+            auto op = buffer[i++];
+            if (op == 128) continue;
+            pixels += op < 128 ? op + 1 : 257 - op;
+            i += op < 128 ? op + 1 : 1;
+            enforce(i <= n && pixels <= width, "Dados RLE inválidos.");
+        }
+        enforce(pixels == width, "Linha RLE incompleta.");
+    }
+    enforce(length == 0, "Dados excedentes no canal RLE.");
+}
+
+version (InAutomation) private int testDecision;
+
+version (InAutomation) bool incTestPSD(string path, bool keep, bool accept) {
+    testDecision = accept ? 1 : -1;
+    scope(exit) testDecision = 0;
+    return incImportPSD(path, IncPSDImportSettings(keep));
+}
+
+bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSettings.init) {
+    if (!file.length) return false;
     try {
         import psd : PSD, Layer, LayerType, LayerFlags, parseDocument, BlendingMode;
 
-        PSD doc = parseDocument(file);
+        auto input = File(file, "rb");
+        enforce(input.size >= 38 && input.size <= uint.max, "Tamanho de PSD inválido.");
+        PSD doc = parseDocument(input);
+        checkLayers(input, doc);
         IncPSDLayer[] layers = incPSDBuildLayerLayout(doc);
         vec2i docCenter = vec2i(doc.width/2, doc.height/2);
         Puppet puppet = new ExPuppet();
@@ -259,16 +369,16 @@ void incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
         }
 
         puppet.populateTextureSlots();
-        incActiveProject().puppet = puppet;
-        incFocusCamera(incActivePuppet().root);
-
-        incInitAnimationPlayer(puppet);
-
-        incSetStatus(_("%s was imported...".format(file)));
+        auto confirmation = new ConfirmPSD(puppet, file);
+        version (InAutomation) {
+            if (testDecision > 0) return confirmation.onClickYes();
+            if (testDecision < 0) return confirmation.onClickCancel();
+        }
+        confirmation.show();
+        return true;
     } catch (Exception ex) {
-
         incSetStatus(_("Import failed..."));
-        incDialog(__("Error"), _("An error occured during PSD import:\n%s").format(ex.msg));
+        incDialog(__("Error"), _("Falha ao importar PSD:\n%s").format(ex.msg));
+        return false;
     }
-    incFreeMemory();
 }

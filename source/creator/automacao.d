@@ -1015,6 +1015,15 @@ void incAutomacaoPasso() {
                 r["atlas"] = opcoes.atlasResolution;
                 r["ok"] = true;
                 break;
+            case "importar_psd": {
+                import creator.io.psd : incTestPSD;
+                auto projetoAnterior = incActiveProject();
+                auto puppetAnterior = incActivePuppet();
+                r["ok"] = incTestPSD(passo["arquivo"].str, passo["pastas"].boolean, passo["aceitar"].boolean);
+                r["mesmo_projeto"] = projetoAnterior is incActiveProject();
+                r["mesmo_modelo"] = puppetAnterior is incActivePuppet();
+                break;
+            }
             case "importar_inp":
                 size_t antes = incDialogTextosAutomacao().length;
                 incImportINP(passo["arquivo"].str);
