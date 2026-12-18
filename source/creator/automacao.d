@@ -987,7 +987,7 @@ void incAutomacaoPasso() {
                 r["arquivo"] = passo["arquivo"].str;
                 r["largura"] = largura;
                 r["altura"] = altura;
-                version (InAutomation) {
+                if ("medir_camera" in passo.object && passo["medir_camera"].boolean) {
                     import creator.viewport : incViewportZoom, incViewportTargetZoom, incViewportTargetPosition;
                     auto posPSD = inGetCamera().position;
                     auto boundsPSD = incActivePuppet().root.getCombinedBounds();

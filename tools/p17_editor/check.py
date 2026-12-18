@@ -1,5 +1,6 @@
 """Windows editor integration test with synthetic PSDs and a disposable project."""
 import json
+import math
 from hashlib import sha256
 from pathlib import Path
 import sys
@@ -20,8 +21,8 @@ def main():
         return dict(acao="importar_psd", arquivo=str(root/name), aceitar=accept, pastas=keep)
 
     def capture(name):
-        return [dict(acao="esperar", quadros=SETTLE_FRAMES),
-                dict(acao="capturar", arquivo=str(root/name))]
+        return [dict(acao="esperar", quadros=5 * SETTLE_FRAMES),
+                dict(acao="capturar", arquivo=str(root/name), medir_camera=True)]
 
     steps = [load("copy.psd"), state, dict(acao="salvar_como", arquivo=str(saved)), state,
              load("copy.psd", False), state, load("broken.psd"), state,
@@ -70,6 +71,14 @@ def main():
     first, last = rows[13], run["passos"][3]
     if any(first[k] != last[k] for k in ("largura", "altura")):
         raise RuntimeError("Tamanho da captura mudou.")
+    # Validate the real camera after its animated transition, not just the requested zoom.
+    if first["limites"] != last["limites"] or first["camera"][3:] != last["camera"][3:]:
+        raise RuntimeError("Limites ou destino da câmera divergentes.")
+    for shot in (first, last):
+        x, y, zoom, goal, tx, ty = shot["camera"]
+        if not all(math.isfinite(n) for n in shot["camera"]) or max(
+                abs(x-tx), abs(y-ty), abs(zoom-goal)*max(shot["largura"], shot["altura"])) > 0.01:
+            raise RuntimeError("A câmera ainda está em movimento.")
     a, b = (root/"before.rgba").read_bytes(), (root/"after.rgba").read_bytes()
     checks = dict(textures=texture_check(baseline, second),
                   viewport=compare_rgba(a, b, first["largura"], first["altura"]),
