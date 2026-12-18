@@ -142,10 +142,15 @@ jobs:
         run: python tools/i04_corpo.py
       - name: I05 (rascunho) - maos com lateralidade, oclusao e limites
         run: python tools/i05_maos.py
+      - name: I06 (rascunho) - saida OBS, linhas, modo leve e falhas isoladas
+        run: python tools/i06_saida.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
         run: python tools/setup_ldc.py --destination "${{ runner.temp }}/ivt-ldc"
+      - name: I06 (rascunho) - pausa do coletor de lixo do D por tamanho de heap
+        if: runner.os != 'Windows'
+        run: python tools/i06_saida.py gc
       - name: Compilar e executar testes isolados do parser
         if: runner.os != 'Windows'
         run: python tools/run_parser_tests.py
