@@ -120,6 +120,8 @@ jobs:
         run: python tools/g05_audio.py
       - name: G06 (rascunho) - visemas editaveis, importacao validada e fechamentos que nao somem
         run: python tools/g06_visemas.py
+      - name: H01 (rascunho) - catalogo de ids, secao EXT e convencoes que religam
+        run: python tools/h01_catalogo.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido

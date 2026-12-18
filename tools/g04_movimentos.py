@@ -11,9 +11,9 @@ Decisões da auditoria que este rascunho cumpre:
 - **R05**: os parâmetros do modelo ligam aos ids por nome (convenções do Inochi2D, do Live2D, em
   português e japonês); conflito não liga nada (regra da E06).
 
-O catálogo de ids é o dos papéis da D01 (`docs/d01/dicionario.json`), com os dois olhos separados.
-É provisório: a H01 (catálogo de parâmetros) é dona dele; aqui ele vive em `CATALOGO` e o
-conferidor reprova se a D01 tiver um id que o catálogo não conhece.
+O catálogo de ids vem da H01 (`docs/h01/catalogo.json`): os papéis da D01 com os dois olhos
+separados. O conferidor reprova se a D01 tiver um id que o catálogo não conhece. Os nomes do
+catálogo (pt, en, ja e Live2D) ligam por nome exato antes dos padrões.
 
 As faixas usam a curva da G03 (tempo em tiques da P07).
 
@@ -41,16 +41,11 @@ DIC_D01 = ROOT / "docs/d01/dicionario.json"
 FORMATO = "inochivtuber.movimento"
 TRANSICAO_S = Fraction(1, 4)
 
-# id: (tipo, neutro normalizado). bipolar = -1..1 (0 no meio), unipolar = 0..1
-CATALOGO = {
-    "cabeca.angulo_x": ("bipolar", 0.0), "cabeca.angulo_y": ("bipolar", 0.0), "cabeca.angulo_z": ("bipolar", 0.0),
-    "corpo.angulo_x": ("bipolar", 0.0), "corpo.angulo_y": ("bipolar", 0.0), "corpo.angulo_z": ("bipolar", 0.0),
-    "olhos.olhar_x": ("bipolar", 0.0), "olhos.olhar_y": ("bipolar", 0.0),
-    "olho_esq.abrir": ("unipolar", 1.0), "olho_dir.abrir": ("unipolar", 1.0), "olho.sorriso": ("unipolar", 0.0),
-    "sobrancelha.altura": ("bipolar", 0.0), "sobrancelha.forma": ("bipolar", 0.0),
-    "boca.abrir": ("unipolar", 0.0), "boca.forma": ("bipolar", 0.0),
-    "bochecha.rubor": ("unipolar", 0.0), "respiracao": ("unipolar", 0.0), "fisica.cabelo": ("bipolar", 0.0),
-}
+# Catálogo de ids: dono = H01 (docs/h01/catalogo.json). id: (tipo, neutro normalizado);
+# bipolar = -1..1 (0 no meio), unipolar = 0..1
+CATALOGO_H01 = ROOT / "docs/h01/catalogo.json"
+_CAT = json.loads(CATALOGO_H01.read_text(encoding="utf-8"))
+CATALOGO = {p["id"]: (p["tipo"], float(p["neutro"])) for p in _CAT["parametros"]}
 SINONIMOS_D01 = {"olho.abrir": ("olho_esq.abrir", "olho_dir.abrir")}
 
 # nome do parâmetro (já limpo: minúsculas, sem acento, separadores viram espaço) -> (id, eixo do
@@ -73,24 +68,41 @@ PADROES = [
     (r"\bparam ?mouth ?form\b|\bmouth ?(form|shape)\b|\bboca forma\b", ("boca.forma", 0)),
     (r"\bparam ?cheek\b|\bblush\b|\brubor\b", ("bochecha.rubor", 0)),
     (r"\bparam ?breath\b|\bbreath\w*\b|\brespira\w*\b", ("respiracao", 0)),
+    (r"\bparam ?hair ?front\b|\bhair ?sway\b|\bcabelo balanco\b", ("fisica.cabelo", 0)),
 ]
 # 2D: "Head:: Yaw-Pitch" (Inochi2D), "cabeca giro aceno", "eyes x y"
 PADROES_2D = [
     (r"\bhead\b.*\byaw\b.*\bpitch\b|\bcabeca giro aceno\b", ("cabeca.angulo_x", "cabeca.angulo_y")),
     (r"\bbody\b.*\byaw\b.*\bpitch\b|\bcorpo giro aceno\b", ("corpo.angulo_x", "corpo.angulo_y")),
     (r"\beyes?\b.*\bx\b.*\by\b|\bolhar\b.*\bx\b.*\by\b", ("olhos.olhar_x", "olhos.olhar_y")),
+    (r"^mouth\b|\bboca forma abrir\b", ("boca.forma", "boca.abrir")),  # "Add Mouth Shape" do editor
 ]
 CAMPOS_PROIBIDOS = {"uuid", "node", "nodes", "no", "nos", "param", "parametro_uuid", "lane", "lanes"}
 
 
 def limpo(s: str) -> str:
-    s = unicodedata.normalize("NFKD", s.lower())
+    s = unicodedata.normalize("NFKD", s.replace("\0", "").lower())
     s = "".join(c for c in s if not unicodedata.combining(c))
     return re.sub(r"[\s_\-.:/]+", " ", s).strip()
 
 
+def _nomes_exatos() -> dict:
+    """Nomes do catálogo (pt, en, ja, Live2D) e dos pares 2D, já limpos -> (ids por eixo)."""
+    out = {}
+    for p in _CAT["parametros"]:
+        for n in list(p["nomes"].values()) + list(p["convencoes"].values()):
+            out[limpo(_camel(n))] = (p["id"],)
+    for par in _CAT["pares_2d"]:
+        for n in par["nomes"].values():
+            out[limpo(_camel(n))] = tuple(par["ids"])
+    return out
+
+
 def _camel(s: str) -> str:
     return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", s)
+
+
+NOMES_EXATOS = _nomes_exatos()
 
 
 # ---------------------------------------------------------------- mapeamento (R05, AN08)
@@ -104,6 +116,11 @@ def mapear(parametros: list[dict], fixo: dict | None = None) -> tuple[dict, list
     for p in parametros:
         n = limpo(_camel(p["nome"]))
         achou = False
+        exato = NOMES_EXATOS.get(n)
+        if exato and len(exato) == len(p["faixas"]):
+            for eixo, i in enumerate(exato):
+                cands.setdefault(i, []).append((p, eixo))
+            continue
         if len(p["faixas"]) == 2:
             for padrao, ids in PADROES_2D:
                 if re.search(padrao, n):

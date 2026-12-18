@@ -1,0 +1,418 @@
+{
+ "schema_version": 1,
+ "catalogo_versao": 1,
+ "nota": "Catálogo de ids semânticos (H01). Lado = do personagem (E03). Os ids não mudam de sentido entre versões: id novo entra com versão nova; id que sai fica como 'obsoleto'.",
+ "pares_2d": [
+  {
+   "ids": [
+    "cabeca.angulo_x",
+    "cabeca.angulo_y"
+   ],
+   "nomes": {
+    "inochi2d": "Head:: Yaw-Pitch",
+    "pt": "Cabeça giro aceno"
+   }
+  },
+  {
+   "ids": [
+    "corpo.angulo_x",
+    "corpo.angulo_y"
+   ],
+   "nomes": {
+    "inochi2d": "Body:: Yaw-Pitch",
+    "pt": "Corpo giro aceno"
+   }
+  },
+  {
+   "ids": [
+    "olhos.olhar_x",
+    "olhos.olhar_y"
+   ],
+   "nomes": {
+    "inochi2d": "Eyes:: X-Y",
+    "pt": "Olhar X Y"
+   }
+  },
+  {
+   "ids": [
+    "boca.forma",
+    "boca.abrir"
+   ],
+   "nomes": {
+    "inochi2d": "Mouth #1",
+    "pt": "Boca forma abrir"
+   },
+   "nota": "o 'Add Mouth Shape' do editor: X -1..1 (forma), Y 0..1 (abrir)"
+  }
+ ],
+ "parametros": [
+  {
+   "id": "cabeca.angulo_x",
+   "grupo": "cabeca",
+   "tipo": "bipolar",
+   "neutro": 0.0,
+   "faixa_nova": [
+    -30,
+    30
+   ],
+   "nomes": {
+    "pt": "Cabeça giro",
+    "en": "Head yaw",
+    "ja": "顔の角度X"
+   },
+   "convencoes": {
+    "live2d": "ParamAngleX"
+   },
+   "rastreamento": {
+    "fonte": "pose da cabeça (giro)",
+    "escala_graus": 30
+   }
+  },
+  {
+   "id": "cabeca.angulo_y",
+   "grupo": "cabeca",
+   "tipo": "bipolar",
+   "neutro": 0.0,
+   "faixa_nova": [
+    -30,
+    30
+   ],
+   "nomes": {
+    "pt": "Cabeça aceno",
+    "en": "Head pitch",
+    "ja": "顔の角度Y"
+   },
+   "convencoes": {
+    "live2d": "ParamAngleY"
+   },
+   "rastreamento": {
+    "fonte": "pose da cabeça (aceno)",
+    "escala_graus": 20
+   }
+  },
+  {
+   "id": "cabeca.angulo_z",
+   "grupo": "cabeca",
+   "tipo": "bipolar",
+   "neutro": 0.0,
+   "faixa_nova": [
+    -30,
+    30
+   ],
+   "nomes": {
+    "pt": "Cabeça inclinação",
+    "en": "Head roll",
+    "ja": "顔の角度Z"
+   },
+   "convencoes": {
+    "live2d": "ParamAngleZ"
+   },
+   "rastreamento": {
+    "fonte": "pose da cabeça (inclinação)",
+    "escala_graus": 30
+   }
+  },
+  {
+   "id": "corpo.angulo_x",
+   "grupo": "corpo",
+   "tipo": "bipolar",
+   "neutro": 0.0,
+   "faixa_nova": [
+    -10,
+    10
+   ],
+   "nomes": {
+    "pt": "Corpo giro",
+    "en": "Body yaw",
+    "ja": "体の回転X"
+   },
+   "convencoes": {
+    "live2d": "ParamBodyAngleX"
+   }
+  },
+  {
+   "id": "corpo.angulo_y",
+   "grupo": "corpo",
+   "tipo": "bipolar",
+   "neutro": 0.0,
+   "faixa_nova": [
+    -10,
+    10
+   ],
+   "nomes": {
+    "pt": "Corpo aceno",
+    "en": "Body pitch",
+    "ja": "体の回転Y"
+   },
+   "convencoes": {
+    "live2d": "ParamBodyAngleY"
+   }
+  },
+  {
+   "id": "corpo.angulo_z",
+   "grupo": "corpo",
+   "tipo": "bipolar",
+   "neutro": 0.0,
+   "faixa_nova": [
+    -10,
+    10
+   ],
+   "nomes": {
+    "pt": "Corpo inclinação",
+    "en": "Body roll",
+    "ja": "体の回転Z"
+   },
+   "convencoes": {
+    "live2d": "ParamBodyAngleZ"
+   }
+  },
+  {
+   "id": "olhos.olhar_x",
+   "grupo": "olhos",
+   "tipo": "bipolar",
+   "neutro": 0.0,
+   "faixa_nova": [
+    -1,
+    1
+   ],
+   "nomes": {
+    "pt": "Olhar X",
+    "en": "Eye gaze X",
+    "ja": "目玉X"
+   },
+   "convencoes": {
+    "live2d": "ParamEyeBallX"
+   },
+   "rastreamento": {
+    "fonte": "eyeLookOut/In (média dos dois olhos)"
+   }
+  },
+  {
+   "id": "olhos.olhar_y",
+   "grupo": "olhos",
+   "tipo": "bipolar",
+   "neutro": 0.0,
+   "faixa_nova": [
+    -1,
+    1
+   ],
+   "nomes": {
+    "pt": "Olhar Y",
+    "en": "Eye gaze Y",
+    "ja": "目玉Y"
+   },
+   "convencoes": {
+    "live2d": "ParamEyeBallY"
+   },
+   "rastreamento": {
+    "fonte": "eyeLookUp/Down (média)"
+   }
+  },
+  {
+   "id": "olho_esq.abrir",
+   "grupo": "olho",
+   "tipo": "unipolar",
+   "neutro": 1.0,
+   "faixa_nova": [
+    0,
+    1
+   ],
+   "nomes": {
+    "pt": "Olho esq abrir",
+    "en": "Left eye open",
+    "ja": "左目 開閉"
+   },
+   "convencoes": {
+    "live2d": "ParamEyeLOpen"
+   },
+   "rastreamento": {
+    "fonte": "1 - eyeBlink do lado do personagem",
+    "inverter": true
+   },
+   "nota": "esquerdo do personagem (aparece à direita da tela, E03)"
+  },
+  {
+   "id": "olho_dir.abrir",
+   "grupo": "olho",
+   "tipo": "unipolar",
+   "neutro": 1.0,
+   "faixa_nova": [
+    0,
+    1
+   ],
+   "nomes": {
+    "pt": "Olho dir abrir",
+    "en": "Right eye open",
+    "ja": "右目 開閉"
+   },
+   "convencoes": {
+    "live2d": "ParamEyeROpen"
+   },
+   "rastreamento": {
+    "fonte": "1 - eyeBlink do lado do personagem",
+    "inverter": true
+   },
+   "nota": "direito do personagem"
+  },
+  {
+   "id": "olho.sorriso",
+   "grupo": "olho",
+   "tipo": "unipolar",
+   "neutro": 0.0,
+   "faixa_nova": [
+    0,
+    1
+   ],
+   "nomes": {
+    "pt": "Olho sorriso",
+    "en": "Eye smile",
+    "ja": "目 笑顔"
+   },
+   "convencoes": {
+    "live2d": "ParamEyeLSmile"
+   },
+   "rastreamento": {
+    "fonte": "cheekSquint (média)"
+   }
+  },
+  {
+   "id": "sobrancelha.altura",
+   "grupo": "sobrancelha",
+   "tipo": "bipolar",
+   "neutro": 0.0,
+   "faixa_nova": [
+    -1,
+    1
+   ],
+   "nomes": {
+    "pt": "Sobrancelha altura",
+    "en": "Brow height",
+    "ja": "眉 上下"
+   },
+   "convencoes": {
+    "live2d": "ParamBrowLY"
+   },
+   "rastreamento": {
+    "fonte": "browInnerUp - browDown (média)"
+   }
+  },
+  {
+   "id": "sobrancelha.forma",
+   "grupo": "sobrancelha",
+   "tipo": "bipolar",
+   "neutro": 0.0,
+   "faixa_nova": [
+    -1,
+    1
+   ],
+   "nomes": {
+    "pt": "Sobrancelha forma",
+    "en": "Brow form",
+    "ja": "眉 変形"
+   },
+   "convencoes": {
+    "live2d": "ParamBrowLForm"
+   }
+  },
+  {
+   "id": "boca.abrir",
+   "grupo": "boca",
+   "tipo": "unipolar",
+   "neutro": 0.0,
+   "faixa_nova": [
+    0,
+    1
+   ],
+   "nomes": {
+    "pt": "Boca abrir",
+    "en": "Mouth open",
+    "ja": "口 開閉"
+   },
+   "convencoes": {
+    "live2d": "ParamMouthOpenY"
+   },
+   "rastreamento": {
+    "fonte": "jawOpen"
+   }
+  },
+  {
+   "id": "boca.forma",
+   "grupo": "boca",
+   "tipo": "bipolar",
+   "neutro": 0.0,
+   "faixa_nova": [
+    -1,
+    1
+   ],
+   "nomes": {
+    "pt": "Boca forma",
+    "en": "Mouth form",
+    "ja": "口 変形"
+   },
+   "convencoes": {
+    "live2d": "ParamMouthForm"
+   },
+   "rastreamento": {
+    "fonte": "mouthSmile - mouthFrown (média)"
+   }
+  },
+  {
+   "id": "bochecha.rubor",
+   "grupo": "bochecha",
+   "tipo": "unipolar",
+   "neutro": 0.0,
+   "faixa_nova": [
+    0,
+    1
+   ],
+   "nomes": {
+    "pt": "Rubor",
+    "en": "Cheek blush",
+    "ja": "照れ"
+   },
+   "convencoes": {
+    "live2d": "ParamCheek"
+   }
+  },
+  {
+   "id": "respiracao",
+   "grupo": "corpo",
+   "tipo": "unipolar",
+   "neutro": 0.0,
+   "faixa_nova": [
+    0,
+    1
+   ],
+   "nomes": {
+    "pt": "Respiração",
+    "en": "Breath",
+    "ja": "呼吸"
+   },
+   "convencoes": {
+    "live2d": "ParamBreath"
+   },
+   "rastreamento": {
+    "fonte": "gerado (seno lento), não rastreado"
+   }
+  },
+  {
+   "id": "fisica.cabelo",
+   "grupo": "cabelo",
+   "tipo": "bipolar",
+   "neutro": 0.0,
+   "faixa_nova": [
+    -1,
+    1
+   ],
+   "nomes": {
+    "pt": "Cabelo balanço",
+    "en": "Hair sway",
+    "ja": "髪揺れ"
+   },
+   "convencoes": {
+    "live2d": "ParamHairFront"
+   },
+   "nota": "saída da física (F), não entrada"
+  }
+ ]
+}
