@@ -471,26 +471,23 @@ private bool sharedSurface(IncPSDLayer layer) {
 
 private float liveOpacity(IncPSDLayer layer, RasterMask plane) {
     if (layer.children.length == 0 || !sharedSurface(layer)) return -1;
-    ubyte factor = 255;
-    if (plane.coverage.length) {
-        // Preserve a varying field as one drawable in group space. A
-        // constant field still uses the cheaper uniform opacity path.
-        ubyte level = plane.coverage[0];
-        foreach (v; plane.coverage) {
-            if (v != level) {
-                plane.spatial = true;
-                return plane.opacity / 255.0f;
-            }
-        }
-        if (level && level < 255 && !plane.rect.defaultColor) factor = level;
+    if (!plane.coverage.length) {
+        float opacity = plane.opacity / 255.0f;
+        plane.opacity = 255;
+        return opacity;
     }
-    if (factor == 255 && plane.opacity == 255) return -1;
-    float opacity = (cast(float)factor * plane.opacity) / 65025.0f;
-    plane.opacity = 255;
-    if (factor != 255) {
-        foreach (ref v; plane.coverage) if (v) v = 255;
+    // Even a constant rectangle is spatial if its exterior differs.
+    // Baking it into each piece would move the cutout with the artwork.
+    plane.spatial = true;
+    ubyte level = plane.coverage[0];
+    foreach (v; plane.coverage)
+        if (v != level) return plane.opacity / 255.0f;
+    if (!plane.rect.defaultColor && level > 0 && level < 255) {
+        // Keep the existing editable group opacity and clip at the boundary.
+        plane.coverage[] = 255;
+        return (cast(float)level * plane.opacity) / 65025.0f;
     }
-    return opacity;
+    return plane.opacity / 255.0f;
 }
 
 // Draw last inside the composite. DestinationIn multiplies premultiplied

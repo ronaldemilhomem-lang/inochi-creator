@@ -51,6 +51,21 @@ def colored_pair(kind):
 
     blue = Image.new("RGBA", (side, side), (0, 0, 255, 255))
     red = Image.new("RGBA", blue.size, (255, 0, 0, 128))
+    if kind == "independent":
+        # Opposite exteriors and different opacities. Neither rectangle
+        # may follow its piece when the two siblings move independently.
+        def folder(name, left, opacity, level, outside):
+            record, _ = make_layer(name, kind=1, left=left, width=64, height=128, mask=True)
+            data = bytearray(record)
+            pos = data.index(b"8BIMnorm") + 8
+            data[pos] = opacity
+            data[pos+28] = outside
+            return bytes(data), pack("H", 0) + bytes([level]) * (64*128)
+        divider = make_layer("Divider", kind=3, width=0, height=0)
+        red.putalpha(255)
+        return make_psd([divider, divider, part("Blue", blue), folder("Back", 0, 128, 192, 0),
+                         divider, part("Red", red), folder("Group", 64, 192, 128, 255),
+                         make_layer("Outer", kind=1, width=0, height=0)], side, side)
     if kind == "reference":
         whole = Image.alpha_composite(blue, red)
         whole.putalpha(128)
@@ -240,7 +255,8 @@ def check_groups(root, exe):
     if not all(row["ok"] for row in results):
         raise RuntimeError("Falha ao compor as camadas coloridas.")
     pieces = read("colored-masked")
-    if set(pieces) != {"/Group", "/Group/Red", "/Group/Blue"} or pieces != read("colored-opacity"):
+    artwork = {k: v for k, v in pieces.items() if k != "/Group/Máscara PSD"}
+    if set(artwork) != {"/Group", "/Group/Red", "/Group/Blue"} or artwork != read("colored-opacity"):
         raise RuntimeError("A composição perdeu as peças ou alterou as texturas.")
     again = execute("colors-reopen", [dict(acao="abrir", arquivo=str(root/"colored-masked.inx")),
                     save("colored-again"), *capture("colored-again")])
@@ -431,6 +447,36 @@ def check_groups(root, exe):
             raise RuntimeError("Cores ou restauração incorretas entre subgrupos.")
         siblings[bg] = dict(exact_frames=len(suffixes), hierarchy=True, restored=True)
         print("siblings-check", bg, siblings[bg], flush=True)
-    return dict(siblings=siblings, paired=paired, offsets=offsets, edges=edges, variable=variable, motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
+    (root/"independent.psd").write_bytes(colored_pair("independent"))
+    steps = [load("independent"), save("independent"), *capture("independent")]
+    if not all(r["ok"] for r in execute("independent-import", steps)):
+        raise RuntimeError("Falha na importação de grupos independentes.")
+    nodes = read("independent")
+    if not {"/Outer/Back/Blue", "/Outer/Group/Red"} <= set(nodes):
+        raise RuntimeError("Subgrupos independentes perdidos.")
+    steps = [dict(acao="abrir", arquivo=str(root/"independent.inx")), *capture("independent-again")]
+    changes = [("front", False, 64, True), ("hidden", False, 0, False),
+               ("back", True, 64, True), ("reset", True, 0, True), ("both", False, 0, True)]
+    for label, back, dx, visible in changes:
+        steps += [dict(acao="pose_grupo_psd", x=dx, visivel=visible, fundo=back),
+                  dict(acao="esperar", quadros=5),
+                  dict(acao="capturar", arquivo=str(root/("independent-"+label+".rgba")))]
+    poses = execute("independent-motion", steps)
+    if not all(r["ok"] for r in poses):
+        raise RuntimeError("Falha ao mover subgrupos independentes.")
+    original = frame(root/"independent.rgba")
+    for label in ("again", "both"):
+        if not np.array_equal(original, frame(root/("independent-"+label+".rgba"))):
+            raise RuntimeError("Divergência ao reabrir ou restaurar os subgrupos.")
+    # Premultiplied source-over: 192 + (1 - 192/255) * 96 = 216.
+    samples = {}
+    for label, expected_alpha in [("again", [216, 96]), ("front", [96, 96]),
+                                  ("hidden", [96, 0]), ("back", [0, 0]), ("reset", [96, 0])]:
+        img = frame(root/("independent-"+label+".rgba"))
+        samples[label] = img[h//2, [w//2-40, w//2+40], 3].tolist()
+        print("independent-check", label, samples[label], flush=True)
+        if np.max(np.abs(np.array(samples[label])-expected_alpha)) > 2:
+            raise RuntimeError("Máscara ou opacidade aplicada fora do próprio grupo.")
+    return dict(independent=samples, siblings=siblings, paired=paired, offsets=offsets, edges=edges, variable=variable, motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
                 nested_overlap=True, reference_exact=True, reopen_exact=True,
                 colored_overlap=metrics, opacity_matches_mask=True, colored_reopen_exact=True)
