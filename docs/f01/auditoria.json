@@ -1,0 +1,57 @@
+{
+ "schema_version": 1,
+ "etapa": "F01",
+ "estado": "rascunho (etapa pendente no plano)",
+ "metodo": "Lacunas com trecho exato (tools/b05_desfazer.conferir). Efeitos medidos na réplica bit a bit do SimplePhysics da P09 (tools/p09/ivt_fisica.d, modo trilha).",
+ "decisoes_herdadas_p09": [
+  "arquivo antigo: física do Inochi2D sem mudança (modo compatível, réplica bit a bit)",
+  "runtime estendido: mesmos modelos em passo fixo de 1/240 s, âncora em reta no quadro, saída avançada até o fim do quadro",
+  "mola corrigida só como opção (ligada em nó novo, desligada em nó importado)",
+  "corrente XPBD como tipo de nó novo; Box2D e PBD fora"
+ ],
+ "modelo_de_tempo": {
+  "sdk": "h = min(deltaTime, 10); passos de 0,01 s e o resto; deltaTime = tempo atual − tempo do quadro anterior, pela função de tempo (editor: igGetTime; exportação: acumulador próprio)",
+  "sem_piso": "nada impede deltaTime negativo: vira um passo de RK4 para trás",
+  "teto": "10 s: até 1.000 passos num quadro depois de um engasgo",
+  "proposta": "relógio seguro (tools/f01_fisica.relogio): negativo vira 0, acima de 0,25 s vira 0,25 s, sempre com aviso; vale para o modo compatível no editor e para o passo fixo do runtime estendido"
+ },
+ "medidas_replica": {
+  "relogio_volta_502s": {
+   "pendulo_ancora_parada": "nada muda (equilíbrio)",
+   "pendulo_ancora_move_20px": "vira 152° no quadro e balança até 178° depois",
+   "mola_ancora_move_20px": "comprimento chega a 3,5·10¹⁴ px (explode)",
+   "controle_sem_volta": "11° no máximo, assenta"
+  },
+  "comprimento_zero": "239 de 239 passos desfeitos; o pêndulo fica na âncora e a mola fica parada enquanto a âncora anda 20 px"
+ },
+ "lacunas": [
+  {
+   "id": "exportacao-relogio-volta",
+   "arquivo": "source/creator/windows/videoexport.d",
+   "trecho": "inSetTimingFunc(&exportDeltaTime);",
+   "operacao": "Ao começar a exportar vídeo, a função de tempo passa a contar de 0, e o inUpdate seguinte dá deltaTime = 0 − (tempo do editor), negativo. O resetDrivers vem logo depois, mas o primeiro quadro ainda roda a física com esse passo para trás. Na réplica, se a pose do quadro 0 tira a âncora do lugar, o pêndulo vira 152° e a mola explode.",
+   "prioridade": "alta",
+   "proposta": "zerar o relógio sem passo negativo (chamar inUpdate duas vezes depois de trocar a função, ou usar o relógio seguro); confirmar no editor com a automação antes de corrigir"
+  },
+  {
+   "id": "inspetor-sem-aviso-de-instabilidade",
+   "arquivo": "source/creator/panels/inspector.d",
+   "trecho": "incDragFloat(\"damping_angle\", &node.angleDamping, adjustSpeed/100, 0, 5, \"%.2f\", ImGuiSliderFlags.NoRoundToFormat);",
+   "operacao": "As faixas do inspetor (frequência até 30 Hz, amortecimento até 5) aceitam combinações que travam ou explodem no modo compatível (ex.: mola de 20 Hz com amortecimento 2 a 60 FPS). Nada avisa.",
+   "prioridade": "média",
+   "proposta": "mostrar o aviso de tools/f01_fisica.avisos ao lado dos campos, sem mudar o arquivo (P09)"
+  },
+  {
+   "id": "comprimento-zero",
+   "arquivo": "source/creator/panels/inspector.d",
+   "trecho": "incDragFloat(\"length\", &node.length, adjustSpeed/100, 0, float.max, \"%.2f\", ImGuiSliderFlags.NoRoundToFormat);",
+   "operacao": "Comprimento 0 é aceito. Na réplica, todo passo dá número não finito e é desfeito: o nó congela, e a mola nem acompanha a âncora.",
+   "prioridade": "média",
+   "proposta": "mínimo de 1 px no campo e aviso ao abrir arquivo com comprimento 0"
+  }
+ ],
+ "fora_do_codigo": [
+  "o teto de 10 s e a falta de piso estão no SDK (SimplePhysics.updateDriver); a correção fica no relógio que o editor passa ao Inochi2D",
+  "a mola sem amortecimento ganha energia (achado da P09); o aviso aponta para a mola corrigida"
+ ]
+}
