@@ -334,6 +334,7 @@ private bool checkLayers(ref File input, ref PSD doc, bool[] masks) {
         enforce(!layer.vectorMask.length && layer.layerMask.length == (masks[index] ? 1 : 0),
                 "Máscara vetorial ou registro de máscara incompatível.");
         bool group = layer.type != LayerType.Any || layer.name == "</Layer set>" || layer.name == "</Layer group>";
+        // psd-d stores the negation of the clipping byte (true means base).
         if (applied)
             enforce(!group && layer.blendModeKey == BlendingMode.Normal && layer.clipping,
                     "Use camadas sem grupos, sem recorte e com mistura Normal para aplicar máscaras.");

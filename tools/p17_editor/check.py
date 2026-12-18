@@ -9,6 +9,45 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from a06_roundtrip import run_script, opener, texture_contents, texture_check, compare_rgba, SETTLE_FRAMES
 
 
+def raw_pair(root):
+    """Shift a 4x4 mask left and down. Outside it the coverage is zero."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests/p17"))
+    from test_preflight import make_layer, make_psd, pack, section
+    record, data = make_layer("RawMask", width=4, height=4, mask=True)
+    rect = section(pack("4iBBH", 0, 0, 4, 4, 0, 0, 0))
+    shifted = section(pack("4iBBH", 1, -1, 5, 3, 0, 0, 0))
+    if record.count(rect) != 1:
+        raise RuntimeError("Retângulo de teste ambíguo.")
+    values = bytes([0, 127, 128, 255] * 4)
+    data = data[:-34] + bytes([128] * 16) + bytes(2) + values
+    source = make_psd([(record.replace(rect, shifted), data)])
+    plain, pixels = make_layer("RawMask", width=4, height=4)
+    # Reference calculated independently: floor(128 * coverage / 255).
+    alpha = bytes(4) + bytes([63, 64, 128, 0] * 3)
+    (root/"raw.psd").write_bytes(source)
+    (root/"plain.psd").write_bytes(make_psd([(plain, pixels[:-16] + alpha)]))
+    return source
+
+
+def check_raw(root, exe):
+    source = raw_pair(root)
+    steps = []
+    for name in ("plain", "raw"):
+        steps.extend([dict(acao="importar_psd", arquivo=str(root/(name+".psd")), aceitar=True, pastas=True),
+                      dict(acao="salvar_como", arquivo=str(root/(name+".inx")))])
+    run = run_script(root/"app", exe, root/"raw-session", steps, 90, False)
+    print(json.dumps(run, ensure_ascii=False))
+    if (not run["concluido"] or run["exit_code"] != 0 or run["timeout"] or run["crashdumps"]
+            or len(run["passos"]) != 4 or not all(r["ok"] for r in run["passos"])):
+        raise RuntimeError("Falha no controle RAW.")
+    control = texture_contents(root/"plain.inx")[1]
+    actual = texture_contents(root/"raw.inx")[1]
+    if (len(control) != 1 or None in control or control != actual or
+            (root/"raw.psd").read_bytes() != source):
+        raise RuntimeError("Máscara RAW deslocada não corresponde à referência.")
+    return dict(shifted_raw_exact=True, texture_sha256=actual[0])
+
+
 def main():
     root = Path("build/native").resolve()
     exe = "inochi-creator-automacao.exe"
@@ -110,6 +149,18 @@ def main():
     checks = dict(textures=texture_check(baseline, second),
                   viewport=compare_rgba(a, b, first["largura"], first["altura"]),
                   identical=a == b, sha256_before=sha256(a).hexdigest(), sha256_after=sha256(b).hexdigest())
+    reference = run_script(root/"app", exe, root/"reference", [
+        dict(acao="abrir", arquivo=str(saved)), *capture("reference.rgba")], 180, False)
+    if (not reference["concluido"] or reference["exit_code"] != 0 or reference["timeout"]
+            or reference["crashdumps"] or len(reference["passos"]) != 3
+            or not all(r["ok"] for r in reference["passos"])):
+        raise RuntimeError("Falha ao abrir a referência.")
+    shot = reference["passos"][-1]
+    if (any(shot[k] != first[k] for k in ("largura", "altura", "limites"))
+            or (root/"reference.rgba").read_bytes() != a):
+        raise RuntimeError("A cena direta divergiu da cópia de referência.")
+    checks["reference_exact"] = True
+    checks["raw"] = check_raw(root, exe)
     log["comparacao"] = checks
     print(json.dumps(checks))
     (root/"report.json").write_text(json.dumps(log, ensure_ascii=False, indent=2), encoding="utf-8")
