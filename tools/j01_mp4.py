@@ -276,8 +276,9 @@ class Fila:
     """uma exportação de cada vez, numa linha própria. Estados: esperando, exportando, pronto,
     cancelado, sem_espaco, falhou."""
 
-    def __init__(self, exportador):
-        self.exportador = exportador         # (pedido, quadro, cancelar, ao_progredir) -> dict
+    def __init__(self, exportador, conferir=None):
+        self.exportador = exportador         # (pedido, quadro, cancelar, ao_progredir, extra) -> dict
+        self.conferir = conferir or conferir_espaco   # (pedido, uso) -> None ou SemEspaco
         self.itens: list[dict] = []
         self._trava = threading.Lock()
         self._tem = threading.Condition(self._trava)
@@ -289,7 +290,7 @@ class Fila:
         item = {"pedido": pedido, "quadro": quadro, "estado": "esperando", "progresso": 0.0, "cancelar": threading.Event(),
                 "historico": [], "extra": extra}
         try:
-            conferir_espaco(pedido, uso)
+            self.conferir(pedido, uso)
         except SemEspaco as e:
             item.update(estado="sem_espaco", motivo=str(e))
         with self._tem:

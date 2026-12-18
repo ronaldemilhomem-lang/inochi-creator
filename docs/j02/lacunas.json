@@ -1,0 +1,31 @@
+{
+ "schema_version": 1,
+ "etapa": "J02",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "gif-sem-paleta-nem-transparencia",
+   "arquivo": "source/creator/io/videoexport.d",
+   "trecho": "\"-pix_fmt\", settings.transparency ? \"yuva420p\" : \"yuv420p\",",
+   "operacao": "Para .gif, o editor pede yuva420p, que o encoder gif não aceita; o FFmpeg cai sozinho no bgr8 (256 cores fixas, 3-3-2 bits) e o fundo transparente vira preto opaco. Não há paleta da animação.",
+   "prioridade": "alta",
+   "proposta": "duas passadas: palettegen (stats_mode=full, reserve_transparent) sobre todos os quadros e paletteuse com alpha_threshold"
+  },
+  {
+   "id": "gif-sem-repeticao",
+   "arquivo": "source/creator/windows/videoexport.d",
+   "trecho": "igDragInt(__(\"Loops\"), &loops, 1, 0, int.max);",
+   "operacao": "\"Loops\" só repete a animação dentro do arquivo (mais quadros); não há escolha de quantas vezes o GIF toca (bloco NETSCAPE2.0).",
+   "prioridade": "média",
+   "proposta": "repetir: sempre, N vezes ou uma vez só, gravado com -loop e conferido lendo o arquivo"
+  },
+  {
+   "id": "gif-qps-sem-limite",
+   "arquivo": "source/creator/windows/videoexport.d",
+   "trecho": "igDragInt(__(\"Framerate\"), &framerate, 1, -1, 240);",
+   "operacao": "Aceita até 240 qps também para GIF. O atraso do GIF é em centésimos e os navegadores tratam menos de 2 cs como 10 cs: um GIF a 60 qps toca 6 vezes mais devagar.",
+   "prioridade": "média",
+   "proposta": "GIF até 50 qps; acima, desce para 50 com aviso e menos quadros"
+  }
+ ]
+}

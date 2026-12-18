@@ -146,6 +146,8 @@ jobs:
         run: python tools/i06_saida.py
       - name: J01 (rascunho) - regras do MP4, estimativa e fila
         run: python tools/j01_mp4.py
+      - name: J02 (rascunho) - regras do GIF (qps, atrasos, fosco)
+        run: python tools/j02_gif.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
@@ -1767,6 +1769,13 @@ jobs:
           python tools/j01_mp4.py --ffmpeg $env:P18_FFMPEG --ffprobe $env:P18_FFPROBE @leitor --work "${{ runner.temp }}/j01" --output artifacts/j01-mp4.json
           $rc = $LASTEXITCODE
           Write-Output "===== artifacts/j01-mp4.json"; Get-Content artifacts/j01-mp4.json
+          exit $rc
+      - name: J02 (rascunho) - GIF com o FFmpeg LGPL (paleta, repeticao, transparencia, fila)
+        shell: pwsh
+        run: |
+          python tools/j02_gif.py --ffmpeg $env:P18_FFMPEG --ffprobe $env:P18_FFPROBE --work "${{ runner.temp }}/j02" --output artifacts/j02-gif.json
+          $rc = $LASTEXITCODE
+          Write-Output "===== artifacts/j02-gif.json"; Get-Content artifacts/j02-gif.json
           exit $rc
       - name: Guardar relatorio da P18 (cancelamento)
         if: always()
