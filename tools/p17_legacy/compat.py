@@ -118,4 +118,5 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     parser.add_argument("--apply-masks", action="store_true", required=True,
                         help="Aplica máscaras ao alfa da cópia. Elas deixam de ser editáveis na cópia.")
-    print(json.dumps(convert(**{k: v for k, v in vars(parser.parse_args()).items() if k != "apply_masks"})))
+    args = parser.parse_args()
+    print(json.dumps(convert(args.source, args.target, args.reader)))

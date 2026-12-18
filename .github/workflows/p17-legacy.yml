@@ -31,11 +31,12 @@ jobs:
         shell: pwsh
         run: |
           . ./tools/windows_environment.ps1
-          ldc2 -i=psd -I.deps/psd-d/source -boundscheck=on -of=reader.exe tools/p17_legacy/read_layers.d
+          python tools/p17_legacy/build.py
       - if: runner.os == 'Linux'
-        run: ldc2 -i=psd -I.deps/psd-d/source -boundscheck=on -of=reader.exe tools/p17_legacy/read_layers.d
+        run: python tools/p17_legacy/build.py
       - run: python -m pip install numpy==2.3.5 Pillow==13.0.0
       - run: npm install --prefix tools/p17 --no-audit --no-fund --save-exact ag-psd@34.2.6
+      - run: python tools/p17_legacy/test_compat.py
       - run: python tools/p17/roundtrip_4k.py build/native
       - run: python tools/p17_legacy/compat.py build/native/roundtrip-4k.psd build/native/copy.psd reader.exe --apply-masks
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
