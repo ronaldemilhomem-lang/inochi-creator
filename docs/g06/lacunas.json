@@ -1,0 +1,15 @@
+{
+ "schema_version": 1,
+ "etapa": "G06",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "boca-so-a-mao",
+   "arquivo": "source/creator/panels/parameters.d",
+   "trecho": "incAnimationKeyframeAdd(param, 0, param.value.vector[0]);",
+   "operacao": "O editor não tem sincronização labial: a única forma de animar a boca numa fala é mexer no parâmetro e pôr chave quadro a quadro. Não importa trilha do Rhubarb nem de outro método, e não há trilha de visemas para corrigir.",
+   "prioridade": "alta",
+   "proposta": "trilha de visemas na linha do tempo (tools/g06_visemas.Trilha) gerada por energia + bilabial (padrão, P16) ou Rhubarb (+30 ms), editável e desfazível, convertida em boca.abrir/boca.forma (ids da G04) por quadro ou como curvas da G03"
+  }
+ ]
+}
