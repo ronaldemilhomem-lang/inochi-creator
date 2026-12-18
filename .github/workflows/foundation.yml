@@ -126,6 +126,8 @@ jobs:
         run: python tools/h02_gerador.py
       - name: H03 (rascunho) - validar estrutura do modelo
         run: python tools/h03_estrutura.py
+      - name: H04 (rascunho) - detectar distorcao (inversao, alongamento, simetria)
+        run: python tools/h04_distorcao.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
