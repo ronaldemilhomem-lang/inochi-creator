@@ -114,6 +114,8 @@ jobs:
         run: python tools/g02_chaves.py
       - name: G03 (rascunho) - curvas iguais a P08, tangentes e limites de valor
         run: python tools/g03_curvas.py
+      - name: G04 (rascunho) - formato ivtmov, mapeamento entre modelos, camadas e busca
+        run: python tools/g04_movimentos.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
