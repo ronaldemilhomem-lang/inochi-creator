@@ -637,3 +637,35 @@ de dois pixels da borda do retângulo visível. O desvio máximo foi 6/255 e
 o SSIM por blocos foi 0,999993. O teste aninhado confirmou a importação
 das três texturas, sem comparação visual específica desse caso sobreposto.
 [Resultados e hashes](sobreposicao-50276314450.json).
+
+### Opacidade dinâmica durante o movimento
+
+Selecione a opção de preservar pastas na importação. O editor cria um
+nó Composite para um grupo de peças diretas com opacidade reduzida, desde
+que nenhuma máscara ou atenuação de grupo ancestral esteja em aplicação.
+O renderizador desenha as peças no quadro atual e aplica a opacidade ao
+resultado. Uma máscara com um único nível positivo de cobertura e fundo
+preto também pode fornecer esse fator uniforme. Os recortes binários
+continuam gravados nas peças e se movem com elas.
+
+O editor não cria superfícies de composição aninhadas. Quando a árvore
+é achatada, o grupo contém subgrupos ou há atenuação externa, a compensação
+estática descrita acima continua disponível. As variações espaciais das
+máscaras permanecem incorporadas às texturas. A nova lógica vale para
+novas importações, sem reconstruir dados de INX anteriores.
+
+Na [execução Windows 50278935940](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/50278935940),
+o editor reabriu projetos com máscara uniforme e opacidade de grupo em
+128/255. A automação moveu a peça vermelha em quatro posições, ocultou-a
+e restaurou a pose inicial. As seis capturas coincidiram byte a byte entre
+os dois projetos. O centro azul revelado apresentou RGBA pré-multiplicado
+(0, 0, 128, 128). A imagem inicial foi restaurada integralmente em ambos.
+O ensaio altera a transformação no laço do editor e não testa a reprodução
+de uma trilha de animação.
+
+Na comparação estática com a referência composta previamente, 99,6975% dos
+631.813 pixels ficaram na tolerância de 4/255, contra 99,899% na versão
+anterior. Os 1.911 pixels fora da tolerância ficaram na faixa de dois
+pixels em torno da borda do retângulo. O desvio máximo foi 17/255.
+O SSIM por blocos foi 0,999953. A verificação 4K separada também passou.
+[Resultados e hashes](dinamica-50278935940.json).
