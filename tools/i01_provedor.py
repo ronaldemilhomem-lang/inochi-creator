@@ -316,9 +316,10 @@ class Gerente:
 
 # ------------------------------------------------------------------ para os ids do catálogo (H01)
 
-def para_catalogo(a: dict, espelhar: bool = True) -> dict[str, float]:
+def para_catalogo(a: dict, espelhar: bool = True, escalas: dict | None = None) -> dict[str, float]:
     """canais -> valores dos ids da H01 em -1..1 (bipolar) ou 0..1 (unipolar). Id sem fonte no
-    pacote fica de fora (não vira neutro)."""
+    pacote fica de fora (não vira neutro). escalas: graus que chegam ao fim do parâmetro por eixo
+    da cabeça (a calibração da I02); sem elas, as do catálogo."""
     c = a["canais"]
     cat = {p["id"]: p for p in h1.carregar()["parametros"]}
     lado = {"esq": "Right", "dir": "Left"} if espelhar else {"esq": "Left", "dir": "Right"}
@@ -333,6 +334,9 @@ def para_catalogo(a: dict, espelhar: bool = True) -> dict[str, float]:
         return None if v is None else min(max(v, lo), hi)
 
     esc = {i: (cat[i].get("rastreamento") or {}).get("escala_graus") for i in cat}
+    if escalas:
+        esc.update({"cabeca.angulo_x": escalas["giro"], "cabeca.angulo_y": escalas["aceno"],
+                    "cabeca.angulo_z": escalas["inclinacao"]})
     if "cabeca.giro" in c:
         out["cabeca.angulo_x"] = preso(s * c["cabeca.giro"] / esc["cabeca.angulo_x"])
     if "cabeca.aceno" in c:
