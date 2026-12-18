@@ -1,0 +1,59 @@
+{
+  "run": 50276314450,
+  "commit": "c2f6606f43b15510d087d6db6d28f2005eb47017",
+  "platform": "windows-2022",
+  "groups": {
+    "paths": [
+      "/Fora",
+      "/Rosto",
+      "/Rosto/Cabelo",
+      "/Rosto/Olhos",
+      "/Rosto/Olhos/Iris"
+    ],
+    "textures": 3,
+    "inherited_visibility": true,
+    "nested_overlap": true,
+    "reference_exact": true,
+    "reopen_exact": true,
+    "colored_overlap": {
+      "comparavel": true,
+      "largura": 917,
+      "altura": 689,
+      "pixels_dentro_4": 0.99899,
+      "ssim_blocos_8": 0.999993,
+      "fracao_nao_transparente": 0.1621,
+      "identico": false,
+      "aprovado": true
+    },
+    "opacity_matches_mask": true,
+    "colored_reopen_exact": true
+  },
+  "comparison": {
+    "total": 631813,
+    "outside_tolerance": 638,
+    "max_delta": 6,
+    "outside_edge": 0,
+    "center": [
+      [
+        64,
+        0,
+        63,
+        128
+      ],
+      [
+        64,
+        0,
+        64,
+        128
+      ]
+    ],
+    "box": [
+      298,
+      185,
+      617,
+      504
+    ]
+  },
+  "sha256_masked_opacity_again": "5609d571fb61280da1993f485bee0d479079a5ed5240378850c014660d335861",
+  "sha256_reference": "8a7fe800a30ad70ed41f9e505982d69dba7f89f947317124bdab85c948d55f08"
+}

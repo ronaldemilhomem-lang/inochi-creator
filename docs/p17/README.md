@@ -578,7 +578,7 @@ preto e pixels semitransparentes. O cancelamento e a rejeição de máscara
 invertida mantiveram o projeto aberto. A CI usa o conversor externo só
 para produzir a referência. [Resultados](editor-50270229046.json).
 
-### Máscaras de grupos e subgrupos
+### Máscaras de grupos e subgrupos (primeira versão)
 
 Para manter a árvore do PSD, escolha preservar a estrutura de pastas.
 A máscara da peça é aplicada primeiro, seguida pelas máscaras dos grupos
@@ -588,7 +588,7 @@ Mover uma peça depois move também o recorte aplicado. Guarde o PSD para
 editar as máscaras. Sem as pastas, os descendentes de um grupo oculto
 herdam a invisibilidade.
 
-O caminho com máscaras admite peças em modo Normal e grupos em Normal ou
+A primeira versão admitia peças em modo Normal e grupos em Normal ou
 Pass Through com opacidade de 100%, sem máscaras de recorte. Mantêm-se os
 limites de RGB8 e máscaras raster simples RAW/RLE. O limite de profundidade
 é 64. O orçamento de 64 milhões de pixels inclui máscaras de grupos e
@@ -598,7 +598,7 @@ Uma máscara de grupo com cobertura intermediária sobre vários pixels de
 peças sobrepostas precisa ser aplicada depois da composição. Multiplicar
 o alfa das peças separadamente mudaria o resultado. Ao encontrar duas
 peças com alfa positivo no mesmo ponto de cobertura parcial, inclusive
-em peças ocultas, o editor interrompe a importação antes da troca de
+em peças ocultas, a primeira versão interrompia a importação antes da troca de
 projeto. A restrição não se aplica à cobertura preta ou branca.
 
 A [execução Windows](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/50272867654)
@@ -608,3 +608,32 @@ caminhos e as texturas, a peça externa, a visibilidade ao remover as
 pastas e a recusa por sobreposição. As três capturas RGBA de 917 × 689
 tiveram o mesmo [SHA-256](grupos-50272867654.json). O teste 4K separado
 com doze camadas também passou.
+
+### Composição de peças sobrepostas e opacidade parcial de grupos
+
+O editor agora importa áreas de cobertura intermediária com várias peças.
+A opacidade do grupo é combinada com sua máscara, inclusive nos níveis
+aninhados. A opacidade também funciona sem máscara. Mantêm-se as restrições
+de mistura Normal nas peças, Normal ou Pass Through nos grupos e ausência
+de recorte. As peças permanecem separadas quando o usuário mantém as pastas.
+
+A compensação é calculada na pose de importação. Com cobertura efetiva m,
+alfa acumulado f das peças à frente e alfa da peça a, o alfa gravado é
+a × m × (1 − f) / (1 − m × f). Os extremos de cobertura 0 e 1 são
+tratados diretamente. A opacidade individual participa do cálculo de f.
+Peças ocultas não o aumentam. A cobertura acumulada usa 16 bits em blocos
+de 32 × 32 e até 64 milhões de posições simultâneas. As texturas usam
+alfa de 8 bits. A conversão pode atenuar ou zerar pixels encobertos.
+Mover, reordenar ou ocultar peças depois não recalcula essa compensação.
+Conserve o PSD para editar a composição original.
+
+Na [execução Windows 50276314450](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/50276314450)
+a cena com uma peça vermelha semitransparente sobre uma azul permaneceu
+idêntica entre máscara 128/255, opacidade de grupo 128/255 e reabertura
+do INX. A referência foi composta separadamente com Pillow antes de aplicar
+a transparência. Na captura de 917 × 689, 638 de 631.813 pixels excederam
+a tolerância de quatro níveis por canal. Todos estavam na faixa interna
+de dois pixels da borda do retângulo visível. O desvio máximo foi 6/255 e
+o SSIM por blocos foi 0,999993. O teste aninhado confirmou a importação
+das três texturas, sem comparação visual específica desse caso sobreposto.
+[Resultados e hashes](sobreposicao-50276314450.json).
