@@ -92,6 +92,11 @@ class IncPSDLayer {
     }
 }
 
+private bool endsGroup(ref Layer layer) {
+    return layer.type == LayerType.SectionDivider ||
+        layer.name == "</Layer set>" || layer.name == "</Layer group>";
+}
+
 IncPSDLayer[] incPSDBuildLayerLayout(PSD document) {
     IncPSDLayer[] outLayers;
 
@@ -99,7 +104,7 @@ IncPSDLayer[] incPSDBuildLayerLayout(PSD document) {
     int index = 0;
     foreach_reverse(layer; document.layers) {
         index--;
-        if (layer.name == "</Layer set>" || layer.name == "</Layer group>") {
+        if (endsGroup(layer)) {
             if (groupStack.length == 1) {
 
                 outLayers ~= groupStack[$-1];
@@ -117,13 +122,16 @@ IncPSDLayer[] incPSDBuildLayerLayout(PSD document) {
 
         IncPSDLayer curLayer = new IncPSDLayer(
             layer, 
-            !layer.type == LayerType.Any, 
+            layer.type != LayerType.Any,
             groupStack.length > 0 ? groupStack[$-1] : null,
             index
         );
 
         // Add output layers in
-        if (curLayer.isLayerGroup) groupStack ~= curLayer;
+        if (curLayer.isLayerGroup) {
+            enforce(groupStack.length < 64, "Grupos PSD excedem 64 níveis.");
+            groupStack ~= curLayer;
+        }
         else if (groupStack.length > 0) {
             groupStack[$-1].children ~= curLayer;
         } else {
@@ -277,11 +285,14 @@ private bool[] maskRecords(ref File input) {
     return masked;
 }
 
-private void extractWithMask(ref File input, ref Layer layer) {
-    if (!layer.layerMask.length) {
-        layer.extractLayerImage();
-        return;
-    }
+private class RasterMask {
+    LayerMask rect;
+    ubyte[] coverage;
+    bool[] occupied;
+}
+
+private RasterMask readMask(ref File input, ref Layer layer, bool group) {
+    if (!layer.layerMask.length) return null;
     auto mask = layer.layerMask[0];
     auto mw = cast(size_t)(mask.right - mask.left);
     auto mh = cast(size_t)(mask.bottom - mask.top);
@@ -305,7 +316,17 @@ private void extractWithMask(ref File input, ref Layer layer) {
         }
     }
     layer.channels = colors;
-    layer.extractLayerImage();
+    auto result = new RasterMask;
+    result.rect = mask;
+    result.coverage = coverage;
+    if (group) result.occupied = new bool[coverage.length];
+    return result;
+}
+
+private void applyMask(ref Layer layer, RasterMask plane) {
+    auto mask = plane.rect;
+    auto mw = cast(size_t)(mask.right - mask.left);
+    auto mh = cast(size_t)(mask.bottom - mask.top);
     auto width = cast(size_t)layer.width;
     foreach (y; 0 .. cast(size_t)layer.height) {
         auto my = cast(long)layer.top - mask.top + cast(long)y;
@@ -313,8 +334,18 @@ private void extractWithMask(ref File input, ref Layer layer) {
             auto mx = cast(long)layer.left - mask.left + cast(long)x;
             auto alpha = (y * width + x) * 4 + 3;
             ubyte value = mask.defaultColor;
-            if (mx >= 0 && my >= 0 && mx < mw && my < mh)
-                value = coverage[cast(size_t)my * mw + cast(size_t)mx];
+            if (!layer.data[alpha]) continue;
+            if (mx >= 0 && my >= 0 && mx < mw && my < mh) {
+                auto index = cast(size_t)my * mw + cast(size_t)mx;
+                value = plane.coverage[index];
+                // Binary coverage distributes over compositing. Fractional
+                // coverage only does when at most one piece contributes.
+                if (plane.occupied.length && value != 0 && value != 255) {
+                    enforce(!plane.occupied[index],
+                        "Peças sobrepostas em área semitransparente da máscara do grupo. O projeto foi mantido.");
+                    plane.occupied[index] = true;
+                }
+            }
             layer.data[alpha] = cast(ubyte)(layer.data[alpha] * value / 255);
         }
     }
@@ -333,18 +364,40 @@ private bool checkLayers(ref File input, ref PSD doc, bool[] masks) {
     foreach (index, ref layer; doc.layers) {
         enforce(!layer.vectorMask.length && layer.layerMask.length == (masks[index] ? 1 : 0),
                 "Máscara vetorial ou registro de máscara incompatível.");
-        bool group = layer.type != LayerType.Any || layer.name == "</Layer set>" || layer.name == "</Layer group>";
+        bool group = layer.type != LayerType.Any || endsGroup(layer);
+        if (endsGroup(layer)) {
+            enforce(!masks[index], "Divisor de grupo com máscara inválida.");
+            continue;
+        }
         // psd-d stores the negation of the clipping byte (true means base).
-        if (applied)
-            enforce(!group && layer.blendModeKey == BlendingMode.Normal && layer.clipping,
-                    "Use camadas sem grupos, sem recorte e com mistura Normal para aplicar máscaras.");
-        if (group) continue;
+        if (applied) {
+            enforce(layer.clipping && (layer.blendModeKey == BlendingMode.Normal ||
+                    (group && layer.blendModeKey == BlendingMode.PassThrough)),
+                    "Use mistura Normal e camadas sem recorte para aplicar máscaras.");
+            enforce(!group || layer.opacity == 255, "A opacidade do grupo deve ser 100% para aplicar máscaras.");
+        }
         if (masks[index]) {
             auto m = layer.layerMask[0];
             long mw = cast(long)m.right - m.left;
             long mh = cast(long)m.bottom - m.top;
             enforce(mw > 0 && mh > 0 && mw <= 30000 && mh <= 30000, "Dimensões de máscara inválidas.");
             total += mw * mh;
+        }
+        if (group) {
+            enforce(total <= 64_000_000, "Máscaras excedem o limite de pixels.");
+            bool found;
+            foreach (ch; layer.channels) {
+                if (ch.type != -2) {
+                    enforce(ch.type >= -1 && ch.type <= 2, "Canal de grupo incompatível.");
+                    continue;
+                }
+                enforce(!found && ch.dataLength >= 2 &&
+                        cast(ulong)ch.fileOffset + ch.dataLength <= input.size,
+                        "Máscara de grupo duplicada ou truncada.");
+                found = true;
+            }
+            enforce(found == masks[index], "Canal de máscara de grupo inconsistente.");
+            continue;
         }
         auto w = cast(long)layer.right - layer.left;
         auto h = cast(long)layer.bottom - layer.top;
@@ -432,7 +485,14 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
         vec2i docCenter = vec2i(doc.width/2, doc.height/2);
         Puppet puppet = new ExPuppet();
 
-        void recurseAdd(Node n, IncPSDLayer layer) {
+        RasterMask[] parents;
+        ulong visits;
+        void recurseAdd(Node n, IncPSDLayer layer, bool visible = true) {
+            auto plane = readMask(input, layer.psdLayerRef, layer.isLayerGroup);
+            bool shown = (layer.psdLayerRef.flags & LayerFlags.Visible) == 0;
+            bool pushed = layer.isLayerGroup && plane !is null;
+            if (pushed) parents ~= plane;
+            scope(exit) if (pushed) parents.length--;
             
             Node child;
             if (layer.isLayerGroup) {
@@ -444,7 +504,12 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                 }
             } else {
                 
-                extractWithMask(input, layer.psdLayerRef);
+                layer.psdLayerRef.extractLayerImage();
+                visits += cast(ulong)layer.psdLayerRef.width * layer.psdLayerRef.height *
+                          (parents.length + (plane !is null ? 1 : 0));
+                enforce(visits <= 256_000_000, "Máscaras aninhadas excedem o limite de processamento.");
+                if (plane !is null) applyMask(layer.psdLayerRef, plane);
+                foreach_reverse (parent; parents) applyMask(layer.psdLayerRef, parent);
                 inTexPremultiply(layer.psdLayerRef.data);
                 auto tex = new Texture(layer.psdLayerRef.data, layer.psdLayerRef.width, layer.psdLayerRef.height);
                 ExPart part = incCreateExPart(tex, null, layer.name);
@@ -464,7 +529,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                 );
 
 
-                part.enabled = (layer.psdLayerRef.flags & LayerFlags.Visible) == 0;
+                part.enabled = shown && visible;
                 part.opacity = (cast(float)layer.psdLayerRef.opacity)/255;
                 part.blendingMode = layer.blendMode;
 
@@ -472,6 +537,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
             }
 
             if (child) {
+                if (layer.isLayerGroup) child.enabled = shown && visible;
                 child.name = layer.name;
                 child.zSort = -(cast(float)layer.index);
                 child.reparent(n, 0);
@@ -492,7 +558,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                     } else {
 
                         // Non-composite child iteration
-                        recurseAdd(n, sublayer);
+                        recurseAdd(n, sublayer, visible && shown);
                     }
                 }
             }

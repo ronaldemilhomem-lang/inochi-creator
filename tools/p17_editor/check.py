@@ -161,6 +161,8 @@ def main():
         raise RuntimeError("A cena direta divergiu da cópia de referência.")
     checks["reference_exact"] = True
     checks["raw"] = check_raw(root, exe)
+    from groups import check_groups
+    checks["groups"] = check_groups(root, exe)
     log["comparacao"] = checks
     print(json.dumps(checks))
     (root/"report.json").write_text(json.dumps(log, ensure_ascii=False, indent=2), encoding="utf-8")
