@@ -239,6 +239,15 @@ def check_groups(root, exe):
                 or abs(outside - (128 if bg == "white" else 0)) > 2
                 or initial[yy,samples[-1],0] < 125 or moved[-1][yy,samples[-1],0] > 1):
             raise RuntimeError("Cobertura variável incorreta durante movimento.")
-    return dict(variable=variable, motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
+    # Both masks fully cover the two initial pieces. The outside fill must
+    # not tint the silhouette while no part extends beyond the field.
+    black = frame(root/"field-black.rgba")
+    white = frame(root/"field-white.rgba")
+    delta = np.abs(black-white).max(axis=2)
+    edges = dict(max_delta=int(delta.max()), over_four=int(np.count_nonzero(delta > 4)))
+    print("field-edges", edges, flush=True)
+    if edges["over_four"]:
+        raise RuntimeError("Fundo externo contaminou o limite da máscara.")
+    return dict(edges=edges, variable=variable, motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
                 nested_overlap=True, reference_exact=True, reopen_exact=True,
                 colored_overlap=metrics, opacity_matches_mask=True, colored_reopen_exact=True)

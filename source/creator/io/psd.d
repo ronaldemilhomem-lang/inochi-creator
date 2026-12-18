@@ -428,11 +428,31 @@ private void attachCoverage(Composite surface, RasterMask plane, vec2i center, s
     int w = m.right - m.left;
     int h = m.bottom - m.top;
     bool white = m.defaultColor == 255;
-    auto rgba = new ubyte[plane.coverage.length * 4];
-    foreach (i, v; plane.coverage)
-        rgba[i*4+3] = white ? cast(ubyte)(255-v) : v;
-    auto tex = new Texture(rgba, w, h);
-    auto field = incCreateExPart(tex, null, "Máscara PSD");
+    // The sampler blends with transparent black outside a texture. Pad the
+    // field by one replicated texel so that an already filtered silhouette
+    // does not receive a second fade. Keep the mesh at the PSD rectangle.
+    import std.algorithm.comparison : clamp;
+    int tw = w + 2, th = h + 2;
+    enforce(cast(ulong)tw * th <= 64_000_000, "Máscara excede o limite com margem.");
+    auto rgba = new ubyte[cast(size_t)tw * th * 4];
+    foreach (y; 0 .. th) {
+        auto row = clamp(y-1, 0, h-1) * w;
+        foreach (x; 0 .. tw) {
+            ubyte v = plane.coverage[row + clamp(x-1, 0, w-1)];
+            rgba[(y*tw+x)*4+3] = white ? cast(ubyte)(255-v) : v;
+        }
+    }
+    auto tex = new Texture(rgba, tw, th);
+    float u = 1.0f/tw, v0 = 1.0f/th;
+    float left = -(w/2), top = -(h/2);
+    MeshData mesh = MeshData([
+        vec2(left, top), vec2(left, top+h),
+        vec2(left+w, top), vec2(left+w, top+h)
+    ], [
+        vec2(u, v0), vec2(u, 1-v0), vec2(1-u, v0), vec2(1-u, 1-v0)
+    ], [0, 1, 2, 2, 1, 3]);
+    auto field = new ExPart(mesh, [tex], null);
+    field.name = "Máscara PSD";
     field.layerPath = path ~ "/Máscara PSD";
     field.blendingMode = white ? BlendMode.SliceFromLower : BlendMode.DestinationIn;
     field.localTransform.translation = vec3(
