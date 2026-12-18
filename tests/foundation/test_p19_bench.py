@@ -79,7 +79,8 @@ class Analise(unittest.TestCase):
         self.assertEqual(m["M02_cpu_p95_minimo"]["resultado"], "aprovada")
         self.assertEqual(m["M03_memoria_editor_mb"]["sessoes_com_dado"], "2/3")
         self.assertEqual(m["M03_memoria_editor_mb"]["resultado"], "inconclusiva")
-        self.assertEqual(m["M03_crescimento_mb_h"]["resultado"], "aprovada")
+        self.assertEqual(m["M03_crescimento_mb_h"]["resultado"], "inconclusiva")
+        self.assertEqual(m["M03_crescimento_mb_h"]["sessoes_com_dado"], "2/3")
         c = analise.combinar([s1] + boas)
         self.assertIsNone(c["rastreio_fps"])
         self.assertEqual(c["editor_fps"]["sessoes"], "2/3")
@@ -91,7 +92,8 @@ class Analise(unittest.TestCase):
                          "inconclusiva")
         analise.combinar([{}, {"editor": None}])
         vazia = analise.sessao({}, [], {})
-        self.assertEqual(len(vazia["faltou"]), 3)
+        self.assertEqual(len(vazia["faltou"]), 4)
+        self.assertIn("rastreamento sem latência", vazia["faltou"])
 
     def test_parcial_gravado(self):
         import tempfile
@@ -147,3 +149,4 @@ class Roteiro(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
