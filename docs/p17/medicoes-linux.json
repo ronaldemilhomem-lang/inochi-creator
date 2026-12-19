@@ -1,0 +1,239 @@
+{
+  "layers": [
+    {
+      "fixture": "camadas",
+      "writer": "ag-psd",
+      "reader": "ag-psd",
+      "sha256": "2d8a1b057391ca0aa4c486b620d93b01143990b61b4ac6b0301463c0ce7de5cf",
+      "differences": []
+    },
+    {
+      "fixture": "camadas",
+      "writer": "ag-psd",
+      "reader": "photoshopapi",
+      "sha256": "2d8a1b057391ca0aa4c486b620d93b01143990b61b4ac6b0301463c0ce7de5cf",
+      "differences": []
+    },
+    {
+      "fixture": "camadas",
+      "writer": "ag-psd",
+      "reader": "psd-sdk",
+      "sha256": "2d8a1b057391ca0aa4c486b620d93b01143990b61b4ac6b0301463c0ce7de5cf",
+      "differences": []
+    },
+    {
+      "fixture": "camadas",
+      "writer": "ag-psd",
+      "reader": "gimp",
+      "sha256": "2d8a1b057391ca0aa4c486b620d93b01143990b61b4ac6b0301463c0ce7de5cf",
+      "differences": []
+    },
+    {
+      "fixture": "camadas",
+      "writer": "photoshopapi",
+      "reader": "ag-psd",
+      "sha256": "004d1a1ba809f46cf503d1936f44a6c4bba733150cc326c3392f79e25c41e77f",
+      "differences": [
+        "layer[2].left",
+        "layer[2].top"
+      ]
+    },
+    {
+      "fixture": "camadas",
+      "writer": "photoshopapi",
+      "reader": "photoshopapi",
+      "sha256": "004d1a1ba809f46cf503d1936f44a6c4bba733150cc326c3392f79e25c41e77f",
+      "differences": [
+        "layer[2].left",
+        "layer[2].top"
+      ]
+    },
+    {
+      "fixture": "camadas",
+      "writer": "photoshopapi",
+      "reader": "psd-sdk",
+      "sha256": "004d1a1ba809f46cf503d1936f44a6c4bba733150cc326c3392f79e25c41e77f",
+      "differences": [
+        "layer[2].left",
+        "layer[2].top"
+      ]
+    },
+    {
+      "fixture": "camadas",
+      "writer": "photoshopapi",
+      "reader": "gimp",
+      "sha256": "004d1a1ba809f46cf503d1936f44a6c4bba733150cc326c3392f79e25c41e77f",
+      "differences": [
+        "layer[2].left",
+        "layer[2].top"
+      ]
+    },
+    {
+      "fixture": "limites",
+      "writer": "ag-psd",
+      "reader": "ag-psd",
+      "sha256": "347649babc87814d425d6753be2c771484ec86b1f603f1e5c95c11cb760ae4cd",
+      "differences": []
+    },
+    {
+      "fixture": "limites",
+      "writer": "ag-psd",
+      "reader": "photoshopapi",
+      "sha256": "347649babc87814d425d6753be2c771484ec86b1f603f1e5c95c11cb760ae4cd",
+      "differences": []
+    },
+    {
+      "fixture": "limites",
+      "writer": "ag-psd",
+      "reader": "psd-sdk",
+      "sha256": "347649babc87814d425d6753be2c771484ec86b1f603f1e5c95c11cb760ae4cd",
+      "differences": []
+    },
+    {
+      "fixture": "limites",
+      "writer": "ag-psd",
+      "reader": "gimp",
+      "sha256": "347649babc87814d425d6753be2c771484ec86b1f603f1e5c95c11cb760ae4cd",
+      "differences": [
+        "layer[2].name"
+      ]
+    },
+    {
+      "fixture": "limites",
+      "writer": "photoshopapi",
+      "reader": "ag-psd",
+      "sha256": "090b96ee517352f06bab81feac397cbb916559077ee532056d6016b315fc7429",
+      "differences": [
+        "layer[2].top"
+      ]
+    },
+    {
+      "fixture": "limites",
+      "writer": "photoshopapi",
+      "reader": "photoshopapi",
+      "sha256": "090b96ee517352f06bab81feac397cbb916559077ee532056d6016b315fc7429",
+      "differences": [
+        "layer[2].top"
+      ]
+    },
+    {
+      "fixture": "limites",
+      "writer": "photoshopapi",
+      "reader": "psd-sdk",
+      "sha256": "090b96ee517352f06bab81feac397cbb916559077ee532056d6016b315fc7429",
+      "differences": [
+        "layer[2].top"
+      ]
+    },
+    {
+      "fixture": "limites",
+      "writer": "photoshopapi",
+      "reader": "gimp",
+      "sha256": "090b96ee517352f06bab81feac397cbb916559077ee532056d6016b315fc7429",
+      "differences": [
+        "layer[2].name",
+        "layer[2].top"
+      ]
+    },
+    {
+      "fixture": "nome-longo",
+      "writer": "ag-psd",
+      "reader": "ag-psd",
+      "sha256": "c39248bbeb3be4c83f617bf8f00f89347550cd5825c94dd1f0a9c127c1f702f5",
+      "differences": []
+    },
+    {
+      "fixture": "nome-longo",
+      "writer": "ag-psd",
+      "reader": "photoshopapi",
+      "sha256": "c39248bbeb3be4c83f617bf8f00f89347550cd5825c94dd1f0a9c127c1f702f5",
+      "differences": []
+    },
+    {
+      "fixture": "nome-longo",
+      "writer": "ag-psd",
+      "reader": "psd-sdk",
+      "sha256": "c39248bbeb3be4c83f617bf8f00f89347550cd5825c94dd1f0a9c127c1f702f5",
+      "differences": []
+    },
+    {
+      "fixture": "nome-longo",
+      "writer": "ag-psd",
+      "reader": "gimp",
+      "sha256": "c39248bbeb3be4c83f617bf8f00f89347550cd5825c94dd1f0a9c127c1f702f5",
+      "differences": []
+    },
+    {
+      "fixture": "nome-longo",
+      "writer": "photoshopapi",
+      "reader": "ag-psd",
+      "sha256": "d767fdaff39b03c90d418e48c5c1521f26c442be2da0e6be8b753d1b6d911b75",
+      "differences": []
+    },
+    {
+      "fixture": "nome-longo",
+      "writer": "photoshopapi",
+      "reader": "photoshopapi",
+      "sha256": "d767fdaff39b03c90d418e48c5c1521f26c442be2da0e6be8b753d1b6d911b75",
+      "differences": []
+    },
+    {
+      "fixture": "nome-longo",
+      "writer": "photoshopapi",
+      "reader": "psd-sdk",
+      "sha256": "d767fdaff39b03c90d418e48c5c1521f26c442be2da0e6be8b753d1b6d911b75",
+      "differences": []
+    },
+    {
+      "fixture": "nome-longo",
+      "writer": "photoshopapi",
+      "reader": "gimp",
+      "sha256": "d767fdaff39b03c90d418e48c5c1521f26c442be2da0e6be8b753d1b6d911b75",
+      "differences": []
+    }
+  ],
+  "composite_read_by_ag_psd": [
+    {
+      "fixture": "camadas",
+      "writer": "ag-psd",
+      "pixels": 1073,
+      "alpha_differences": 0,
+      "visible_rgb_differences": 881
+    },
+    {
+      "fixture": "camadas",
+      "writer": "photoshopapi",
+      "pixels": 1073,
+      "alpha_differences": 1070,
+      "visible_rgb_differences": 925
+    },
+    {
+      "fixture": "limites",
+      "writer": "ag-psd",
+      "pixels": 527,
+      "alpha_differences": 0,
+      "visible_rgb_differences": 13
+    },
+    {
+      "fixture": "limites",
+      "writer": "photoshopapi",
+      "pixels": 527,
+      "alpha_differences": 527,
+      "visible_rgb_differences": 13
+    },
+    {
+      "fixture": "nome-longo",
+      "writer": "ag-psd",
+      "pixels": 480,
+      "alpha_differences": 0,
+      "visible_rgb_differences": 17
+    },
+    {
+      "fixture": "nome-longo",
+      "writer": "photoshopapi",
+      "pixels": 480,
+      "alpha_differences": 480,
+      "visible_rgb_differences": 18
+    }
+  ]
+}

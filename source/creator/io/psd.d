@@ -6,6 +6,8 @@
 */
 module creator.io.psd;
 import creator;
+import std.exception : enforce;
+import std.stdio : File;
 import creator.ext;
 import creator.core.tasks;
 import creator.widgets.dialog;
@@ -90,6 +92,11 @@ class IncPSDLayer {
     }
 }
 
+private bool endsGroup(ref Layer layer) {
+    return layer.type == LayerType.SectionDivider ||
+        layer.name == "</Layer set>" || layer.name == "</Layer group>";
+}
+
 IncPSDLayer[] incPSDBuildLayerLayout(PSD document) {
     IncPSDLayer[] outLayers;
 
@@ -97,7 +104,7 @@ IncPSDLayer[] incPSDBuildLayerLayout(PSD document) {
     int index = 0;
     foreach_reverse(layer; document.layers) {
         index--;
-        if (layer.name == "</Layer set>" || layer.name == "</Layer group>") {
+        if (endsGroup(layer)) {
             if (groupStack.length == 1) {
 
                 outLayers ~= groupStack[$-1];
@@ -115,13 +122,16 @@ IncPSDLayer[] incPSDBuildLayerLayout(PSD document) {
 
         IncPSDLayer curLayer = new IncPSDLayer(
             layer, 
-            !layer.type == LayerType.Any, 
+            layer.type != LayerType.Any,
             groupStack.length > 0 ? groupStack[$-1] : null,
             index
         );
 
         // Add output layers in
-        if (curLayer.isLayerGroup) groupStack ~= curLayer;
+        if (curLayer.isLayerGroup) {
+            enforce(groupStack.length < 64, "Grupos PSD excedem 64 níveis.");
+            groupStack ~= curLayer;
+        }
         else if (groupStack.length > 0) {
             groupStack[$-1].children ~= curLayer;
         } else {
@@ -130,6 +140,7 @@ IncPSDLayer[] incPSDBuildLayerLayout(PSD document) {
 
     }
 
+    enforce(groupStack.length == 0 && outLayers.length != 0, "PSD sem camadas ou com grupo incompleto.");
     return outLayers;
 }
 
@@ -160,11 +171,9 @@ class PSDLoadHandler : ImportKeepHandler {
     bool load(AskKeepLayerFolder select) {
         switch (select) {
             case AskKeepLayerFolder.NotPreserve:
-                incImportPSD(file, IncPSDImportSettings(false));
-                return true;
+                return incImportPSD(file, IncPSDImportSettings(false));
             case AskKeepLayerFolder.Preserve:
-                incImportPSD(file, IncPSDImportSettings(true));
-                return true;
+                return incImportPSD(file, IncPSDImportSettings(true));
             case AskKeepLayerFolder.Cancel:
                 return false;
             default:
@@ -177,22 +186,703 @@ class PSDLoadHandler : ImportKeepHandler {
     Imports a PSD file.
     Note: You should invoke incAskImportPSD for UI interaction.
 */
-void incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSettings.init) {
-    incNewProject();
-    // TODO: Split this up to a seperate file and make it cleaner
+private class ConfirmPSD : DialogHandler {
+    private Puppet pending;
+    private string filename;
+    private bool applied;
+    private bool live;
+    private bool finalFade;
+    private typeof(incActiveProject()) previous;
+    private enum tagPSD = "ConfirmPSDReplacement";
+
+    this(Puppet puppet, string file, bool applied, bool live, bool finalFade) {
+        super(tagPSD);
+        pending = puppet;
+        this.applied = applied;
+        this.live = live;
+        this.finalFade = finalFade;
+        filename = file;
+        previous = incActiveProject();
+    }
+
+    void show() {
+        register();
+        incDialog(tagPSD, __("File import"),
+            (live ? _("A opacidade dos grupos compatíveis acompanha o movimento. Máscaras aninhadas combinadas se movem juntas com o subgrupo. Mantenha a peça Máscara PSD na frente das demais peças do grupo.\n\n") : "") ~
+            (finalFade ? _("A máscara final atua sobre tudo que já foi desenhado. Mantenha os subgrupos alinhados e evite adicionar outras camadas atrás da pasta principal.\n\n") : "") ~
+            (applied ? _("Recortes e demais máscaras ficam nas texturas, na posição importada. Guarde o PSD original.\n\n") : "") ~
+            _("Substituir o projeto aberto pelo PSD? Alterações não salvas serão perdidas. Cancele para salvar antes."),
+            DialogLevel.Warning, DialogButtons.Yes | DialogButtons.Cancel);
+    }
+
+    override bool onClickYes() {
+        if (pending is null || previous !is incActiveProject()) return false;
+        auto puppet = pending;
+        pending = null;
+        incNewProject();
+        incActiveProject().puppet = puppet;
+        incFocusCamera(puppet.root);
+        incInitAnimationPlayer(puppet);
+        incSetStatus(_("%s was imported...".format(filename)));
+        return true;
+    }
+
+    override bool onClickCancel() {
+        pending = null;
+        return false;
+    }
+}
+
+// psd-d 0.6.3 drops the mask flags. Inspect the original records first so
+// relative, disabled, inverted and parameterized masks cannot look ordinary.
+private bool[] maskRecords(ref File input) {
+    ulong end = input.size;
+    void need(ulong n) {
+        auto pos = input.tell();
+        enforce(pos <= end && n <= end-pos, "Registro de camada PSD truncado.");
+    }
+    void skip(ulong n) {
+        need(n);
+        input.seek(input.tell() + n);
+    }
+    uint number(size_t n) {
+        need(n);
+        ubyte[4] buf;
+        enforce(input.rawRead(buf[0 .. n]).length == n, "PSD truncado.");
+        uint value;
+        foreach (b; buf[0 .. n]) value = (value << 8) | b;
+        return value;
+    }
+    enforce(number(4) == 0x38425053 && number(2) == 1, "Esperado PSD versão 1.");
+    skip(20);
+    skip(number(4)); // Color mode
+    skip(number(4)); // Resources
+    auto outer = number(4);
+    need(outer);
+    end = input.tell() + outer;
+    auto info = number(4);
+    need(info);
+    end = input.tell() + info;
+    int count = cast(short)number(2);
+    if (count < 0) count = -count;
+    enforce(count > 0 && count <= 4096, "Número de camadas fora do limite.");
+    auto masked = new bool[count];
+    foreach (ref hasMask; masked) {
+        skip(16);
+        auto channels = number(2);
+        enforce(channels <= 56, "Quantidade de canais inválida.");
+        skip(channels * 6 + 12); // descriptors, blend, opacity, clipping, flags, filler
+        auto extra = number(4);
+        need(extra);
+        enforce(extra >= 4, "Registro de máscara incompleto.");
+        auto next = input.tell() + extra;
+        auto size = number(4);
+        if (size) {
+            enforce(size == 20 && extra >= 24, "Apenas máscaras raster simples são suportadas.");
+            skip(16);
+            auto background = number(1);
+            enforce((background == 0 || background == 255) && number(1) == 0 && number(2) == 0,
+                    "Opções de máscara incompatíveis. O projeto foi mantido.");
+            hasMask = true;
+        }
+        input.seek(next);
+    }
+    input.seek(0);
+    return masked;
+}
+
+private class RasterMask {
+    LayerMask rect;
+    ubyte[] coverage;
+    bool group;
+    bool spatial;
+    bool distributeClip;
+    bool finalFade;
+    bool clipPieces;
+    bool pieceStencil;
+    ExPart stencilSource;
+    ubyte stencilLevel;
+    ubyte opacity = 255;
+
+    // Front-to-back alpha of unattenuated children. Allocate only tiles
+    // touched by fractional coverage, including outside a white mask.
+    ushort[][ulong] tiles;
+    size_t allocated;
+
+    ubyte attenuate(int x, int y, ubyte alpha, ubyte partOpacity, ubyte coverage,
+                    bool contributes, ref size_t activePixels) {
+        if (coverage == 0 || opacity == 0) return 0;
+        if (coverage == 255 && opacity == 255) return alpha;
+        double m = (cast(double)coverage * opacity) / 65025.0;
+        if (!contributes || partOpacity == 0) return cast(ubyte)(alpha * m + 0.5);
+        ulong key = (cast(ulong)(cast(uint)x >> 5) << 32) | (cast(uint)y >> 5);
+        auto slot = key in tiles;
+        if (slot is null) {
+            enforce(activePixels + 1024 <= 64_000_000, "Composição de grupos excede o limite de memória.");
+            tiles[key] = new ushort[1024];
+            allocated += 1024;
+            activePixels += 1024;
+            slot = key in tiles;
+        }
+        auto front = &(*slot)[(y & 31) * 32 + (x & 31)];
+        double f = *front / 65535.0;
+        double a = (cast(double)alpha * partOpacity) / 65025.0;
+        *front = cast(ushort)((f + (1.0 - f) * a) * 65535.0 + 0.5);
+        // For foreground alpha f, the new part must contribute m*(1-f)*a
+        // after the already emitted foreground of alpha m*f.
+        return cast(ubyte)(alpha * m * (1.0 - f) / (1.0 - m * f) + 0.5);
+    }
+}
+
+private RasterMask readMask(ref File input, ref Layer layer, bool group) {
+    if (!layer.layerMask.length) {
+        if (!group || layer.opacity == 255) return null;
+        auto uniform = new RasterMask;
+        uniform.group = true;
+        uniform.opacity = layer.opacity;
+        uniform.rect.defaultColor = 255;
+        return uniform;
+    }
+    auto mask = layer.layerMask[0];
+    auto mw = cast(size_t)(mask.right - mask.left);
+    auto mh = cast(size_t)(mask.bottom - mask.top);
+    auto coverage = new ubyte[mw * mh];
+    // Never pass channel -2 to the fixed four-pointer RGBA extractor.
+    ChannelInfo[] colors;
+    foreach (ch; layer.channels) {
+        if (ch.type != -2) {
+            colors ~= ch;
+            continue;
+        }
+        input.seek(ch.fileOffset);
+        ubyte[2] code;
+        enforce(input.rawRead(code[]).length == 2 && code[0] == 0 && code[1] <= 1,
+                "Compressão de máscara incompatível.");
+        if (code[1] == 0) {
+            enforce(ch.dataLength == 2 + coverage.length &&
+                    input.rawRead(coverage).length == coverage.length, "Máscara RAW truncada.");
+        } else {
+            checkRLE(input, ch.dataLength - 2, mw, mh, coverage);
+        }
+    }
+    layer.channels = colors;
+    auto result = new RasterMask;
+    result.rect = mask;
+    result.coverage = coverage;
+    result.group = group;
+    if (group) result.opacity = layer.opacity;
+    return result;
+}
+
+private void applyMask(ref Layer layer, RasterMask plane, bool contributes, ref size_t activePixels) {
+    auto mask = plane.rect;
+    auto mw = cast(size_t)(mask.right - mask.left);
+    auto mh = cast(size_t)(mask.bottom - mask.top);
+    auto width = cast(size_t)layer.width;
+    foreach (y; 0 .. cast(size_t)layer.height) {
+        auto my = cast(long)layer.top - mask.top + cast(long)y;
+        foreach (x; 0 .. width) {
+            auto mx = cast(long)layer.left - mask.left + cast(long)x;
+            auto alpha = (y * width + x) * 4 + 3;
+            ubyte value = mask.defaultColor;
+            if (!layer.data[alpha]) continue;
+            if (mx >= 0 && my >= 0 && mx < mw && my < mh) {
+                auto index = cast(size_t)my * mw + cast(size_t)mx;
+                value = plane.coverage[index];
+            }
+            if (plane.group) {
+                layer.data[alpha] = plane.attenuate(layer.left + cast(int)x, layer.top + cast(int)y,
+                    layer.data[alpha], layer.opacity, value, contributes, activePixels);
+            } else {
+                layer.data[alpha] = cast(ubyte)(layer.data[alpha] * value / 255);
+            }
+        }
+    }
+}
+
+// A binary clip commutes with source-over at each source pixel. A partial
+// fade does not: two opaque overlapping pieces at 50% would produce 75%.
+// Qualify the whole family before changing any child. A black exterior
+// bounds each result by the parent rectangle, even for white child masks.
+private bool canDistributeClip(IncPSDLayer layer, RasterMask plane) {
+    if (layer.children.length < 2 || !plane.coverage.length ||
+        plane.rect.defaultColor != 0) return false;
+    auto m = plane.rect;
+    ulong padded = (cast(ulong)(m.right - m.left) + 2) * (m.bottom - m.top + 2);
+    if (padded > 64_000_000 / layer.children.length) return false;
+    foreach (child; layer.children) {
+        if (!child.isLayerGroup || !child.psdLayerRef.layerMask.length ||
+            !child.children.length) return false;
+        foreach (piece; child.children)
+            if (piece.isLayerGroup) return false;
+    }
+    bool fractional = plane.opacity != 255;
+    foreach (value; plane.coverage) {
+        if (value != 0 && value != 255) {
+            fractional = true;
+            break;
+        }
+    }
+    if (!fractional) return true;
+
+    // A fractional parent can be applied separately only where at most
+    // one child contributes. Use the stationary mask bounds, never the
+    // initial piece positions. White outside can contribute anywhere.
+    foreach (i, child; layer.children) {
+        auto a = child.psdLayerRef.layerMask[0];
+        if (a.defaultColor != 0) return false;
+        foreach (previous; layer.children[0 .. i]) {
+            auto b = previous.psdLayerRef.layerMask[0];
+            if (a.left < b.right && b.left < a.right &&
+                a.top < b.bottom && b.top < a.bottom) return false;
+        }
+    }
+    return true;
+}
+
+private ubyte coverageAt(RasterMask plane, int x, int y) {
+    auto rect = plane.rect;
+    if (x < rect.left || x >= rect.right || y < rect.top || y >= rect.bottom)
+        return rect.defaultColor;
+    return plane.coverage[(y - rect.top) * (rect.right - rect.left) + (x - rect.left)];
+}
+
+// The final pass covers only the root rectangle. Keep child clips inside
+// that rectangle too, including after pieces move. Copy in PSD coordinates,
+// never scale the gradient or allocate the union of distant rectangles.
+private void alignToRoot(RasterMask plane, RasterMask root) {
+    import std.algorithm.comparison : min, max;
+    auto a = plane.rect;
+    auto b = root.rect;
+    if (a.left == b.left && a.top == b.top && a.right == b.right && a.bottom == b.bottom)
+        return;
+    auto aligned = new ubyte[root.coverage.length];
+    int left = max(a.left, b.left), right = min(a.right, b.right);
+    int top = max(a.top, b.top), bottom = min(a.bottom, b.bottom);
+    if (left < right && top < bottom) {
+        size_t count = right - left;
+        foreach (y; top .. bottom) {
+            size_t src = (y-a.top)*(a.right-a.left) + (left-a.left);
+            size_t dst = (y-b.top)*(b.right-b.left) + (left-b.left);
+            aligned[dst .. dst+count] = plane.coverage[src .. src+count];
+        }
+    }
+    plane.rect = b;
+    plane.coverage = aligned;
+}
+
+private float pairedOpacity(IncPSDLayer layer, RasterMask outer, RasterMask inner) {
+    if (layer.parent is null || (layer.parent.children.length != 1 && !outer.distributeClip) ||
+        !layer.parent.psdLayerRef.layerMask.length || !layer.children.length ||
+        !outer.coverage.length || !inner.coverage.length) return -1;
+    foreach (piece; layer.children)
+        if (piece.isLayerGroup) return -1;
+    auto a = outer.rect;
+    auto b = inner.rect;
+    import std.algorithm.comparison : min, max;
+    auto field = b;
+    // A black exterior clips the product. With two white exteriors,
+    // either rectangle can change the result, including disjoint islands.
+    if (!a.defaultColor && !b.defaultColor) {
+        field.left = max(a.left, b.left);
+        field.top = max(a.top, b.top);
+        field.right = min(a.right, b.right);
+        field.bottom = min(a.bottom, b.bottom);
+        if (field.left >= field.right || field.top >= field.bottom) {
+            // Keep both pieces editable even when their intersection is empty.
+            outer.spatial = inner.spatial = true;
+            inner.coverage = null;
+            return 0;
+        }
+    } else if (a.defaultColor && b.defaultColor) {
+        field.left = min(a.left, b.left);
+        field.top = min(a.top, b.top);
+        field.right = max(a.right, b.right);
+        field.bottom = max(a.bottom, b.bottom);
+    } else if (!a.defaultColor) {
+        field = a;
+    }
+    long width = cast(long)field.right - field.left;
+    long height = cast(long)field.bottom - field.top;
+    // Very distant white masks can span much more than both inputs.
+    // Fall back to the static path before allocating or changing either plane.
+    if (width > 30000 || height > 30000 || (width+2)*(height+2) > 64_000_000)
+        return -1;
+    // Reuse the inner buffer when its coordinates and stride are unchanged.
+    bool reuse = field.left == b.left && field.top == b.top &&
+                 field.right == b.right && field.bottom == b.bottom;
+    auto product = reuse ? inner.coverage : new ubyte[cast(size_t)(width * height)];
+    size_t index;
+    foreach (y; field.top .. field.bottom) {
+        foreach (x; field.left .. field.right) {
+            auto value = coverageAt(outer, x, y) * coverageAt(inner, x, y);
+            product[index++] = cast(ubyte)((value + 127) / 255);
+        }
+    }
+    inner.rect = field;
+    inner.coverage = product;
+    inner.rect.defaultColor = cast(ubyte)(a.defaultColor & b.defaultColor);
+    outer.spatial = true;
+    inner.spatial = true;
+    return (cast(float)outer.opacity * inner.opacity) / 65025.0f;
+}
+
+// Composite scans through ordinary nodes and sorts descendant pieces by
+// their document order. A nested attenuation would need a separate surface.
+private bool sharedSurface(IncPSDLayer layer) {
+    foreach (child; layer.children) {
+        if (!child.isLayerGroup) continue;
+        if (child.psdLayerRef.layerMask.length || child.psdLayerRef.opacity != 255 ||
+            !sharedSurface(child)) return false;
+    }
+    return true;
+}
+
+private float liveOpacity(IncPSDLayer layer, RasterMask plane) {
+    if (layer.children.length == 0 || !sharedSurface(layer)) return -1;
+    if (!plane.coverage.length) {
+        float opacity = plane.opacity / 255.0f;
+        plane.opacity = 255;
+        return opacity;
+    }
+    // Even a constant rectangle is spatial if its exterior differs.
+    // Baking it into each piece would move the cutout with the artwork.
+    plane.spatial = true;
+    ubyte level = plane.coverage[0];
+    foreach (v; plane.coverage)
+        if (v != level) return plane.opacity / 255.0f;
+    if (!plane.rect.defaultColor && level > 0 && level < 255) {
+        // Keep the existing editable group opacity and clip at the boundary.
+        plane.coverage[] = 255;
+        return (cast(float)level * plane.opacity) / 65025.0f;
+    }
+    return plane.opacity / 255.0f;
+}
+
+// Draw last inside the composite. DestinationIn multiplies premultiplied
+// color and alpha together. Its stencil clips pixels beyond a black field.
+// For white outside, erase by the inverse coverage only inside the rectangle.
+private void attachCoverage(Node surface, RasterMask plane, vec2i center, string path, ExPart target = null) {
+    auto m = plane.rect;
+    int w = m.right - m.left;
+    int h = m.bottom - m.top;
+    bool white = m.defaultColor == 255;
+    // The sampler blends with transparent black outside a texture. Pad the
+    // field by one replicated texel so that an already filtered silhouette
+    // does not receive a second fade. Keep the mesh at the PSD rectangle.
+    import std.algorithm.comparison : clamp;
+    int tw = w + 2, th = h + 2;
+    enforce(cast(ulong)tw * th <= 64_000_000, "Máscara excede o limite com margem.");
+    auto rgba = new ubyte[cast(size_t)tw * th * 4];
+    foreach (y; 0 .. th) {
+        auto row = clamp(y-1, 0, h-1) * w;
+        foreach (x; 0 .. tw) {
+            ubyte v = plane.coverage[row + clamp(x-1, 0, w-1)];
+            rgba[(y*tw+x)*4+3] = white ? cast(ubyte)(255-v) : v;
+        }
+    }
+    auto tex = new Texture(rgba, tw, th);
+    float u = 1.0f/tw, v0 = 1.0f/th;
+    float left = -(w/2), top = -(h/2);
+    MeshData mesh = MeshData([
+        vec2(left, top), vec2(left, top+h),
+        vec2(left+w, top), vec2(left+w, top+h)
+    ], [
+        vec2(u, v0), vec2(u, 1-v0), vec2(1-u, v0), vec2(1-u, 1-v0)
+    ], [0, 1, 2, 2, 1, 3]);
+    auto field = new ExPart(mesh, [tex], null);
+    field.name = "Máscara PSD";
+    field.layerPath = path ~ "/Máscara PSD";
+    field.blendingMode = white ? BlendMode.SliceFromLower : BlendMode.DestinationIn;
+    field.localTransform.translation = vec3(
+        (m.left + w/2) - center.x, (m.top + h/2) - center.y, 0);
+    // PSD layer indices are positive after conversion and limited to 4096.
+    field.zSort = -1;
+    field.reparent(surface, 0);
+    if (target !is null) {
+        // Hidden in the color pass. The mask pass draws this stationary
+        // sibling explicitly, even while the artwork moves or is hidden.
+        field.enabled = false;
+        plane.stencilSource = field;
+        field.maskAlphaThreshold = 0.5f;
+        target.masks ~= MaskBinding(field.uuid, MaskingMode.Mask, field);
+    } else if (!white && !plane.finalFade) {
+        field.maskAlphaThreshold = 0;
+        (cast(Composite)surface).masks ~= MaskBinding(field.uuid, MaskingMode.Mask, field);
+    }
+}
+
+// Read through the same handle used by psd-d. Reject unsupported channels
+// before its RGBA extractor indexes the four available color pointers.
+private bool checkLayers(ref File input, ref PSD doc, bool[] masks) {
+    import std.algorithm.searching : canFind;
+    enforce(doc.colorMode == ColorMode.RGB && doc.bitsPerChannel == 8 &&
+            doc.width > 0 && doc.height > 0 && doc.width <= 30000 && doc.height <= 30000,
+            "Esperado PSD RGB de 8 bits.");
+    enforce(doc.layers.length == masks.length, "Lista de camadas divergente.");
+    bool applied = masks.canFind(true);
+    foreach (ref entry; doc.layers)
+        if ((entry.type == LayerType.OpenFolder || entry.type == LayerType.ClosedFolder) &&
+            entry.opacity != 255) applied = true;
+    ulong total;
+    foreach (index, ref layer; doc.layers) {
+        enforce(!layer.vectorMask.length && layer.layerMask.length == (masks[index] ? 1 : 0),
+                "Máscara vetorial ou registro de máscara incompatível.");
+        bool group = layer.type != LayerType.Any || endsGroup(layer);
+        if (endsGroup(layer)) {
+            enforce(!masks[index], "Divisor de grupo com máscara inválida.");
+            continue;
+        }
+        // psd-d stores the negation of the clipping byte (true means base).
+        if (applied) {
+            enforce(layer.clipping && (layer.blendModeKey == BlendingMode.Normal ||
+                    (group && layer.blendModeKey == BlendingMode.PassThrough)),
+                    "Use mistura Normal e camadas sem recorte para aplicar máscaras.");
+        }
+        if (masks[index]) {
+            auto m = layer.layerMask[0];
+            long mw = cast(long)m.right - m.left;
+            long mh = cast(long)m.bottom - m.top;
+            enforce(mw > 0 && mh > 0 && mw <= 30000 && mh <= 30000, "Dimensões de máscara inválidas.");
+            total += mw * mh;
+        }
+        if (group) {
+            enforce(total <= 64_000_000, "Máscaras excedem o limite de pixels.");
+            bool found;
+            foreach (ch; layer.channels) {
+                if (ch.type != -2) {
+                    enforce(ch.type >= -1 && ch.type <= 2, "Canal de grupo incompatível.");
+                    continue;
+                }
+                enforce(!found && ch.dataLength >= 2 &&
+                        cast(ulong)ch.fileOffset + ch.dataLength <= input.size,
+                        "Máscara de grupo duplicada ou truncada.");
+                found = true;
+            }
+            enforce(found == masks[index], "Canal de máscara de grupo inconsistente.");
+            continue;
+        }
+        auto w = cast(long)layer.right - layer.left;
+        auto h = cast(long)layer.bottom - layer.top;
+        enforce(w > 0 && h > 0 && w <= 30000 && h <= 30000, "Dimensões de camada inválidas.");
+        total += w * h;
+        enforce(total <= 64_000_000, "Camadas excedem o limite de 64 milhões de pixels.");
+        bool maskChannel;
+        uint seen;
+        foreach (ch; layer.channels) {
+            enforce(ch.dataLength >= 2 && cast(ulong)ch.fileOffset + ch.dataLength <= input.size,
+                    "Canal truncado.");
+            if (ch.type == -2) {
+                enforce(!maskChannel && masks[index], "Canal de máscara inesperado.");
+                maskChannel = true;
+                continue;
+            }
+            enforce(ch.type >= -1 && ch.type <= 2, "Canal de máscara ou canal extra incompatível.");
+            uint bit = 1u << (ch.type + 1);
+            enforce(!(seen & bit), "Canal duplicado.");
+            seen |= bit;
+            input.seek(ch.fileOffset);
+            ubyte[2] code;
+            enforce(input.rawRead(code[]).length == 2 && code[0] == 0 && code[1] <= 1,
+                    "Compressão incompatível. Use PSD sem compressão ou RLE.");
+            if (code[1] == 0)
+                enforce(ch.dataLength == 2 + w*h, "Tamanho de canal RAW inválido.");
+            else
+                checkRLE(input, ch.dataLength - 2, cast(size_t)w, cast(size_t)h);
+        }
+        enforce(maskChannel == masks[index], "Canal de máscara ausente.");
+        enforce(seen == 14 || seen == 15, "Canais RGB incompletos.");
+    }
+    return applied;
+}
+
+private void checkRLE(ref File input, size_t length, size_t width, size_t height, ubyte[] decoded = null) {
+    enforce(length >= 2 * height, "Tabela RLE truncada.");
+    auto sizes = new ubyte[height * 2];
+    enforce(input.rawRead(sizes).length == sizes.length, "Tabela RLE inválida.");
+    length -= sizes.length;
+    auto buffer = new ubyte[65535];
+    foreach (y; 0 .. height) {
+        size_t n = (sizes[2*y] << 8) | sizes[2*y+1];
+        enforce(n <= length && input.rawRead(buffer[0 .. n]).length == n, "Linha RLE truncada.");
+        length -= n;
+        size_t pixels;
+        for (size_t i = 0; i < n;) {
+            auto op = buffer[i++];
+            if (op == 128) continue;
+            size_t count = op < 128 ? op + 1 : 257 - op;
+            size_t bytes = op < 128 ? count : 1;
+            enforce(i + bytes <= n && pixels + count <= width, "Dados RLE inválidos.");
+            if (decoded.length) {
+                auto start = y * width + pixels;
+                if (op < 128) decoded[start .. start + count] = buffer[i .. i + count];
+                else decoded[start .. start + count] = buffer[i];
+            }
+            i += bytes;
+            pixels += count;
+        }
+        enforce(pixels == width, "Linha RLE incompleta.");
+    }
+    enforce(length == 0, "Dados excedentes no canal RLE.");
+}
+
+version (InAutomation) private int testDecision;
+
+version (InAutomation) bool incTestPSD(string path, bool keep, bool accept) {
+    testDecision = accept ? 1 : -1;
+    scope(exit) testDecision = 0;
+    return incImportPSD(path, IncPSDImportSettings(keep));
+}
+
+bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSettings.init) {
+    if (!file.length) return false;
     try {
         import psd : PSD, Layer, LayerType, LayerFlags, parseDocument, BlendingMode;
 
-        PSD doc = parseDocument(file);
+        auto input = File(file, "rb");
+        enforce(input.size >= 38 && input.size <= uint.max, "Tamanho de PSD inválido.");
+        auto masks = maskRecords(input);
+        PSD doc = parseDocument(input);
+        checkLayers(input, doc, masks);
+        bool baked, dynamicGroups, finalFade;
         IncPSDLayer[] layers = incPSDBuildLayerLayout(doc);
         vec2i docCenter = vec2i(doc.width/2, doc.height/2);
         Puppet puppet = new ExPuppet();
 
-        void recurseAdd(Node n, IncPSDLayer layer) {
+        RasterMask[] parents;
+        ulong visits;
+        size_t activePixels;
+        // Reading channel -2 consumes it. Cache each probed child even if
+        // a later sibling disqualifies this family for the live path.
+        RasterMask[IncPSDLayer] probed;
+        RasterMask probe(IncPSDLayer sub) {
+            if (auto cached = sub in probed) return *cached;
+            auto result = readMask(input, sub.psdLayerRef, true);
+            probed[sub] = result;
+            return result;
+        }
+
+        // Coincident bounds do not imply coincident coverage. Only distribute
+        // a partial parent where at most one child can contribute. Check
+        // entire bilinear footprints, including diagonal neighbors.
+        bool canShareGradient(IncPSDLayer group, RasterMask outer) {
+            auto rect = outer.rect;
+            if (group.children.length < 2 || !outer.coverage.length || rect.defaultColor)
+                return false;
+            int w = rect.right - rect.left, h = rect.bottom - rect.top;
+            if (cast(ulong)(w+2)*(h+2) > 64_000_000 / group.children.length) return false;
+            bool needsAlignment;
+            foreach (sub; group.children) {
+                if (!sub.isLayerGroup || !sub.children.length || !sub.psdLayerRef.layerMask.length)
+                    return false;
+                foreach (piece; sub.children)
+                    if (piece.isLayerGroup) return false;
+                auto m = sub.psdLayerRef.layerMask[0];
+                if (m.defaultColor) return false;
+                if (m.left != rect.left || m.right != rect.right ||
+                    m.top != rect.top || m.bottom != rect.bottom) needsAlignment = true;
+            }
+            // DestinationIn must not touch unrelated layers. The padded
+            // budget above also bounds all child planes after alignment.
+            bool isolated = layers.length == 1 && layers[0] is group;
+            if (needsAlignment) {
+                outer.finalFade = isolated;
+                return false;
+            }
+            auto occupied = new bool[outer.coverage.length];
+            auto parent = outer.coverage;
+            foreach (sub; group.children) {
+                auto pixels = probe(sub).coverage;
+                foreach (y; 0 .. h) {
+                    int dy = y+1 < h ? w : 0;
+                    foreach (x; 0 .. w) {
+                        int i = y*w+x, j = x+1 < w ? i+1 : i;
+                        if (outer.opacity == 255 && parent[i] == 255 && parent[j] == 255 &&
+                            parent[i+dy] == 255 && parent[j+dy] == 255) continue;
+                        if (!(pixels[i] | pixels[j] | pixels[i+dy] | pixels[j+dy])) continue;
+                        if (occupied[i]) {
+                            outer.finalFade = isolated;
+                            return false;
+                        }
+                        occupied[i] = true;
+                    }
+                }
+            }
+            return true;
+        }
+
+        bool canClipPieces(IncPSDLayer group, RasterMask outer) {
+            if (group.children.length < 2 || !outer.coverage.length) return false;
+            foreach (sub; group.children) {
+                if (!sub.isLayerGroup || !sub.children.length || !sub.psdLayerRef.layerMask.length ||
+                    (sub.psdLayerRef.flags & LayerFlags.Visible) != 0) return false;
+                foreach (piece; sub.children)
+                    if (piece.isLayerGroup) return false;
+                auto mask = probe(sub);
+                if (mask.rect.defaultColor != 0 || !mask.coverage.length) return false;
+                // Stencil represents the shape, opacity represents the one
+                // nonzero level. A fractional level must not be distributed
+                // over multiple pieces that can overlap after animation.
+                foreach (v; mask.coverage) {
+                    if (v == 0) continue;
+                    if (mask.stencilLevel && v != mask.stencilLevel) return false;
+                    mask.stencilLevel = v;
+                }
+                if (sub.children.length > 1 &&
+                    (mask.opacity != 255 || mask.stencilLevel != 255)) return false;
+            }
+            return true;
+        }
+
+        void recurseAdd(Node n, IncPSDLayer layer, bool visible = true) {
+            auto cached = layer in probed;
+            auto plane = cached is null ? readMask(input, layer.psdLayerRef, layer.isLayerGroup) : *cached;
+            if (cached !is null) probed.remove(layer);
+            float live = -1;
+            if (layer.isLayerGroup && settings.keepStructure && plane !is null) {
+                if (!parents.length) {
+                    plane.distributeClip = canDistributeClip(layer, plane) || canShareGradient(layer, plane);
+                    if (!plane.distributeClip && canClipPieces(layer, plane)) {
+                        // Stencil each part inside ONE composite. The parent
+                        // fade now affects the finished source-over result.
+                        plane.finalFade = false;
+                        plane.clipPieces = plane.spatial = true;
+                        live = plane.opacity / 255.0f;
+                    } else if (plane.finalFade) {
+                        // Keep each child on its own composite surface. The
+                        // root mask is drawn last, once, after source-over.
+                        finalFade = dynamicGroups = plane.spatial = true;
+                        foreach (ref v; plane.coverage)
+                            v = cast(ubyte)((v * plane.opacity + 127) / 255);
+                    } else live = liveOpacity(layer, plane);
+                }
+                else if (parents.length == 1) {
+                    if (parents[0].clipPieces) plane.pieceStencil = plane.spatial = true;
+                    else if (parents[0].finalFade) {
+                        alignToRoot(plane, parents[0]);
+                        plane.spatial = true;
+                        live = plane.opacity / 255.0f;
+                    }
+                    else live = pairedOpacity(layer, parents[0], plane);
+                }
+            }
+            if (live >= 0) dynamicGroups = true;
+            bool shown = (layer.psdLayerRef.flags & LayerFlags.Visible) == 0;
+            bool pushed = layer.isLayerGroup && plane !is null;
+            if (pushed) parents ~= plane;
+            scope(exit) if (pushed) {
+                activePixels -= plane.allocated;
+                parents.length--;
+            }
             
             Node child;
             if (layer.isLayerGroup) {
-                if (layer.psdLayerRef.blendModeKey == BlendingMode.PassThrough || layer.psdLayerRef.blendModeKey == BlendingMode.Normal) {
+                if (live >= 0) {
+                    auto surface = new Composite(null);
+                    surface.blendingMode = BlendMode.Normal;
+                    surface.opacity = live;
+                    child = surface;
+                } else if (layer.psdLayerRef.blendModeKey == BlendingMode.PassThrough || layer.psdLayerRef.blendModeKey == BlendingMode.Normal) {
                     if (settings.keepStructure) child = new Node(cast(Node)null);
                 } else {
                     child = new Composite(null);
@@ -201,6 +891,21 @@ void incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
             } else {
                 
                 layer.psdLayerRef.extractLayerImage();
+                visits += cast(ulong)layer.psdLayerRef.width * layer.psdLayerRef.height *
+                          (parents.length + (plane !is null ? 1 : 0));
+                enforce(visits <= 256_000_000, "Máscaras aninhadas excedem o limite de processamento.");
+                if (plane !is null) applyMask(layer.psdLayerRef, plane, true, activePixels);
+                // Hidden ancestors must not obscure siblings outside their group.
+                bool contributes = shown;
+                size_t depth = parents.length;
+                for (auto ancestor = layer.parent; ancestor !is null; ancestor = ancestor.parent) {
+                    if (ancestor.psdLayerRef.layerMask.length || ancestor.psdLayerRef.opacity != 255) {
+                        auto parentPlane = parents[--depth];
+                        if (!parentPlane.spatial)
+                            applyMask(layer.psdLayerRef, parentPlane, contributes, activePixels);
+                    }
+                    if ((ancestor.psdLayerRef.flags & LayerFlags.Visible) != 0) contributes = false;
+                }
                 inTexPremultiply(layer.psdLayerRef.data);
                 auto tex = new Texture(layer.psdLayerRef.data, layer.psdLayerRef.width, layer.psdLayerRef.height);
                 ExPart part = incCreateExPart(tex, null, layer.name);
@@ -220,14 +925,28 @@ void incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                 );
 
 
-                part.enabled = (layer.psdLayerRef.flags & LayerFlags.Visible) == 0;
+                part.enabled = shown && visible;
                 part.opacity = (cast(float)layer.psdLayerRef.opacity)/255;
                 part.blendingMode = layer.blendMode;
 
+                if (parents.length && parents[$-1].pieceStencil) {
+                    auto clip = parents[$-1];
+                    part.opacity = part.opacity * (cast(float)clip.opacity * clip.stencilLevel) / 65025.0f;
+                    // One stationary source per subgroup, also after INX reload.
+                    if (clip.stencilSource is null) {
+                        foreach (ref value; clip.coverage)
+                            if (value) value = 255;
+                        attachCoverage(n, clip, docCenter, layer.parent.getLayerPath(), part);
+                    } else {
+                        auto source = clip.stencilSource;
+                        part.masks ~= MaskBinding(source.uuid, MaskingMode.Mask, source);
+                    }
+                }
                 child = part;
             }
 
             if (child) {
+                if (layer.isLayerGroup) child.enabled = shown && visible;
                 child.name = layer.name;
                 child.zSort = -(cast(float)layer.index);
                 child.reparent(n, 0);
@@ -248,27 +967,38 @@ void incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                     } else {
 
                         // Non-composite child iteration
-                        recurseAdd(n, sublayer);
+                        recurseAdd(n, sublayer, visible && shown);
                     }
                 }
             }
+            // A sole subgroup can consume its parent mask during recursion.
+            if (plane !is null && !plane.spatial && (live < 0 || plane.coverage.length)) baked = true;
+            if (plane !is null && plane.finalFade && !plane.clipPieces)
+                attachCoverage(child, plane, docCenter, layer.getLayerPath());
+            else if (live >= 0 && plane.spatial && plane.coverage.length)
+                attachCoverage(cast(Composite)child, plane, docCenter, layer.getLayerPath());
         }
 
         foreach(layer; layers) {
             recurseAdd(puppet.root, layer);
         }
 
+        // Parts are created before their final translations are assigned.
+        // Refresh world transforms and geometry before the camera reads bounds.
+        puppet.rescanNodes();
+        puppet.update();
+        puppet.root.getCombinedBounds!true();
         puppet.populateTextureSlots();
-        incActiveProject().puppet = puppet;
-        incFocusCamera(incActivePuppet().root);
-
-        incInitAnimationPlayer(puppet);
-
-        incSetStatus(_("%s was imported...".format(file)));
+        auto confirmation = new ConfirmPSD(puppet, file, baked, dynamicGroups, finalFade);
+        version (InAutomation) {
+            if (testDecision > 0) return confirmation.onClickYes();
+            if (testDecision < 0) return confirmation.onClickCancel();
+        }
+        confirmation.show();
+        return true;
     } catch (Exception ex) {
-
         incSetStatus(_("Import failed..."));
-        incDialog(__("Error"), _("An error occured during PSD import:\n%s").format(ex.msg));
+        incDialog(__("Error"), _("Falha ao importar PSD:\n%s").format(ex.msg));
+        return false;
     }
-    incFreeMemory();
 }

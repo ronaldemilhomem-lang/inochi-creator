@@ -1,0 +1,707 @@
+"""Exercise nested folder masks through the Windows editor and a fresh INX session."""
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests/p17"))
+from test_preflight import make_layer, make_psd
+
+
+def fixture(reference=False, overlap=False, hidden=False):
+    # File order is bottom to top. Folder markers have no raster of their own.
+    def end():
+        return make_layer("Divider", kind=3, width=0, height=0)
+
+    def group(name, width, kind, row, hidden=False):
+        record, data = make_layer(name, kind=kind, width=width, height=64, mask=not reference,
+                                  blend=b"pass", hidden=hidden)
+        if reference:
+            return record, data
+        return record, data[:2] + row * 64
+
+    def part(name, left, row, local=False):
+        record, data = make_layer(name, left=left, width=64, height=64, mask=local and not reference)
+        if reference:
+            data = data[:-4096] + row * 64
+        elif local:
+            data = data[:-4096] + bytes([192]) * 4096
+        return record, data
+
+    solid = bytes([255]) * 64
+    inner = bytes([255, 128, 0, 255]) * 16
+    outer = bytes([128, 255, 255, 0]) * 32
+    # 192 × 128 // 255 = 96. Inner and outer masks cover different columns.
+    first = bytes([96, 96, 0, 0]) * 16
+    return make_psd([
+        end(), end(), part("Iris", 0, first, local=True),
+        group("Olhos", 64, 2, inner, hidden),
+        part("Cabelo", 0 if overlap else 64, outer[64:]),
+        group("Rosto", 128, 1, outer),
+        part("Fora", 128, solid),
+    ], width=192, height=64)
+
+
+def colored_pair(kind):
+    """Independent reference: compose two colored pieces first, then fade the group."""
+    from PIL import Image
+    from test_preflight import pack
+    side = 128
+    def part(name, image):
+        record, _ = make_layer(name, width=side, height=side)
+        return record, b"".join(pack("H", 0) + band.tobytes() for band in image.split())
+
+    blue = Image.new("RGBA", (side, side), (0, 0, 255, 255))
+    red = Image.new("RGBA", blue.size, (255, 0, 0, 128))
+    if kind in ("independent", "clipped", "partial", "separate", "overlapping", "rings", "soft", "soft-ref", "soft-conflict", "soft-base", "soft-slope", "soft-external", "soft-offset", "soft-aligned"):
+        # Opposite exteriors and different opacities. Neither rectangle
+        # may follow its piece when the two siblings move independently.
+        def folder(name, left, opacity, level, outside, width=64):
+            record, _ = make_layer(name, kind=1, left=left, width=width, height=128, mask=True)
+            data = bytearray(record)
+            pos = data.index(b"8BIMnorm") + 8
+            data[pos] = opacity
+            data[pos+28] = outside
+            return bytes(data), pack("H", 0) + bytes([level]) * (width*128)
+        divider = make_layer("Divider", kind=3, width=0, height=0)
+        red.putalpha(255)
+        outer = make_layer("Outer", kind=1, width=0, height=0)
+        if kind.startswith("soft"):
+            if kind in ("soft-offset", "soft-aligned"):
+                # The reference uses Pillow to place both masks on the
+                # parent's grid. The source has no pre-aligned channels.
+                root_box = (7, 9, 120, 118)
+                def shifted(name, box, sample):
+                    x, y, right, bottom = box
+                    img = Image.new("L", (right-x, bottom-y))
+                    img.putdata([sample(i, j) for j in range(img.height) for i in range(img.width)])
+                    if kind == "soft-aligned" and name != "Outer":
+                        grid = Image.new("L", (113, 109), 0)
+                        grid.paste(img, (x-root_box[0], y-root_box[1]))
+                        img = grid
+                        x, y = root_box[:2]
+                    record, _ = make_layer(name, kind=1, mask=True, left=x, top=y,
+                                           width=img.width, height=img.height)
+                    return record, pack("H", 0) + img.tobytes()
+                green = Image.new("RGBA", blue.size, (0, 255, 0, 255))
+                yellow = Image.new("RGBA", blue.size, (255, 255, 0, 255))
+                return make_psd([divider, divider, part("Yellow", yellow), part("Blue", blue),
+                    shifted("Back", (-9, 16, 90, 138), lambda x, y: 244-2*x),
+                    divider, part("Green", green), part("Red", red),
+                    shifted("Group", (37, -4, 132, 99), lambda x, y: 32+x+y),
+                    shifted("Outer", root_box, lambda x, y: 64+x+y//2)], side, side)
+            # Two feathered groups overlap only in the opaque center of
+            # the parent. Reference masks are precombined with Pillow.
+            from PIL import ImageChops
+            def ramp(fn):
+                row = bytes(max(0, min(255, fn(x))) for x in range(128))
+                return Image.frombytes("L", (128, 128), row*128)
+            fade = ramp(lambda x: min(x, 127-x)*7)
+            back = ramp(lambda x: (80-x)*8)
+            front = ramp(lambda x: (x-47)*8)
+            if kind == "soft-slope":
+                fade = ramp(lambda x: 64+x)
+            if kind in ("soft-conflict", "soft-external"):
+                fade = Image.new("L", (128, 128), 128)
+            def group(name, image):
+                record, _ = folder(name, 0, 255, 255, 0, 128)
+                return record, pack("H", 0) + image.tobytes()
+            if kind == "soft-ref":
+                # At the fading edges the active child is fully opaque.
+                back = ImageChops.multiply(back, fade)
+                front = ImageChops.multiply(front, fade)
+            elif kind != "soft-base":
+                outer = group("Outer", fade)
+            green = Image.new("RGBA", blue.size, (0, 255, 0, 255))
+            yellow = Image.new("RGBA", blue.size, (255, 255, 0, 255))
+            extra = [part("Background", green)] if kind == "soft-external" else []
+            return make_psd([*extra, divider, divider, part("Yellow", yellow), part("Blue", blue),
+                             group("Back", back), divider, part("Green", green), part("Red", red),
+                             group("Group", front), outer], side, side)
+        if kind == "rings":
+            # The front ring covers part of the back ring. Both masks
+            # start with zero and have a hole through the center.
+            def ring(name, inner, radius):
+                record, _ = folder(name, 0, 255, 255, 0, 128)
+                pixels = bytes(255 if inner**2 <= (x-64)**2+(y-64)**2 < radius**2 else 0
+                               for y in range(128) for x in range(128))
+                return record, pack("H", 0) + pixels
+            green = Image.new("RGBA", blue.size, (0, 255, 0, 255))
+            yellow = Image.new("RGBA", blue.size, (255, 255, 0, 255))
+            return make_psd([divider, divider, part("Yellow", yellow), part("Blue", blue),
+                             ring("Back", 6, 52), divider, part("Green", green), part("Red", red),
+                             ring("Group", 24, 63), folder("Outer", 0, 255, 128, 0, 128)], side, side)
+        if kind == "separate":
+            # Full-size pieces overlap, but their masks leave an 8px gap.
+            outer, _ = folder("Outer", 32, 170, 128, 0)
+            pixels = pack("H", 0) + (bytes([128])*32 + bytes([64])*32)*128
+            return make_psd([divider, divider, part("Blue", blue), folder("Back", 0, 128, 192, 0, 60),
+                             divider, part("Red", red), folder("Group", 68, 192, 128, 0, 60),
+                             (outer, pixels)], side, side)
+        if kind == "overlapping":
+            return make_psd([divider, divider, part("Blue", blue), folder("Back", 0, 128, 192, 0),
+                             divider, part("Red", red), folder("Group", 32, 192, 255, 0),
+                             folder("Outer", 32, 255, 128, 0)], side, side)
+        if kind != "independent":
+            outer = folder("Outer", 32, 255, 255 if kind == "clipped" else 128, 0)
+        return make_psd([divider, divider, part("Blue", blue), folder("Back", 0, 128, 192, 0),
+                         divider, part("Red", red), folder("Group", 64, 192, 128, 255),
+                         outer], side, side)
+    if kind == "reference":
+        whole = Image.alpha_composite(blue, red)
+        whole.putalpha(128)
+        return make_psd([part("Merged", whole)], side, side)
+    if kind.startswith("pair-"):
+        # Each pair reproduces the independent 85x71 offset reference,
+        # except "empty" where the two black masks have no common pixels.
+        def mask(name, box, outside, sample):
+            left, top, right, bottom = box
+            record, _ = make_layer(name, kind=1, mask=True, left=left, top=top,
+                                   width=right-left, height=bottom-top)
+            pos = record.index(b"8BIMnorm") + 36
+            record = record[:pos] + bytes([outside]) + record[pos+1:]
+            return record, pack("H", 0) + bytes(sample(x, y)
+                for y in range(top, bottom) for x in range(left, right))
+
+        def levels(x, y):
+            return (64 if x < 53 else 192) if y < 58 else (160 if x < 53 else 224)
+
+        def split(x, y):
+            return 128 if y < 58 else 255
+
+        if kind == "pair-bb":
+            a = ((-7, 23, 96, 106), 0, levels)
+            b = ((11, 9, 113, 94), 0, split)
+        elif kind == "pair-ww":
+            a = ((11, 23, 65, 94), 255, lambda x, y: levels(x, y) if x >= 53 or y >= 58 else 32)
+            b = ((53, 23, 96, 94), 255, lambda x, y: split(x, y) if x < 65 else (96 if y < 58 else 224))
+        elif kind == "pair-empty":
+            a = ((2, 5, 42, 63), 0, levels)
+            b = ((42, 9, 113, 94), 0, split)
+        else:
+            a = ((11, 23, 96, 94), 0, levels)
+            b = ((0, 4, 108, 58), 255, split)
+            if kind == "pair-wb":
+                a, b = b, a
+        divider = make_layer("Divider", kind=3, width=0, height=0)
+        return make_psd([divider, divider, part("Blue", blue), part("Red", red),
+                         mask("Group", *b), mask("Outer", *a)], side, side)
+
+    siblings = kind.startswith(("siblings-", "baseline-"))
+    if siblings:
+        layout, bg = kind.split("-")
+        kind = "offset-" + bg
+    paired = kind in ("paired-black", "paired-white")
+    shifted = paired or kind in ("offset-black", "offset-white")
+    if kind.startswith("baked-"):
+        # Independent reference in document coordinates, without a group.
+        alpha = Image.new("L", blue.size, 255 if kind == "baked-white" else 0)
+        for box, level in [((11, 23, 53, 58), 32), ((53, 23, 96, 58), 96),
+                           ((11, 58, 53, 94), 160), ((53, 58, 96, 94), 224)]:
+            alpha.paste(level, box)
+        blue.putalpha(alpha)
+        return make_psd([part("Merged", blue)], side, side)
+    masked = shifted or kind in ("masked", "black", "white")
+    opacity = 255 if masked else 128
+    bounds = dict(left=11, top=23, width=85, height=71) if shifted else dict(width=side, height=side)
+    folder, pixels = make_layer("Group", kind=1, mask=masked, **bounds)
+    pos = folder.index(b"8BIMnorm") + 8
+    folder = folder[:pos] + bytes([opacity]) + folder[pos+1:]
+    if shifted:
+        pixels = pack("H", 0) + bytes(32 + 64*(x >= 42) + 128*(y >= 35)
+                                      for y in range(71) for x in range(85))
+    elif kind in ("black", "white"):
+        pixels = pack("H", 0) + b"".join(bytes([v])*32 for v in (0, 64, 128, 255))*side
+    elif masked:
+        pixels = pack("H", 0) + bytes([128]) * (side * side)
+    if kind in ("white", "offset-white", "paired-white"):
+        offset = pos + 8 + 4 + 16
+        folder = folder[:offset] + bytes([255]) + folder[offset+1:]
+    if siblings:
+        # Direct green sibling between two subgroups. Both it and the red
+        # piece are translucent, so changing the order affects all channels.
+        green = Image.new("RGBA", blue.size, (0, 255, 0, 128))
+        divider = make_layer("Divider", kind=3, width=0, height=0)
+        bottom, top = [part("Blue", blue)], [part("Red", red)]
+        if layout == "siblings":
+            bottom = [divider, *bottom, make_layer("Back", kind=1, width=0, height=0)]
+            top = [divider, *top, make_layer("Front", kind=1, blend=b"pass", width=0, height=0)]
+        return make_psd([divider, *bottom, part("Green", green), *top, (folder, pixels)], side, side)
+    if paired:
+        # A vertical split on the inner mask crosses a four-level outer
+        # mask. Rounded products equal the offset fixture in every quadrant.
+        outer, _ = make_layer("Outer", kind=1, mask=True, **bounds)
+        if kind == "paired-white":
+            outer = outer[:offset] + bytes([255]) + outer[offset+1:]
+        inner_data = pack("H", 0) + bytes([128])*85*35 + bytes([255])*85*36
+        outer_data = pack("H", 0) + b"".join(
+            (bytes([left])*42 + bytes([right])*43)*rows
+            for left, right, rows in [(64, 192, 35), (160, 224, 36)])
+        divider = make_layer("Divider", kind=3, width=0, height=0)
+        return make_psd([divider, divider, part("Blue", blue), part("Red", red),
+                         (folder, inner_data), (outer, outer_data)], side, side)
+    return make_psd([make_layer("Divider", kind=3, width=0, height=0), part("Blue", blue),
+                     part("Red", red), (folder, pixels)], side, side)
+
+
+def offset_region(target, footprint, outside):
+    """Keep only flat 9x9 neighborhoods in the shared silhouette."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+    def erode(mask):
+        return np.asarray(Image.fromarray(mask.astype(np.uint8)).filter(ImageFilter.MinFilter(9))) != 0
+    region = np.zeros_like(footprint, dtype=bool)
+    counts = {}
+    for value in (32, 96, 160, 224, outside):
+        flat = erode(footprint & (np.abs(target.astype(np.int16) - value) <= 1))
+        counts[str(value)] = int(flat.sum())
+        if counts[str(value)] < 100:
+            raise RuntimeError(f"Área de referência insuficiente para alfa {value}.")
+        region |= flat
+    return region, counts
+
+
+def check_groups(root, exe):
+    from a06_roundtrip import run_script, puppet_json, texture_contents, SETTLE_FRAMES, compare_rgba
+
+    def execute(label, steps):
+        log = run_script(root/"app", exe, root/label, steps, 180, False)
+        print(label, log, flush=True)
+        if (not log["concluido"] or log["exit_code"] != 0 or log["timeout"] or log["crashdumps"]
+                or len(log["passos"]) != len(steps) or any("excecao" in r for r in log["passos"])):
+            raise RuntimeError(f"Sessão de grupos incompleta: {label}")
+        return log["passos"]
+
+    def capture(name):
+        return [dict(acao="esperar", quadros=5*SETTLE_FRAMES),
+                dict(acao="capturar", arquivo=str(root/(name+".rgba")))]
+
+    def load(name, keep=True):
+        return dict(acao="importar_psd", arquivo=str(root/(name+".psd")), aceitar=True, pastas=keep)
+
+    def save(name):
+        return dict(acao="salvar_como", arquivo=str(root/(name+".inx")))
+
+    for name, data in [("nested", fixture()), ("expected", fixture(reference=True)),
+                       ("overlap", fixture(overlap=True)), ("hidden", fixture(hidden=True))]:
+        (root/(name+".psd")).write_bytes(data)
+
+    rows = execute("groups", [load("expected"), save("expected"), *capture("expected"),
+                              load("nested"), save("nested"), *capture("nested"),
+                              load("overlap"), dict(acao="estado")])
+    if not all(row["ok"] for row in rows[:8]):
+        raise RuntimeError("Falha ao importar grupos.")
+    if not rows[8]["ok"] or rows[8]["mesmo_projeto"] or rows[9]["texturas"] != 3:
+        raise RuntimeError("Sobreposição aninhada não foi importada.")
+    reopened = execute("groups-reopen", [
+        dict(acao="abrir", arquivo=str(root/"nested.inx")), save("again"), *capture("again"),
+        load("hidden"), save("hidden"), load("hidden", False), save("flat")])
+    if not all(row["ok"] for row in reopened):
+        raise RuntimeError("Falha ao reabrir ou achatar grupos.")
+
+    def read(name):
+        path = root/(name+".inx")
+        refs, hashes = texture_contents(path)
+        nodes = {}
+        def visit(node, parent):
+            key = parent + "/" + node["name"]
+            ids = refs.get(node["uuid"], [])
+            nodes[key] = (node.get("enabled", True), hashes[ids[0]] if ids else None)
+            for child in node.get("children") or []:
+                visit(child, key)
+        for child in puppet_json(path)["nodes"]["children"]:
+            visit(child, "")
+        return nodes
+
+    expected = read("expected")
+    if (set(expected) != {"/Rosto", "/Rosto/Olhos", "/Rosto/Olhos/Iris", "/Rosto/Cabelo", "/Fora"}
+            or sum(v[1] is not None for v in expected.values()) != 3
+            or read("nested") != expected or read("again") != expected):
+        raise RuntimeError("Hierarquia ou textura divergente.")
+    hidden, flat = read("hidden"), read("flat")
+    if (hidden["/Rosto/Olhos"][0] or not hidden["/Rosto/Olhos/Iris"][0]
+            or set(flat) != {"/Iris", "/Cabelo", "/Fora"} or flat["/Iris"][0]
+            or not flat["/Cabelo"][0] or not flat["/Fora"][0]):
+        raise RuntimeError("Visibilidade herdada incorreta.")
+    image = (root/"expected.rgba").read_bytes()
+    if (not any(image[3::4]) or image != (root/"nested.rgba").read_bytes()
+            or image != (root/"again.rgba").read_bytes()):
+        raise RuntimeError("Aparência dos grupos divergente.")
+    steps = []
+    for name in ("reference", "masked", "opacity"):
+        filename = "colored-" + name
+        (root/(filename+".psd")).write_bytes(colored_pair(name))
+        steps.extend([load(filename), save(filename), *capture(filename)])
+    results = execute("colors", steps)
+    if not all(row["ok"] for row in results):
+        raise RuntimeError("Falha ao compor as camadas coloridas.")
+    pieces = read("colored-masked")
+    artwork = {k: v for k, v in pieces.items() if k != "/Group/Máscara PSD"}
+    if set(artwork) != {"/Group", "/Group/Red", "/Group/Blue"} or artwork != read("colored-opacity"):
+        raise RuntimeError("A composição perdeu as peças ou alterou as texturas.")
+    again = execute("colors-reopen", [dict(acao="abrir", arquivo=str(root/"colored-masked.inx")),
+                    save("colored-again"), *capture("colored-again")])
+    if not all(r["ok"] for r in again) or read("colored-again") != pieces:
+        raise RuntimeError("As peças mudaram após reabrir o grupo.")
+    def pixels(name):
+        return (root/("colored-"+name+".rgba")).read_bytes()
+    if not pixels("masked") == pixels("opacity") == pixels("again"):
+        raise RuntimeError("Máscara, opacidade e reabertura divergiram.")
+    w, h = results[3]["largura"], results[3]["altura"]
+    metrics = compare_rgba(pixels("reference"), pixels("masked"), w, h)
+    print("group-comparison", metrics, flush=True)
+    if not metrics["aprovado"]:
+        raise RuntimeError("A cena com sobreposição divergiu da referência composta.")
+    # Move the upper part without changing the camera or importing a new PSD.
+    # The revealed blue must regain the group's full alpha, not its old
+    # contribution under the red part.
+    import numpy as np
+    def sequence():
+        steps = []
+        for dx, visible in [(32, True), (64, True), (96, True), (128, True),
+                            (0, False), (0, True)]:
+            label = str(dx) if visible else "hidden"
+            steps += [dict(acao="pose_grupo_psd", x=dx, visivel=visible),
+                      dict(acao="esperar", quadros=5),
+                      dict(acao="capturar", arquivo=str(root/(prefix+label+".rgba")))]
+        return steps
+
+    def frame(path):
+        return np.fromfile(path, dtype=np.uint8).reshape(h, w, 4).astype(np.int16)
+
+    motion = {}
+    for name in ("opacity", "masked"):
+        prefix = "pose-" + name + "-"
+        scripted = [dict(acao="abrir", arquivo=str(root/("colored-"+name+".inx"))),
+                    dict(acao="esperar", quadros=5*SETTLE_FRAMES), *sequence()]
+        poses = execute("motion-"+name, scripted)
+        if not all(r["ok"] for r in poses) or any(
+                abs(r["opacidade_grupo"] - 128/255) > 0.0001 for r in poses[2::3]):
+            raise RuntimeError("O grupo perdeu a opacidade dinâmica após reabrir.")
+        original = frame(root/("colored-"+name+".rgba"))
+        hidden = frame(root/(prefix+"hidden.rgba"))
+        restored = frame(root/(prefix+"0.rgba"))
+        counts = []
+        for dx in (32, 64, 96, 128):
+            moved = frame(root/(prefix+str(dx)+".rgba"))
+            exposed = (hidden[:,:,3] >= 126) & (moved[:,:,0] <= 1)
+            exact = np.max(np.abs(hidden-moved), axis=2) <= 1
+            counts.append(int(np.count_nonzero(exposed & exact)))
+        center = hidden[h//2, w//2].tolist()
+        motion[name] = dict(exposed=counts, hidden_center=center, restored=bool(np.array_equal(original, restored)))
+        print("motion-check", name, motion[name], flush=True)
+        if (counts[0] == 0 or any(a >= b for a,b in zip(counts, counts[1:]))
+                or abs(center[3]-128) > 1 or center[2] < 126 or center[0] > 1
+                or not motion[name]["restored"]):
+            raise RuntimeError("Transparência incorreta durante o movimento.")
+    # Group-local coverage is sampled after the two pieces are composited.
+    variable = {}
+    for bg in ("black", "white"):
+        label = "field-" + bg
+        source = root/(label+".psd")
+        source.write_bytes(colored_pair(bg))
+        steps = [load(label), save(label), *capture(label)]
+        if not all(r["ok"] for r in execute("import-"+bg, steps)):
+            raise RuntimeError("Falha ao importar máscara variável.")
+        prefix = label+"-"
+        poses = execute("test-"+bg, [dict(acao="abrir", arquivo=str(root/(label+".inx"))),
+                        *capture(prefix+"again"), *sequence()])
+        if not all(r["ok"] for r in poses):
+            raise RuntimeError("Falha ao mover peças com máscara variável.")
+        initial = frame(root/(label+".rgba"))
+        after = frame(root/(prefix+"again.rgba"))
+        hidden = frame(root/(prefix+"hidden.rgba"))
+        restored = frame(root/(prefix+"0.rgba"))
+        yy, xx = h//2, w//2
+        samples = [xx-120, xx-40, xx+40, xx+120]
+        target = np.array([0, 64, 128, 255])
+        levels = initial[yy, samples, 3]
+        moved = [frame(root/(prefix+str(dx)+".rgba")) for dx in (32, 64, 96, 128)]
+        outside = int(moved[-1][yy,xx+230,3])
+        variable[bg] = dict(levels=levels.tolist(), outside=outside,
+                            hidden_blue=hidden[yy,samples,2].tolist(),
+                            reopened=bool(np.array_equal(initial, after)),
+                            restored=bool(np.array_equal(initial, restored)))
+        print("field-check", bg, variable[bg], flush=True)
+        if (not variable[bg]["reopened"] or not variable[bg]["restored"]
+                or any(np.max(np.abs(image[yy,samples,3]-target)) > 2
+                       for image in [initial, hidden, *moved])
+                or np.max(np.abs(hidden[yy,samples,2]-target)) > 2
+                or abs(outside - (128 if bg == "white" else 0)) > 2
+                or initial[yy,samples[-1],0] < 125 or moved[-1][yy,samples[-1],0] > 1):
+            raise RuntimeError("Cobertura variável incorreta durante movimento.")
+    # Both masks fully cover the two initial pieces. The outside fill must
+    # not tint the silhouette while no part extends beyond the field.
+    black = frame(root/"field-black.rgba")
+    white = frame(root/"field-white.rgba")
+    delta = np.abs(black-white).max(axis=2)
+    edges = dict(max_delta=int(delta.max()), over_four=int(np.count_nonzero(delta > 4)))
+    print("field-edges", edges, flush=True)
+    if edges["over_four"]:
+        raise RuntimeError("Fundo externo contaminou o limite da máscara.")
+    # Compare against a baked layer away from filtered transitions. Use
+    # the opaque blue base as the common footprint even after moving Red.
+    footprint = np.abs(frame(root/"colored-opacity.rgba")[:, :, 3] - 128) <= 1
+    offsets = {}
+    for bg in ("black", "white"):
+        baked, label = "baked-"+bg, "offset-"+bg
+        for name in (baked, label):
+            (root/(name+".psd")).write_bytes(colored_pair(name))
+        steps = [load(baked), *capture(baked), load(label), save(label), *capture(label)]
+        if not all(r["ok"] for r in execute("offset-import-"+bg, steps)):
+            raise RuntimeError("Falha ao importar máscara deslocada.")
+        prefix = label+"-"
+        poses = execute("offset-motion-"+bg, [dict(acao="abrir", arquivo=str(root/(label+".inx"))),
+                        *capture(prefix+"again"), *sequence()])
+        if not all(r["ok"] for r in poses):
+            raise RuntimeError("Falha na sequência com máscara deslocada.")
+        initial = frame(root/(label+".rgba"))
+        if any(not np.array_equal(initial, frame(root/(prefix+n+".rgba"))) for n in ("again", "0")):
+            raise RuntimeError("A máscara deslocada mudou ao reabrir ou restaurar a pose.")
+        target = frame(root/(baked+".rgba"))[:, :, 3]
+        region, counts = offset_region(target, footprint, 255 if bg == "white" else 0)
+        errors = {}
+        for pose in ("again", "32", "64", "96", "128", "hidden"):
+            image = frame(root/(prefix+pose+".rgba"))
+            errors[pose] = int(np.max(np.abs(image[:, :, 3][region] - target[region])))
+        offsets[bg] = dict(samples=counts, max_delta=errors, reopened=True, restored=True)
+        print("offset-check", bg, offsets[bg], flush=True)
+        if max(errors.values()) > 2:
+            raise RuntimeError("A cobertura deslocada divergiu da referência.")
+    suffixes = ("", "-again", "-32", "-64", "-96", "-128", "-hidden", "-0")
+    paired = {}
+    for bg in ("black", "white", "bb", "ww", "bw", "wb", "empty"):
+        label = ("paired-" if bg in ("black", "white") else "pair-") + bg
+        reference_bg = "white" if bg in ("white", "ww") else "black"
+        (root/(label+".psd")).write_bytes(colored_pair(label))
+        steps = [load(label), save(label), *capture(label)]
+        if not all(r["ok"] for r in execute("pair-import-"+bg, steps)):
+            raise RuntimeError("Falha ao importar duas máscaras de grupo.")
+        nodes = read(label)
+        if not {"/Outer", "/Outer/Group", "/Outer/Group/Blue", "/Outer/Group/Red"} <= set(nodes):
+            raise RuntimeError("A composição perdeu a hierarquia do PSD.")
+        prefix = label+"-"
+        poses = execute("pair-motion-"+bg, [dict(acao="abrir", arquivo=str(root/(label+".inx"))),
+                        *capture(prefix+"again"), *sequence()])
+        if not all(r["ok"] for r in poses):
+            raise RuntimeError("Falha ao animar peças no subgrupo.")
+        for suffix in suffixes:
+            actual = root/(label+suffix+".rgba")
+            if bg == "empty":
+                if np.any(frame(actual)[:, :, 3]):
+                    raise RuntimeError("Máscaras sem interseção deixaram pixels visíveis.")
+                continue
+            expected_frame = root/("offset-"+reference_bg+suffix+".rgba")
+            if actual.read_bytes() != expected_frame.read_bytes():
+                raise RuntimeError(f"Duas máscaras divergiram da referência em {label}{suffix}.")
+        paired[bg] = dict(exact_frames=len(suffixes), hierarchy=True)
+        print("paired-check", bg, paired[bg], flush=True)
+    siblings = {}
+    for bg in ("black", "white"):
+        for layout in ("baseline", "siblings"):
+            label = layout+"-"+bg
+            (root/(label+".psd")).write_bytes(colored_pair(label))
+            if not all(r["ok"] for r in execute("import-"+label, [load(label), save(label), *capture(label)])):
+                raise RuntimeError("Falha ao importar peças irmãs.")
+            prefix = label+"-"
+            poses = execute("motion-"+label, [dict(acao="abrir", arquivo=str(root/(label+".inx"))),
+                            *capture(prefix+"again"), *sequence()])
+            if not all(r["ok"] for r in poses):
+                raise RuntimeError("Falha ao mover a peça no grupo compartilhado.")
+        nodes = read("siblings-"+bg)
+        if not {"/Group/Back/Blue", "/Group/Green", "/Group/Front/Red"} <= set(nodes):
+            raise RuntimeError("A estrutura de pastas mudou.")
+        for suffix in suffixes:
+            actual = root/("siblings-"+bg+suffix+".rgba")
+            reference = root/("baseline-"+bg+suffix+".rgba")
+            if not np.array_equal(frame(actual)[:, :, 3][footprint],
+                                  frame(root/("offset-"+bg+suffix+".rgba"))[:, :, 3][footprint]):
+                raise RuntimeError(f"Alfa do grupo divergente em {bg}{suffix}.")
+            if actual.read_bytes() != reference.read_bytes():
+                raise RuntimeError(f"Composição de subgrupos divergente em {bg}{suffix}.")
+        initial = frame(root/("siblings-"+bg+".rgba"))
+        hidden = frame(root/("siblings-"+bg+"-hidden.rgba"))
+        if (not np.array_equal(initial, frame(root/("siblings-"+bg+"-0.rgba")))
+                or not np.array_equal(initial, frame(root/("siblings-"+bg+"-again.rgba")))
+                or not np.any(initial[:,:,0] > 90) or np.any(hidden[:,:,0] > 1)
+                or not np.any((hidden[:,:,1] > 90) & (hidden[:,:,2] > 90))):
+            raise RuntimeError("Cores ou restauração incorretas entre subgrupos.")
+        siblings[bg] = dict(exact_frames=len(suffixes), hierarchy=True, restored=True)
+        print("siblings-check", bg, siblings[bg], flush=True)
+    def check_independent(case):
+        (root/(case+".psd")).write_bytes(colored_pair(case))
+        steps = [load(case), save(case), *capture(case)]
+        if not all(r["ok"] for r in execute(case+"-import", steps)):
+            raise RuntimeError("Falha na importação de grupos independentes.")
+        nodes = read(case)
+        if not {"/Outer/Back/Blue", "/Outer/Group/Red"} <= set(nodes):
+            raise RuntimeError("Subgrupos independentes perdidos.")
+        steps = [dict(acao="abrir", arquivo=str(root/(case+".inx"))), *capture(case+"-again")]
+        changes = [("front", False, 64, True), ("hidden", False, 0, False),
+                   ("back", True, 64, True), ("reset", True, 0, True), ("both", False, 0, True)]
+        for label, back, dx, visible in changes:
+            steps += [dict(acao="pose_grupo_psd", x=dx, visivel=visible, fundo=back),
+                      dict(acao="esperar", quadros=5),
+                      dict(acao="capturar", arquivo=str(root/(case+"-"+label+".rgba")))]
+        poses = execute(case+"-motion", steps)
+        if not all(r["ok"] for r in poses):
+            raise RuntimeError("Falha ao mover subgrupos independentes.")
+        original = frame(root/(case+".rgba"))
+        for label in ("again", "both"):
+            if not np.array_equal(original, frame(root/(case+"-"+label+".rgba"))):
+                raise RuntimeError("Divergência ao reabrir ou restaurar os subgrupos.")
+        if case in ("soft-offset", "soft-aligned"):
+            if case == "soft-aligned":
+                return
+            suffixes = ("", "-again", "-front", "-hidden", "-back", "-reset", "-both")
+            for suffix in suffixes:
+                actual = root/("soft-offset"+suffix+".rgba")
+                reference = root/("soft-aligned"+suffix+".rgba")
+                if actual.read_bytes() != reference.read_bytes():
+                    raise RuntimeError(f"Deslocamento de degradê divergente em {suffix}.")
+            changed = []
+            for left, right in [("again", "front"), ("hidden", "back")]:
+                a = frame(root/("soft-offset-"+left+".rgba"))
+                b = frame(root/("soft-offset-"+right+".rgba"))
+                changed.append(int(np.count_nonzero(np.any(a != b, axis=2))))
+                if not np.array_equal(a[:,:,3], b[:,:,3]):
+                    raise RuntimeError("O degradê deslocado acompanhou a peça.")
+            if min(changed) < 100 or not 0 < original[h//2,w//2,3] < 255:
+                raise RuntimeError("Movimento ou sobreposição parcial ausente.")
+            print("offset-gradient-check", len(suffixes), changed, flush=True)
+            return dict(exact_frames=len(suffixes), changed_pixels=changed)
+        if case in ("soft-base", "soft-conflict", "soft-slope"):
+            if case == "soft-base":
+                return
+            errors = []
+            for suffix in ("", "-again", "-front", "-hidden", "-back", "-reset", "-both"):
+                img = frame(root/(case+suffix+".rgba"))
+                ref = frame(root/("soft-base"+suffix+".rgba"))
+                if case == "soft-conflict":
+                    # The reference already contains the animated children.
+                    # Apply the parent exactly once to all premultiplied channels.
+                    target = (ref.astype(np.int32)*128+127)//255
+                    errors.append(int(np.max(np.abs(img-target))))
+                else:
+                    # Independent check of the parent ramp across the overlap.
+                    x = w//2 + np.array([-100, -40, 0, 40, 100])
+                    alpha = img[h//2,x,3].astype(float)
+                    base = ref[h//2,x,3].astype(float)
+                    ratios = 255*alpha/np.maximum(1, base)
+                    if np.min(base) < 150 or np.any(np.diff(ratios) < 5) or abs(ratios[2]-128) > 3:
+                        raise RuntimeError(f"Degradê principal incorreto em {suffix}: {ratios}")
+                    errors.append(float(abs(ratios[2]-128)))
+            print("fade-check", case, errors, flush=True)
+            if max(errors) > 3:
+                raise RuntimeError("Composição divergente após a máscara principal.")
+            before = frame(root/(case+"-again.rgba"))
+            moved = frame(root/(case+"-front.rgba"))
+            if not np.any(moved[:,:,1] > before[:,:,1]+10):
+                raise RuntimeError("O movimento não revelou a peça verde.")
+            return errors
+        if case in ("soft", "soft-ref"):
+            if not {"/Outer/Group/Green", "/Outer/Back/Yellow"} <= set(nodes):
+                raise RuntimeError("Subgrupo com degradê perdeu uma peça.")
+            if case == "soft-ref":
+                return
+            levels = np.unique(original[h//2,:,3])
+            if len(levels) < 64:
+                raise RuntimeError("O degradê foi reduzido a um recorte binário.")
+            for suffix in ("", "-again", "-front", "-hidden", "-back", "-reset", "-both"):
+                img = frame(root/("soft"+suffix+".rgba"))
+                ref = frame(root/("soft-ref"+suffix+".rgba"))
+                if not np.array_equal(img, ref):
+                    raise RuntimeError(f"Degradê divergente em {suffix}.")
+            front = frame(root/"soft-front.rgba")
+            back = frame(root/"soft-back.rgba")
+            if (not np.any(front[:,:,1] > original[:,:,1]+20)
+                    or not np.any(back[:,:,0] > 100)):
+                raise RuntimeError("Movimento não revelou as peças de baixo.")
+            print("soft-check", len(levels), "levels, 7 exact frames", flush=True)
+            return dict(levels=len(levels), exact_frames=7)
+        if case == "rings":
+            if not {"/Outer/Group/Green", "/Outer/Back/Yellow"} <= set(nodes):
+                raise RuntimeError("Peças inferiores ausentes.")
+            # Probe both sides of each ring and the hole. All colored
+            # pixels must retain the fade of the parent exactly once.
+            red, green = [128,0,0,128], [0,128,0,128]
+            blue, yellow = [0,0,128,128], [128,128,0,128]
+            samples = {}
+            for label, left, middle, right in [
+                    ("again", red, blue, red), ("front", green, blue, red),
+                    ("hidden", green, blue, green), ("back", green, yellow, green),
+                    ("reset", green, blue, green), ("both", red, blue, red)]:
+                img = frame(root/(case+"-"+label+".rgba"))
+                row = img[h//2, w//2+np.array([-120, -40, 0, 40, 120])]
+                expected = np.array([left, middle, [0,0,0,0], blue, right])
+                print("rings-check", label, row.tolist(), flush=True)
+                if np.max(np.abs(row-expected)) > 2:
+                    raise RuntimeError(f"Recorte ou cor divergente em {label}.")
+                samples[label] = row.tolist()
+            return samples
+        if case == "clipped":
+            for label in ("again", "front", "hidden", "back", "reset", "both"):
+                img = frame(root/(case+"-"+label+".rgba"))
+                ref = frame(root/("independent-"+label+".rgba"))
+                # Compare the interiors separately from the filtered boundaries.
+                row = h//2
+                inside = [w//2-40, w//2+40]
+                outside = [w//2-120, w//2+120]
+                if (np.max(np.abs(img[row,inside]-ref[row,inside])) > 2
+                        or np.any(img[row,outside,3] > 1)):
+                    raise RuntimeError(f"Recorte externo incorreto em {label}.")
+        # Premultiplied source-over: 192 + (1 - 192/255) * 96 = 216.
+        samples = {}
+        expected = [("again", [216, 96]), ("front", [96, 96]),
+                    ("hidden", [96, 0]), ("back", [0, 0]), ("reset", [96, 0])]
+        if case == "overlapping":
+            expected = [("again", [108, 96]), ("front", [48, 96]),
+                        ("hidden", [48, 0]), ("back", [0, 0]), ("reset", [48, 0])]
+        if case == "separate":
+            expected = [("again", [32, 16]), ("front", [32, 16]),
+                        ("hidden", [32, 0]), ("back", [0, 0]), ("reset", [32, 0])]
+        for label, expected_alpha in expected:
+            img = frame(root/(case+"-"+label+".rgba"))
+            if case == "separate" and np.any(img[h//2, [w//2-120, w//2, w//2+120], 3] > 1):
+                raise RuntimeError("A máscara vazou no intervalo ou fora da pasta.")
+            if case == "overlapping":
+                if np.any(img[h//2, [w//2-120, w//2+120], 3] > 1):
+                    raise RuntimeError("Vazamento fora da pasta principal.")
+                if label == "front" and not (img[h//2,w//2-40,2] >= 46 and img[h//2,w//2-40,0] <= 1):
+                    raise RuntimeError("A peça azul não recuperou sua cor ao ser revelada.")
+            samples[label] = img[h//2, [w//2-40, w//2+40], 3].tolist()
+            print("independent-check", case, label, samples[label], flush=True)
+            if np.max(np.abs(np.array(samples[label])-expected_alpha)) > 2:
+                raise RuntimeError("Máscara ou opacidade aplicada fora do próprio grupo.")
+        return samples
+
+    independent = check_independent("independent")
+    clipped = check_independent("clipped")
+    separate = check_independent("separate")
+    overlap = check_independent("overlapping")
+    rings = check_independent("rings")
+    check_independent("soft-ref")
+    soft = check_independent("soft")
+    check_independent("soft-base")
+    soft["fade_errors"] = check_independent("soft-conflict")
+    soft["slope_center_errors"] = check_independent("soft-slope")
+    check_independent("soft-aligned")
+    soft["offset"] = check_independent("soft-offset")
+    # An unrelated opaque sibling must not be faded by the root mask.
+    (root/"soft-external.psd").write_bytes(colored_pair("soft-external"))
+    if not all(r["ok"] for r in execute("soft-external-import", [load("soft-external"), *capture("external")])):
+        raise RuntimeError("Falha ao importar com camada externa.")
+    external = frame(root/"external.rgba")[h//2,w//2].tolist()
+    print("external-check", external, flush=True)
+    if external[3] != 255 or external[1] < 150:
+        raise RuntimeError("Máscara da pasta atingiu o fundo externo.")
+    soft["external_center"] = external
+    # The partial parent must attenuate the composited result only once.
+    (root/"partial.psd").write_bytes(colored_pair("partial"))
+    if not all(r["ok"] for r in execute("partial-import", [load("partial"), *capture("partial")])):
+        raise RuntimeError("Falha ao importar máscara externa parcial.")
+    partial = frame(root/"partial.rgba")[h//2, [w//2-120, w//2-40, w//2+40, w//2+120], 3]
+    print("partial-check", partial.tolist(), flush=True)
+    if np.max(np.abs(partial - [0, 108, 48, 0])) > 2:
+        raise RuntimeError("A máscara parcial alterou a sobreposição.")
+    return dict(soft=soft, rings=rings, separate=separate, overlap_alpha=overlap["again"], overlap_motion=overlap, independent=independent, clipped=clipped, partial=partial.tolist(), siblings=siblings, paired=paired, offsets=offsets, edges=edges, variable=variable, motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
+                nested_overlap=True, reference_exact=True, reopen_exact=True,
+                colored_overlap=metrics, opacity_matches_mask=True, colored_reopen_exact=True)

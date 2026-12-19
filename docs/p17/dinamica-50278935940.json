@@ -1,0 +1,99 @@
+{
+  "run": 50278935940,
+  "commit": "6bdf5c711c2b4f914da16dea482a298241531ab0",
+  "platform": "windows-2022",
+  "renderer": "Mesa llvmpipe",
+  "movement_x": [
+    32,
+    64,
+    96,
+    128
+  ],
+  "groups": {
+    "motion": {
+      "opacity": {
+        "exposed": [
+          24726,
+          50086,
+          75446,
+          100489
+        ],
+        "hidden_center": [
+          0,
+          0,
+          128,
+          128
+        ],
+        "restored": true
+      },
+      "masked": {
+        "exposed": [
+          24726,
+          50086,
+          75446,
+          100489
+        ],
+        "hidden_center": [
+          0,
+          0,
+          128,
+          128
+        ],
+        "restored": true
+      }
+    },
+    "paths": [
+      "/Fora",
+      "/Rosto",
+      "/Rosto/Cabelo",
+      "/Rosto/Olhos",
+      "/Rosto/Olhos/Iris"
+    ],
+    "textures": 3,
+    "inherited_visibility": true,
+    "nested_overlap": true,
+    "reference_exact": true,
+    "reopen_exact": true,
+    "colored_overlap": {
+      "comparavel": true,
+      "largura": 917,
+      "altura": 689,
+      "pixels_dentro_4": 0.996975,
+      "ssim_blocos_8": 0.999953,
+      "fracao_nao_transparente": 0.1621,
+      "identico": false,
+      "aprovado": true
+    },
+    "opacity_matches_mask": true,
+    "colored_reopen_exact": true
+  },
+  "comparison": {
+    "total": 631813,
+    "outside_tolerance": 1911,
+    "max_delta": 17,
+    "outside_edge": 0,
+    "center": [
+      [
+        64,
+        0,
+        63,
+        128
+      ],
+      [
+        64,
+        0,
+        64,
+        128
+      ]
+    ],
+    "box": [
+      298,
+      185,
+      617,
+      504
+    ],
+    "poses_identical": true
+  },
+  "sha256_masked_opacity_again": "23f80ce43e39049d41888ec9343a9d9c8798b978bdf8d9984872aba8ffb78ead",
+  "sha256_reference": "8a7fe800a30ad70ed41f9e505982d69dba7f89f947317124bdab85c948d55f08"
+}

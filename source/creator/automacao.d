@@ -987,6 +987,14 @@ void incAutomacaoPasso() {
                 r["arquivo"] = passo["arquivo"].str;
                 r["largura"] = largura;
                 r["altura"] = altura;
+                if ("medir_camera" in passo.object && passo["medir_camera"].boolean) {
+                    import creator.viewport : incViewportZoom, incViewportTargetZoom, incViewportTargetPosition;
+                    auto posPSD = inGetCamera().position;
+                    auto boundsPSD = incActivePuppet().root.getCombinedBounds();
+                    r["camera"] = [posPSD.x, posPSD.y, incViewportZoom, incViewportTargetZoom,
+                                   incViewportTargetPosition.x, incViewportTargetPosition.y];
+                    r["limites"] = [boundsPSD.x, boundsPSD.y, boundsPSD.z, boundsPSD.w];
+                }
                 r["ok"] = true;
                 break;
             case "estado":
@@ -1015,6 +1023,44 @@ void incAutomacaoPasso() {
                 r["atlas"] = opcoes.atlasResolution;
                 r["ok"] = true;
                 break;
+            case "pose_grupo_psd": {
+                auto rootPSD = incActivePuppet().root;
+                bool moved = false;
+                auto containerPSD = rootPSD;
+                foreach (candidate; rootPSD.children) {
+                    if (candidate.name == "Outer") containerPSD = candidate;
+                }
+                bool backPSD = ("fundo" in passo.object) && passo["fundo"].boolean;
+                foreach (nodePSD; containerPSD.children) {
+                    if (nodePSD.name != (backPSD ? "Back" : "Group")) continue;
+                    auto groupPSD = cast(Composite)nodePSD;
+                    if (groupPSD is null) groupPSD = cast(Composite)containerPSD;
+                    if (groupPSD is null) continue;
+                    r["opacidade_grupo"] = groupPSD.opacity;
+                    Node targetPSD = nodePSD;
+                    foreach (folderPSD; nodePSD.children) {
+                        if (folderPSD.name == "Front") targetPSD = folderPSD;
+                    }
+                    foreach (piecePSD; targetPSD.children) {
+                        if (piecePSD.name != (backPSD ? "Blue" : "Red")) continue;
+                        piecePSD.localTransform.translation.x = cast(float)numero(passo["x"]);
+                        piecePSD.enabled = passo["visivel"].boolean;
+                        piecePSD.transformChanged();
+                        moved = true;
+                    }
+                }
+                r["ok"] = moved;
+                break;
+            }
+            case "importar_psd": {
+                import creator.io.psd : incTestPSD;
+                auto projetoAnterior = incActiveProject();
+                auto puppetAnterior = incActivePuppet();
+                r["ok"] = incTestPSD(passo["arquivo"].str, passo["pastas"].boolean, passo["aceitar"].boolean);
+                r["mesmo_projeto"] = projetoAnterior is incActiveProject();
+                r["mesmo_modelo"] = puppetAnterior is incActivePuppet();
+                break;
+            }
             case "importar_inp":
                 size_t antes = incDialogTextosAutomacao().length;
                 incImportINP(passo["arquivo"].str);

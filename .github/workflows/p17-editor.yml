@@ -1,0 +1,55 @@
+name: P17 - importacao PSD no editor Windows
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'source/creator/io/psd.d'
+      - 'source/creator/automacao.d'
+      - 'tools/p17_editor/**'
+      - '.github/workflows/p17-editor.yml'
+permissions:
+  contents: read
+jobs:
+  editor:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - run: git config --global core.longpaths true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13.17'
+      - run: python tools/setup_ldc.py --destination "${{ runner.temp }}/ivt-ldc"
+      - run: python tools/pinned_deps.py fetch --dub-home "${{ runner.temp }}/ivt-dub" --report artifacts/deps-report.json
+      - name: Compilar editor e leitor
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          $env:PATH = (@($env:PATH -split ';' | Where-Object { $_ -notlike '*Strawberry*' })) -join ';'
+          $env:DUB_HOME = "${{ runner.temp }}/ivt-dub"
+          rc.exe /v build-aux\windows\inochi-creator.rc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/p17_legacy/build.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dub build --skip-registry=all --compiler=ldc2 --arch=x86_64 --build=release --config=win32-automacao
+      - run: python -m pip install numpy==2.3.5 Pillow==13.0.0
+      - run: npm install --prefix tools/p17 --no-audit --no-fund --save-exact ag-psd@34.2.6
+      - run: python tools/p17/roundtrip_4k.py build/native
+      - run: python tools/p17_legacy/compat.py build/native/roundtrip-4k.psd build/native/copy.psd reader.exe --apply-masks
+      - run: python tools/p17_editor/check.py
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: p17-editor
+          path: |
+            build/native/report.json
+            build/native/session/saida.log
+            build/native/reopen/saida.log
+            build/native/*.rgba
+            build/native/*.inx
+          if-no-files-found: ignore
+          retention-days: 14
