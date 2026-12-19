@@ -191,14 +191,16 @@ private class ConfirmPSD : DialogHandler {
     private string filename;
     private bool applied;
     private bool live;
+    private bool finalFade;
     private typeof(incActiveProject()) previous;
     private enum tagPSD = "ConfirmPSDReplacement";
 
-    this(Puppet puppet, string file, bool applied, bool live) {
+    this(Puppet puppet, string file, bool applied, bool live, bool finalFade) {
         super(tagPSD);
         pending = puppet;
         this.applied = applied;
         this.live = live;
+        this.finalFade = finalFade;
         filename = file;
         previous = incActiveProject();
     }
@@ -207,6 +209,7 @@ private class ConfirmPSD : DialogHandler {
         register();
         incDialog(tagPSD, __("File import"),
             (live ? _("A opacidade dos grupos compatíveis acompanha o movimento. Máscaras aninhadas combinadas se movem juntas com o subgrupo. Mantenha a peça Máscara PSD na frente das demais peças do grupo.\n\n") : "") ~
+            (finalFade ? _("A máscara final atua sobre tudo que já foi desenhado. Mantenha os subgrupos alinhados e evite adicionar outras camadas atrás da pasta principal.\n\n") : "") ~
             (applied ? _("Recortes e demais máscaras ficam nas texturas, na posição importada. Guarde o PSD original.\n\n") : "") ~
             _("Substituir o projeto aberto pelo PSD? Alterações não salvas serão perdidas. Cancele para salvar antes."),
             DialogLevel.Warning, DialogButtons.Yes | DialogButtons.Cancel);
@@ -294,6 +297,7 @@ private class RasterMask {
     bool group;
     bool spatial;
     bool distributeClip;
+    bool finalFade;
     bool clipPieces;
     bool pieceStencil;
     ExPart stencilSource;
@@ -578,7 +582,7 @@ private void attachCoverage(Node surface, RasterMask plane, vec2i center, string
         plane.stencilSource = field;
         field.maskAlphaThreshold = 0.5f;
         target.masks ~= MaskBinding(field.uuid, MaskingMode.Mask, field);
-    } else if (!white) {
+    } else if (!white && !plane.finalFade) {
         field.maskAlphaThreshold = 0;
         (cast(Composite)surface).masks ~= MaskBinding(field.uuid, MaskingMode.Mask, field);
     }
@@ -716,7 +720,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
         auto masks = maskRecords(input);
         PSD doc = parseDocument(input);
         checkLayers(input, doc, masks);
-        bool baked, dynamicGroups;
+        bool baked, dynamicGroups, finalFade;
         IncPSDLayer[] layers = incPSDBuildLayerLayout(doc);
         vec2i docCenter = vec2i(doc.width/2, doc.height/2);
         Puppet puppet = new ExPuppet();
@@ -752,6 +756,10 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                 if (m.defaultColor || m.left != rect.left || m.right != rect.right ||
                     m.top != rect.top || m.bottom != rect.bottom) return false;
             }
+            // These aligned black-exterior masks already clip each child
+            // to the same rectangle. A final DestinationIn pass is safe
+            // only when nothing else in the document can be underneath.
+            bool isolated = layers.length == 1 && layers[0] is group;
             auto occupied = new bool[outer.coverage.length];
             auto parent = outer.coverage;
             foreach (sub; group.children) {
@@ -763,7 +771,10 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                         if (outer.opacity == 255 && parent[i] == 255 && parent[j] == 255 &&
                             parent[i+dy] == 255 && parent[j+dy] == 255) continue;
                         if (!(pixels[i] | pixels[j] | pixels[i+dy] | pixels[j+dy])) continue;
-                        if (occupied[i]) return false;
+                        if (occupied[i]) {
+                            outer.finalFade = isolated;
+                            return false;
+                        }
                         occupied[i] = true;
                     }
                 }
@@ -805,12 +816,23 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                     if (!plane.distributeClip && canClipPieces(layer, plane)) {
                         // Stencil each part inside ONE composite. The parent
                         // fade now affects the finished source-over result.
+                        plane.finalFade = false;
                         plane.clipPieces = plane.spatial = true;
                         live = plane.opacity / 255.0f;
+                    } else if (plane.finalFade) {
+                        // Keep each child on its own composite surface. The
+                        // root mask is drawn last, once, after source-over.
+                        finalFade = dynamicGroups = plane.spatial = true;
+                        foreach (ref v; plane.coverage)
+                            v = cast(ubyte)((v * plane.opacity + 127) / 255);
                     } else live = liveOpacity(layer, plane);
                 }
                 else if (parents.length == 1) {
                     if (parents[0].clipPieces) plane.pieceStencil = plane.spatial = true;
+                    else if (parents[0].finalFade) {
+                        plane.spatial = true;
+                        live = plane.opacity / 255.0f;
+                    }
                     else live = pairedOpacity(layer, parents[0], plane);
                 }
             }
@@ -921,7 +943,9 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
             }
             // A sole subgroup can consume its parent mask during recursion.
             if (plane !is null && !plane.spatial && (live < 0 || plane.coverage.length)) baked = true;
-            if (live >= 0 && plane.spatial && plane.coverage.length)
+            if (plane !is null && plane.finalFade && !plane.clipPieces)
+                attachCoverage(child, plane, docCenter, layer.getLayerPath());
+            else if (live >= 0 && plane.spatial && plane.coverage.length)
                 attachCoverage(cast(Composite)child, plane, docCenter, layer.getLayerPath());
         }
 
@@ -935,7 +959,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
         puppet.update();
         puppet.root.getCombinedBounds!true();
         puppet.populateTextureSlots();
-        auto confirmation = new ConfirmPSD(puppet, file, baked, dynamicGroups);
+        auto confirmation = new ConfirmPSD(puppet, file, baked, dynamicGroups, finalFade);
         version (InAutomation) {
             if (testDecision > 0) return confirmation.onClickYes();
             if (testDecision < 0) return confirmation.onClickCancel();

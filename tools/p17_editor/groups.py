@@ -51,7 +51,7 @@ def colored_pair(kind):
 
     blue = Image.new("RGBA", (side, side), (0, 0, 255, 255))
     red = Image.new("RGBA", blue.size, (255, 0, 0, 128))
-    if kind in ("independent", "clipped", "partial", "separate", "overlapping", "rings", "soft", "soft-ref", "soft-conflict"):
+    if kind in ("independent", "clipped", "partial", "separate", "overlapping", "rings", "soft", "soft-ref", "soft-conflict", "soft-base", "soft-slope", "soft-external"):
         # Opposite exteriors and different opacities. Neither rectangle
         # may follow its piece when the two siblings move independently.
         def folder(name, left, opacity, level, outside, width=64):
@@ -74,7 +74,9 @@ def colored_pair(kind):
             fade = ramp(lambda x: min(x, 127-x)*7)
             back = ramp(lambda x: (80-x)*8)
             front = ramp(lambda x: (x-47)*8)
-            if kind == "soft-conflict":
+            if kind == "soft-slope":
+                fade = ramp(lambda x: 64+x)
+            if kind in ("soft-conflict", "soft-external"):
                 fade = Image.new("L", (128, 128), 128)
             def group(name, image):
                 record, _ = folder(name, 0, 255, 255, 0, 128)
@@ -83,11 +85,12 @@ def colored_pair(kind):
                 # At the fading edges the active child is fully opaque.
                 back = ImageChops.multiply(back, fade)
                 front = ImageChops.multiply(front, fade)
-            else:
+            elif kind != "soft-base":
                 outer = group("Outer", fade)
             green = Image.new("RGBA", blue.size, (0, 255, 0, 255))
             yellow = Image.new("RGBA", blue.size, (255, 255, 0, 255))
-            return make_psd([divider, divider, part("Yellow", yellow), part("Blue", blue),
+            extra = [part("Background", green)] if kind == "soft-external" else []
+            return make_psd([*extra, divider, divider, part("Yellow", yellow), part("Blue", blue),
                              group("Back", back), divider, part("Green", green), part("Red", red),
                              group("Group", front), outer], side, side)
         if kind == "rings":
@@ -522,6 +525,35 @@ def check_groups(root, exe):
         for label in ("again", "both"):
             if not np.array_equal(original, frame(root/(case+"-"+label+".rgba"))):
                 raise RuntimeError("Divergência ao reabrir ou restaurar os subgrupos.")
+        if case in ("soft-base", "soft-conflict", "soft-slope"):
+            if case == "soft-base":
+                return
+            errors = []
+            for suffix in ("", "-again", "-front", "-hidden", "-back", "-reset", "-both"):
+                img = frame(root/(case+suffix+".rgba"))
+                ref = frame(root/("soft-base"+suffix+".rgba"))
+                if case == "soft-conflict":
+                    # The reference already contains the animated children.
+                    # Apply the parent exactly once to all premultiplied channels.
+                    target = (ref.astype(np.int32)*128+127)//255
+                    errors.append(int(np.max(np.abs(img-target))))
+                else:
+                    # Independent check of the parent ramp across the overlap.
+                    x = w//2 + np.array([-100, -40, 0, 40, 100])
+                    alpha = img[h//2,x,3].astype(float)
+                    base = ref[h//2,x,3].astype(float)
+                    ratios = 255*alpha/np.maximum(1, base)
+                    if np.min(base) < 150 or np.any(np.diff(ratios) < 5) or abs(ratios[2]-128) > 3:
+                        raise RuntimeError(f"Degradê principal incorreto em {suffix}: {ratios}")
+                    errors.append(float(abs(ratios[2]-128)))
+            print("fade-check", case, errors, flush=True)
+            if max(errors) > 3:
+                raise RuntimeError("Composição divergente após a máscara principal.")
+            before = frame(root/(case+"-again.rgba"))
+            moved = frame(root/(case+"-front.rgba"))
+            if not np.any(moved[:,:,1] > before[:,:,1]+10):
+                raise RuntimeError("O movimento não revelou a peça verde.")
+            return errors
         if case in ("soft", "soft-ref"):
             if not {"/Outer/Group/Green", "/Outer/Back/Yellow"} <= set(nodes):
                 raise RuntimeError("Subgrupo com degradê perdeu uma peça.")
@@ -605,16 +637,18 @@ def check_groups(root, exe):
     rings = check_independent("rings")
     check_independent("soft-ref")
     soft = check_independent("soft")
-    (root/"soft-conflict.psd").write_bytes(colored_pair("soft-conflict"))
-    steps = [load("soft-conflict"), *capture("soft-conflict")]
-    if not all(r["ok"] for r in execute("soft-fallback", steps)):
-        raise RuntimeError("Falha na importação do degradê com sobreposição parcial.")
-    # Two half-covered groups under one 50% fade should yield ~96, not 112.
-    center = int(frame(root/"soft-conflict.rgba")[h//2,w//2,3])
-    print("soft-fallback-check", center, flush=True)
-    if abs(center-96) > 3:
-        raise RuntimeError("Sobreposição parcial recebeu transparência em duplicidade.")
-    soft["fallback_alpha"] = center
+    check_independent("soft-base")
+    soft["fade_errors"] = check_independent("soft-conflict")
+    soft["slope_center_errors"] = check_independent("soft-slope")
+    # An unrelated opaque sibling must not be faded by the root mask.
+    (root/"soft-external.psd").write_bytes(colored_pair("soft-external"))
+    if not all(r["ok"] for r in execute("soft-external-import", [load("soft-external"), *capture("external")])):
+        raise RuntimeError("Falha ao importar com camada externa.")
+    external = frame(root/"external.rgba")[h//2,w//2].tolist()
+    print("external-check", external, flush=True)
+    if external[3] != 255 or external[1] < 150:
+        raise RuntimeError("Máscara da pasta atingiu o fundo externo.")
+    soft["external_center"] = external
     # The partial parent must attenuate the composited result only once.
     (root/"partial.psd").write_bytes(colored_pair("partial"))
     if not all(r["ok"] for r in execute("partial-import", [load("partial"), *capture("partial")])):
