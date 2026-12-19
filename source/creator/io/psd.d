@@ -294,6 +294,8 @@ private class RasterMask {
     bool group;
     bool spatial;
     bool distributeClip;
+    bool clipPieces;
+    bool pieceStencil;
     ubyte opacity = 255;
 
     // Front-to-back alpha of unattenuated children. Allocate only tiles
@@ -530,7 +532,7 @@ private float liveOpacity(IncPSDLayer layer, RasterMask plane) {
 // Draw last inside the composite. DestinationIn multiplies premultiplied
 // color and alpha together. Its stencil clips pixels beyond a black field.
 // For white outside, erase by the inverse coverage only inside the rectangle.
-private void attachCoverage(Composite surface, RasterMask plane, vec2i center, string path) {
+private void attachCoverage(Node surface, RasterMask plane, vec2i center, string path, ExPart target = null) {
     auto m = plane.rect;
     int w = m.right - m.left;
     int h = m.bottom - m.top;
@@ -567,9 +569,15 @@ private void attachCoverage(Composite surface, RasterMask plane, vec2i center, s
     // PSD layer indices are positive after conversion and limited to 4096.
     field.zSort = -1;
     field.reparent(surface, 0);
-    if (!white) {
+    if (target !is null) {
+        // Hidden in the color pass. The mask pass draws this stationary
+        // sibling explicitly, even while the artwork moves or is hidden.
+        field.enabled = false;
+        field.maskAlphaThreshold = 0.5f;
+        target.masks ~= MaskBinding(field.uuid, MaskingMode.Mask, field);
+    } else if (!white) {
         field.maskAlphaThreshold = 0;
-        surface.masks ~= MaskBinding(field.uuid, MaskingMode.Mask, field);
+        (cast(Composite)surface).masks ~= MaskBinding(field.uuid, MaskingMode.Mask, field);
     }
 }
 
@@ -713,15 +721,43 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
         RasterMask[] parents;
         ulong visits;
         size_t activePixels;
+        // Reading channel -2 consumes it. Cache each probed child even if
+        // a later sibling disqualifies this family for the live path.
+        RasterMask[IncPSDLayer] probed;
+        bool canClipPieces(IncPSDLayer group, RasterMask outer) {
+            if (group.children.length < 2 || !outer.coverage.length) return false;
+            foreach (sub; group.children) {
+                if (!sub.isLayerGroup || sub.children.length != 1 ||
+                    sub.children[0].isLayerGroup || !sub.psdLayerRef.layerMask.length ||
+                    (sub.psdLayerRef.flags & LayerFlags.Visible) != 0) return false;
+                auto mask = readMask(input, sub.psdLayerRef, true);
+                probed[sub] = mask;
+                if (mask.rect.defaultColor != 0 || !mask.coverage.length) return false;
+                foreach (v; mask.coverage)
+                    if (v != mask.coverage[0]) return false;
+            }
+            return true;
+        }
+
         void recurseAdd(Node n, IncPSDLayer layer, bool visible = true) {
-            auto plane = readMask(input, layer.psdLayerRef, layer.isLayerGroup);
+            auto cached = layer in probed;
+            auto plane = cached is null ? readMask(input, layer.psdLayerRef, layer.isLayerGroup) : *cached;
+            if (cached !is null) probed.remove(layer);
             float live = -1;
             if (layer.isLayerGroup && settings.keepStructure && plane !is null) {
                 if (!parents.length) {
                     plane.distributeClip = canDistributeClip(layer, plane);
-                    live = liveOpacity(layer, plane);
+                    if (!plane.distributeClip && canClipPieces(layer, plane)) {
+                        // Stencil each part inside ONE composite. The parent
+                        // fade now affects the finished source-over result.
+                        plane.clipPieces = plane.spatial = true;
+                        live = plane.opacity / 255.0f;
+                    } else live = liveOpacity(layer, plane);
                 }
-                else if (parents.length == 1) live = pairedOpacity(layer, parents[0], plane);
+                else if (parents.length == 1) {
+                    if (parents[0].clipPieces) plane.pieceStencil = plane.spatial = true;
+                    else live = pairedOpacity(layer, parents[0], plane);
+                }
             }
             if (live >= 0) dynamicGroups = true;
             bool shown = (layer.psdLayerRef.flags & LayerFlags.Visible) == 0;
@@ -786,6 +822,12 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                 part.opacity = (cast(float)layer.psdLayerRef.opacity)/255;
                 part.blendingMode = layer.blendMode;
 
+                if (parents.length && parents[$-1].pieceStencil) {
+                    auto clip = parents[$-1];
+                    part.opacity = part.opacity * (cast(float)clip.opacity * clip.coverage[0]) / 65025.0f;
+                    clip.coverage[] = 255;
+                    attachCoverage(n, clip, docCenter, layer.parent.getLayerPath(), part);
+                }
                 child = part;
             }
 

@@ -1032,11 +1032,13 @@ void incAutomacaoPasso() {
                 }
                 bool backPSD = ("fundo" in passo.object) && passo["fundo"].boolean;
                 foreach (nodePSD; containerPSD.children) {
+                    if (nodePSD.name != (backPSD ? "Back" : "Group")) continue;
                     auto groupPSD = cast(Composite)nodePSD;
-                    if (groupPSD is null || groupPSD.name != (backPSD ? "Back" : "Group")) continue;
+                    if (groupPSD is null) groupPSD = cast(Composite)containerPSD;
+                    if (groupPSD is null) continue;
                     r["opacidade_grupo"] = groupPSD.opacity;
-                    Node targetPSD = groupPSD;
-                    foreach (folderPSD; groupPSD.children) {
+                    Node targetPSD = nodePSD;
+                    foreach (folderPSD; nodePSD.children) {
                         if (folderPSD.name == "Front") targetPSD = folderPSD;
                     }
                     foreach (piecePSD; targetPSD.children) {
