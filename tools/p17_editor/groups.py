@@ -51,19 +51,30 @@ def colored_pair(kind):
 
     blue = Image.new("RGBA", (side, side), (0, 0, 255, 255))
     red = Image.new("RGBA", blue.size, (255, 0, 0, 128))
-    if kind in ("independent", "clipped", "partial"):
+    if kind in ("independent", "clipped", "partial", "separate", "overlapping"):
         # Opposite exteriors and different opacities. Neither rectangle
         # may follow its piece when the two siblings move independently.
-        def folder(name, left, opacity, level, outside):
-            record, _ = make_layer(name, kind=1, left=left, width=64, height=128, mask=True)
+        def folder(name, left, opacity, level, outside, width=64):
+            record, _ = make_layer(name, kind=1, left=left, width=width, height=128, mask=True)
             data = bytearray(record)
             pos = data.index(b"8BIMnorm") + 8
             data[pos] = opacity
             data[pos+28] = outside
-            return bytes(data), pack("H", 0) + bytes([level]) * (64*128)
+            return bytes(data), pack("H", 0) + bytes([level]) * (width*128)
         divider = make_layer("Divider", kind=3, width=0, height=0)
         red.putalpha(255)
         outer = make_layer("Outer", kind=1, width=0, height=0)
+        if kind == "separate":
+            # Full-size pieces overlap, but their masks leave an 8px gap.
+            outer, _ = folder("Outer", 32, 170, 128, 0)
+            pixels = pack("H", 0) + (bytes([128])*32 + bytes([64])*32)*128
+            return make_psd([divider, divider, part("Blue", blue), folder("Back", 0, 128, 192, 0, 60),
+                             divider, part("Red", red), folder("Group", 68, 192, 128, 0, 60),
+                             (outer, pixels)], side, side)
+        if kind == "overlapping":
+            return make_psd([divider, divider, part("Blue", blue), folder("Back", 0, 128, 192, 0),
+                             divider, part("Red", red), folder("Group", 32, 192, 255, 0),
+                             folder("Outer", 32, 255, 128, 0)], side, side)
         if kind != "independent":
             outer = folder("Outer", 32, 255, 255 if kind == "clipped" else 128, 0)
         return make_psd([divider, divider, part("Blue", blue), folder("Back", 0, 128, 192, 0),
@@ -485,9 +496,15 @@ def check_groups(root, exe):
                     raise RuntimeError(f"Recorte externo incorreto em {label}.")
         # Premultiplied source-over: 192 + (1 - 192/255) * 96 = 216.
         samples = {}
-        for label, expected_alpha in [("again", [216, 96]), ("front", [96, 96]),
-                                      ("hidden", [96, 0]), ("back", [0, 0]), ("reset", [96, 0])]:
+        expected = [("again", [216, 96]), ("front", [96, 96]),
+                    ("hidden", [96, 0]), ("back", [0, 0]), ("reset", [96, 0])]
+        if case == "separate":
+            expected = [("again", [32, 16]), ("front", [32, 16]),
+                        ("hidden", [32, 0]), ("back", [0, 0]), ("reset", [32, 0])]
+        for label, expected_alpha in expected:
             img = frame(root/(case+"-"+label+".rgba"))
+            if case == "separate" and np.any(img[h//2, [w//2-120, w//2, w//2+120], 3] > 1):
+                raise RuntimeError("A máscara vazou no intervalo ou fora da pasta.")
             samples[label] = img[h//2, [w//2-40, w//2+40], 3].tolist()
             print("independent-check", case, label, samples[label], flush=True)
             if np.max(np.abs(np.array(samples[label])-expected_alpha)) > 2:
@@ -496,6 +513,15 @@ def check_groups(root, exe):
 
     independent = check_independent("independent")
     clipped = check_independent("clipped")
+    separate = check_independent("separate")
+    (root/"overlapping.psd").write_bytes(colored_pair("overlapping"))
+    steps = [load("overlapping"), *capture("overlapping")]
+    if not all(r["ok"] for r in execute("overlap-black", steps)):
+        raise RuntimeError("Falha ao importar máscaras sobrepostas.")
+    overlap_alpha = frame(root/"overlapping.rgba")[h//2, [w//2-40, w//2+40], 3]
+    print("overlapping-check", overlap_alpha.tolist(), flush=True)
+    if np.max(np.abs(overlap_alpha - [108, 96])) > 2:
+        raise RuntimeError("A transparência externa foi aplicada duas vezes.")
     # The partial parent must attenuate the composited result only once.
     (root/"partial.psd").write_bytes(colored_pair("partial"))
     if not all(r["ok"] for r in execute("partial-import", [load("partial"), *capture("partial")])):
@@ -504,6 +530,6 @@ def check_groups(root, exe):
     print("partial-check", partial.tolist(), flush=True)
     if np.max(np.abs(partial - [0, 108, 48, 0])) > 2:
         raise RuntimeError("A máscara parcial alterou a sobreposição.")
-    return dict(independent=independent, clipped=clipped, partial=partial.tolist(), siblings=siblings, paired=paired, offsets=offsets, edges=edges, variable=variable, motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
+    return dict(separate=separate, overlap_alpha=overlap_alpha.tolist(), independent=independent, clipped=clipped, partial=partial.tolist(), siblings=siblings, paired=paired, offsets=offsets, edges=edges, variable=variable, motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
                 nested_overlap=True, reference_exact=True, reopen_exact=True,
                 colored_overlap=metrics, opacity_matches_mask=True, colored_reopen_exact=True)

@@ -51,7 +51,15 @@ def check_raw(root, exe):
 def main():
     root = Path("build/native").resolve()
     exe = "inochi-creator-automacao.exe"
-    info = opener.prepare_app(Path("out"), root, True, exe)
+    import socket
+    print("P17: preparando editor e Mesa (120 s por operação de rede)", flush=True)
+    previous_timeout = socket.getdefaulttimeout()
+    try:
+        socket.setdefaulttimeout(120)
+        info = opener.prepare_app(Path("out"), root, True, exe)
+    finally:
+        socket.setdefaulttimeout(previous_timeout)
+    print("P17: Mesa verificado, iniciando importação", flush=True)
     (root/"broken.psd").write_bytes(b"8BPS")
     original = root/"roundtrip-4k.psd"
     raw = bytearray(original.read_bytes())

@@ -398,7 +398,7 @@ private void applyMask(ref Layer layer, RasterMask plane, bool contributes, ref 
 // bounds each result by the parent rectangle, even for white child masks.
 private bool canDistributeClip(IncPSDLayer layer, RasterMask plane) {
     if (layer.children.length < 2 || !plane.coverage.length ||
-        plane.opacity != 255 || plane.rect.defaultColor != 0) return false;
+        plane.rect.defaultColor != 0) return false;
     auto m = plane.rect;
     ulong padded = (cast(ulong)(m.right - m.left) + 2) * (m.bottom - m.top + 2);
     if (padded > 64_000_000 / layer.children.length) return false;
@@ -408,8 +408,27 @@ private bool canDistributeClip(IncPSDLayer layer, RasterMask plane) {
         foreach (piece; child.children)
             if (piece.isLayerGroup) return false;
     }
-    foreach (value; plane.coverage)
-        if (value != 0 && value != 255) return false;
+    bool fractional = plane.opacity != 255;
+    foreach (value; plane.coverage) {
+        if (value != 0 && value != 255) {
+            fractional = true;
+            break;
+        }
+    }
+    if (!fractional) return true;
+
+    // A fractional parent can be applied separately only where at most
+    // one child contributes. Use the stationary mask bounds, never the
+    // initial piece positions. White outside can contribute anywhere.
+    foreach (i, child; layer.children) {
+        auto a = child.psdLayerRef.layerMask[0];
+        if (a.defaultColor != 0) return false;
+        foreach (previous; layer.children[0 .. i]) {
+            auto b = previous.psdLayerRef.layerMask[0];
+            if (a.left < b.right && b.left < a.right &&
+                a.top < b.bottom && b.top < a.bottom) return false;
+        }
+    }
     return true;
 }
 
