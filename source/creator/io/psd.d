@@ -296,6 +296,8 @@ private class RasterMask {
     bool distributeClip;
     bool clipPieces;
     bool pieceStencil;
+    ExPart stencilSource;
+    ubyte stencilLevel;
     ubyte opacity = 255;
 
     // Front-to-back alpha of unattenuated children. Allocate only tiles
@@ -573,6 +575,7 @@ private void attachCoverage(Node surface, RasterMask plane, vec2i center, string
         // Hidden in the color pass. The mask pass draws this stationary
         // sibling explicitly, even while the artwork moves or is hidden.
         field.enabled = false;
+        plane.stencilSource = field;
         field.maskAlphaThreshold = 0.5f;
         target.masks ~= MaskBinding(field.uuid, MaskingMode.Mask, field);
     } else if (!white) {
@@ -727,14 +730,23 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
         bool canClipPieces(IncPSDLayer group, RasterMask outer) {
             if (group.children.length < 2 || !outer.coverage.length) return false;
             foreach (sub; group.children) {
-                if (!sub.isLayerGroup || sub.children.length != 1 ||
-                    sub.children[0].isLayerGroup || !sub.psdLayerRef.layerMask.length ||
+                if (!sub.isLayerGroup || !sub.children.length || !sub.psdLayerRef.layerMask.length ||
                     (sub.psdLayerRef.flags & LayerFlags.Visible) != 0) return false;
+                foreach (piece; sub.children)
+                    if (piece.isLayerGroup) return false;
                 auto mask = readMask(input, sub.psdLayerRef, true);
                 probed[sub] = mask;
                 if (mask.rect.defaultColor != 0 || !mask.coverage.length) return false;
-                foreach (v; mask.coverage)
-                    if (v != mask.coverage[0]) return false;
+                // Stencil represents the shape, opacity represents the one
+                // nonzero level. A fractional level must not be distributed
+                // over multiple pieces that can overlap after animation.
+                foreach (v; mask.coverage) {
+                    if (v == 0) continue;
+                    if (mask.stencilLevel && v != mask.stencilLevel) return false;
+                    mask.stencilLevel = v;
+                }
+                if (sub.children.length > 1 &&
+                    (mask.opacity != 255 || mask.stencilLevel != 255)) return false;
             }
             return true;
         }
@@ -824,9 +836,16 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
 
                 if (parents.length && parents[$-1].pieceStencil) {
                     auto clip = parents[$-1];
-                    part.opacity = part.opacity * (cast(float)clip.opacity * clip.coverage[0]) / 65025.0f;
-                    clip.coverage[] = 255;
-                    attachCoverage(n, clip, docCenter, layer.parent.getLayerPath(), part);
+                    part.opacity = part.opacity * (cast(float)clip.opacity * clip.stencilLevel) / 65025.0f;
+                    // One stationary source per subgroup, also after INX reload.
+                    if (clip.stencilSource is null) {
+                        foreach (ref value; clip.coverage)
+                            if (value) value = 255;
+                        attachCoverage(n, clip, docCenter, layer.parent.getLayerPath(), part);
+                    } else {
+                        auto source = clip.stencilSource;
+                        part.masks ~= MaskBinding(source.uuid, MaskingMode.Mask, source);
+                    }
                 }
                 child = part;
             }

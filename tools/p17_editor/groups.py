@@ -51,7 +51,7 @@ def colored_pair(kind):
 
     blue = Image.new("RGBA", (side, side), (0, 0, 255, 255))
     red = Image.new("RGBA", blue.size, (255, 0, 0, 128))
-    if kind in ("independent", "clipped", "partial", "separate", "overlapping"):
+    if kind in ("independent", "clipped", "partial", "separate", "overlapping", "rings"):
         # Opposite exteriors and different opacities. Neither rectangle
         # may follow its piece when the two siblings move independently.
         def folder(name, left, opacity, level, outside, width=64):
@@ -64,6 +64,19 @@ def colored_pair(kind):
         divider = make_layer("Divider", kind=3, width=0, height=0)
         red.putalpha(255)
         outer = make_layer("Outer", kind=1, width=0, height=0)
+        if kind == "rings":
+            # The front ring covers part of the back ring. Both masks
+            # start with zero and have a hole through the center.
+            def ring(name, inner, radius):
+                record, _ = folder(name, 0, 255, 255, 0, 128)
+                pixels = bytes(255 if inner**2 <= (x-64)**2+(y-64)**2 < radius**2 else 0
+                               for y in range(128) for x in range(128))
+                return record, pack("H", 0) + pixels
+            green = Image.new("RGBA", blue.size, (0, 255, 0, 255))
+            yellow = Image.new("RGBA", blue.size, (255, 255, 0, 255))
+            return make_psd([divider, divider, part("Yellow", yellow), part("Blue", blue),
+                             ring("Back", 6, 52), divider, part("Green", green), part("Red", red),
+                             ring("Group", 24, 63), folder("Outer", 0, 255, 128, 0, 128)], side, side)
         if kind == "separate":
             # Full-size pieces overlap, but their masks leave an 8px gap.
             outer, _ = folder("Outer", 32, 170, 128, 0)
@@ -483,6 +496,26 @@ def check_groups(root, exe):
         for label in ("again", "both"):
             if not np.array_equal(original, frame(root/(case+"-"+label+".rgba"))):
                 raise RuntimeError("Divergência ao reabrir ou restaurar os subgrupos.")
+        if case == "rings":
+            if not {"/Outer/Group/Green", "/Outer/Back/Yellow"} <= set(nodes):
+                raise RuntimeError("Peças inferiores ausentes.")
+            # Probe both sides of each ring and the hole. All colored
+            # pixels must retain the fade of the parent exactly once.
+            red, green = [128,0,0,128], [0,128,0,128]
+            blue, yellow = [0,0,128,128], [128,128,0,128]
+            samples = {}
+            for label, left, middle, right in [
+                    ("again", red, blue, red), ("front", green, blue, red),
+                    ("hidden", green, blue, green), ("back", green, yellow, green),
+                    ("reset", green, blue, green), ("both", red, blue, red)]:
+                img = frame(root/(case+"-"+label+".rgba"))
+                row = img[h//2, w//2+np.array([-120, -40, 0, 40, 120])]
+                expected = np.array([left, middle, [0,0,0,0], blue, right])
+                print("rings-check", label, row.tolist(), flush=True)
+                if np.max(np.abs(row-expected)) > 2:
+                    raise RuntimeError(f"Recorte ou cor divergente em {label}.")
+                samples[label] = row.tolist()
+            return samples
         if case == "clipped":
             for label in ("again", "front", "hidden", "back", "reset", "both"):
                 img = frame(root/(case+"-"+label+".rgba"))
@@ -523,6 +556,7 @@ def check_groups(root, exe):
     clipped = check_independent("clipped")
     separate = check_independent("separate")
     overlap = check_independent("overlapping")
+    rings = check_independent("rings")
     # The partial parent must attenuate the composited result only once.
     (root/"partial.psd").write_bytes(colored_pair("partial"))
     if not all(r["ok"] for r in execute("partial-import", [load("partial"), *capture("partial")])):
@@ -531,6 +565,6 @@ def check_groups(root, exe):
     print("partial-check", partial.tolist(), flush=True)
     if np.max(np.abs(partial - [0, 108, 48, 0])) > 2:
         raise RuntimeError("A máscara parcial alterou a sobreposição.")
-    return dict(separate=separate, overlap_alpha=overlap["again"], overlap_motion=overlap, independent=independent, clipped=clipped, partial=partial.tolist(), siblings=siblings, paired=paired, offsets=offsets, edges=edges, variable=variable, motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
+    return dict(rings=rings, separate=separate, overlap_alpha=overlap["again"], overlap_motion=overlap, independent=independent, clipped=clipped, partial=partial.tolist(), siblings=siblings, paired=paired, offsets=offsets, edges=edges, variable=variable, motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
                 nested_overlap=True, reference_exact=True, reopen_exact=True,
                 colored_overlap=metrics, opacity_matches_mask=True, colored_reopen_exact=True)
