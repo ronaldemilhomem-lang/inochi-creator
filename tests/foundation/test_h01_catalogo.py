@@ -42,5 +42,13 @@ class Catalogo(unittest.TestCase):
         self.assertEqual(p["padrao"], [1.0])
 
 
+
+class ExtComUuidMisturado(unittest.TestCase):
+    def test_uuid_inteiro_e_texto_juntos(self):
+        import json as _j
+        d = _j.loads(m.gravar_ext({3: [None, None], "novo-1": ["corpo.angulo_x", None]}).decode("utf-8"))
+        self.assertEqual(set(d["ids"]), {"3", "novo-1"})
+
+
 if __name__ == "__main__":
     unittest.main()

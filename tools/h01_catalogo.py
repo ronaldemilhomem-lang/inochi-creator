@@ -86,6 +86,9 @@ def validar_catalogo(cat: dict) -> list[str]:
 
 def gravar_ext(ligacoes: dict[str, list]) -> bytes:
     """{uuid: [id|None, id|None]} -> bytes da seção EXT."""
+    # chaves sempre em texto: no arquivo real os uuids são inteiros e os parâmetros novos ainda têm
+    # uuid em texto; misturados, o sort_keys quebrava (achado na Aka e na Midori)
+    ligacoes = {str(k): v for k, v in ligacoes.items()}
     return json.dumps({"versao": 1, "catalogo": carregar()["catalogo_versao"], "ids": ligacoes},
                       ensure_ascii=False, sort_keys=True).encode("utf-8")
 
