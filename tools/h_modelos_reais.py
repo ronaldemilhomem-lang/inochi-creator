@@ -6,7 +6,7 @@ leitor do corpus sintético da Q01 (64 KB por textura); e a H03 dava 1 erro e 60
 falsos alarmes (zSort é alvo válido; UV um pouco fora é normal; dobra no cabelo desenha normal).
 
 Confere, para cada arquivo: a H03 roda sem A01 e sem erro; a H04 e a H05 rodam; o assistente da H06
-termina (pronto ou incompleto, nunca falhou). Mostra os códigos e o alcance das UVs.
+termina (concluído ou incompleto, nunca falhou). Mostra os códigos e o alcance das UVs.
 
 Uso: python tools/h_modelos_reais.py Aka.inx Midori.inx
 SPDX-License-Identifier: BSD-2-Clause
@@ -56,7 +56,10 @@ def conferir(caminho: Path) -> dict:
          "maior_textura_bytes": max((t.get("bytes", 0) for t in texturas), default=0),
          "h03": dict(Counter(f"{p['codigo']} {p['gravidade']}" for p in est)),
          "uv": [round(min(uvs), 3), round(max(uvs), 3)] if uvs else None,
-         "h04": dict(Counter(p["codigo"] for p in d)), "h05_sugestoes": len(s["sugestoes"]),
+         "h04": dict(Counter(p["codigo"] for p in d)),
+         "h04_quando": dict(Counter(f"{p['codigo']} " + ("combinacao" if p.get("combinacao") else
+                                                         "entre_chaves" if p.get("entre_chaves") else "na_chave")
+                                    for p in d if p["codigo"] in ("D01", "D02", "D03"))), "h05_sugestoes": len(s["sugestoes"]),
          "h06": a["estado"], "h06_parou": a.get("parou"), "segundos": tempos}
     r["erros"] = []
     if a["estado"] == "falhou":
@@ -69,7 +72,7 @@ def conferir(caminho: Path) -> dict:
         r["erros"].append("H03 não abriu o arquivo")
     if any(p["gravidade"] == h3.ERRO for p in est):
         r["erros"].append(f"H03 com erro num modelo que abre normal: {[p for p in est if p['gravidade'] == h3.ERRO][:3]}")
-    if a["estado"] not in ("pronto", "incompleto"):
+    if a["estado"] not in ("concluido", "incompleto"):
         r["erros"].append(f"H06 terminou em {a['estado']}: {a.get('parou')}")
     return r
 
