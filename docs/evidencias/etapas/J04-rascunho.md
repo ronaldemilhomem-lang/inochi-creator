@@ -98,6 +98,17 @@ O exemplo inclui IK na mão direita, gravidade inclinada 10°, vento e uma mola 
   - o neutro e os extremos saem exatos.
 - **Job dos modelos reais:** Aka e Midori sem erro na H03, com os tempos.
 
+| | Aka (v0.7.1, 76 camadas) | Midori (v0.7.2, 81 camadas) |
+|---|---|---|
+| Abrir | 0,10 s | 0,16 s |
+| H03 | 0,26 s, 0 erros | 0,55 s, 0 erros |
+| Camadas da J03 | 44 s → **1,4 s** | 80 s → **1,4 s** |
+| H04 | 12–16 s | 22–30 s |
+
+A medida achou a lentidão da J03: o recorte do atlas testava a caixa inteira da parte a cada
+triângulo. Agora testa só a caixa de cada triângulo (mesmo resultado, conferido contra a versão
+sem numpy).
+
 ## O que falta (quando a J04 começar de verdade)
 
 - **Render e benchmarks de verdade:** são a P19 no notebook do dono. Os tempos daqui são das
