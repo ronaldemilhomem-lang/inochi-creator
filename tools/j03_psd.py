@@ -200,6 +200,13 @@ def recorte(w: int, h: int, rgba: bytes, uvs: list, indices: list) -> tuple[int,
 
 # ------------------------------------------------------------------ camadas
 
+def limpar_nome(nome: str) -> str:
+    """a importação copia o nome do PSD como vem e o psd-d só tira um NUL do fim: a Midori tem nomes
+    com até 4 NULs ("Eye Left:: Eyelash1\\0\\0\\0\\0"). O ag-psd e o psd-d tiram um ao reler, então o
+    nome não volta igual. Sai sem os NULs; o resto do Unicode fica."""
+    return nome.replace("\x00", "") or "?"
+
+
 def _ajuste(vs, us):
     """x = a·u + b por mínimos quadrados."""
     n = len(vs)
@@ -257,7 +264,10 @@ def camadas(puppet: dict, texturas: list[bytes]) -> tuple[list[dict], list[str]]
                     avisos.append(f"{onde}: modo de mistura {n.get('blend_mode')} vira Normal")
                 if n.get("masks"):
                     avisos.append(f"{onde}: máscara não vai para o PSD")
-                out.append({"nome": str(n.get("name", "?")), "cx": cx, "cy": cy, "largura": cw, "altura": ch,
+                nome = limpar_nome(str(n.get("name", "?")))
+                if nome != str(n.get("name", "?")):
+                    avisos.append(f"{onde}: nome com caractere nulo (sobra da importação do PSD) foi limpo")
+                out.append({"nome": nome, "cx": cx, "cy": cy, "largura": cw, "altura": ch,
                             "rgba": despremultiplicar(original), "original": original,
                             "opacidade": max(0.0, min(1.0, float(n.get("opacity", 1)))),
                             "oculta": not visivel, "zsort": z, "ordem": len(out)})
@@ -395,6 +405,7 @@ def modelo_teste() -> tuple[dict, list[bytes]]:
     partes[0]["name"] = "Cabeça — 頭 🙂"
     partes[1]["name"] = "n" * 300
     partes[2]["opacity"] = 0.5
+    partes[2]["name"] += "\x00\x00"   # como na Midori
     partes[3]["zsort"] = -5        # vai para a frente
     partes[4]["zsort"] = 3         # vai para trás
     partes[5]["transform"]["scale"] = [2, 2]
@@ -416,12 +427,14 @@ def conferir() -> list[str]:
     if len(cams) != 8:
         erros.append(f"camadas: {len(cams)}")
     partes = sorted(q1.parts(m), key=lambda p: p["uuid"])
-    if pos[partes[4]["name"]] != 0 or pos[partes[3]["name"]] != len(cams) - 1:
+    if pos[limpar_nome(partes[4]["name"])] != 0 or pos[limpar_nome(partes[3]["name"])] != len(cams) - 1:
         erros.append(f"ordem pelo zSort: {nomes}")
     ocultas = {c["nome"] for c in doc["camadas"] if c["oculta"]}
-    esperadas = {p["name"] for p in partes if any(p is x for x in q1.parts({"nodes": m["nodes"]["children"][2]}))}
+    esperadas = {limpar_nome(p["name"]) for p in partes if any(p is x for x in q1.parts({"nodes": m["nodes"]["children"][2]}))}
     if ocultas != esperadas:
         erros.append(f"ocultas {ocultas} x {esperadas}")
+    if any("\x00" in nm for nm in nomes) or not any("caractere nulo" in a for a in avisos):
+        erros.append("nome com NUL não foi limpo")
     if not any("escala" in a for a in avisos):
         erros.append("escala sem aviso")
     # posição: o centro da parte 0 (64x64, UV cobrindo a malha toda) = translações somadas + centro da malha

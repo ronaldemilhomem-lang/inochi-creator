@@ -26,6 +26,14 @@
    "operacao": "A importação põe o centro da camada relativo ao centro do documento; a exportação precisa da conta inversa e de um documento que caiba todas as partes.",
    "prioridade": "média",
    "proposta": "posição pela malha (vértices x UV) mais as translações dos pais; documento = caixa de todas as camadas; acima de 30.000 px recusa (PSB depois)"
+  },
+  {
+   "id": "nome-com-nulos",
+   "arquivo": "source/creator/io/psd.d",
+   "trecho": "this.name = psdLayerRef.name;",
+   "operacao": "A importação copia o nome da camada como o psd-d entrega, e o psd-d só tira um caractere nulo do fim. A Midori (example-models) tem 29 partes com 1 a 4 nulos no nome; na exportação o nome não voltava igual.",
+   "prioridade": "baixa",
+   "proposta": "tirar os nulos na importação; na exportação a J03 já tira, com aviso"
   }
  ]
 }

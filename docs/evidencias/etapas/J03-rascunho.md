@@ -16,6 +16,7 @@
 | **O editor não exporta PSD.** O menu Exportar só tem Puppet, Imagem (a cena composta) e Vídeo | alta |
 | **A textura do .inx está multiplicada pelo alfa.** A importação faz `inTexPremultiply` e o SDK grava a textura assim. Quem exporta direto leva bordas escuras para o PSD | alta |
 | **A posição da importação é relativa ao centro do documento.** A exportação precisa da conta inversa e de um documento onde caibam todas as partes | média |
+| **Nomes com caractere nulo.** A importação copia o nome como o psd-d entrega, e ele só tira um nulo do fim. A Midori tem 29 partes com 1 a 4 nulos no nome | baixa |
 
 ## O que foi feito (`tools/j03_psd.py` e `tools/j03/psd.cjs`)
 
@@ -29,7 +30,7 @@
     reamostrar estragaria a arte.
 - **Posição:** pela malha (vértices contra UVs, mínimos quadrados) mais as translações dos pais. O
   documento é a caixa de todas as camadas, começando em (0, 0).
-- **Nome** em Unicode, **opacidade** e **visibilidade** (a parte e todos os pais ligados).
+- **Nome** em Unicode, sem os caracteres nulos (com aviso), **opacidade** e **visibilidade** (a parte e todos os pais ligados).
 - Fica de fora, com aviso: MeshGroup, máscaras, modos de mistura além do Normal.
 - **Limite:** até 30.000 px por lado. Acima disso, recusa com o motivo; o PSB fica para depois.
 
@@ -58,7 +59,23 @@ Números daqui (Linux, modelo de teste):
 | psd-d (editor) relê | tudo igual, pixels idênticos |
 | Volta inteira (PSD -> editor -> .inx) | diferença máxima de **1** em 3.480 de 115.712 bytes, só nas bordas semitransparentes (arredondamento da conta do SDK) |
 
-Os modelos reais **Aka e Midori** (example-models fixado da A06) passam pelo mesmo caminho no CI.
+**Modelos reais** (example-models fixado da A06), no CI, iguais em Linux e Windows:
+
+| | Aka | Midori |
+|---|---|---|
+| Camadas | 76 | 81 |
+| Documento | 2706x5001 | 2670x4631 |
+| PSD | 13,3 MB | 14,3 MB |
+| Avisos | 33 (mistura Multiply vira Normal, máscaras) | 52 (também MeshGroup e nomes com nulo) |
+| ag-psd e psd-d releem | tudo igual, pixels idênticos | tudo igual depois de limpar os nomes |
+| Volta inteira ao editor | diferença máxima de 1 (4,4% dos bytes) | diferença máxima de 1 (5,6% dos bytes) |
+| Textura fora do pré-multiplicado | nenhuma | nenhuma |
+
+- A Aka usa TGA com RLE (tipo 10), lido pelo Pillow.
+- **Achado:** na 1ª rodada, os 29 nomes da Midori com nulos no fim não voltaram iguais: o ag-psd e
+  o psd-d tiram um nulo ao reler. A exportação agora limpa os nulos e avisa.
+- Tempo do passo (gravar e reler os três modelos, mais compilar o leitor): cerca de 1,5 min no Linux
+  e 3,5 min no Windows.
 
 ## O que ainda falta (quando a J03 começar de verdade)
 
