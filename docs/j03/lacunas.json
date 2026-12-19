@@ -1,0 +1,31 @@
+{
+ "schema_version": 1,
+ "etapa": "J03",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "sem-exportar-psd",
+   "arquivo": "source/creator/widgets/mainmenu.d",
+   "trecho": "if(igMenuItem(__(\"Inochi2D Puppet\"), \"\", false, true)) {",
+   "operacao": "O menu Exportar só tem Puppet (.inp), Imagem (PNG/JPEG/TGA, a cena composta) e Vídeo. Não há como tirar a arte do modelo de volta em camadas para o programa de desenho.",
+   "prioridade": "alta",
+   "proposta": "Exportar > PSD (arte em camadas): uma camada por Part, com nome, posição, opacidade e visibilidade, gravada pelo ag-psd; sem rig"
+  },
+  {
+   "id": "textura-pre-multiplicada",
+   "arquivo": "source/creator/io/psd.d",
+   "trecho": "inTexPremultiply(layer.psdLayerRef.data);",
+   "operacao": "Na importação a arte é multiplicada pelo alfa e é assim que vai para o .inx. Quem exporta a textura direto leva bordas escuras para o PSD.",
+   "prioridade": "alta",
+   "proposta": "desfazer a multiplicação na exportação com a mesma conta do SDK (inTexUnPremuliply) e medir o que muda numa volta PSD -> editor"
+  },
+  {
+   "id": "posicao-da-importacao",
+   "arquivo": "source/creator/io/psd.d",
+   "trecho": "// TODO: more intelligent placement",
+   "operacao": "A importação põe o centro da camada relativo ao centro do documento; a exportação precisa da conta inversa e de um documento que caiba todas as partes.",
+   "prioridade": "média",
+   "proposta": "posição pela malha (vértices x UV) mais as translações dos pais; documento = caixa de todas as camadas; acima de 30.000 px recusa (PSB depois)"
+  }
+ ]
+}

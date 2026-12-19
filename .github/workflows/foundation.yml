@@ -148,6 +148,8 @@ jobs:
         run: python tools/j01_mp4.py
       - name: J02 (rascunho) - regras do GIF (qps, atrasos, fosco)
         run: python tools/j02_gif.py
+      - name: J03 (rascunho) - regras do PSD (ordem, atlas, cor sem pre-multiplicar, limite)
+        run: python tools/j03_psd.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
@@ -1601,6 +1603,29 @@ jobs:
           name: p17-psdd-${{ matrix.os }}
           path: artifacts/p17-psdd*.json
           if-no-files-found: warn
+      - name: Aka e Midori na revisao fixada da A06 (LFS), para a J03
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Inochi2D/example-models
+          ref: cd95dd00ddff63b1f7d2b84a19914c3c70d05945
+          path: fixtures/example-models
+          lfs: true
+          persist-credentials: false
+      - name: J03 (rascunho) - exportar PSD com o ag-psd e reler com o ag-psd e com o psd-d do editor
+        shell: pwsh
+        env:
+          NODE_PATH: ${{ runner.temp }}/p17-node/node_modules
+        run: |
+          if ($IsWindows) {
+            . ./tools/windows_environment.ps1
+            $env:PATH = (@($env:PATH -split ';' | Where-Object { $_ -notlike '*Strawberry*' })) -join ';'
+          }
+          python -m unittest discover -s tests/foundation -p test_j03_psd.py -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/j03_psd.py --node-modules "${{ runner.temp }}/p17-node/node_modules" --psd-d "${{ runner.temp }}/psd-d" --work "${{ runner.temp }}/j03-work" --modelo fixtures/example-models/Aka.inx --modelo fixtures/example-models/Midori.inx --output artifacts/j03-psd.json
+          $rc = $LASTEXITCODE
+          Write-Output "===== artifacts/j03-psd.json"; Get-Content artifacts/j03-psd.json
+          exit $rc
           retention-days: 14
 
   lipsync-p16:
