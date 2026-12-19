@@ -51,7 +51,7 @@ def colored_pair(kind):
 
     blue = Image.new("RGBA", (side, side), (0, 0, 255, 255))
     red = Image.new("RGBA", blue.size, (255, 0, 0, 128))
-    if kind in ("independent", "clipped", "partial", "separate", "overlapping", "rings", "soft", "soft-ref", "soft-conflict", "soft-base", "soft-slope", "soft-external"):
+    if kind in ("independent", "clipped", "partial", "separate", "overlapping", "rings", "soft", "soft-ref", "soft-conflict", "soft-base", "soft-slope", "soft-external", "soft-offset", "soft-aligned"):
         # Opposite exteriors and different opacities. Neither rectangle
         # may follow its piece when the two siblings move independently.
         def folder(name, left, opacity, level, outside, width=64):
@@ -65,6 +65,29 @@ def colored_pair(kind):
         red.putalpha(255)
         outer = make_layer("Outer", kind=1, width=0, height=0)
         if kind.startswith("soft"):
+            if kind in ("soft-offset", "soft-aligned"):
+                # The reference uses Pillow to place both masks on the
+                # parent's grid. The source has no pre-aligned channels.
+                root_box = (7, 9, 120, 118)
+                def shifted(name, box, sample):
+                    x, y, right, bottom = box
+                    img = Image.new("L", (right-x, bottom-y))
+                    img.putdata([sample(i, j) for j in range(img.height) for i in range(img.width)])
+                    if kind == "soft-aligned" and name != "Outer":
+                        grid = Image.new("L", (113, 109), 0)
+                        grid.paste(img, (x-root_box[0], y-root_box[1]))
+                        img = grid
+                        x, y = root_box[:2]
+                    record, _ = make_layer(name, kind=1, mask=True, left=x, top=y,
+                                           width=img.width, height=img.height)
+                    return record, pack("H", 0) + img.tobytes()
+                green = Image.new("RGBA", blue.size, (0, 255, 0, 255))
+                yellow = Image.new("RGBA", blue.size, (255, 255, 0, 255))
+                return make_psd([divider, divider, part("Yellow", yellow), part("Blue", blue),
+                    shifted("Back", (-9, 16, 90, 138), lambda x, y: 244-2*x),
+                    divider, part("Green", green), part("Red", red),
+                    shifted("Group", (37, -4, 132, 99), lambda x, y: 32+x+y),
+                    shifted("Outer", root_box, lambda x, y: 64+x+y//2)], side, side)
             # Two feathered groups overlap only in the opaque center of
             # the parent. Reference masks are precombined with Pillow.
             from PIL import ImageChops
@@ -525,6 +548,26 @@ def check_groups(root, exe):
         for label in ("again", "both"):
             if not np.array_equal(original, frame(root/(case+"-"+label+".rgba"))):
                 raise RuntimeError("Divergência ao reabrir ou restaurar os subgrupos.")
+        if case in ("soft-offset", "soft-aligned"):
+            if case == "soft-aligned":
+                return
+            suffixes = ("", "-again", "-front", "-hidden", "-back", "-reset", "-both")
+            for suffix in suffixes:
+                actual = root/("soft-offset"+suffix+".rgba")
+                reference = root/("soft-aligned"+suffix+".rgba")
+                if actual.read_bytes() != reference.read_bytes():
+                    raise RuntimeError(f"Deslocamento de degradê divergente em {suffix}.")
+            changed = []
+            for left, right in [("again", "front"), ("hidden", "back")]:
+                a = frame(root/("soft-offset-"+left+".rgba"))
+                b = frame(root/("soft-offset-"+right+".rgba"))
+                changed.append(int(np.count_nonzero(np.any(a != b, axis=2))))
+                if not np.array_equal(a[:,:,3], b[:,:,3]):
+                    raise RuntimeError("O degradê deslocado acompanhou a peça.")
+            if min(changed) < 100 or not 0 < original[h//2,w//2,3] < 255:
+                raise RuntimeError("Movimento ou sobreposição parcial ausente.")
+            print("offset-gradient-check", len(suffixes), changed, flush=True)
+            return dict(exact_frames=len(suffixes), changed_pixels=changed)
         if case in ("soft-base", "soft-conflict", "soft-slope"):
             if case == "soft-base":
                 return
@@ -640,6 +683,8 @@ def check_groups(root, exe):
     check_independent("soft-base")
     soft["fade_errors"] = check_independent("soft-conflict")
     soft["slope_center_errors"] = check_independent("soft-slope")
+    check_independent("soft-aligned")
+    soft["offset"] = check_independent("soft-offset")
     # An unrelated opaque sibling must not be faded by the root mask.
     (root/"soft-external.psd").write_bytes(colored_pair("soft-external"))
     if not all(r["ok"] for r in execute("soft-external-import", [load("soft-external"), *capture("external")])):

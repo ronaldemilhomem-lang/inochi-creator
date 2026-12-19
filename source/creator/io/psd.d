@@ -447,6 +447,30 @@ private ubyte coverageAt(RasterMask plane, int x, int y) {
     return plane.coverage[(y - rect.top) * (rect.right - rect.left) + (x - rect.left)];
 }
 
+// The final pass covers only the root rectangle. Keep child clips inside
+// that rectangle too, including after pieces move. Copy in PSD coordinates,
+// never scale the gradient or allocate the union of distant rectangles.
+private void alignToRoot(RasterMask plane, RasterMask root) {
+    import std.algorithm.comparison : min, max;
+    auto a = plane.rect;
+    auto b = root.rect;
+    if (a.left == b.left && a.top == b.top && a.right == b.right && a.bottom == b.bottom)
+        return;
+    auto aligned = new ubyte[root.coverage.length];
+    int left = max(a.left, b.left), right = min(a.right, b.right);
+    int top = max(a.top, b.top), bottom = min(a.bottom, b.bottom);
+    if (left < right && top < bottom) {
+        size_t count = right - left;
+        foreach (y; top .. bottom) {
+            size_t src = (y-a.top)*(a.right-a.left) + (left-a.left);
+            size_t dst = (y-b.top)*(b.right-b.left) + (left-b.left);
+            aligned[dst .. dst+count] = plane.coverage[src .. src+count];
+        }
+    }
+    plane.rect = b;
+    plane.coverage = aligned;
+}
+
 private float pairedOpacity(IncPSDLayer layer, RasterMask outer, RasterMask inner) {
     if (layer.parent is null || (layer.parent.children.length != 1 && !outer.distributeClip) ||
         !layer.parent.psdLayerRef.layerMask.length || !layer.children.length ||
@@ -747,19 +771,24 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                 return false;
             int w = rect.right - rect.left, h = rect.bottom - rect.top;
             if (cast(ulong)(w+2)*(h+2) > 64_000_000 / group.children.length) return false;
+            bool needsAlignment;
             foreach (sub; group.children) {
                 if (!sub.isLayerGroup || !sub.children.length || !sub.psdLayerRef.layerMask.length)
                     return false;
                 foreach (piece; sub.children)
                     if (piece.isLayerGroup) return false;
                 auto m = sub.psdLayerRef.layerMask[0];
-                if (m.defaultColor || m.left != rect.left || m.right != rect.right ||
-                    m.top != rect.top || m.bottom != rect.bottom) return false;
+                if (m.defaultColor) return false;
+                if (m.left != rect.left || m.right != rect.right ||
+                    m.top != rect.top || m.bottom != rect.bottom) needsAlignment = true;
             }
-            // These aligned black-exterior masks already clip each child
-            // to the same rectangle. A final DestinationIn pass is safe
-            // only when nothing else in the document can be underneath.
+            // DestinationIn must not touch unrelated layers. The padded
+            // budget above also bounds all child planes after alignment.
             bool isolated = layers.length == 1 && layers[0] is group;
+            if (needsAlignment) {
+                outer.finalFade = isolated;
+                return false;
+            }
             auto occupied = new bool[outer.coverage.length];
             auto parent = outer.coverage;
             foreach (sub; group.children) {
@@ -830,6 +859,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                 else if (parents.length == 1) {
                     if (parents[0].clipPieces) plane.pieceStencil = plane.spatial = true;
                     else if (parents[0].finalFade) {
+                        alignToRoot(plane, parents[0]);
                         plane.spatial = true;
                         live = plane.opacity / 255.0f;
                     }
