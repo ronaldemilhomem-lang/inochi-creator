@@ -30,6 +30,7 @@ SPDX-License-Identifier: BSD-2-Clause
 """
 from __future__ import annotations
 
+import copy
 import itertools
 import json
 import math
@@ -231,18 +232,46 @@ def _valor(prm, x, y):
     return [v, round(mn[1] + y * (mx[1] - mn[1]), 4)] if prm.get("is_vec2") else v
 
 
-def varrer(puppet: dict) -> list[dict]:
+def _chave_no(no: dict, ligs) -> str:
+    """tudo o que muda o resultado de um nó: a malha e, de cada ligação, o parâmetro (sem as outras
+    ligações dele) e a própria ligação."""
+    prms = [{k: v for k, v in prm.items() if k != "bindings"} for prm, _ in ligs]
+    return json.dumps([no.get("mesh"), prms, [b for _, b in ligs]], sort_keys=True, default=str)
+
+
+def varrer(puppet: dict, so=None, cache: dict | None = None) -> list[dict]:
+    """so: só o nó com esse uuid. cache: dict reaproveitado entre chamadas; um nó só é medido de novo
+    se a malha, o parâmetro ou a ligação mudaram (a H05 mede o modelo de novo para cada sugestão: na
+    Aka, 76 malhas, cada medida inteira levava 18 s)."""
     probs: list[dict] = []
     nos = {n["uuid"]: n for n, _ in h3._nos(puppet["nodes"])}
-    MSG = {"D01": "triângulos invertidos", "D02": f"triângulos esticados mais de {ESTICADO:g}×",
-           "D03": f"área muda mais de {AREA:g}×"}
     for uuid, ligs in deformacoes(puppet).items():
+        if so is not None and uuid != so:
+            continue
         no = nos.get(uuid)
         if no is None:
             continue
+        if cache is None:
+            probs += _varrer_no(no, ligs)
+            continue
+        ch = _chave_no(no, ligs)
+        if ch not in cache:
+            cache[ch] = _varrer_no(no, ligs)
+        probs += copy.deepcopy(cache[ch])
+    if so is None:
+        probs += _escalas(puppet, nos)
+        probs += simetria(puppet, nos)
+    return probs
+
+
+def _varrer_no(no: dict, ligs) -> list[dict]:
+    probs: list[dict] = []
+    MSG = {"D01": "triângulos invertidos", "D02": f"triângulos esticados mais de {ESTICADO:g}×",
+           "D03": f"área muda mais de {AREA:g}×"}
+    if True:
         rest, idx = _malha(no)
         if not idx:
-            continue
+            return probs
         padroes = [padrao(prm) for prm, _ in ligs]
         pior: dict = {}  # código -> registro
 
@@ -286,8 +315,6 @@ def varrer(puppet: dict) -> list[dict]:
                           "msg": f"{len(r['triangulos'])} {MSG[cod]} ({quando}); pior em {r['pior'][1]}",
                           "triangulos": sorted(r["triangulos"]), "entre_chaves": r["entre"] and not r["na_chave"],
                           "combinacao": not (r["entre"] or r["na_chave"]), "pior": r["pior"][1]})
-    probs += _escalas(puppet, nos)
-    probs += simetria(puppet, nos)
     return probs
 
 

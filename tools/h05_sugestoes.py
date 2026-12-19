@@ -44,10 +44,15 @@ ALTA, MEDIA, BAIXA = "alta", "media", "baixa"
 
 # ------------------------------------------------------------------ medir, aplicar, desfazer
 
+_CACHE_H04: dict = {}
+
+
 def medir(puppet: dict, texturas: list[dict]) -> list[dict]:
     probs = h3.validar(puppet, texturas)
     if not any(p["gravidade"] == h3.ERRO for p in probs):
-        probs += h4.varrer(puppet)
+        if len(_CACHE_H04) > 5000:
+            _CACHE_H04.clear()
+        probs += h4.varrer(puppet, cache=_CACHE_H04)
     return probs
 
 
@@ -332,7 +337,7 @@ def _reduzir_soma(puppet, prob, u, nomes):
         return p
 
     def ok(f):
-        return not any(x["codigo"] == "D01" and x["onde"] == prob["onde"] for x in h4.varrer(com(f)))
+        return not any(x["codigo"] == "D01" and x["onde"] == prob["onde"] for x in h4.varrer(com(f), so=u))
     if not ok(0.0):
         return []
     lo, hi = 0.0, 1.0
