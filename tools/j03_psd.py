@@ -165,18 +165,24 @@ def recorte(w: int, h: int, rgba: bytes, uvs: list, indices: list) -> tuple[int,
             if max(indices[i:i + 3]) < len(us)]
     if np is not None:
         img = np.frombuffer(rgba, np.uint8).reshape(h, w, 4)[y0:y1, x0:x1].copy()
-        px = (np.arange(x0, x1) + 0.5) / w
-        py = (np.arange(y0, y1) + 0.5) / h
-        X, Y = np.meshgrid(px, py)
         dentro = np.zeros((ch, cw), bool)
         for i, j, k in tris:
             ax, ay, bx, by, cx, cy = us[i], vs[i], us[j], vs[j], us[k], vs[k]
             d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
             if abs(d) < 1e-18:
                 continue
+            # só a caixa do triângulo (no Aka, centenas de triângulos por parte: a caixa inteira
+            # a cada triângulo levava 44 s)
+            tx0 = max(x0, math.floor(min(ax, bx, cx) * w) - 1)
+            tx1 = min(x1, math.ceil(max(ax, bx, cx) * w) + 1)
+            ty0 = max(y0, math.floor(min(ay, by, cy) * h) - 1)
+            ty1 = min(y1, math.ceil(max(ay, by, cy) * h) + 1)
+            if tx0 >= tx1 or ty0 >= ty1:
+                continue
+            X, Y = np.meshgrid((np.arange(tx0, tx1) + 0.5) / w, (np.arange(ty0, ty1) + 0.5) / h)
             l1 = ((by - cy) * (X - cx) + (cx - bx) * (Y - cy)) / d
             l2 = ((cy - ay) * (X - cx) + (ax - cx) * (Y - cy)) / d
-            dentro |= (l1 >= -1e-9) & (l2 >= -1e-9) & (l1 + l2 <= 1 + 1e-9)
+            dentro[ty0 - y0:ty1 - y0, tx0 - x0:tx1 - x0] |= (l1 >= -1e-9) & (l2 >= -1e-9) & (l1 + l2 <= 1 + 1e-9)
         img[~dentro] = 0
         return x0, y0, cw, ch, img.tobytes()
     out = bytearray(cw * ch * 4)
