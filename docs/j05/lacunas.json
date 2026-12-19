@@ -1,0 +1,47 @@
+{
+ "schema_version": 1,
+ "etapa": "J05",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "ffmpeg-pelo-path",
+   "arquivo": "source/creator/io/videoexport.d",
+   "trecho": "auto output = execute([\"ffmpeg\", \"-codecs\"]);",
+   "operacao": "O editor chama \"ffmpeg\" pelo nome, nas duas linhas de comando e nesta consulta. Vale o primeiro ffmpeg do PATH; no Windows, a busca olha antes a pasta do programa e a pasta atual. Um ffmpeg.exe posto ao lado de um projeto aberto pode rodar no lugar do verdadeiro.",
+   "prioridade": "alta",
+   "proposta": "caminho absoluto do FFmpeg que vai no instalador (P20/J06), conferido pelo SHA-256 do registro P20; nunca o PATH"
+  },
+  {
+   "id": "rastreio-escuta-em-todas-as-placas",
+   "arquivo": "source/creator/viewport/test/package.d",
+   "trecho": "incTestSetAdaptorOption(\"osf_bind_ip\", incSettingsGet(\"osf_bind_ip\", \"0.0.0.0\"));",
+   "operacao": "OpenSeeFace e VMC escutam em 0.0.0.0 por padrão: qualquer máquina da rede (Wi-Fi de evento, por exemplo) manda pacotes de rastreio para o editor sem pareamento.",
+   "prioridade": "alta",
+   "proposta": "padrão 127.0.0.1; celular só pelo pareamento da I03 (escuta na placa da rede local, desafio por gesto)"
+  },
+  {
+   "id": "kra-sem-limite-de-descompressao",
+   "arquivo": "source/creator/io/kra.d",
+   "trecho": "KRA doc = parseDocument(file);",
+   "operacao": "O kra-d abre o .kra com std.zip lendo o arquivo inteiro e expande cada membro sem limite de tamanho: um .kra pequeno pode pedir gigabytes (bomba de zip) e derrubar o editor por falta de memória.",
+   "prioridade": "média",
+   "proposta": "conferir o tamanho declarado de cada membro e a razão de compressão antes de expandir; limite total configurável"
+  },
+  {
+   "id": "textura-ate-2-gib",
+   "arquivo": "source/creator/io/psd.d",
+   "trecho": "auto tex = new Texture(layer.psdLayerRef.data, layer.psdLayerRef.width, layer.psdLayerRef.height);",
+   "operacao": "As texturas (do .inx pelo imagefmt, do PSD e do KRA) só têm o teto do imagefmt: 2 GiB por imagem e nenhum teto de quantidade. O deflate comprime zeros cerca de 1000:1, então um .inx de 20 MB pode pedir ~20 GB.",
+   "prioridade": "média",
+   "proposta": "teto por lado (16384 px, o máximo de textura comum nas placas) e teto da soma por modelo, com mensagem clara antes de alocar"
+  },
+  {
+   "id": "link-de-markdown-sem-filtro",
+   "arquivo": "source/creator/windows/about.d",
+   "trecho": "incOpenLink(data.link);",
+   "operacao": "Os links do texto Sobre (e da tela de aviso) vão direto para o navegador do sistema, com qualquer esquema (file:, programas registrados). Hoje o texto vem com o programa, mas o caminho aceita qualquer coisa.",
+   "prioridade": "baixa",
+   "proposta": "incOpenLink só aceita https:// (e a pasta de configuração por uma função própria)"
+  }
+ ]
+}

@@ -152,6 +152,8 @@ jobs:
         run: python tools/j03_psd.py
       - name: J04 (rascunho) - exportacao legada com lista de perdas, bake conferido em poses e extremos
         run: python tools/j04_compat.py
+      - name: J05 (rascunho) - processo, rede e links revisados; dependencias e acoes fixadas
+        run: python tools/j05_seguranca.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
