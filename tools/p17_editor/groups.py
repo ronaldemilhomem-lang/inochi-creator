@@ -51,7 +51,7 @@ def colored_pair(kind):
 
     blue = Image.new("RGBA", (side, side), (0, 0, 255, 255))
     red = Image.new("RGBA", blue.size, (255, 0, 0, 128))
-    if kind in ("independent", "clipped", "partial", "separate", "overlapping", "rings"):
+    if kind in ("independent", "clipped", "partial", "separate", "overlapping", "rings", "soft", "soft-ref", "soft-conflict"):
         # Opposite exteriors and different opacities. Neither rectangle
         # may follow its piece when the two siblings move independently.
         def folder(name, left, opacity, level, outside, width=64):
@@ -64,6 +64,32 @@ def colored_pair(kind):
         divider = make_layer("Divider", kind=3, width=0, height=0)
         red.putalpha(255)
         outer = make_layer("Outer", kind=1, width=0, height=0)
+        if kind.startswith("soft"):
+            # Two feathered groups overlap only in the opaque center of
+            # the parent. Reference masks are precombined with Pillow.
+            from PIL import ImageChops
+            def ramp(fn):
+                row = bytes(max(0, min(255, fn(x))) for x in range(128))
+                return Image.frombytes("L", (128, 128), row*128)
+            fade = ramp(lambda x: min(x, 127-x)*7)
+            back = ramp(lambda x: (80-x)*8)
+            front = ramp(lambda x: (x-47)*8)
+            if kind == "soft-conflict":
+                fade = Image.new("L", (128, 128), 128)
+            def group(name, image):
+                record, _ = folder(name, 0, 255, 255, 0, 128)
+                return record, pack("H", 0) + image.tobytes()
+            if kind == "soft-ref":
+                # At the fading edges the active child is fully opaque.
+                back = ImageChops.multiply(back, fade)
+                front = ImageChops.multiply(front, fade)
+            else:
+                outer = group("Outer", fade)
+            green = Image.new("RGBA", blue.size, (0, 255, 0, 255))
+            yellow = Image.new("RGBA", blue.size, (255, 255, 0, 255))
+            return make_psd([divider, divider, part("Yellow", yellow), part("Blue", blue),
+                             group("Back", back), divider, part("Green", green), part("Red", red),
+                             group("Group", front), outer], side, side)
         if kind == "rings":
             # The front ring covers part of the back ring. Both masks
             # start with zero and have a hole through the center.
@@ -496,6 +522,26 @@ def check_groups(root, exe):
         for label in ("again", "both"):
             if not np.array_equal(original, frame(root/(case+"-"+label+".rgba"))):
                 raise RuntimeError("Divergência ao reabrir ou restaurar os subgrupos.")
+        if case in ("soft", "soft-ref"):
+            if not {"/Outer/Group/Green", "/Outer/Back/Yellow"} <= set(nodes):
+                raise RuntimeError("Subgrupo com degradê perdeu uma peça.")
+            if case == "soft-ref":
+                return
+            levels = np.unique(original[h//2,:,3])
+            if len(levels) < 64:
+                raise RuntimeError("O degradê foi reduzido a um recorte binário.")
+            for suffix in ("", "-again", "-front", "-hidden", "-back", "-reset", "-both"):
+                img = frame(root/("soft"+suffix+".rgba"))
+                ref = frame(root/("soft-ref"+suffix+".rgba"))
+                if not np.array_equal(img, ref):
+                    raise RuntimeError(f"Degradê divergente em {suffix}.")
+            front = frame(root/"soft-front.rgba")
+            back = frame(root/"soft-back.rgba")
+            if (not np.any(front[:,:,1] > original[:,:,1]+20)
+                    or not np.any(back[:,:,0] > 100)):
+                raise RuntimeError("Movimento não revelou as peças de baixo.")
+            print("soft-check", len(levels), "levels, 7 exact frames", flush=True)
+            return dict(levels=len(levels), exact_frames=7)
         if case == "rings":
             if not {"/Outer/Group/Green", "/Outer/Back/Yellow"} <= set(nodes):
                 raise RuntimeError("Peças inferiores ausentes.")
@@ -557,6 +603,18 @@ def check_groups(root, exe):
     separate = check_independent("separate")
     overlap = check_independent("overlapping")
     rings = check_independent("rings")
+    check_independent("soft-ref")
+    soft = check_independent("soft")
+    (root/"soft-conflict.psd").write_bytes(colored_pair("soft-conflict"))
+    steps = [load("soft-conflict"), *capture("soft-conflict")]
+    if not all(r["ok"] for r in execute("soft-fallback", steps)):
+        raise RuntimeError("Falha na importação do degradê com sobreposição parcial.")
+    # Two half-covered groups under one 50% fade should yield ~96, not 112.
+    center = int(frame(root/"soft-conflict.rgba")[h//2,w//2,3])
+    print("soft-fallback-check", center, flush=True)
+    if abs(center-96) > 3:
+        raise RuntimeError("Sobreposição parcial recebeu transparência em duplicidade.")
+    soft["fallback_alpha"] = center
     # The partial parent must attenuate the composited result only once.
     (root/"partial.psd").write_bytes(colored_pair("partial"))
     if not all(r["ok"] for r in execute("partial-import", [load("partial"), *capture("partial")])):
@@ -565,6 +623,6 @@ def check_groups(root, exe):
     print("partial-check", partial.tolist(), flush=True)
     if np.max(np.abs(partial - [0, 108, 48, 0])) > 2:
         raise RuntimeError("A máscara parcial alterou a sobreposição.")
-    return dict(rings=rings, separate=separate, overlap_alpha=overlap["again"], overlap_motion=overlap, independent=independent, clipped=clipped, partial=partial.tolist(), siblings=siblings, paired=paired, offsets=offsets, edges=edges, variable=variable, motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
+    return dict(soft=soft, rings=rings, separate=separate, overlap_alpha=overlap["again"], overlap_motion=overlap, independent=independent, clipped=clipped, partial=partial.tolist(), siblings=siblings, paired=paired, offsets=offsets, edges=edges, variable=variable, motion=motion, paths=sorted(expected), textures=3, inherited_visibility=True,
                 nested_overlap=True, reference_exact=True, reopen_exact=True,
                 colored_overlap=metrics, opacity_matches_mask=True, colored_reopen_exact=True)

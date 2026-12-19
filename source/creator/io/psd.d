@@ -727,6 +727,50 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
         // Reading channel -2 consumes it. Cache each probed child even if
         // a later sibling disqualifies this family for the live path.
         RasterMask[IncPSDLayer] probed;
+        RasterMask probe(IncPSDLayer sub) {
+            if (auto cached = sub in probed) return *cached;
+            auto result = readMask(input, sub.psdLayerRef, true);
+            probed[sub] = result;
+            return result;
+        }
+
+        // Coincident bounds do not imply coincident coverage. Only distribute
+        // a partial parent where at most one child can contribute. Check
+        // entire bilinear footprints, including diagonal neighbors.
+        bool canShareGradient(IncPSDLayer group, RasterMask outer) {
+            auto rect = outer.rect;
+            if (group.children.length < 2 || !outer.coverage.length || rect.defaultColor)
+                return false;
+            int w = rect.right - rect.left, h = rect.bottom - rect.top;
+            if (cast(ulong)(w+2)*(h+2) > 64_000_000 / group.children.length) return false;
+            foreach (sub; group.children) {
+                if (!sub.isLayerGroup || !sub.children.length || !sub.psdLayerRef.layerMask.length)
+                    return false;
+                foreach (piece; sub.children)
+                    if (piece.isLayerGroup) return false;
+                auto m = sub.psdLayerRef.layerMask[0];
+                if (m.defaultColor || m.left != rect.left || m.right != rect.right ||
+                    m.top != rect.top || m.bottom != rect.bottom) return false;
+            }
+            auto occupied = new bool[outer.coverage.length];
+            auto parent = outer.coverage;
+            foreach (sub; group.children) {
+                auto pixels = probe(sub).coverage;
+                foreach (y; 0 .. h) {
+                    int dy = y+1 < h ? w : 0;
+                    foreach (x; 0 .. w) {
+                        int i = y*w+x, j = x+1 < w ? i+1 : i;
+                        if (outer.opacity == 255 && parent[i] == 255 && parent[j] == 255 &&
+                            parent[i+dy] == 255 && parent[j+dy] == 255) continue;
+                        if (!(pixels[i] | pixels[j] | pixels[i+dy] | pixels[j+dy])) continue;
+                        if (occupied[i]) return false;
+                        occupied[i] = true;
+                    }
+                }
+            }
+            return true;
+        }
+
         bool canClipPieces(IncPSDLayer group, RasterMask outer) {
             if (group.children.length < 2 || !outer.coverage.length) return false;
             foreach (sub; group.children) {
@@ -734,8 +778,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                     (sub.psdLayerRef.flags & LayerFlags.Visible) != 0) return false;
                 foreach (piece; sub.children)
                     if (piece.isLayerGroup) return false;
-                auto mask = readMask(input, sub.psdLayerRef, true);
-                probed[sub] = mask;
+                auto mask = probe(sub);
                 if (mask.rect.defaultColor != 0 || !mask.coverage.length) return false;
                 // Stencil represents the shape, opacity represents the one
                 // nonzero level. A fractional level must not be distributed
@@ -758,7 +801,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
             float live = -1;
             if (layer.isLayerGroup && settings.keepStructure && plane !is null) {
                 if (!parents.length) {
-                    plane.distributeClip = canDistributeClip(layer, plane);
+                    plane.distributeClip = canDistributeClip(layer, plane) || canShareGradient(layer, plane);
                     if (!plane.distributeClip && canClipPieces(layer, plane)) {
                         // Stencil each part inside ONE composite. The parent
                         // fade now affects the finished source-over result.
