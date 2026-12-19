@@ -66,9 +66,9 @@ except ImportError:      # pragma: no cover - a fundação roda sem numpy
 
 
 def decodificar(blob: bytes) -> tuple[int, int, bytes]:
-    """-> (largura, altura, RGBA). TGA sem compressão (o que o editor grava) ou PNG (Pillow)."""
-    if blob[:8] == b"\x89PNG\r\n\x1a\n":
-        from PIL import Image  # só os modelos reais usam PNG
+    """-> (largura, altura, RGBA). TGA sem compressão (o que o editor grava); PNG e TGA com RLE pelo Pillow."""
+    if blob[:8] == b"\x89PNG\r\n\x1a\n" or blob[2] != 2:
+        from PIL import Image  # PNG e TGA com RLE (tipo 10, a Aka) só nos modelos reais
         im = Image.open(io.BytesIO(blob)).convert("RGBA")
         return im.width, im.height, im.tobytes()
     idlen, cmap, tipo = blob[0], blob[1], blob[2]
