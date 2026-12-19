@@ -1,0 +1,32 @@
+InochiVTuber - medição de desempenho no seu PC (etapa P19)
+
+USO INTERNO, SÓ PARA TESTES. NÃO DISTRIBUA ESTA PASTA.
+
+Precisa de: Windows, Python 3, uma webcam e internet no começo (para baixar o MediaPipe e os
+modelos dele; tudo conferido pelo SHA-256). Leva uns 50 minutos.
+
+O que fazer:
+1. Extraia esta pasta para qualquer lugar. Deixe o notebook na tomada.
+2. Dê dois cliques em medir.py. Pelo terminal, nesta pasta:
+   python medir.py
+3. Nos primeiros minutos as janelas do editor abrem e fecham sozinhas: não use o PC.
+4. Depois vêm 3 sessões de 11 minutos "como numa live". Fique na frente da câmera e mexa a
+   cabeça, as mãos e os braços de vez em quando. Se quiser, abra o OBS com a fonte Spout2
+   "InochiVTuber" (como na P15). Não feche o editor: ele fecha sozinho.
+   Antes das sessões, uns 20 s conferem a câmera e o rastreamento. Se não funcionar, aparece o
+   erro e você escolhe se continua (o rastreamento fica "inconclusivo") ou para.
+5. No fim, o resultado já fica copiado. Cole no chat. Ele também fica em resultado-p19.json.
+   O arquivo é gravado depois de cada parte: se der erro no meio, o que já foi medido fica lá
+   (com "parcial": true). Nesse caso cole o arquivo e as linhas de erro no chat.
+
+O script não grava imagem da câmera e não manda nada pela internet além dos downloads do
+começo. Não grava nome do PC, usuário nem nome da câmera: só números. A pasta ambiente/ (uns
+200 MB) é o Python do rastreamento; pode apagar depois. Para remover tudo, apague a pasta.
+
+Conteúdo:
+- programa/: o editor de automação de testes, que abre o boneco, mexe e manda pelo Spout2;
+- p15/: o receptor de teste e a ivt_spout.dll (SDK Spout2, licença BSD);
+- modelos/: bonecos de teste gerados pelo projeto (usados só se o Aka e a Midori não baixarem);
+- tools/: as ferramentas da medição;
+- fontes-p19.json: as versões fixadas do MediaPipe e dos modelos;
+- LICENSE e THIRD-PARTY-NOTICES.txt: as licenças.

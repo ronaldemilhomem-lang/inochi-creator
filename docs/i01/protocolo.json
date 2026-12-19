@@ -1,0 +1,263 @@
+{
+ "versao": 1,
+ "nome": "inochivtuber.rastreio",
+ "estados": [
+  "ok",
+  "perdido",
+  "parado"
+ ],
+ "amostra": {
+  "t": "segundos, relógio monotônico do PC na chegada (não o do celular)",
+  "estado": "ok = amostra válida há menos de 0,5 s; perdido = nada válido há 0,5 s ou mais (os canais repetem a última amostra boa); parado = nenhum provedor ligado",
+  "canais": "nome canônico -> número finito já dentro da faixa; canal que o app não mandou fica AUSENTE (nunca 0)",
+  "extras": "nomes conhecidos fora do ARKit (MeowFace, VRM), sem garantia de faixa",
+  "descartes": "contagem do que foi jogado fora ou preso neste pacote: nao_finito, fora_da_faixa, repetido, desconhecido"
+ },
+ "formas_arkit": [
+  "eyeBlinkLeft",
+  "eyeLookDownLeft",
+  "eyeLookInLeft",
+  "eyeLookOutLeft",
+  "eyeLookUpLeft",
+  "eyeSquintLeft",
+  "eyeWideLeft",
+  "eyeBlinkRight",
+  "eyeLookDownRight",
+  "eyeLookInRight",
+  "eyeLookOutRight",
+  "eyeLookUpRight",
+  "eyeSquintRight",
+  "eyeWideRight",
+  "jawForward",
+  "jawRight",
+  "jawLeft",
+  "jawOpen",
+  "mouthClose",
+  "mouthFunnel",
+  "mouthPucker",
+  "mouthLeft",
+  "mouthRight",
+  "mouthSmileLeft",
+  "mouthSmileRight",
+  "mouthFrownLeft",
+  "mouthFrownRight",
+  "mouthDimpleLeft",
+  "mouthDimpleRight",
+  "mouthStretchLeft",
+  "mouthStretchRight",
+  "mouthRollLower",
+  "mouthRollUpper",
+  "mouthShrugLower",
+  "mouthShrugUpper",
+  "mouthPressLeft",
+  "mouthPressRight",
+  "mouthLowerDownLeft",
+  "mouthLowerDownRight",
+  "mouthUpperUpLeft",
+  "mouthUpperUpRight",
+  "browDownLeft",
+  "browDownRight",
+  "browInnerUp",
+  "browOuterUpLeft",
+  "browOuterUpRight",
+  "cheekPuff",
+  "cheekSquintLeft",
+  "cheekSquintRight",
+  "noseSneerLeft",
+  "noseSneerRight",
+  "tongueOut"
+ ],
+ "faixa_formas": [
+  0,
+  1
+ ],
+ "cabeca": [
+  {
+   "nome": "cabeca.giro",
+   "unidade": "graus",
+   "faixa": [
+    -90,
+    90
+   ],
+   "positivo": "a pessoa vira a cabeça para a esquerda DELA",
+   "eixo_e03": "X (vira)"
+  },
+  {
+   "nome": "cabeca.aceno",
+   "unidade": "graus",
+   "faixa": [
+    -90,
+    90
+   ],
+   "positivo": "a pessoa levanta o queixo",
+   "eixo_e03": "Y (acena)"
+  },
+  {
+   "nome": "cabeca.inclinacao",
+   "unidade": "graus",
+   "faixa": [
+    -90,
+    90
+   ],
+   "positivo": "a pessoa encosta a orelha esquerda no ombro esquerdo",
+   "eixo_e03": "Z (inclina)"
+  }
+ ],
+ "espelho": "padrão ligado (como uma selfie): o olho esquerdo da pessoa move o olho que aparece à esquerda da tela, que é o olho DIREITO do personagem; giro e inclinação trocam de sinal",
+ "aliases": {
+  "regras": [
+   "maiúsculas e minúsculas são ignoradas (EyeBlinkLeft = eyeBlinkLeft)",
+   "sufixo _L/_R vira Left/Right (eyeBlink_L = eyeBlinkLeft)",
+   "nomes ft* do facetrack-d pela tabela abaixo",
+   "qualquer outro nome é 'desconhecido' e é contado, nunca adivinhado"
+  ],
+  "facetrack_ft": {
+   "ftEyeBlinkLeft": "eyeBlinkLeft",
+   "ftEyeBlinkRight": "eyeBlinkRight",
+   "ftEyeSquintLeft": "eyeSquintLeft",
+   "ftEyeSquintRight": "eyeSquintRight",
+   "ftEyeWidenLeft": "eyeWideLeft",
+   "ftEyeWidenRight": "eyeWideRight",
+   "ftMouthOpen": "jawOpen",
+   "ftEyeXLeft": null,
+   "ftEyeYLeft": null,
+   "ftEyeXRight": null,
+   "ftEyeYRight": null,
+   "ftMouthX": null,
+   "ftMouthEmotion": null,
+   "ftA": null,
+   "ftI": null,
+   "ftU": null,
+   "ftE": null,
+   "ftO": null
+  },
+  "extras_conhecidos": [
+   "BrowInnerUpLeft",
+   "BrowInnerUpRight",
+   "HeadDown",
+   "HeadLeft",
+   "HeadRight",
+   "HeadRollLeft",
+   "HeadRollRight",
+   "HeadUp",
+   "NEUTRAL",
+   "A",
+   "I",
+   "U",
+   "E",
+   "O",
+   "BLINK",
+   "JOY",
+   "ANGRY",
+   "SORROW",
+   "FUN",
+   "LOOKUP",
+   "LOOKLEFT",
+   "LOOKRIGHT",
+   "BLINK_L",
+   "BLINK_R",
+   "VNyanPos"
+  ]
+ },
+ "provedores": {
+  "vtubestudio": {
+   "app": "VTube Studio / MeowFace",
+   "caminho": "receptor novo da P14 (tools/p14/ivt_celular.d), UDP 21412, pareado pelo IP",
+   "nomes": "PascalCase (EyeBlinkLeft)",
+   "cabeca": {
+    "formato": "graus_xyz",
+    "eixos": {
+     "giro": [
+      1,
+      1
+     ],
+     "aceno": [
+      0,
+      1
+     ],
+     "inclinacao": [
+      2,
+      1
+     ]
+    },
+    "nota": "Rotation x = aceno, y = giro, z = inclinação, em graus; conferir o sinal na I02 com a cena de pose conhecida da P11"
+   }
+  },
+  "ifacialmocap": {
+   "app": "iFacialMocap / MeowFace",
+   "caminho": "receptor novo da P14, UDP 49983 com aperto de mão",
+   "nomes": "camelCase com _L/_R, valores 0..100",
+   "cabeca": {
+    "formato": "graus_xyz",
+    "eixos": {
+     "giro": [
+      1,
+      1
+     ],
+     "aceno": [
+      0,
+      1
+     ],
+     "inclinacao": [
+      2,
+      1
+     ]
+    },
+    "nota": "head#rx,ry,rz,px,py,pz em graus; conferir o sinal na I02 com a cena de pose conhecida da P11"
+   }
+  },
+  "mediapipe": {
+   "app": "webcam (MediaPipe Face Landmarker, API C)",
+   "caminho": "backend principal da P11, sem Python; filtro One Euro da P13 depois",
+   "nomes": "camelCase (eyeBlinkLeft) + _neutral ignorado",
+   "cabeca": {
+    "formato": "graus_ypr",
+    "eixos": {
+     "giro": [
+      0,
+      1
+     ],
+     "aceno": [
+      1,
+      1
+     ],
+     "inclinacao": [
+      2,
+      1
+     ]
+    },
+    "nota": "pose tirada da matriz de transformação facial da P11; conferir o sinal na I02 com a cena de pose conhecida da P11"
+   }
+  },
+  "facetrack": {
+   "app": "OpenSeeFace e VMC (facetrack-d)",
+   "caminho": "adaptadores do facetrack-d que ficam (a P14 trocou os de celular)",
+   "nomes": "PascalCase e ft*",
+   "cabeca": {
+    "formato": "quat_wxyz",
+    "eixos": {
+     "giro": [
+      0,
+      1
+     ],
+     "aceno": [
+      1,
+      1
+     ],
+     "inclinacao": [
+      2,
+      1
+     ]
+    },
+    "nota": "osso Head em quaternion, convertido para graus (o editor hoje usa radianos presos em 0..1); conferir o sinal na I02 com a cena de pose conhecida da P11"
+   }
+  }
+ },
+ "limites_p14": {
+  "bytes_por_pacote": 16384,
+  "parametros": 96,
+  "tamanho_nome": 48,
+  "pacotes_por_segundo": 500,
+  "perdido_ms": 500
+ }
+}

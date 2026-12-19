@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [v0_8]
   push:
-    branches: [codex/a01-fundacao, 'inochivtuber/**']
+    branches: [codex/a01-fundacao, 'inochivtuber/**', 'claude/**']
   workflow_dispatch:
     inputs:
       build_application:
@@ -32,6 +32,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
         with:
           persist-credentials: false
+          fetch-depth: 0   # Q04: o diff contra o commit do upstream fixado em BASE.lock
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13.17'
@@ -41,10 +42,125 @@ jobs:
         run: python tools/check_q01.py
       - name: Testar rejeicao de planos invalidos
         run: python -m unittest discover -s tests/foundation -v
+      - name: Q04 - o editor normal so diverge do upstream fixado onde foi revisado
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p artifacts
+          rc=0
+          python tools/q04_regressao.py estatico --output artifacts/q04-estatico.json || rc=1
+          echo "===== artifacts/q04-estatico.json"; cat artifacts/q04-estatico.json
+          exit $rc
+      - name: Q05 - referencias visuais batem com o manifesto e tolerancias seguem as regras
+        run: python tools/q05_visual.py conferir
+      - name: P20 (rascunho) - registro de dependencias bate com a evidencia e a politica de licencas
+        run: python tools/p20_registro.py
+      - name: B02 (rascunho) - mapa de menus e atalhos cobre o editor, sem atalho repetido
+        run: python tools/b02_menus.py check
+      - name: B03/B04 (rascunho) - layouts dos quatro espacos seguem a U04 e cobrem todos os paineis
+        run: python tools/b03_layouts.py check
+      - name: B05/B06 (rascunho) - lacunas de desfazer e de salvar ainda batem com o codigo
+        run: python tools/b05_desfazer.py
+      - name: C01 (rascunho) - lacunas de troca de textura batem com o codigo e limites sao validos
+        run: python tools/c01_texturas.py check
+      - name: C02 (rascunho) - lacunas de UV batem com o codigo
+        run: python tools/c02_uv.py check
+      - name: C03 (rascunho) - lacunas do contorno batem com o codigo e predefinicoes seguem a P04
+        run: python tools/c03_contornos.py check
+      - name: C04 (rascunho) - lacunas da malha do editor batem com o codigo
+        run: python tools/c04_triangulacao.py check
+      - name: C05 (rascunho) - lacunas de densidade batem com o codigo e o limite cabe em 16 bits
+        run: python tools/c05_densidade.py check
+      - name: C06 (rascunho) - lacunas do validador de malha batem com o codigo
+        run: python tools/c06_malha.py check
+      - name: D01 (rascunho) - reconhecimento de camadas atinge a meta e nao erra com confianca alta
+        run: python tools/d01_associar.py check
+      - name: D02 (rascunho) - lacunas do espelho batem com o codigo e o caso do aceite R07 fica em 2 px
+        run: python tools/d02_espelhar.py
+      - name: D03 (rascunho) - portao de correcao de distorcoes aceita so o que melhora
+        run: python tools/d03_distorcoes.py
+      - name: D04 (rascunho) - exemplo rig.ivt.json valido e com round-trip exato
+        run: python tools/d04_esqueleto.py
+      - name: D05 (rascunho) - IK com limites sem salto ao vivo e sem passar dos limites
+        run: python tools/d05_ik.py --rapido
+      - name: D06 (rascunho) - pesos R08, pincel e plano de exportacao sem perda calada
+        run: python tools/d06_pesos.py
+      - name: E01 (rascunho) - referencia 3D guarda e devolve todo estado OpenGL que muda
+        run: python tools/e01_estado.py
+      - name: E02 (rascunho) - manequins proprios com medidas, sem distorcao e hashes registrados
+        run: python tools/e02_manequins.py
+      - name: E03 (rascunho) - convencao X/Y/Z igual a P10 e P11, limites e reset
+        run: python tools/e03_controles.py
+      - name: E04 (rascunho) - guias anatomicas passam pelos marcos em varias poses
+        run: python tools/e04_guias.py
+      - name: E05 (rascunho) - sobreposicao alinhada por pontos com erro medido
+        run: python tools/e05_sobreposicao.py
+      - name: E06 (rascunho) - sincronizacao L05 (30 graus de giro = parametro 1,0)
+        run: python tools/e06_sincronizar.py
+      - name: F01 (rascunho) - fisica original - linha de base e aviso de instabilidade sem caso perdido
+        run: python tools/f01_fisica.py
+      - name: F02 (rascunho) - predefinicoes de fisica dentro do objetivo e estaveis de 15 a 240 FPS
+        run: python tools/f02_predefinicoes.py
+      - name: F03 (rascunho) - vento e gravidade vetorial, igual a replica sem vento e video igual ao vivo
+        run: python tools/f03_vento.py
+      - name: F04 (rascunho) - forcas somam a aceleracao real, setas honestas e resposta
+        run: python tools/f04_forcas.py
+      - name: F05 (rascunho) - elasticidade, amortecimento sem injetar energia e subpassos estaveis
+        run: python tools/f05_solver.py
+      - name: F06 (rascunho) - FPS variados, pausas e casos extremos no runtime estendido
+        run: python tools/f06_validar.py
+      - name: G01 (rascunho) - trilhas, zoom por entalhe, marcadores, timecode e atalhos sem conflito
+        run: python tools/g01_linha_tempo.py
+      - name: G02 (rascunho) - edicao multipla tudo ou nada, copiar/colar e desfazer
+        run: python tools/g02_chaves.py
+      - name: G03 (rascunho) - curvas iguais a P08, tangentes e limites de valor
+        run: python tools/g03_curvas.py
+      - name: G04 (rascunho) - formato ivtmov, mapeamento entre modelos, camadas e busca
+        run: python tools/g04_movimentos.py
+      - name: G05 (rascunho) - forma de onda exata, seek por amostra e relogio mestre (AN06)
+        run: python tools/g05_audio.py
+      - name: G06 (rascunho) - visemas editaveis, importacao validada e fechamentos que nao somem
+        run: python tools/g06_visemas.py
+      - name: H01 (rascunho) - catalogo de ids, secao EXT e convencoes que religam
+        run: python tools/h01_catalogo.py
+      - name: H02 (rascunho) - assistente de parametros com previa e sem duplicar
+        run: python tools/h02_gerador.py
+      - name: H03 (rascunho) - validar estrutura do modelo
+        run: python tools/h03_estrutura.py
+      - name: H04 (rascunho) - detectar distorcao (inversao, alongamento, simetria)
+        run: python tools/h04_distorcao.py
+      - name: H05 (rascunho) - sugerir correcoes com previa, confianca e desfazer
+        run: python tools/h05_sugestoes.py
+      - name: H06 (rascunho) - assistente offline com relatorio e cancelamento
+        run: python tools/h06_assistente.py
+      - name: I01 (rascunho) - provedor de rastreamento substituivel e protocolo
+        run: python tools/i01_provedor.py
+      - name: I02 (rascunho) - rastreamento facial com calibracao, suavizacao, perda e volta
+        run: python tools/i02_rosto.py
+      - name: I03 (rascunho) - celular local com pareamento, gesto e consentimento
+        run: python tools/i03_celular.py
+      - name: I04 (rascunho) - corpo com calibracao, oclusao e confianca
+        run: python tools/i04_corpo.py
+      - name: I05 (rascunho) - maos com lateralidade, oclusao e limites
+        run: python tools/i05_maos.py
+      - name: I06 (rascunho) - saida OBS, linhas, modo leve e falhas isoladas
+        run: python tools/i06_saida.py
+      - name: J01 (rascunho) - regras do MP4, estimativa e fila
+        run: python tools/j01_mp4.py
+      - name: J02 (rascunho) - regras do GIF (qps, atrasos, fosco)
+        run: python tools/j02_gif.py
+      - name: J03 (rascunho) - regras do PSD (ordem, atlas, cor sem pre-multiplicar, limite)
+        run: python tools/j03_psd.py
+      - name: J04 (rascunho) - exportacao legada com lista de perdas, bake conferido em poses e extremos
+        run: python tools/j04_compat.py
+      - name: J05 (rascunho) - processo, rede e links revisados; dependencias e acoes fixadas
+        run: python tools/j05_seguranca.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
         run: python tools/setup_ldc.py --destination "${{ runner.temp }}/ivt-ldc"
+      - name: I06 (rascunho) - pausa do coletor de lixo do D por tamanho de heap
+        if: runner.os != 'Windows'
+        run: python tools/i06_saida.py gc
       - name: Compilar e executar testes isolados do parser
         if: runner.os != 'Windows'
         run: python tools/run_parser_tests.py
@@ -795,6 +911,93 @@ jobs:
             [Convert]::ToBase64String([IO.File]::ReadAllBytes($png.FullName))
           }
           if ($ed) { exit 1 }
+      - name: P15 - envio ao OBS pelo Spout2 de dentro do editor (Aka), estado do OpenGL, janela minimizada e composicao
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          python -m pip install -q --disable-pip-version-check numpy==2.5.5 pillow==13.0.0
+          $bin = Join-Path $env:RUNNER_TEMP 'p15-bin'
+          python tools/p15_obs.py build --spout (Join-Path $env:RUNNER_TEMP 'spout2') --bin $bin --mesa --output artifacts/p15-build-fork.json > $null
+          if ($LASTEXITCODE) { Get-Content artifacts/p15-build-fork.json; exit 1 }
+          python tools/p15_obs.py editor --out-dir (Join-Path $env:SRC 'out') --bin $bin --inx fixtures/example-models/Aka.inx --mesa `
+            --imagens artifacts/p15-imagens --output artifacts/p15-editor.json
+          $ed = $LASTEXITCODE
+          Write-Output "===== artifacts/p15-editor.json"; Get-Content artifacts/p15-editor.json
+          $rgba = @()
+          if (Test-Path artifacts/p15-imagens/p15-editor-aka.rgba) { $rgba = @('--rgba', 'artifacts/p15-imagens/p15-editor-aka.rgba@1282x722') }
+          python tools/p15_obs.py composicao @rgba --imagens artifacts/p15-imagens --output artifacts/p15-composicao.json
+          $co = $LASTEXITCODE
+          Write-Output "===== artifacts/p15-composicao.json"; Get-Content artifacts/p15-composicao.json
+          foreach ($png in Get-ChildItem artifacts/p15-imagens -Filter *.png -ErrorAction SilentlyContinue) {
+            Write-Output "===== $($png.FullName).b64"
+            [Convert]::ToBase64String([IO.File]::ReadAllBytes($png.FullName))
+          }
+          # pasta para o teste de 1 hora no PC do dono (sem o Mesa: lá é a GPU de verdade); validada
+          # aqui numa cópia com o Mesa e os tempos encurtados
+          $b = 'artifacts/p15-obs/InochiVTuber-obs'
+          foreach ($d in 'programa', 'p15', 'modelos', 'tools') { New-Item -ItemType Directory -Force "$b/$d" | Out-Null }
+          $out = Join-Path $env:SRC 'out'
+          Copy-Item "$out/*.dll", "$out/inochi-creator-automacao.exe" "$b/programa/"
+          foreach ($f in 'p15_enviar.exe', 'p15_receber.exe', 'ivt_spout.dll') { Copy-Item "$bin/$f" "$b/p15/" }
+          Copy-Item artifacts/q01-fixtures/anime-150.inx "$b/modelos/"
+          Copy-Item tools/p15_obs.py "$b/tools/"
+          Copy-Item tools/p15_obs_dono.py "$b/testar.py"
+          Copy-Item tools/p15_obs_leia-me.txt "$b/LEIA-ME.txt"
+          Copy-Item LICENSE, THIRD-PARTY-NOTICES.txt "$b/"
+          $v = Join-Path $env:RUNNER_TEMP 'p15-obs-validacao'
+          Copy-Item -Recurse $b $v
+          foreach ($d in 'p15', 'programa') { Copy-Item "$bin/opengl32.dll", "$bin/libgallium_wgl.dll" "$v/$d/" }
+          python "$v/testar.py" --mesa --sem-pausas --escala 0.01 --saida artifacts/p15-obs-dono-ci.json
+          $dono = $LASTEXITCODE
+          Write-Output "===== artifacts/p15-obs-dono-ci.json"; Get-Content artifacts/p15-obs-dono-ci.json
+          if ($ed -or $co -or $dono) { exit 1 }
+      - name: P15 - pasta do teste de 1 hora no OBS para o dono (artefato de 7 dias, uso interno)
+        if: matrix.label == 'windows-fork' && success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: InochiVTuber-obs-${{ github.sha }}
+          path: artifacts/p15-obs
+          retention-days: 7
+      - name: P19 - pasta de medicao de desempenho para o PC do dono (validada aqui com o Mesa e sem camera)
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          # mesma pasta que vai para o notebook do dono; aqui roda encurtada (escala 0,05), com o
+          # Mesa, quadros sinteticos no lugar da webcam e Aka/Midori locais
+          $bin = Join-Path $env:RUNNER_TEMP 'p15-bin'
+          $b = 'artifacts/p19-medicao/InochiVTuber-p19'
+          foreach ($d in 'programa', 'p15', 'modelos', 'tools/p19') { New-Item -ItemType Directory -Force "$b/$d" | Out-Null }
+          $out = Join-Path $env:SRC 'out'
+          Copy-Item "$out/*.dll", "$out/inochi-creator.exe", "$out/inochi-creator-automacao.exe" "$b/programa/"
+          foreach ($f in 'p15_receber.exe', 'ivt_spout.dll') { Copy-Item "$bin/$f" "$b/p15/" }
+          Copy-Item artifacts/q01-fixtures/assimetrico-400.inx "$b/modelos/"
+          foreach ($t in 'a06_medicao_dono', 'a06_open_models', 'hardware_profile') { Copy-Item "tools/$t.py" "$b/tools/" }
+          foreach ($t in 'rastreio', 'amostrador', 'analise') { Copy-Item "tools/p19/$t.py" "$b/tools/p19/" }
+          Copy-Item tools/p19_bench_dono.py "$b/medir.py"
+          Copy-Item tools/p19_bench_leia-me.txt "$b/LEIA-ME.txt"
+          Copy-Item docs/p19/fontes.json "$b/fontes-p19.json"
+          Copy-Item LICENSE, THIRD-PARTY-NOTICES.txt "$b/"
+          $hashes = @{}
+          foreach ($e in 'inochi-creator.exe', 'inochi-creator-automacao.exe') { $hashes[$e] = (Get-FileHash "$b/programa/$e" -Algorithm SHA256).Hash.ToLower() }
+          @{ commit = $env:GITHUB_SHA; executaveis_sha256 = $hashes } | ConvertTo-Json | Set-Content -Encoding utf8 "$b/pacote-medicao.json"
+          $v = Join-Path $env:RUNNER_TEMP 'p19-validacao'
+          Copy-Item -Recurse $b $v
+          python "$v/medir.py" --mesa --sem-pausas --escala 0.05 --sessoes 2 --aberturas 3 --fonte sintetica `
+            --modelo-oficial fixtures/example-models/Aka.inx --modelo-oficial fixtures/example-models/Midori.inx `
+            --saida artifacts/p19-medicao-ci.json
+          $rc = $LASTEXITCODE
+          Write-Output "===== artifacts/p19-medicao-ci.json"; Get-Content artifacts/p19-medicao-ci.json
+          if ($rc) { exit $rc }
+          # o pacote tem de ter rodado de ponta a ponta: editor, rastreamento e amostrador em cada sessao
+          python -c "import json,sys; r=json.load(open('artifacts/p19-medicao-ci.json',encoding='utf-8')); s=r['sessoes']; bad=[i for i,x in enumerate(s) if x['editor'].get('fps') is None or x['rastreio'].get('fps') is None or x['amostras']<10 or x['editor'].get('passos_com_falha') or not x['editor'].get('parametros_movidos') or not (x['processos'].get('rastreio') or {}).get('memoria_ws_mb_max',0)>50 or not (x.get('receptor') or {}).get('quadros_novos')]; sys.exit('sessoes incompletas: '+str(bad) if bad or len(s)!=2 else 0)"
+      - name: P19 - pasta de medicao para o dono (artefato de 7 dias, uso interno)
+        if: matrix.label == 'windows-fork' && success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: InochiVTuber-p19-${{ github.sha }}
+          path: artifacts/p19-medicao
+          retention-days: 7
       - name: Exibir log integral do build (evidencia legivel no log do job)
         if: always()
         shell: bash
@@ -1347,3 +1550,408 @@ jobs:
           path: artifacts/p02-*.json
           if-no-files-found: warn
           retention-days: 30
+
+  psd-p17:
+    name: P17 - leitor PSD do editor (psd-d) - ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Piloto P17 do Codex, so leitura (commit fixado)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 1fce819f25f2562ce51e9fdd38a61fc23383c251
+          path: piloto-p17-codex
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+      - name: Preparar o LDC fixado
+        run: python tools/setup_ldc.py --destination "${{ runner.temp }}/ivt-ldc"
+      - name: Dependencias do piloto (versoes do README do Codex) e psd-d do BASE.lock
+        shell: bash
+        run: |
+          python -m pip install -q --disable-pip-version-check PhotoshopAPI==0.9.1 numpy==2.3.5 Pillow==13.0.0
+          npm install --silent --prefix "${{ runner.temp }}/p17-node" --save-exact ag-psd@34.2.6
+          python -c "import sys; sys.path.insert(0,'tools'); import pinned_deps as p; from pathlib import Path; d=next(x for x in p.load_lock(Path('BASE.lock'))['dub_dependencies'] if x['name']=='psd-d'); import os; p.fetch_one(d, Path(os.environ['RUNNER_TEMP']) / 'psd-d', False)"
+      - name: P17 - psd-d contra os PSDs do piloto e um PSD com grupos e mascara
+        shell: pwsh
+        env:
+          NODE_PATH: ${{ runner.temp }}/p17-node/node_modules
+        run: |
+          if ($IsWindows) {
+            . ./tools/windows_environment.ps1
+            $env:PATH = (@($env:PATH -split ';' | Where-Object { $_ -notlike '*Strawberry*' })) -join ';'
+          }
+          python tools/p17_psdd.py --psd-d "${{ runner.temp }}/psd-d" --piloto piloto-p17-codex --work "${{ runner.temp }}/p17-work" --output artifacts/p17-psdd.json
+          $rc = $LASTEXITCODE
+          Write-Output "===== artifacts/p17-psdd.json"; Get-Content artifacts/p17-psdd.json
+          # Correção proposta (patches/psd-d/), numa cópia: o psd-d do BASE.lock e o build oficial não mudam.
+          python tools/p17_psdd.py --corrigido --psd-d "${{ runner.temp }}/psd-d" --piloto piloto-p17-codex --work "${{ runner.temp }}/p17-work-corrigido" --output artifacts/p17-psdd-corrigido.json
+          $rc2 = $LASTEXITCODE
+          Write-Output "===== artifacts/p17-psdd-corrigido.json"; Get-Content artifacts/p17-psdd-corrigido.json
+          if ($rc -ne 0) { exit $rc }
+          exit $rc2
+      - name: Guardar relatorio da P17 (psd-d)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p17-psdd-${{ matrix.os }}
+          path: artifacts/p17-psdd*.json
+          if-no-files-found: warn
+      - name: Aka e Midori na revisao fixada da A06 (LFS), para a J03
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Inochi2D/example-models
+          ref: cd95dd00ddff63b1f7d2b84a19914c3c70d05945
+          path: fixtures/example-models
+          lfs: true
+          persist-credentials: false
+      - name: J03 (rascunho) - exportar PSD com o ag-psd e reler com o ag-psd e com o psd-d do editor
+        shell: pwsh
+        env:
+          NODE_PATH: ${{ runner.temp }}/p17-node/node_modules
+        run: |
+          if ($IsWindows) {
+            . ./tools/windows_environment.ps1
+            $env:PATH = (@($env:PATH -split ';' | Where-Object { $_ -notlike '*Strawberry*' })) -join ';'
+          }
+          python -m unittest discover -s tests/foundation -p test_j03_psd.py -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/j03_psd.py --node-modules "${{ runner.temp }}/p17-node/node_modules" --psd-d "${{ runner.temp }}/psd-d" --work "${{ runner.temp }}/j03-work" --modelo fixtures/example-models/Aka.inx --modelo fixtures/example-models/Midori.inx --output artifacts/j03-psd.json
+          $rc = $LASTEXITCODE
+          Write-Output "===== artifacts/j03-psd.json"; Get-Content artifacts/j03-psd.json
+          exit $rc
+          retention-days: 14
+
+  lipsync-p16:
+    name: P16 - tempo das trilhas de boca contra fonemas do eSpeak - ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Piloto P16 do Codex, so leitura (commit fixado)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: b9288f73973db02067b0969e982f37f2f026b591
+          path: piloto-p16-codex
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Dependencias (versoes do README do Codex), Rhubarb 1.14.0 e eSpeak NG, conferidos por SHA-256
+        shell: pwsh
+        run: |
+          python -m pip install -q --disable-pip-version-check numpy==2.3.5
+          $t = "${{ runner.temp }}"
+          if ($IsWindows) {
+            $rh = @{ url = 'https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Windows.zip'; sha = '62fa416a8d5e382a3828ee4bef358ce520d0b4cabdeaea75a7ac266d098d1fe3' }
+          } else {
+            $rh = @{ url = 'https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Linux.zip'; sha = 'a9a9074862cff47b2d59b8bf399a678a3b0b74f9452ad6ad94cb292913dd8667' }
+          }
+          Invoke-WebRequest $rh.url -OutFile "$t/rhubarb.zip"
+          if ((Get-FileHash "$t/rhubarb.zip" -Algorithm SHA256).Hash.ToLower() -ne $rh.sha) { throw 'SHA-256 do Rhubarb diferente' }
+          Expand-Archive "$t/rhubarb.zip" -DestinationPath "$t/rhubarb"
+          if ($IsWindows) {
+            Invoke-WebRequest 'https://github.com/espeak-ng/espeak-ng/releases/download/1.52.0/espeak-ng.msi' -OutFile "$t/espeak-ng.msi"
+            if ((Get-FileHash "$t/espeak-ng.msi" -Algorithm SHA256).Hash.ToLower() -ne '7f673c709ea5dd579d3b5ebb98688cc575328a6ab7438d2bc405b88cedaeafb9') { throw 'SHA-256 do eSpeak NG diferente' }
+            # extracao administrativa: copia os arquivos sem instalar nada no runner
+            Start-Process msiexec.exe -Wait -ArgumentList @('/a', "$t\espeak-ng.msi", '/qn', "TARGETDIR=$t\espeak")
+            $dll = Get-ChildItem "$t/espeak" -Recurse -Filter 'libespeak-ng.dll' | Select-Object -First 1
+            $dados = Get-ChildItem "$t/espeak" -Recurse -Directory -Filter 'espeak-ng-data' | Select-Object -First 1
+            "P16_ESPEAK_LIB=$($dll.FullName)" >> $env:GITHUB_ENV
+            "P16_ESPEAK_DATA=$($dados.Parent.FullName)" >> $env:GITHUB_ENV
+          } else {
+            # o Ubuntu 24.04 tem o 1.51; o piloto usou o 1.52.0, que vem no espeakng-loader (só teste)
+            python -m pip install -q --disable-pip-version-check espeakng-loader==0.2.4
+            if ($LASTEXITCODE) { throw 'pip install do espeakng-loader falhou' }
+            $lib = python -c "import espeakng_loader as e; print(e.get_library_path())"
+            $dados = python -c "import espeakng_loader as e; print(e.get_data_path())"
+            "P16_ESPEAK_LIB=$lib" >> $env:GITHUB_ENV
+            "P16_ESPEAK_DATA=$((Get-Item $dados).Parent.FullName)" >> $env:GITHUB_ENV
+          }
+          $exe = Get-ChildItem "$t/rhubarb" -Recurse -File | Where-Object { $_.Name -in 'rhubarb', 'rhubarb.exe' } | Select-Object -First 1
+          if (-not $IsWindows) { chmod +x $exe.FullName }
+          "P16_RHUBARB=$($exe.FullName)" >> $env:GITHUB_ENV
+      - name: Testes do piloto do Codex (copia fixada) e das metricas de tempo
+        shell: pwsh
+        run: |
+          Push-Location piloto-p16-codex
+          python -m unittest discover -s tests/p16 -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Pop-Location
+          python -m unittest discover -s tests/foundation -p test_p16_tempo.py -v
+      - name: P16 - trilhas do piloto contra os fonemas verdadeiros (20 frases x 2 vozes)
+        shell: pwsh
+        run: |
+          $a = @('tools/p16_tempo.py', '--piloto', 'piloto-p16-codex', '--rhubarb', $env:P16_RHUBARB, '--work', "${{ runner.temp }}/p16-work", '--output', 'artifacts/p16-tempo.json')
+          if ($env:P16_ESPEAK_LIB) { $a += @('--espeak-lib', $env:P16_ESPEAK_LIB, '--espeak-data', $env:P16_ESPEAK_DATA) }
+          python @a
+          $rc = $LASTEXITCODE
+          Write-Output "===== artifacts/p16-tempo.json"; Get-Content artifacts/p16-tempo.json
+          exit $rc
+      - name: Guardar relatorio da P16 (tempo)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p16-tempo-${{ matrix.os }}
+          path: artifacts/p16-tempo.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  modelos-reais-h:
+    name: H03-H06 nos modelos reais (Aka e Midori)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Aka e Midori na revisao fixada da A06 (LFS)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Inochi2D/example-models
+          ref: cd95dd00ddff63b1f7d2b84a19914c3c70d05945
+          path: fixtures/example-models
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: H03, H04, H05 e o assistente da H06 na Aka e na Midori
+        run: python tools/h_modelos_reais.py fixtures/example-models/Aka.inx fixtures/example-models/Midori.inx
+      - name: J04 (rascunho) - modelos antigos (Aka e Midori) nas ferramentas novas, com tempos
+        run: |
+          python -m pip install -q --disable-pip-version-check numpy==2.3.5 Pillow==13.0.0
+          python tools/j04_compat.py --modelo fixtures/example-models/Aka.inx --modelo fixtures/example-models/Midori.inx
+
+  cancelar-p18:
+    name: P18 - cancelar a exportacao MP4/GIF (piloto x corrigido) - ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Piloto P18 do Codex, so leitura (commit fixado)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 89fb69bdda475a08059e55b4f0e8f45e3dca9f3e
+          path: piloto-p18-codex
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Dependencias do piloto e fonte do FFmpeg 7.1.5 (SHA-256 do piloto)
+        shell: pwsh
+        run: |
+          python -m pip install -q --disable-pip-version-check numpy==2.3.5 Pillow==13.0.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $curl = if ($IsWindows) { 'curl.exe' } else { 'curl' }
+          & $curl --fail --location --retry 3 --output "${{ runner.temp }}/ffmpeg.tar.xz" https://ffmpeg.org/releases/ffmpeg-7.1.5.tar.xz
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ((Get-FileHash "${{ runner.temp }}/ffmpeg.tar.xz").Hash -ne 'de668509caf9e35e3cd162473441fdb29538c6d96ed080292b3cf9e6fc5d558f') { throw 'SHA-256 da fonte do FFmpeg divergiu' }
+      - name: Compilar o perfil LGPL do piloto (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q nasm zlib1g-dev
+          cd "$RUNNER_TEMP" && tar -xf ffmpeg.tar.xz
+          bash "$GITHUB_WORKSPACE/piloto-p18-codex/tools/p18/build_ffmpeg.sh" "$RUNNER_TEMP/ffmpeg-7.1.5" "$RUNNER_TEMP/build-p18"
+          echo "P18_FFMPEG=$RUNNER_TEMP/build-p18/ffmpeg" >> "$GITHUB_ENV"
+          echo "P18_FFPROBE=$RUNNER_TEMP/build-p18/ffprobe" >> "$GITHUB_ENV"
+      - name: Compilar o perfil LGPL do piloto (Windows, MSYS2 UCRT64, como no piloto)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          C:\msys64\usr\bin\bash.exe -lc 'pacman -S --needed --noconfirm make diffutils mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-nasm mingw-w64-ucrt-x86_64-zlib'
+          $env:MSYSTEM = 'UCRT64'
+          $env:CHERE_INVOKING = '1'
+          $t = ("${{ runner.temp }}" -replace '\\', '/')
+          $w = ("${{ github.workspace }}" -replace '\\', '/')
+          C:\msys64\usr\bin\bash.exe -lc "set -eu; cd `$(cygpath '$t'); tar -xf ffmpeg.tar.xz; bash `$(cygpath '$w')/piloto-p18-codex/tools/p18/build_ffmpeg.sh ffmpeg-7.1.5 build-p18"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "P18_FFMPEG=${{ runner.temp }}\build-p18\ffmpeg.exe" >> $env:GITHUB_ENV
+          "P18_FFPROBE=${{ runner.temp }}\build-p18\ffprobe.exe" >> $env:GITHUB_ENV
+          "C:\msys64\ucrt64\bin" >> $env:GITHUB_PATH
+      - name: Testes do piloto do Codex (copia fixada) e da exportacao corrigida
+        shell: pwsh
+        run: |
+          Push-Location piloto-p18-codex
+          python -m unittest discover -s tests/p18 -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Pop-Location
+          python -m unittest discover -s tests/foundation -p test_p18_cancelar.py -v
+      - name: P18 - cancelar no meio, parar de mandar e cancelar no fim
+        shell: pwsh
+        run: |
+          python tools/p18_cancelar.py --piloto piloto-p18-codex --ffmpeg $env:P18_FFMPEG --ffprobe $env:P18_FFPROBE --work "${{ runner.temp }}/p18-cancelar" --output artifacts/p18-cancelar.json
+          $rc = $LASTEXITCODE
+          Write-Output "===== artifacts/p18-cancelar.json"; Get-Content artifacts/p18-cancelar.json
+          exit $rc
+      - name: J01 (rascunho) - MP4 com o FFmpeg LGPL (qps, 4K, fila, 10 min e claquete)
+        shell: pwsh
+        run: |
+          $leitor = @()
+          if ($IsLinux) {
+            # leitor de referencia (FFmpeg completo do Ubuntu), usado so para ler a claquete
+            sudo apt-get install -y -q ffmpeg | Out-Null
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            $leitor = @('--leitor', '/usr/bin/ffmpeg')
+          }
+          python tools/j01_mp4.py --ffmpeg $env:P18_FFMPEG --ffprobe $env:P18_FFPROBE @leitor --work "${{ runner.temp }}/j01" --output artifacts/j01-mp4.json
+          $rc = $LASTEXITCODE
+          Write-Output "===== artifacts/j01-mp4.json"; Get-Content artifacts/j01-mp4.json
+          exit $rc
+      - name: J02 (rascunho) - GIF com o FFmpeg LGPL (paleta, repeticao, transparencia, fila)
+        shell: pwsh
+        run: |
+          # o perfil LGPL grava GIF mas nao le (sem o parser gif); no Linux, o FFmpeg do Ubuntu (instalado no passo da J01) le
+          $leitor = @()
+          if ($IsLinux) { $leitor = @('--leitor', '/usr/bin/ffmpeg') }
+          python tools/j02_gif.py --ffmpeg $env:P18_FFMPEG --ffprobe $env:P18_FFPROBE @leitor --work "${{ runner.temp }}/j02" --output artifacts/j02-gif.json
+          $rc = $LASTEXITCODE
+          Write-Output "===== artifacts/j02-gif.json"; Get-Content artifacts/j02-gif.json
+          exit $rc
+      - name: Guardar relatorio da P18 (cancelamento)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p18-cancelar-${{ matrix.os }}
+          path: artifacts/p18-cancelar.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  regressao-q04:
+    name: Regressao Q04 - editor do upstream x fork (Windows, Mesa)
+    needs: pinned-build
+    runs-on: windows-2022
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read   # baixar os builds do upstream e do fork desta mesma rodada
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+      - name: Aka e Midori na revisao fixada (LFS)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Inochi2D/example-models
+          ref: cd95dd00ddff63b1f7d2b84a19914c3c70d05945
+          path: fixtures/example-models
+          lfs: true
+          persist-credentials: false
+      - name: Q04 - abrir os mesmos modelos nos dois editores e comparar a janela (M13)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m pip install -q --disable-pip-version-check pillow==13.0.0
+          gh run download ${{ github.run_id }} -n pinned-build-windows-original -D q04/original
+          gh run download ${{ github.run_id }} -n pinned-build-windows-fork -D q04/fork
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/fixtures.py fixtures/example-models --protect | Out-Null
+          python tools/q01_fixtures.py generate
+          $cmd = @('tools/q04_regressao.py', 'visual', '--original', 'q04/original/baseline-source/out', '--fork', 'q04/fork/out',
+                   '--mesa', '--imagens', 'artifacts/q04-imagens', '--output', 'artifacts/q04-visual.json')
+          foreach ($m in 'fixtures/example-models/Aka.inx', 'fixtures/example-models/Midori.inx', 'artifacts/q01-fixtures/chibi-30.inx',
+                         'artifacts/q01-fixtures/anime-150.inx', 'artifacts/q01-fixtures/assimetrico-400.inx') { $cmd += @('--modelo', $m) }
+          foreach ($f in Get-ChildItem artifacts/q01-fixtures/invalid-*.inx) { $cmd += @('--invalido', $f.FullName) }
+          python @cmd
+          $rc = $LASTEXITCODE
+          Write-Output "===== artifacts/q04-visual.json"; Get-Content artifacts/q04-visual.json
+          foreach ($png in Get-ChildItem artifacts/q04-imagens -Filter *.png -ErrorAction SilentlyContinue) {
+            Write-Output "===== $($png.Name).b64"
+            [Convert]::ToBase64String([IO.File]::ReadAllBytes($png.FullName))
+          }
+          exit $rc
+      - name: Guardar imagens e relatorio da Q04
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: regressao-q04
+          path: artifacts/q04-*
+          if-no-files-found: warn
+          retention-days: 14
+
+  visual-q05:
+    name: Testes visuais Q05 - cenas contra as referencias (Windows, Mesa)
+    needs: pinned-build
+    runs-on: windows-2022
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read   # baixar o build do fork desta mesma rodada
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+      - name: Aka e Midori na revisao fixada (LFS)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Inochi2D/example-models
+          ref: cd95dd00ddff63b1f7d2b84a19914c3c70d05945
+          path: fixtures/example-models
+          lfs: true
+          persist-credentials: false
+      - name: Q05 - desenhar as cenas duas vezes e comparar com as referencias
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m pip install -q --disable-pip-version-check numpy==2.5.3
+          gh run download ${{ github.run_id }} -n pinned-build-windows-fork -D q05/fork
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/fixtures.py fixtures/example-models --protect | Out-Null
+          python tools/q01_fixtures.py generate
+          $cmd = @('tools/q05_visual.py', 'rodar', '--out-dir', 'q05/fork/out', '--mesa',
+                   '--imagens', 'artifacts/q05-imagens', '--output', 'artifacts/q05-visual.json')
+          foreach ($m in 'fixtures/example-models/Aka.inx', 'fixtures/example-models/Midori.inx', 'artifacts/q01-fixtures/chibi-30.inx',
+                         'artifacts/q01-fixtures/anime-150.inx', 'artifacts/q01-fixtures/assimetrico-400.inx') { $cmd += @('--modelo', $m) }
+          python @cmd
+          $rc = $LASTEXITCODE
+          Write-Output "===== artifacts/q05-visual.json"; Get-Content artifacts/q05-visual.json
+          foreach ($png in Get-ChildItem artifacts/q05-imagens -Filter *.png -ErrorAction SilentlyContinue) {
+            Write-Output "===== $($png.Name).b64"
+            [Convert]::ToBase64String([IO.File]::ReadAllBytes($png.FullName))
+          }
+          exit $rc
+      - name: Guardar imagens e relatorio da Q05
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-q05
+          path: artifacts/q05-*
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,535 @@
+{
+ "aprovado": true,
+ "info": {
+  "gl_renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+  "adaptador_dx11": "Microsoft Basic Render Driver",
+  "interop_gldx_disponivel": false,
+  "modo_cpu": true,
+  "versao_sdk": "2.007.018"
+ },
+ "cenarios": {
+  "basico": {
+   "aprovado": true,
+   "falhou": [],
+   "receber": {
+    "quadros_validos": 4766,
+    "perdidos": 0,
+    "repetidos": 3866,
+    "quadros_vazios": 0,
+    "quadros_rasgados": 40,
+    "quadros_corrompidos": 0,
+    "fps_recebido": 317.928,
+    "maior_intervalo_ms": 5.486,
+    "latencia_ms": {
+     "p50": 31.818,
+     "p95": 39.944,
+     "p99": 40.963,
+     "max": 42.892
+    },
+    "conexoes": 1,
+    "desconexoes": 0,
+    "tamanhos": [
+     "1280x720"
+    ],
+    "primeiro_quadro_s": 0.014
+   },
+   "enviar": {
+    "modo_cpu": true,
+    "fps_medido": 60.0,
+    "enviados": 1201,
+    "falhas_envio": 0,
+    "quadros_atrasados": 0,
+    "ms_send_texture": {
+     "p50": 2.491,
+     "p95": 2.905,
+     "max": 6.504
+    }
+   }
+  },
+  "cpu_forcado": {
+   "aprovado": true,
+   "falhou": [],
+   "receber": {
+    "quadros_validos": 4785,
+    "perdidos": 0,
+    "repetidos": 3885,
+    "quadros_vazios": 0,
+    "quadros_rasgados": 30,
+    "quadros_corrompidos": 0,
+    "fps_recebido": 319.218,
+    "maior_intervalo_ms": 6.221,
+    "latencia_ms": {
+     "p50": 31.912,
+     "p95": 39.963,
+     "p99": 40.902,
+     "max": 42.677
+    },
+    "conexoes": 1,
+    "desconexoes": 0,
+    "tamanhos": [
+     "1280x720"
+    ],
+    "primeiro_quadro_s": 0.014
+   },
+   "enviar": {
+    "modo_cpu": true,
+    "fps_medido": 59.999,
+    "enviados": 1201,
+    "falhas_envio": 0,
+    "quadros_atrasados": 0,
+    "ms_send_texture": {
+     "p50": 2.498,
+     "p95": 2.86,
+     "max": 6.708
+    }
+   }
+  },
+  "hd_1080p": {
+   "aprovado": true,
+   "falhou": [],
+   "receber": {
+    "quadros_validos": 1969,
+    "perdidos": 0,
+    "repetidos": 1070,
+    "quadros_vazios": 0,
+    "quadros_rasgados": 34,
+    "quadros_corrompidos": 0,
+    "fps_recebido": 131.438,
+    "maior_intervalo_ms": 16.492,
+    "latencia_ms": {
+     "p50": 41.504,
+     "p95": 48.961,
+     "p99": 50.664,
+     "max": 55.68
+    },
+    "conexoes": 1,
+    "desconexoes": 0,
+    "tamanhos": [
+     "1920x1080"
+    ],
+    "primeiro_quadro_s": 0.026
+   },
+   "enviar": {
+    "modo_cpu": true,
+    "fps_medido": 59.999,
+    "enviados": 1201,
+    "falhas_envio": 0,
+    "quadros_atrasados": 1,
+    "ms_send_texture": {
+     "p50": 5.618,
+     "p95": 6.379,
+     "max": 8.636
+    }
+   }
+  },
+  "receptor_antes": {
+   "aprovado": true,
+   "falhou": [],
+   "receber": {
+    "quadros_validos": 3160,
+    "perdidos": 0,
+    "repetidos": 2568,
+    "quadros_vazios": 4,
+    "quadros_rasgados": 25,
+    "quadros_corrompidos": 0,
+    "fps_recebido": 320.164,
+    "maior_intervalo_ms": 5.489,
+    "latencia_ms": {
+     "p50": 31.814,
+     "p95": 40.013,
+     "p99": 40.82,
+     "max": 43.634
+    },
+    "conexoes": 1,
+    "desconexoes": 0,
+    "tamanhos": [
+     "1280x720"
+    ],
+    "primeiro_quadro_s": 4.133
+   },
+   "enviar": {
+    "modo_cpu": true,
+    "fps_medido": 60.0,
+    "enviados": 721,
+    "falhas_envio": 0,
+    "quadros_atrasados": 0,
+    "ms_send_texture": {
+     "p50": 2.487,
+     "p95": 2.885,
+     "max": 6.532
+    }
+   }
+  },
+  "queda_remetente": {
+   "aprovado": true,
+   "falhou": [],
+   "enviar_morto": {
+    "rc": 1,
+    "morto_em": 6.009,
+    "sem_relatorio": true
+   },
+   "receber": {
+    "quadros_validos": 4081,
+    "perdidos": 0,
+    "repetidos": 3308,
+    "quadros_vazios": 5,
+    "quadros_rasgados": 25,
+    "quadros_corrompidos": 0,
+    "fps_recebido": 255.219,
+    "maior_intervalo_ms": 5.143,
+    "latencia_ms": {
+     "p50": 31.996,
+     "p95": 40.014,
+     "p99": 40.953,
+     "max": 42.841
+    },
+    "conexoes": 2,
+    "desconexoes": 1,
+    "tamanhos": [
+     "1280x720"
+    ],
+    "primeiro_quadro_s": 0.014
+   },
+   "enviar_volta": {
+    "modo_cpu": true,
+    "fps_medido": 60.0,
+    "enviados": 601,
+    "falhas_envio": 0,
+    "quadros_atrasados": 0,
+    "ms_send_texture": {
+     "p50": 2.528,
+     "p95": 2.874,
+     "max": 6.673
+    }
+   }
+  },
+  "queda_receptor": {
+   "aprovado": true,
+   "falhou": [],
+   "receber_morto": {
+    "rc": 1,
+    "morto_em": 6.011,
+    "sem_relatorio": true
+   },
+   "receber_volta": {
+    "quadros_validos": 1907,
+    "perdidos": 0,
+    "repetidos": 1547,
+    "quadros_vazios": 0,
+    "quadros_rasgados": 21,
+    "quadros_corrompidos": 0,
+    "fps_recebido": 318.5,
+    "maior_intervalo_ms": 5.353,
+    "latencia_ms": {
+     "p50": 31.997,
+     "p95": 39.913,
+     "p99": 41.085,
+     "max": 43.58
+    },
+    "conexoes": 1,
+    "desconexoes": 0,
+    "tamanhos": [
+     "1280x720"
+    ],
+    "primeiro_quadro_s": 0.015
+   },
+   "enviar": {
+    "modo_cpu": true,
+    "fps_medido": 60.0,
+    "enviados": 960,
+    "falhas_envio": 0,
+    "quadros_atrasados": 0,
+    "ms_send_texture": {
+     "p50": 2.501,
+     "p95": 2.94,
+     "max": 6.56
+    }
+   }
+  },
+  "redimensiona": {
+   "aprovado": true,
+   "falhou": [],
+   "receber": {
+    "quadros_validos": 8231,
+    "perdidos": 1,
+    "repetidos": 7163,
+    "quadros_vazios": 0,
+    "quadros_rasgados": 38,
+    "quadros_corrompidos": 0,
+    "fps_recebido": 457.589,
+    "maior_intervalo_ms": 90.17,
+    "latencia_ms": {
+     "p50": 29.318,
+     "p95": 40.761,
+     "p99": 47.647,
+     "max": 58.203
+    },
+    "conexoes": 1,
+    "desconexoes": 0,
+    "tamanhos": [
+     "1280x720",
+     "1281x721",
+     "1920x1080",
+     "640x360"
+    ],
+    "primeiro_quadro_s": 0.014
+   },
+   "enviar": {
+    "modo_cpu": true,
+    "fps_medido": 59.85,
+    "enviados": 1197,
+    "falhas_envio": 3,
+    "quadros_atrasados": 0,
+    "ms_send_texture": {
+     "p50": 2.702,
+     "p95": 6.11,
+     "max": 7.255
+    }
+   }
+  },
+  "dois_remetentes": {
+   "aprovado": true,
+   "falhou": [],
+   "receber_a": {
+    "quadros_validos": 2838,
+    "perdidos": 0,
+    "repetidos": 2118,
+    "quadros_vazios": 0,
+    "quadros_rasgados": 39,
+    "quadros_corrompidos": 0,
+    "fps_recebido": 236.79,
+    "maior_intervalo_ms": 7.748,
+    "latencia_ms": {
+     "p50": 33.92,
+     "p95": 41.547,
+     "p99": 42.607,
+     "max": 44.431
+    },
+    "conexoes": 1,
+    "desconexoes": 0,
+    "tamanhos": [
+     "1280x720"
+    ],
+    "primeiro_quadro_s": 0.018
+   },
+   "receber_b": {
+    "quadros_validos": 7731,
+    "perdidos": 0,
+    "repetidos": 7010,
+    "quadros_vazios": 0,
+    "quadros_rasgados": 23,
+    "quadros_corrompidos": 0,
+    "fps_recebido": 644.765,
+    "maior_intervalo_ms": 2.707,
+    "latencia_ms": {
+     "p50": 27.808,
+     "p95": 35.667,
+     "p99": 36.937,
+     "max": 38.048
+    },
+    "conexoes": 1,
+    "desconexoes": 0,
+    "tamanhos": [
+     "640x480"
+    ],
+    "primeiro_quadro_s": 0.011
+   },
+   "enviar_a": {
+    "modo_cpu": true,
+    "fps_medido": 60.0,
+    "enviados": 960,
+    "falhas_envio": 0,
+    "quadros_atrasados": 0,
+    "ms_send_texture": {
+     "p50": 2.682,
+     "p95": 2.951,
+     "max": 6.705
+    }
+   },
+   "enviar_b": {
+    "modo_cpu": true,
+    "fps_medido": 60.001,
+    "enviados": 961,
+    "falhas_envio": 0,
+    "quadros_atrasados": 0,
+    "ms_send_texture": {
+     "p50": 0.964,
+     "p95": 1.122,
+     "max": 6.071
+    }
+   }
+  },
+  "nome_repetido": {
+   "aprovado": null,
+   "achado": {
+    "segundo_remetente_ok": true,
+    "segundo_falhas_envio": 0,
+    "segundo_nome_final": "IVT P15",
+    "receptor_quadros_validos": 3828,
+    "receptor_quadros_corrompidos": 0,
+    "receptor_quadros_rasgados": 24,
+    "receptor_atualizacoes": 1
+   },
+   "receber": {
+    "quadros_validos": 3828,
+    "perdidos": 0,
+    "repetidos": 3047,
+    "quadros_vazios": 0,
+    "quadros_rasgados": 24,
+    "quadros_corrompidos": 0,
+    "fps_recebido": 294.706,
+    "maior_intervalo_ms": 5.835,
+    "latencia_ms": {
+     "p50": 32.155,
+     "p95": 40.25,
+     "p99": 41.203,
+     "max": 43.292
+    },
+    "conexoes": 1,
+    "desconexoes": 0,
+    "tamanhos": [
+     "1280x720"
+    ],
+    "primeiro_quadro_s": 0.014
+   },
+   "enviar_segundo": {
+    "modo_cpu": true,
+    "fps_medido": 59.999,
+    "enviados": 780,
+    "falhas_envio": 0,
+    "quadros_atrasados": 0,
+    "ms_send_texture": {
+     "p50": 2.645,
+     "p95": 2.925,
+     "max": 7.033
+    }
+   },
+   "enviar_primeiro": {
+    "modo_cpu": true,
+    "fps_medido": 60.001,
+    "enviados": 961,
+    "falhas_envio": 0,
+    "quadros_atrasados": 0,
+    "ms_send_texture": {
+     "p50": 2.63,
+     "p95": 2.894,
+     "max": 6.847
+    }
+   }
+  },
+  "espera_envio": {
+   "aprovado": true,
+   "falhou": [],
+   "receber": {
+    "quadros_validos": 4632,
+    "perdidos": 0,
+    "repetidos": 3732,
+    "quadros_vazios": 0,
+    "quadros_rasgados": 1,
+    "quadros_corrompidos": 0,
+    "fps_recebido": 309.046,
+    "maior_intervalo_ms": 5.525,
+    "latencia_ms": {
+     "p50": 31.864,
+     "p95": 40.009,
+     "p99": 41.025,
+     "max": 42.265
+    },
+    "conexoes": 1,
+    "desconexoes": 0,
+    "tamanhos": [
+     "1280x720"
+    ],
+    "primeiro_quadro_s": 0.015
+   },
+   "enviar": {
+    "modo_cpu": true,
+    "fps_medido": 59.997,
+    "enviados": 1200,
+    "falhas_envio": 0,
+    "quadros_atrasados": 0,
+    "ms_send_texture": {
+     "p50": 4.186,
+     "p95": 4.667,
+     "max": 12.125
+    }
+   }
+  },
+  "espera_ambos": {
+   "aprovado": true,
+   "falhou": [],
+   "receber": {
+    "quadros_validos": 3456,
+    "perdidos": 0,
+    "repetidos": 2555,
+    "quadros_vazios": 0,
+    "quadros_rasgados": 0,
+    "quadros_corrompidos": 0,
+    "fps_recebido": 230.58,
+    "maior_intervalo_ms": 7.178,
+    "latencia_ms": {
+     "p50": 33.389,
+     "p95": 40.856,
+     "p99": 41.945,
+     "max": 42.903
+    },
+    "conexoes": 1,
+    "desconexoes": 0,
+    "tamanhos": [
+     "1280x720"
+    ],
+    "primeiro_quadro_s": 0.015
+   },
+   "enviar": {
+    "modo_cpu": true,
+    "fps_medido": 59.999,
+    "enviados": 1201,
+    "falhas_envio": 0,
+    "quadros_atrasados": 0,
+    "ms_send_texture": {
+     "p50": 4.37,
+     "p95": 5.595,
+     "max": 12.74
+    }
+   }
+  },
+  "longo": {
+   "aprovado": true,
+   "falhou": [],
+   "receber": {
+    "quadros_validos": 195956,
+    "perdidos": 0,
+    "repetidos": 159956,
+    "quadros_vazios": 0,
+    "quadros_rasgados": 1718,
+    "quadros_corrompidos": 0,
+    "fps_recebido": 326.6,
+    "maior_intervalo_ms": 8.517,
+    "latencia_ms": {
+     "p50": 31.632,
+     "p95": 39.737,
+     "p99": 40.777,
+     "max": 44.337
+    },
+    "conexoes": 1,
+    "desconexoes": 0,
+    "tamanhos": [
+     "1280x720"
+    ],
+    "primeiro_quadro_s": 0.015
+   },
+   "enviar": {
+    "modo_cpu": true,
+    "fps_medido": 60.0,
+    "enviados": 36480,
+    "falhas_envio": 0,
+    "quadros_atrasados": 0,
+    "ms_send_texture": {
+     "p50": 2.488,
+     "p95": 2.812,
+     "max": 6.584
+    }
+   }
+  }
+ }
+}

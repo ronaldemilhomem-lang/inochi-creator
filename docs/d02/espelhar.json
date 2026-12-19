@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "etapa": "D02",
+  "estado": "rascunho; D02 pendente no plano (depende da D01 e da P20)",
+  "metodo": "Leitura do espelho de deformações que o editor já tem (windows/flipconfig.d, utils/transform.d, IncMesh.deformByDeformationBinding em mesh.d, menus de parameters.d) contra o critério da D02 e a R07.",
+  "aceite_px": 2,
+  "o_que_ja_existe": [
+    "pares de espelho salvos no modelo (janela Flip pairs), com pareamento automático por um padrão de texto",
+    "Set from mirror, Mirrored autofill e Copy/Swap entre peças, todos com desfazer",
+    "a transferência já segue triângulos (não copia por índice), então malhas diferentes funcionam"
+  ],
+  "lacunas": [
+    {
+      "id": "espelho-pela-origem",
+      "arquivo": "source/creator/viewport/common/mesh.d",
+      "trecho": "pt.x = -pt.x;",
+      "operacao": "O espelho é sempre x -> -x em volta da origem local de cada peça. Se as duas peças não forem do mesmo tamanho ou a origem não estiver no meio (comum em PSD), a deformação cai no lugar errado. No caso de teste (olho direito 20% maior, origem fora do centro) o erro passa de 2 px; normalizando pela caixa (R07) fica em 0.",
+      "prioridade": "alta",
+      "proposta": "modo 'caixa' (padrão para pares) e modo 'eixo' com o eixo escolhido no viewport; manter 'origem' para quem já usa"
+    },
+    {
+      "id": "so-horizontal",
+      "arquivo": "source/creator/utils/transform.d",
+      "trecho": "auto newDeform = mesh.deformByDeformationBinding(srcDrawable, deform, extrapolation || axis < 1);",
+      "operacao": "A malha é sempre espelhada na horizontal, mesmo quando o espelho do parâmetro é no eixo vertical (olhar para cima x para baixo); não há espelho vertical nem eixo escolhido.",
+      "prioridade": "média",
+      "proposta": "eixo do espelho na malha separado do eixo do parâmetro, escolhido pelo usuário"
+    },
+    {
+      "id": "fora-da-malha-calado",
+      "arquivo": "source/creator/viewport/common/mesh.d",
+      "trecho": "triangle = findNearestTriangle(pt, bindingMesh);",
+      "operacao": "Vértice do destino que cai fora da malha de origem usa o triângulo mais perto sem aviso: a deformação é extrapolada e pode esticar.",
+      "prioridade": "média",
+      "proposta": "contar e mostrar os vértices fora (tolerância configurável) antes de aplicar"
+    },
+    {
+      "id": "autopar-troca-tudo",
+      "arquivo": "source/creator/windows/flipconfig.d",
+      "trecho": "string targetName = node1Name.replace(part1, part2);",
+      "operacao": "O pareamento automático troca todas as ocorrências do padrão: com L -> R, 'Lid L' vira 'Rid R' e o par 'Lid R' não é achado, sem aviso.",
+      "prioridade": "média",
+      "proposta": "parear pelo papel e lado da D01 (palavras, não letras soltas) e listar o que ficou sem par"
+    },
+    {
+      "id": "sem-par-espelha-em-si",
+      "arquivo": "source/creator/utils/transform.d",
+      "trecho": "if (pairNode is null && forceCreate) {",
+      "operacao": "No preenchimento espelhado, peça sem par é espelhada nela mesma. Certo para peça central (rosto), errado em silêncio para um olho cujo par não foi configurado.",
+      "prioridade": "baixa",
+      "proposta": "só espelhar em si as peças centrais (D01 sem lado); as de par listado sem par vão para a lista de pendências"
+    }
+  ]
+}

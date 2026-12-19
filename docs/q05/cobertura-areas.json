@@ -1,0 +1,17 @@
+{
+ "schema_version": 1,
+ "etapa": "Q05",
+ "descricao": "Metas de cobertura de linhas da auditoria Q05 por área e onde cada uma é medida hoje. A medição e o bloqueio por queda ficam no run_unit_tests.py (docs/qualidade/cobertura.json, CI Linux). Área sem código próprio do InochiVTuber ainda não tem o que medir: entra no gate na etapa que cria o módulo, e essa etapa não fecha sem a meta.",
+ "areas": {
+  "core":     {"meta": 80, "estado": "medida", "areas_cobertura_json": ["geometria", "parametros"]},
+  "mesh":     {"meta": 80, "estado": "medida", "areas_cobertura_json": ["geometria"]},
+  "rig":      {"meta": 80, "estado": "medida", "areas_cobertura_json": ["parametros"]},
+  "physics":  {"meta": 70, "estado": "medida", "areas_cobertura_json": ["fisica"]},
+  "export":   {"meta": 70, "estado": "parcial", "areas_cobertura_json": ["serializacao"], "falta": "exportação de vídeo própria", "entra_em": "J01"},
+  "anim":     {"meta": 70, "estado": "sem_codigo_proprio", "entra_em": "G01"},
+  "tracking": {"meta": 70, "estado": "sem_codigo_proprio", "entra_em": "I01", "observacao": "os protótipos P11 a P14 estão em tools/ e têm os testes da própria etapa"},
+  "lab3d":    {"meta": 70, "estado": "sem_codigo_proprio", "entra_em": "E01"},
+  "ui":       {"meta": 30, "estado": "fumaca", "entra_em": "B03", "fumaca": ["A04 smoke do .exe", "A06 QC04 abrir modelos", "Q04 editor upstream x fork", "Q05 cenas visuais"]}
+ },
+ "adaptadores_e_contratos_nativos": "Testados à parte: job 'ABI C D/C++ P03' (Linux e Windows, com mutações) e os casos isolados da Q02 que derrubam o processo."
+}

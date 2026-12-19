@@ -1,0 +1,422 @@
+{
+  "schema_version": 1,
+  "nota": "Termos sem acento e em minúsculas (o nome passa pelo mesmo tratamento). Ordem importa: do mais específico para o mais geral. Termos com espaço casam palavras seguidas; termos em japonês casam dentro do nome. 'enchimento' são palavras que não mudam o papel (cópia, camada, de...).",
+  "meta_acerto": 0.9,
+  "tolerancia_centro": 0.02,
+  "papeis": [
+    {
+      "id": "iris",
+      "termos": [
+        "iris",
+        "pupila",
+        "pupil",
+        "hitomi",
+        "kurome",
+        "瞳",
+        "黒目"
+      ]
+    },
+    {
+      "id": "branco_olho",
+      "termos": [
+        "eye white",
+        "white eye",
+        "eyewhite",
+        "olho branco",
+        "branco do olho",
+        "branco olho",
+        "esclera",
+        "sclera",
+        "shirome",
+        "白目"
+      ]
+    },
+    {
+      "id": "palpebra",
+      "termos": [
+        "palpebra",
+        "palpebras",
+        "eyelid",
+        "eyelids",
+        "lid",
+        "mabuta",
+        "まぶた",
+        "瞼"
+      ]
+    },
+    {
+      "id": "cilio",
+      "termos": [
+        "cilio",
+        "cilios",
+        "lash",
+        "lashes",
+        "eyelash",
+        "eyelashes",
+        "matsuge",
+        "まつげ",
+        "睫毛"
+      ]
+    },
+    {
+      "id": "sobrancelha",
+      "termos": [
+        "sobrancelha",
+        "sobrancelhas",
+        "brow",
+        "brows",
+        "eyebrow",
+        "eyebrows",
+        "mayu",
+        "眉"
+      ]
+    },
+    {
+      "id": "olho",
+      "termos": [
+        "olho",
+        "olhos",
+        "eye",
+        "eyes",
+        "me",
+        "目"
+      ]
+    },
+    {
+      "id": "dente",
+      "termos": [
+        "dente",
+        "dentes",
+        "teeth",
+        "tooth",
+        "歯"
+      ]
+    },
+    {
+      "id": "lingua",
+      "termos": [
+        "lingua",
+        "tongue",
+        "shita",
+        "舌"
+      ]
+    },
+    {
+      "id": "labio",
+      "termos": [
+        "labio",
+        "labios",
+        "lip",
+        "lips",
+        "kuchibiru",
+        "唇"
+      ]
+    },
+    {
+      "id": "boca",
+      "termos": [
+        "boca",
+        "mouth",
+        "kuchi",
+        "口"
+      ]
+    },
+    {
+      "id": "nariz",
+      "termos": [
+        "nariz",
+        "nose",
+        "hana",
+        "鼻"
+      ]
+    },
+    {
+      "id": "bochecha",
+      "termos": [
+        "bochecha",
+        "bochechas",
+        "blush",
+        "cheek",
+        "cheeks",
+        "rubor",
+        "hoho",
+        "頬"
+      ]
+    },
+    {
+      "id": "orelha",
+      "termos": [
+        "orelha",
+        "orelhas",
+        "ear",
+        "ears",
+        "mimi",
+        "耳"
+      ]
+    },
+    {
+      "id": "cabelo_frente",
+      "termos": [
+        "franja",
+        "bangs",
+        "fringe",
+        "front hair",
+        "hair front",
+        "cabelo frente",
+        "cabelo da frente",
+        "maegami",
+        "前髪"
+      ]
+    },
+    {
+      "id": "cabelo_lado",
+      "termos": [
+        "side hair",
+        "hair side",
+        "cabelo lado",
+        "cabelo lateral",
+        "yokogami",
+        "横髪"
+      ]
+    },
+    {
+      "id": "cabelo_tras",
+      "termos": [
+        "back hair",
+        "hair back",
+        "cabelo tras",
+        "cabelo de tras",
+        "ushirogami",
+        "後ろ髪",
+        "後髪"
+      ]
+    },
+    {
+      "id": "cabelo",
+      "termos": [
+        "cabelo",
+        "cabelos",
+        "hair",
+        "kami",
+        "髪"
+      ]
+    },
+    {
+      "id": "cabeca",
+      "termos": [
+        "cabeca",
+        "rosto",
+        "face",
+        "cara",
+        "head",
+        "kao",
+        "atama",
+        "顔",
+        "頭"
+      ]
+    },
+    {
+      "id": "pescoco",
+      "termos": [
+        "pescoco",
+        "neck",
+        "kubi",
+        "首"
+      ]
+    },
+    {
+      "id": "braco",
+      "termos": [
+        "braco",
+        "bracos",
+        "arm",
+        "arms",
+        "ude",
+        "腕"
+      ]
+    },
+    {
+      "id": "mao",
+      "termos": [
+        "mao",
+        "maos",
+        "hand",
+        "hands",
+        "te",
+        "手"
+      ]
+    },
+    {
+      "id": "perna",
+      "termos": [
+        "perna",
+        "pernas",
+        "leg",
+        "legs",
+        "ashi",
+        "脚",
+        "足"
+      ]
+    },
+    {
+      "id": "roupa",
+      "termos": [
+        "roupa",
+        "roupas",
+        "clothes",
+        "cloth",
+        "shirt",
+        "camisa",
+        "vestido",
+        "dress",
+        "fuku",
+        "服"
+      ]
+    },
+    {
+      "id": "corpo",
+      "termos": [
+        "corpo",
+        "body",
+        "torso",
+        "tronco",
+        "karada",
+        "体",
+        "胴"
+      ]
+    }
+  ],
+  "lados": {
+    "esq": [
+      "l",
+      "left",
+      "esq",
+      "esquerdo",
+      "esquerda",
+      "e",
+      "hidari",
+      "左"
+    ],
+    "dir": [
+      "r",
+      "right",
+      "dir",
+      "direito",
+      "direita",
+      "d",
+      "migi",
+      "右"
+    ]
+  },
+  "papeis_em_par": [
+    "iris",
+    "branco_olho",
+    "palpebra",
+    "cilio",
+    "sobrancelha",
+    "olho",
+    "bochecha",
+    "orelha",
+    "cabelo_lado",
+    "braco",
+    "mao",
+    "perna"
+  ],
+  "parametros": {
+    "olho": [
+      "olho.abrir",
+      "olho.sorriso"
+    ],
+    "palpebra": [
+      "olho.abrir"
+    ],
+    "cilio": [
+      "olho.abrir"
+    ],
+    "branco_olho": [
+      "olho.abrir"
+    ],
+    "iris": [
+      "olhos.olhar_x",
+      "olhos.olhar_y"
+    ],
+    "sobrancelha": [
+      "sobrancelha.altura",
+      "sobrancelha.forma"
+    ],
+    "boca": [
+      "boca.abrir",
+      "boca.forma"
+    ],
+    "labio": [
+      "boca.abrir",
+      "boca.forma"
+    ],
+    "dente": [
+      "boca.abrir"
+    ],
+    "lingua": [
+      "boca.abrir"
+    ],
+    "bochecha": [
+      "bochecha.rubor"
+    ],
+    "cabeca": [
+      "cabeca.angulo_x",
+      "cabeca.angulo_y",
+      "cabeca.angulo_z"
+    ],
+    "nariz": [
+      "cabeca.angulo_x",
+      "cabeca.angulo_y"
+    ],
+    "orelha": [
+      "cabeca.angulo_x"
+    ],
+    "cabelo_frente": [
+      "cabeca.angulo_x",
+      "fisica.cabelo"
+    ],
+    "cabelo_lado": [
+      "cabeca.angulo_x",
+      "fisica.cabelo"
+    ],
+    "cabelo_tras": [
+      "cabeca.angulo_x",
+      "fisica.cabelo"
+    ],
+    "cabelo": [
+      "fisica.cabelo"
+    ],
+    "corpo": [
+      "corpo.angulo_x",
+      "respiracao"
+    ],
+    "pescoco": [
+      "corpo.angulo_x"
+    ],
+    "braco": [
+      "corpo.angulo_x"
+    ],
+    "roupa": [
+      "corpo.angulo_x",
+      "respiracao"
+    ]
+  },
+  "enchimento": [
+    "copy",
+    "copia",
+    "layer",
+    "camada",
+    "artmesh",
+    "art",
+    "mesh",
+    "de",
+    "do",
+    "da",
+    "the",
+    "of",
+    "no",
+    "の"
+  ]
+}

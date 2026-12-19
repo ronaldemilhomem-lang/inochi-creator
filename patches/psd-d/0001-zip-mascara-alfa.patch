@@ -1,0 +1,158 @@
+diff --git a/source/psd/parser.d b/source/psd/parser.d
+index 3e2ba36..40a885b 100644
+--- a/source/psd/parser.d
++++ b/source/psd/parser.d
+@@ -66,37 +66,27 @@ uint findChannel(Layer* layer, ChannelType channelType)
+ 
+ 
+ void extractLayer(ref Layer layer) {
++    import std.zlib : uncompress;
+     auto file = layer.filePtr;
+ 
+     // Skip empty layers
+     if (layer.width == 0 && layer.height == 0) return;
+ 
+-    const size_t channelCount = layer.channels.length;
+-    //layer.data = new ubyte[layer.width*layer.height*channelCount];
+-    
+-    foreach(i; 0..channelCount) {
+-        ChannelInfo* channel = &layer.channels[i];
+-        file.seek(channel.fileOffset);
++    const size_t pixels = cast(size_t)layer.width*layer.height;
+ 
+-        // HACK: To allow transparency to be put as RGBA
+-        //       an offset is applied based on its layer type.
+-        size_t offset = i;
+-        if (channelCount > 3) {
+-            switch(channel.type) {
+-                case -1:
+-                    offset = 3;
+-                    break;
+-                default:
+-                    offset = channel.type;
+-                    break;
+-            }
+-        }
++    // InochiVTuber P17: only the color and transparency channels (types 0, 1, 2 and -1) have the
++    // layer's size. Layer and vector masks (types -2 and -3) have their own rectangle; decoding
++    // them as if they had the layer's size overran the buffers and crashed (SIGSEGV/0xC0000005).
++    // They are not used by the importer, so they are skipped here.
++    foreach(ref channel; layer.channels) {
++        if (channel.type < -1 || channel.type > 2) continue;
++        file.seek(channel.fileOffset);
+ 
+         const ushort compressionType = file.readValue!ushort;
+         switch(compressionType) {
+             //RAW
+             case 0:
+-                channel.data = new ubyte[layer.width*layer.height];
++                channel.data = new ubyte[pixels];
+                 file.rawRead(channel.data);
+                 break;
+             
+@@ -110,6 +100,7 @@ void extractLayer(ref Layer layer) {
+                     rleDataSize += dataCount;
+                 }
+ 
++                channel.data = new ubyte[pixels];
+                 if (rleDataSize > 0) {
+ 
+                     // Read planar data
+@@ -121,56 +112,57 @@ void extractLayer(ref Layer layer) {
+                     // Decompress RLE
+                     // FIXME:  We're assuming psd.channelsPerBit == 8 right now, and that's not 
+                     //         always the case.
+-                    channel.data = new ubyte[layer.width*layer.height];
+                     decodeRLE(rleData, channel.data);
+                 }
+                 break;
+-            default: assert(0, "Unsupported compression type.");
+-        }
+ 
+-    }
++            // InochiVTuber P17: ZIP (2) and ZIP with prediction (3), 8 bits per channel. Before,
++            // both hit assert(0) and the editor died with SIGILL/0xC000001D.
++            case 2:
++            case 3:
++                enforce(channel.dataLength >= 2, "Invalid ZIP channel length.");
++                ubyte[] zipData = new ubyte[channel.dataLength - 2];
++                if (zipData.length) file.rawRead(zipData);
++                ubyte[] plain = cast(ubyte[])uncompress(zipData, pixels);
++                enforce(plain.length == pixels, "ZIP channel does not match the layer size.");
++                if (compressionType == 3) {
++                    foreach (y; 0..layer.height) {
++                        ubyte[] row = plain[cast(size_t)y*layer.width .. cast(size_t)(y+1)*layer.width];
++                        foreach (x; 1..row.length) row[x] = cast(ubyte)(row[x] + row[x-1]);
++                    }
++                }
++                channel.data = plain;
++                break;
+ 
+-    // Transcode to RGBA
+-    auto rgba = new ubyte[layer.width*layer.height*4];
+-    
+-    ubyte*[] channelptrs;
+-    if (channelCount > 0) channelptrs ~= layer.channels[findChannel(&layer, ChannelType.R)].data.ptr;
+-    if (channelCount > 1) channelptrs ~= layer.channels[findChannel(&layer, ChannelType.G)].data.ptr;
+-    if (channelCount > 2) channelptrs ~= layer.channels[findChannel(&layer, ChannelType.B)].data.ptr;
+-    if (channelCount > 3) channelptrs ~= layer.channels[findChannel(&layer, ChannelType.TRANSPARENCY_MASK)].data.ptr;
+-    
+-    // Iterate over every pixel, fill out any missing pixels to fill out RGBA
+-    for (size_t j = 0; j < rgba.length; j += 4) {
+-        foreach(k; 0..channelCount) {
+-            rgba[j+k] = *channelptrs[k];
+-            channelptrs[k]++;
++            default:
++                throw new Exception(format("Unsupported compression type %d.", compressionType));
+         }
+ 
+-        // Fill out missing data with 0s
+-        if (channelCount < 4) {
+-            foreach(c; channelCount..4) {
++    }
+ 
+-                // If it's a missing alpha channel, fill it out with 1's
+-                rgba[j+c] = c == 4 ? 1 : 0;
+-            }
++    // Transcode to RGBA. A missing color channel is black and a missing transparency channel is
++    // opaque (InochiVTuber P17: the old fill wrote 0 to alpha, because it tested c == 4 for
++    // channel indices 0..3, and findChannel's INVALID index read outside the channel list).
++    auto rgba = new ubyte[pixels*4];
++    const(ubyte)[][4] planes;
++    foreach(ref channel; layer.channels) {
++        if (channel.data.length != pixels) continue;
++        switch (channel.type) {
++            case 0: planes[0] = channel.data; break;
++            case 1: planes[1] = channel.data; break;
++            case 2: planes[2] = channel.data; break;
++            case -1: planes[3] = channel.data; break;
++            default: break;
++        }
++    }
++    foreach (k; 0..4) {
++        if (planes[k] is null) {
++            const ubyte fill = k == 3 ? 255 : 0;
++            for (size_t j = k; j < rgba.length; j += 4) rgba[j] = fill;
++        } else {
++            for (size_t p = 0, j = k; p < pixels; ++p, j += 4) rgba[j] = planes[k][p];
+         }
+     }
+-
+-    // 
+-    //foreach (size_t y; 0 .. layer.height)
+-    //{
+-    //    ubyte* a = layer.data.ptr + (y * layer.width * channelCount) + (layer.width * aI);
+-    //    ubyte* r = layer.data.ptr + (y * layer.width * channelCount) + (layer.width * rI);
+-    //    ubyte* g = layer.data.ptr + (y * layer.width * channelCount) + (layer.width * gI);
+-    //    ubyte* b = layer.data.ptr + (y * layer.width * channelCount) + (layer.width * bI);
+-    //    foreach (size_t x; 0 .. layer.width)
+-    //    {
+-    //        *rgbaPtr++ = *r++;
+-    //        *rgbaPtr++ = *g++;
+-    //        *rgbaPtr++ = *b++;
+-    //        *rgbaPtr++ = *a++;   
+-    //    }
+-    //}
+ 
+     layer.data = rgba;
+ }

@@ -1,0 +1,39 @@
+{
+ "schema_version": 1,
+ "etapa": "G02",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "chaves-sem-desfazer",
+   "arquivo": "source/creator/package.d",
+   "trecho": "lane.frames = lane.frames.remove(i);",
+   "operacao": "Pôr, trocar e tirar chave (incAnimationKeyframeAdd/Remove) mexe direto em lane.frames, sem ação no histórico: Ctrl+Z não desfaz nenhuma edição de animação.",
+   "prioridade": "alta",
+   "proposta": "toda edição de chave passa por tools/g02_chaves.Animacao._acao: uma ação por operação, guardando só as trilhas que mudaram, com limite de memória (B05)"
+  },
+  {
+   "id": "delete-apaga-em-todas-as-trilhas",
+   "arquivo": "source/creator/package.d",
+   "trecho": "if (igIsKeyPressed(ImGuiKey.R, false) || igIsKeyPressed(ImGuiKey.Delete, false)) {",
+   "operacao": "No modo Animação, R ou Delete apagam a chave do quadro atual em TODAS as trilhas (e N/Insert põem em todas), sem seleção e sem desfazer. Um Delete por engano apaga o quadro inteiro da animação.",
+   "prioridade": "alta",
+   "proposta": "Delete apaga só a seleção de chaves (G01/P07); K e Shift+K da B02 põem/tiram nas trilhas selecionadas; tudo desfazível"
+  },
+  {
+   "id": "sem-edicao-multipla-nem-copiar",
+   "arquivo": "source/creator/panels/timeline.d",
+   "trecho": "if (!incAnimationKeyframeRemove(param, axis)) incAnimationKeyframeAdd(param, axis, value);",
+   "operacao": "Na linha do tempo só se põe ou tira uma chave no quadro atual (duplo clique). Não dá para mover, escalar no tempo, mudar valor ou tensão de várias chaves, nem copiar e colar chaves entre trilhas ou animações.",
+   "prioridade": "alta",
+   "proposta": "mover/escalar/duplicar/valor/tensão/interpolação sobre a seleção, tudo ou nada; copiar e colar por texto (inochivtuber.chaves v1) com relatório do que foi preso, substituído ou ficou sem destino"
+  },
+  {
+   "id": "trilha-vazia-empurra-zero",
+   "arquivo": "source/creator/package.d",
+   "trecho": "bool incAnimationKeyframeRemove(ref Parameter param, int axis) {",
+   "operacao": "Tirar a última chave deixa a trilha vazia na animação. O AnimationPlayer do SDK aplica toda trilha, e uma trilha vazia devolve 0 (AnimationLane.get), então o parâmetro é empurrado para 0 em vez de ficar livre.",
+   "prioridade": "média",
+   "proposta": "trilha vazia continua na tela, mas não vai para o arquivo nem para o player (plano_original avisa)"
+  }
+ ]
+}

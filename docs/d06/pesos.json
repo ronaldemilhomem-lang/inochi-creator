@@ -1,0 +1,60 @@
+{
+ "schema_version": 1,
+ "etapa": "D06",
+ "estado": "rascunho (etapa pendente no plano)",
+ "metodo": "Lacunas citam trecho exato do editor (conferido por tools/b05_desfazer.conferir, chamado de tools/d06_pesos.py). O plano de exportação é conferido no exemplo de docs/d06/parametros.json.",
+ "decisoes_herdadas_p06": [
+  "ossos avaliados no runtime estendido (ivt.rig, skinning exato LBS, 20 µs por peça real e quadro)",
+  "bake em ligações do Inochi2D só como exportação para o runtime padrão, com lista de perdas",
+  "pesos BBW com 4 influências, negativos zerados, renormalizados; componentes soltos no osso mais próximo",
+  "1 parâmetro: 1D cúbica 17 chaves (pior 0,18 px); 2 encadeados: grade 2D linear 17×17 (pior 12 px, até 14 MB por peça); somar 1D encadeadas nunca serve"
+ ],
+ "achado_novo": "Ossos que são ancestrais de todas as influências de uma peça movem a peça como corpo rígido (prova: T_b = T_X ∘ T'_b e os pesos somam 1). Esses parâmetros saem exatos como rotação de nó pai (binding transform.r.z, que o SDK já anima), com pivô na junta. A P06 mandava o 1º osso para a grade 2D; aqui ele vira nó, e a peça do tipo braço (2 ossos, pesos só neles) sai exata: nó + 1D. Só sobra grade 2D quando os pesos caem também acima do ancestral comum (ex.: manga presa no corpo).",
+ "regras": {
+  "max_influencias": 4,
+  "tolerancia_soma": 0.001,
+  "sem_influencia": "osso mais próximo, listado no relatório",
+  "pincel": "queda linear igual ao circlebrush.weightAt; ossos travados nunca mudam; o peso que entra ou sai do osso pintado sai ou entra nos outros livres, na proporção; acima de 4 corta o menor livre e devolve aos outros livres",
+  "exportacao": {
+   "no-rotacao": "exato",
+   "1d-cubica-17": "pior 0,18 px (P06)",
+   "2d-linear-17x17": "aviso: pior ~12 px; os dois parâmetros viram um parâmetro 2D",
+   "perda-3+": "perda declarada: recusar ou congelar no neutro",
+   "perda-ik": "perda declarada: IK só no runtime estendido"
+  }
+ },
+ "o_que_ja_existe": [
+  "pincel circular com queda linear (circlebrush.weightAt) e a varredura de vértices dentro do pincel (getVerticesInBrush): dá para reaproveitar na pintura de pesos",
+  "o SDK anima rotação de nó por parâmetro (transform.r.z): é o destino exato dos ancestrais comuns"
+ ],
+ "lacunas": [
+  {
+   "id": "pincel-so-move",
+   "arquivo": "source/creator/viewport/common/mesheditor/tools/brush.d",
+   "trecho": "v.position += diffPos * weight;",
+   "operacao": "O pincel da malha só move vértices. Não existe modo de pintar peso de osso, nem osso travado, nem visão do peso por cor.",
+   "prioridade": "alta",
+   "proposta": "modo 'Pintar pesos' no mesmo pincel: tools/d06_pesos.pintar (somar/tirar, travar osso, soma 1, máx. 4) e mapa de calor do osso escolhido"
+  },
+  {
+   "id": "pincel-varre-tudo",
+   "arquivo": "source/creator/viewport/common/mesh.d",
+   "trecho": "indices ~= brush.weightAt(point, vert.position);",
+   "operacao": "A queda do pincel é calculada para todos os vértices a cada quadro. Serve para pintar, mas a pintura precisa dela por vértice e osso, e malhas de até 2.000 vértices (C05) multiplicam o custo pelo número de ossos.",
+   "prioridade": "baixa",
+   "proposta": "calcular a queda uma vez por pincelada e aplicar só nos vértices com queda > 0"
+  },
+  {
+   "id": "sem-runtime-de-ossos",
+   "arquivo": "source/creator/viewport/common/mesheditor/brushes/circlebrush.d",
+   "trecho": "float distance = 1 - abs(pos.distance(center)) / radius;",
+   "operacao": "Não há ossos no editor nem no SDK: nada avalia skinning, e o arquivo .inx não guarda pesos. O pincel é o único pedaço reaproveitável hoje.",
+   "prioridade": "alta",
+   "proposta": "pesos ficam no rig.ivt.json (D04); o runtime estendido faz o LBS (tools/d06_pesos.skin é a referência); exportar para o padrão só pelo plano com perdas (tools/d06_pesos.plano)"
+  }
+ ],
+ "fora_do_codigo": [
+  "exportação usa a pose neutra do rig como repouso da malha; mudar o repouso depois exige refazer o bake",
+  "IK (D05) nunca vai para o legado: a peça fica na pose neutra desses ossos, e isso aparece como perda"
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "schema_version": 1,
+ "etapa": "G05",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "editor-sem-audio",
+   "arquivo": "source/creator/core/package.d",
+   "trecho": "int code = SDL_Init(SDL_INIT_EVERYTHING & ~SDL_INIT_AUDIO);",
+   "operacao": "O editor inicia o SDL sem o subsistema de áudio. Não há trilha de áudio, forma de onda, reprodução nem seek de som; a animação anda pelo relógio float somado do AnimationPlayer (P07: até 0,82 s de desvio em 10 min).",
+   "prioridade": "alta",
+   "proposta": "trilha de áudio na linha do tempo (G01) com tools/g05_audio.Onda; reprodução com o áudio como relógio mestre (RelogioAudio, AN06); biblioteca de decodificação pela comparação do AN05"
+  },
+  {
+   "id": "exportacao-sem-audio",
+   "arquivo": "source/creator/io/videoexport.d",
+   "trecho": "\"-an\",",
+   "operacao": "A exportação de vídeo chama o FFmpeg com -an: o vídeo sai sem som, mesmo que a animação tenha sido feita em cima de uma fala.",
+   "prioridade": "alta",
+   "proposta": "na exportação, cada quadro i leva as amostras [⌊i·sr/fps⌋, ⌊(i+1)·sr/fps⌋) (amostras_do_quadro); claquete alinhada no começo e aos 10 min; codec de áudio aprovado na ADR-004 (J01)"
+  }
+ ]
+}

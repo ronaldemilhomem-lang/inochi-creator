@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Q03 first integration: actual SDK MeshData, P03 C ABI and SDK serialization.
+"""Q03 integration tests.
+
+First increment (IN01-IN11): actual SDK MeshData, P03 C ABI and SDK serialization.
+Second increment (IR01-IR08, tests/integracao/source/rastreio.d): the tracking flow with the
+modules that exist, P14 phone receiver -> P13 One Euro filter -> SDK parameters and bindings,
+including the real receiver over UDP on 127.0.0.1.
 
 Reuses the pinned Q02 build flags and P03 native CMake project, binding and logger.
 No new library or production protocol. Later IPC/Session cases remain explicit gaps.
@@ -18,20 +23,30 @@ import run_unit_tests as unit
 
 ROOT = unit.ROOT
 CASE_IDS = tuple(f"IN{i:02}" for i in range(1, 12))
+TRACKING_IDS = tuple(f"IR{i:02}" for i in range(1, 9))
 
 
-def suite_failures(suite: dict | None) -> list[str]:
+def suite_failures(suite: dict | None, ids: tuple[str, ...] = CASE_IDS, native: bool = True) -> list[str]:
     if not suite or not isinstance(suite.get("cases"), list):
         return ["missing case report"]
     cases = suite["cases"]
     failures = []
-    if len(cases) != len(CASE_IDS) or {c["id"] for c in cases} != set(CASE_IDS):
+    if len(cases) != len(ids) or {c["id"] for c in cases} != set(ids):
         failures.append("missing or duplicate integration case")
-    if any(c.get("passed") is not True or c.get("native_live_after") != 0 for c in cases):
+    if any(c.get("passed") is not True or (native and c.get("native_live_after") != 0) for c in cases):
         failures.append("case failure or retained native allocation")
-    if suite.get("result") != "aprovado" or suite.get("passed") != len(CASE_IDS) or suite.get("failed") != 0:
+    if suite.get("result") != "aprovado" or suite.get("passed") != len(ids) or suite.get("failed") != 0:
         failures.append("inconsistent or failing summary")
     return failures
+
+
+def tracking_command(deps: Path, executable: Path) -> list[str]:
+    original = unit.build_command(executable, deps, False)
+    sources = {str(p) for p in unit.SOURCES.glob("*.d")}
+    return [arg for arg in original if arg not in sources] + [
+        f"-I{ROOT / 'tools/p13'}", f"-I{ROOT / 'tools/p14'}",
+        "-mscrtlib=msvcrt" if unit.WINDOWS else "-link-defaultlib-shared=false",
+        str(ROOT / "tests/integracao/source/rastreio.d")]
 
 
 def command(deps: Path, executable: Path) -> list[str]:
@@ -71,7 +86,8 @@ def main(argv: list[str] | None = None) -> int:
         report["dependencies"][name] = {"commit": commit, "tree": tree,
                                         "patches": [p["sha256"] for p in selected[name].get("patches", [])]}
     report["source_sha256"] = {path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
-                               for path in ("tests/integracao/source/contratos.d", "BASE.lock")}
+                               for path in ("tests/integracao/source/contratos.d", "tests/integracao/source/rastreio.d",
+                                            "tools/p13/ivt_filtros.d", "tools/p14/ivt_celular.d", "BASE.lock")}
     logs = work / "logs"
 
     def step(name: str, cmd: list[str], **kwargs) -> bool:
@@ -110,12 +126,20 @@ def main(argv: list[str] | None = None) -> int:
         suite = json.loads(result_file.read_text(encoding="utf-8")) if result_file.is_file() else None
         report["suite"] = suite
         report["failures"] += suite_failures(suite)
+    tracker = work / ("rastreio.exe" if unit.WINDOWS else "rastreio")
+    if step("d-build-rastreio", tracking_command(deps, tracker)):
+        tracking_file = work / "rastreio.json"
+        step("run-rastreio", [str(tracker), "--report", str(tracking_file)], cwd=work, timeout=180)
+        tracking = json.loads(tracking_file.read_text(encoding="utf-8")) if tracking_file.is_file() else None
+        report["tracking_suite"] = tracking
+        report["failures"] += [f"rastreio: {f}" for f in suite_failures(tracking, TRACKING_IDS, native=False)]
     report["result"] = "reprovado" if report["failures"] else "aprovado_no_escopo_atual"
     report["stage_complete"] = False
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"result": report["result"], "failures": report["failures"],
-                      "cases": (report.get("suite") or {}).get("passed"), "stage_complete": False}, ensure_ascii=False))
+                      "cases": (report.get("suite") or {}).get("passed"),
+                      "tracking_cases": (report.get("tracking_suite") or {}).get("passed"), "stage_complete": False}, ensure_ascii=False))
     return 1 if report["failures"] else 0
 
 

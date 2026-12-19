@@ -1,0 +1,429 @@
+{
+ "versao": 1,
+ "etapa": "P15",
+ "sistema": "Windows",
+ "versao_sistema": "10.0.26200",
+ "inicio": "2026-12-15 21:24",
+ "escala": 1.0,
+ "gpu": {
+  "gl_renderer": "Intel(R) UHD Graphics",
+  "gl_versao": "4.6.0 - Build 32.0.101.6737",
+  "adaptador_dx11": "Intel(R) UHD Graphics",
+  "interop_gldx_disponivel": true,
+  "versao_sdk": "2.007.018"
+ },
+ "rapidos": {
+  "basico": {
+   "aprovado": true,
+   "falhou": [],
+   "receber": {
+    "quadros_validos": 3059,
+    "perdidos": 0,
+    "repetidos": 2165,
+    "quadros_vazios": 0,
+    "quadros_rasgados": 0,
+    "quadros_corrompidos": 0,
+    "fps_recebido": 204.615,
+    "maior_intervalo_ms": 42.211,
+    "latencia_ms": {
+     "p50": 35.579,
+     "p95": 43.919,
+     "p99": 46.406,
+     "max": 84.269
+    },
+    "conexoes": 1,
+    "desconexoes": 0,
+    "tamanhos": [
+     "1280x720"
+    ],
+    "primeiro_quadro_s": 0.057
+   },
+   "enviar": {
+    "modo_cpu": true,
+    "fps_medido": 59.621,
+    "enviados": 1193,
+    "falhas_envio": 0,
+    "quadros_atrasados": 6,
+    "ms_send_texture": {
+     "p50": 0.803,
+     "p95": 1.535,
+     "max": 28.216
+    }
+   }
+  },
+  "cpu_forcado": {
+   "aprovado": true,
+   "falhou": [],
+   "receber": {
+    "quadros_validos": 2707,
+    "perdidos": 0,
+    "repetidos": 1811,
+    "quadros_vazios": 0,
+    "quadros_rasgados": 0,
+    "quadros_corrompidos": 0,
+    "fps_recebido": 181.484,
+    "maior_intervalo_ms": 10.987,
+    "latencia_ms": {
+     "p50": 37.255,
+     "p95": 45.632,
+     "p99": 47.438,
+     "max": 56.842
+    },
+    "conexoes": 1,
+    "desconexoes": 0,
+    "tamanhos": [
+     "1280x720"
+    ],
+    "primeiro_quadro_s": 0.094
+   },
+   "enviar": {
+    "modo_cpu": true,
+    "fps_medido": 59.999,
+    "enviados": 1201,
+    "falhas_envio": 0,
+    "quadros_atrasados": 4,
+    "ms_send_texture": {
+     "p50": 0.775,
+     "p95": 1.768,
+     "max": 22.314
+    }
+   }
+  },
+  "hd_1080p": {
+   "aprovado": true,
+   "falhou": [],
+   "receber": {
+    "quadros_validos": 1644,
+    "perdidos": 0,
+    "repetidos": 747,
+    "quadros_vazios": 0,
+    "quadros_rasgados": 0,
+    "quadros_corrompidos": 0,
+    "fps_recebido": 110.042,
+    "maior_intervalo_ms": 17.11,
+    "latencia_ms": {
+     "p50": 47.215,
+     "p95": 54.424,
+     "p99": 56.789,
+     "max": 61.014
+    },
+    "conexoes": 1,
+    "desconexoes": 0,
+    "tamanhos": [
+     "1920x1080"
+    ],
+    "primeiro_quadro_s": 0.074
+   },
+   "enviar": {
+    "modo_cpu": true,
+    "fps_medido": 59.464,
+    "enviados": 1190,
+    "falhas_envio": 0,
+    "quadros_atrasados": 140,
+    "ms_send_texture": {
+     "p50": 1.409,
+     "p95": 2.319,
+     "max": 28.239
+    }
+   }
+  }
+ },
+ "sessao": {
+  "editor_rc": 0,
+  "minutos": 56.0,
+  "passos_com_falha": [],
+  "spout": {
+   "adaptador_dx11": "Intel(R) UHD Graphics",
+   "altura": 720,
+   "enviados": 100566,
+   "falhas": 0,
+   "formato_dxgi": 87,
+   "interop_gldx_disponivel": true,
+   "largura": 1280,
+   "modo_cpu": true,
+   "versao_sdk": "2.007.018"
+  },
+  "quadros": 100566,
+  "falhas_envio": 0,
+  "fases": [
+   {
+    "fps": 37.641326069698046,
+    "intervalo_ms": {
+     "max": 72.881,
+     "p50": 18.443,
+     "p95": 72.881,
+     "p99": 72.881
+    },
+    "nome": "inicio",
+    "quadros": 12
+   },
+   {
+    "fps": 32.633386133350115,
+    "intervalo_ms": {
+     "max": 428.599,
+     "p50": 27.713,
+     "p95": 54.827,
+     "p99": 85.64
+    },
+    "nome": "obs",
+    "quadros": 48966
+   },
+   {
+    "fps": 19.251568165202706,
+    "intervalo_ms": {
+     "max": 327.959,
+     "p50": 51.214,
+     "p95": 89.827,
+     "p99": 160.133
+    },
+    "nome": "minimizada",
+    "quadros": 5793
+   },
+   {
+    "fps": 30.525652936760487,
+    "intervalo_ms": {
+     "max": 311.535,
+     "p50": 31.086,
+     "p95": 50.354,
+     "p99": 77.834
+    },
+    "nome": "restaurada",
+    "quadros": 45795
+   }
+  ],
+  "ms_desenho": {
+   "max": 320.621,
+   "p50": 9.046,
+   "p95": 28.287,
+   "p99": 52.661
+  },
+  "ms_envio": {
+   "max": 187.022,
+   "p50": 2.284,
+   "p95": 7.278,
+   "p99": 14.58
+  },
+  "estado_opengl_intacto": true,
+  "receptor": {
+   "quadros_novos": 302092,
+   "fps_recebido": 91.487,
+   "maior_intervalo_ms": 332.9,
+   "desconexoes": 1,
+   "atualizacoes_de_remetente": 1,
+   "buracos_acima_de_100ms": [
+    {
+     "t": 150.725,
+     "ms": 166.6
+    },
+    {
+     "t": 151.211,
+     "ms": 102.6
+    },
+    {
+     "t": 152.933,
+     "ms": 100.9
+    },
+    {
+     "t": 208.477,
+     "ms": 133.4
+    },
+    {
+     "t": 209.854,
+     "ms": 173.8
+    },
+    {
+     "t": 891.459,
+     "ms": 114.2
+    },
+    {
+     "t": 911.89,
+     "ms": 188.7
+    },
+    {
+     "t": 912.212,
+     "ms": 208.9
+    },
+    {
+     "t": 1014.932,
+     "ms": 126.9
+    },
+    {
+     "t": 1088.391,
+     "ms": 115.9
+    },
+    {
+     "t": 1120.946,
+     "ms": 170.7
+    },
+    {
+     "t": 1136.64,
+     "ms": 161.7
+    },
+    {
+     "t": 1141.88,
+     "ms": 230.1
+    },
+    {
+     "t": 1160.689,
+     "ms": 129.3
+    },
+    {
+     "t": 1169.941,
+     "ms": 140.7
+    },
+    {
+     "t": 1172.339,
+     "ms": 105.7
+    },
+    {
+     "t": 1172.511,
+     "ms": 117.4
+    },
+    {
+     "t": 1172.877,
+     "ms": 121.7
+    },
+    {
+     "t": 1183.32,
+     "ms": 109.0
+    },
+    {
+     "t": 1217.192,
+     "ms": 154.4
+    },
+    {
+     "t": 1232.573,
+     "ms": 332.9
+    },
+    {
+     "t": 1239.793,
+     "ms": 132.3
+    },
+    {
+     "t": 1251.911,
+     "ms": 152.8
+    },
+    {
+     "t": 1269.473,
+     "ms": 177.2
+    },
+    {
+     "t": 1270.602,
+     "ms": 144.5
+    },
+    {
+     "t": 1272.427,
+     "ms": 115.5
+    },
+    {
+     "t": 1313.282,
+     "ms": 111.0
+    },
+    {
+     "t": 1313.384,
+     "ms": 101.6
+    },
+    {
+     "t": 1332.073,
+     "ms": 108.4
+    },
+    {
+     "t": 1345.565,
+     "ms": 128.0
+    },
+    {
+     "t": 1367.97,
+     "ms": 135.0
+    },
+    {
+     "t": 1380.724,
+     "ms": 130.7
+    },
+    {
+     "t": 1399.027,
+     "ms": 129.4
+    },
+    {
+     "t": 1412.49,
+     "ms": 140.0
+    },
+    {
+     "t": 1423.174,
+     "ms": 124.9
+    },
+    {
+     "t": 1434.705,
+     "ms": 107.8
+    },
+    {
+     "t": 1443.139,
+     "ms": 128.2
+    },
+    {
+     "t": 1459.173,
+     "ms": 126.8
+    },
+    {
+     "t": 1480.978,
+     "ms": 143.6
+    },
+    {
+     "t": 1489.193,
+     "ms": 112.8
+    },
+    {
+     "t": 1489.955,
+     "ms": 108.0
+    },
+    {
+     "t": 1495.257,
+     "ms": 143.1
+    },
+    {
+     "t": 1515.607,
+     "ms": 143.3
+    },
+    {
+     "t": 1535.445,
+     "ms": 141.9
+    },
+    {
+     "t": 1600.657,
+     "ms": 131.6
+    },
+    {
+     "t": 1605.588,
+     "ms": 123.3
+    },
+    {
+     "t": 1606.912,
+     "ms": 232.5
+    },
+    {
+     "t": 1627.554,
+     "ms": 101.1
+    },
+    {
+     "t": 1666.082,
+     "ms": 300.1
+    },
+    {
+     "t": 1686.726,
+     "ms": 218.6
+    }
+   ],
+   "tamanhos": [
+    "1280x720"
+   ]
+  }
+ },
+ "respostas": {
+  "transparencia_certa": "",
+  "default_escureceu": "",
+  "opaque_fundo_preto": "",
+  "congelou": "",
+  "obs_quadros_perdidos": "",
+  "versao_obs_e_plugin": ""
+ },
+ "fim": "2026-12-15 22:37"
+}

@@ -1,0 +1,25 @@
+InochiVTuber - avatar no OBS com fundo transparente (etapa P15)
+
+USO INTERNO, SÓ PARA TESTES. NÃO DISTRIBUA ESTA PASTA.
+
+Antes:
+1. Instale o OBS Studio (obsproject.com).
+2. Instale o plug-in Spout2 do OBS, da Off World Live (grátis):
+   github.com/Off-World-Live/obs-spout2-plugin/releases . Feche e abra o OBS de novo.
+
+O que fazer:
+1. Extraia esta pasta para qualquer lugar.
+2. Dê dois cliques em testar.py (precisa do Python 3). Pelo terminal, nesta pasta:
+   python testar.py
+3. Siga o que aparecer na tela. Leva uns 60 minutos; a maior parte é só deixar o OBS gravando.
+4. No fim, o resultado já fica copiado. Cole no chat. Ele também fica em resultado-obs.json.
+
+O script não envia nada pela internet e não grava nome do PC, usuário nem imagem. A gravação do
+OBS fica com você; não precisa mandar. Para remover, apague a pasta.
+
+Conteúdo:
+- programa/: o editor de automação de testes, que abre o boneco e manda pelo Spout2;
+- p15/: o envio de teste, o receptor de teste e a ivt_spout.dll (SDK Spout2, licença BSD);
+- modelos/: um boneco de teste gerado pelo projeto;
+- tools/: as ferramentas do teste;
+- LICENSE e THIRD-PARTY-NOTICES.txt: as licenças.

@@ -1,0 +1,178 @@
+{
+ "schema_version": 1,
+ "etapa": "F02",
+ "estado": "rascunho (etapa pendente no plano)",
+ "nota": "Predefinições geradas por tools/f02_predefinicoes.py. 'replica' = medido na réplica bit a bit do SimplePhysics da P09 (modo trilha, 60 FPS, âncora anda 20 px), peça de 400 px; 'linear' = a conta do gerador.",
+ "campos_inochi2d": [
+  "model_type",
+  "gravity",
+  "length",
+  "frequency",
+  "angle_damping",
+  "length_damping"
+ ],
+ "predefinicoes": {
+  "franja": {
+   "no_400px": {
+    "model_type": "pendulum",
+    "gravity": 1.0,
+    "length": 96.968,
+    "frequency": 1.0,
+    "angle_damping": 0.6,
+    "length_damping": 0.5
+   },
+   "replica": {
+    "passa_pct": 9.3,
+    "assenta_s": 0.58
+   },
+   "linear": {
+    "passa_pct": 9.5,
+    "assenta_s": 0.66
+   }
+  },
+  "cabelo_lado": {
+   "no_400px": {
+    "model_type": "pendulum",
+    "gravity": 1.0,
+    "length": 172.387,
+    "frequency": 1.0,
+    "angle_damping": 0.45,
+    "length_damping": 0.5
+   },
+   "replica": {
+    "passa_pct": 20.4,
+    "assenta_s": 1.1
+   },
+   "linear": {
+    "passa_pct": 20.5,
+    "assenta_s": 1.18
+   }
+  },
+  "cabelo_longo": {
+   "no_400px": {
+    "model_type": "pendulum",
+    "gravity": 1.0,
+    "length": 387.87,
+    "frequency": 1.0,
+    "angle_damping": 0.35,
+    "length_damping": 0.5
+   },
+   "replica": {
+    "passa_pct": 30.9,
+    "assenta_s": 2.18
+   },
+   "linear": {
+    "passa_pct": 30.9,
+    "assenta_s": 2.27
+   }
+  },
+  "rabo_de_cavalo": {
+   "no_400px": {
+    "model_type": "spring_pendulum",
+    "gravity": 1.0,
+    "length": 306.465,
+    "frequency": 2.5,
+    "angle_damping": 0.35,
+    "length_damping": 0.35
+   },
+   "replica": {
+    "passa_pct": 30.8,
+    "assenta_s": 1.93
+   },
+   "linear": {
+    "passa_pct": 30.9,
+    "assenta_s": 2.02
+   }
+  },
+  "roupa": {
+   "no_400px": {
+    "model_type": "pendulum",
+    "gravity": 1.0,
+    "length": 126.651,
+    "frequency": 1.0,
+    "angle_damping": 0.7,
+    "length_damping": 0.5
+   },
+   "replica": {
+    "passa_pct": 4.5,
+    "assenta_s": 0.67
+   },
+   "linear": {
+    "passa_pct": 4.6,
+    "assenta_s": 0.65
+   }
+  },
+  "fita": {
+   "no_400px": {
+    "model_type": "pendulum",
+    "gravity": 1.0,
+    "length": 76.616,
+    "frequency": 1.0,
+    "angle_damping": 0.3,
+    "length_damping": 0.5
+   },
+   "replica": {
+    "passa_pct": 36.1,
+    "assenta_s": 0.98
+   },
+   "linear": {
+    "passa_pct": 37.2,
+    "assenta_s": 1.18
+   }
+  },
+  "pingente": {
+   "no_400px": {
+    "model_type": "pendulum",
+    "gravity": 1.0,
+    "length": 110.328,
+    "frequency": 1.0,
+    "angle_damping": 0.2,
+    "length_damping": 0.5
+   },
+   "replica": {
+    "passa_pct": 51.8,
+    "assenta_s": 2.07
+   },
+   "linear": {
+    "passa_pct": 52.7,
+    "assenta_s": 2.12
+   }
+  },
+  "orelha_animal": {
+   "no_400px": {
+    "model_type": "spring_pendulum",
+    "gravity": 1.0,
+    "length": 62.059,
+    "frequency": 4.0,
+    "angle_damping": 0.6,
+    "length_damping": 0.6
+   },
+   "replica": {
+    "passa_pct": 8.8,
+    "assenta_s": 0.47
+   },
+   "linear": {
+    "passa_pct": 9.5,
+    "assenta_s": 0.53
+   }
+  },
+  "cauda": {
+   "no_400px": {
+    "model_type": "spring_pendulum",
+    "gravity": 1.0,
+    "length": 689.547,
+    "frequency": 1.5,
+    "angle_damping": 0.3,
+    "length_damping": 0.3
+   },
+   "replica": {
+    "passa_pct": 37.2,
+    "assenta_s": 2.97
+   },
+   "linear": {
+    "passa_pct": 37.2,
+    "assenta_s": 3.54
+   }
+  }
+ }
+}

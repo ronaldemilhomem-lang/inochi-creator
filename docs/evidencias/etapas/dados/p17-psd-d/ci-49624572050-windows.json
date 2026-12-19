@@ -1,0 +1,103 @@
+{
+ "etapa": "P17",
+ "parte": "psd-d (leitor do editor)",
+ "piloto_codex_commit": "1fce819f25f2562ce51e9fdd38a61fc23383c251",
+ "problemas": [],
+ "build": {
+  "psd_d_commit": "9135f90b7f59b1d3413eb77a37c2a0f276f8d345"
+ },
+ "piloto_codigo_saida": 0,
+ "arquivos": {
+  "camadas-ag-psd.psd": {
+   "esperado": "exato",
+   "sha256": "2d8a1b057391ca0aa4c486b620d93b01143990b61b4ac6b0301463c0ce7de5cf",
+   "estrutura_lida": true,
+   "compressoes": [
+    1
+   ],
+   "extracao_codigo_saida": 0,
+   "diferencas": [],
+   "resultado": "exato"
+  },
+  "camadas-photoshopapi.psd": {
+   "esperado": "queda_zip",
+   "sha256": "004d1a1ba809f46cf503d1936f44a6c4bba733150cc326c3392f79e25c41e77f",
+   "estrutura_lida": true,
+   "compressoes": [
+    3
+   ],
+   "extracao_codigo_saida": 3221225501,
+   "resultado": "queda_zip"
+  },
+  "limites-ag-psd.psd": {
+   "esperado": "exato",
+   "sha256": "347649babc87814d425d6753be2c771484ec86b1f603f1e5c95c11cb760ae4cd",
+   "estrutura_lida": true,
+   "compressoes": [
+    1
+   ],
+   "extracao_codigo_saida": 0,
+   "diferencas": [],
+   "resultado": "exato"
+  },
+  "limites-photoshopapi.psd": {
+   "esperado": "queda_zip",
+   "sha256": "090b96ee517352f06bab81feac397cbb916559077ee532056d6016b315fc7429",
+   "estrutura_lida": true,
+   "compressoes": [
+    3
+   ],
+   "extracao_codigo_saida": 3221225501,
+   "resultado": "queda_zip"
+  },
+  "nome-longo-ag-psd.psd": {
+   "esperado": "exato",
+   "sha256": "c39248bbeb3be4c83f617bf8f00f89347550cd5825c94dd1f0a9c127c1f702f5",
+   "estrutura_lida": true,
+   "compressoes": [
+    1
+   ],
+   "extracao_codigo_saida": 0,
+   "diferencas": [],
+   "resultado": "exato"
+  },
+  "nome-longo-photoshopapi.psd": {
+   "esperado": "queda_zip",
+   "sha256": "d767fdaff39b03c90d418e48c5c1521f26c442be2da0e6be8b753d1b6d911b75",
+   "estrutura_lida": true,
+   "compressoes": [
+    3
+   ],
+   "extracao_codigo_saida": 3221225501,
+   "resultado": "queda_zip"
+  }
+ },
+ "grupos": {
+  "faltando": [],
+  "a_mais": [],
+  "grupo_errado": [],
+  "mistura_lida_errada": [],
+  "oculto_por_grupo_aparece": [
+   "/Cabeça/Boca/lábio"
+  ],
+  "mistura_perdida": {
+   "/brilho": "Hue"
+  },
+  "composites": [
+   "/Sombra"
+  ],
+  "mascaras": [
+   "/fundo"
+  ],
+  "extracao_codigo_saida": 3221225477,
+  "controle_sem_mascara_codigo_saida": 0,
+  "queda_com_mascara": true
+ },
+ "achados": [
+  "psd-d não lê camada com compressão ZIP (2 e 3): assert(0) no build de release vira instrução ilegal e o editor fecha sem mensagem (o catch (Exception) do importador não pega). O PhotoshopAPI grava ZIP por padrão.",
+  "camada com máscara de camada (5 canais) derruba a extração (índice fora do vetor; no release, acesso fora da memória). Máscara é comum em arte real.",
+  "grupo oculto não esconde as camadas dentro dele no editor: a peça recebe só a visibilidade da própria camada.",
+  "modo de mistura fora da tabela do importador (ex.: Hue) vira Normal sem aviso."
+ ],
+ "aprovado": true
+}

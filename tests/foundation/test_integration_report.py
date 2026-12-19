@@ -6,7 +6,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from run_integration_tests import CASE_IDS, suite_failures
+from run_integration_tests import CASE_IDS, TRACKING_IDS, suite_failures
 
 
 def valid():
@@ -38,3 +38,24 @@ class IntegrationReport(unittest.TestCase):
     def test_inconsistent_counts_are_rejected(self):
         report = valid(); report["failed"] = 1
         self.assertTrue(suite_failures(report))
+
+
+class TrackingReport(unittest.TestCase):
+    """Segundo incremento (IR01-IR08): sem objetos nativos, mas o mesmo rigor no resumo."""
+
+    def valid(self):
+        return {"result": "aprovado", "passed": len(TRACKING_IDS), "failed": 0,
+                "cases": [{"id": case, "passed": True} for case in TRACKING_IDS]}
+
+    def test_complete(self):
+        self.assertEqual(suite_failures(self.valid(), TRACKING_IDS, native=False), [])
+
+    def test_missing_case_and_failed_case(self):
+        report = self.valid(); report["cases"].pop()
+        self.assertTrue(suite_failures(report, TRACKING_IDS, native=False))
+        report = self.valid(); report["cases"][7]["passed"] = False
+        self.assertTrue(suite_failures(report, TRACKING_IDS, native=False))
+
+    def test_first_increment_ids_do_not_count(self):
+        self.assertTrue(suite_failures(valid(), TRACKING_IDS, native=False))
+

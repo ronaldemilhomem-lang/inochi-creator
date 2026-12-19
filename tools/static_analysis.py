@@ -321,6 +321,8 @@ def main(argv: list[str] | None = None) -> int:
 
     check_d("q02", frontend(unit.build_command(work / "unused", deps, False)), [str(p) for p in unit.SOURCES.glob("*.d")])
     check_d("q03", frontend(integration.command(deps, work / "unused")), [str(ROOT / "tests/integracao/source/contratos.d")])
+    check_d("q03-rastreio", frontend(integration.tracking_command(deps, work / "unused")),
+            [str(ROOT / "tests/integracao/source/rastreio.d")])
     q08_command = unit.build_command(work / "unused", deps, False)
     q08_command = [p for p in q08_command if p not in {str(f) for f in unit.SOURCES.glob("*.d")}]
     check_d("q08-profile", frontend(q08_command + [str(ROOT / "tests/memoria/perfil_sdk.d")]), [str(ROOT / "tests/memoria/perfil_sdk.d")])

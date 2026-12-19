@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "etapa": "C04",
+  "estado": "rascunho; C04 pendente no plano (depende da C03 e da P20)",
+  "metodo": "Leitura de como uma malha gerada entra no editor (vertex/package.d, IncMesh em mesh.d) e ida e volta das malhas do CDT da P04 (harness compilado localmente, commits fixados) pelo modelo de arestas do IncMesh.",
+  "o_que_ja_existe": [
+    "os geradores ficam numa lista (autoMeshProcessors) com botão por gerador: o CDT entra como mais um item e o original continua (C04 pede preservar a alternativa)",
+    "a automação já tem a ação automalha com o tipo do gerador (P04), dá para medir o CDT dentro do editor com a mesma régua"
+  ],
+  "lacunas": [
+    {
+      "id": "malha-por-arestas",
+      "arquivo": "source/creator/viewport/common/mesh.d",
+      "trecho": "if (goesBackToRoot(v, conn2)) {",
+      "operacao": "O IncMesh guarda só ligações; ao aplicar, qualquer trio de vértices ligados dois a dois vira triângulo. Buraco triangular volta preenchido e triângulo grande com vértices dentro volta por cima das faces. Medido: 139 de 400 máscaras do fuzz da P04 ganham triângulos fantasma com o CDT (16 de 200 nas manchas, 123 de 200 no ruído); 0 no corpus de 12 imagens.",
+      "prioridade": "alta",
+      "proposta": "o IncMesh passa a guardar a lista de faces e o mExport usa essa lista; as ligações ficam só para a edição"
+    },
+    {
+      "id": "filtro-intersecao",
+      "arquivo": "source/creator/viewport/common/mesh.d",
+      "trecho": "newData.vertices[newData.indices[(i*3)+0]],\n                    newData.vertices[newData.indices[(i*3)+0]],\n                    newData.vertices[newData.indices[(i*3)+0]]",
+      "operacao": "O filtro que deveria recusar triângulo que cruza outro monta o triângulo com o mesmo vértice três vezes (índice +0 nos três), então nunca recusa nada.",
+      "prioridade": "alta",
+      "proposta": "usar +0, +1 e +2; com a lista de faces da lacuna anterior o filtro deixa de ser necessário, mas a correção vale para a malha editada à mão"
+    },
+    {
+      "id": "delaunay-com-gambiarra",
+      "arquivo": "source/creator/viewport/common/mesh.d",
+      "trecho": "// Pad (fudge factors are a hack to work around contains() instability, TODO: fix)",
+      "operacao": "O Delaunay próprio do editor depende de números mágicos para não falhar no teste de contém; sem restrições, cobre buracos e concavidades (P04).",
+      "prioridade": "média",
+      "proposta": "o gerador novo usa o CDT fixado na P04 pelo shim; o Delaunay próprio fica só no gerador original"
+    },
+    {
+      "id": "gerador-padrao-fixo",
+      "arquivo": "source/creator/viewport/vertex/package.d",
+      "trecho": "activeProcessor = autoMeshProcessors[0];",
+      "operacao": "O gerador ativo começa sempre no primeiro da lista e não é lembrado entre sessões.",
+      "prioridade": "baixa",
+      "proposta": "pôr o CDT primeiro, lembrar a escolha nas preferências e deixar o original como \"Contorno (antigo)\""
+    }
+  ],
+  "aceite": [
+    "malhas do CDT passam pela ida e volta do editor com 0 fantasmas e 0 faces perdidas no corpus e no fuzz da P04",
+    "a ação automalha com o tipo cdt dá as mesmas métricas do harness da P04 (cobertura, sobra, sobreposição, ângulos)",
+    "o gerador original continua disponível e com o mesmo resultado de hoje (régua da P04, 24 linhas iguais)",
+    "desfazer volta a malha anterior inteira (B05)"
+  ],
+  "medicao": {
+    "harness": "tools/p04_harness.cpp compilado com g++ local; CDT e Clipper2 nos commits da P04",
+    "corpus": "9 imagens (sem ruido e grande, lentas em Python): cdt e cdt-interno com 0 fantasmas",
+    "fuzz": "400 máscaras, semente 20261204: 139 com fantasma (cdt e cdt-interno iguais), 840 fantasmas: 760 buracos triangulares preenchidos e 80 triângulos com vértices dentro (sobreposição)"
+  }
+}

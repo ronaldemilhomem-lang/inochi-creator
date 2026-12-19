@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "etapa": "D03",
+  "estado": "rascunho; D03 pendente no plano (depende da D02, da P05 e da P20)",
+  "metodo": "Leitura de onde uma deformação editada é gravada (mesheditor/operations/drawable.d, ferramenta Path Deform) contra o critério da D03 e a R06, com a régua de métricas da P05 (p05_deform.metrics).",
+  "regras": {
+    "nota": "Valores iniciais; calibrar com as 23 peças compridas reais da P05.",
+    "conformal_max": 4.0,
+    "aneis": 2,
+    "iteracoes": 60,
+    "passo": 0.5,
+    "tolerancia": 0.05
+  },
+  "o_que_ja_existe": [
+    "toda edição de deformação entra no desfazer (pushDeformAction)",
+    "a P05 tem a régua (inversão, área, alongamento) e escolheu o ARAP com alças fixas para a ferramenta de pinos"
+  ],
+  "lacunas": [
+    {
+      "id": "grava-sem-medir",
+      "arquivo": "source/creator/viewport/common/mesheditor/operations/drawable.d",
+      "trecho": "editorAction.updateNewState();",
+      "operacao": "A deformação editada (pincel, pontos, caminho) é gravada sem medir nada: triângulo invertido ou esticado demais só aparece quando alguém olha.",
+      "prioridade": "alta",
+      "proposta": "medir ao soltar o mouse (régua da P05) e marcar em vermelho os triângulos ruins; oferecer 'Corrigir distorções' com prévia"
+    },
+    {
+      "id": "caminho-inverte",
+      "arquivo": "source/creator/viewport/common/mesheditor/tools/pathdeform.d",
+      "trecho": "class PathDeformTool : NodeSelect {",
+      "operacao": "O Path Deform original inverte até em movimento rígido (P05: 8 malhas reais ao transladar e 8 ao girar) e ignora vértices além das pontas da curva.",
+      "prioridade": "média",
+      "proposta": "trocar o núcleo pelo do PathDeformer do nijilive (decisão da P05) e passar pelo mesmo portão"
+    }
+  ],
+  "fora_do_codigo": [
+    "A mistura linear entre chaves também distorce: na meia pose, girar 45° perde 15% da área e dobrar 180° inverte (P05). A medição da D03 confere a pose e o meio entre chaves vizinhas."
+  ]
+}

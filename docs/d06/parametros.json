@@ -1,0 +1,152 @@
+{
+ "nota": "Exemplo da D06 sobre o rig da D04. Valor de parâmetro em [-1, 1]; cada osso gira linear até o desvio [em -1, em +1] (rad). modo ik = só runtime estendido. Partes = faixas de vértices ao longo dos ossos (pesos por distância, só para teste; o produto usa BBW, P05/P06). plano_esperado é conferido no CI.",
+ "parametros": {
+  "corpo-giro": {
+   "modo": "fk",
+   "ossos": {
+    "b-corpo": [
+     -0.349,
+     0.349
+    ]
+   }
+  },
+  "cabeca-giro": {
+   "modo": "fk",
+   "ossos": {
+    "b-pescoco": [
+     -0.2,
+     0.2
+    ],
+    "b-cabeca": [
+     -0.3,
+     0.3
+    ]
+   }
+  },
+  "braco-e": {
+   "modo": "fk",
+   "ossos": {
+    "b-braco-e": [
+     -1.0,
+     0.8
+    ]
+   }
+  },
+  "antebraco-e": {
+   "modo": "fk",
+   "ossos": {
+    "b-antebraco-e": [
+     0.0,
+     2.0
+    ]
+   }
+  },
+  "mao-d-ik": {
+   "modo": "ik",
+   "ossos": {
+    "b-braco-d": [
+     -0.8,
+     1.5
+    ],
+    "b-antebraco-d": [
+     -2.0,
+     0.0
+    ]
+   }
+  },
+  "mecha-1": {
+   "modo": "fk",
+   "ossos": {
+    "b-mecha-1": [
+     -0.5,
+     0.5
+    ]
+   }
+  },
+  "mecha-2": {
+   "modo": "fk",
+   "ossos": {
+    "b-mecha-2": [
+     -0.6,
+     0.6
+    ]
+   }
+  },
+  "mecha-3": {
+   "modo": "fk",
+   "ossos": {
+    "b-mecha-3": [
+     -0.6,
+     0.6
+    ]
+   }
+  }
+ },
+ "partes": {
+  "tronco": [
+   "b-corpo"
+  ],
+  "cabeca": [
+   "b-pescoco",
+   "b-cabeca"
+  ],
+  "braco-e": [
+   "b-braco-e",
+   "b-antebraco-e"
+  ],
+  "manga-e": [
+   "b-corpo",
+   "b-braco-e",
+   "b-antebraco-e"
+  ],
+  "braco-d": [
+   "b-braco-d",
+   "b-antebraco-d"
+  ],
+  "mecha": [
+   "b-mecha-1",
+   "b-mecha-2",
+   "b-mecha-3"
+  ],
+  "gola": [
+   "b-corpo",
+   "b-braco-e",
+   "b-braco-d"
+  ]
+ },
+ "plano_esperado": {
+  "tronco": {
+   "corpo-giro": "no-rotacao"
+  },
+  "cabeca": {
+   "cabeca-giro": "no-rotacao+1d-cubica-17",
+   "corpo-giro": "no-rotacao"
+  },
+  "braco-e": {
+   "braco-e": "no-rotacao",
+   "corpo-giro": "no-rotacao",
+   "antebraco-e": "1d-cubica-17"
+  },
+  "manga-e": {
+   "corpo-giro": "no-rotacao",
+   "antebraco-e": "2d-linear-17x17",
+   "braco-e": "2d-linear-17x17"
+  },
+  "braco-d": {
+   "mao-d-ik": "perda-ik",
+   "corpo-giro": "no-rotacao"
+  },
+  "mecha": {
+   "cabeca-giro": "no-rotacao",
+   "corpo-giro": "no-rotacao",
+   "mecha-1": "no-rotacao",
+   "mecha-2": "2d-linear-17x17",
+   "mecha-3": "2d-linear-17x17"
+  },
+  "gola": {
+   "mao-d-ik": "perda-ik",
+   "corpo-giro": "no-rotacao",
+   "braco-e": "1d-cubica-17"
+  }
+ }
+}

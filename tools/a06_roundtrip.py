@@ -345,12 +345,13 @@ def split_dumps(names: set[str]) -> tuple[list[str], list[str]]:
     return sorted(n for n in names if "crashdump" in n), sorted(n for n in names if "runtime-error" in n)
 
 
-def run_script(app: Path, exe: str, work: Path, steps: list[dict], timeout: float, xvfb: bool) -> dict:
+def run_script(app: Path, exe: str, work: Path, steps: list[dict], timeout: float, xvfb: bool,
+               settings: dict | None = None) -> dict:
     config = work / "config"
     state = work / "state"
     config.mkdir(parents=True)
     state.mkdir()
-    (config / "settings.json").write_text(json.dumps(opener.SETTINGS), encoding="utf-8")
+    (config / "settings.json").write_text(json.dumps(settings or opener.SETTINGS), encoding="utf-8")
     report = work / "automacao.json"
     script = work / "roteiro.json"
     script.write_text(json.dumps({"saida": str(report), "passos": steps}, ensure_ascii=False), encoding="utf-8")

@@ -73,7 +73,8 @@ class QualityGateTests(unittest.TestCase):
                      "docs/evidencias/etapas/dados/q01/hardware-profile-ci-runner.json",
                      "docs/evidencias/etapas/dados/q01/perfil-minimo-galaxy-book4.json",
                      "docs/evidencias/etapas/dados/q01/perfil-galaxy-book4-colado-role-recomendado.json",
-                     "docs/decisoes/ADR-006-perfil-recomendado-adiado.md"):
+                     "docs/decisoes/ADR-006-perfil-recomendado-adiado.md",
+                     "docs/decisoes/ADR-008-perfil-recomendado-adiado-q12.md"):
             target = self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, target)
@@ -125,7 +126,7 @@ class QualityGateTests(unittest.TestCase):
         report = quality.check(self.root)
         self.assertFalse(report["q01_ready"])
         self.assertEqual(report["hardware_blockers"], ["minimo: máquina real ainda não registrada"])
-        self.assertEqual([d["prazo_etapa"] for d in report["deferred_profiles"]], ["P19"])
+        self.assertEqual([d["prazo_etapa"] for d in report["deferred_profiles"]], ["Q12"])
         self.assertEqual((report["synthetic_models"], report["invalid_inputs"]), (3, 7))
 
     def test_cannot_mark_q01_complete_with_missing_hardware(self):
@@ -142,12 +143,15 @@ class QualityGateTests(unittest.TestCase):
 
     def test_deferral_deadline_stage_cannot_finish_without_recommended(self):
         self.edit_profiles(lambda p: p["minimo"].update(registro=self.write_record("m.json", self.qualifying("minimo"))))
+        # ADR-008: o prazo passou da P19 para a Q12; a P19 pode fechar, a Q12 não
         self.set_stage_status("P19", "concluido")
-        with self.assertRaisesRegex(ValueError, "P19 marcada como concluída sem o perfil recomendado"):
+        quality.check(self.root)
+        self.set_stage_status("Q12", "concluido")
+        with self.assertRaisesRegex(ValueError, "Q12 marcada como concluída sem o perfil recomendado"):
             quality.check(self.root)
 
     def test_invalid_deferrals_are_refused(self):
-        adiado = {"decisao": "docs/decisoes/ADR-006-perfil-recomendado-adiado.md", "prazo_etapa": "P19"}
+        adiado = {"decisao": "docs/decisoes/ADR-008-perfil-recomendado-adiado-q12.md", "prazo_etapa": "Q12"}
         cases = {
             "não pode ser adiado": lambda p: p["minimo"].update(adiado=dict(adiado)),
             "sem decisão registrada": lambda p: p["recomendado"]["adiado"].update(decisao="docs/nao-existe.md"),

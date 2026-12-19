@@ -190,6 +190,11 @@ def rodada(alvo: str, binario: str, proto: str, cenario: str, rede: dict, work: 
         res["stderr"] = (r.stderr or "")[-600:]
         return res
     alvo_j = json.loads(saida.read_text(encoding="utf-8"))
+    if not log.is_file():
+        # o simulador do celular não chegou a mandar nada (visto uma vez no runner Windows):
+        # vira falha da rodada com o motivo, e não exceção que esconde as outras rodadas
+        return {**res, "simulador_falhou": True, "simulador_rc": sim.returncode,
+                "simulador_pronto": pronto.exists(), "simulador_stderr": (sim_err or "")[-600:]}
     envios = [json.loads(l) for l in log.read_text(encoding="utf-8").splitlines() if l.strip()]
     try:
         res["pedidos_recebidos_pelo_celular"] = json.loads(sim_out.strip().splitlines()[-1])["pedidos"][proto]
@@ -325,7 +330,8 @@ def summary(rep: dict) -> dict:
            "coletor": rep.get("coletor"), "rodadas": {}}
     for k, v in rep.get("rodadas", {}).items():
         if "por_trecho" not in v:
-            out["rodadas"][k] = {x: v.get(x) for x in ("processo_caiu", "travou", "codigo_saida", "caiu", "nota", "stderr")
+            out["rodadas"][k] = {x: v.get(x) for x in ("processo_caiu", "travou", "codigo_saida", "caiu", "nota", "stderr",
+                                                                 "simulador_falhou", "simulador_rc", "simulador_stderr")
                                  if v.get(x) is not None}
             continue
         pt = v["por_trecho"]
@@ -350,7 +356,9 @@ def falhas(rep: dict) -> list[str]:
     for k, r in rep.get("rodadas", {}).items():
         if not k.startswith("ivt_"):
             continue
-        if r.get("processo_caiu") or r.get("caiu") or r.get("travou"):
+        if r.get("simulador_falhou"):
+            out.append(f"o celular simulado não mandou nada em {k} (falha do teste, não do receptor)")
+        elif r.get("processo_caiu") or r.get("caiu") or r.get("travou"):
             out.append(f"receptor novo caiu ou travou em {k}")
         elif r.get("falsos_aceitos"):
             out.append(f"receptor novo aceitou pacote falso em {k}")

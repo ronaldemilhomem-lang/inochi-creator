@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "stage": "P19",
+ "descricao": "Versões fixadas do ambiente de rastreamento do pacote de medição da P19: as mesmas da P11 (mediapipe, opencv, numpy) mais o psutil para o amostrador; modelos do MediaPipe escolhidos na P11 (rosto) e na P12 (corpo lite e mãos), conferidos pelo SHA-256.",
+ "pip": [
+  "mediapipe==1.3.0",
+  "opencv-python-headless==4.14.0.94",
+  "numpy==2.5.5",
+  "psutil==7.2.2"
+ ],
+ "licencas": {
+  "mediapipe": "Apache-2.0",
+  "opencv-python-headless": "Apache-2.0 (OpenCV) e outras das rodas",
+  "numpy": "BSD-3-Clause",
+  "psutil": "BSD-3-Clause",
+  "modelos": "Apache-2.0 (cartões dos modelos)"
+ },
+ "modelos": {
+  "face_landmarker.task": {
+   "url": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+   "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"
+  },
+  "pose_lite.task": {
+   "url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+   "sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a"
+  },
+  "hand.task": {
+   "url": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+   "sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1"
+  }
+ }
+}

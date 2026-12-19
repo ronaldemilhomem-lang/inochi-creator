@@ -1,0 +1,31 @@
+{
+ "schema_version": 1,
+ "etapa": "G04",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "animacao-presa-ao-modelo",
+   "arquivo": "source/creator/package.d",
+   "trecho": "incAnimationCurrent.animation.lanes ~= AnimationLane(",
+   "operacao": "Cada trilha guarda o uuid do parâmetro do modelo (AnimationLane(param.uuid, ...)), com valores na faixa daquele parâmetro. Uma animação não sai de um personagem para outro, e o menu da lista de animações só tem Duplicar, Editar e Apagar: não há biblioteca, importar nem exportar.",
+   "prioridade": "alta",
+   "proposta": "anim/<nome>.ivtmov.json (AN02): faixas por id semântico e valores normalizados; extrair/aplicar com o mapa de tools/g04_movimentos.mapear; o que faltar no outro modelo é listado e ignorado (AN08)"
+  },
+  {
+   "id": "lista-sem-biblioteca",
+   "arquivo": "source/creator/panels/animlist.d",
+   "trecho": "if (igMenuItem(__(\"Duplicate\"))) {",
+   "operacao": "A lista de animações é do projeto aberto, sem busca, etiquetas nem indicação de quanto de um movimento o modelo consegue tocar.",
+   "prioridade": "média",
+   "proposta": "painel Biblioteca com buscar() (nome, etiquetas, descrição, sem acento) e cobertura por modelo"
+  },
+  {
+   "id": "troca-de-animacao-seca",
+   "arquivo": "source/creator/panels/timeline.d",
+   "trecho": "if (!anim.playing || anim.paused) anim.play(true);",
+   "operacao": "Tocar outra animação corta a anterior no ato. O SDK tem modo de mescla por trilha (Forced/Additive/Multiplicative) e força do player, mas não há camadas com peso nem transição.",
+   "prioridade": "média",
+   "proposta": "camadas substituir/somar com peso e transição de 0,25 s (AN03), trecho constante troca no meio da transição (misturar/peso_transicao)"
+  }
+ ]
+}

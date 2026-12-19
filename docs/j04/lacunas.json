@@ -1,0 +1,23 @@
+{
+ "schema_version": 1,
+ "etapa": "J04",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "exporta-sem-lista-de-perdas",
+   "arquivo": "source/creator/windows/inpexport.d",
+   "trecho": "incSetStatus(_(\"%s was exported...\".format(outFile)));",
+   "operacao": "A exportação .inp termina só com \"foi exportado\". Quando o editor tiver ossos, IK, vento e mola corrigida, o que o Inochi2D comum não representa sumiria calado.",
+   "prioridade": "alta",
+   "proposta": "antes de gravar, mostrar a lista da J04 (exato, aproximado, perda) e gravar junto um relatório; perda só com confirmação"
+  },
+  {
+   "id": "sem-bake-de-ossos",
+   "arquivo": "source/creator/package.d",
+   "trecho": "incPushWindow(new ExportWindow(oFile));",
+   "operacao": "A exportação abre a mesma janela para qualquer projeto: não há passo que transforme ossos em nós e ligações de deformação.",
+   "prioridade": "alta",
+   "proposta": "bake pelo plano da D06 (nó gira = exato; 1D cúbica 17; 2D linear 17x17; perda declarada), conferido em 10 poses + extremos como na J04"
+  }
+ ]
+}
