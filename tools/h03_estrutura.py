@@ -134,7 +134,9 @@ def validar(puppet: dict, texturas: list[dict] | None = None) -> list[dict]:
                     _no(p, "V09", AVISO, n.get("name", "?"), f"malha com {sorted(r['erros'])}: desenha, mas a "
                                                              "deformação pode rasgar")
             uvs = mesh.get("uvs") or []
-            if any(isinstance(x, (int, float)) and math.isfinite(x) and not -UV_FOLGA <= x <= 1 + UV_FOLGA for x in uvs):
+            # só a parte com textura usa a UV (num MeshGroup ela não é lida)
+            if tipo in ("Part", "AnimatedPart") and any(
+                    isinstance(x, (int, float)) and math.isfinite(x) and not -UV_FOLGA <= x <= 1 + UV_FOLGA for x in uvs):
                 _no(p, "T05", AVISO, n.get("name", "?"), f"UV mais de {UV_FOLGA:.0%} fora de 0..1 (malha muito maior "
                                                          "que a imagem?)")
         if tipo in ("Part", "AnimatedPart"):

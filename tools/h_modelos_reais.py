@@ -59,6 +59,12 @@ def conferir(caminho: Path) -> dict:
          "h04": dict(Counter(p["codigo"] for p in d)), "h05_sugestoes": len(s["sugestoes"]),
          "h06": a["estado"], "h06_parou": a.get("parou"), "segundos": tempos}
     r["erros"] = []
+    if a["estado"] == "falhou":
+        import traceback
+        try:
+            h6.h2.planejar(h6.camadas(puppet), h6.parametros(puppet), None)
+        except Exception:  # noqa: BLE001 — só para mostrar onde
+            r["pilha_parametros"] = traceback.format_exc().splitlines()[-12:]
     if any(p["codigo"] == "A01" for p in est):
         r["erros"].append("H03 não abriu o arquivo")
     if any(p["gravidade"] == h3.ERRO for p in est):
