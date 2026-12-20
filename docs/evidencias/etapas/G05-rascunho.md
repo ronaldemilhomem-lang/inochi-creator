@@ -72,9 +72,10 @@ Windows.
 | Converter 44,1 → 48 kHz | sim: 960.000 quadros exatos, atraso 1 quadro, SNR 32 dB | não tem |
 | Tocar | sim; no dispositivo nulo do CI entregou as mesmas amostras da leitura | não toca (teria de ser o SDL) |
 | Velocidade (decodificar 1 min) | 10 ms WAV, 34 ms FLAC, 51 ms MP3, 58 ms OGG | igual |
-| Programa de teste | 648 KiB | 258 KiB |
+| Programa de teste (Linux / Windows) | 648 / 582 KiB | 258 / 243 KiB |
 
-A decodificação é a mesma porque a miniaudio traz o código das dr_libs dentro dela.
+No Windows (MinGW, FFmpeg 9.1 do choco só para codificar) deu tudo igual; a decodificação levou
+~1,5× o tempo do Linux. A decodificação é a mesma porque a miniaudio traz o código das dr_libs dentro dela.
 
 ### O que isso decide
 
