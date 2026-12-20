@@ -517,6 +517,10 @@ jobs:
           set -uo pipefail
           if [ "$RUNNER_OS" = "Linux" ]; then
             sudo apt-get install -y -q ffmpeg > /dev/null
+          elif ! command -v ffmpeg > /dev/null; then
+            # a imagem windows-2022 nao traz FFmpeg; so codifica as fixtures e serve de referencia
+            choco install ffmpeg -y --no-progress > /dev/null
+            export PATH="/c/ProgramData/chocolatey/bin:$PATH"
           fi
           python -m pip install -q --disable-pip-version-check numpy==2.5.5
           echo "gcc: $(command -v gcc) / ffmpeg: $(command -v ffmpeg)"

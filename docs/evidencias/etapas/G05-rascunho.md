@@ -43,7 +43,62 @@
 
 ## Fica para depois
 
-- **AN05:** compilar e comparar miniaudio e dr_libs (WAV/OGG/MP3/FLAC; tocar, decodificar e seek),
-  com o FFmpeg externo para converter. É o próximo incremento desta etapa.
+- ~~AN05~~: feito no incremento 2 (abaixo).
 - Claquete medida num MP4 exportado de verdade (J01, com o FFmpeg da P18).
 - Ligar no editor em D depois da P20.
+
+## Incremento 2 — AN05: miniaudio × dr_libs (20/12/2026)
+
+`tools/g05_an05.py` + `tools/g05/an05.c`. O mesmo programa C é compilado com cada biblioteca, em
+versões fixadas por commit e SHA-256:
+
+- miniaudio 0.11.26;
+- dr_wav, dr_flac e dr_mp3 (dr_libs `dfbebc3`, versões ainda sem lançamento) com stb_vorbis para
+  OGG.
+
+As duas são domínio público ou MIT-0, sem exigência de aviso.
+
+Um sinal de 20 s (senos e 3 cliques em quadros exatos) vira WAV 16 e 24 bits, FLAC, MP3 192k e
+OGG q5 pelo FFmpeg. Resultado guardado em `docs/g05/an05.json`; o CI mede de novo em Linux e
+Windows.
+
+| | miniaudio | dr_libs + stb_vorbis |
+|---|---|---|
+| WAV 16/24 e FLAC | iguais ao original, bit a bit | iguais ao original, bit a bit |
+| MP3 e OGG | mesmo tamanho e mesmo atraso que o FFmpeg (gapless certo); SNR 30 e 39 dB | idem |
+| Busca (22 posições por formato) | 22/22 exatas em todos | 22/22 exatas em todos |
+| Cancelar no meio | para em até 1 bloco (4096 quadros) | idem |
+| Arquivo estragado (cortado, lixo, vazio, texto, inexistente) | erro ou leitura parcial, nunca caiu | idem |
+| Converter 44,1 → 48 kHz | sim: 960.000 quadros exatos, atraso 1 quadro, SNR 32 dB | não tem |
+| Tocar | sim; no dispositivo nulo do CI entregou as mesmas amostras da leitura | não toca (teria de ser o SDL) |
+| Velocidade (decodificar 1 min) | 10 ms WAV, 34 ms FLAC, 51 ms MP3, 58 ms OGG | igual |
+| Programa de teste | 648 KiB | 258 KiB |
+
+A decodificação é a mesma porque a miniaudio traz o código das dr_libs dentro dela.
+
+### O que isso decide
+
+**Proposta para a P20/G0: miniaudio.** Ela cumpre sozinha todo o aceite do AN05: abrir os
+4 formatos offline, buscar, cancelar, converter para o PCM interno de 48 kHz e tocar. A
+diferença de tamanho é ~390 KiB. Com as dr_libs, faltaria a conversão de taxa e a saída de som,
+que teriam de vir do SDL (`SDL_AudioStream`), e mais código nosso para ligar as partes.
+
+A conversão da miniaudio é a linear padrão (32 dB). Basta para ouvir e para o relógio. Na
+exportação, o áudio vai pelo FFmpeg (J01), que converte com qualidade.
+
+### Regras para o editor (achados)
+
+- **WAV cortado passa calado nas duas bibliotecas.** As duas limitam o tamanho declarado ao tamanho
+  do arquivo e leem só o que tem, com sucesso. O editor tem de comparar o tamanho do bloco `data`
+  com o arquivo e avisar. No MP3 e no FLAC cortados, as duas leem menos que o declarado, e o editor
+  percebe.
+- O relógio do dispositivo nulo do CI desviou até 30 ms. Isso é do dispositivo falso, não da
+  biblioteca. O relógio mestre da G05 conta as amostras entregues; no PC real fica para a G05 no
+  editor.
+- Tamanho do arquivo na miniaudio: no MP3, pedir o tamanho decodifica o arquivo todo (o manual
+  avisa), então isso não pode rodar na thread da interface. O manual diz que no OGG o tamanho
+  sempre volta 0; na 0.11.26 voltou certo (960.000), mas o editor deve aceitar 0 e descobrir o
+  tamanho ao decodificar.
+
+Testes: `tests/foundation/test_g05_an05.py` (6). CI: passo "G05 inc. 2" na fundação, com o
+resultado guardado e a medição de novo em Linux e Windows.
