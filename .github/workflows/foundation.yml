@@ -156,6 +156,8 @@ jobs:
         run: python tools/j05_seguranca.py
       - name: J06 (rascunho) - scripts do instalador (Inno e NSIS) por usuario, desinstalando so o que pos
         run: python tools/j06_instalador.py
+      - name: G05 inc. 2 (rascunho) - AN05 miniaudio x dr_libs, resultado guardado com versoes fixadas
+        run: python tools/g05_an05.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
@@ -509,6 +511,19 @@ jobs:
             Write-Output "===== artifacts/p14-celular-windows.json"; Get-Content artifacts/p14-celular-windows.json
           }
           if ($c) { exit $c }
+      - name: G05 inc. 2 (rascunho) - AN05 miniaudio x dr_libs (WAV, FLAC, MP3, OGG; busca, cancelar, estragados, 48 kHz, tocar)
+        shell: bash
+        run: |
+          set -uo pipefail
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            sudo apt-get install -y -q ffmpeg > /dev/null
+          fi
+          python -m pip install -q --disable-pip-version-check numpy==2.5.5
+          echo "gcc: $(command -v gcc) / ffmpeg: $(command -v ffmpeg)"
+          python tools/g05_an05.py medir --work "$RUNNER_TEMP/an05" --output "artifacts/g05-an05-$RUNNER_OS.json"
+          rc=$?
+          echo "===== artifacts/g05-an05-$RUNNER_OS.json"; cat "artifacts/g05-an05-$RUNNER_OS.json" || true
+          exit $rc
       - name: Guardar evidencias da fundacao
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
