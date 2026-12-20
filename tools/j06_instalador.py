@@ -396,7 +396,8 @@ def _instalar(instalador: Path, tipo: str, destino: Path, log: Path) -> subproce
         cmd = [str(instalador), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER",
                f"/DIR={destino}", f"/LOG={log}"]
     else:
-        cmd = [str(instalador), "/S", f"/D={PureWindowsPath(destino)}"]   # /D= sem aspas, por último
+        # o NSIS só reconhece /D= sem aspas e por último; a lista do subprocess poria aspas (o caminho tem espaços)
+        cmd = f'"{PureWindowsPath(instalador)}" /S /D={PureWindowsPath(destino)}'
     return subprocess.run(cmd, capture_output=True, timeout=600)
 
 
@@ -435,9 +436,14 @@ def fumaca_ffmpeg(destino: Path, work: Path) -> dict:
     ff = destino / "ffmpeg/ffmpeg.exe"
     env = _path_limpo()
     v = subprocess.run([str(ff), "-hide_banner", "-version"], capture_output=True, text=True, timeout=60, env=env)
+    # o perfil LGPL não tem lavfi: quadros crus como o editor manda (P18), 1 s a 30 qps
+    quadros = work / "quadros.rgb"
+    quadros.write_bytes(b"".join(bytes([(i * 8) % 256, 64, 255 - (i * 8) % 256]) * (320 * 240) for i in range(30)))
     saida = work / "fumaca.mp4"
-    r = subprocess.run([str(ff), "-hide_banner", "-y", "-f", "lavfi", "-i", "testsrc2=size=320x240:rate=30:duration=1",
-                        "-c:v", "mpeg4", str(saida)], capture_output=True, text=True, timeout=120, env=env)
+    r = subprocess.run([str(ff), "-hide_banner", "-y", "-f", "rawvideo", "-pixel_format", "rgb24",
+                        "-video_size", "320x240", "-framerate", "30", "-i", str(quadros),
+                        "-c:v", "mpeg4", "-q:v", "3", "-pix_fmt", "yuv420p", str(saida)],
+                       capture_output=True, text=True, timeout=120, env=env)
     lgpl = "--enable-gpl" not in v.stdout and "--enable-nonfree" not in v.stdout
     return {"estado": "ok" if r.returncode == 0 and saida.is_file() and lgpl else "falhou",
             "versao": v.stdout.splitlines()[0] if v.stdout else "", "sem_gpl_nem_nonfree": lgpl,
@@ -486,6 +492,8 @@ def testar(instalador: Path, tipo: str, staging: Path, fumaca: str, modelo: Path
             rel["registro_desinstalar"] = _registro(tipo)
             if not rel["registro_desinstalar"]:
                 erros.append("a desinstalação não ficou registrada em HKCU")
+            if not destino.is_dir():
+                raise RuntimeError(f"o instalador não criou {destino}")
             programas = sorted(destino.rglob("*.exe"))
             regras += bloquear_rede(tipo + "-prog", programas)
             # um arquivo do usuário dentro da pasta do programa: nada pode apagá-lo
@@ -506,13 +514,16 @@ def testar(instalador: Path, tipo: str, staging: Path, fumaca: str, modelo: Path
             t = time.perf_counter()
             _desinstalar(destino, tipo)
             rel["desinstalar_s"] = round(time.perf_counter() - t, 1)
+        except RuntimeError as e:
+            erros.append(str(e))
         finally:
             liberar_rede(regras)
+        extra = destino / "anotacoes do usuario.txt"
         sobrou = sorted(p.relative_to(destino).as_posix() for p in destino.rglob("*")) if destino.exists() else []
         rel["sobrou_na_pasta"] = sobrou
         if sobrou != ["anotacoes do usuario.txt"]:
             erros.append(f"depois de desinstalar sobrou {sobrou} (só o arquivo do usuário podia ficar)")
-        if not extra.exists():
+        if destino.exists() and not extra.exists():
             erros.append("a desinstalação apagou um arquivo do usuário na pasta do programa")
         if not projeto.exists() or projeto.read_bytes() != b"projeto do usuario":
             erros.append("o projeto do usuário sumiu ou mudou")
