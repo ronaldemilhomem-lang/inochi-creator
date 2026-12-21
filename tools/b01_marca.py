@@ -177,7 +177,9 @@ def main(argv: list[str] | None = None) -> int:
     manifesto = ROOT / "docs/b01/manifesto-marca.json"
     if a.acao == "gerar":
         hashes = gerar(SAIDA)
-        doc = {"etapa": "B01", "estado": "rascunho aguardando aprovação do dono (U01)", "nome": NOME,
+        antigo = json.loads(manifesto.read_text(encoding="utf-8")) if manifesto.is_file() else {}
+        doc = {"etapa": "B01", "estado": antigo.get("estado", "rascunho aguardando aprovação do dono (U01)"),
+               "aprovacao_dono": antigo.get("aprovacao_dono"), "nome": NOME,
                "paleta": {"fundo": "#1E2230", "verde": "#19B3A6", "coral": "#FF6F61", "claro": "#F4F1EA",
                           "amarelo": "#FFC43D"},
                "fonte": "res/NotoSans-Regular.ttf (OFL-1.1)", "pillow": Image.__version__,

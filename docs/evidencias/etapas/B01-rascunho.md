@@ -28,9 +28,15 @@ claro #F4F1EA, amarelo #FFC43D. Nome: InochiVTuber.
 `verificar` regera numa pasta temporária e compara os SHA-256 com o manifesto (Pillow 13.0.0).
 O teste `test_b01_marca.py` também confere que todo PNG bloqueado no inventário tem substituto.
 
-## Falta (depois da P20 e da aprovação)
+## Aprovação
 
-- Aprovação escrita do dono do nome, do logo e da paleta (U01).
+- **21/12/2026 (23h45 de 20/12 em Brasília): o dono aprovou o logo** ("aprovado"), em resposta ao
+  pedido de aprovação do logo da B01. Registrado em `aprovacao_dono` no manifesto.
+- O nome (InochiVTuber) e a paleta não foram perguntados à parte; a paleta é a do logo aprovado.
+
+## Falta (depois da P20)
+
+- Confirmar com o dono o nome e a paleta como parte da U01, se ainda for preciso.
 - Trocar os `import(...)` do editor (`core/package.d`, `windows/welcome.d`, `widgets/dialog.d`) e
   o `.ico` do `.rc` para `res/marca/`, tirar os ativos bloqueados do build e atualizar o
   inventário de licenças e o SBOM; tema em `ui/tema.json` (U01).

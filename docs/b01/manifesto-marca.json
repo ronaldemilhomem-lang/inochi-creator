@@ -1,6 +1,12 @@
 {
  "etapa": "B01",
- "estado": "rascunho aguardando aprovação do dono (U01)",
+ "estado": "rascunho; logo aprovado pelo dono em 21/12/2026 (U01); etapa segue pendente até a P20",
+ "aprovacao_dono": {
+  "data": "2026-12-21T02:45Z",
+  "o_que": "logo (icon.png, logo.png, logo_256.png, inochivtuber.ico)",
+  "palavras": "aprovado",
+  "falta": "nome e paleta não foram perguntados à parte"
+ },
  "nome": "InochiVTuber",
  "paleta": {
   "fundo": "#1E2230",
