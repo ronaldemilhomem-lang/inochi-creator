@@ -89,8 +89,17 @@ def _rodar(app: Path, work: Path, passos: list[dict]) -> tuple[subprocess.Popen,
     rel.unlink(missing_ok=True)
     rot.write_text(json.dumps({"saida": str(rel), "passos": passos}), encoding="utf-8")
     env = dict(os.environ, INOCHI_CONFIG_PATH=str(cfg), IVT_AUTOMACAO=str(rot), GALLIUM_DRIVER="llvmpipe")
-    p = subprocess.Popen([str(app / EXE)], cwd=app, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    log = open(work / "editor-saida.txt", "wb")  # noqa: SIM115 - fica aberto com o processo
+    p = subprocess.Popen([str(app / EXE)], cwd=app, env=env, stdout=log, stderr=subprocess.STDOUT)
+    log.close()
     return p, rel
+
+
+def _saida(work: Path) -> str:
+    try:
+        return (work / "editor-saida.txt").read_text(encoding="utf-8", errors="replace")[-800:]
+    except OSError:
+        return ""
 
 
 def _passos(rel: Path) -> list[dict]:
@@ -116,8 +125,26 @@ def matar(out_dir: Path, modelo: Path, limite=300.0) -> dict:
         projeto = base / NOME
         swp = projeto.with_name(projeto.name + ".swp")
         original = sha256(modelo)
+        # diagnóstico: onde salvar dá certo (pasta sem acento, pasta com acento, por cima do aberto)
+        shutil.copy2(modelo, projeto)
+        (work / "ascii").mkdir()
+        alvos = {"pasta_sem_acento_novo": work / "ascii" / "novo.inx", "pasta_com_acento_novo": base / "outro nome.inx",
+                 "por_cima_do_aberto": projeto}
+        p, r = _rodar(app, work / "diag", [{"acao": "abrir", "arquivo": str(projeto)}, {"acao": "esperar", "quadros": 30}]
+                      + [{"acao": "salvar_como", "arquivo": str(a)} for a in alvos.values()]
+                      + [{"acao": "esperar", "quadros": 30}])
+        try:
+            p.wait(timeout=limite)
+        except subprocess.TimeoutExpired:
+            p.kill()
+        sal = [x for x in _passos(r) if x.get("acao") == "salvar_como"]
+        rel["diagnostico"] = {k: (sal[i].get("ok") if i < len(sal) else None) for i, k in enumerate(alvos)}
+        rel["diagnostico"]["swp_sobrou"] = sorted(x.name for x in list(base.glob("*.swp")) + list((work / "ascii").glob("*.swp")))
+        rel["diagnostico"]["editor_saida"] = _saida(work / "diag")
+        (base / "outro nome.inx").unlink(missing_ok=True)
         # calibração: uma gravação inteira, sem matar (tamanho e tempo do .swp)
         shutil.copy2(modelo, projeto)
+        swp.unlink(missing_ok=True)
         p, r = _rodar(app, work / "cal", _salvar(projeto))
         t0, visto, fim_swp = time.monotonic(), None, None
         while p.poll() is None and time.monotonic() - t0 < limite:
@@ -136,6 +163,7 @@ def matar(out_dir: Path, modelo: Path, limite=300.0) -> dict:
         ref = resumo(modelo)
         rel["calibracao"]["resumo"] = ref
         if not salvar.get("ok") or resumo(projeto) != ref:
+            rel["calibracao"]["editor_saida"] = _saida(work / "cal")
             erros.append(f"calibração: salvar sem matar falhou ou mudou o projeto ({resumo(projeto)})")
             return {**rel, "erros": erros, "resultado": "reprovado"}
         for nome, frac in PONTOS:
@@ -256,6 +284,7 @@ def disco_cheio(out_dir: Path, modelo: Path, mb=64, livre_mb=6, limite=300.0) ->
             if not rel["editor_vivo_depois_de_falhar"] or p.returncode != 0:
                 erros.append(f"o editor não continuou depois do erro (rc {p.returncode})")
             if not rel["segundo_salvar_ok"] or not ok:
+                rel["editor_saida"] = _saida(work / "run")
                 erros.append("depois de liberar espaço, salvar não deu certo")
         except (OSError, RuntimeError, subprocess.SubprocessError) as e:
             erros.append(f"{e.__class__.__name__}: {e}"[:300])
