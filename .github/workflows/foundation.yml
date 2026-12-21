@@ -166,6 +166,8 @@ jobs:
         run: python tools/q18_atualizar.py
       - name: Q10 (rascunho) - recuperacao - lacunas citam o codigo e salvar continua por .swp e troca
         run: python tools/q10_recuperacao.py
+      - name: Q06 (rascunho) - corpus do fuzz de arquivos deterministico
+        run: python tools/q06_fuzz.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
@@ -1091,6 +1093,16 @@ jobs:
           python tools/q10_recuperacao.py disco-cheio --out-dir $out --modelo fixtures/example-models/Aka.inx --output artifacts/q10-disco-cheio.json
           if ($LASTEXITCODE) { $rc = 1 }
           foreach ($f in 'q10-matar.json', 'q10-disco-cheio.json') { if (Test-Path "artifacts/$f") { Write-Output "===== $f"; Get-Content "artifacts/$f" } }
+          exit $rc
+      - name: Q06 (rascunho) - fuzz de arquivos no editor (conteudo, grande, bytes trocados e cortes da Aka)
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          $c = Join-Path $env:RUNNER_TEMP 'q06-corpus'
+          python tools/q06_fuzz.py gerar --modelo fixtures/example-models/Aka.inx --saida $c
+          python tools/q06_fuzz.py testar --out-dir (Join-Path $env:SRC 'out') --corpus $c --output artifacts/q06-fuzz.json
+          $rc = $LASTEXITCODE
+          if (Test-Path artifacts/q06-fuzz.json) { Write-Output "===== q06-fuzz.json"; Get-Content artifacts/q06-fuzz.json }
           exit $rc
       - name: Q13 - estresse do editor (rodada curta aqui; a pasta de 24 h vai para o dono)
         if: matrix.label == 'windows-fork' && success()

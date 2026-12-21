@@ -1,0 +1,6 @@
+{
+ "schema_version": 1,
+ "etapa": "Q06",
+ "nota": "achados do fuzz já registrados: caso -> resultado e proposta. Só some daqui quando o editor for corrigido.",
+ "casos": {}
+}
