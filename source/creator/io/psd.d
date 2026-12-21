@@ -543,13 +543,17 @@ private bool singleRaster(IncPSDLayer group) {
 // Composite scans through ordinary nodes and sorts descendant pieces by
 // their document order. An unmasked folder containing every piece can
 // use this surface's opacity. Once a branch splits, that would fade siblings.
-private bool sharedSurface(IncPSDLayer layer, bool whole = true) {
+private bool sharedSurface(IncPSDLayer layer, bool whole = true, bool direct = true) {
     whole = whole && layer.children.length == 1;
     foreach (child; layer.children) {
         if (!child.isLayerGroup) continue;
+        // A bottom folder can fade before its foreground siblings. Only
+        // a bounded mask guarantees the pass covers every visible pixel.
+        bool bottom = direct && layer.children[$-1] is child &&
+            layer.psdLayerRef.layerMask.length && !layer.psdLayerRef.layerMask[0].defaultColor;
         if (child.psdLayerRef.layerMask.length ||
-            (child.psdLayerRef.opacity != 255 && !whole && !singleRaster(child)) ||
-            !sharedSurface(child, whole)) return false;
+            (child.psdLayerRef.opacity != 255 && !whole && !bottom && !singleRaster(child)) ||
+            !sharedSurface(child, whole, false)) return false;
     }
     return true;
 }
@@ -588,13 +592,16 @@ private void attachCoverage(Node surface, RasterMask plane, vec2i center, string
     // field by one replicated texel so that an already filtered silhouette
     // does not receive a second fade. Keep the mesh at the PSD rectangle.
     import std.algorithm.comparison : clamp;
-    int tw = w + 2, th = h + 2;
+    // A constant folder fade needs one texel plus its filtering margin,
+    // while the mesh still spans the full parent mask.
+    bool uniformFade = plane.finalFade && !plane.coverage.length;
+    int tw = uniformFade ? 3 : w + 2, th = uniformFade ? 3 : h + 2;
     enforce(cast(ulong)tw * th <= 64_000_000, "Máscara excede o limite com margem.");
     auto rgba = new ubyte[cast(size_t)tw * th * 4];
     foreach (y; 0 .. th) {
         auto row = clamp(y-1, 0, h-1) * w;
         foreach (x; 0 .. tw) {
-            ubyte v = plane.coverage[row + clamp(x-1, 0, w-1)];
+            ubyte v = uniformFade ? plane.opacity : plane.coverage[row + clamp(x-1, 0, w-1)];
             rgba[(y*tw+x)*4+3] = white ? cast(ubyte)(255-v) : v;
         }
     }
@@ -934,6 +941,15 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                     // Keep the folder node. Apply its factor once on the
                     // editable piece instead of rewriting texture alpha.
                     plane.pieceOpacity = plane.spatial = true;
+                }
+                else if (!plane.coverage.length && parents[$-1].spatial &&
+                         parents[$-1].coverage.length && !parents[$-1].rect.defaultColor &&
+                         (cast(Composite)n) !is null && layer.parent.children[$-1] is layer) {
+                    // The group slot follows its children and precedes every
+                    // sibling. The enclosing composite isolates the background.
+                    plane.rect = parents[$-1].rect;
+                    plane.finalFade = plane.spatial = true;
+                    finalFade = true;
                 }
                 else if (parents.length == 1) {
                     if (parents[0].clipPieces) {

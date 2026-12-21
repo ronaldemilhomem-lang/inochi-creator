@@ -58,7 +58,8 @@ def colored_pair(kind):
         return make_psd([part("Background", Image.new("RGBA", blue.size, (40,40,40,255)))], side, side)
     attenuated = kind == "deep-attenuated"
     sibling = kind == "deep-sibling"
-    multi = kind == "deep-multi" or sibling
+    above = kind == "deep-above"
+    multi = kind == "deep-multi" or sibling or above
     flat_multi = kind == "multi"
     if flat_multi:
         kind = "soft-conflict"
@@ -230,7 +231,12 @@ def colored_pair(kind):
                         record[record.index(b"8BIMnorm")+8] = 128
                     return bytes(record), channels
                 extra_piece = [part("Sibling", green)] if sibling else []
-                return [*extra_piece, divider, divider, lower, folder_tag("Detail"), moving, folder_tag("Front")]
+                layers = [*extra_piece, divider, divider, lower, folder_tag("Detail"), moving, folder_tag("Front")]
+                if above:
+                    stripe = Image.new("RGBA", blue.size)
+                    stripe.paste((255, 0, 255, 255), (0, 54, side, 74))
+                    layers.append(part("Sibling", stripe))
+                return layers
             return make_psd([*extra, divider, divider, *pieces(part("Yellow", yellow), part("Blue", blue)),
                              group("Back", back), divider, *pieces(part("Green", green), part("Red", red)),
                              group("Group", front), outer, *foreground], side, side)
@@ -677,6 +683,26 @@ def check_groups(root, exe):
         for label in ("again", "both"):
             if not np.array_equal(original, frame(root/(case+"-"+label+".rgba"))):
                 raise RuntimeError("Divergência ao reabrir ou restaurar os subgrupos.")
+        if case == "deep-above":
+            for group in ("Back", "Group"):
+                base = "/Outer/"+group
+                if not {base+"/Sibling", base+"/Front/Máscara PSD"} <= set(nodes):
+                    raise RuntimeError("Camada independente ou opacidade interna ausente.")
+            errors = []
+            for suffix in ("", "-again", "-front", "-hidden", "-back", "-reset", "-both"):
+                img = frame(root/(case+suffix+".rgba"))
+                ref = frame(root/("deep-multi"+suffix+".rgba"))
+                # The opaque foreground stripe replaces both subgroups at
+                # the center row. Away from it only the moving pieces remain.
+                for x in (w//2-120, w//2+120):
+                    if np.max(np.abs(img[h//2,x]-[128,0,128,128])) > 2:
+                        raise RuntimeError(f"Opacidade vazou para a camada independente em {suffix}.")
+                rows = [h//2-100, h//2+100]
+                errors.append(int(np.max(np.abs(img[rows]-ref[rows]))))
+            print("sibling-fade-check", errors, flush=True)
+            if max(errors) > 2:
+                raise RuntimeError("Opacidade interna divergente durante o movimento.")
+            return errors
         if case == "multi":
             # Verify that the reference actually attenuates the group and
             # that moving each covering piece exposes a different color.
@@ -963,6 +989,7 @@ def check_groups(root, exe):
     soft["detail_opacity"] = check_independent("deep-attenuated")
     check_independent("multi")
     soft["multi_opacity"] = check_independent("deep-multi")
+    soft["sibling_fade"] = check_independent("deep-above")
     blocked = "deep-sibling"
     (root/(blocked+".psd")).write_bytes(colored_pair(blocked))
     if not all(r["ok"] for r in execute(blocked+"-import", [load(blocked), save(blocked)])):
