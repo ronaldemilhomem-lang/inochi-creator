@@ -226,17 +226,29 @@ def testar(instalador: Path, staging: Path, modelo: Path, timeout=120.0, settle=
         exe = destino / "inochi-creator.exe"
         sr = os.environ.get("SystemRoot", r"C:\Windows")
         limpo = f"{sr}\\System32;{sr};{sr}\\System32\\Wbem"
-        cmd = f'/c set "PATH={limpo}" && set GALLIUM_DRIVER=llvmpipe && "{exe}" "{copia}"'
+        # config como nos testes da A06 (sem a tela de primeira configuração, que segura o arquivo)
+        cfg = PASTA_MODELO / "config"
+        cfg.mkdir(exist_ok=True)
+        (cfg / "settings.json").write_text(json.dumps(opener.SETTINGS), encoding="utf-8")
+        saida = PASTA_MODELO / "editor-saida.txt"
+        cmd = (f'/c set "PATH={limpo}"&& set "GALLIUM_DRIVER=llvmpipe"&& set "INOCHI_CONFIG_PATH={cfg}"&& '
+               f'whoami > "{saida}" 2>&1 && "{exe}" "{copia}" >> "{saida}" 2>&1')
         antes = _pid_editor()
         _log("abrindo a Aka como ela, PATH limpo")
         t = time.perf_counter()
         r = _como_ela(f"{sr}\\System32\\cmd.exe", cmd.replace("'", "''"), esperar=False)
-        pid, abriu, mods = None, None, []
+        pid, abriu, mods, titulos = None, None, [], []
         want = opener.expected_title(copia)
         try:
             while time.perf_counter() - t < timeout:
-                pid = pid or _pid_editor()
-                if pid and pid != antes and any(want in x for x in opener._window_titles(pid)):
+                novo = _pid_editor()
+                if pid and novo != pid:
+                    rel["editor_saiu_apos_s"] = round(time.perf_counter() - t, 2)
+                    break
+                pid = novo if novo != antes else pid
+                vistos = opener._window_titles(pid) if pid else []
+                titulos += [x for x in vistos if x not in titulos]
+                if pid and any(want in x for x in vistos):
                     abriu = round(time.perf_counter() - t, 2)
                     time.sleep(settle)
                     mods = _modulos(pid)
@@ -249,6 +261,12 @@ def testar(instalador: Path, staging: Path, modelo: Path, timeout=120.0, settle=
             for p in postas:
                 p.unlink(missing_ok=True)
         rel["abriu_aka_s"] = abriu
+        rel["editor_pid_visto"] = bool(pid)
+        rel["titulos"] = titulos
+        try:
+            rel["editor_saida"] = saida.read_text(encoding="utf-8", errors="replace")[-600:]
+        except OSError:
+            rel["editor_saida"] = None
         _log(f"abriu: {abriu}; módulos: {len(mods)}")
         if abriu is None:
             erros.append(f"a Aka não abriu como pessoa comum com PATH limpo em {timeout:.0f} s")
@@ -267,8 +285,9 @@ def testar(instalador: Path, staging: Path, modelo: Path, timeout=120.0, settle=
         if unins:
             t = time.perf_counter()
             _como_ela(str(unins[0]), "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART")
+            # o desinstalador do Inno se copia para fora e apaga o unins000.exe por último
             fim = time.time() + 120
-            while time.time() < fim and (destino / "MANIFESTO.json").exists():
+            while time.time() < fim and destino.exists() and any(destino.iterdir()):
                 time.sleep(0.5)
             rel["desinstalar_s"] = round(time.perf_counter() - t, 1)
         sobrou = sorted(p.relative_to(destino).as_posix() for p in destino.rglob("*")) if destino.exists() else []
