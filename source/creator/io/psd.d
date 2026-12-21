@@ -300,6 +300,7 @@ private class RasterMask {
     bool finalFade;
     bool clipPieces;
     bool pieceStencil;
+    bool pieceOpacity;
     ExPart stencilSource;
     ubyte stencilLevel;
     ubyte opacity = 255;
@@ -533,12 +534,19 @@ private float pairedOpacity(IncPSDLayer layer, RasterMask outer, RasterMask inne
     return (cast(float)outer.opacity * inner.opacity) / 65025.0f;
 }
 
+// Opacity commutes with a single raster piece, even when it moves.
+// With multiple pieces their overlap must be composited first.
+private bool singleRaster(IncPSDLayer group) {
+    return group.children.length == 1 && !group.children[0].isLayerGroup;
+}
+
 // Composite scans through ordinary nodes and sorts descendant pieces by
 // their document order. A nested attenuation would need a separate surface.
 private bool sharedSurface(IncPSDLayer layer) {
     foreach (child; layer.children) {
         if (!child.isLayerGroup) continue;
-        if (child.psdLayerRef.layerMask.length || child.psdLayerRef.opacity != 255 ||
+        if (child.psdLayerRef.layerMask.length ||
+            (child.psdLayerRef.opacity != 255 && !singleRaster(child)) ||
             !sharedSurface(child)) return false;
     }
     return true;
@@ -548,6 +556,7 @@ private float liveOpacity(IncPSDLayer layer, RasterMask plane) {
     if (layer.children.length == 0 || !sharedSurface(layer)) return -1;
     if (!plane.coverage.length) {
         float opacity = plane.opacity / 255.0f;
+        plane.spatial = true;
         plane.opacity = 255;
         return opacity;
     }
@@ -919,6 +928,11 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                             v = cast(ubyte)((v * plane.opacity + 127) / 255);
                     } else live = liveOpacity(layer, plane);
                 }
+                else if (parents[$-1].spatial && !plane.coverage.length && singleRaster(layer)) {
+                    // Keep the folder node. Apply its factor once on the
+                    // editable piece instead of rewriting texture alpha.
+                    plane.pieceOpacity = plane.spatial = true;
+                }
                 else if (parents.length == 1) {
                     if (parents[0].clipPieces) {
                         if (plane.rect.defaultColor) alignToRoot(plane, parents[0]);
@@ -994,6 +1008,8 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                 part.opacity = (cast(float)layer.psdLayerRef.opacity)/255;
                 part.blendingMode = layer.blendMode;
 
+                if (parents.length && parents[$-1].pieceOpacity)
+                    part.opacity = part.opacity * (parents[$-1].opacity / 255.0f);
                 if (parents.length && parents[$-1].pieceStencil) {
                     auto clip = parents[$-1];
                     part.opacity = part.opacity * (cast(float)clip.opacity * clip.stencilLevel) / 65025.0f;

@@ -57,7 +57,11 @@ def colored_pair(kind):
     if kind == "background-only":
         return make_psd([part("Background", Image.new("RGBA", blue.size, (40,40,40,255)))], side, side)
     attenuated = kind == "deep-attenuated"
-    if attenuated:
+    multi = kind == "deep-multi"
+    reference_opacity = kind == "attenuated"
+    if reference_opacity:
+        kind = "soft-conflict"
+    if attenuated or multi:
         kind = "deep-soft-conflict"
     deep = kind.startswith("deep-")
     if deep:
@@ -202,13 +206,20 @@ def colored_pair(kind):
             yellow = Image.new("RGBA", blue.size, (255, 255, 0, 255))
             extra = [part("Background", green)] if shared or kind == "soft-external" else []
             def pieces(lower, moving):
+                if reference_opacity:
+                    # Independent flat reference: assign the same opacity
+                    # directly to the lower piece with no Detail folder.
+                    record, channels = lower
+                    record = bytearray(record)
+                    record[record.index(b"8BIMnorm")+8] = 128
+                    return [(bytes(record), channels), moving]
                 if not deep:
                     return [lower, moving]
                 # Preserve the flat draw order while moving one piece inside
                 # Front and exposing a second piece two folders deeper.
                 def folder_tag(name):
                     record, channels = make_layer(name, kind=1, width=0, height=0)
-                    if attenuated and name == "Detail":
+                    if (attenuated and name == "Detail") or (multi and name == "Front"):
                         record = bytearray(record)
                         record[record.index(b"8BIMnorm")+8] = 128
                     return bytes(record), channels
@@ -659,6 +670,13 @@ def check_groups(root, exe):
         for label in ("again", "both"):
             if not np.array_equal(original, frame(root/(case+"-"+label+".rgba"))):
                 raise RuntimeError("Divergência ao reabrir ou restaurar os subgrupos.")
+        if case == "attenuated":
+            # Hiding Red must reveal a dimmer Green piece.
+            dim = frame(root/"attenuated-hidden.rgba")
+            full = frame(root/"soft-conflict-hidden.rgba")
+            if np.count_nonzero(full[:,:,1] > dim[:,:,1]+20) < 100:
+                raise RuntimeError("Referência de opacidade sem efeito visível.")
+            return
         if case.startswith("deep-"):
             reference = case.removeprefix("deep-")
             suffixes = ("", "-again", "-front", "-hidden", "-back", "-reset", "-both")
@@ -922,7 +940,9 @@ def check_groups(root, exe):
     soft["fade_errors"] = check_independent("soft-conflict")
     soft["uniform_frames"] = check_independent("soft-opacity")
     soft["opacity_overlap"] = check_independent("overlap-opacity")
-    blocked = "deep-attenuated"
+    check_independent("attenuated")
+    soft["detail_opacity"] = check_independent("deep-attenuated")
+    blocked = "deep-multi"
     (root/(blocked+".psd")).write_bytes(colored_pair(blocked))
     if not all(r["ok"] for r in execute(blocked+"-import", [load(blocked), save(blocked)])):
         raise RuntimeError("Falha com opacidade própria na pasta interna.")
