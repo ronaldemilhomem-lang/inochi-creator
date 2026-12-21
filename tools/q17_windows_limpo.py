@@ -135,11 +135,20 @@ def _cred() -> str:
             f"$cred = New-Object System.Management.Automation.PSCredential('{USUARIO}', $pw)\n")
 
 
-def _como_ela(exe: str, args: str, esperar=True) -> subprocess.CompletedProcess:
-    w = "-Wait" if esperar else ""
-    return _ps(_cred() + f"$p = Start-Process -FilePath '{exe}' -ArgumentList '{args}' -Credential $cred "
-                         f"-LoadUserProfile -WorkingDirectory 'C:\\Windows\\System32' -PassThru {w}\n"
-                         "if ($p.HasExited) { $p.ExitCode } else { $p.Id }")
+def _como_ela(exe: str, args: str, esperar=True, limite=240) -> subprocess.CompletedProcess:
+    """roda como a conta de teste; esperando, no máximo `limite` s (depois mata e diz 'preso')."""
+    espera = (f"if (-not $p.WaitForExit({limite * 1000})) {{ Stop-Process -Id $p.Id -Force; 'preso' }}"
+              "elseif ($p.ExitCode -ne $null) { $p.ExitCode } else { 'sem-codigo' }") if esperar else "$p.Id"
+    _log(f"como {USUARIO}: {Path(exe).name} {args[:80]}")
+    r = _ps(_cred() + f"$p = Start-Process -FilePath '{exe}' -ArgumentList '{args}' -Credential $cred "
+                      f"-LoadUserProfile -WorkingDirectory 'C:\\Windows\\System32' -PassThru\n" + espera,
+            timeout=limite + 60)
+    _log(f"  -> {r.returncode} {r.stdout.strip()[-80:]} {r.stderr.strip()[-200:]}")
+    return r
+
+
+def _log(msg: str) -> None:
+    print(f"[q17 {time.strftime('%H:%M:%S')}] {msg}", file=sys.stderr, flush=True)
 
 
 def _pid_editor() -> int | None:
@@ -173,6 +182,7 @@ def testar(instalador: Path, staging: Path, modelo: Path, timeout=120.0, settle=
             f"Add-LocalGroupMember -Group 'Users' -Member '{USUARIO}'\n"
             f"(Get-LocalGroupMember -Group 'Administrators' | Where-Object {{ $_.Name -like '*{USUARIO}' }}).Count")
     rel["conta_criada"] = r.returncode == 0
+    _log(f"conta criada: {rel['conta_criada']} {r.stderr.strip()[-200:]}")
     rel["administradora"] = r.stdout.strip() not in ("", "0")
     if r.returncode:
         return {**rel, "erros": [f"criar conta: {r.stderr[-400:]}"], "resultado": "reprovado"}
@@ -188,10 +198,11 @@ def testar(instalador: Path, staging: Path, modelo: Path, timeout=120.0, settle=
         r = _como_ela(str(inst), "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER")
         rel["instalar_s"] = round(time.perf_counter() - t, 1)
         rel["instalar_codigo"] = r.stdout.strip()[-20:]
-        if r.returncode or r.stdout.strip() != "0":
+        if r.returncode or r.stdout.strip().splitlines()[-1:] != ["0"]:
             erros.append(f"instalar como pessoa comum: {r.stdout.strip()[-200:]} {r.stderr[-300:]}")
         perfil = _perfil()
         rel["perfil"] = str(perfil) if perfil else None
+        _log(f"perfil: {perfil}")
         destino = perfil / "AppData/Local/Programs" / j6.NOME if perfil else None
         if not destino or not destino.is_dir():
             raise RuntimeError(f"o instalador não criou a pasta padrão ({destino})")
@@ -209,6 +220,7 @@ def testar(instalador: Path, staging: Path, modelo: Path, timeout=120.0, settle=
         limpo = f"{sr}\\System32;{sr};{sr}\\System32\\Wbem"
         cmd = f'/c set "PATH={limpo}" && set GALLIUM_DRIVER=llvmpipe && "{exe}" "{copia}"'
         antes = _pid_editor()
+        _log("abrindo a Aka como ela, PATH limpo")
         t = time.perf_counter()
         r = _como_ela(f"{sr}\\System32\\cmd.exe", cmd.replace("'", "''"), esperar=False)
         pid, abriu, mods = None, None, []
@@ -229,6 +241,7 @@ def testar(instalador: Path, staging: Path, modelo: Path, timeout=120.0, settle=
             for p in postas:
                 p.unlink(missing_ok=True)
         rel["abriu_aka_s"] = abriu
+        _log(f"abriu: {abriu}; módulos: {len(mods)}")
         if abriu is None:
             erros.append(f"a Aka não abriu como pessoa comum com PATH limpo em {timeout:.0f} s")
         win = sr.lower()
