@@ -155,6 +155,36 @@ def rodar(app: Path, modelo: Path | None, work: Path, rede: bool, timeout=90.0, 
     return r
 
 
+CONTROLE = r"""
+import socket, time
+srv = socket.socket(); srv.bind(("127.0.0.1", 0)); srv.listen(1)
+cli = socket.create_connection(srv.getsockname())
+udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); udp.bind(("127.0.0.1", 0))
+try:
+    socket.getaddrinfo("q14-controle.github.com", 443)
+except OSError:
+    pass
+time.sleep(4)
+"""
+
+
+def controle() -> dict:
+    """prova de que a vigia enxerga: um processo que abre TCP e UDP locais e pergunta um nome ao DNS
+    tem de aparecer. Sem isto, 'nenhuma conexão' poderia ser só a vigia cega."""
+    subprocess.run(["ipconfig", "/flushdns"], capture_output=True)
+    dns0 = _dns()
+    proc = subprocess.Popen([sys.executable, "-c", CONTROLE])
+    vistos: set = set()
+    t0 = time.perf_counter()
+    while proc.poll() is None and time.perf_counter() - t0 < 30:
+        vistos |= set(_netstat(proc.pid))
+        time.sleep(0.25)
+    proc.wait(30)
+    novos = _dns() - dns0
+    return {"tcp": any(p == "TCP" for p, _, _ in vistos), "udp": any(p == "UDP" for p, _, _ in vistos),
+            "dns": "q14-controle.github.com" in novos, "dns_novos": len(novos)}
+
+
 def observar(out_dir: Path, modelo: Path, work: Path) -> dict:
     import a06_open_models as opener
     info = opener.prepare_app(out_dir, work / "mesa", True)   # Mesa baixado antes de observar
@@ -164,7 +194,8 @@ def observar(out_dir: Path, modelo: Path, work: Path) -> dict:
         for m in (None, modelo):
             nome = f"{'livre' if rede else 'bloqueada'}-{m.stem if m else 'vazio'}"
             rel["rodadas"].append(rodar(app, m, work / nome, rede))
-    erros = []
+    rel["controle"] = c = controle()
+    erros = [f"a vigia não viu o processo de controle: {c}"] if not (c["tcp"] and c["udp"]) else []
     for r in rel["rodadas"]:
         quem = f"{r['modelo'] or 'vazio'} com rede {r['rede']}"
         if r["estado"] != "abriu":
