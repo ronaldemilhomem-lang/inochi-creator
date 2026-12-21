@@ -160,6 +160,8 @@ jobs:
         run: python tools/g05_an05.py
       - name: Q14 (rascunho) - links so com clique, nenhum endereco fora de link, rede so no rastreio
         run: python tools/q14_offline.py
+      - name: Q17 (rascunho) - regras do Windows limpo (runtime do compilador nao conta como do Windows)
+        run: python tools/q17_windows_limpo.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
@@ -734,6 +736,18 @@ jobs:
             if ($LASTEXITCODE) { $rc = 1 }
           }
           foreach ($f in Get-ChildItem artifacts/j06-editor-*.json) { Write-Output "===== $($f.Name)"; Get-Content $f }
+          exit $rc
+      - name: Q17 (rascunho) - Windows limpo - DLLs do pacote, pessoa sem administrador com acento no nome, PATH limpo
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          $st = Join-Path $env:RUNNER_TEMP 'j06-editor'
+          python tools/q17_windows_limpo.py dlls --staging $st --output artifacts/q17-dlls.json
+          $rc = $LASTEXITCODE
+          python tools/q17_windows_limpo.py testar --instalador (Join-Path $env:RUNNER_TEMP 'j06-editor-inst/InochiVTuber-instalar-inno.exe') `
+            --staging $st --modelo fixtures/example-models/Aka.inx --output artifacts/q17-pessoa-comum.json
+          if ($LASTEXITCODE) { $rc = 1 }
+          foreach ($f in 'q17-dlls.json', 'q17-pessoa-comum.json') { Write-Output "===== $f"; Get-Content "artifacts/$f" }
           exit $rc
       - name: Q14 (rascunho) - editor aberto vazio e com a Aka, com e sem internet, sem conexao para fora
         if: matrix.label == 'windows-fork' && success()
