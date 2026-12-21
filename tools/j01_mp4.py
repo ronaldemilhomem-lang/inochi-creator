@@ -318,14 +318,16 @@ class Fila:
                 item["progresso"] = f
                 item["historico"].append(f)
             try:
-                item["resultado"] = self.exportador(item["pedido"], item["quadro"], item["cancelar"], prog, item["extra"])
-                item["estado"] = "pronto"
+                r = self.exportador(item["pedido"], item["quadro"], item["cancelar"], prog, item["extra"])
+                fim = {"estado": "pronto", "resultado": r}
             except Cancelado as e:
-                item.update(estado="cancelado", motivo=str(e))
+                fim = {"estado": "cancelado", "motivo": str(e)}
             except (SemEspaco, ExportacaoIncompleta) as e:
-                item.update(estado="sem_espaco" if isinstance(e, SemEspaco) or "disco" in str(e) else "falhou", motivo=str(e))
+                fim = {"estado": "sem_espaco" if isinstance(e, SemEspaco) or "disco" in str(e) else "falhou", "motivo": str(e)}
             except Exception as e:  # noqa: BLE001 — uma falha não para a fila
-                item.update(estado="falhou", motivo=f"{type(e).__name__}: {e}")
+                fim = {"estado": "falhou", "motivo": f"{type(e).__name__}: {e}"}
+            with self._trava:   # Q09: quem lê o estado (esperar, a interface) vê a troca inteira
+                item.update(fim)
 
     def esperar(self, timeout: float = 600) -> None:
         fim = time.monotonic() + timeout
@@ -336,10 +338,19 @@ class Fila:
             time.sleep(0.05)
         raise TimeoutError("a fila não terminou")
 
-    def fechar(self):
+    def fechar(self, timeout: float = 10.0) -> bool:
+        """Q09: fechar o editor com exportação na fila. O que espera vira cancelado, o que está
+        exportando recebe o cancelamento (o FFmpeg é parado e o arquivo parcial apagado) e a linha
+        termina antes de voltar. Devolve False se a linha não terminou no prazo."""
         with self._tem:
             self._fim = True
+            for i in self.itens:
+                if i["estado"] == "esperando":
+                    i.update(estado="cancelado", motivo="a fila foi fechada")
+                i["cancelar"].set()
             self._tem.notify()
+        self._linha.join(timeout)
+        return not self._linha.is_alive()
 
 
 # ------------------------------------------------------------------ conferência sem FFmpeg

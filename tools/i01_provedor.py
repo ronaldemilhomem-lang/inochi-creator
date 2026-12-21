@@ -27,10 +27,12 @@ SPDX-License-Identifier: BSD-2-Clause
 """
 from __future__ import annotations
 
+import collections
 import json
 import math
 from pathlib import Path
 import sys
+import threading
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -273,29 +275,40 @@ for _n, _p in _PROTO["provedores"].items():
 
 
 class Gerente:
-    """Dono do provedor ativo. Quem consome chama quadro(agora) uma vez por quadro."""
+    """Dono do provedor ativo. Quem consome chama quadro(agora) uma vez por quadro.
+
+    Q09: trocar() vem da interface e quadro() da linha da saída, ao mesmo tempo: uma trava só
+    (troca não acontece no meio de uma leitura). Eventos guardam só os últimos EVENTOS_MAX: um app
+    que falha em todo quadro geraria milhões de linhas numa live de 24 h (Q13)."""
+    EVENTOS_MAX = 200
 
     def __init__(self):
         self.provedor: Provedor | None = None
         self.ultima: dict | None = None
         self.ultima_t = -math.inf
         self.falhas = 0
-        self.eventos: list[str] = []
+        self.eventos: collections.deque[str] = collections.deque(maxlen=self.EVENTOS_MAX)
+        self._trava = threading.RLock()
 
     def trocar(self, nome: str, opcoes: dict | None = None) -> None:
-        if self.provedor is not None:
-            try:
-                self.provedor.parar()
-            except Exception as e:  # noqa: BLE001
-                self.eventos.append(f"parar {self.provedor.nome} falhou: {e}")
-        p = criar(nome)
-        p.iniciar(opcoes or {})
-        self.provedor = p
-        self.eventos.append(f"trocou para {nome}")
-        # a última amostra fica, mas vira "perdido" até o novo mandar algo
-        self.ultima_t = -math.inf
+        with self._trava:
+            if self.provedor is not None:
+                try:
+                    self.provedor.parar()
+                except Exception as e:  # noqa: BLE001
+                    self.eventos.append(f"parar {self.provedor.nome} falhou: {e}")
+            p = criar(nome)
+            p.iniciar(opcoes or {})
+            self.provedor = p
+            self.eventos.append(f"trocou para {nome}")
+            # a última amostra fica, mas vira "perdido" até o novo mandar algo
+            self.ultima_t = -math.inf
 
     def quadro(self, agora: float) -> dict:
+        with self._trava:
+            return self._quadro(agora)
+
+    def _quadro(self, agora: float) -> dict:
         if self.provedor is None:
             return nova_amostra(agora, "parado")
         try:

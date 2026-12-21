@@ -168,6 +168,8 @@ jobs:
         run: python tools/q10_recuperacao.py
       - name: Q06 (rascunho) - corpus do fuzz de arquivos deterministico
         run: python tools/q06_fuzz.py
+      - name: Q09 (rascunho) - fila, supervisor e gerente com linhas de verdade, cancelar e fechar no meio
+        run: python tools/q09_concorrencia.py --output artifacts/q09-concorrencia.json
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido

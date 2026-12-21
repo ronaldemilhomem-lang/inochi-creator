@@ -196,6 +196,7 @@ class Supervisor:
         self.avisos: dict[str, str] = {}
         self._trava = threading.Lock()
         self._parar = threading.Event()
+        self._linhas: list[tuple[str, threading.Thread]] = []
 
     def _rodar(self, nome: str, geracao: int):
         passo = self.fabricas[nome]()
@@ -231,9 +232,13 @@ class Supervisor:
             self._abrir(k)
 
     def _abrir(self, nome):
-        self.geracao[nome] += 1
-        self.batimento[nome] = self.relogio()
-        threading.Thread(target=self._rodar, args=(nome, self.geracao[nome]), daemon=True).start()
+        with self._trava:
+            self.geracao[nome] += 1
+            self.batimento[nome] = self.relogio()
+            g = self.geracao[nome]
+        t = threading.Thread(target=self._rodar, args=(nome, g), daemon=True, name=f"rastreio-{nome}-{g}")
+        self._linhas.append((nome, t))
+        t.start()
 
     def vigiar(self):
         """chamado pela saída a cada quadro; não bloqueia."""
@@ -242,12 +247,24 @@ class Supervisor:
             with self._trava:
                 travou = self.estado[k] in ("ok", "parado") and agora - self.batimento.get(k, agora) > self.TRAVOU_S
             if travou:
-                self.estado[k] = "travado"
-                self.avisos[k] = f"{k} parou de responder; abrindo de novo"
+                with self._trava:
+                    self.estado[k] = "travado"
+                    self.avisos[k] = f"{k} parou de responder; abrindo de novo"
                 self._abrir(k)   # a linha velha fica para trás (daemon) e é ignorada pela geração
 
-    def parar(self):
+    def parar(self, timeout: float = 1.0) -> list[str]:
+        """Q09: pede para parar e espera as linhas, no máximo `timeout` no total. Devolve as que
+        ficaram presas (um rastreador travado dentro de passo()); o editor fecha mesmo assim (daemon)
+        e avisa qual não respondeu."""
         self._parar.set()
+        fim = time.monotonic() + timeout
+        presas = []
+        for nome, t in self._linhas:
+            t.join(max(0.0, fim - time.monotonic()))
+            if t.is_alive():
+                presas.append(t.name)
+        self._linhas = [(n, t) for n, t in self._linhas if t.is_alive()]
+        return presas
 
 
 # ------------------------------------------------------------------ 4. engasgos
