@@ -1062,6 +1062,42 @@ jobs:
           name: InochiVTuber-p19-${{ github.sha }}
           path: artifacts/p19-medicao
           retention-days: 7
+      - name: Q13 - estresse do editor (rodada curta aqui; a pasta de 24 h vai para o dono)
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          # a mesma pasta que vai para o PC do dono roda aqui com 3 blocos de 2 min, Mesa e Aka/Midori locais:
+          # confere o caminho inteiro (Spout2, minimizar, salvar, reabrir, medidas do Windows). Curta demais
+          # para aprovar (precisa de 23,5 h): o resultado geral tem de sair "inconclusiva", sem reprovar nada
+          $bin = Join-Path $env:RUNNER_TEMP 'p15-bin'
+          $b = 'artifacts/q13-estresse/InochiVTuber-q13'
+          foreach ($d in 'programa', 'p15', 'modelos', 'tools') { New-Item -ItemType Directory -Force "$b/$d" | Out-Null }
+          $out = Join-Path $env:SRC 'out'
+          Copy-Item "$out/*.dll", "$out/inochi-creator-automacao.exe" "$b/programa/"
+          foreach ($f in 'p15_receber.exe', 'ivt_spout.dll') { Copy-Item "$bin/$f" "$b/p15/" }
+          Copy-Item artifacts/q01-fixtures/assimetrico-400.inx "$b/modelos/"
+          foreach ($t in 'a06_medicao_dono', 'a06_open_models', 'hardware_profile') { Copy-Item "tools/$t.py" "$b/tools/" }
+          Copy-Item tools/q13_estresse.py "$b/estressar.py"
+          Copy-Item tools/q13_leia-me.txt "$b/LEIA-ME.txt"
+          Copy-Item LICENSE, THIRD-PARTY-NOTICES.txt "$b/"
+          $h = (Get-FileHash "$b/programa/inochi-creator-automacao.exe" -Algorithm SHA256).Hash.ToLower()
+          @{ commit = $env:GITHUB_SHA; executaveis_sha256 = @{ 'inochi-creator-automacao.exe' = $h } } | ConvertTo-Json | Set-Content -Encoding utf8 "$b/pacote-q13.json"
+          $v = Join-Path $env:RUNNER_TEMP 'q13-validacao'
+          Copy-Item -Recurse $b $v
+          python "$v/estressar.py" --mesa --sem-pausas --horas 0.1 --bloco-s 120 --amostra-s 2 `
+            --modelo-oficial fixtures/example-models/Aka.inx --modelo-oficial fixtures/example-models/Midori.inx `
+            --saida artifacts/q13-estresse-ci.json
+          $rc = $LASTEXITCODE
+          Write-Output "===== artifacts/q13-estresse-ci.json"; Get-Content artifacts/q13-estresse-ci.json
+          if ($rc) { exit $rc }
+          python -c "import json,sys; q=json.load(open('artifacts/q13-estresse-ci.json',encoding='utf-8'))['q13']; c=q['criterios']; bad=[k for k,v in c.items() if v['resultado']=='reprovada']; need=[k for k in ('sem_queda','sem_travamento','sem_perda','recursos_do_windows','fps_ultimo_sobre_primeiro') if c[k]['resultado']!='aprovada']; sys.exit(f'reprovados {bad}, sem medir {need}' if bad or need or q['resultado']!='inconclusiva' or len(q['blocos'])!=3 else 0)"
+      - name: Q13 - pasta do estresse de 24 h para o dono (artefato de 7 dias, uso interno)
+        if: matrix.label == 'windows-fork' && success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: InochiVTuber-q13-${{ github.sha }}
+          path: artifacts/q13-estresse
+          retention-days: 7
       - name: Exibir log integral do build (evidencia legivel no log do job)
         if: always()
         shell: bash

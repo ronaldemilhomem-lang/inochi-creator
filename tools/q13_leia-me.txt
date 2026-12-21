@@ -1,0 +1,35 @@
+InochiVTuber - teste de 24 horas no seu PC (etapa Q13)
+
+USO INTERNO, SÓ PARA TESTES. NÃO DISTRIBUA ESTA PASTA.
+
+Precisa de: Windows e Python 3. Não precisa de webcam. Internet só no começo, para baixar o
+Aka e a Midori (conferidos pelo SHA-256); sem internet ele usa o boneco de teste da pasta
+modelos/. Leva 24 horas.
+
+O que fazer:
+1. Extraia esta pasta para qualquer lugar. Deixe o notebook NA TOMADA.
+2. Dê dois cliques em estressar.py. Pelo terminal, nesta pasta:
+   python estressar.py
+3. Aperte Enter. O editor abre sozinho com a Midori, mexe o boneco sem parar e manda a imagem
+   pelo Spout2, como numa live. A cada hora ele salva o projeto e confere. No meio de cada hora
+   a janela minimiza e volta sozinha: é de propósito.
+4. Não feche o editor nem a janela preta: eles fecham sozinhos no fim. O PC não vai dormir
+   enquanto o teste roda. Pode usar o PC para coisas leves (navegar, ver mensagens).
+   Se quiser, abra o OBS com a fonte Spout2 "InochiVTuber" para ver a imagem.
+5. No fim, o resultado já fica copiado. Cole no chat. Ele também fica em resultado-q13.json.
+   O arquivo é gravado a cada minuto: se o PC desligar ou der erro no meio, o que já foi
+   medido fica lá (com "parcial": true). Nesse caso cole o arquivo e as linhas de erro no chat.
+
+O que ele mede: se o editor caiu ou travou ("Não está respondendo"), se algum salvamento
+falhou, se o projeto reaberto é igual ao original, a memória e os recursos do Windows do
+editor ao longo das 24 h e os quadros por segundo de cada hora. Só números: não grava imagem,
+nome do PC nem usuário, e não manda nada pela internet.
+
+Para remover tudo, apague a pasta. amostras-q13.json (a série completa) pode ser apagado depois.
+
+Conteúdo:
+- programa/: o editor de automação de testes;
+- p15/: o receptor de teste e a ivt_spout.dll (SDK Spout2, licença BSD);
+- modelos/: boneco de teste gerado pelo projeto (usado só se o Aka e a Midori não baixarem);
+- tools/: as ferramentas do teste;
+- LICENSE e THIRD-PARTY-NOTICES.txt: as licenças.
