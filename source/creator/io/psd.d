@@ -447,22 +447,18 @@ private ubyte coverageAt(RasterMask plane, int x, int y) {
     return plane.coverage[(y - rect.top) * (rect.right - rect.left) + (x - rect.left)];
 }
 
-// The final pass covers only the root rectangle. Keep child clips inside
-// that rectangle too, including after pieces move. Copy in PSD coordinates,
-// never scale the gradient or allocate the union of distant rectangles.
-private void alignToRoot(RasterMask plane, RasterMask root) {
+// Read on the parent grid without modifying the probed mask. If a later
+// sibling conflicts, the fallback still needs the original PSD coordinates.
+// Reuse one plane, never allocate the union of distant rectangles.
+private ubyte[] coverageOnRoot(RasterMask plane, RasterMask root, ref ubyte[] scratch) {
     import std.algorithm.comparison : min, max;
     auto a = plane.rect;
     auto b = root.rect;
-    if (a.left == b.left && a.top == b.top && a.right == b.right && a.bottom == b.bottom) {
-        // The final fade has no geometry outside the root. Clip there even
-        // if the original child was fully visible beyond its own bounds.
-        plane.rect.defaultColor = 0;
-        return;
-    }
-    auto aligned = new ubyte[root.coverage.length];
-    // Inside the root but outside the child, preserve the PSD background.
-    if (a.defaultColor) aligned[] = a.defaultColor;
+    if (a.left == b.left && a.top == b.top && a.right == b.right && a.bottom == b.bottom)
+        return plane.coverage;
+    if (scratch.length != root.coverage.length)
+        scratch = new ubyte[root.coverage.length];
+    scratch[] = a.defaultColor;
     int left = max(a.left, b.left), right = min(a.right, b.right);
     int top = max(a.top, b.top), bottom = min(a.bottom, b.bottom);
     if (left < right && top < bottom) {
@@ -470,11 +466,17 @@ private void alignToRoot(RasterMask plane, RasterMask root) {
         foreach (y; top .. bottom) {
             size_t src = (y-a.top)*(a.right-a.left) + (left-a.left);
             size_t dst = (y-b.top)*(b.right-b.left) + (left-b.left);
-            aligned[dst .. dst+count] = plane.coverage[src .. src+count];
+            scratch[dst .. dst+count] = plane.coverage[src .. src+count];
         }
     }
-    plane.rect = b;
-    plane.coverage = aligned;
+    return scratch;
+}
+
+private void alignToRoot(RasterMask plane, RasterMask root) {
+    ubyte[] scratch;
+    plane.coverage = coverageOnRoot(plane, root, scratch);
+    // The final fade has no geometry outside this black-exterior root.
+    plane.rect = root.rect;
 }
 
 private float pairedOpacity(IncPSDLayer layer, RasterMask outer, RasterMask inner) {
@@ -785,21 +787,23 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                     if (piece.isLayerGroup) return false;
                 auto m = sub.psdLayerRef.layerMask[0];
                 // White exteriors may overlap anywhere inside the parent.
-                // Normalize them only when the root can fade in isolation.
                 if (m.defaultColor || m.left != rect.left || m.right != rect.right ||
                     m.top != rect.top || m.bottom != rect.bottom) needsAlignment = true;
             }
             // DestinationIn must not touch unrelated layers. The padded
             // budget above also bounds all child planes after alignment.
             bool isolated = layers.length == 1 && layers[0] is group;
-            if (needsAlignment) {
-                outer.finalFade = isolated;
+            if (needsAlignment && isolated) {
+                outer.finalFade = true;
                 return false;
             }
+            // With an external background, test actual overlap on the root
+            // grid. Never apply DestinationIn to the whole scene.
+            ubyte[] scratch;
             auto occupied = new bool[outer.coverage.length];
             auto parent = outer.coverage;
             foreach (sub; group.children) {
-                auto pixels = probe(sub).coverage;
+                auto pixels = coverageOnRoot(probe(sub), outer, scratch);
                 foreach (y; 0 .. h) {
                     int dy = y+1 < h ? w : 0;
                     foreach (x; 0 .. w) {

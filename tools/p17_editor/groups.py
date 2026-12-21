@@ -55,7 +55,8 @@ def colored_pair(kind):
     blue = Image.new("RGBA", (side, side), (0, 0, 255, 255))
     red = Image.new("RGBA", blue.size, (255, 0, 0, 128))
     aligned_case = kind in ALIGNED_REFERENCES or kind in ALIGNED_REFERENCES.values()
-    if aligned_case or kind in ("independent", "clipped", "partial", "separate", "overlapping", "rings",
+    shared = kind in ("soft-shared", "soft-shared-ref", "soft-shared-conflict")
+    if shared or aligned_case or kind in ("independent", "clipped", "partial", "separate", "overlapping", "rings",
                                 "soft", "soft-ref", "soft-conflict", "soft-base", "soft-slope", "soft-external"):
         # Opposite exteriors and different opacities. Neither rectangle
         # may follow its piece when the two siblings move independently.
@@ -106,12 +107,19 @@ def colored_pair(kind):
             front = ramp(lambda x: (x-47)*8)
             if kind == "soft-slope":
                 fade = ramp(lambda x: 64+x)
-            if kind in ("soft-conflict", "soft-external"):
+            if kind in ("soft-conflict", "soft-external", "soft-shared-conflict"):
                 fade = Image.new("L", (128, 128), 128)
             def group(name, image):
-                record, _ = folder(name, 0, 255, 255, 0, 128)
+                left, outside = 0, 0
+                if shared and kind != "soft-shared-ref" and name != "Outer":
+                    # Omit fully visible strips on opposite sides. The PSD
+                    # background byte restores them in document coordinates.
+                    left, right = (16, 128) if name == "Back" else (0, 110)
+                    image = image.crop((left, 0, right, 128))
+                    outside = 255
+                record, _ = folder(name, left, 255, 255, outside, image.width)
                 return record, pack("H", 0) + image.tobytes()
-            if kind == "soft-ref":
+            if kind in ("soft-ref", "soft-shared-ref"):
                 # At the fading edges the active child is fully opaque.
                 back = ImageChops.multiply(back, fade)
                 front = ImageChops.multiply(front, fade)
@@ -119,7 +127,7 @@ def colored_pair(kind):
                 outer = group("Outer", fade)
             green = Image.new("RGBA", blue.size, (0, 255, 0, 255))
             yellow = Image.new("RGBA", blue.size, (255, 255, 0, 255))
-            extra = [part("Background", green)] if kind == "soft-external" else []
+            extra = [part("Background", green)] if shared or kind == "soft-external" else []
             return make_psd([*extra, divider, divider, part("Yellow", yellow), part("Blue", blue),
                              group("Back", back), divider, part("Green", green), part("Red", red),
                              group("Group", front), outer], side, side)
@@ -604,25 +612,31 @@ def check_groups(root, exe):
             if not np.any(moved[:,:,1] > before[:,:,1]+10):
                 raise RuntimeError("O movimento não revelou a peça verde.")
             return errors
-        if case in ("soft", "soft-ref"):
+        if case in ("soft", "soft-ref", "soft-shared", "soft-shared-ref"):
             if not {"/Outer/Group/Green", "/Outer/Back/Yellow"} <= set(nodes):
                 raise RuntimeError("Subgrupo com degradê perdeu uma peça.")
-            if case == "soft-ref":
+            if case.endswith("-ref"):
                 return
-            levels = np.unique(original[h//2,:,3])
+            if case == "soft-shared":
+                if "/Background" not in nodes or original[h//2,w//2,3] != 255:
+                    raise RuntimeError("O fundo externo perdeu a opacidade.")
+                # The opaque green background reveals the fade in RGB.
+                levels = np.unique(original[h//2,:,1])
+            else:
+                levels = np.unique(original[h//2,:,3])
             if len(levels) < 64:
                 raise RuntimeError("O degradê foi reduzido a um recorte binário.")
             for suffix in ("", "-again", "-front", "-hidden", "-back", "-reset", "-both"):
-                img = frame(root/("soft"+suffix+".rgba"))
-                ref = frame(root/("soft-ref"+suffix+".rgba"))
+                img = frame(root/(case+suffix+".rgba"))
+                ref = frame(root/(case+"-ref"+suffix+".rgba"))
                 if not np.array_equal(img, ref):
                     raise RuntimeError(f"Degradê divergente em {suffix}.")
-            front = frame(root/"soft-front.rgba")
-            back = frame(root/"soft-back.rgba")
+            front = frame(root/(case+"-front.rgba"))
+            back = frame(root/(case+"-back.rgba"))
             if (not np.any(front[:,:,1] > original[:,:,1]+20)
                     or not np.any(back[:,:,0] > 100)):
                 raise RuntimeError("Movimento não revelou as peças de baixo.")
-            print("soft-check", len(levels), "levels, 7 exact frames", flush=True)
+            print("soft-check", case, len(levels), "levels, 7 exact frames", flush=True)
             return dict(levels=len(levels), exact_frames=7)
         if case == "rings":
             if not {"/Outer/Group/Green", "/Outer/Back/Yellow"} <= set(nodes):
@@ -687,6 +701,8 @@ def check_groups(root, exe):
     rings = check_independent("rings")
     check_independent("soft-ref")
     soft = check_independent("soft")
+    check_independent("soft-shared-ref")
+    soft["shared"] = check_independent("soft-shared")
     check_independent("soft-base")
     soft["fade_errors"] = check_independent("soft-conflict")
     soft["slope_center_errors"] = check_independent("soft-slope")
@@ -702,6 +718,16 @@ def check_groups(root, exe):
     if external[3] != 255 or external[1] < 150:
         raise RuntimeError("Máscara da pasta atingiu o fundo externo.")
     soft["external_center"] = external
+    # A partial parent over two overlapping gradients cannot be applied
+    # separately. The fallback must see the original, unmodified masks.
+    conflict = "soft-shared-conflict"
+    (root/(conflict+".psd")).write_bytes(colored_pair(conflict))
+    if not all(r["ok"] for r in execute(conflict, [load(conflict), *capture(conflict)])):
+        raise RuntimeError("Falha ao importar máscaras deslocadas em conflito.")
+    if (root/(conflict+".rgba")).read_bytes() != (root/"external.rgba").read_bytes():
+        raise RuntimeError("A sobreposição com fundo externo alterou a composição.")
+    soft["shared_conflict_exact"] = True
+    print("shared-conflict-check", "exact", flush=True)
     # The partial parent must attenuate the composited result only once.
     (root/"partial.psd").write_bytes(colored_pair("partial"))
     if not all(r["ok"] for r in execute("partial-import", [load("partial"), *capture("partial")])):
