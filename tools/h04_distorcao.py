@@ -50,6 +50,7 @@ LACUNAS = ROOT / "docs/h04/lacunas.json"
 D03_REGRAS = json.loads((ROOT / "docs/d03/distorcoes.json").read_text(encoding="utf-8"))["regras"]
 ESTICADO = D03_REGRAS["conformal_max"]  # 4.0, o mesmo da D03
 AREA = 8.0
+ESPESSURA = 2.0   # px: dobra mais fina que isso é a peça afinando até virar linha (D05), não se vê
 SUB = 8
 SIMETRIA_PX = 2.0
 SIMETRIA_REL = 0.2
@@ -131,23 +132,37 @@ def padrao(prm: dict) -> tuple[float, float]:
 
 # ------------------------------------------------------------------ medição por triângulo
 
-def medir_tris(rest, idx, pos) -> list[dict]:
-    out = []
+def preparar(rest, idx) -> list:
+    """por triângulo: os índices e a inversa da forma de repouso (None se degenerado). A mesma malha é
+    medida em milhares de poses; isto não muda entre elas."""
+    pre = []
     for t in range(0, len(idx) - 2, 3):
-        a, b, c = (rest[i] for i in idx[t:t + 3])
-        p, q, r = (pos[i] for i in idx[t:t + 3])
+        ia, ib, ic = idx[t:t + 3]
+        a, b, c = rest[ia], rest[ib], rest[ic]
         u = (b[0] - a[0], b[1] - a[1], c[0] - a[0], c[1] - a[1])
         det0 = u[0] * u[3] - u[2] * u[1]
-        if abs(det0) < 1e-12:
+        pre.append(None if abs(det0) < 1e-12 else
+                   (ia, ib, ic, u[3] / det0, -u[2] / det0, -u[1] / det0, u[0] / det0))
+    return pre
+
+
+def medir_tris(rest, idx, pos, pre=None) -> list[dict]:
+    out = []
+    for tri in (pre if pre is not None else preparar(rest, idx)):
+        if tri is None:
             out.append(None)
             continue
-        w = (q[0] - p[0], q[1] - p[1], r[0] - p[0], r[1] - p[1])
-        inv = (u[3] / det0, -u[2] / det0, -u[1] / det0, u[0] / det0)
-        j00, j01 = w[0] * inv[0] + w[2] * inv[2], w[0] * inv[1] + w[2] * inv[3]
-        j10, j11 = w[1] * inv[0] + w[3] * inv[2], w[1] * inv[1] + w[3] * inv[3]
+        ia, ib, ic, i0, i1, i2, i3 = tri
+        p, q, r = pos[ia], pos[ib], pos[ic]
+        w0, w1, w2, w3 = q[0] - p[0], q[1] - p[1], r[0] - p[0], r[1] - p[1]
+        j00, j01 = w0 * i0 + w2 * i2, w0 * i1 + w2 * i3
+        j10, j11 = w1 * i0 + w3 * i2, w1 * i1 + w3 * i3
         det = j00 * j11 - j01 * j10
         if det <= 1e-9:
-            out.append({"invertido": True})
+            # espessura da dobra: altura do triângulo virado (quanto um lado passou por cima do outro)
+            lado = max(math.dist(p, q), math.dist(q, r), math.dist(r, p))
+            area = abs(w0 * w3 - w2 * w1)
+            out.append({"invertido": True, "espessura": area / lado if lado > 0 else 0.0})
             continue
         s1, s2 = p5.singular_values(j00, j01, j10, j11)
         out.append({"invertido": False, "esticado": s1 / s2, "area": det})
@@ -155,12 +170,12 @@ def medir_tris(rest, idx, pos) -> list[dict]:
 
 
 def _ruins(medidas) -> dict[str, list[int]]:
-    r = {"D01": [], "D02": [], "D03": []}
+    r = {"D01": [], "D02": [], "D03": [], "D05": []}
     for k, m in enumerate(medidas):
         if m is None:
             continue
         if m["invertido"]:
-            r["D01"].append(k)
+            r["D01" if m["espessura"] >= ESPESSURA else "D05"].append(k)
         else:
             if m["esticado"] > ESTICADO:
                 r["D02"].append(k)
@@ -239,10 +254,12 @@ def _chave_no(no: dict, ligs) -> str:
     return json.dumps([no.get("mesh"), prms, [b for _, b in ligs]], sort_keys=True, default=str)
 
 
-def varrer(puppet: dict, so=None, cache: dict | None = None) -> list[dict]:
+def varrer(puppet: dict, so=None, cache: dict | None = None, foco=None) -> list[dict]:
     """so: só o nó com esse uuid. cache: dict reaproveitado entre chamadas; um nó só é medido de novo
     se a malha, o parâmetro ou a ligação mudaram (a H05 mede o modelo de novo para cada sugestão: na
-    Aka, 76 malhas, cada medida inteira levava 18 s)."""
+    Aka, 76 malhas, cada medida inteira levava 18 s).
+    foco: nomes de parâmetros; só as poses que mexem num deles (para quem já sabe que o resto do nó
+    está limpo e só mudou esses parâmetros, como a busca da H05)."""
     probs: list[dict] = []
     nos = {n["uuid"]: n for n, _ in h3._nos(puppet["nodes"])}
     for uuid, ligs in deformacoes(puppet).items():
@@ -251,8 +268,8 @@ def varrer(puppet: dict, so=None, cache: dict | None = None) -> list[dict]:
         no = nos.get(uuid)
         if no is None:
             continue
-        if cache is None:
-            probs += _varrer_no(no, ligs)
+        if cache is None or foco is not None:
+            probs += _varrer_no(no, ligs, foco)
             continue
         ch = _chave_no(no, ligs)
         if ch not in cache:
@@ -264,21 +281,24 @@ def varrer(puppet: dict, so=None, cache: dict | None = None) -> list[dict]:
     return probs
 
 
-def _varrer_no(no: dict, ligs) -> list[dict]:
+def _varrer_no(no: dict, ligs, foco=None) -> list[dict]:
     probs: list[dict] = []
     MSG = {"D01": "triângulos invertidos", "D02": f"triângulos esticados mais de {ESTICADO:g}×",
-           "D03": f"área muda mais de {AREA:g}×"}
+           "D03": f"área muda mais de {AREA:g}×",
+           "D05": f"triângulos que afinam até virar do avesso (dobra de menos de {ESPESSURA:g} px)"}
     if True:
         rest, idx = _malha(no)
         if not idx:
             return probs
         padroes = [padrao(prm) for prm, _ in ligs]
+        pre = preparar(rest, idx)
+        no_foco = [foco is None or _nome(prm) in foco for prm, _ in ligs]
         pior: dict = {}  # código -> registro
 
         def registrar(cod, tris, onde, chave, combinacao):
             r = pior.get(cod)
             if r is None:
-                r = pior[cod] = {"codigo": cod, "gravidade": ERRO if cod == "D01" else AVISO,
+                r = pior[cod] = {"codigo": cod, "gravidade": AVISO,
                                  "no": no.get("name"), "triangulos": set(), "poses": 0, "pior": None,
                                  "na_chave": False, "entre": False}
             r["triangulos"] |= set(tris)
@@ -289,19 +309,23 @@ def _varrer_no(no: dict, ligs) -> list[dict]:
                 r["pior"] = (len(tris), onde)
 
         for k, (prm, b) in enumerate(ligs):
+            if not no_foco[k]:
+                continue
             for (x, y), chave in _poses_um(prm):
                 posicoes = list(padroes)
                 posicoes[k] = (x, y)
-                ruins = _ruins(medir_tris(rest, idx, _pose(rest, ligs, posicoes)))
+                ruins = _ruins(medir_tris(rest, idx, _pose(rest, ligs, posicoes), pre))
                 for cod, tris in ruins.items():
                     if tris:
                         registrar(cod, tris, {_nome(prm): _valor(prm, x, y)}, chave, False)
         for k1, k2 in itertools.combinations(range(len(ligs)), 2):
+            if not (no_foco[k1] or no_foco[k2]):
+                continue
             for c1 in _cantos(ligs[k1][0]):
                 for c2 in _cantos(ligs[k2][0]):
                     posicoes = list(padroes)
                     posicoes[k1], posicoes[k2] = c1, c2
-                    ruins = _ruins(medir_tris(rest, idx, _pose(rest, ligs, posicoes)))
+                    ruins = _ruins(medir_tris(rest, idx, _pose(rest, ligs, posicoes), pre))
                     for cod, tris in ruins.items():
                         if tris:
                             onde = {_nome(ligs[k1][0]): _valor(ligs[k1][0], *c1),
@@ -311,8 +335,12 @@ def _varrer_no(no: dict, ligs) -> list[dict]:
             r = pior[cod]
             quando = "já nas chaves" if r["na_chave"] else \
                 "só entre chaves" if r["entre"] else "só na soma de parâmetros"
-            probs.append({"codigo": cod, "gravidade": r["gravidade"], "onde": r["no"],
-                          "msg": f"{len(r['triangulos'])} {MSG[cod]} ({quando}); pior em {r['pior'][1]}",
+            # dobra que já está numa chave a pessoa vê ao editar: pode ser de propósito (cotovelo,
+            # cabelo passando por cima). Erro é a que só aparece entre chaves ou na soma: ninguém viu.
+            grav = ERRO if cod == "D01" and not r["na_chave"] else r["gravidade"]
+            extra = "; já aparece numa chave: confira se é de propósito" if cod == "D01" and r["na_chave"] else ""
+            probs.append({"codigo": cod, "gravidade": grav, "onde": r["no"],
+                          "msg": f"{len(r['triangulos'])} {MSG[cod]} ({quando}); pior em {r['pior'][1]}{extra}",
                           "triangulos": sorted(r["triangulos"]), "entre_chaves": r["entre"] and not r["na_chave"],
                           "combinacao": not (r["entre"] or r["na_chave"]), "pior": r["pior"][1]})
     return probs
@@ -469,6 +497,19 @@ def _modelo(partes, params):
     return {"nodes": raiz, "param": params, "animations": {}}
 
 
+def _escalar(modelo: dict, k: float) -> dict:
+    """malhas e deslocamentos k vezes maiores (a mesma pose, em mais pixels)."""
+    for n, _ in h3._nos(modelo["nodes"]):
+        m = n.get("mesh")
+        if isinstance(m, dict):
+            m["verts"] = [v * k for v in m["verts"]]
+    for prm in modelo["param"]:
+        for b in prm["bindings"]:
+            if b["param_name"] == "deform":
+                b["values"] = [[[[o[0] * k, o[1] * k] for o in off] for off in linha] for linha in b["values"]]
+    return modelo
+
+
 def casos() -> dict:
     c = {}
     # limpo: vértice central sobe 4 px; nada a acusar
@@ -479,8 +520,10 @@ def casos() -> dict:
     # cúbico passa do ponto: chaves 0, 8, 8, 0 px boas; entre a 2ª e a 3ª chave o Catmull-Rom sobe
     # além de 8 só se houver curva; usamos chaves 0, 9, 0 com 3 pontos: entre chaves vai a 9+ e inverte
     chaves = [_zero(), _move(4, 9.5, 9.5), _move(4, 9.5, 9.5), _zero()]
-    c["cubico_entre_chaves"] = (_modelo([_parte(10, "rosto")],
-                                        [_param(100, "Curva", [0, 0.3, 0.7, 1], chaves, 10, "Cubic")]), ["D01"])
+    # (peça 10× maior: no quadrado de 20 px a dobra do cúbico tem menos de 2 px e seria D05)
+    c["cubico_entre_chaves"] = (_escalar(_modelo([_parte(10, "rosto")],
+                                                 [_param(100, "Curva", [0, 0.3, 0.7, 1], chaves, 10, "Cubic")]), 10),
+                                ["D01"])
     # soma: cada parâmetro sozinho leva o centro 7 px para a direita (bom); juntos 14 px inverte
     c["soma_inverte"] = (_modelo([_parte(10, "rosto")],
                                  [_param(100, "A", [0, 1], [_zero(), _move(4, 7, 7)], 10),
@@ -527,15 +570,28 @@ def conferir() -> list[str]:
             erros.append(f"{nome}: o caso não passa na H03")
         cods = sorted({p["codigo"] for p in varrer(mod)})
         # perto de inverter o triângulo também estica e encolhe: D02/D03 junto da D01 é esperado
-        extra = {"D02", "D03"} if "D01" in esperado else set()
+        # e as bordas da dobra, mais finas, saem como D05
+        extra = {"D02", "D03", "D05"} if "D01" in esperado else set()
         if not set(esperado) <= set(cods) or set(cods) - set(esperado) - extra:
             erros.append(f"{nome}: esperava {sorted(esperado)}, achou {cods}")
     r = {p["codigo"]: p for p in varrer(casos()["cubico_entre_chaves"][0])}
-    if "D01" in r and not r["D01"]["entre_chaves"]:
-        erros.append("cúbico: a inversão deveria ser só entre chaves")
+    if "D01" in r and (not r["D01"]["entre_chaves"] or r["D01"]["gravidade"] != ERRO):
+        erros.append("cúbico: a inversão deveria ser só entre chaves, e erro")
+    r = {p["codigo"]: p for p in varrer(casos()["invertido_na_chave"][0])}
+    if "D01" in r and r["D01"]["gravidade"] != AVISO:
+        erros.append("dobra já na chave (a pessoa vê ao editar) deveria ser aviso")
+    # peça que afina até virar linha (piscar): D05, nunca D01
+    fecha = _zero()
+    for k in (3, 4, 5):          # a pálpebra passa meio pixel do ponto: a peça vira uma linha do avesso
+        fecha[k] = [0.0, -10.25]
+    for k in (6, 7, 8):
+        fecha[k] = [0.0, -20.5]
+    r = {p["codigo"] for p in varrer(_modelo([_parte(10, "olho")], [_param(100, "Piscar", [0, 1], [_zero(), fecha], 10)]))}
+    if "D01" in r or "D05" not in r:
+        erros.append(f"piscar que fecha a peça deveria dar só D05, deu {sorted(r)}")
     r = {p["codigo"]: p for p in varrer(casos()["soma_inverte"][0])}
-    if "D01" in r and not r["D01"]["combinacao"]:
-        erros.append("soma: a inversão deveria ser só na combinação")
+    if "D01" in r and (not r["D01"]["combinacao"] or r["D01"]["gravidade"] != ERRO):
+        erros.append("soma: a inversão deveria ser só na combinação, e erro")
     # interpolação: Linear e Nearest batem com a conta à mão; Cubic passa pelas chaves
     prm = _param(1, "t", [0, 0.5, 1], [_zero(), _move(0, 10, 0), _zero()], 0, "Linear")
     if abs(interpolar(prm, prm["bindings"][0], 0.25)[0][0] - 5) > 1e-9:

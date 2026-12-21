@@ -330,15 +330,23 @@ def _reduzir_soma(puppet, prob, u, nomes):
         ligs.append((pi, bi))
 
     def com(f):
-        p = copy.deepcopy(puppet)
+        # copia só o caminho até as duas ligações (o resto é lido, nunca mudado): copiar o modelo
+        # inteiro a cada passo da busca levava ~2 min na Aka
+        p = dict(puppet)
+        p["param"] = list(puppet["param"])
         for pi, bi in ligs:
-            b = p["param"][pi]["bindings"][bi]
+            prm = p["param"][pi] = dict(p["param"][pi])
+            prm["bindings"] = list(prm["bindings"])
+            b = prm["bindings"][bi] = dict(prm["bindings"][bi])
             b["values"] = [[[[o[0] * f, o[1] * f] for o in off] for off in linha] for linha in b["values"]]
         return p
 
-    def ok(f):
-        return not any(x["codigo"] == "D01" and x["onde"] == prob["onde"] for x in h4.varrer(com(f), so=u))
-    if not ok(0.0):
+    def ok(f, foco=set(nomes)):
+        return not any(x["codigo"] == "D01" and x["onde"] == prob["onde"]
+                       for x in h4.varrer(com(f), so=u, foco=foco))
+    # com os dois zerados, o nó inteiro tem de estar limpo; daí em diante só mudam as poses que
+    # envolvem esses dois parâmetros, e só elas são medidas de novo
+    if not ok(0.0, None):
         return []
     lo, hi = 0.0, 1.0
     for _ in range(12):
@@ -416,6 +424,7 @@ SEM_SUGESTAO = {
     "T03": "textura sem uso: apagar no salvar (o editor já refaz os slots ao salvar).",
     "T04": "textura ilegível ou grande demais: exportar a imagem de novo.", "T05": "UV muito fora: conferir se a malha é desta imagem.",
     "D03": "área muda muito, mas sem dobrar: costuma ser intencional (piscar, abrir a boca).",
+    "D05": "a peça afina até virar uma linha do avesso (menos de 2 px): costuma ser piscar ou fechar; não se vê.",
 }
 
 

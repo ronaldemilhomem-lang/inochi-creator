@@ -83,6 +83,21 @@ def _nos(raiz: dict):
             pilha.append((f, anc + [n]))
 
 
+_CACHE_MALHA: dict = {}
+
+
+def _validar_malha(pts, idx) -> dict:
+    """c06.validar por conteúdo: a H05/H06 validam o modelo de novo a cada sugestão, e as malhas
+    quase nunca mudam entre uma e outra (na Aka eram 47 × 76 malhas)."""
+    ch = (tuple(pts), tuple(idx))
+    r = _CACHE_MALHA.get(ch)
+    if r is None:
+        if len(_CACHE_MALHA) > 2000:
+            _CACHE_MALHA.clear()
+        r = _CACHE_MALHA[ch] = c6.validar(pts, idx)
+    return r
+
+
 def _nao_finitos(o, caminho="") -> list[str]:
     out = []
     if isinstance(o, float):
@@ -125,7 +140,7 @@ def validar(puppet: dict, texturas: list[dict] | None = None) -> list[dict]:
         if isinstance(mesh, dict) and tipo in ("Part", "AnimatedPart", "MeshGroup"):
             vs = mesh.get("verts") or []
             pts = [(vs[k], vs[k + 1]) for k in range(0, len(vs) - 1, 2)]
-            r = c6.validar(pts, list(mesh.get("indices") or []))
+            r = _validar_malha(pts, list(mesh.get("indices") or []))
             if not r["valida"]:
                 fatais = sorted(set(r["erros"]) & MALHA_FATAL)
                 if fatais:

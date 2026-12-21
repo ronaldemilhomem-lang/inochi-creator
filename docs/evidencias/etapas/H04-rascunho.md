@@ -28,10 +28,11 @@ P05, limites da D03:
 
 | Código | Gravidade | O que é |
 |---|---|---|
-| D01 | erro | triângulo invertido |
+| D01 | erro (aviso se já está numa chave) | triângulo invertido, dobra de 2 px ou mais |
 | D02 | aviso | alongamento σ1/σ2 acima de 4× |
 | D03 | aviso | área encolhe ou cresce mais de 8× |
 | D04 | aviso | escala do nó zera ou troca de sinal (a peça some ou espelha) |
+| D05 | aviso | triângulo que afina até virar do avesso, dobra de menos de 2 px (piscar, fechar) |
 | S01 | aviso | par esquerda/direita no mesmo parâmetro se mexe diferente (vértice que mais anda, espelhado, difere mais de 2 px e 20%) |
 
 Cada problema diz se acontece **já nas chaves**, **só entre chaves** ou **só na soma**, os
@@ -54,6 +55,37 @@ catálogo da H01) ficam fora da simetria. Arquivo com erro de estrutura pede a H
 
 Também conferido: Linear e Nearest batem com a conta à mão e o Cubic passa pelas chaves; o modelo
 do caso cúbico em Linear não inverte; os modelos da Q01 (sem deformação) não acusam nada.
+
+## Modelos reais (21/12/2026)
+
+Na Aka e na Midori, a H04 acusava 17 e 22 peças com triângulos invertidos, todas "já nas chaves".
+Os dois modelos oficiais desenham normal. Medida a espessura de cada dobra (altura do triângulo
+virado):
+
+- **Peça afinando até virar linha** (olho branco e pálpebra ao piscar, mecha de cabelo na ponta):
+  dobras de 0,3 a 1,8 px. Não se vê nada. Viraram **D05** (aviso).
+- **Dobra de verdade, posta pelo artista na chave** (braço ao mexer, até 120 px na Midori; cabelo
+  e fita na física; boca no formato): o artista vê isso ao editar a chave. Costuma ser de propósito
+  (o antebraço passa por cima). Ficou **D01 aviso**, com "já aparece numa chave: confira se é de
+  propósito".
+- **Erro** fica para a dobra que **só aparece entre chaves ou na soma de parâmetros**, que ninguém
+  viu ao editar. Na Aka sobram 4: uma mecha da franja com a cabeça virada e a física no canto, o
+  braço direito com a manga, e duas mechas de trás entre chaves da física. A Midori fica sem erro.
+
+O caso sintético do cúbico usa agora uma peça 10× maior: no quadrado de 20 px, a passada do cúbico
+dá uma dobra de menos de 2 px e seria D05. Novo caso conferido: piscar que fecha a peça dá só D05.
+
+Tempo (container, Python puro), antes → depois:
+
+| | Aka | Midori |
+|---|---|---|
+| H04 (modelo inteiro) | 10,5 s → 6,0 s | 22,7 s → 11,4 s |
+| Assistente H06 | 121 s → 50 s | 74 s → 41 s |
+
+O tempo ia em copiar o modelo inteiro a cada passo da busca da H05 e em medir de novo o nó inteiro.
+Agora a busca copia só o caminho até as duas ligações e mede só as poses que usam esses parâmetros
+(o resto do nó já foi conferido limpo). A forma de repouso de cada triângulo é calculada uma vez por
+peça. Os resultados não mudaram.
 
 ## Falta (para a etapa real)
 
