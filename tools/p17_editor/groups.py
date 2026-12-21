@@ -54,6 +54,11 @@ def colored_pair(kind):
 
     blue = Image.new("RGBA", (side, side), (0, 0, 255, 255))
     red = Image.new("RGBA", blue.size, (255, 0, 0, 128))
+    if kind == "background-only":
+        return make_psd([part("Background", Image.new("RGBA", blue.size, (40,40,40,255)))], side, side)
+    edge = kind in ("middle-edge", "middle-edge-ref")
+    if edge:
+        kind = kind.replace("-edge", "")
     foreground = []
     if kind in ("soft-overlay", "soft-overlay-offset", "overlay-only", "middle", "middle-ref"):
         # Independent layers above the masked folder. They overlap each
@@ -100,7 +105,14 @@ def colored_pair(kind):
             fade = record, pack("H", 0) + bytes(range(64,192))*side
             def solid(name, color):
                 return part(name, Image.new("RGBA", blue.size, color))
-            return make_psd([solid("Background", (40, 40, 40, 255)), divider, divider,
+            # Separate the filtered edge of the background texture from
+            # the moving silhouettes. Also keep the original coincident
+            # edges as a full-frame comparison against the reference.
+            margin = 0 if edge else 16
+            width = side + 2*margin
+            bg, _ = make_layer("Background", left=-margin, top=-margin, width=width, height=width)
+            rgba = b"".join(pack("H", 0) + bytes([v])*(width*width) for v in (40,40,40,255))
+            return make_psd([(bg, rgba), divider, divider,
                 solid("Yellow", "yellow"), part("Blue", blue), hole("Back", 47, 60, 16),
                 divider, solid("Green", "lime"), part("Red", red), hole("Group", 38, 66, 27),
                 fade, *foreground], side, side)
@@ -694,23 +706,32 @@ def check_groups(root, exe):
                 raise RuntimeError("Movimento não revelou as peças de baixo.")
             print("soft-check", case, len(levels), "levels, 7 exact frames", flush=True)
             return dict(levels=len(levels), exact_frames=7)
-        if case in ("middle", "middle-ref"):
+        if case in ("middle", "middle-ref", "middle-edge", "middle-edge-ref"):
             if not {"/Background", "/Band", "/Stripe", "/Outer/Group/Máscara PSD",
                     "/Outer/Back/Máscara PSD"} <= set(nodes):
                 raise RuntimeError("Recortes dinâmicos ou camadas externas ausentes.")
-            if case == "middle-ref":
+            if case.endswith("-ref"):
                 return
             suffixes = ("", "-again", "-front", "-hidden", "-back", "-reset", "-both")
             for suffix in suffixes:
-                if (root/(case+suffix+".rgba")).read_bytes() != (root/("middle-ref"+suffix+".rgba")).read_bytes():
+                if (root/(case+suffix+".rgba")).read_bytes() != (root/(case+"-ref"+suffix+".rgba")).read_bytes():
                     raise RuntimeError(f"Recorte de pasta intermediária divergente em {suffix}.")
             changed = []
             for a, b in (("again", "front"), ("hidden", "back")):
                 before = frame(root/(case+"-"+a+".rgba"))
                 after = frame(root/(case+"-"+b+".rgba"))
                 changed.append(int(np.count_nonzero(np.any(before != after, axis=2))))
-                if not np.array_equal(before[:,:,3], after[:,:,3]):
+                delta = before[:,:,3] != after[:,:,3]
+                print("middle-alpha", case, b, int(delta.sum()), flush=True)
+                # On a fully opaque background every alpha must remain
+                # unchanged. At filtered texture borders a moving piece
+                # can cover more of a partially transparent edge texel.
+                if case == "middle" and delta.any():
                     raise RuntimeError("O movimento alterou a opacidade do fundo.")
+                if case == "middle-edge":
+                    alpha = frame(root/"background-only.rgba")[:,:,3]
+                    if np.any(delta & ((alpha == 255) | (alpha == 0))):
+                        raise RuntimeError("Variação fora da borda filtrada do fundo.")
             if min(changed) < 100 or original[h//2,w//2].tolist() != [0,255,255,255]:
                 raise RuntimeError("Movimento ausente ou primeiro plano alterado.")
             print("middle-check", len(suffixes), changed, flush=True)
@@ -780,6 +801,12 @@ def check_groups(root, exe):
     soft = check_independent("soft")
     check_independent("middle-ref")
     soft["middle"] = check_independent("middle")
+    (root/"background-only.psd").write_bytes(colored_pair("background-only"))
+    steps = [load("background-only"), *capture("background-only")]
+    if not all(r["ok"] for r in execute("background-reference", steps)):
+        raise RuntimeError("Falha ao obter o fundo isolado.")
+    check_independent("middle-edge-ref")
+    soft["middle_edge"] = check_independent("middle-edge")
     check_independent("soft-shared-ref")
     soft["shared"] = check_independent("soft-shared")
     check_independent("soft-base")
