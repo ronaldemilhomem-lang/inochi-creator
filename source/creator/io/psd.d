@@ -454,9 +454,15 @@ private void alignToRoot(RasterMask plane, RasterMask root) {
     import std.algorithm.comparison : min, max;
     auto a = plane.rect;
     auto b = root.rect;
-    if (a.left == b.left && a.top == b.top && a.right == b.right && a.bottom == b.bottom)
+    if (a.left == b.left && a.top == b.top && a.right == b.right && a.bottom == b.bottom) {
+        // The final fade has no geometry outside the root. Clip there even
+        // if the original child was fully visible beyond its own bounds.
+        plane.rect.defaultColor = 0;
         return;
+    }
     auto aligned = new ubyte[root.coverage.length];
+    // Inside the root but outside the child, preserve the PSD background.
+    if (a.defaultColor) aligned[] = a.defaultColor;
     int left = max(a.left, b.left), right = min(a.right, b.right);
     int top = max(a.top, b.top), bottom = min(a.bottom, b.bottom);
     if (left < right && top < bottom) {
@@ -778,8 +784,9 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                 foreach (piece; sub.children)
                     if (piece.isLayerGroup) return false;
                 auto m = sub.psdLayerRef.layerMask[0];
-                if (m.defaultColor) return false;
-                if (m.left != rect.left || m.right != rect.right ||
+                // White exteriors may overlap anywhere inside the parent.
+                // Normalize them only when the root can fade in isolation.
+                if (m.defaultColor || m.left != rect.left || m.right != rect.right ||
                     m.top != rect.top || m.bottom != rect.bottom) needsAlignment = true;
             }
             // DestinationIn must not touch unrelated layers. The padded
