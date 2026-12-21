@@ -604,8 +604,11 @@ private void attachCoverage(Node surface, RasterMask plane, vec2i center, string
     field.blendingMode = white ? BlendMode.SliceFromLower : BlendMode.DestinationIn;
     field.localTransform.translation = vec3(
         (m.left + w/2) - center.x, (m.top + h/2) - center.y, 0);
-    // PSD layer indices are positive after conversion and limited to 4096.
-    field.zSort = -1;
+    // A scene-level fade occupies the folder's own PSD slot. Its children
+    // draw first (larger Z), then the fade, then any foreground siblings.
+    // Reparenting preserves this absolute Z. Local masks stay last inside
+    // their composite, where they cannot affect other folders.
+    field.zSort = plane.finalFade ? surface.zSortNoOffset : -1;
     field.reparent(surface, 0);
     if (target !is null) {
         // Hidden in the color pass. The mask pass draws this stationary
@@ -790,10 +793,10 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                 if (m.defaultColor || m.left != rect.left || m.right != rect.right ||
                     m.top != rect.top || m.bottom != rect.bottom) needsAlignment = true;
             }
-            // DestinationIn must not touch unrelated layers. The padded
-            // budget above also bounds all child planes after alignment.
-            bool isolated = layers.length == 1 && layers[0] is group;
-            if (needsAlignment && isolated) {
+            // Layout is front-to-back. DestinationIn is safe only at the
+            // bottom of the scene, even if a background is initially hidden.
+            bool bottommost = layers[$-1] is group;
+            if (needsAlignment && bottommost) {
                 outer.finalFade = true;
                 return false;
             }
@@ -812,7 +815,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                             parent[i+dy] == 255 && parent[j+dy] == 255) continue;
                         if (!(pixels[i] | pixels[j] | pixels[i+dy] | pixels[j+dy])) continue;
                         if (occupied[i]) {
-                            outer.finalFade = isolated;
+                            outer.finalFade = bottommost;
                             return false;
                         }
                         occupied[i] = true;

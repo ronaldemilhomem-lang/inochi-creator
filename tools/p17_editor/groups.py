@@ -54,9 +54,20 @@ def colored_pair(kind):
 
     blue = Image.new("RGBA", (side, side), (0, 0, 255, 255))
     red = Image.new("RGBA", blue.size, (255, 0, 0, 128))
+    foreground = []
+    if kind in ("soft-overlay", "soft-overlay-offset", "overlay-only"):
+        # Independent layers above the masked folder. They overlap each
+        # other and the two animated pieces at different alpha levels.
+        band = Image.new("RGBA", blue.size)
+        band.paste((255, 0, 255, 96), (0, 30, 128, 88))
+        stripe = Image.new("RGBA", blue.size)
+        stripe.paste((0, 255, 255, 255), (55, 0, 73, 128))
+        foreground = [part("Band", band), part("Stripe", stripe)]
+        if kind == "overlay-only":
+            return make_psd(foreground, side, side)
     aligned_case = kind in ALIGNED_REFERENCES or kind in ALIGNED_REFERENCES.values()
     shared = kind in ("soft-shared", "soft-shared-ref", "soft-shared-conflict")
-    if shared or aligned_case or kind in ("independent", "clipped", "partial", "separate", "overlapping", "rings",
+    if foreground or shared or aligned_case or kind in ("independent", "clipped", "partial", "separate", "overlapping", "rings",
                                 "soft", "soft-ref", "soft-conflict", "soft-base", "soft-slope", "soft-external"):
         # Opposite exteriors and different opacities. Neither rectangle
         # may follow its piece when the two siblings move independently.
@@ -107,11 +118,12 @@ def colored_pair(kind):
             front = ramp(lambda x: (x-47)*8)
             if kind == "soft-slope":
                 fade = ramp(lambda x: 64+x)
-            if kind in ("soft-conflict", "soft-external", "soft-shared-conflict"):
+            if foreground or kind in ("soft-conflict", "soft-external", "soft-shared-conflict"):
                 fade = Image.new("L", (128, 128), 128)
             def group(name, image):
                 left, outside = 0, 0
-                if shared and kind != "soft-shared-ref" and name != "Outer":
+                cropped = kind in ("soft-shared", "soft-shared-conflict", "soft-overlay-offset")
+                if cropped and name != "Outer":
                     # Omit fully visible strips on opposite sides. The PSD
                     # background byte restores them in document coordinates.
                     left, right = (16, 128) if name == "Back" else (0, 110)
@@ -130,7 +142,7 @@ def colored_pair(kind):
             extra = [part("Background", green)] if shared or kind == "soft-external" else []
             return make_psd([*extra, divider, divider, part("Yellow", yellow), part("Blue", blue),
                              group("Back", back), divider, part("Green", green), part("Red", red),
-                             group("Group", front), outer], side, side)
+                             group("Group", front), outer, *foreground], side, side)
         if kind == "rings":
             # The front ring covers part of the back ring. Both masks
             # start with zero and have a hole through the center.
@@ -583,6 +595,27 @@ def check_groups(root, exe):
                 raise RuntimeError("Movimento ou sobreposição parcial ausente.")
             print("offset-gradient-check", case, len(suffixes), changed, flush=True)
             return dict(exact_frames=len(suffixes), changed_pixels=changed)
+        if case in ("soft-overlay", "soft-overlay-offset"):
+            if not {"/Band", "/Stripe", "/Outer/Máscara PSD"} <= set(nodes):
+                raise RuntimeError("Máscara dinâmica ou camadas superiores ausentes.")
+            # Render the foreground separately. Source-over in premultiplied
+            # RGBA must match drawing it after the isolated folder's fade.
+            top = frame(root/"overlay-only.rgba").astype(np.int32)
+            if not all(np.count_nonzero(top[:,:,3] == a) > 100 for a in (96, 255)):
+                raise RuntimeError("Referência sem as duas opacidades de primeiro plano.")
+            errors = []
+            for suffix in ("", "-again", "-front", "-hidden", "-back", "-reset", "-both"):
+                base = frame(root/("soft-conflict"+suffix+".rgba")).astype(np.int32)
+                target = top + (base * (255-top[:,:,3:4]) + 127)//255
+                actual = frame(root/(case+suffix+".rgba"))
+                errors.append(int(np.max(np.abs(actual-target))))
+                if case == "soft-overlay-offset" and not np.array_equal(
+                        actual, frame(root/("soft-overlay"+suffix+".rgba"))):
+                    raise RuntimeError(f"Máscaras deslocadas divergentes em {suffix}.")
+            print("foreground-check", case, errors, flush=True)
+            if max(errors) > 2:
+                raise RuntimeError("A máscara alterou a composição em primeiro plano.")
+            return errors
         if case in ("soft-base", "soft-conflict", "soft-slope"):
             if case == "soft-base":
                 return
@@ -705,6 +738,12 @@ def check_groups(root, exe):
     soft["shared"] = check_independent("soft-shared")
     check_independent("soft-base")
     soft["fade_errors"] = check_independent("soft-conflict")
+    (root/"overlay-only.psd").write_bytes(colored_pair("overlay-only"))
+    steps = [load("overlay-only"), *capture("overlay-only")]
+    if not all(r["ok"] for r in execute("overlay-reference", steps)):
+        raise RuntimeError("Falha ao importar o primeiro plano de referência.")
+    soft["foreground"] = check_independent("soft-overlay")
+    soft["foreground_offset"] = check_independent("soft-overlay-offset")
     soft["slope_center_errors"] = check_independent("soft-slope")
     for case, reference in ALIGNED_REFERENCES.items():
         check_independent(reference)
