@@ -827,17 +827,29 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
 
         bool canClipPieces(IncPSDLayer group, RasterMask outer) {
             if (group.children.length < 2 || !outer.coverage.length) return false;
+            ubyte[] scratch;
             foreach (sub; group.children) {
                 if (!sub.isLayerGroup || !sub.children.length || !sub.psdLayerRef.layerMask.length ||
                     (sub.psdLayerRef.flags & LayerFlags.Visible) != 0) return false;
                 foreach (piece; sub.children)
                     if (piece.isLayerGroup) return false;
                 auto mask = probe(sub);
-                if (mask.rect.defaultColor != 0 || !mask.coverage.length) return false;
+                if (!mask.coverage.length) return false;
+                auto pixels = mask.coverage;
+                if (mask.rect.defaultColor) {
+                    // A black parent bounds a white-exterior stencil. Keep
+                    // the existing bottom-folder fade and bound all copies.
+                    auto r = outer.rect;
+                    if (r.defaultColor || layers[$-1] is group ||
+                        (cast(ulong)(r.right-r.left)+2)*(r.bottom-r.top+2) >
+                            64_000_000 / group.children.length) return false;
+                    // Probe without mutating a mask needed by the fallback.
+                    pixels = coverageOnRoot(mask, outer, scratch);
+                }
                 // Stencil represents the shape, opacity represents the one
                 // nonzero level. A fractional level must not be distributed
                 // over multiple pieces that can overlap after animation.
-                foreach (v; mask.coverage) {
+                foreach (v; pixels) {
                     if (v == 0) continue;
                     if (mask.stencilLevel && v != mask.stencilLevel) return false;
                     mask.stencilLevel = v;
@@ -871,8 +883,10 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                     } else live = liveOpacity(layer, plane);
                 }
                 else if (parents.length == 1) {
-                    if (parents[0].clipPieces) plane.pieceStencil = plane.spatial = true;
-                    else if (parents[0].finalFade) {
+                    if (parents[0].clipPieces) {
+                        if (plane.rect.defaultColor) alignToRoot(plane, parents[0]);
+                        plane.pieceStencil = plane.spatial = true;
+                    } else if (parents[0].finalFade) {
                         alignToRoot(plane, parents[0]);
                         plane.spatial = true;
                         live = plane.opacity / 255.0f;

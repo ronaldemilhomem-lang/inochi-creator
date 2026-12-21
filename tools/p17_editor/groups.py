@@ -55,7 +55,7 @@ def colored_pair(kind):
     blue = Image.new("RGBA", (side, side), (0, 0, 255, 255))
     red = Image.new("RGBA", blue.size, (255, 0, 0, 128))
     foreground = []
-    if kind in ("soft-overlay", "soft-overlay-offset", "overlay-only"):
+    if kind in ("soft-overlay", "soft-overlay-offset", "overlay-only", "middle", "middle-ref"):
         # Independent layers above the masked folder. They overlap each
         # other and the two animated pieces at different alpha levels.
         band = Image.new("RGBA", blue.size)
@@ -81,6 +81,29 @@ def colored_pair(kind):
         divider = make_layer("Divider", kind=3, width=0, height=0)
         red.putalpha(255)
         outer = make_layer("Outer", kind=1, width=0, height=0)
+        if kind in ("middle", "middle-ref"):
+            # Both holes overlap on the left, where the back piece moves.
+            # The reference stores full-size black-exterior stencil planes.
+            def hole(name, x, y, radius):
+                mask = Image.new("L", blue.size, 255)
+                from PIL import ImageDraw
+                box = (x-radius, y-radius, x+radius, y+radius)
+                ImageDraw.Draw(mask).ellipse(box, fill=0)
+                left = top = outside = 0
+                if kind == "middle":
+                    left, top, right, bottom = box
+                    mask = mask.crop((left, top, right+1, bottom+1))
+                    outside = 255
+                record, _ = folder(name, left, 255, 0, outside, mask.width, top, mask.height)
+                return record, pack("H", 0) + mask.tobytes()
+            record, _ = folder("Outer", 0, 255, 0, 0, side)
+            fade = record, pack("H", 0) + bytes(range(64,192))*side
+            def solid(name, color):
+                return part(name, Image.new("RGBA", blue.size, color))
+            return make_psd([solid("Background", (40, 40, 40, 255)), divider, divider,
+                solid("Yellow", "yellow"), part("Blue", blue), hole("Back", 47, 60, 16),
+                divider, solid("Green", "lime"), part("Red", red), hole("Group", 38, 66, 27),
+                fade, *foreground], side, side)
         if kind.startswith("soft"):
             if aligned_case:
                 # The reference uses Pillow to place both masks on the
@@ -671,6 +694,27 @@ def check_groups(root, exe):
                 raise RuntimeError("Movimento não revelou as peças de baixo.")
             print("soft-check", case, len(levels), "levels, 7 exact frames", flush=True)
             return dict(levels=len(levels), exact_frames=7)
+        if case in ("middle", "middle-ref"):
+            if not {"/Background", "/Band", "/Stripe", "/Outer/Group/Máscara PSD",
+                    "/Outer/Back/Máscara PSD"} <= set(nodes):
+                raise RuntimeError("Recortes dinâmicos ou camadas externas ausentes.")
+            if case == "middle-ref":
+                return
+            suffixes = ("", "-again", "-front", "-hidden", "-back", "-reset", "-both")
+            for suffix in suffixes:
+                if (root/(case+suffix+".rgba")).read_bytes() != (root/("middle-ref"+suffix+".rgba")).read_bytes():
+                    raise RuntimeError(f"Recorte de pasta intermediária divergente em {suffix}.")
+            changed = []
+            for a, b in (("again", "front"), ("hidden", "back")):
+                before = frame(root/(case+"-"+a+".rgba"))
+                after = frame(root/(case+"-"+b+".rgba"))
+                changed.append(int(np.count_nonzero(np.any(before != after, axis=2))))
+                if not np.array_equal(before[:,:,3], after[:,:,3]):
+                    raise RuntimeError("O movimento alterou a opacidade do fundo.")
+            if min(changed) < 100 or original[h//2,w//2].tolist() != [0,255,255,255]:
+                raise RuntimeError("Movimento ausente ou primeiro plano alterado.")
+            print("middle-check", len(suffixes), changed, flush=True)
+            return dict(exact_frames=len(suffixes), changed_pixels=changed)
         if case == "rings":
             if not {"/Outer/Group/Green", "/Outer/Back/Yellow"} <= set(nodes):
                 raise RuntimeError("Peças inferiores ausentes.")
@@ -734,6 +778,8 @@ def check_groups(root, exe):
     rings = check_independent("rings")
     check_independent("soft-ref")
     soft = check_independent("soft")
+    check_independent("middle-ref")
+    soft["middle"] = check_independent("middle")
     check_independent("soft-shared-ref")
     soft["shared"] = check_independent("soft-shared")
     check_independent("soft-base")
