@@ -413,8 +413,7 @@ private bool canDistributeClip(IncPSDLayer layer, RasterMask plane) {
     foreach (child; layer.children) {
         if (!child.isLayerGroup || !child.psdLayerRef.layerMask.length ||
             !child.children.length) return false;
-        foreach (piece; child.children)
-            if (piece.isLayerGroup) return false;
+        if (!sharedSurface(child)) return false;
     }
     bool fractional = plane.opacity != 255;
     foreach (value; plane.coverage) {
@@ -483,8 +482,7 @@ private float pairedOpacity(IncPSDLayer layer, RasterMask outer, RasterMask inne
     if (layer.parent is null || (layer.parent.children.length != 1 && !outer.distributeClip) ||
         !layer.parent.psdLayerRef.layerMask.length || !layer.children.length ||
         !outer.coverage.length || !inner.coverage.length) return -1;
-    foreach (piece; layer.children)
-        if (piece.isLayerGroup) return -1;
+    if (!sharedSurface(layer)) return -1;
     auto a = outer.rect;
     auto b = inner.rect;
     import std.algorithm.comparison : min, max;
@@ -786,8 +784,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
             foreach (sub; group.children) {
                 if (!sub.isLayerGroup || !sub.children.length || !sub.psdLayerRef.layerMask.length)
                     return false;
-                foreach (piece; sub.children)
-                    if (piece.isLayerGroup) return false;
+                if (!sharedSurface(sub)) return false;
                 auto m = sub.psdLayerRef.layerMask[0];
                 // White exteriors may overlap anywhere inside the parent.
                 if (m.defaultColor || m.left != rect.left || m.right != rect.right ||
@@ -840,8 +837,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
             foreach (i, sub; group.children) {
                 if (!sub.isLayerGroup || !sub.children.length || !sub.psdLayerRef.layerMask.length)
                     return false;
-                foreach (piece; sub.children)
-                    if (piece.isLayerGroup) return false;
+                if (!sharedSurface(sub)) return false;
                 auto m = sub.psdLayerRef.layerMask[0];
                 if (m.defaultColor) return false;
                 if (!i) bounds = m;
@@ -870,6 +866,8 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
             foreach (sub; group.children) {
                 if (!sub.isLayerGroup || !sub.children.length || !sub.psdLayerRef.layerMask.length ||
                     (sub.psdLayerRef.flags & LayerFlags.Visible) != 0) return false;
+                // The stencil is attached to a direct piece sibling. Do not
+                // anchor it inside a nested folder that can move separately.
                 foreach (piece; sub.children)
                     if (piece.isLayerGroup) return false;
                 auto mask = probe(sub);

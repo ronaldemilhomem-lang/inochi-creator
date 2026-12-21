@@ -56,6 +56,12 @@ def colored_pair(kind):
     red = Image.new("RGBA", blue.size, (255, 0, 0, 128))
     if kind == "background-only":
         return make_psd([part("Background", Image.new("RGBA", blue.size, (40,40,40,255)))], side, side)
+    attenuated = kind == "deep-attenuated"
+    if attenuated:
+        kind = "deep-soft-conflict"
+    deep = kind.startswith("deep-")
+    if deep:
+        kind = kind.removeprefix("deep-")
     edge = kind in ("middle-edge", "middle-edge-ref")
     if edge:
         kind = kind.replace("-edge", "")
@@ -195,8 +201,20 @@ def colored_pair(kind):
             green = Image.new("RGBA", blue.size, (0, 255, 0, 255))
             yellow = Image.new("RGBA", blue.size, (255, 255, 0, 255))
             extra = [part("Background", green)] if shared or kind == "soft-external" else []
-            return make_psd([*extra, divider, divider, part("Yellow", yellow), part("Blue", blue),
-                             group("Back", back), divider, part("Green", green), part("Red", red),
+            def pieces(lower, moving):
+                if not deep:
+                    return [lower, moving]
+                # Preserve the flat draw order while moving one piece inside
+                # Front and exposing a second piece two folders deeper.
+                def folder_tag(name):
+                    record, channels = make_layer(name, kind=1, width=0, height=0)
+                    if attenuated and name == "Detail":
+                        record = bytearray(record)
+                        record[record.index(b"8BIMnorm")+8] = 128
+                    return bytes(record), channels
+                return [divider, divider, lower, folder_tag("Detail"), moving, folder_tag("Front")]
+            return make_psd([*extra, divider, divider, *pieces(part("Yellow", yellow), part("Blue", blue)),
+                             group("Back", back), divider, *pieces(part("Green", green), part("Red", red)),
                              group("Group", front), outer, *foreground], side, side)
         if kind == "rings":
             # The front ring covers part of the back ring. Both masks
@@ -619,7 +637,13 @@ def check_groups(root, exe):
         if not all(r["ok"] for r in execute(case+"-import", steps)):
             raise RuntimeError("Falha na importação de grupos independentes.")
         nodes = read(case)
-        if not {"/Outer/Back/Blue", "/Outer/Group/Red"} <= set(nodes):
+        if case.startswith("deep-"):
+            for group, moving, lower in (("Back", "Blue", "Yellow"), ("Group", "Red", "Green")):
+                base = "/Outer/" + group
+                required = {base+"/Front/"+moving, base+"/Front/Detail/"+lower, base+"/Máscara PSD"}
+                if not required <= set(nodes):
+                    raise RuntimeError(f"Hierarquia ou máscara ausente em {case}: {required-set(nodes)}")
+        elif not {"/Outer/Back/Blue", "/Outer/Group/Red"} <= set(nodes):
             raise RuntimeError("Subgrupos independentes perdidos.")
         steps = [dict(acao="abrir", arquivo=str(root/(case+".inx"))), *capture(case+"-again")]
         changes = [("front", False, 64, True), ("hidden", False, 0, False),
@@ -635,6 +659,14 @@ def check_groups(root, exe):
         for label in ("again", "both"):
             if not np.array_equal(original, frame(root/(case+"-"+label+".rgba"))):
                 raise RuntimeError("Divergência ao reabrir ou restaurar os subgrupos.")
+        if case.startswith("deep-"):
+            reference = case.removeprefix("deep-")
+            suffixes = ("", "-again", "-front", "-hidden", "-back", "-reset", "-both")
+            for suffix in suffixes:
+                if (root/(case+suffix+".rgba")).read_bytes() != (root/(reference+suffix+".rgba")).read_bytes():
+                    raise RuntimeError(f"Composição de quatro níveis divergente em {case}{suffix}.")
+            print("deep-check", case, len(suffixes), "exact", flush=True)
+            return len(suffixes)
         if case in ALIGNED_REFERENCES.values():
             return
         if case in ALIGNED_REFERENCES:
@@ -890,6 +922,17 @@ def check_groups(root, exe):
     soft["fade_errors"] = check_independent("soft-conflict")
     soft["uniform_frames"] = check_independent("soft-opacity")
     soft["opacity_overlap"] = check_independent("overlap-opacity")
+    blocked = "deep-attenuated"
+    (root/(blocked+".psd")).write_bytes(colored_pair(blocked))
+    if not all(r["ok"] for r in execute(blocked+"-import", [load(blocked), save(blocked)])):
+        raise RuntimeError("Falha com opacidade própria na pasta interna.")
+    paths = read(blocked)
+    if ("/Outer/Back/Front/Detail/Yellow" not in paths
+            or any(path.endswith("/Máscara PSD") for path in paths)):
+        raise RuntimeError("Opacidade interna tratada como pasta neutra.")
+    print("deep-opacity-check", "fallback", flush=True)
+    soft["deep"] = {name: check_independent("deep-"+name)
+                    for name in ("soft-conflict", "soft-opacity", "soft-shared")}
     (root/"overlay-only.psd").write_bytes(colored_pair("overlay-only"))
     steps = [load("overlay-only"), *capture("overlay-only")]
     if not all(r["ok"] for r in execute("overlay-reference", steps)):
