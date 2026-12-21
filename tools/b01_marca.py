@@ -179,7 +179,8 @@ def main(argv: list[str] | None = None) -> int:
         hashes = gerar(SAIDA)
         antigo = json.loads(manifesto.read_text(encoding="utf-8")) if manifesto.is_file() else {}
         doc = {"etapa": "B01", "estado": antigo.get("estado", "rascunho aguardando aprovação do dono (U01)"),
-               "aprovacao_dono": antigo.get("aprovacao_dono"), "nome": NOME,
+               "aprovacao_dono": antigo.get("aprovacao_dono"),
+               "cores_da_interface": antigo.get("cores_da_interface"), "nome": NOME,
                "paleta": {"fundo": "#1E2230", "verde": "#19B3A6", "coral": "#FF6F61", "claro": "#F4F1EA",
                           "amarelo": "#FFC43D"},
                "fonte": "res/NotoSans-Regular.ttf (OFL-1.1)", "pillow": Image.__version__,

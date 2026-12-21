@@ -5,7 +5,7 @@
   "data": "2026-12-21T02:45Z",
   "o_que": "logo (icon.png, logo.png, logo_256.png, inochivtuber.ico)",
   "palavras": "aprovado",
-  "falta": "nome e paleta não foram perguntados à parte"
+  "falta": "nome não foi perguntado à parte"
  },
  "nome": "InochiVTuber",
  "paleta": {
@@ -40,5 +40,10 @@
   "ui-info.png": "03fc2baeda87fb13a7b39f98476b05a73581d4fcb0c7c0df473d6e5f4399471b",
   "ui-mascote.png": "dd3aaa202d1f26209134987f3fc6c281b535105e7bbd70423bd671503c10d651",
   "ui-warning.png": "0bb74883109e889978f5e4e3600a30d4bc8177358af01ec271afed9bda076e8d"
+ },
+ "cores_da_interface": {
+  "decisao": "manter as cores padrão do app (tema atual do editor); a paleta acima vale só para o logo e os ícones da marca",
+  "data": "2026-12-21T13:30Z",
+  "palavras": "mantenha a normas de cores padrão do app"
  }
 }
