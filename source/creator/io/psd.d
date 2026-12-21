@@ -811,6 +811,10 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                     int dy = y+1 < h ? w : 0;
                     foreach (x; 0 .. w) {
                         int i = y*w+x, j = x+1 < w ? i+1 : i;
+                        // Overlap is invisible only when the entire filtered
+                        // footprint is transparent. A single nonzero neighbor
+                        // can still mix both subgroups at the boundary.
+                        if (!(parent[i] | parent[j] | parent[i+dy] | parent[j+dy])) continue;
                         if (outer.opacity == 255 && parent[i] == 255 && parent[j] == 255 &&
                             parent[i+dy] == 255 && parent[j+dy] == 255) continue;
                         if (!(pixels[i] | pixels[j] | pixels[i+dy] | pixels[j+dy])) continue;

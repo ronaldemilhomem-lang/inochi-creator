@@ -59,8 +59,9 @@ def colored_pair(kind):
     edge = kind in ("middle-edge", "middle-edge-ref")
     if edge:
         kind = kind.replace("-edge", "")
+    gap = kind in ("soft-gap", "soft-gap-ref", "soft-gap-edge")
     foreground = []
-    if kind in ("soft-overlay", "soft-overlay-offset", "overlay-only", "middle", "middle-ref"):
+    if gap or kind in ("soft-overlay", "soft-overlay-offset", "overlay-only", "middle", "middle-ref"):
         # Independent layers above the masked folder. They overlap each
         # other and the two animated pieces at different alpha levels.
         band = Image.new("RGBA", blue.size)
@@ -71,7 +72,7 @@ def colored_pair(kind):
         if kind == "overlay-only":
             return make_psd(foreground, side, side)
     aligned_case = kind in ALIGNED_REFERENCES or kind in ALIGNED_REFERENCES.values()
-    shared = kind in ("soft-shared", "soft-shared-ref", "soft-shared-conflict")
+    shared = gap or kind in ("soft-shared", "soft-shared-ref", "soft-shared-conflict")
     if foreground or shared or aligned_case or kind in ("independent", "clipped", "partial", "separate", "overlapping", "rings",
                                 "soft", "soft-ref", "soft-conflict", "soft-base", "soft-slope", "soft-external"):
         # Opposite exteriors and different opacities. Neither rectangle
@@ -155,6 +156,14 @@ def colored_pair(kind):
                 fade = ramp(lambda x: 64+x)
             if foreground or kind in ("soft-conflict", "soft-external", "soft-shared-conflict"):
                 fade = Image.new("L", (128, 128), 128)
+            if gap:
+                # Both gradients contribute in columns 24..42. Bilinear
+                # sampling also touches columns 23 and 43.
+                back = ramp(lambda x: (43-x)*6)
+                front = ramp(lambda x: (x-23)*4)
+                fade = ramp(lambda x: max((23-x)*11, (x-43)*3))
+                if kind == "soft-gap-edge":
+                    fade.putpixel((23, 70), 128)
             def group(name, image):
                 left, outside = 0, 0
                 cropped = kind in ("soft-shared", "soft-shared-conflict", "soft-overlay-offset")
@@ -166,7 +175,13 @@ def colored_pair(kind):
                     outside = 255
                 record, _ = folder(name, left, 255, 255, outside, image.width)
                 return record, pack("H", 0) + image.tobytes()
-            if kind in ("soft-ref", "soft-shared-ref"):
+            if kind == "soft-gap-ref":
+                # Precompose independently, rounding each 8-bit product.
+                def product(mask):
+                    data = bytes(round(a*b/255) for a, b in zip(mask.tobytes(), fade.tobytes()))
+                    return Image.frombytes("L", mask.size, data)
+                back, front = product(back), product(front)
+            elif kind in ("soft-ref", "soft-shared-ref"):
                 # At the fading edges the active child is fully opaque.
                 back = ImageChops.multiply(back, fade)
                 front = ImageChops.multiply(front, fade)
@@ -680,6 +695,25 @@ def check_groups(root, exe):
             if not np.any(moved[:,:,1] > before[:,:,1]+10):
                 raise RuntimeError("O movimento não revelou a peça verde.")
             return errors
+        if case in ("soft-gap", "soft-gap-ref"):
+            if not {"/Outer/Back/Máscara PSD", "/Outer/Group/Máscara PSD",
+                    "/Background", "/Band", "/Stripe"} <= set(nodes):
+                raise RuntimeError("Degradês independentes ou camadas externas ausentes.")
+            if case.endswith("-ref"):
+                return
+            suffixes = ("", "-again", "-front", "-hidden", "-back", "-reset", "-both")
+            for suffix in suffixes:
+                if (root/(case+suffix+".rgba")).read_bytes() != (root/(case+"-ref"+suffix+".rgba")).read_bytes():
+                    raise RuntimeError(f"Sobreposição invisível divergente em {suffix}.")
+            changes = []
+            for a, b in (("again", "front"), ("hidden", "back")):
+                before = frame(root/(case+"-"+a+".rgba"))
+                after = frame(root/(case+"-"+b+".rgba"))
+                changes.append(int(np.count_nonzero(np.any(before != after, axis=2))))
+            if min(changes) < 100:
+                raise RuntimeError("Uma das peças móveis não alterou a imagem.")
+            print("gap-check", len(suffixes), changes, flush=True)
+            return dict(exact_frames=len(suffixes), changed_pixels=changes)
         if case in ("soft", "soft-ref", "soft-shared", "soft-shared-ref"):
             if not {"/Outer/Group/Green", "/Outer/Back/Yellow"} <= set(nodes):
                 raise RuntimeError("Subgrupo com degradê perdeu uma peça.")
@@ -799,6 +833,17 @@ def check_groups(root, exe):
     rings = check_independent("rings")
     check_independent("soft-ref")
     soft = check_independent("soft")
+    check_independent("soft-gap-ref")
+    soft["gap"] = check_independent("soft-gap")
+    edge = "soft-gap-edge"
+    (root/(edge+".psd")).write_bytes(colored_pair(edge))
+    if not all(r["ok"] for r in execute(edge+"-import", [load(edge), save(edge)])):
+        raise RuntimeError("Falha ao importar o limite semitransparente.")
+    boundary = read(edge)
+    if (not {"/Outer/Back/Blue", "/Outer/Group/Red"} <= set(boundary)
+            or any(key.endswith("/Máscara PSD") for key in boundary)):
+        raise RuntimeError("Um vizinho semitransparente permitiu distribuir a máscara.")
+    print("gap-edge-check", "fallback", flush=True)
     check_independent("middle-ref")
     soft["middle"] = check_independent("middle")
     (root/"background-only.psd").write_bytes(colored_pair("background-only"))
