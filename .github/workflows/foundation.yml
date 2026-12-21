@@ -767,17 +767,6 @@ jobs:
           }
           foreach ($f in 'q18-versoes.json', 'q18-atualizar.json') { if (Test-Path "artifacts/$f") { Write-Output "===== $f"; Get-Content "artifacts/$f" } }
           exit $rc
-      - name: Q10 (rascunho) - editor morto no meio de salvar e disco cheio, projeto original intacto
-        if: matrix.label == 'windows-fork' && success()
-        shell: pwsh
-        run: |
-          $out = Join-Path $env:SRC 'out'
-          python tools/q10_recuperacao.py matar --out-dir $out --modelo fixtures/example-models/Midori.inx --output artifacts/q10-matar.json
-          $rc = $LASTEXITCODE
-          python tools/q10_recuperacao.py disco-cheio --out-dir $out --modelo fixtures/example-models/Aka.inx --output artifacts/q10-disco-cheio.json
-          if ($LASTEXITCODE) { $rc = 1 }
-          foreach ($f in 'q10-matar.json', 'q10-disco-cheio.json') { if (Test-Path "artifacts/$f") { Write-Output "===== $f"; Get-Content "artifacts/$f" } }
-          exit $rc
       - name: Q14 (rascunho) - editor aberto vazio e com a Aka, com e sem internet, sem conexao para fora
         if: matrix.label == 'windows-fork' && success()
         shell: pwsh
@@ -1091,6 +1080,18 @@ jobs:
           name: InochiVTuber-p19-${{ github.sha }}
           path: artifacts/p19-medicao
           retention-days: 7
+      - name: Q10 (rascunho) - editor morto no meio de salvar e disco cheio, projeto original intacto
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          # depois da A06/P19: o editor de automacao ja foi compilado em out/
+          $out = Join-Path $env:SRC 'out'
+          python tools/q10_recuperacao.py matar --out-dir $out --modelo fixtures/example-models/Midori.inx --output artifacts/q10-matar.json
+          $rc = $LASTEXITCODE
+          python tools/q10_recuperacao.py disco-cheio --out-dir $out --modelo fixtures/example-models/Aka.inx --output artifacts/q10-disco-cheio.json
+          if ($LASTEXITCODE) { $rc = 1 }
+          foreach ($f in 'q10-matar.json', 'q10-disco-cheio.json') { if (Test-Path "artifacts/$f") { Write-Output "===== $f"; Get-Content "artifacts/$f" } }
+          exit $rc
       - name: Q13 - estresse do editor (rodada curta aqui; a pasta de 24 h vai para o dono)
         if: matrix.label == 'windows-fork' && success()
         shell: pwsh
