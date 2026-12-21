@@ -28,6 +28,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -47,6 +48,15 @@ PONTOS = (("swp_apareceu", 0.0), ("swp_25", 0.25), ("swp_50", 0.5), ("swp_75", 0
 
 def sha256(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def copiar(origem: Path, destino: Path) -> None:
+    """Cópia gravável: os modelos do CI ficam só-leitura (tools/fixtures.py) e copy2 levaria isso
+    junto; o editor não consegue trocar um arquivo só-leitura (e a Q10 mediria isso, não a queda)."""
+    if destino.exists():
+        os.chmod(destino, stat.S_IWRITE | stat.S_IREAD)
+    shutil.copyfile(origem, destino)
+    os.chmod(destino, stat.S_IWRITE | stat.S_IREAD)
 
 
 def resumo(p: Path) -> dict | None:
@@ -126,7 +136,7 @@ def matar(out_dir: Path, modelo: Path, limite=300.0) -> dict:
         swp = projeto.with_name(projeto.name + ".swp")
         original = sha256(modelo)
         # diagnóstico: onde salvar dá certo (pasta sem acento, pasta com acento, por cima do aberto)
-        shutil.copy2(modelo, projeto)
+        copiar(modelo, projeto)
         (work / "ascii").mkdir()
         alvos = {"pasta_sem_acento_novo": work / "ascii" / "novo.inx", "pasta_com_acento_novo": base / "outro nome.inx",
                  "por_cima_do_aberto": projeto}
@@ -143,7 +153,7 @@ def matar(out_dir: Path, modelo: Path, limite=300.0) -> dict:
         rel["diagnostico"]["editor_saida"] = _saida(work / "diag")
         (base / "outro nome.inx").unlink(missing_ok=True)
         # calibração: uma gravação inteira, sem matar (tamanho e tempo do .swp)
-        shutil.copy2(modelo, projeto)
+        copiar(modelo, projeto)
         swp.unlink(missing_ok=True)
         p, r = _rodar(app, work / "cal", _salvar(projeto))
         t0, visto, fim_swp = time.monotonic(), None, None
@@ -167,7 +177,7 @@ def matar(out_dir: Path, modelo: Path, limite=300.0) -> dict:
             erros.append(f"calibração: salvar sem matar falhou ou mudou o projeto ({resumo(projeto)})")
             return {**rel, "erros": erros, "resultado": "reprovado"}
         for nome, frac in PONTOS:
-            shutil.copy2(modelo, projeto)
+            copiar(modelo, projeto)
             swp.unlink(missing_ok=True)
             p, r = _rodar(app, work / f"r-{nome}", _salvar(projeto, [{"acao": "esperar_s", "segundos": 30}]))
             t0, morto, swp_bytes, viu = time.monotonic(), None, None, False
@@ -240,7 +250,7 @@ def disco_cheio(out_dir: Path, modelo: Path, mb=64, livre_mb=6, limite=300.0) ->
             base.mkdir()
             projeto = base / NOME
             swp = projeto.with_name(projeto.name + ".swp")
-            shutil.copy2(modelo, projeto)
+            copiar(modelo, projeto)
             original = sha256(projeto)
             enchimento = raiz / "enchimento.bin"
             sobra = shutil.disk_usage(raiz).free - livre_mb * 2 ** 20
