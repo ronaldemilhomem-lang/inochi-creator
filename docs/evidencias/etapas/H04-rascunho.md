@@ -85,7 +85,7 @@ Tempo (container, Python puro), antes → depois:
 O tempo ia em copiar o modelo inteiro a cada passo da busca da H05 e em medir de novo o nó inteiro.
 Agora a busca copia só o caminho até as duas ligações e mede só as poses que usam esses parâmetros
 (o resto do nó já foi conferido limpo). A forma de repouso de cada triângulo é calculada uma vez por
-peça. Os resultados não mudaram.
+peça. As contagens da H04 e o estado final do assistente não mudaram.
 
 ## Falta (para a etapa real)
 
