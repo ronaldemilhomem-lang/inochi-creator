@@ -1,0 +1,55 @@
+{
+ "schema_version": 1,
+ "etapa": "Q10",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "autosave-pelo-nome",
+   "arquivo": "source/creator/io/autosave.d",
+   "trecho": "string autosaveDir = buildPath(incGetAppConfigPath(), \"autosaves\", pathBaseName);",
+   "operacao": "A pasta das cópias automáticas e o aviso de \"fechou de repente\" usam só o NOME do projeto. Dois projetos chamados modelo.inx em pastas diferentes dividem as cópias: ao abrir um, o editor pode oferecer restaurar a cópia do outro, e a limpeza das antigas apaga cópias do outro.",
+   "prioridade": "alta",
+   "proposta": "pasta das cópias pelo caminho completo (hash do caminho absoluto), com o caminho original gravado ao lado para conferir antes de restaurar"
+  },
+  {
+   "id": "autosave-apaga-antes-de-salvar",
+   "arquivo": "source/creator/io/autosave.d",
+   "trecho": "std.file.remove(entries[0]);",
+   "operacao": "A cópia automática apaga a mais antiga ANTES de saber se a nova vai dar certo, e cria o aviso de \"fechou de repente\" mesmo se ela falhou. Com o disco cheio e o limite em 1 cópia, sobra zero cópia e um aviso apontando para nada.",
+   "prioridade": "alta",
+   "proposta": "salvar a nova primeiro, só apagar a antiga e criar o aviso se a nova deu certo (incSaveProject já devolve true/false)"
+  },
+  {
+   "id": "restaurar-sem-copia-cai",
+   "arquivo": "source/creator/windows/autosave.d",
+   "trecho": "incOpenProject(projectPath, entries[$-1]);",
+   "operacao": "Restaurar pega o último item da listagem da pasta. Sem nenhuma cópia (o caso acima, ou a pessoa limpou a pasta) o índice estoura e o editor cai. Com cópias, a ordem da listagem não é por data (no Linux é qualquer ordem): pode restaurar uma cópia velha.",
+   "prioridade": "alta",
+   "proposta": "ordenar pelo carimbo de tempo do nome; sem cópia, dizer isso e abrir o projeto salvo"
+  },
+  {
+   "id": "sem-gravar-no-disco-antes-de-trocar",
+   "arquivo": "source/creator/package.d",
+   "trecho": "rename(swapPath, finalPath);",
+   "operacao": "Salvar escreve um .swp e troca pelo projeto, o que protege contra o editor cair no meio. Mas não manda o Windows gravar o .swp no disco antes da troca (FlushFileBuffers). Se a energia cair logo depois, o projeto pode ficar com o tamanho certo e conteúdo zerado.",
+   "prioridade": "média",
+   "proposta": "FlushFileBuffers no .swp antes do rename (fsync no Linux), e MoveFileEx com MOVEFILE_WRITE_THROUGH"
+  },
+  {
+   "id": "swp-fica-depois-de-falhar",
+   "arquivo": "source/creator/package.d",
+   "trecho": "inWriteINPPuppet(incActivePuppet(), swapPath);",
+   "operacao": "Se a gravação falha (disco cheio, pasta sem permissão), o .swp pela metade fica ao lado do projeto ocupando espaço; a pessoa não sabe o que é.",
+   "prioridade": "baixa",
+   "proposta": "apagar o .swp quando a gravação falha"
+  },
+  {
+   "id": "autosave-trava-a-live",
+   "arquivo": "source/app.d",
+   "trecho": "incCheckAutosave();",
+   "operacao": "A cópia automática roda no laço principal, a cada 5 minutos por padrão, e grava o projeto inteiro (20 MB na Midori) parando a janela e a saída para o OBS enquanto grava. Se falha, abre a mesma janela de erro a cada 5 minutos.",
+   "prioridade": "média",
+   "proposta": "pular a cópia automática durante a live (saída ligada) ou gravar numa thread com uma cópia do projeto; erro repetido vira aviso na barra de status"
+  }
+ ]
+}

@@ -164,6 +164,8 @@ jobs:
         run: python tools/q17_windows_limpo.py
       - name: Q18 (rascunho) - regras de atualizar e voltar de versao (lista do que cada versao pos)
         run: python tools/q18_atualizar.py
+      - name: Q10 (rascunho) - recuperacao - lacunas citam o codigo e salvar continua por .swp e troca
+        run: python tools/q10_recuperacao.py
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
@@ -764,6 +766,17 @@ jobs:
             $rc = $LASTEXITCODE
           }
           foreach ($f in 'q18-versoes.json', 'q18-atualizar.json') { if (Test-Path "artifacts/$f") { Write-Output "===== $f"; Get-Content "artifacts/$f" } }
+          exit $rc
+      - name: Q10 (rascunho) - editor morto no meio de salvar e disco cheio, projeto original intacto
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:SRC 'out'
+          python tools/q10_recuperacao.py matar --out-dir $out --modelo fixtures/example-models/Midori.inx --output artifacts/q10-matar.json
+          $rc = $LASTEXITCODE
+          python tools/q10_recuperacao.py disco-cheio --out-dir $out --modelo fixtures/example-models/Aka.inx --output artifacts/q10-disco-cheio.json
+          if ($LASTEXITCODE) { $rc = 1 }
+          foreach ($f in 'q10-matar.json', 'q10-disco-cheio.json') { if (Test-Path "artifacts/$f") { Write-Output "===== $f"; Get-Content "artifacts/$f" } }
           exit $rc
       - name: Q14 (rascunho) - editor aberto vazio e com a Aka, com e sem internet, sem conexao para fora
         if: matrix.label == 'windows-fork' && success()
