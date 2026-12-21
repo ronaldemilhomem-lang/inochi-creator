@@ -126,8 +126,15 @@ def _ps(script: str, timeout=600) -> subprocess.CompletedProcess:
     # Windows PowerShell 5.1 (contas locais); sem o PSModulePath herdado do pwsh do CI, que o impede de
     # carregar os próprios módulos (ConvertTo-SecureString, New-LocalUser)
     env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
-    return subprocess.run(["powershell", "-NoProfile", "-EncodedCommand", cod], capture_output=True, env=env,
-                          text=True, encoding="utf-8", errors="replace", timeout=timeout)
+    # saída em arquivo, não em pipe: o processo aberto como a conta de teste herda a saída do
+    # PowerShell, e com pipe o run() esperaria o editor fechar para ver o fim da saída
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-EncodedCommand", cod], stdin=subprocess.DEVNULL,
+                           stdout=out, stderr=err, env=env, timeout=timeout)
+        out.seek(0)
+        err.seek(0)
+        return subprocess.CompletedProcess(r.args, r.returncode, out.read().decode("utf-8", "replace"),
+                                           err.read().decode("utf-8", "replace"))
 
 
 def _cred() -> str:
@@ -141,7 +148,8 @@ def _como_ela(exe: str, args: str, esperar=True, limite=240) -> subprocess.Compl
               "elseif ($p.ExitCode -ne $null) { $p.ExitCode } else { 'sem-codigo' }") if esperar else "$p.Id"
     _log(f"como {USUARIO}: {Path(exe).name} {args[:80]}")
     r = _ps(_cred() + f"$p = Start-Process -FilePath '{exe}' -ArgumentList '{args}' -Credential $cred "
-                      f"-LoadUserProfile -WorkingDirectory 'C:\\Windows\\System32' -PassThru\n" + espera,
+                      f"-LoadUserProfile -WorkingDirectory 'C:\\Windows\\System32' -PassThru\n"
+                      "$null = $p.Handle\n" + espera,   # sem pegar o Handle já, o ExitCode volta vazio
             timeout=limite + 60)
     _log(f"  -> {r.returncode} {r.stdout.strip()[-80:]} {r.stderr.strip()[-200:]}")
     return r
