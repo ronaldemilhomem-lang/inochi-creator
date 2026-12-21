@@ -829,8 +829,43 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
             return true;
         }
 
+        // An opacity-only folder has no rectangle. At the bottom of the
+        // scene the union of black-exterior child masks bounds every pose.
+        // Do not mutate the parent until all children and budgets qualify.
+        bool prepareUniformFade(IncPSDLayer group, RasterMask outer) {
+            import std.algorithm.comparison : min, max;
+            if (outer.coverage.length || group.children.length < 2 ||
+                layers[$-1] !is group) return false;
+            auto bounds = outer.rect;
+            foreach (i, sub; group.children) {
+                if (!sub.isLayerGroup || !sub.children.length || !sub.psdLayerRef.layerMask.length)
+                    return false;
+                foreach (piece; sub.children)
+                    if (piece.isLayerGroup) return false;
+                auto m = sub.psdLayerRef.layerMask[0];
+                if (m.defaultColor) return false;
+                if (!i) bounds = m;
+                else {
+                    bounds.left = min(bounds.left, m.left);
+                    bounds.top = min(bounds.top, m.top);
+                    bounds.right = max(bounds.right, m.right);
+                    bounds.bottom = max(bounds.bottom, m.bottom);
+                }
+            }
+            long width = cast(long)bounds.right - bounds.left;
+            long height = cast(long)bounds.bottom - bounds.top;
+            if (width > 30000 || height > 30000 ||
+                (width+2)*(height+2) > 64_000_000 / (group.children.length+1)) return false;
+            outer.rect = bounds;
+            outer.coverage = new ubyte[cast(size_t)(width*height)];
+            outer.coverage[] = 255;
+            outer.finalFade = true;
+            return true;
+        }
+
         bool canClipPieces(IncPSDLayer group, RasterMask outer) {
-            if (group.children.length < 2 || !outer.coverage.length) return false;
+            // Composite opacity also works without a parent raster mask.
+            if (group.children.length < 2) return false;
             ubyte[] scratch;
             foreach (sub; group.children) {
                 if (!sub.isLayerGroup || !sub.children.length || !sub.psdLayerRef.layerMask.length ||
@@ -878,7 +913,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                         plane.finalFade = false;
                         plane.clipPieces = plane.spatial = true;
                         live = plane.opacity / 255.0f;
-                    } else if (plane.finalFade) {
+                    } else if (plane.finalFade || prepareUniformFade(layer, plane)) {
                         // Keep each child on its own composite surface. The
                         // root mask is drawn last, once, after source-over.
                         finalFade = dynamicGroups = plane.spatial = true;

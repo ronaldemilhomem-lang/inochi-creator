@@ -73,7 +73,7 @@ def colored_pair(kind):
             return make_psd(foreground, side, side)
     aligned_case = kind in ALIGNED_REFERENCES or kind in ALIGNED_REFERENCES.values()
     shared = gap or kind in ("soft-shared", "soft-shared-ref", "soft-shared-conflict")
-    if foreground or shared or aligned_case or kind in ("independent", "clipped", "partial", "separate", "overlapping", "rings",
+    if foreground or shared or aligned_case or kind in ("soft-opacity", "overlap-opacity", "independent", "clipped", "partial", "separate", "overlapping", "rings",
                                 "soft", "soft-ref", "soft-conflict", "soft-base", "soft-slope", "soft-external"):
         # Opposite exteriors and different opacities. Neither rectangle
         # may follow its piece when the two siblings move independently.
@@ -117,6 +117,11 @@ def colored_pair(kind):
                 solid("Yellow", "yellow"), part("Blue", blue), hole("Back", 47, 60, 16),
                 divider, solid("Green", "lime"), part("Red", red), hole("Group", 38, 66, 27),
                 fade, *foreground], side, side)
+        if kind in ("soft-opacity", "overlap-opacity"):
+            record, channels = outer
+            header = bytearray(record)
+            header[header.index(b"8BIMnorm")+8] = 128
+            outer = bytes(header), channels
         if kind.startswith("soft"):
             if aligned_case:
                 # The reference uses Pillow to place both masks on the
@@ -185,7 +190,7 @@ def colored_pair(kind):
                 # At the fading edges the active child is fully opaque.
                 back = ImageChops.multiply(back, fade)
                 front = ImageChops.multiply(front, fade)
-            elif kind != "soft-base":
+            elif kind not in ("soft-base", "soft-opacity"):
                 outer = group("Outer", fade)
             green = Image.new("RGBA", blue.size, (0, 255, 0, 255))
             yellow = Image.new("RGBA", blue.size, (255, 255, 0, 255))
@@ -213,6 +218,11 @@ def colored_pair(kind):
             return make_psd([divider, divider, part("Blue", blue), folder("Back", 0, 128, 192, 0, 60),
                              divider, part("Red", red), folder("Group", 68, 192, 128, 0, 60),
                              (outer, pixels)], side, side)
+        if kind == "overlap-opacity":
+            green = Image.new("RGBA", blue.size, (0, 255, 0, 255))
+            return make_psd([part("Background", green), divider, divider, part("Blue", blue),
+                             folder("Back", 0, 128, 192, 0), divider, part("Red", red),
+                             folder("Group", 32, 192, 255, 0), outer], side, side)
         if kind == "overlapping":
             return make_psd([divider, divider, part("Blue", blue), folder("Back", 0, 128, 192, 0),
                              divider, part("Red", red), folder("Group", 32, 192, 255, 0),
@@ -666,6 +676,28 @@ def check_groups(root, exe):
             if max(errors) > 2:
                 raise RuntimeError("A máscara alterou a composição em primeiro plano.")
             return errors
+        if case == "soft-opacity":
+            if "/Outer/Máscara PSD" not in nodes:
+                raise RuntimeError("Opacidade final ausente.")
+            for suffix in ("", "-again", "-front", "-hidden", "-back", "-reset", "-both"):
+                if (root/(case+suffix+".rgba")).read_bytes() != (root/("soft-conflict"+suffix+".rgba")).read_bytes():
+                    raise RuntimeError(f"Opacidade e máscara uniforme divergentes em {suffix}.")
+            print("uniform-fade-check", "7 exact frames", flush=True)
+            return 7
+        if case == "overlap-opacity":
+            if not {"/Background", "/Outer/Back/Máscara PSD", "/Outer/Group/Máscara PSD"} <= set(nodes):
+                raise RuntimeError("Recortes independentes ausentes.")
+            # Red over blue at 192 and 96, then a single 128/255 fade over green.
+            samples = {}
+            for label, expected in [("again", [96,147,12,255]), ("front", [0,207,48,255]),
+                                    ("hidden", [0,207,48,255]), ("back", [0,255,0,255]),
+                                    ("reset", [0,207,48,255]), ("both", [96,147,12,255])]:
+                sample = frame(root/(case+"-"+label+".rgba"))[h//2,w//2-40]
+                samples[label] = sample.tolist()
+                print("opacity-overlap", label, samples[label], flush=True)
+                if np.max(np.abs(sample-expected)) > 2:
+                    raise RuntimeError("Opacidade aplicada antes de compor as peças.")
+            return samples
         if case in ("soft-base", "soft-conflict", "soft-slope"):
             if case == "soft-base":
                 return
@@ -856,6 +888,8 @@ def check_groups(root, exe):
     soft["shared"] = check_independent("soft-shared")
     check_independent("soft-base")
     soft["fade_errors"] = check_independent("soft-conflict")
+    soft["uniform_frames"] = check_independent("soft-opacity")
+    soft["opacity_overlap"] = check_independent("overlap-opacity")
     (root/"overlay-only.psd").write_bytes(colored_pair("overlay-only"))
     steps = [load("overlay-only"), *capture("overlay-only")]
     if not all(r["ok"] for r in execute("overlay-reference", steps)):
