@@ -180,34 +180,132 @@ def _perfil() -> Path | None:
     return Path(r.stdout.strip()) if r.stdout.strip() else None
 
 
+def criar_conta() -> dict:
+    """A conta comum de teste (só Usuários). Devolve conta_criada, administradora e erro."""
+    r = _ps(f"$pw = ConvertTo-SecureString '{SENHA}' -AsPlainText -Force\n"
+            f"New-LocalUser -Name '{USUARIO}' -Password $pw -PasswordNeverExpires | Out-Null\n"
+            f"Add-LocalGroupMember -Group 'Users' -Member '{USUARIO}'\n"
+            f"(Get-LocalGroupMember -Group 'Administrators' | Where-Object {{ $_.Name -like '*{USUARIO}' }}).Count")
+    _log(f"conta criada: {r.returncode == 0} {r.stderr.strip()[-200:]}")
+    out = {"conta_criada": r.returncode == 0, "administradora": r.stdout.strip() not in ("", "0")}
+    if r.returncode:
+        out["erro"] = f"criar conta: {r.stderr[-400:]}"
+    return out
+
+
+def apagar_conta() -> None:
+    _ps(f"Get-CimInstance Win32_UserProfile | Where-Object {{ $_.LocalPath -like '*\\Júlia Teste*' }} | "
+        f"Remove-CimInstance -ErrorAction SilentlyContinue\n"
+        f"Remove-LocalUser -Name '{USUARIO}' -ErrorAction SilentlyContinue")
+
+
+def instalar_como_ela(instalador: Path) -> tuple[float, str, list[str]]:
+    """Instala no modo da pessoa comum; o instalador vai para a pasta pública (ela não lê o temp do runner)."""
+    PASTA_MODELO.mkdir(parents=True, exist_ok=True)
+    inst = PASTA_MODELO / instalador.name
+    shutil.copy2(instalador, inst)
+    t = time.perf_counter()
+    r = _como_ela(str(inst), "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER")
+    codigo = r.stdout.strip()[-20:]
+    erros = [] if not r.returncode and r.stdout.strip().splitlines()[-1:] == ["0"] else \
+        [f"instalar {instalador.name} como pessoa comum: {r.stdout.strip()[-200:]} {r.stderr[-300:]}"]
+    return round(time.perf_counter() - t, 1), codigo, erros
+
+
+def desinstalar_como_ela(destino: Path) -> float | None:
+    unins = sorted(destino.glob("unins*.exe"))
+    if not unins:
+        return None
+    t = time.perf_counter()
+    _como_ela(str(unins[0]), "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART")
+    # o desinstalador do Inno se copia para fora e apaga o unins000.exe por último
+    fim = time.time() + 120
+    while time.time() < fim and destino.exists() and any(p.name.lower().startswith("unins") for p in destino.iterdir()):
+        time.sleep(0.5)
+    time.sleep(1)
+    return round(time.perf_counter() - t, 1)
+
+
+def abrir_como_ela(destino: Path, staging: Path, copia: Path, cfg: Path | None, saida: Path, timeout=120.0,
+                   settle=8.0, fechar_com_calma=False) -> dict:
+    """Abre o editor instalado como a conta, com o PATH só do Windows e o Mesa só no teste. cfg=None:
+    a configuração padrão dela (%APPDATA%). fechar_com_calma: fecha pela janela (WM_CLOSE), como a
+    pessoa, para o editor gravar a configuração; só força se não fechar em 30 s."""
+    import a06_open_models as opener
+    mesa = Path(tempfile.mkdtemp(prefix="ivt-q17-mesa-"))
+    opener.prepare_app(staging, mesa, True)
+    postas = []
+    for d in opener.MESA_DLLS:
+        shutil.copy2(mesa / "app" / d, destino / d)
+        postas.append(destino / d)
+    exe = destino / "inochi-creator.exe"
+    sr = os.environ.get("SystemRoot", r"C:\Windows")
+    limpo = f"{sr}\\System32;{sr};{sr}\\System32\\Wbem"
+    config = f'set "INOCHI_CONFIG_PATH={cfg}"&& ' if cfg else ""
+    cmd = (f'/c set "PATH={limpo}"&& set "GALLIUM_DRIVER=llvmpipe"&& {config}'
+           f'whoami > "{saida}" 2>&1 && "{exe}" "{copia}" >> "{saida}" 2>&1')
+    antes = _pid_editor()
+    _log(f"abrindo {copia.name} como ela, PATH limpo")
+    t = time.perf_counter()
+    _como_ela(f"{sr}\\System32\\cmd.exe", cmd.replace("'", "''"), esperar=False)
+    rel: dict = {}
+    pid, abriu, mods, titulos = None, None, [], []
+    want = opener.expected_title(copia)
+    try:
+        while time.perf_counter() - t < timeout:
+            novo = _pid_editor()
+            if pid and novo != pid:
+                rel["editor_saiu_apos_s"] = round(time.perf_counter() - t, 2)
+                break
+            pid = novo if novo != antes else pid
+            vistos = opener._window_titles(pid) if pid else []
+            titulos += [x for x in vistos if x not in titulos]
+            if pid and any(want in x for x in vistos):
+                abriu = round(time.perf_counter() - t, 2)
+                time.sleep(settle)
+                mods = _modulos(pid)
+                break
+            time.sleep(0.25)
+    finally:
+        if pid:
+            fechou = False
+            if fechar_com_calma:
+                subprocess.run(["taskkill", "/PID", str(pid)], capture_output=True)
+                fim = time.time() + 30
+                while time.time() < fim and _pid_editor() == pid:
+                    time.sleep(0.5)
+                fechou = _pid_editor() != pid
+                rel["fechou_pela_janela"] = fechou
+            if not fechou:
+                subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True)
+        time.sleep(2)
+        for p in postas:
+            p.unlink(missing_ok=True)
+    rel.update(abriu_s=abriu, editor_pid_visto=bool(pid), titulos=titulos, modulos=mods)
+    try:
+        rel["editor_saida"] = saida.read_text(encoding="utf-8", errors="replace")[-600:]
+    except OSError:
+        rel["editor_saida"] = None
+    _log(f"abriu: {abriu}; módulos: {len(mods)}")
+    return rel
+
+
 def testar(instalador: Path, staging: Path, modelo: Path, timeout=120.0, settle=8.0) -> dict:
     import a06_open_models as opener
     manifesto = json.loads((staging / "MANIFESTO.json").read_text(encoding="utf-8"))
     rel: dict = {"usuario": USUARIO}
     erros: list[str] = []
-    r = _ps(f"$pw = ConvertTo-SecureString '{SENHA}' -AsPlainText -Force\n"
-            f"New-LocalUser -Name '{USUARIO}' -Password $pw -PasswordNeverExpires | Out-Null\n"
-            f"Add-LocalGroupMember -Group 'Users' -Member '{USUARIO}'\n"
-            f"(Get-LocalGroupMember -Group 'Administrators' | Where-Object {{ $_.Name -like '*{USUARIO}' }}).Count")
-    rel["conta_criada"] = r.returncode == 0
-    _log(f"conta criada: {rel['conta_criada']} {r.stderr.strip()[-200:]}")
-    rel["administradora"] = r.stdout.strip() not in ("", "0")
-    if r.returncode:
-        return {**rel, "erros": [f"criar conta: {r.stderr[-400:]}"], "resultado": "reprovado"}
+    c = criar_conta()
+    rel.update(conta_criada=c["conta_criada"], administradora=c["administradora"])
+    if "erro" in c:
+        return {**rel, "erros": [c["erro"]], "resultado": "reprovado"}
     destino = None
     try:
         PASTA_MODELO.mkdir(parents=True, exist_ok=True)
         copia = PASTA_MODELO / modelo.name
         shutil.copy2(modelo, copia)
-        # o instalador copiado para um lugar que ela lê (a pasta temporária do runner é do runneradmin)
-        inst = PASTA_MODELO / instalador.name
-        shutil.copy2(instalador, inst)
-        t = time.perf_counter()
-        r = _como_ela(str(inst), "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER")
-        rel["instalar_s"] = round(time.perf_counter() - t, 1)
-        rel["instalar_codigo"] = r.stdout.strip()[-20:]
-        if r.returncode or r.stdout.strip().splitlines()[-1:] != ["0"]:
-            erros.append(f"instalar como pessoa comum: {r.stdout.strip()[-200:]} {r.stderr[-300:]}")
+        rel["instalar_s"], rel["instalar_codigo"], e = instalar_como_ela(instalador)
+        erros += e
         perfil = _perfil()
         rel["perfil"] = str(perfil) if perfil else None
         _log(f"perfil: {perfil}")
@@ -216,60 +314,17 @@ def testar(instalador: Path, staging: Path, modelo: Path, timeout=120.0, settle=
             raise RuntimeError(f"o instalador não criou a pasta padrão ({destino})")
         rel["pasta"] = str(destino)
         erros += [f"instalado: {e}" for e in j6.conferir_instalado(destino, manifesto)]
-        # Mesa só para o teste (sem placa de vídeo no runner)
-        mesa = Path(tempfile.mkdtemp(prefix="ivt-q17-mesa-"))
-        opener.prepare_app(staging, mesa, True)
-        postas = []
-        for d in opener.MESA_DLLS:
-            shutil.copy2(mesa / "app" / d, destino / d)
-            postas.append(destino / d)
-        exe = destino / "inochi-creator.exe"
-        sr = os.environ.get("SystemRoot", r"C:\Windows")
-        limpo = f"{sr}\\System32;{sr};{sr}\\System32\\Wbem"
         # config como nos testes da A06 (sem a tela de primeira configuração, que segura o arquivo)
         cfg = PASTA_MODELO / "config"
         cfg.mkdir(exist_ok=True)
         (cfg / "settings.json").write_text(json.dumps(opener.SETTINGS), encoding="utf-8")
-        saida = PASTA_MODELO / "editor-saida.txt"
-        cmd = (f'/c set "PATH={limpo}"&& set "GALLIUM_DRIVER=llvmpipe"&& set "INOCHI_CONFIG_PATH={cfg}"&& '
-               f'whoami > "{saida}" 2>&1 && "{exe}" "{copia}" >> "{saida}" 2>&1')
-        antes = _pid_editor()
-        _log("abrindo a Aka como ela, PATH limpo")
-        t = time.perf_counter()
-        r = _como_ela(f"{sr}\\System32\\cmd.exe", cmd.replace("'", "''"), esperar=False)
-        pid, abriu, mods, titulos = None, None, [], []
-        want = opener.expected_title(copia)
-        try:
-            while time.perf_counter() - t < timeout:
-                novo = _pid_editor()
-                if pid and novo != pid:
-                    rel["editor_saiu_apos_s"] = round(time.perf_counter() - t, 2)
-                    break
-                pid = novo if novo != antes else pid
-                vistos = opener._window_titles(pid) if pid else []
-                titulos += [x for x in vistos if x not in titulos]
-                if pid and any(want in x for x in vistos):
-                    abriu = round(time.perf_counter() - t, 2)
-                    time.sleep(settle)
-                    mods = _modulos(pid)
-                    break
-                time.sleep(0.25)
-        finally:
-            if pid:
-                subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True)
-            time.sleep(2)
-            for p in postas:
-                p.unlink(missing_ok=True)
-        rel["abriu_aka_s"] = abriu
-        rel["editor_pid_visto"] = bool(pid)
-        rel["titulos"] = titulos
-        try:
-            rel["editor_saida"] = saida.read_text(encoding="utf-8", errors="replace")[-600:]
-        except OSError:
-            rel["editor_saida"] = None
-        _log(f"abriu: {abriu}; módulos: {len(mods)}")
-        if abriu is None:
+        a = abrir_como_ela(destino, staging, copia, cfg, PASTA_MODELO / "editor-saida.txt", timeout, settle)
+        mods = a.pop("modulos")
+        rel["abriu_aka_s"] = a.pop("abriu_s")
+        rel.update(a)
+        if rel["abriu_aka_s"] is None:
             erros.append(f"a Aka não abriu como pessoa comum com PATH limpo em {timeout:.0f} s")
+        sr = os.environ.get("SystemRoot", r"C:\Windows")
         win = sr.lower()
         dentro = str(destino).lower()
         fora = sorted({m for m in mods if not m.lower().startswith((dentro, win))})
@@ -280,16 +335,10 @@ def testar(instalador: Path, staging: Path, modelo: Path, timeout=120.0, settle=
         rel["mesa_teste"] = sorted(m.rsplit("\\", 1)[-1] for m in mods
                                    if m.lower().startswith(dentro) and m.rsplit("\\", 1)[-1].lower() in
                                    {d.lower() for d in opener.MESA_DLLS})
-        # desinstalar como ela
-        unins = sorted(destino.glob("unins*.exe"))
-        if unins:
-            t = time.perf_counter()
-            _como_ela(str(unins[0]), "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART")
-            # o desinstalador do Inno se copia para fora e apaga o unins000.exe por último
-            fim = time.time() + 120
-            while time.time() < fim and destino.exists() and any(destino.iterdir()):
-                time.sleep(0.5)
-            rel["desinstalar_s"] = round(time.perf_counter() - t, 1)
+        rel["desinstalar_s"] = desinstalar_como_ela(destino)
+        fim = time.time() + 30
+        while time.time() < fim and destino.exists() and any(destino.iterdir()):
+            time.sleep(0.5)
         sobrou = sorted(p.relative_to(destino).as_posix() for p in destino.rglob("*")) if destino.exists() else []
         rel["sobrou"] = sobrou
         if sobrou:
@@ -297,9 +346,7 @@ def testar(instalador: Path, staging: Path, modelo: Path, timeout=120.0, settle=
     except (RuntimeError, OSError, subprocess.TimeoutExpired) as e:
         erros.append(str(e))
     finally:
-        _ps(f"Get-CimInstance Win32_UserProfile | Where-Object {{ $_.LocalPath -like '*\\Júlia Teste*' }} | "
-            f"Remove-CimInstance -ErrorAction SilentlyContinue\n"
-            f"Remove-LocalUser -Name '{USUARIO}' -ErrorAction SilentlyContinue")
+        apagar_conta()
         shutil.rmtree(PASTA_MODELO, ignore_errors=True)
     if rel.get("administradora"):
         erros.append("a conta de teste ficou com administrador: o teste não vale")

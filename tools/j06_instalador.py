@@ -155,6 +155,20 @@ def baixar_modelos(destino: Path) -> dict:
     return out
 
 
+LISTA = "ARQUIVOS.txt"
+
+
+def listar(staging: Path) -> dict:
+    """Escreve a lista do que este instalador põe (ARQUIVOS.txt, lida pelo próximo instalador para
+    apagar exatamente isso antes de copiar: atualizar e voltar de versão sem sobra da outra) e devolve
+    os hashes de todos os arquivos, ela inclusa. O MANIFESTO.json fica na lista, mas fora dos hashes."""
+    (staging / LISTA).unlink(missing_ok=True)
+    nomes = [a for a in _arquivos(staging) if a != "MANIFESTO.json"] + [LISTA, "MANIFESTO.json"]
+    (staging / LISTA).write_bytes(b"\xef\xbb\xbf" + "\r\n".join(win(a) for a in sorted(set(nomes))).encode("utf-8") + b"\r\n")
+    return {p.relative_to(staging).as_posix(): sha256(p) for p in sorted(staging.rglob("*"))
+            if p.is_file() and p.name != "MANIFESTO.json"}
+
+
 def montar(staging: Path, versao: str, out_dir: Path | None = None, modelos: Path | None = None,
            ffmpeg: Path | None = None, ffmpeg_fonte: Path | None = None, dlls_de: list[Path] | None = None) -> dict:
     if staging.exists():
@@ -213,8 +227,7 @@ def montar(staging: Path, versao: str, out_dir: Path | None = None, modelos: Pat
             encoding="utf-8")
     else:
         faltando.append("FFmpeg")
-    arquivos = {p.relative_to(staging).as_posix(): sha256(p) for p in sorted(staging.rglob("*")) if p.is_file()}
-    manifesto = {"nome": NOME, "versao": versao, "arquivos": arquivos, "faltando_neste_pacote": faltando}
+    manifesto = {"nome": NOME, "versao": versao, "arquivos": listar(staging), "faltando_neste_pacote": faltando}
     if ffmpeg:
         manifesto["dlls_ffmpeg"] = dll_ffmpeg
     if out_dir:
@@ -275,6 +288,19 @@ def script_inno(staging: Path, versao: str) -> str:
         linhas.append(f'Source: "{win(str(staging / a))}"; DestDir: "{{app}}{sub}"; Flags: ignoreversion')
     if tem_editor:
         linhas += ["", "[Icons]", f'Name: "{{autoprograms}}\\{NOME}"; Filename: "{{app}}\\inochi-creator.exe"']
+    # Q18: antes de copiar, apaga só o que a versão instalada pôs (a lista dela), para atualizar ou
+    # voltar de versão sem deixar arquivo da outra (uma DLL velha seria carregada); o resto da pasta fica
+    linhas += ["", "[Code]",
+               "procedure CurStepChanged(CurStep: TSetupStep);",
+               "var Lista: TArrayOfString; I: Integer; Base: String;",
+               "begin",
+               "  if CurStep <> ssInstall then Exit;",
+               "  Base := ExpandConstant('{app}\\');",
+               f"  if not LoadStringsFromFile(Base + '{LISTA}', Lista) then Exit;",
+               "  for I := 0 to GetArrayLength(Lista) - 1 do",
+               "    if (Lista[I] <> '') and (Pos('..', Lista[I]) = 0) and (Pos(':', Lista[I]) = 0) then",
+               "      DeleteFile(Base + Lista[I]);",
+               "end;"]
     return "\n".join(linhas) + "\n"
 
 
@@ -343,13 +369,15 @@ def _achar(nome: str, candidatos: list[str]) -> str | None:
     return next((c for c in candidatos if Path(c).is_file()), None)
 
 
-def compilar(staging: Path, saida: Path, versao: str) -> dict:
+def compilar(staging: Path, saida: Path, versao: str, tipos=("inno", "nsis")) -> dict:
     scripts = escrever_scripts(staging, saida, versao)
     out = {}
     iscc = _achar("iscc", [r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe", r"C:\Program Files\Inno Setup 6\ISCC.exe"])
     nsis = _achar("makensis", [r"C:\Program Files (x86)\NSIS\makensis.exe", r"C:\Program Files\NSIS\makensis.exe"])
     for tipo, exe, cmd in (("inno", iscc, lambda e: [e, "/Q", f"/O{saida}", str(scripts["inno"])]),
                            ("nsis", nsis, lambda e: [e, "/V2", "/INPUTCHARSET", "UTF8", str(scripts["nsis"])])):
+        if tipo not in tipos:
+            continue
         if not exe:
             out[tipo] = {"estado": "compilador ausente"}
             continue
@@ -552,6 +580,8 @@ def conferir() -> list[str]:
                                 ("$LOCALAPPDATA\\Programs", "nsis", nsi), ("{autopf}", "inno", iss)):
             if need not in txt:
                 erros.append(f"{onde}: falta '{need}'")
+        if "LoadStringsFromFile(Base + 'ARQUIVOS.txt'" not in iss or "ssInstall" not in iss:
+            erros.append("inno: falta apagar a lista da versão instalada antes de copiar (Q18)")
         if "RMDir /r" in nsi or "Delete \"$INSTDIR\\*" in nsi:
             erros.append("nsis: desinstalação apaga em bloco (pode levar arquivo do usuário)")
         arqs = _arquivos(st)
