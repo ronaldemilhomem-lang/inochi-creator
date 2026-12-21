@@ -392,8 +392,10 @@ def rodar(app: Path, modelo: Path, work: Path, blocos_n: int, bloco_s: float, am
             rel["editor_morto_pelo_limite"] = True
         editor.wait()
         log.close()
+        # o receptor só grava o relatório no fim do tempo dele: esperar o que falta (o editor
+        # termina antes do total previsto) em vez de matá-lo sem relatório
         try:
-            receptor.wait(timeout=90)
+            receptor.wait(timeout=max(30.0, t0 + total_s - time.monotonic()) + 60)
         except subprocess.TimeoutExpired:
             receptor.kill()
     dumps = len(opener._dumps() - dumps0)
