@@ -541,13 +541,15 @@ private bool singleRaster(IncPSDLayer group) {
 }
 
 // Composite scans through ordinary nodes and sorts descendant pieces by
-// their document order. A nested attenuation would need a separate surface.
-private bool sharedSurface(IncPSDLayer layer) {
+// their document order. An unmasked folder containing every piece can
+// use this surface's opacity. Once a branch splits, that would fade siblings.
+private bool sharedSurface(IncPSDLayer layer, bool whole = true) {
+    whole = whole && layer.children.length == 1;
     foreach (child; layer.children) {
         if (!child.isLayerGroup) continue;
         if (child.psdLayerRef.layerMask.length ||
-            (child.psdLayerRef.opacity != 255 && !singleRaster(child)) ||
-            !sharedSurface(child)) return false;
+            (child.psdLayerRef.opacity != 255 && !whole && !singleRaster(child)) ||
+            !sharedSurface(child, whole)) return false;
     }
     return true;
 }
@@ -945,7 +947,20 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                     else live = pairedOpacity(layer, parents[0], plane);
                 }
             }
-            if (live >= 0) dynamicGroups = true;
+            if (live >= 0) {
+                dynamicGroups = true;
+                // Only consume factors after a live composite is confirmed.
+                // Keep the folder nodes, and leave single-piece opacity to
+                // the editable part. The layout holds private layer copies.
+                auto branch = layer;
+                while (branch.children.length == 1) {
+                    branch = branch.children[0];
+                    if (!branch.isLayerGroup || branch.psdLayerRef.layerMask.length ||
+                        singleRaster(branch)) break;
+                    live *= branch.psdLayerRef.opacity / 255.0f;
+                    branch.psdLayerRef.opacity = 255;
+                }
+            }
             bool shown = (layer.psdLayerRef.flags & LayerFlags.Visible) == 0;
             bool pushed = layer.isLayerGroup && plane !is null;
             if (pushed) parents ~= plane;

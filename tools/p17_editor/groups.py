@@ -57,7 +57,11 @@ def colored_pair(kind):
     if kind == "background-only":
         return make_psd([part("Background", Image.new("RGBA", blue.size, (40,40,40,255)))], side, side)
     attenuated = kind == "deep-attenuated"
-    multi = kind == "deep-multi"
+    sibling = kind == "deep-sibling"
+    multi = kind == "deep-multi" or sibling
+    flat_multi = kind == "multi"
+    if flat_multi:
+        kind = "soft-conflict"
     reference_opacity = kind == "attenuated"
     if reference_opacity:
         kind = "soft-conflict"
@@ -188,7 +192,9 @@ def colored_pair(kind):
                     left, right = (16, 128) if name == "Back" else (0, 110)
                     image = image.crop((left, 0, right, 128))
                     outside = 255
-                record, _ = folder(name, left, 255, 255, outside, image.width)
+                # The flat reference fades each complete subgroup once.
+                opacity = 128 if flat_multi and name != "Outer" else 255
+                record, _ = folder(name, left, opacity, 255, outside, image.width)
                 return record, pack("H", 0) + image.tobytes()
             if kind == "soft-gap-ref":
                 # Precompose independently, rounding each 8-bit product.
@@ -223,7 +229,8 @@ def colored_pair(kind):
                         record = bytearray(record)
                         record[record.index(b"8BIMnorm")+8] = 128
                     return bytes(record), channels
-                return [divider, divider, lower, folder_tag("Detail"), moving, folder_tag("Front")]
+                extra_piece = [part("Sibling", green)] if sibling else []
+                return [*extra_piece, divider, divider, lower, folder_tag("Detail"), moving, folder_tag("Front")]
             return make_psd([*extra, divider, divider, *pieces(part("Yellow", yellow), part("Blue", blue)),
                              group("Back", back), divider, *pieces(part("Green", green), part("Red", red)),
                              group("Group", front), outer, *foreground], side, side)
@@ -670,6 +677,18 @@ def check_groups(root, exe):
         for label in ("again", "both"):
             if not np.array_equal(original, frame(root/(case+"-"+label+".rgba"))):
                 raise RuntimeError("Divergência ao reabrir ou restaurar os subgrupos.")
+        if case == "multi":
+            # Verify that the reference actually attenuates the group and
+            # that moving each covering piece exposes a different color.
+            full = frame(root/"soft-conflict.rgba")
+            if np.count_nonzero(full[:,:,3] > original[:,:,3]+20) < 100:
+                raise RuntimeError("Opacidade do grupo sem efeito visível.")
+            for a, b in (("again", "front"), ("hidden", "back")):
+                left = frame(root/(case+"-"+a+".rgba"))
+                right = frame(root/(case+"-"+b+".rgba"))
+                if np.count_nonzero(np.any(left != right, axis=2)) < 100:
+                    raise RuntimeError("Movimento do grupo sem efeito visível.")
+            return
         if case == "attenuated":
             # Hiding Red must reveal a dimmer Green piece.
             dim = frame(root/"attenuated-hidden.rgba")
@@ -942,12 +961,14 @@ def check_groups(root, exe):
     soft["opacity_overlap"] = check_independent("overlap-opacity")
     check_independent("attenuated")
     soft["detail_opacity"] = check_independent("deep-attenuated")
-    blocked = "deep-multi"
+    check_independent("multi")
+    soft["multi_opacity"] = check_independent("deep-multi")
+    blocked = "deep-sibling"
     (root/(blocked+".psd")).write_bytes(colored_pair(blocked))
     if not all(r["ok"] for r in execute(blocked+"-import", [load(blocked), save(blocked)])):
         raise RuntimeError("Falha com opacidade própria na pasta interna.")
     paths = read(blocked)
-    if ("/Outer/Back/Front/Detail/Yellow" not in paths
+    if (not {"/Outer/Back/Front/Detail/Yellow", "/Outer/Back/Sibling"} <= set(paths)
             or any(path.endswith("/Máscara PSD") for path in paths)):
         raise RuntimeError("Opacidade interna tratada como pasta neutra.")
     print("deep-opacity-check", "fallback", flush=True)
