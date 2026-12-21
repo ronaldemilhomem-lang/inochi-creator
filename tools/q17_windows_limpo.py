@@ -123,7 +123,10 @@ def dlls(staging: Path) -> dict:
 def _ps(script: str, timeout=600) -> subprocess.CompletedProcess:
     """PowerShell com o script em UTF-16 (o acento do nome não passa pela página de código)."""
     cod = base64.b64encode(("$ErrorActionPreference='Stop'\n" + script).encode("utf-16-le")).decode()
-    return subprocess.run(["powershell", "-NoProfile", "-EncodedCommand", cod], capture_output=True,
+    # Windows PowerShell 5.1 (contas locais); sem o PSModulePath herdado do pwsh do CI, que o impede de
+    # carregar os próprios módulos (ConvertTo-SecureString, New-LocalUser)
+    env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
+    return subprocess.run(["powershell", "-NoProfile", "-EncodedCommand", cod], capture_output=True, env=env,
                           text=True, encoding="utf-8", errors="replace", timeout=timeout)
 
 
