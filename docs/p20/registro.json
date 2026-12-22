@@ -430,12 +430,14 @@
    "fonte": ".github/workflows/foundation.yml",
    "versao": "34.2.6",
    "spdx": "MIT",
-   "distribuicao": "codigo_compilado_junto",
-   "obrigacoes": "aviso MIT",
+   "distribuicao": "processo_auxiliar_privado",
+   "obrigacoes": "Avisos de ag-psd e base64-js (MIT), pako (MIT e Zlib) e revisão das licenças do runtime e componentes.",
    "plano_b": "PhotoshopAPI 0.9.1 (BSD-3-Clause)",
    "entra_em": "J03",
-   "pendencia": "é JavaScript: falta decidir como entra num editor em D (Node embutido, porte ou só no exportador) e a composição embutida",
-   "portao_pendencia": "antes_g0"
+   "pendencia": "Fechar P17 e revisar o runtime privado e os avisos antes do G0. A integração no editor cabe à J03.",
+   "portao_pendencia": "antes_g0",
+   "runtime_piloto": "node@24.24.0",
+   "lock_piloto_sha256": "cba355f4fac8146293828cfed0cbc179f735429a19e425bba00837cabae73e17"
   },
   {
    "id": "photoshopapi",

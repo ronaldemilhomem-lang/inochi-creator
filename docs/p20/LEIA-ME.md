@@ -155,3 +155,25 @@ da revisão fixada em [psd.json](psd.json). Para repetir a conferência, use
 
 O importador ainda precisa ser integrado pelo PR #21. A compatibilidade
 com arquivos externos e a escolha do exportador continuam em avaliação.
+
+## Exportador PSD com runtime privado
+
+O [piloto Windows e Linux](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/51183025584)
+executou o adaptador da P17 como processo separado. A preparação copia o
+executável do Node 24.24.0, o adaptador e os módulos para uma pasta temporária.
+O adaptador roda pelo caminho absoluto, com PATH vazio, sem NODE_PATH e sem
+busca global. A preparação usa rede. No Linux, a execução do teste usa um
+espaço de rede isolado. No Windows, o teste verifica a independência do PATH
+e não verifica tentativas de conexão. O Python coordena o ensaio da P17.
+
+O PSD sintético RGB8 de 8 × 8 tem três camadas raster, grupo, nome acentuado,
+camada oculta, deslocamento negativo e uma máscara de 16 pixels. O teste
+confere a árvore, os 12 canais, a máscara e a composição pelo Pillow.
+A classificação de incompatibilidade do leitor legado é esperada para a
+máscara. A releitura deste caso no editor final continua pendente.
+Sem a cópia local do ag-psd, a operação deve falhar e preservar o destino.
+
+O lock fixa ag-psd 34.2.6, base64-js 1.5.1 e pako 2.1.0. A CI usa npm ci
+sem scripts de instalação. A J03 deve ligar a saída de arte do editor ao
+exportador. A escolha final depende do encerramento da P17 e da revisão do
+runtime e dos avisos de distribuição. Nenhum binário é publicado pelo teste.

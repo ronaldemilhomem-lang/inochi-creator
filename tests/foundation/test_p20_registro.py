@@ -198,6 +198,19 @@ class Candidatas(unittest.TestCase):
             erros = p.p20_psd.conferir(ROOT, d, raiz)
             self.assertTrue(any("source/creator/io/psd.d" in e for e in erros))
 
+    def test_exportador_privado_fixado(self):
+        for campo, valor in (("runtime_piloto", "node@latest"), ("distribuicao", "node_global"),
+                             ("lock_piloto_sha256", "0" * 64)):
+            with self.subTest(campo=campo):
+                reg = registro()
+                dep(reg, "ag-psd")[campo] = valor
+                self.assertTrue(any("ag-psd:" in e for e in self.erros(reg)))
+
+    def test_exportador_nao_libera_g0(self):
+        r = p.conferir()
+        self.assertIn("ag-psd", r["bloqueios_g0"])
+        self.assertNotIn("ag-psd", r["no_produto"])
+
     def test_patch_e_recalculado(self):
         reg = registro(); dep(reg, "psd-d-patch-p17")["sha256"]["patches/psd-d/0001-zip-mascara-alfa.patch"] = "b" * 64
         self.assertTrue(any("diferente do arquivo" in e for e in self.erros(reg)))

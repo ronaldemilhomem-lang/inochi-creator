@@ -30,7 +30,7 @@ def invoke(package, command, source, dest):
     env["PATH"] = ""
     subprocess.run([str(node), "--no-global-search-paths", "--no-addons",
                     str(package / "tree_adapter.cjs"), command, str(source), str(dest)],
-                   cwd=package, env=env, check=True, timeout=45)
+                   cwd=package, env=env, check=True, timeout=45, stderr=subprocess.PIPE)
 
 
 def main():
@@ -45,6 +45,11 @@ def main():
         shutil.copy2(node, package / ("node.exe" if os.name == "nt" else "node"))
         shutil.copy2(PILOT / "tree_adapter.cjs", package)
         shutil.copytree(Path(__file__).parent / "node_modules", package / "node_modules")
+        runtime = subprocess.check_output([str(package / ("node.exe" if os.name == "nt" else "node")),
+                                           "--version"], text=True).strip()
+        print("Runtime privado", runtime, flush=True)
+        if runtime != "v24.24.0":
+            raise RuntimeError("Versão inesperada do Node")
         doc = sample()
         target = root / "Modelo teste.psd"
         def adapter(*args):
@@ -58,7 +63,9 @@ def main():
         (package / "node_modules/ag-psd").rename(package / "removido")
         try:
             verified_export(doc, target, replace=True, invoke=adapter)
-        except subprocess.CalledProcessError:
+        except subprocess.CalledProcessError as exc:
+            if b"Cannot find module 'ag-psd'" not in exc.stderr:
+                raise
             if target.read_bytes() != original:
                 raise RuntimeError("O destino foi alterado após falha")
         else:
@@ -67,4 +74,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except subprocess.CalledProcessError as exc:
+        if exc.stderr:
+            print(exc.stderr.decode("utf-8", "replace")[-1200:], file=sys.stderr)
+        raise

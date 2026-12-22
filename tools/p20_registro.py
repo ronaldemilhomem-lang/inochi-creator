@@ -311,6 +311,30 @@ def conferir_piloto_ci(d: dict, texto: str) -> list[str]:
     return erros
 
 
+def conferir_exportador(raiz: Path, dep: dict) -> list[str]:
+    pasta = raiz / "tools/p20_export"
+    try:
+        pacote = json.loads((pasta / "package.json").read_text(encoding="utf-8"))
+        dados = (pasta / "package-lock.json").read_bytes().replace(b"\r\n", b"\n")
+        itens = json.loads(dados)["packages"]
+        fluxo = (raiz / ".github/workflows/p20-registro.yml").read_text(encoding="utf-8")
+        versao = dep["versao"]
+        if (hashlib.sha256(dados).hexdigest() != dep.get("lock_piloto_sha256")
+                or pacote.get("private") is not True
+                or pacote["dependencies"] != {"ag-psd": versao}
+                or itens[""]["dependencies"] != pacote["dependencies"]
+                or itens["node_modules/ag-psd"]["version"] != versao):
+            return ["ag-psd: manifesto ou lock divergente"]
+        if (dep.get("distribuicao") != "processo_auxiliar_privado"
+                or dep.get("runtime_piloto") != "node@24.24.0"
+                or "node-version: '24.24.0'" not in fluxo
+                or "npm ci --prefix tools/p20_export --ignore-scripts" not in fluxo):
+            return ["ag-psd: runtime ou instalação do piloto divergente"]
+    except (KeyError, OSError, TypeError, ValueError, AttributeError):
+        return ["ag-psd: fontes do piloto ausentes ou inválidas"]
+    return []
+
+
 def conferir_dependencia(raiz: Path, d: dict, pol: dict, etapas_plano: dict) -> list[str]:
     nome = d.get("id", "?")
     erros = []
@@ -430,6 +454,8 @@ def conferir_dependencia(raiz: Path, d: dict, pol: dict, etapas_plano: dict) -> 
         except (OSError, ValueError, KeyError):
             manifesto = None
         erros += p20_mediapipe.validar(d, manifesto)
+    if nome == "ag-psd":
+        erros += conferir_exportador(raiz, d)
     if nome == "psd-d-patch-p17":
         erros += p20_psd.conferir(raiz, d)
     if nome == "spout2":
