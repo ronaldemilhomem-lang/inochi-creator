@@ -29,7 +29,8 @@ class Regras(unittest.TestCase):
     def test_lacunas_altas(self):
         doc = json.loads(q10.LACUNAS.read_text(encoding="utf-8"))
         altas = {g["id"] for g in doc["lacunas"] if g["prioridade"] == "alta"}
-        self.assertEqual(altas, {"autosave-pelo-nome", "autosave-apaga-antes-de-salvar", "restaurar-sem-copia-cai"})
+        self.assertEqual(altas, {"autosave-pelo-nome", "autosave-apaga-antes-de-salvar", "restaurar-sem-copia-cai",
+                                 "swp-preso-depois-de-disco-cheio"})
 
 
 class Classificar(unittest.TestCase):

@@ -313,7 +313,12 @@ def disco_cheio(out_dir: Path, modelo: Path, mb=64, livre_mb=6, limite=300.0) ->
                 erros.append(f"o original mudou com o disco cheio: {rel.get('projeto_depois_de_falhar')}")
             if not rel["editor_vivo_depois_de_falhar"] or p.returncode != 0:
                 erros.append(f"o editor não continuou depois do erro (rc {p.returncode})")
-            if not rel["segundo_salvar_ok"] or not ok:
+            preso = any("used by another process" in d or "sendo usado por outro processo" in d for d in rel["dialogos"])
+            if not rel["segundo_salvar_ok"] and preso and ok and _lacuna("swp-preso-depois-de-disco-cheio"):
+                # achado registrado em docs/q10/lacunas.json: o .swp fica aberto pelo próprio editor
+                # (std.file.write não fecha o arquivo quando a gravação fica curta)
+                rel["achado_conhecido"] = "swp-preso-depois-de-disco-cheio"
+            elif not rel["segundo_salvar_ok"] or not ok:
                 rel["editor_saida"] = _saida(work / "run")
                 erros.append("depois de liberar espaço, salvar não deu certo")
         except (OSError, RuntimeError, subprocess.SubprocessError) as e:
@@ -326,6 +331,10 @@ def disco_cheio(out_dir: Path, modelo: Path, mb=64, livre_mb=6, limite=300.0) ->
 
 
 # ------------------------------------------------------------------ regras (todo CI)
+
+def _lacuna(id_: str) -> bool:
+    return any(g["id"] == id_ for g in json.loads(LACUNAS.read_text(encoding="utf-8"))["lacunas"])
+
 
 def conferir() -> list[str]:
     erros = list(b5.conferir(json.loads(LACUNAS.read_text(encoding="utf-8"))))

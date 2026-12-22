@@ -50,6 +50,14 @@
    "operacao": "A cópia automática roda no laço principal, a cada 5 minutos por padrão, e grava o projeto inteiro (20 MB na Midori) parando a janela e a saída para o OBS enquanto grava. Se falha, abre a mesma janela de erro a cada 5 minutos.",
    "prioridade": "média",
    "proposta": "pular a cópia automática durante a live (saída ligada) ou gravar numa thread com uma cópia do projeto; erro repetido vira aviso na barra de status"
+  },
+  {
+   "id": "swp-preso-depois-de-disco-cheio",
+   "arquivo": "source/creator/package.d",
+   "trecho": "inWriteINPPuppet(incActivePuppet(), swapPath);",
+   "operacao": "Achado no CI (22/12, VHD de 64 MB): depois de um salvar que falha por disco cheio, TODO salvar seguinte do mesmo projeto falha com 'being used by another process', mesmo com espaço livre, até fechar o editor. Causa: std.file.write do Phobos do LDC 1.40.0 no Windows termina com cenforce(sum == size && CloseHandle(h)); quando a gravação fica curta, o && não chama CloseHandle e o .swp fica aberto pelo próprio editor, sem compartilhamento. Quem não fecha o editor perde o trabalho que não consegue salvar.",
+   "prioridade": "alta",
+   "proposta": "gravar o .swp por uma função do editor que sempre fecha o arquivo (scope(exit) CloseHandle / File com scope) e apaga o .swp curto; avisar o Phobos/LDC. Conferir de novo com tools/q10_recuperacao.py disco-cheio"
   }
  ]
 }
