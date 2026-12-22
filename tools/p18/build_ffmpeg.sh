@@ -16,7 +16,7 @@ cd "$2"
     --enable-muxer=mp4,gif,image2,rawvideo,null \
     --enable-decoder=rawvideo,pcm_s16le,aac,mpeg4,gif,png \
     --enable-encoder=mpeg4,aac,gif,png,rawvideo,wrapped_avframe \
-    --enable-parser=aac,mpeg4video \
+    --enable-parser=aac,mpeg4video,gif \
     --enable-filter=scale,format,aformat,aresample,palettegen,paletteuse,null,anull,trim,atrim \
     --enable-swscale --enable-swresample --enable-zlib
 case "$(uname -s)" in

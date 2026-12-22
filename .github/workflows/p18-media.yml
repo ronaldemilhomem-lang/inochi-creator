@@ -80,7 +80,7 @@ jobs:
           set -euo pipefail
           export P18_FFMPEG="$PWD/build/p18-ffmpeg/ffmpeg"
           python -m unittest discover -s tests/p18 -v
-          python tools/p18/pilot.py build/p18-results/short --ffmpeg "$P18_FFMPEG" --with-4k
+          python tools/p18/pilot.py build/p18-results/short --ffmpeg "$P18_FFMPEG" --ffprobe "$PWD/build/p18-ffmpeg/ffprobe" --with-4k
           python tools/p18/long_sync.py build/p18-results/long --ffmpeg "$P18_FFMPEG"
       - name: Testar cancelamento, MP4/GIF e 10 minutos (Windows)
         if: runner.os == 'Windows'
@@ -90,7 +90,7 @@ jobs:
           $env:P18_FFMPEG = (Resolve-Path 'build/p18-ffmpeg/ffmpeg.exe').Path
           python -m unittest discover -s tests/p18 -v
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          python tools/p18/pilot.py build/p18-results/short --ffmpeg $env:P18_FFMPEG --with-4k
+          python tools/p18/pilot.py build/p18-results/short --ffmpeg $env:P18_FFMPEG --ffprobe (Resolve-Path "build/p18-ffmpeg/ffprobe.exe").Path --with-4k
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python tools/p18/long_sync.py build/p18-results/long --ffmpeg $env:P18_FFMPEG
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
