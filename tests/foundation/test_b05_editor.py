@@ -53,5 +53,15 @@ class Comparar(unittest.TestCase):
             m.ler(self.outro(b"X" + self.modelo.read_bytes()[1:]))
 
 
+class Mascaras(unittest.TestCase):
+    def test_nome_do_no_ou_nada(self):
+        with tempfile.TemporaryDirectory() as td:
+            m.gerar(Path(td))
+            boneco, _ = m.ler(Path(td) / "modelo.inx")
+        self.assertEqual(m.mascaras(boneco), [("Olho", "Rosto", "Mask"), ("Composto", "Cabelo", "DodgeMask")])
+        boneco["nodes"]["children"][0]["children"][0]["uuid"] = 999  # Rosto com ID novo, máscara com o antigo
+        self.assertEqual(m.mascaras(boneco)[0], ("Olho", None, "Mask"))
+
+
 if __name__ == "__main__":
     unittest.main()

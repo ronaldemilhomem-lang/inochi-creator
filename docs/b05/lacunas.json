@@ -121,7 +121,7 @@
    "id": "reparo",
    "prioridade": "média",
    "operacao": "Reparo completo e regenerar IDs",
-   "correcao": "NodeIDsAction no reparo completo, em regenerar IDs e em verificar INP"
+   "correcao": "NodeIDsAction no reparo completo, em regenerar IDs e em verificar INP; as máscaras acompanham os IDs novos"
   },
   {
    "id": "mescla-entre-nos",
