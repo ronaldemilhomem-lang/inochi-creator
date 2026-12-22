@@ -28,6 +28,7 @@ import bindbc.opengl;
 import core.sys.windows.windows : HMODULE, LoadLibraryA, GetProcAddress, FreeLibrary, GetLastError;
 import core.time : MonoTime;
 import inochi2d;
+import ivt_serie : Serie, Fase;
 import std.string : toStringz, fromStringz;
 
 extern (C) nothrow @nogc {
@@ -84,8 +85,9 @@ final class SaidaSpout {
     ulong quadros, falhas;
     ulong trocasTamanho;   // o SDK recusa o quadro em que o remetente muda de tamanho
     int envL, envA;        // último tamanho mandado
-    double[] msDesenho, msCopia, msEnvio;
-    MonoTime[] momentos;   // início de cada quadro mandado
+    Serie msDesenho, msCopia, msEnvio;   // memória fixa (Q13): horas de envio não crescem o editor
+    Fase[] fases;          // começa com "inicio"; cada spout_fase abre outra
+    ulong mandados;        // quadros mandados (ok ou não)
     string erro;
 
     /// Carrega a DLL e cria o remetente. largura/altura 0: usa o tamanho do viewport.
@@ -179,19 +181,21 @@ final class SaidaSpout {
         liga(GL_SCISSOR_TEST, tesoura);
         glClearColor(corLimpa[0], corLimpa[1], corLimpa[2], corLimpa[3]);
         auto t2 = MonoTime.currTime;
-        msDesenho ~= (t1 - t0).total!"usecs" / 1000.0;
-        msCopia ~= (t2 - t1).total!"usecs" / 1000.0;
+        msDesenho.add((t1 - t0).total!"usecs" / 1000.0);
+        msCopia.add((t2 - t1).total!"usecs" / 1000.0);
     }
 
     /// Manda a textura própria (a última desenhada). inverter: o OpenGL guarda de baixo para cima.
     bool enviar() {
         if (remetente is null || !texL) return false;
-        momentos ~= MonoTime.currTime;
+        if (!fases.length) fases ~= Fase("inicio");
+        fases[$ - 1].quadro(MonoTime.currTime);
+        mandados++;
         if (envL && (envL != texL || envA != texA)) trocasTamanho++;
         envL = texL; envA = texA;
         auto t0 = MonoTime.currTime;
         bool ok = dll.enviar(remetente, tex, texL, texA, 1) != 0;
-        msEnvio ~= (MonoTime.currTime - t0).total!"usecs" / 1000.0;
+        msEnvio.add((MonoTime.currTime - t0).total!"usecs" / 1000.0);
         if (ok) quadros++; else falhas++;
         return ok;
     }
@@ -212,6 +216,12 @@ final class SaidaSpout {
         foreach (y; 0 .. texA)
             r[y * linha .. (y + 1) * linha] = px[(texA - 1 - y) * linha .. (texA - y) * linha];
         return r;
+    }
+
+    /// Abre uma fase nova dos tempos (spout_fase).
+    void novaFase(string nome) {
+        if (!fases.length) fases ~= Fase("inicio");
+        fases ~= Fase(nome);
     }
 
     string info() {

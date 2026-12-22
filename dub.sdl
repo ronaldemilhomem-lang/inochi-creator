@@ -92,8 +92,12 @@ configuration "win32-automacao" {
 	sourceFiles "tools/p07/ivt_sequenciador.d" "tools/p08/ivt_curvas.d" "tools/p10/ivt_gltf.d" "tools/p10/ivt_proj.d" "tools/p10/ivt_render3d.d"
 	importPaths "tools/p07" "tools/p08" "tools/p10"
 	// P15: saída Spout2 (carrega tools/p15/ivt_spout.dll só quando ligada)
-	sourceFiles "tools/p15/ivt_spout.d"
+	sourceFiles "tools/p15/ivt_spout.d" "tools/p15/ivt_serie.d"
 	importPaths "tools/p15"
+	// Q13: registro de queda (falha.txt/falha.dmp) e .pdb ao lado do .exe para dar nome às funções
+	sourceFiles "tools/q13/ivt_falha.d"
+	importPaths "tools/q13"
+	dflags "-g" platform="windows-ldc"
 }
 
 configuration "linux-full" {

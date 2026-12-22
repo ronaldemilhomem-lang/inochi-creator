@@ -29,6 +29,10 @@ Critérios (provisórios até a calibração no PC do dono, como as metas):
 - desempenho: FPS do último bloco >= 90% do primeiro (sem degradar com o tempo).
 Menos de 23,5 h medidas: o resultado é "inconclusiva", nunca "aprovada".
 
+Se o editor cair, o próprio editor grava falha.txt (quem chamou, com nome de função pelo .pdb) e
+falha.dmp (minidump sem a memória do processo); os dois vão para a pasta do teste como
+falha-q13.txt e falha-q13.dmp, e o registro do Windows (evento 1000) entra no resultado.
+
 Opções para o teste automático (não precisa usar): --horas, --bloco-s, --mesa, --sem-pausas,
 --modelo-oficial, --amostra-s.
 SPDX-License-Identifier: BSD-2-Clause
@@ -49,14 +53,15 @@ import time
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "tools"))
-VERSAO = 1
+VERSAO = 2
 NOME_SPOUT = "InochiVTuber"
 EXE = "inochi-creator-automacao.exe"
 META_CRESCIMENTO_MB_H = 50.0       # M03 (docs/qualidade/metas.json)
 LIMITE_GDI_USER = 9000             # o Windows recusa acima de 10000 por processo
 QUEDA_FPS_MAX = 0.10               # último bloco >= 90% do primeiro
 HORAS_MINIMAS = 23.5               # abaixo disso: inconclusiva
-MIN_MINUTOS_CRESCIMENTO = 9        # série menor não diz nada sobre crescimento por hora (como na P19)
+MIN_MINUTOS_CRESCIMENTO = 180      # o coletor de lixo do D sobe e desce ~200 MB: em menos de 3 h a inclinação é ruído
+                                   # (notebook do dono, 21/12: 156 MB/h em 53 min, 97 MB/h só nos últimos 33 min)
 CRESCIMENTO_RECURSOS_H = 500.0     # handles ou GDI/USER por hora: aviso
 
 
@@ -330,6 +335,48 @@ def acordado(ligar: bool) -> None:
 
 # ---------------------------------------------------------------- execução
 
+def erros_windows(exe: str = EXE, minutos: float = 30, maximo: int = 3) -> list[str]:
+    """Eventos 1000 (Application Error) recentes do editor, como o Visualizador de Eventos mostra.
+    Não precisa de administrador. Só o texto do evento (o caminho do usuário é cortado)."""
+    if os.name != "nt":
+        return []
+    ms = int(minutos * 60_000)
+    q = f"*[System[(EventID=1000) and TimeCreated[timediff(@SystemTime) <= {ms}]]]"
+    try:
+        p = subprocess.run(["wevtutil", "qe", "Application", f"/q:{q}", "/f:text", "/rd:true", f"/c:{maximo * 5}"],
+                           capture_output=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return []
+    try:
+        texto = p.stdout.decode("oem", errors="replace")   # wevtutil escreve na página de código do console
+    except LookupError:
+        texto = p.stdout.decode("utf-8", errors="replace")
+    eventos = [e.strip() for e in texto.split("Event[") if exe.lower() in e.lower()]
+    return [limpar_usuario(e)[:3000] for e in eventos[:maximo]]
+
+
+def limpar_usuario(t: str) -> str:
+    """Tira o nome do usuário dos caminhos (C:\\Users\\<nome>\\ -> C:\\Users\\*\\)."""
+    import re
+    return re.sub(r"(?i)(\\users\\)[^\\]+", r"\1*", t)
+
+
+def coletar_falha(w: Path, destino: Path) -> dict | None:
+    """falha.txt/falha.dmp gravados pelo editor (tools/q13/ivt_falha.d) na queda."""
+    txt, dmp = w / "falha.txt", w / "falha.dmp"
+    if not txt.exists() and not dmp.exists():
+        return None
+    out: dict = {}
+    if txt.exists():
+        out["texto"] = limpar_usuario(txt.read_text(encoding="utf-8", errors="replace"))[:12000]
+        shutil.copyfile(txt, destino.with_name("falha-q13.txt"))
+    if dmp.exists():
+        out["dump_kib"] = round(dmp.stat().st_size / 1024)
+        shutil.copyfile(dmp, destino.with_name("falha-q13.dmp"))
+        out["dump"] = "falha-q13.dmp"
+    return out
+
+
 def ler_json(p: Path) -> dict:
     try:
         return json.loads(Path(p).read_text(encoding="utf-8"))
@@ -365,7 +412,8 @@ def rodar(app: Path, modelo: Path, work: Path, blocos_n: int, bloco_s: float, am
     dumps0 = opener._dumps()
     log = open(w / "editor-saida.txt", "wb")
     t0 = time.monotonic()
-    editor = subprocess.Popen([str(app / EXE)], cwd=app, env=dict(env, INOCHI_CONFIG_PATH=str(config), IVT_AUTOMACAO=str(rot)),
+    editor = subprocess.Popen([str(app / EXE)], cwd=app, env=dict(env, INOCHI_CONFIG_PATH=str(config), IVT_AUTOMACAO=str(rot),
+                                                                 IVT_FALHA_DIR=str(w)),
                               stdout=log, stderr=subprocess.STDOUT)
     med = Medidor(editor.pid)
     amostras: list[dict] = []
@@ -405,9 +453,57 @@ def rodar(app: Path, modelo: Path, work: Path, blocos_n: int, bloco_s: float, am
     if editor.returncode or out["resultado"] == "reprovada":
         texto = (w / "editor-saida.txt").read_text(encoding="utf-8", errors="replace")
         out["editor_saida_fim"] = texto[-1500:]
+    if editor.returncode:
+        out["falha"] = coletar_falha(w, saida)
+        out["erros_windows"] = erros_windows()
     out["tamanhos_salvos_kib"] = [round(p.stat().st_size / 1024) for p in sorted(salvos.glob("*.inx"))]
     serie_saida.write_text(json.dumps({"amostra_s": amostra_s, "amostras": amostras}), encoding="utf-8")
     return out
+
+
+def conferir_falha(rc, falha: dict | None, eventos: list[str]) -> list[str]:
+    """O que a queda de propósito (cair_teste) tem de deixar: o mesmo código do notebook, o
+    endereço 0, quem chamou dentro do executável com nome de função e o minidump."""
+    erros = []
+    if rc is None or (rc & 0xFFFFFFFF) != 0xC0000005:
+        erros.append(f"código de saída {rc}, esperado 0xC0000005")
+    texto = (falha or {}).get("texto", "")
+    if "endereco=0x0000000000000000" not in texto:
+        erros.append("falha.txt sem o endereço 0")
+    if not any(EXE.lower() + "+0x" in l.lower() and "creator.automacao." in l for l in texto.splitlines()):
+        erros.append("falha.txt sem quem chamou (função do automacao.d pelo .pdb)")
+    if not (falha or {}).get("dump_kib"):
+        erros.append("sem falha.dmp")
+    return erros
+
+
+def testar_falha(saida: Path, mesa: bool) -> int:
+    import a06_open_models as opener
+    with tempfile.TemporaryDirectory(prefix="ivt-q13f-") as td:
+        work = Path(td)
+        app = opener.prepare_app(HERE / "programa", work, mesa, EXE)
+        w = work / "falha"
+        (w / "config").mkdir(parents=True)
+        (w / "config" / "settings.json").write_text(json.dumps(opener.SETTINGS), encoding="utf-8")
+        rot = w / "roteiro.json"
+        rot.write_text(json.dumps({"saida": str(w / "automacao.json"), "passos": [{"acao": "cair_teste"}]}),
+                       encoding="utf-8")
+        env = dict(os.environ, INOCHI_CONFIG_PATH=str(w / "config"), IVT_AUTOMACAO=str(rot), IVT_FALHA_DIR=str(w))
+        if mesa:
+            env["GALLIUM_DRIVER"] = "llvmpipe"
+        try:
+            p = subprocess.run([str(work / "app" / EXE)], cwd=work / "app", env=env, capture_output=True, timeout=180)
+            rc = p.returncode
+        except subprocess.TimeoutExpired:
+            rc = None
+        falha = coletar_falha(w, saida)
+        time.sleep(5)   # o Windows grava o evento 1000 depois que o processo some
+        eventos = erros_windows(minutos=10)
+        erros = conferir_falha(rc, falha, eventos)
+        rel = {"etapa": "Q13", "teste": "registro de queda", "app": app, "rc": rc, "falha": falha,
+               "erros_windows": eventos, "erros": erros, "resultado": "aprovada" if not erros else "reprovada"}
+        print(gravar(rel, saida))
+        return 0 if not erros else 1
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -419,12 +515,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--mesa", action="store_true", help="só no CI: OpenGL por software")
     ap.add_argument("--modelo-oficial", type=Path, action="append", default=[], help="só no CI: Aka/Midori locais")
     ap.add_argument("--saida", default=str(HERE / "resultado-q13.json"))
+    ap.add_argument("--testar-falha", action="store_true",
+                    help="só no CI: derruba o editor de propósito e confere falha.txt/falha.dmp")
     a = ap.parse_args(argv)
     if os.name != "nt":
         print("Este teste roda no Windows.")
         return 2
     import a06_medicao_dono as a06
     import a06_open_models as opener
+    if a.testar_falha:
+        return testar_falha(Path(a.saida), a.mesa)
     blocos_n = max(1, round(a.horas * 3600 / a.bloco_s))
     pacote = ler_json(HERE / "pacote-q13.json")
     saida = Path(a.saida)

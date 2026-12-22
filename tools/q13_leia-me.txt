@@ -19,6 +19,9 @@ O que fazer:
 5. No fim, o resultado já fica copiado. Cole no chat. Ele também fica em resultado-q13.json.
    O arquivo é gravado a cada minuto: se o PC desligar ou der erro no meio, o que já foi
    medido fica lá (com "parcial": true). Nesse caso cole o arquivo e as linhas de erro no chat.
+   Se o editor cair, aparecem também falha-q13.txt e falha-q13.dmp nesta pasta: mande os dois
+   junto com o resultado. Eles dizem em que parte do editor foi a queda (não têm imagens nem dados
+   seus).
 
 O que ele mede: se o editor caiu ou travou ("Não está respondendo"), se algum salvamento
 falhou, se o projeto reaberto é igual ao original, a memória e os recursos do Windows do
@@ -28,7 +31,7 @@ nome do PC nem usuário, e não manda nada pela internet.
 Para remover tudo, apague a pasta. amostras-q13.json (a série completa) pode ser apagado depois.
 
 Conteúdo:
-- programa/: o editor de automação de testes;
+- programa/: o editor de automação de testes (o .pdb é o mapa de nomes usado se ele cair);
 - p15/: o receptor de teste e a ivt_spout.dll (SDK Spout2, licença BSD);
 - modelos/: boneco de teste gerado pelo projeto (usado só se o Aka e a Midori não baixarem);
 - tools/: as ferramentas do teste;

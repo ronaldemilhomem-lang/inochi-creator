@@ -129,6 +129,7 @@
                                                   desenho da saída (nada pode mudar)
       {"acao": "spout_fase", "nome": "..."}       P15: marca o começo de uma fase nos tempos
       {"acao": "spout_fim"}                       P15: desliga e grava tempos por fase e o modo
+      {"acao": "cair_teste"}                      Q13: chama um ponteiro de função nulo (confere falha.txt)
       {"acao": "esperar_s", "segundos": S}       P15: espera por tempo de relógio (para sessões longas,
                                                   em que a taxa de quadros do PC não é conhecida)
       {"acao": "mover", "ligar": bool, "hz": F}  P19: a cada quadro, põe todos os parâmetros do boneco
@@ -164,6 +165,8 @@ import ivt_gltf : lerGltf, Cena;
 import ivt_proj : Camera, cabeca;
 import ivt_render3d;
 version (Windows) import ivt_spout;
+version (Windows) import ivt_serie : Serie;
+version (Windows) import ivt_falha : instalarFalha;
 import bindbc.imgui;
 import bindbc.opengl;
 import core.time : MonoTime;
@@ -215,8 +218,6 @@ private __gshared {
     bool spCongelado;
     MonoTime prazo;                   // esperar_s (P15)
     bool comPrazo;
-    string[] spFases;
-    size_t[] spFaseInicio;
     // movimento dos parâmetros (P19)
     bool movendo;
     MonoTime moverInicio;
@@ -644,6 +645,17 @@ private int[] errosGL() {
     return r;
 }
 
+/// Percentis 50/95/99 e máximo de uma série de memória fixa (P15/Q13). O máximo é exato; os
+/// percentis vêm da amostra quando passou de Serie.CAP valores ("amostrado": true).
+version (Windows) private JSONValue percentis(ref const Serie s) {
+    auto r = percentis(s.valores.dup);
+    if (r.type == JSONType.null_) return r;
+    r["max"] = s.maximo;
+    r["n"] = s.n;
+    r["amostrado"] = s.amostrado;
+    return r;
+}
+
 /// Percentis 50/95/99 e máximo de uma lista de tempos (ms).
 private JSONValue percentis(double[] v) {
     import std.algorithm.sorting : sort;
@@ -672,8 +684,6 @@ private void acaoSpout(string acao, JSONValue passo, ref JSONValue r) {
                 if (spSaida !is null) spSaida.fechar();
                 spSaida = new SaidaSpout();
                 spCongelado = false;
-                spFases = ["inicio"];
-                spFaseInicio = [0];
                 auto sw = StopWatch(AutoStart.yes);
                 r["ok"] = spSaida.abrir(passo["dll"].str, ("nome" in passo.object) ? passo["nome"].str : "InochiVTuber",
                                         ("cpu" in passo.object) && passo["cpu"].boolean,
@@ -713,9 +723,8 @@ private void acaoSpout(string acao, JSONValue passo, ref JSONValue r) {
                 break;
             case "spout_fase":
                 if (spSaida is null) { r["ok"] = false; break; }
-                spFases ~= passo["nome"].str;
-                spFaseInicio ~= spSaida.momentos.length;
-                r["quadros_ate_aqui"] = spSaida.momentos.length;
+                spSaida.novaFase(passo["nome"].str);
+                r["quadros_ate_aqui"] = spSaida.mandados;
                 r["ok"] = true;
                 break;
             case "spout_fim":
@@ -729,15 +738,9 @@ private void acaoSpout(string acao, JSONValue passo, ref JSONValue r) {
                 r["ms_copia"] = percentis(spSaida.msCopia);
                 r["ms_envio"] = percentis(spSaida.msEnvio);
                 JSONValue[] fases;
-                foreach (i, nome; spFases) {
-                    size_t a = spFaseInicio[i], b = i + 1 < spFases.length ? spFaseInicio[i + 1] : spSaida.momentos.length;
-                    double[] iv;
-                    foreach (k; a + 1 .. b) iv ~= (spSaida.momentos[k] - spSaida.momentos[k - 1]).total!"usecs" / 1000.0;
-                    double dur = b > a + 1 ? (spSaida.momentos[b - 1] - spSaida.momentos[a]).total!"usecs" / 1e6 : 0;
-                    fases ~= JSONValue(["nome": JSONValue(nome), "quadros": JSONValue(b - a),
-                                        "fps": JSONValue(dur > 0 ? (b - a - 1) / dur : 0.0),
-                                        "intervalo_ms": percentis(iv)]);
-                }
+                foreach (ref f; spSaida.fases)
+                    fases ~= JSONValue(["nome": JSONValue(f.nome), "quadros": JSONValue(f.quadros),
+                                        "fps": JSONValue(f.fps), "intervalo_ms": percentis(f.intervalosMs)]);
                 r["fases"] = JSONValue(fases);
                 spSaida.fechar();
                 spSaida = null;
@@ -1046,6 +1049,8 @@ enum QUADROS_ENTRE_PASSOS = 5;
 void incAutomacaoIniciar() {
     string roteiro = environment.get("IVT_AUTOMACAO", null);
     if (roteiro is null) return;
+    // Q13: na queda, grava falha.txt (quem chamou) e falha.dmp nessa pasta
+    version (Windows) instalarFalha(environment.get("IVT_FALHA_DIR", null));
     JSONValue doc = parseJSON(readText(roteiro));
     saida = doc["saida"].str;
     passos = doc["passos"].array;
@@ -1419,6 +1424,16 @@ void incAutomacaoPasso() {
                 movendo = ligar;
                 r["parametros"] = incActivePuppet().parameters.length;
                 r["ok"] = true;
+                break;
+            case "cair_teste":
+                // Q13: confere o registro de queda (ivt_falha) com a mesma queda do notebook do dono:
+                // chamada por um ponteiro de função nulo. Só no build de automação.
+                {
+                    static __gshared void function() nulo;
+                    gravar();
+                    nulo();
+                }
+                r["ok"] = false;
                 break;
             case "esperar_s":
                 import core.time : msecs;

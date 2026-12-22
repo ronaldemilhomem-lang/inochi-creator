@@ -1117,7 +1117,8 @@ jobs:
           $b = 'artifacts/q13-estresse/InochiVTuber-q13'
           foreach ($d in 'programa', 'p15', 'modelos', 'tools') { New-Item -ItemType Directory -Force "$b/$d" | Out-Null }
           $out = Join-Path $env:SRC 'out'
-          Copy-Item "$out/*.dll", "$out/inochi-creator-automacao.exe" "$b/programa/"
+          # o .pdb vai junto: na queda, o editor grava quem chamou com o nome da função (tools/q13/ivt_falha.d)
+          Copy-Item "$out/*.dll", "$out/inochi-creator-automacao.exe", "$out/inochi-creator-automacao.pdb" "$b/programa/" -ErrorAction Stop
           foreach ($f in 'p15_receber.exe', 'ivt_spout.dll') { Copy-Item "$bin/$f" "$b/p15/" }
           Copy-Item artifacts/q01-fixtures/assimetrico-400.inx "$b/modelos/"
           foreach ($t in 'a06_medicao_dono', 'a06_open_models', 'hardware_profile') { Copy-Item "tools/$t.py" "$b/tools/" }
@@ -1128,6 +1129,13 @@ jobs:
           @{ commit = $env:GITHUB_SHA; executaveis_sha256 = @{ 'inochi-creator-automacao.exe' = $h } } | ConvertTo-Json | Set-Content -Encoding utf8 "$b/pacote-q13.json"
           $v = Join-Path $env:RUNNER_TEMP 'q13-validacao'
           Copy-Item -Recurse $b $v
+          # a queda do notebook do dono (21/12: 0xC0000005 no endereço 0, sem dump nem saída) repetida de
+          # propósito: falha.txt tem de dizer quem chamou, com nome de função, e falha.dmp tem de existir
+          python "$v/estressar.py" --testar-falha --mesa --saida artifacts/q13-falha.json
+          $rcf = $LASTEXITCODE
+          Write-Output "===== artifacts/q13-falha.json"; Get-Content artifacts/q13-falha.json
+          if ($rcf) { exit $rcf }
+          Remove-Item "$v/falha-q13.*" -ErrorAction SilentlyContinue
           python "$v/estressar.py" --mesa --sem-pausas --horas 0.1 --bloco-s 120 --amostra-s 2 `
             --modelo-oficial fixtures/example-models/Aka.inx --modelo-oficial fixtures/example-models/Midori.inx `
             --saida artifacts/q13-estresse-ci.json

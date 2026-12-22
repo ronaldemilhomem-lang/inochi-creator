@@ -125,6 +125,42 @@ class Analise(unittest.TestCase):
         self.assertGreaterEqual(m[0]["t"], 360)
         self.assertEqual(q13.serie(m, "privada_mb")["por_hora"], 0)
 
+    def test_memoria_menos_de_3h_nao_reprova(self):
+        # 53 min do notebook do dono: o sobe e desce do coletor de lixo não é vazamento ainda
+        a = amostras(horas=0.9, passo_s=5)
+        for x in a:
+            x["privada_mb"] = 1100 + 160 * x["t"] / 3600
+        out = q13.analisar(a, relatorio(blocos=1), 0, 0, None, 24)
+        self.assertEqual(out["criterios"]["memoria_crescimento_mb_h"]["resultado"], "inconclusiva")
+
+    def test_conferir_falha(self):
+        bom = {"texto": "codigo=0xc0000005 endereco=0x0000000000000000\n"
+                        "pilha+0x0000: inochi-creator-automacao.exe+0x1a2b  creator.automacao.incAutomacaoPasso+0x40\n",
+               "dump_kib": 300}
+        self.assertEqual(q13.conferir_falha(3221225477, bom, []), [])
+        # o nome do .exe tem "automacao": sem nome de função não passa
+        sem_nome = dict(bom, texto="endereco=0x0000000000000000\npilha+0x0000: inochi-creator-automacao.exe+0x1a2b\n")
+        self.assertTrue(q13.conferir_falha(3221225477, sem_nome, []))
+        self.assertTrue(q13.conferir_falha(0, bom, []))
+        self.assertTrue(q13.conferir_falha(3221225477, dict(bom, dump_kib=0), []))
+        self.assertTrue(q13.conferir_falha(3221225477, None, []))
+
+    def test_limpar_usuario(self):
+        t = r"Caminho: C:\Users\Fulano da Silva\AppData\Local\Temp\x.exe"
+        self.assertEqual(q13.limpar_usuario(t), r"Caminho: C:\Users\*\AppData\Local\Temp\x.exe")
+
+    def test_coletar_falha(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            w = Path(td)
+            self.assertIsNone(q13.coletar_falha(w, w / "resultado-q13.json"))
+            (w / "falha.txt").write_text("endereco=0x0\nC:\\Users\\ana\\x", encoding="utf-8")
+            (w / "falha.dmp").write_bytes(b"MDMP" + b"0" * 4096)
+            out = q13.coletar_falha(w, w / "resultado-q13.json")
+            self.assertEqual(out["dump"], "falha-q13.dmp")
+            self.assertNotIn("ana", out["texto"])
+            self.assertTrue((w / "falha-q13.dmp").exists() and (w / "falha-q13.txt").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
