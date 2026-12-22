@@ -3077,3 +3077,28 @@ msgstr "Cor da Luz da Cena"
 #: source/creator/panels/scene.d
 msgid "Light Direction"
 msgstr "Direção da Luz"
+
+#: source/creator/io/autosave.d
+#, c-format
+msgid "No backup was found for this project. The last saved version was opened instead."
+msgstr "Nenhuma cópia foi encontrada para este projeto. A última versão salva foi aberta no lugar."
+
+#: source/creator/io/autosave.d
+#, c-format
+msgid "Autosave failed: %s"
+msgstr "A cópia automática falhou: %s"
+
+#: source/creator/io/modelcheck.d
+#, c-format
+msgid "The file is damaged: the mesh of \"%s\" has no valid vertices."
+msgstr "O arquivo está danificado: a malha de \"%s\" não tem vértices válidos."
+
+#: source/creator/io/modelcheck.d
+#, c-format
+msgid "The file is damaged: a deformation of \"%s\" does not match its mesh."
+msgstr "O arquivo está danificado: uma deformação de \"%s\" não combina com a malha."
+
+#: source/creator/package.d
+#, c-format
+msgid "These layers have an empty mesh, so their deformations were cleared:\n\n%s"
+msgstr "Estas camadas estão com a malha vazia, então as deformações delas foram apagadas:\n\n%s"

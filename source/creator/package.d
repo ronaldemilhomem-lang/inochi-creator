@@ -18,6 +18,8 @@ import creator.windows.autosave;
 import creator.atlas;
 import creator.ext;
 import creator.io.autosave;
+import creator.io.modelcheck;
+import creator.io.safewrite;
 import creator.widgets.dialog;
 
 public import creator.ver;
@@ -27,7 +29,6 @@ import creator.core.colorbleed;
 
 import std.path;
 import std.format;
-import std.file : rename;
 import i18n;
 import std.algorithm.searching;
 import inochi2d.core.animation.player;
@@ -237,6 +238,7 @@ bool incOpenProject(string mainPath, string backupPath) {
     incClearImguiData();
     
     Puppet puppet;
+    string[] emptyMeshes;
 
     // Load the puppet from file
     try {
@@ -245,6 +247,7 @@ bool incOpenProject(string mainPath, string backupPath) {
         } else {
             puppet = inLoadPuppet!ExPuppet(mainPath);
         }
+        emptyMeshes = incCheckLoadedPuppet(puppet);
     } catch (FileException ex) {
         // Also handle NFS or I/O errors
         incDialog(__("Error"), ex.msg);
@@ -285,8 +288,16 @@ bool incOpenProject(string mainPath, string backupPath) {
 
     incSetStatus(_("%s opened successfully.").format(currProjectPath));
     incSetWindowTitle(currProjectPath.baseName);
+    incWarnEmptyMeshes(emptyMeshes);
 
     return true;
+}
+
+/// Tells which layers had deformations cleared because their mesh is empty.
+private void incWarnEmptyMeshes(string[] names) {
+    import std.array : join;
+    if (names.length == 0) return;
+    incDialog(__("Warning!"), _("These layers have an empty mesh, so their deformations were cleared:\n\n%s").format(names.join("\n")));
 }
 
 /// Returns true only after the project has been written and committed.
@@ -308,8 +319,7 @@ bool incSaveProject(string path, string autosaveStamp = "") {
 
         // Write the puppet to file, using swp prevent file corruption
         string swapPath = finalPath ~ ".swp";
-        inWriteINPPuppet(incActivePuppet(), swapPath);
-        rename(swapPath, finalPath);
+        incWriteFileSwapped(finalPath, swapPath, inWriteINPPuppetMemory(incActivePuppet()));
 
         // Failed writes must not change the active path or register a file
         // that does not exist. In particular, closing depends on this result.
@@ -386,9 +396,11 @@ void incImportINP(string file) {
     
     incNewProject();
     Puppet puppet;
+    string[] emptyMeshes;
     try {
 
         puppet = inLoadPuppet!ExPuppet(file);
+        emptyMeshes = incCheckLoadedPuppet(puppet);
         incSetStatus(_("%s was imported...".format(file)));
         incSetWindowTitle(file.baseName);
     } catch(Exception ex) {
@@ -402,6 +414,7 @@ void incImportINP(string file) {
     incAnimationCurrent = null;
     incFocusCamera(incActivePuppet().root);
     incFreeMemory();
+    incWarnEmptyMeshes(emptyMeshes);
 }
 
 /**

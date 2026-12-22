@@ -1117,7 +1117,9 @@ jobs:
           $rc = $LASTEXITCODE
           python tools/q10_recuperacao.py disco-cheio --out-dir $out --modelo fixtures/example-models/Aka.inx --output artifacts/q10-disco-cheio.json
           if ($LASTEXITCODE) { $rc = 1 }
-          foreach ($f in 'q10-matar.json', 'q10-disco-cheio.json') { if (Test-Path "artifacts/$f") { Write-Output "===== $f"; Get-Content "artifacts/$f" } }
+          python tools/q10_recuperacao.py copias --out-dir $out --modelo fixtures/example-models/Aka.inx --modelo2 fixtures/example-models/Midori.inx --output artifacts/q10-copias.json
+          if ($LASTEXITCODE) { $rc = 1 }
+          foreach ($f in 'q10-matar.json', 'q10-disco-cheio.json', 'q10-copias.json') { if (Test-Path "artifacts/$f") { Write-Output "===== $f"; Get-Content "artifacts/$f" } }
           exit $rc
       - name: Q13 - estresse do editor (rodada curta aqui; a pasta de 24 h vai para o dono)
         if: matrix.label == 'windows-fork' && success()

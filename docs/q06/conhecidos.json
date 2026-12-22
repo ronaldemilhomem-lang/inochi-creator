@@ -1,19 +1,18 @@
 {
  "schema_version": 1,
  "etapa": "Q06",
- "nota": "achados do fuzz já registrados: caso -> resultado e proposta. Só some daqui quando o editor for corrigido.",
- "casos": {
+ "nota": "achados do fuzz já registrados: caso -> resultado e proposta. Só some daqui quando o editor for corrigido; daí vai para 'corrigidos', com o resultado que o teste passa a exigir.",
+ "casos": {},
+ "corrigidos": {
   "verts-texto": {
-   "resultado": "travou",
-   "visto": "CI windows-fork 21/12, commit c74af32",
-   "descricao": "o editor abre o arquivo e para de andar (nenhum quadro depois de abrir) até ser morto aos 90 s; memória parada",
-   "proposta": "validar a malha ao abrir (tipos, tamanho de verts/uvs/indices) e recusar com mensagem; o validador da C06/H03 já faz isso em Python"
+   "resultado": "recusou",
+   "causa": "os vértices não lidos viravam malha vazia com índices e deformações sobrando; a exceção 'Mismatched lengths' no primeiro quadro encerrava o editor, e a janela de erro do Windows, à espera do OK, parecia travamento",
+   "correcao": "incCheckLoadedPuppet (creator.io.modelcheck) recusa o arquivo com mensagem que diz a camada"
   },
   "malha-vazia": {
-   "resultado": "travou",
-   "visto": "CI windows-fork 21/12, commit c74af32",
-   "descricao": "uma Part com malha sem vértices nem índices: o editor abre e trava. Uma malha vazia aparece na vida real (apagar todos os vértices de uma camada)",
-   "proposta": "malha vazia não é desenhada nem entra na deformação (pular no render e no bake) e vira aviso V08 da H03 ao abrir"
+   "resultado": "abriu",
+   "causa": "mesma exceção: malha sem vértices com deformações da malha antiga",
+   "correcao": "incCheckLoadedPuppet zera as deformações que sobraram e o editor avisa quais camadas"
   }
  }
 }
