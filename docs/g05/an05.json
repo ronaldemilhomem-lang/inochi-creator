@@ -1,0 +1,435 @@
+{
+ "bibliotecas": {
+  "miniaudio.h": {
+   "url": "https://raw.githubusercontent.com/mackron/miniaudio/877ea4a7c2601c7b0f2a44e83dfac42e6470fea6/miniaudio.h",
+   "sha256": "6b376c7fbb1352ba1e0e432ab66069b335ea9405e45cb6c30b97ef0f3c9c3e0e"
+  },
+  "dr_wav.h": {
+   "url": "https://raw.githubusercontent.com/mackron/dr_libs/dfbebc36e7a17a0f9511798c1bd77d96f0e74413/dr_wav.h",
+   "sha256": "b5e762adf507b1d7ed02bc479475b5520a80522f32fa8e25701c4279e50f5969"
+  },
+  "dr_flac.h": {
+   "url": "https://raw.githubusercontent.com/mackron/dr_libs/dfbebc36e7a17a0f9511798c1bd77d96f0e74413/dr_flac.h",
+   "sha256": "bd569c910a7c465e481fd50af84e2871e81e2154e30ac510d98f953cc0d5a546"
+  },
+  "dr_mp3.h": {
+   "url": "https://raw.githubusercontent.com/mackron/dr_libs/dfbebc36e7a17a0f9511798c1bd77d96f0e74413/dr_mp3.h",
+   "sha256": "bd539c0cafee96a73b6075607aa3caae375ca1eda7eeb8479b87b33b16212570"
+  },
+  "stb_vorbis.c": {
+   "url": "https://raw.githubusercontent.com/nothings/stb/21866938dc8288aec83f31bb02e655a0d3847cd7/stb_vorbis.c",
+   "sha256": "97a8febc738e6a29fafc8d8bc557c7f17ad3db7ba6544485f59395cc6008b764"
+  }
+ },
+ "binarios": {
+  "ma": {
+   "exe": "an05-ma",
+   "compilar_s": 12.1,
+   "kib": 648
+  },
+  "dr": {
+   "exe": "an05-dr",
+   "compilar_s": 4.9,
+   "kib": 258
+  }
+ },
+ "fixtures": {
+  "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers"
+ },
+ "formatos": {
+  "wav16": {
+   "kib": 3750,
+   "ffmpeg_quadros": 960000,
+   "ffmpeg_atraso": 0,
+   "ma": {
+    "codigo": 0,
+    "quadros": 960000,
+    "declarados": 960000,
+    "ms_por_minuto": 18.6,
+    "erro_max": 0.0,
+    "igual_ao_original": true,
+    "busca": {
+     "posicoes": 22,
+     "exatas": 22,
+     "pior_diferenca": 0.0,
+     "falhas": []
+    },
+    "cancelar": {
+     "codigo": 3,
+     "quadros": 49152,
+     "ok": true
+    }
+   },
+   "dr": {
+    "codigo": 0,
+    "quadros": 960000,
+    "declarados": 960000,
+    "ms_por_minuto": 17.4,
+    "erro_max": 0.0,
+    "igual_ao_original": true,
+    "busca": {
+     "posicoes": 22,
+     "exatas": 22,
+     "pior_diferenca": 0.0,
+     "falhas": []
+    },
+    "cancelar": {
+     "codigo": 3,
+     "quadros": 49152,
+     "ok": true
+    }
+   }
+  },
+  "wav24": {
+   "kib": 5625,
+   "ffmpeg_quadros": 960000,
+   "ffmpeg_atraso": 0,
+   "ma": {
+    "codigo": 0,
+    "quadros": 960000,
+    "declarados": 960000,
+    "ms_por_minuto": 21.9,
+    "erro_max": 0.0,
+    "igual_ao_original": true,
+    "busca": {
+     "posicoes": 22,
+     "exatas": 22,
+     "pior_diferenca": 0.0,
+     "falhas": []
+    },
+    "cancelar": {
+     "codigo": 3,
+     "quadros": 49152,
+     "ok": true
+    }
+   },
+   "dr": {
+    "codigo": 0,
+    "quadros": 960000,
+    "declarados": 960000,
+    "ms_por_minuto": 25.8,
+    "erro_max": 0.0,
+    "igual_ao_original": true,
+    "busca": {
+     "posicoes": 22,
+     "exatas": 22,
+     "pior_diferenca": 0.0,
+     "falhas": []
+    },
+    "cancelar": {
+     "codigo": 3,
+     "quadros": 49152,
+     "ok": true
+    }
+   }
+  },
+  "flac": {
+   "kib": 531,
+   "ffmpeg_quadros": 960000,
+   "ffmpeg_atraso": 0,
+   "ma": {
+    "codigo": 0,
+    "quadros": 960000,
+    "declarados": 960000,
+    "ms_por_minuto": 41.7,
+    "erro_max": 0.0,
+    "igual_ao_original": true,
+    "busca": {
+     "posicoes": 22,
+     "exatas": 22,
+     "pior_diferenca": 0.0,
+     "falhas": []
+    },
+    "cancelar": {
+     "codigo": 3,
+     "quadros": 49152,
+     "ok": true
+    }
+   },
+   "dr": {
+    "codigo": 0,
+    "quadros": 960000,
+    "declarados": 960000,
+    "ms_por_minuto": 42.6,
+    "erro_max": 0.0,
+    "igual_ao_original": true,
+    "busca": {
+     "posicoes": 22,
+     "exatas": 22,
+     "pior_diferenca": 0.0,
+     "falhas": []
+    },
+    "cancelar": {
+     "codigo": 3,
+     "quadros": 49152,
+     "ok": true
+    }
+   }
+  },
+  "mp3": {
+   "kib": 470,
+   "ffmpeg_quadros": 960000,
+   "ffmpeg_atraso": 0,
+   "ma": {
+    "codigo": 0,
+    "quadros": 960000,
+    "declarados": 960000,
+    "ms_por_minuto": 58.8,
+    "atraso": 0,
+    "atraso_vs_ffmpeg": 0,
+    "quadros_vs_ffmpeg": 0,
+    "snr_db": 30.4,
+    "busca": {
+     "posicoes": 22,
+     "exatas": 22,
+     "pior_diferenca": 0.0,
+     "falhas": []
+    },
+    "cancelar": {
+     "codigo": 3,
+     "quadros": 49152,
+     "ok": true
+    }
+   },
+   "dr": {
+    "codigo": 0,
+    "quadros": 960000,
+    "declarados": 960000,
+    "ms_por_minuto": 58.2,
+    "atraso": 0,
+    "atraso_vs_ffmpeg": 0,
+    "quadros_vs_ffmpeg": 0,
+    "snr_db": 30.4,
+    "busca": {
+     "posicoes": 22,
+     "exatas": 22,
+     "pior_diferenca": 0.0,
+     "falhas": []
+    },
+    "cancelar": {
+     "codigo": 3,
+     "quadros": 49152,
+     "ok": true
+    }
+   }
+  },
+  "ogg": {
+   "kib": 98,
+   "ffmpeg_quadros": 960000,
+   "ffmpeg_atraso": 0,
+   "ma": {
+    "codigo": 0,
+    "quadros": 960000,
+    "declarados": 960000,
+    "ms_por_minuto": 65.1,
+    "atraso": 0,
+    "atraso_vs_ffmpeg": 0,
+    "quadros_vs_ffmpeg": 0,
+    "snr_db": 38.9,
+    "busca": {
+     "posicoes": 22,
+     "exatas": 22,
+     "pior_diferenca": 0.0,
+     "falhas": []
+    },
+    "cancelar": {
+     "codigo": 3,
+     "quadros": 49152,
+     "ok": true
+    }
+   },
+   "dr": {
+    "codigo": 0,
+    "quadros": 960000,
+    "declarados": 960000,
+    "ms_por_minuto": 65.7,
+    "atraso": 0,
+    "atraso_vs_ffmpeg": 0,
+    "quadros_vs_ffmpeg": 0,
+    "snr_db": 38.9,
+    "busca": {
+     "posicoes": 22,
+     "exatas": 22,
+     "pior_diferenca": 0.0,
+     "falhas": []
+    },
+    "cancelar": {
+     "codigo": 3,
+     "quadros": 49152,
+     "ok": true
+    }
+   }
+  }
+ },
+ "estragados": {
+  "cortado.mp3": {
+   "ma": {
+    "codigo": 0,
+    "quadros": 478127,
+    "declarados": 960000,
+    "queda": false,
+    "s": 0.01,
+    "corte_percebido": true
+   },
+   "dr": {
+    "codigo": 0,
+    "quadros": 478127,
+    "declarados": 960000,
+    "queda": false,
+    "s": 0.01,
+    "corte_percebido": true
+   }
+  },
+  "cortado.flac": {
+   "ma": {
+    "codigo": 0,
+    "quadros": 465408,
+    "declarados": 960000,
+    "queda": false,
+    "s": 0.01,
+    "corte_percebido": true
+   },
+   "dr": {
+    "codigo": 0,
+    "quadros": 465408,
+    "declarados": 960000,
+    "queda": false,
+    "s": 0.01,
+    "corte_percebido": true
+   }
+  },
+  "cortado.wav": {
+   "ma": {
+    "codigo": 0,
+    "quadros": 250,
+    "declarados": 250,
+    "queda": false,
+    "s": 0.0,
+    "corte_percebido": false
+   },
+   "dr": {
+    "codigo": 0,
+    "quadros": 250,
+    "declarados": 250,
+    "queda": false,
+    "s": 0.0,
+    "corte_percebido": false
+   }
+  },
+  "lixo.ogg": {
+   "ma": {
+    "codigo": 2,
+    "quadros": null,
+    "declarados": null,
+    "queda": false,
+    "s": 0.0
+   },
+   "dr": {
+    "codigo": 2,
+    "quadros": null,
+    "declarados": null,
+    "queda": false,
+    "s": 0.0
+   }
+  },
+  "vazio.wav": {
+   "ma": {
+    "codigo": 2,
+    "quadros": null,
+    "declarados": null,
+    "queda": false,
+    "s": 0.0
+   },
+   "dr": {
+    "codigo": 2,
+    "quadros": null,
+    "declarados": null,
+    "queda": false,
+    "s": 0.0
+   }
+  },
+  "texto.mp3": {
+   "ma": {
+    "codigo": 2,
+    "quadros": null,
+    "declarados": null,
+    "queda": false,
+    "s": 0.0
+   },
+   "dr": {
+    "codigo": 2,
+    "quadros": null,
+    "declarados": null,
+    "queda": false,
+    "s": 0.0
+   }
+  },
+  "nao-existe.wav": {
+   "ma": {
+    "codigo": 2,
+    "quadros": null,
+    "declarados": null,
+    "queda": false,
+    "s": 0.0
+   },
+   "dr": {
+    "codigo": 2,
+    "quadros": null,
+    "declarados": null,
+    "queda": false,
+    "s": 0.0
+   }
+  }
+ },
+ "converter_441_para_48k": {
+  "ma": {
+   "codigo": 0,
+   "quadros": 960000,
+   "esperado": 960000,
+   "atraso": 1,
+   "snr_db": 32.3
+  },
+  "dr": {
+   "codigo": 2,
+   "erro": "sem convers\u00e3o de taxa"
+  }
+ },
+ "tocar": {
+  "ma": {
+   "codigo": 0,
+   "quadros": 960000,
+   "igual_a_leitura": true,
+   "segundos": 19.99,
+   "pior_desvio_relogio_ms": 29.8,
+   "callbacks": 2001
+  },
+  "dr": {
+   "codigo": 2,
+   "erro": "dr_libs n\u00e3o toca: o editor usaria o SDL"
+  }
+ },
+ "avaliacao": {
+  "erros": [],
+  "ma": {
+   "wav16": "ok",
+   "wav24": "ok",
+   "flac": "ok",
+   "mp3": "ok",
+   "ogg": "ok",
+   "estragados": "nenhuma queda; l\u00ea parte sem aviso em ['cortado.wav']",
+   "converter_48k": "ok (SNR 32.3 dB)",
+   "tocar": "ok"
+  },
+  "dr": {
+   "wav16": "ok",
+   "wav24": "ok",
+   "flac": "ok",
+   "mp3": "ok",
+   "ogg": "ok",
+   "estragados": "nenhuma queda; l\u00ea parte sem aviso em ['cortado.wav']",
+   "converter_48k": "n\u00e3o converte",
+   "tocar": "n\u00e3o toca (o editor usaria o SDL)"
+  }
+ },
+ "medido_em": "Linux (container), gcc 13.3.0"
+}

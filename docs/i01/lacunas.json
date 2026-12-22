@@ -1,0 +1,31 @@
+{
+ "schema_version": 1,
+ "etapa": "I01",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "provedor-fechado",
+   "arquivo": "source/creator/viewport/test/package.d",
+   "trecho": "adaptor = new VTSAdaptor();",
+   "operacao": "O modo de teste escolhe o adaptador num switch fechado de três (VMC, VTube Studio, OpenSeeFace). Não dá para pôr o MediaPipe da P11 nem o receptor novo da P14 sem mexer nesse switch, e o editor fala direto com a classe do facetrack-d.",
+   "prioridade": "alta",
+   "proposta": "interface Provedor com registro por nome (tools/i01_provedor): o editor só conhece a amostra do protocolo interno; trocar de provedor não para a sessão"
+  },
+  {
+   "id": "rotacao-em-radianos-presa",
+   "arquivo": "source/creator/viewport/test/package.d",
+   "trecho": "applyToAxis(binding.param, binding.axis, bones[binding.key].rotation.yaw, binding.inverse);",
+   "operacao": "A rotação da cabeça sai do quaternion em radianos (inmath) e vai direto para applyToAxis, que prende em 0..1. Um giro de 30° vira 0,52; girar para o outro lado dá negativo e é preso em 0. Só um lado da cabeça mexe o parâmetro, e só até a metade.",
+   "prioridade": "alta",
+   "proposta": "converter para graus na convenção da E03 e dividir pela escala do catálogo da H01 (cabeça giro ±30°), como para_catalogo faz"
+  },
+  {
+   "id": "liga-pelo-nome-cru",
+   "arquivo": "source/creator/viewport/test/package.d",
+   "trecho": "if (binding.key in blendshapes) {",
+   "operacao": "Cada ligação guarda o nome exato que o app mandou. O VTube Studio manda EyeBlinkLeft e o iFacialMocap eyeBlink_L: trocar de app quebra todas as ligações sem aviso. E a lista de nomes para ligar só aparece com o app conectado. Valor NaN passa direto para o parâmetro.",
+   "prioridade": "média",
+   "proposta": "ligar pelo nome canônico do protocolo (ou pelo id da H01), que existe sem app conectado; NaN descartado e contado na chegada"
+  }
+ ]
+}

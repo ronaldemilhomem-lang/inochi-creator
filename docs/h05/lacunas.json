@@ -1,0 +1,23 @@
+{
+ "schema_version": 1,
+ "etapa": "H05",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "fix-scale-cego",
+   "arquivo": "source/creator/panels/parameters.d",
+   "trecho": "b.values[x][y] += 1;",
+   "operacao": "A única correção automática de ligação do editor ('Fix Scale') soma 1 em toda escala do parâmetro, sem dizer o que vai mudar, sem prévia e sem conferir se o valor já estava no jeito novo. Clicar duas vezes soma 2 e a peça dobra de tamanho.",
+   "prioridade": "alta",
+   "proposta": "tools/h05_sugestoes: só sugerir quando os valores parecem do jeito antigo (somar 1 deixa tudo positivo e algum é ≤ 0), com explicação, prévia medida e desfazer"
+  },
+  {
+   "id": "auto-espelho-sem-previa",
+   "arquivo": "source/creator/panels/parameters.d",
+   "trecho": "void mirroredAutofill(Parameter param, uint axis, float min, float max) {",
+   "operacao": "O preenchimento espelhado grava as chaves do outro lado direto, sem mostrar o resultado e sem medir se a cópia dobrou a malha. Não há como comparar antes e depois além de desfazer.",
+   "prioridade": "média",
+   "proposta": "toda correção ou preenchimento passa pelo mesmo portão: aplicar numa cópia, medir com a H03/H04, mostrar o que some e o que aparece, e só então gravar como uma ação"
+  }
+ ]
+}

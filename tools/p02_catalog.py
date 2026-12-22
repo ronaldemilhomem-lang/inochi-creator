@@ -100,6 +100,14 @@ def check(catalog: dict, root: Path = ROOT, allow_local: bool = False) -> dict:
         mat = cand.get("maturidade")
         if not isinstance(mat, dict) or any(key not in mat for key in MATURIDADE):
             raise CatalogError(f"{cid}: maturidade incompleta")
+        gone = cand.get("indisponivel")
+        if gone is not None:
+            if decision != "rejeitar":
+                raise CatalogError(f"{cid}: só candidato rejeitado pode ficar indisponível (código que some não se adapta)")
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(gone.get("desde", ""))) or not gone.get("evidencia"):
+                raise CatalogError(f"{cid}: indisponível sem data (AAAA-MM-DD) e evidência da última verificação")
+            if not (root / gone["evidencia"]).is_file():
+                raise CatalogError(f"{cid}: evidência {gone['evidencia']} não existe")
         entries = cand.get("simbolos", [])
         if decision != "rejeitar" and not entries:
             raise CatalogError(f"{cid}: candidato não rejeitado precisa de símbolos mapeados")
@@ -197,6 +205,10 @@ def measure(repo: Path, commit: str) -> dict:
     }
 
 
+# O GitHub responde a repositório apagado (ou que virou privado) pedindo login.
+UNREACHABLE = re.compile(r"could not read Username for 'https://github\.com'|Repository not found")
+
+
 def symbol_at(content: bytes, symbol: str, line: int) -> bool:
     lines = content.decode("utf-8", errors="replace").splitlines()
     index = line - 1
@@ -233,8 +245,18 @@ def verify_candidate(cand: dict, work: Path, metrics: bool = True) -> dict:
     except (CatalogError, subprocess.TimeoutExpired) as exc:
         problems.append(str(exc))
         measured = None
-    return {"id": cand["id"], "commit": cand["commit"], "simbolos_conferidos": checked,
-            "maturidade_medida": measured, "ok": not problems, "problemas": problems}
+    res = {"id": cand["id"], "commit": cand["commit"], "simbolos_conferidos": checked,
+           "maturidade_medida": measured, "ok": not problems, "problemas": problems}
+    gone = cand.get("indisponivel")
+    if gone and problems:
+        # Rejeitado e apagado na origem: a última verificação completa fica como evidência.
+        # Só a falha de busca é tolerada; se o repositório voltar, a verificação é a normal.
+        unreachable = all(UNREACHABLE.search(msg) for msg in problems) and checked == 0
+        if unreachable:
+            res.update(ok=True, indisponivel=gone, problemas_tolerados=problems, problemas=[])
+    elif gone:
+        res["aviso"] = f"marcado indisponível desde {gone['desde']}, mas voltou a responder: tire a marca"
+    return res
 
 
 def verify(catalog: dict, work: Path, only: set[str] | None = None, metrics: bool = True) -> dict:

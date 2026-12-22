@@ -1,0 +1,61 @@
+{
+ "schema_version": 1,
+ "etapa": "Q04",
+ "descricao": "Divergências revisadas do editor normal em relação ao upstream fixado (BASE.lock -> creator.commit). O hash é das linhas trocadas fora do build de automação, sem comentários (tools/q04_regressao.py estatico). Qualquer mudança nesses arquivos muda o hash e reprova até ser revisada aqui, com motivo e origem.",
+ "divergencias": {
+  "dub.sdl": {
+   "sha256": "458a9bda18e89c7922aa1b3595fec56cb020095c70c5e22e488bed5bdf44c2e1",
+   "linhas": 2,
+   "motivo": "CRT estático no .exe do Windows (-mscrtlib=libcmt no lugar de msvcrt); as configurações *-automacao e os comentários não contam.",
+   "origem": "ADR-004 opção c e ADR-005 item 5; commit 52b33f0"
+  },
+  "dub.selections.json": {
+   "sha256": "c6cf894379cebd64e5adb9608fb232a45fde138b5f79d51131db9ff4f4609ff1",
+   "linhas": 113,
+   "motivo": "Dependências DUB fixadas por versão (o upstream não versiona o arquivo); o build busca cada uma por SHA (tools/pinned_deps.py).",
+   "origem": "A04; commit 75b2ac4"
+  },
+  "source/creator/io/codeclist.d": {
+   "sha256": "856b7bc9a3e9408868847418f8a574ca33690bbbbc4b904d638ea19d07e07ec0",
+   "linhas": 63,
+   "motivo": "Parser da lista de codecs do FFmpeg isolado num módulo próprio, sem RangeError em linha curta.",
+   "origem": "A02 VIDEO-01; commit 8c74d6f"
+  },
+  "source/creator/io/videoexport.d": {
+   "sha256": "f8912fa7dcdd39df8886cf964911d5c38c65df7b2d59ab3abb4be9c5faf54f2d",
+   "linhas": 31,
+   "motivo": "Exportação de vídeo passa a usar o parser de codeclist.d (VIDEO-01).",
+   "origem": "A02 VIDEO-01; commit 8c74d6f"
+  },
+  "source/creator/io/package.d": {
+   "sha256": "3e9d78c7be0f185220526a7e33eb52c7054c81b4d82a953a8753b24e4e5f96f6",
+   "linhas": 5,
+   "motivo": "Erro ao importar imagem: prefixo conferido com startsWith, sem ArraySliceError em mensagem curta.",
+   "origem": "A02 IO-01; commit ceec86f"
+  },
+  "source/creator/io/save.d": {
+   "sha256": "f8b98ca6518ebdb496dad2187f7d88fbc9208e9262d31a3ca3ef868feb485c91",
+   "linhas": 6,
+   "motivo": "incFileSave devolve o resultado real do salvamento.",
+   "origem": "A02 SAVE-01; commit ceec86f"
+  },
+  "source/creator/package.d": {
+   "sha256": "293bcb559a76665b7477b2b8798aefa5ef2307908160592a509d8fcb4541945e",
+   "linhas": 19,
+   "motivo": "incSaveProject devolve bool e só troca o caminho ativo e a lista de recentes depois de gravar de fato.",
+   "origem": "A02 SAVE-01; commit ceec86f"
+  },
+  "source/creator/panels/tracking.d": {
+   "sha256": "a5b479f4d808b735431dc1ffdf0de493ae7854ec8f7e9f0fe9cf9f6ef1bf1fa4",
+   "linhas": 12,
+   "motivo": "Painel de rastreamento grava as opções no adaptador (incTestSetAdaptorOption), não num mapa privado sem uso.",
+   "origem": "A02 TRACK-01; commit ceec86f"
+  },
+  "source/creator/viewport/test/package.d": {
+   "sha256": "6921f141c021d2bc08fd02f698accd21c162313d5d8cb17d08214249b73ca238",
+   "linhas": 4,
+   "motivo": "Modo de teste restaura osf_bind_ip e osf_bind_port antes de reiniciar o rastreador.",
+   "origem": "A02 TRACK-01; commit ceec86f"
+  }
+ }
+}

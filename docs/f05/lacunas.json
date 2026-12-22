@@ -1,0 +1,31 @@
+{
+ "schema_version": 1,
+ "etapa": "F05",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "mola-repouso-negativo",
+   "arquivo": "source/creator/panels/inspector.d",
+   "trecho": "incDragFloat(\"frequency\", &node.frequency, adjustSpeed/100, 0.01, 30, \"%.2f\", ImGuiSliderFlags.NoRoundToFormat);",
+   "operacao": "O SDK usa repouso = L - g/k. O inspetor deixa a frequência da mola ir até 0,01 Hz; abaixo da frequência do balanço (√(g/L)/2π, uns 1,3 Hz para L = 150 px) o repouso fica negativo e a mola puxa o bob através da âncora.",
+   "prioridade": "alta",
+   "proposta": "no runtime estendido, a elasticidade é dada pelo quanto a peça estica parada (4% a 44% de L) e a frequência sai disso (tools/f05_solver.f_mola_por_estica); no modo compatível, aviso no inspetor quando o repouso fica abaixo de 56% de L"
+  },
+  {
+   "id": "amortecimento-mola-injeta",
+   "arquivo": "source/creator/panels/inspector.d",
+   "trecho": "incDragFloat(\"damping_length\", &node.lengthDamping, adjustSpeed/100, 0, 5, \"%.2f\", ImGuiSliderFlags.NoRoundToFormat);",
+   "operacao": "No SpringPendulum do SDK (simplephysics.d), a volta do amortecimento para x/y usa a velocidade (dBobRot) onde deveria usar a aceleração (ddBobRot) e a 'rotação' tem um sinal trocado: sobra uma força que gira a velocidade mesmo com amortecimento 0 e, em parte dos estados, o amortecimento injeta energia. O editor não tem como corrigir isso sem mudar o arquivo antigo.",
+   "prioridade": "alta",
+   "proposta": "modo compatível intacto (P09); runtime estendido usa a mola corrigida (radial/tangencial, tools/f05_solver.forca_amortecimento corrigida=True) com ζ mínimo 0,05; o amortecimento é escolhido por quanto passa do ponto (zeta_por_passa)"
+  },
+  {
+   "id": "sem-sugestao-de-ajuste",
+   "arquivo": "source/creator/panels/inspector.d",
+   "trecho": "incDragFloat(\"damping_angle\", &node.angleDamping, adjustSpeed/100, 0, 5, \"%.2f\", ImGuiSliderFlags.NoRoundToFormat);",
+   "operacao": "Quando o nó é instável num FPS (F01), o editor não diz o que mudar; o amortecimento vai até 5, onde o RK4 do modo compatível já é instável a 60 FPS em peças curtas.",
+   "prioridade": "média",
+   "proposta": "botão 'deixar estável' com tools/f05_solver.sugerir_compat (maior amortecimento, e na mola a maior frequência, que fica estável), aplicado como uma ação desfazível; o runtime estendido divide o passo de 1/240 s em até 16 subpassos (subpassos())"
+  }
+ ]
+}

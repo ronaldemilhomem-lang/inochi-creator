@@ -1,0 +1,196 @@
+{
+ "schema_version": 1,
+ "etapa": "B03/B04",
+ "estado": "rascunho; B03 e B04 pendentes no plano (dependem da B02 e da P20)",
+ "regras_u04": "árvore de nós à esquerda, visão no centro, propriedades e parâmetros à direita, linha do tempo embaixo só na Animação",
+ "espacos": {
+  "modelagem": {
+   "nome": "Modelagem",
+   "arvore": {
+    "divide": "esquerda",
+    "fracao": 0.18,
+    "a": {
+     "paineis": [
+      "Nodes"
+     ]
+    },
+    "resto": {
+     "divide": "direita",
+     "fracao": 0.24,
+     "a": {
+      "divide": "baixo",
+      "fracao": 0.45,
+      "a": {
+       "paineis": [
+        "Tool Settings",
+        "History"
+       ]
+      },
+      "resto": {
+       "paineis": [
+        "Inspector"
+       ]
+      }
+     },
+     "resto": {
+      "paineis": [
+       "Viewport"
+      ]
+     }
+    }
+   },
+   "ocultos": [
+    "Parameters",
+    "Timeline",
+    "Animation List",
+    "Logger",
+    "Scene",
+    "Tracking"
+   ],
+   "nota": "Malha e texturas: propriedades e, embaixo, ferramentas da malha e histórico."
+  },
+  "rig": {
+   "nome": "Rig",
+   "arvore": {
+    "divide": "esquerda",
+    "fracao": 0.18,
+    "a": {
+     "paineis": [
+      "Nodes"
+     ]
+    },
+    "resto": {
+     "divide": "direita",
+     "fracao": 0.24,
+     "a": {
+      "divide": "baixo",
+      "fracao": 0.55,
+      "a": {
+       "paineis": [
+        "Parameters"
+       ]
+      },
+      "resto": {
+       "divide": "baixo",
+       "fracao": 0.35,
+       "a": {
+        "paineis": [
+         "Tool Settings",
+         "History"
+        ]
+       },
+       "resto": {
+        "paineis": [
+         "Inspector"
+        ]
+       }
+      }
+     },
+     "resto": {
+      "paineis": [
+       "Viewport"
+      ]
+     }
+    }
+   },
+   "ocultos": [
+    "Timeline",
+    "Animation List",
+    "Logger",
+    "Scene",
+    "Tracking"
+   ],
+   "nota": "Parâmetros e vínculos: propriedades em cima, parâmetros embaixo."
+  },
+  "animacao": {
+   "nome": "Animação",
+   "arvore": {
+    "divide": "esquerda",
+    "fracao": 0.18,
+    "a": {
+     "paineis": [
+      "Nodes",
+      "Animation List"
+     ]
+    },
+    "resto": {
+     "divide": "direita",
+     "fracao": 0.24,
+     "a": {
+      "divide": "baixo",
+      "fracao": 0.55,
+      "a": {
+       "paineis": [
+        "Parameters"
+       ]
+      },
+      "resto": {
+       "paineis": [
+        "Inspector",
+        "History"
+       ]
+      }
+     },
+     "resto": {
+      "divide": "baixo",
+      "fracao": 0.25,
+      "a": {
+       "paineis": [
+        "Timeline",
+        "Logger"
+       ]
+      },
+      "resto": {
+       "paineis": [
+        "Viewport"
+       ]
+      }
+     }
+    }
+   },
+   "ocultos": [
+    "Tool Settings",
+    "Scene",
+    "Tracking"
+   ],
+   "nota": "Único espaço com linha do tempo (U04)."
+  },
+  "ao_vivo": {
+   "nome": "Ao vivo",
+   "arvore": {
+    "divide": "direita",
+    "fracao": 0.25,
+    "a": {
+     "divide": "baixo",
+     "fracao": 0.5,
+     "a": {
+      "paineis": [
+       "Scene"
+      ]
+     },
+     "resto": {
+      "paineis": [
+       "Tracking"
+      ]
+     }
+    },
+    "resto": {
+     "paineis": [
+      "Viewport"
+     ]
+    }
+   },
+   "ocultos": [
+    "Nodes",
+    "Inspector",
+    "Parameters",
+    "Timeline",
+    "Animation List",
+    "Tool Settings",
+    "History",
+    "Logger"
+   ],
+   "nota": "Transmissão: visão do modelo, rastreamento e cena; nada de edição na tela."
+  }
+ }
+}

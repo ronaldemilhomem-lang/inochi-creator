@@ -1,0 +1,87 @@
+{
+ "schema_version": 1,
+ "nota": "Toda chamada que abre processo, rede ou link no editor tem de estar aqui (ou o passo J05 reprova). Entrada nova = revisão de segurança. 'lacuna' aponta para docs/j05/lacunas.json quando o uso é aceito hoje mas tem correção proposta.",
+ "permitidos": [
+  {
+   "regra": "processo",
+   "arquivo": "source/creator/io/videoexport.d",
+   "trecho": "this.ffmpegPipes = pipeProcess(",
+   "motivo": "exportar vídeo: lista de argumentos (sem shell); o caminho do programa é a lacuna",
+   "lacuna": "ffmpeg-pelo-path"
+  },
+  {
+   "regra": "processo",
+   "arquivo": "source/creator/io/videoexport.d",
+   "trecho": "auto output = execute([\"ffmpeg\", \"-codecs\"]);",
+   "motivo": "descobrir codecs; sem shell",
+   "lacuna": "ffmpeg-pelo-path"
+  },
+  {
+   "regra": "rede",
+   "arquivo": "source/creator/viewport/test/package.d",
+   "trecho": "incSettingsGet(\"vmc_bind_ip\", \"0.0.0.0\")",
+   "motivo": "VMC",
+   "lacuna": "rastreio-escuta-em-todas-as-placas"
+  },
+  {
+   "regra": "rede",
+   "arquivo": "source/creator/viewport/test/package.d",
+   "trecho": "incSettingsGet(\"vts_phone_ip\", \"0.0.0.0\")",
+   "motivo": "VTS: IP do celular (destino), não escuta",
+   "lacuna": "rastreio-escuta-em-todas-as-placas"
+  },
+  {
+   "regra": "rede",
+   "arquivo": "source/creator/viewport/test/package.d",
+   "trecho": "incSettingsGet(\"osf_bind_ip\", \"0.0.0.0\")",
+   "motivo": "OpenSeeFace",
+   "lacuna": "rastreio-escuta-em-todas-as-placas"
+  },
+  {
+   "regra": "rede",
+   "arquivo": "source/creator/panels/tracking.d",
+   "trecho": "incSettingsGet(\"vmc_bind_ip\", \"0.0.0.0\")",
+   "motivo": "campo do painel",
+   "lacuna": "rastreio-escuta-em-todas-as-placas"
+  },
+  {
+   "regra": "rede",
+   "arquivo": "source/creator/panels/tracking.d",
+   "trecho": "incSettingsGet(\"osf_bind_ip\", \"0.0.0.0\")",
+   "motivo": "campo do painel",
+   "lacuna": "rastreio-escuta-em-todas-as-placas"
+  },
+  {
+   "regra": "rede",
+   "arquivo": "source/creator/panels/tracking.d",
+   "trecho": "parseAddress(addr);",
+   "motivo": "só valida o texto do IP digitado"
+  },
+  {
+   "regra": "link",
+   "arquivo": "source/creator/windows/about.d",
+   "trecho": "incOpenLink(data.link);",
+   "motivo": "links do texto Sobre (vem com o programa)",
+   "lacuna": "link-de-markdown-sem-filtro"
+  },
+  {
+   "regra": "link",
+   "arquivo": "source/creator/widgets/modal/nagscreen.d",
+   "trecho": "incOpenLink(data.link);",
+   "motivo": "links do texto de aviso (vem com o programa)",
+   "lacuna": "link-de-markdown-sem-filtro"
+  },
+  {
+   "regra": "link",
+   "arquivo": "source/creator/widgets/mainmenu.d",
+   "trecho": "incOpenLink(incGetAppConfigPath());",
+   "motivo": "abre a pasta de configuração do próprio editor"
+  },
+  {
+   "regra": "link",
+   "arquivo": "source/creator/utils/link.d",
+   "trecho": "browse(link);",
+   "motivo": "a única função que abre links (3 sistemas)"
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "schema_version": 1,
+ "etapa": "H02",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "so-parametro-generico",
+   "arquivo": "source/creator/panels/parameters.d",
+   "trecho": "if (igMenuItem(__(\"Add Mouth Shape\"), \"\", false, true)) {",
+   "operacao": "O menu de parâmetros só cria parâmetros genéricos (1D 0..1, 1D -1..1, 2D, Mouth Shape) chamados 'Param #n'. Não olha as camadas, não sabe o que o modelo já tem e não impede criar dois parâmetros para a mesma coisa.",
+   "prioridade": "alta",
+   "proposta": "assistente tools/h02_gerador: prévia por id do catálogo (criar, ligar, já existe, pular) a partir dos papéis da D01, sem duplicar, aplicado como uma ação só e gravando os ids na seção EXT da H01"
+  }
+ ]
+}

@@ -1,0 +1,402 @@
+{
+ "etapa": "Q04",
+ "largura_janela": 960,
+ "altura_janela": 720,
+ "espera_s": 8.0,
+ "modelos": {
+  "Aka.inx": {
+   "upstream": {
+    "estado": "aberto",
+    "titulos": [
+     "Inochi Creator v0.8.6",
+     "Inochi Creator - Aka.inx"
+    ],
+    "s_ate_janela": 2.04,
+    "largura": 960,
+    "altura": 720,
+    "metodo": "PrintWindow",
+    "pico_mib": 627.4,
+    "crashdumps": [],
+    "copia_intacta": true,
+    "ruido_proprio": {
+     "pixels_dentro_4": 0.999991,
+     "ssim_blocos_8": 0.999999,
+     "identico": false
+    }
+   },
+   "fork": {
+    "estado": "aberto",
+    "titulos": [
+     "Inochi Creator v0.8.6",
+     "Inochi Creator - Aka.inx"
+    ],
+    "s_ate_janela": 1.62,
+    "largura": 960,
+    "altura": 720,
+    "metodo": "PrintWindow",
+    "pico_mib": 603.0,
+    "crashdumps": [],
+    "copia_intacta": true,
+    "ruido_proprio": {
+     "pixels_dentro_4": 0.999994,
+     "ssim_blocos_8": 0.999999,
+     "identico": false
+    }
+   },
+   "mesmo_resultado": true,
+   "m13": {
+    "comparavel": true,
+    "largura": 960,
+    "altura": 720,
+    "pixels_dentro_4": 0.999997,
+    "ssim_blocos_8": 0.999999,
+    "fracao_nao_transparente": 1.0,
+    "identico": false,
+    "aprovado": true
+   },
+   "aprovado": true
+  },
+  "Midori.inx": {
+   "upstream": {
+    "estado": "aberto",
+    "titulos": [
+     "Inochi Creator v0.8.6",
+     "Inochi Creator - Midori.inx"
+    ],
+    "s_ate_janela": 1.52,
+    "largura": 960,
+    "altura": 720,
+    "metodo": "PrintWindow",
+    "pico_mib": 648.3,
+    "crashdumps": [],
+    "copia_intacta": true,
+    "ruido_proprio": {
+     "pixels_dentro_4": 0.999977,
+     "ssim_blocos_8": 1.0,
+     "identico": false
+    }
+   },
+   "fork": {
+    "estado": "aberto",
+    "titulos": [
+     "Inochi Creator v0.8.6",
+     "Inochi Creator - Midori.inx"
+    ],
+    "s_ate_janela": 1.72,
+    "largura": 960,
+    "altura": 720,
+    "metodo": "PrintWindow",
+    "pico_mib": 632.8,
+    "crashdumps": [],
+    "copia_intacta": true,
+    "ruido_proprio": {
+     "pixels_dentro_4": 0.999977,
+     "ssim_blocos_8": 1.0,
+     "identico": false
+    }
+   },
+   "mesmo_resultado": true,
+   "m13": {
+    "comparavel": true,
+    "largura": 960,
+    "altura": 720,
+    "pixels_dentro_4": 1.0,
+    "ssim_blocos_8": 1.0,
+    "fracao_nao_transparente": 1.0,
+    "identico": true,
+    "aprovado": true
+   },
+   "aprovado": true
+  },
+  "chibi-30.inx": {
+   "upstream": {
+    "estado": "aberto",
+    "titulos": [
+     "Inochi Creator v0.8.6",
+     "Inochi Creator - chibi-30.inx"
+    ],
+    "s_ate_janela": 1.02,
+    "largura": 960,
+    "altura": 720,
+    "metodo": "PrintWindow",
+    "pico_mib": 468.6,
+    "crashdumps": [],
+    "copia_intacta": true,
+    "ruido_proprio": {
+     "pixels_dentro_4": 1.0,
+     "ssim_blocos_8": 1.0,
+     "identico": true
+    }
+   },
+   "fork": {
+    "estado": "aberto",
+    "titulos": [
+     "Inochi Creator v0.8.6",
+     "Inochi Creator - chibi-30.inx"
+    ],
+    "s_ate_janela": 1.02,
+    "largura": 960,
+    "altura": 720,
+    "metodo": "PrintWindow",
+    "pico_mib": 468.8,
+    "crashdumps": [],
+    "copia_intacta": true,
+    "ruido_proprio": {
+     "pixels_dentro_4": 1.0,
+     "ssim_blocos_8": 1.0,
+     "identico": true
+    }
+   },
+   "mesmo_resultado": true,
+   "m13": {
+    "comparavel": true,
+    "largura": 960,
+    "altura": 720,
+    "pixels_dentro_4": 1.0,
+    "ssim_blocos_8": 1.0,
+    "fracao_nao_transparente": 1.0,
+    "identico": true,
+    "aprovado": true
+   },
+   "aprovado": true
+  },
+  "anime-150.inx": {
+   "upstream": {
+    "estado": "aberto",
+    "titulos": [
+     "Inochi Creator v0.8.6",
+     "Inochi Creator - anime-150.inx"
+    ],
+    "s_ate_janela": 1.12,
+    "largura": 960,
+    "altura": 720,
+    "metodo": "PrintWindow",
+    "pico_mib": 474.2,
+    "crashdumps": [],
+    "copia_intacta": true,
+    "ruido_proprio": {
+     "pixels_dentro_4": 1.0,
+     "ssim_blocos_8": 1.0,
+     "identico": true
+    }
+   },
+   "fork": {
+    "estado": "aberto",
+    "titulos": [
+     "Inochi Creator v0.8.6",
+     "Inochi Creator - anime-150.inx"
+    ],
+    "s_ate_janela": 1.12,
+    "largura": 960,
+    "altura": 720,
+    "metodo": "PrintWindow",
+    "pico_mib": 473.8,
+    "crashdumps": [],
+    "copia_intacta": true,
+    "ruido_proprio": {
+     "pixels_dentro_4": 1.0,
+     "ssim_blocos_8": 1.0,
+     "identico": true
+    }
+   },
+   "mesmo_resultado": true,
+   "m13": {
+    "comparavel": true,
+    "largura": 960,
+    "altura": 720,
+    "pixels_dentro_4": 1.0,
+    "ssim_blocos_8": 1.0,
+    "fracao_nao_transparente": 1.0,
+    "identico": true,
+    "aprovado": true
+   },
+   "aprovado": true
+  },
+  "assimetrico-400.inx": {
+   "upstream": {
+    "estado": "aberto",
+    "titulos": [
+     "Inochi Creator v0.8.6",
+     "Inochi Creator - assimetrico-400.inx"
+    ],
+    "s_ate_janela": 1.22,
+    "largura": 960,
+    "altura": 720,
+    "metodo": "PrintWindow",
+    "pico_mib": 500.2,
+    "crashdumps": [],
+    "copia_intacta": true,
+    "ruido_proprio": {
+     "pixels_dentro_4": 1.0,
+     "ssim_blocos_8": 1.0,
+     "identico": true
+    }
+   },
+   "fork": {
+    "estado": "aberto",
+    "titulos": [
+     "Inochi Creator v0.8.6",
+     "Inochi Creator - assimetrico-400.inx"
+    ],
+    "s_ate_janela": 1.22,
+    "largura": 960,
+    "altura": 720,
+    "metodo": "PrintWindow",
+    "pico_mib": 510.5,
+    "crashdumps": [],
+    "copia_intacta": true,
+    "ruido_proprio": {
+     "pixels_dentro_4": 1.0,
+     "ssim_blocos_8": 1.0,
+     "identico": true
+    }
+   },
+   "mesmo_resultado": true,
+   "m13": {
+    "comparavel": true,
+    "largura": 960,
+    "altura": 720,
+    "pixels_dentro_4": 1.0,
+    "ssim_blocos_8": 1.0,
+    "fracao_nao_transparente": 1.0,
+    "identico": true,
+    "aprovado": true
+   },
+   "aprovado": true
+  }
+ },
+ "app_upstream": {
+  "executable": "inochi-creator.exe",
+  "executable_sha256": "79ae40179250fcf4dafad240046b26c3bb2cbf62572f72f6d070180f7d2218e2",
+  "gl_backend": "Mesa llvmpipe 26.3.1 (software), somente teste",
+  "mesa_sha256": "64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1"
+ },
+ "app_fork": {
+  "executable": "inochi-creator.exe",
+  "executable_sha256": "dcafcb5e2a4e4709a3a7e9011c7adf9c9d15ef06bcfa75010a563d44cbbbabbd",
+  "gl_backend": "Mesa llvmpipe 26.3.1 (software), somente teste",
+  "mesa_sha256": "64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1"
+ },
+ "invalidos": {
+  "invalid-empty.inx": {
+   "estados": {
+    "upstream": "saiu_3221225477",
+    "fork": "saiu_3221225477"
+   },
+   "quedas": {
+    "upstream": [
+     "inochi-creator-runtime-error-20261215T054126.0127631.txt"
+    ],
+    "fork": [
+     "inochi-creator-runtime-error-20261215T054127.146538.txt"
+    ]
+   },
+   "mesma_reacao": true,
+   "achados_do_upstream": [
+    "A06-QC09-RELATORIO"
+   ],
+   "aprovado": true
+  },
+  "invalid-json-length.inx": {
+   "estados": {
+    "upstream": "saiu_3221225477",
+    "fork": "saiu_3221225477"
+   },
+   "quedas": {
+    "upstream": [
+     "inochi-creator-runtime-error-20261215T054128.3711786.txt"
+    ],
+    "fork": [
+     "inochi-creator-runtime-error-20261215T054129.5888328.txt"
+    ]
+   },
+   "mesma_reacao": true,
+   "achados_do_upstream": [
+    "A06-QC09-RELATORIO"
+   ],
+   "aprovado": true
+  },
+  "invalid-json.inx": {
+   "estados": {
+    "upstream": "saiu_3221225477",
+    "fork": "saiu_3221225477"
+   },
+   "quedas": {
+    "upstream": [
+     "inochi-creator-runtime-error-20261215T054130.8323818.txt"
+    ],
+    "fork": [
+     "inochi-creator-runtime-error-20261215T054131.946838.txt"
+    ]
+   },
+   "mesma_reacao": true,
+   "achados_do_upstream": [
+    "A06-QC09-RELATORIO"
+   ],
+   "aprovado": true
+  },
+  "invalid-magic.inx": {
+   "estados": {
+    "upstream": "saiu_3221225477",
+    "fork": "saiu_3221225477"
+   },
+   "quedas": {
+    "upstream": [
+     "inochi-creator-runtime-error-20261215T054133.0653362.txt"
+    ],
+    "fork": [
+     "inochi-creator-runtime-error-20261215T054134.1780684.txt"
+    ]
+   },
+   "mesma_reacao": true,
+   "achados_do_upstream": [
+    "A06-QC09-RELATORIO"
+   ],
+   "aprovado": true
+  },
+  "invalid-mesh-index.inx": {
+   "estados": {
+    "upstream": "aberto",
+    "fork": "aberto"
+   },
+   "quedas": {},
+   "mesma_reacao": true,
+   "achados_do_upstream": [
+    "Q02-SER-VALIDA"
+   ],
+   "aprovado": true
+  },
+  "invalid-texture-reference.inx": {
+   "estados": {
+    "upstream": "aberto",
+    "fork": "aberto"
+   },
+   "quedas": {},
+   "mesma_reacao": true,
+   "achados_do_upstream": [
+    "Q02-SER-VALIDA"
+   ],
+   "aprovado": true
+  },
+  "invalid-texture-truncated.inx": {
+   "estados": {
+    "upstream": "saiu_3221225477",
+    "fork": "saiu_3221225477"
+   },
+   "quedas": {
+    "upstream": [
+     "inochi-creator-runtime-error-20261215T054139.4899169.txt"
+    ],
+    "fork": [
+     "inochi-creator-runtime-error-20261215T054140.650461.txt"
+    ]
+   },
+   "mesma_reacao": true,
+   "achados_do_upstream": [
+    "A06-QC09-RELATORIO"
+   ],
+   "aprovado": true
+  }
+ },
+ "aprovado": true
+}

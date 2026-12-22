@@ -1,0 +1,39 @@
+{
+ "schema_version": 1,
+ "etapa": "I06",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "sem-saida-para-o-obs",
+   "arquivo": "source/creator/automacao.d",
+   "trecho": "{\"acao\": \"spout\", \"dll\": \"...ivt_spout.dll\"",
+   "operacao": "A saída Spout2 só existe no modo de automação dos testes da P15. No editor de verdade não há botão, nome, tamanho nem aviso do OBS.",
+   "prioridade": "alta",
+   "proposta": "regras de tools/i06_saida.Saida na interface: nome único, troca de tamanho sem quadro de lixo, modo CPU como padrão e registrado, FlushWait, aviso do 'Premultiplied Alpha'"
+  },
+  {
+   "id": "laco-minimizado-sem-limite",
+   "arquivo": "source/creator/core/package.d",
+   "trecho": "return (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED) == 0;",
+   "operacao": "Minimizado, o editor só deixa de desenhar a interface; o laço continua sem limite (47 qps no CI, à toa).",
+   "prioridade": "média",
+   "proposta": "intervalo_laco: minimizada com saída = qps da saída; sem saída = 10 qps"
+  },
+  {
+   "id": "rastreio-na-linha-da-tela",
+   "arquivo": "source/creator/viewport/test/package.d",
+   "trecho": "adaptor.poll();",
+   "operacao": "O rastreamento roda dentro do laço da tela, sem try: uma exceção do rastreador derruba o editor, e um rastreador lento atrasa o desenho e a saída.",
+   "prioridade": "alta",
+   "proposta": "cada rastreador numa linha própria com o Supervisor (reinicia, desiste com aviso, reabre quem trava); a saída só lê o último valor"
+  },
+  {
+   "id": "gc-sem-medida",
+   "arquivo": "source/creator/package.d",
+   "trecho": "GC.minimize();",
+   "operacao": "O editor só chama o coletor de lixo na mão e não mede as pausas. O teste do dono teve buracos de 100 a 430 ms que ficam mais frequentes depois dos 15 min; a pausa do coletor do D cresce com o heap que tem ponteiros (tools/i06/gc_pausa.d).",
+   "prioridade": "alta",
+   "proposta": "registrar GC.profileStats e GC.stats no coletor da P19 e no log da live; dados de vértices e pixels fora do heap com ponteiros; menos alocação por quadro"
+  }
+ ]
+}

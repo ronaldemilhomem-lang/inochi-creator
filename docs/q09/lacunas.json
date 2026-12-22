@@ -1,0 +1,39 @@
+{
+ "schema_version": 1,
+ "etapa": "Q09",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "tarefa-sem-isolar",
+   "arquivo": "source/creator/core/tasks.d",
+   "trecho": "tasks[0].worker.call();",
+   "operacao": "As tarefas em segundo plano do editor (hoje só o \"Rebleed\" das texturas) rodam como fibras chamadas no laço principal. Uma exceção dentro da tarefa sobe pelo call() até o laço e derruba o editor, com o projeto aberto e sem salvar.",
+   "prioridade": "alta",
+   "proposta": "call(Fiber.Rethrow.no) e conferir o Throwable devolvido: a tarefa falha com aviso na barra de status e sai da fila; o editor continua"
+  },
+  {
+   "id": "tarefa-sem-cancelar",
+   "arquivo": "source/creator/core/tasks.d",
+   "trecho": "tasks ~= Task(name, new Fiber(worker));",
+   "operacao": "Não há como cancelar uma tarefa nem limpar a fila ao fechar ou trocar de projeto. O Rebleed começado num projeto continua depois de abrir outro e mexe nas texturas do projeto antigo enquanto a barra mostra o progresso como se fosse do novo.",
+   "prioridade": "média",
+   "proposta": "tarefa com dono (o projeto) e cancelar: incNewProject/incOpenProject cancelam as tarefas do projeto anterior antes de trocar"
+  },
+  {
+   "id": "rebleed-le-projeto-ativo",
+   "arquivo": "source/creator/package.d",
+   "trecho": "incTaskProgress(cast(float)i/activeProject.puppet.textureSlots.length);",
+   "operacao": "O Rebleed relê activeProject a cada passo (entre um yield e outro): se o projeto mudou, o progresso divide pelo número de texturas do projeto novo (pode passar de 100% ou dividir por zero num projeto vazio).",
+   "prioridade": "baixa",
+   "proposta": "guardar o puppet e a lista de texturas no começo da tarefa"
+  },
+  {
+   "id": "fila-de-tarefas-sem-trava",
+   "arquivo": "source/creator/core/tasks.d",
+   "trecho": "__gshared:",
+   "operacao": "A fila de tarefas e o status são __gshared sem trava. Hoje só o laço principal mexe neles; com o rastreamento (I06) e a exportação (J01) em linhas próprias, um incTaskAdd ou incSetStatus vindo de outra linha corre com o laço principal.",
+   "prioridade": "média",
+   "proposta": "outras linhas nunca mexem na fila: mandam mensagem para o laço principal (fila com trava ou std.concurrency), como o Supervisor da I06 e a Fila da J01"
+  }
+ ]
+}

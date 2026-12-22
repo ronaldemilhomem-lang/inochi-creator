@@ -1,0 +1,23 @@
+{
+ "schema_version": 1,
+ "etapa": "H04",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "cubico-sem-medir",
+   "arquivo": "source/creator/panels/parameters.d",
+   "trecho": "binding.interpolateMode = InterpolateMode.Cubic;",
+   "operacao": "Trocar a ligação para Cubic muda o caminho entre as chaves (o Catmull-Rom passa do ponto), mas o editor não mede nada: chaves boas podem gerar triângulos invertidos no meio, que só aparecem animando.",
+   "prioridade": "alta",
+   "proposta": "ao trocar o modo e ao soltar o mouse numa chave, varrer as poses entre chaves com tools/h04_distorcao e marcar em vermelho os triângulos ruins, dizendo em que valor do parâmetro"
+  },
+  {
+   "id": "soma-e-simetria-sem-medir",
+   "arquivo": "source/creator/panels/parameters.d",
+   "trecho": "auto pair = incGetFlipPairFor(target);",
+   "operacao": "O editor sabe quais peças são pares (espelhar ligação), mas não confere depois se os dois lados continuam simétricos quando um é editado à mão. Também não mede a soma de dois parâmetros que deformam a mesma peça, que o SDK soma na hora de animar.",
+   "prioridade": "média",
+   "proposta": "painel 'Distorções' com a varredura da H04: cada parâmetro sozinho, pares de parâmetros nos cantos e pares esquerda/direita; clique leva ao parâmetro e ao valor do pior caso"
+  }
+ ]
+}

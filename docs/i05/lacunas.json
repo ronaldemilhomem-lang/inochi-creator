@@ -1,0 +1,31 @@
+{
+ "schema_version": 1,
+ "etapa": "I05",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "dedo-um-osso-um-eixo",
+   "arquivo": "source/creator/viewport/test/package.d",
+   "trecho": "applyToAxis(binding.param, binding.axis, bones[binding.key].rotation.roll, binding.inverse);",
+   "operacao": "Cada ligação lê um eixo de um osso. A curva de um dedo é a soma de três juntas, então não dá para ligar 'dedo fechado' a um parâmetro; também não há calibração de mão aberta e fechada, e o valor entra em radianos preso em 0..1.",
+   "prioridade": "alta",
+   "proposta": "curva por dedo dos 21 pontos do Hand Landmarker (P12), calibrada com mão aberta e fechada, e gestos com histerese (tools/i05_maos.py)"
+  },
+  {
+   "id": "mao-sem-lado-nem-confianca",
+   "arquivo": "source/creator/viewport/test/package.d",
+   "trecho": "auto bones = adaptor.getBones;",
+   "operacao": "Os ossos chegam pelo nome cru do outro programa: não há escolha de espelho, nem conferência de qual mão é qual, nem sinal de mão sumida ou de dedo adivinhado. Mão que some fica congelada.",
+   "prioridade": "alta",
+   "proposta": "lado pelo rótulo na imagem crua + pulso do corpo (I04) + continuidade; confiança por dedo (ossos e continuidade); segura 0,3 s e volta à mão relaxada"
+  },
+  {
+   "id": "catalogo-sem-maos",
+   "arquivo": "docs/h01/catalogo.json",
+   "trecho": "\"fisica.cabelo\"",
+   "operacao": "O catálogo de parâmetros da H01 não tem nada de mãos nem de dedos; um modelo com mãos não tem nome padrão para ligar.",
+   "prioridade": "média",
+   "proposta": "acrescentar rig.dedo_<dedo>_<lado> (0..1) e o gesto por lado numa versão nova do catálogo"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "schema_version": 1,
+ "etapa": "J06",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "msi-pede-administrador",
+   "arquivo": "build-aux/windows/wix/Product.wxs",
+   "trecho": "InstallScope=\"perMachine\"",
+   "operacao": "O MSI do upstream instala em Arquivos de Programas para todas as contas: pede administrador. Quem não é dono da máquina (PC da escola, da família) não instala.",
+   "prioridade": "alta",
+   "proposta": "instalar por usuário em %LOCALAPPDATA%\\Programs, desinstalação em HKCU (Inno ou NSIS, J06)"
+  },
+  {
+   "id": "msi-lista-fixa",
+   "arquivo": "build-aux/windows/wix/Product.wxs",
+   "trecho": "<File Name=\"SDL2.dll\" Source=\"..\\..\\..\\out\\SDL2.dll\" KeyPath=\"yes\" />",
+   "operacao": "O MSI lista os arquivos à mão (exe, SDL2, freetype, traduções). O que o fork acrescenta (FFmpeg, modelos de rastreio, outras DLLs, licenças) fica de fora sem aviso, e o pacote só quebra na máquina do usuário.",
+   "prioridade": "alta",
+   "proposta": "script do instalador gerado do MANIFESTO.json do pacote (SHA-256 de cada arquivo), como na J06"
+  },
+  {
+   "id": "msi-sem-licencas-de-terceiros",
+   "arquivo": "build-aux/windows/wix/Product.wxs",
+   "trecho": "<WixVariable Id=\"WixUILicenseRtf\" Value=\"res\\LICENSE.rtf\" />",
+   "operacao": "O MSI mostra só a licença do editor; avisos de terceiros, SBOM e, com o FFmpeg, o texto da LGPL e onde achar a fonte não vão junto (P01/ADR-004 exigem).",
+   "prioridade": "média",
+   "proposta": "pasta licencas/ no instalador: LICENSE, THIRD-PARTY-NOTICES, SBOM, LGPL do FFmpeg com fonte e receita, modelos com URL e SHA-256"
+  }
+ ]
+}

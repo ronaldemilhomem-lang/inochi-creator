@@ -19,11 +19,11 @@ P11,Comparar rastreamento facial,A06;P01,"OpenSeeFace/MediaPipe; CPU, precisão 
 P12,Testar pose e mãos,P11,"MediaPipe com oclusão, perda de pontos e calibração.",concluido,docs/evidencias/etapas/P12.md
 P13,Comparar filtros,P11,One Euro Filter; ruído versus latência.,concluido,docs/evidencias/etapas/P13.md
 P14,Prototipar celular,A06;P01,"Pareamento LAN, autenticação/bridge quando necessário, reconexão e compatibilidade real Android/iOS.",concluido,docs/evidencias/etapas/P14.md
-P15,Testar OBS,A06;P01,"Spout2, alfa, GPU e fallback de captura.",pendente,
+P15,Testar OBS,A06;P01,"Spout2, alfa, GPU e fallback de captura.",concluido,docs/evidencias/etapas/P15.md
 P16,Testar áudio e visemas,A06;P01,"Relógio de áudio, Rhubarb em PT-BR e edição manual.",pendente,
 P17,Testar PSD,A06;P03,"PhotoshopAPI; nomes, hierarquia, transparência e offsets.",pendente,
 P18,Testar MP4/GIF,A06;P01,"FFmpeg; FPS, duração, áudio, cancelamento e codecs.",pendente,
-P19,Executar benchmarks,Q01;A06,"Mesmos modelos/hardware, p50/p95 e memória.",pendente,
+P19,Executar benchmarks,Q01;A06,"Mesmos modelos/hardware, p50/p95 e memória.",em_andamento,docs/evidencias/etapas/P19.md
 P20,Aprovar dependências,A06;P01;P02;P03;P04;P05;P06;P07;P08;P09;P10;P11;P12;P13;P14;P15;P16;P17;P18;P19,"Decisões, SHAs, hashes, SBOM, licenças e fallback; G0 aprovado.",pendente,
 B01,Identidade própria,P20,"Tema, marca e ativos licenciados.",pendente,
 B02,Menus e atalhos,B01,Navegação por tarefa; conflitos e acessibilidade.,pendente,
@@ -82,8 +82,8 @@ J06,Preparar instalador offline,J05,"Instalador offline inclui runtimes, modelos
 Q01,Fixar critérios de qualidade,A01,"Definir hardware, modelos e casos críticos.",concluido,docs/evidencias/etapas/Q01.md
 Q02,Testes unitários,A05,"Cobrir geometria, parâmetros, física e serialização.",concluido,docs/evidencias/etapas/Q02.md
 Q03,Testes integração,Q02;P03,"Contratos entre módulos, IPC e runtime.",em_andamento,docs/evidencias/etapas/Q03.md
-Q04,Regressão upstream,A06,Comparar funcionalidades existentes e modelos antigos.,pendente,
-Q05,Testes visuais,Q04,Capturas de referência e tolerância documentada.,pendente,
+Q04,Regressão upstream,A06,Comparar funcionalidades existentes e modelos antigos.,concluido,docs/evidencias/etapas/Q04.md
+Q05,Testes visuais,Q04,Capturas de referência e tolerância documentada.,concluido,docs/evidencias/etapas/Q05.md
 Q06,Fuzz de arquivos,B06,"Entradas truncadas, corrompidas e grandes com limites.",pendente,
 Q07,Análise estática,A01,"D e C++: avisos, revisão e regras do CI.",concluido,docs/evidencias/etapas/Q07.md
 Q08,Sanitizers e memória,Q02,"ASan/UBSan onde suportado, vazamentos e ownership.",concluido,docs/evidencias/etapas/Q08.md

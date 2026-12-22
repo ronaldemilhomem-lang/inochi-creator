@@ -117,6 +117,27 @@
       {"acao": "medir", "quadros": N, "janela": "..."}
                                                   com "janela", traz essa janela para a frente em vez
                                                   do painel Timeline
+      {"acao": "spout", "dll": "...ivt_spout.dll", "nome": "...", "largura": L, "altura": A, "cpu": bool}
+                                                  P15 (Windows): liga a saída Spout2 (tools/p15/ivt_spout.d);
+                                                  a cada quadro desenha o boneco com fundo
+                                                  transparente e manda; largura/altura 0 = viewport
+      {"acao": "spout_congelar", "arquivo": "...rgba", "largura": L, "altura": A}
+                                                  P15: desenha uma vez nesse tamanho, grava o que
+                                                  mandou (RGBA de cima para baixo) e passa a
+                                                  reenviar só essa imagem
+      {"acao": "spout_estado"}                    P15: estado do OpenGL antes e depois de um
+                                                  desenho da saída (nada pode mudar)
+      {"acao": "spout_fase", "nome": "..."}       P15: marca o começo de uma fase nos tempos
+      {"acao": "spout_fim"}                       P15: desliga e grava tempos por fase e o modo
+      {"acao": "cair_teste"}                      Q13: chama um ponteiro de função nulo (confere falha.txt)
+      {"acao": "esperar_s", "segundos": S}       P15: espera por tempo de relógio (para sessões longas,
+                                                  em que a taxa de quadros do PC não é conhecida)
+      {"acao": "mover", "ligar": bool, "hz": F}  P19: a cada quadro, põe todos os parâmetros do boneco
+                                                  numa senoide própria (0,5×F a 1,5×F Hz, fase
+                                                  diferente por eixo), como o rastreamento faria;
+                                                  ligar false devolve os valores padrão
+      {"acao": "janela", "estado": "minimizar"|"restaurar"}
+                                                  P15: minimiza ou devolve a janela do editor
     O relatório é regravado a cada passo, para sobrar evidência se o editor cair. Os diálogos
     abertos pelo editor (erro ao abrir, por exemplo) entram em cada passo.
 
@@ -143,6 +164,9 @@ import ivt_curvas;
 import ivt_gltf : lerGltf, Cena;
 import ivt_proj : Camera, cabeca;
 import ivt_render3d;
+version (Windows) import ivt_spout;
+version (Windows) import ivt_serie : Serie;
+version (Windows) import ivt_falha : instalarFalha;
 import bindbc.imgui;
 import bindbc.opengl;
 import core.time : MonoTime;
@@ -189,6 +213,16 @@ private __gshared {
     float curAncX = 0, curAncY = 0; // posição da última chave ou alça referida, para arrastes
     EntradaQuadro curUltima;          // repetida (sem roda nem apagar) enquanto a fila está vazia
     double[] curTempos;               // ms de cada quadro do protótipo
+    // saída Spout2 (P15)
+    version (Windows) SaidaSpout spSaida;
+    bool spCongelado;
+    MonoTime prazo;                   // esperar_s (P15)
+    bool comPrazo;
+    // movimento dos parâmetros (P19)
+    bool movendo;
+    MonoTime moverInicio;
+    double moverHz = 0.5;
+    ulong moverQuadros;
 }
 
 /// P07: desenha as primitivas do protótipo com o ImDrawList da janela.
@@ -611,6 +645,117 @@ private int[] errosGL() {
     return r;
 }
 
+/// Percentis 50/95/99 e máximo de uma série de memória fixa (P15/Q13). O máximo é exato; os
+/// percentis vêm da amostra quando passou de Serie.CAP valores ("amostrado": true).
+version (Windows) private JSONValue percentis(ref const Serie s) {
+    auto r = percentis(s.valores.dup);
+    if (r.type == JSONType.null_) return r;
+    r["max"] = s.maximo;
+    r["n"] = s.n;
+    r["amostrado"] = s.amostrado;
+    return r;
+}
+
+/// Percentis 50/95/99 e máximo de uma lista de tempos (ms).
+private JSONValue percentis(double[] v) {
+    import std.algorithm.sorting : sort;
+    if (!v.length) return JSONValue(null);
+    auto o = v.dup;
+    sort(o);
+    double p(double q) { return o[min(o.length - 1, cast(size_t)(q * (o.length - 1) + 0.5))]; }
+    return JSONValue(["p50": p(0.5), "p95": p(0.95), "p99": p(0.99), "max": o[$ - 1]]);
+}
+
+/// P15: ações da saída Spout2.
+private void acaoSpout(string acao, JSONValue passo, ref JSONValue r) {
+    import bindbc.sdl : SDL_MinimizeWindow, SDL_RestoreWindow, SDL_GetWindowFlags, SDL_WINDOW_MINIMIZED;
+    import creator.core : incGetWindowPtr;
+    if (acao == "janela") {
+        if (passo["estado"].str == "minimizar") SDL_MinimizeWindow(incGetWindowPtr());
+        else SDL_RestoreWindow(incGetWindowPtr());
+        r["minimizada"] = (SDL_GetWindowFlags(incGetWindowPtr()) & SDL_WINDOW_MINIMIZED) != 0;
+        r["ok"] = true;
+        return;
+    }
+    version (Windows) {
+        double num(string k, double p) { return (k in passo.object) ? numero(passo[k]) : p; }
+        switch (acao) {
+            case "spout":
+                if (spSaida !is null) spSaida.fechar();
+                spSaida = new SaidaSpout();
+                spCongelado = false;
+                auto sw = StopWatch(AutoStart.yes);
+                r["ok"] = spSaida.abrir(passo["dll"].str, ("nome" in passo.object) ? passo["nome"].str : "InochiVTuber",
+                                        ("cpu" in passo.object) && passo["cpu"].boolean,
+                                        cast(int) num("largura", 0), cast(int) num("altura", 0));
+                r["ms_abrir"] = sw.peek.total!"usecs" / 1000.0;
+                if (!r["ok"].boolean) { r["erro"] = spSaida.erro; spSaida = null; }
+                break;
+            case "spout_congelar":
+                if (spSaida is null) { r["ok"] = false; break; }
+                spSaida.largura = cast(int) num("largura", spSaida.largura);
+                spSaida.altura = cast(int) num("altura", spSaida.altura);
+                spSaida.desenhar(incActivePuppet());
+                spCongelado = true;
+                auto px = spSaida.ler();
+                write(passo["arquivo"].str, px);
+                r["largura"] = spSaida.texL;
+                r["altura"] = spSaida.texA;
+                size_t transparentes, parciais;
+                for (size_t i = 3; i < px.length; i += 4) {
+                    if (px[i] == 0) transparentes++;
+                    else if (px[i] < 255) parciais++;
+                }
+                r["pixels_transparentes"] = transparentes;
+                r["pixels_parciais"] = parciais;
+                r["ok"] = true;
+                break;
+            case "spout_estado":
+                if (spSaida is null) { r["ok"] = false; break; }
+                r["erros_antes"] = JSONValue(errosGL());
+                auto e0 = capturarEstado();
+                spSaida.desenhar(incActivePuppet());
+                auto e1 = capturarEstado();
+                r["estados_conferidos"] = e0.nomes.length;
+                r["estado_diferente"] = JSONValue(e0.diferencas(e1));
+                r["erros_gl"] = JSONValue(errosGL());
+                r["ok"] = e0.diferencas(e1).length == 0;
+                break;
+            case "spout_fase":
+                if (spSaida is null) { r["ok"] = false; break; }
+                spSaida.novaFase(passo["nome"].str);
+                r["quadros_ate_aqui"] = spSaida.mandados;
+                r["ok"] = true;
+                break;
+            case "spout_fim":
+                if (spSaida is null) { r["ok"] = false; break; }
+                import std.json : parseJSON;
+                r["spout"] = parseJSON(spSaida.info());
+                r["quadros"] = spSaida.quadros;
+                r["falhas"] = spSaida.falhas;
+                r["trocas_de_tamanho"] = spSaida.trocasTamanho;
+                r["ms_desenho"] = percentis(spSaida.msDesenho);
+                r["ms_copia"] = percentis(spSaida.msCopia);
+                r["ms_envio"] = percentis(spSaida.msEnvio);
+                JSONValue[] fases;
+                foreach (ref f; spSaida.fases)
+                    fases ~= JSONValue(["nome": JSONValue(f.nome), "quadros": JSONValue(f.quadros),
+                                        "fps": JSONValue(f.fps), "intervalo_ms": percentis(f.intervalosMs)]);
+                r["fases"] = JSONValue(fases);
+                spSaida.fechar();
+                spSaida = null;
+                r["erros_gl"] = JSONValue(errosGL());
+                r["ok"] = true;
+                break;
+            default:
+                r["ok"] = false;
+        }
+    } else {
+        r["ok"] = false;
+        r["erro"] = "Spout2 só existe no Windows";
+    }
+}
+
 /// P10: ações da referência 3D.
 private void acaoRef3D(string acao, JSONValue passo, ref JSONValue r) {
     import std.conv : to;
@@ -904,6 +1049,8 @@ enum QUADROS_ENTRE_PASSOS = 5;
 void incAutomacaoIniciar() {
     string roteiro = environment.get("IVT_AUTOMACAO", null);
     if (roteiro is null) return;
+    // Q13: na queda, grava falha.txt (quem chamou) e falha.dmp nessa pasta
+    version (Windows) instalarFalha(environment.get("IVT_FALHA_DIR", null));
     JSONValue doc = parseJSON(readText(roteiro));
     saida = doc["saida"].str;
     passos = doc["passos"].array;
@@ -923,10 +1070,31 @@ void incAutomacaoIniciar() {
     gravar();
 }
 
+/// P19: todos os parâmetros numa senoide própria, determinística pelo índice, para a carga do
+/// editor parecer a de uma live (física e deformações mexendo) sem depender do rastreamento.
+private void moverParametros() {
+    import std.math : sin, PI;
+    double t = (MonoTime.currTime - moverInicio).total!"usecs" / 1e6;
+    foreach (i, param; incActivePuppet().parameters) {
+        double f = moverHz * (0.5 + (i * 0.37) % 1.0);
+        double fx = 0.5 + 0.45 * sin(2 * PI * f * t + i * 1.3);
+        double fy = param.isVec2 ? 0.5 + 0.45 * sin(2 * PI * f * 0.8 * t + i * 2.1) : 0.5;
+        param.normalizedValue = vec2(cast(float) fx, cast(float) fy);
+    }
+    moverQuadros++;
+}
+
 /// Chamado uma vez por quadro, depois de incUpdate().
 void incAutomacaoPasso() {
     if (!ativo || terminou) return;
     tempo += PASSO_TEMPO;
+    if (movendo && incActivePuppet() !is null) moverParametros();
+    version (Windows) if (spSaida !is null && incActivePuppet() !is null) {
+        // P15: roda em todo quadro, inclusive com a janela minimizada (o editor para de desenhar
+        // a interface nesse caso, mas o laço continua)
+        if (!spCongelado) spSaida.desenhar(incActivePuppet());
+        spSaida.enviar();
+    }
     if (seqFila.length || curFila.length) return; // o painel consome um evento por quadro
     if (medindo > 0) {
         auto agora = MonoTime.currTime;
@@ -953,6 +1121,10 @@ void incAutomacaoPasso() {
     if (espera > 0) {
         espera--;
         return;
+    }
+    if (comPrazo) {
+        if (MonoTime.currTime < prazo) return;
+        comPrazo = false;
     }
     if (atual >= passos.length) {
         terminou = true;
@@ -1237,6 +1409,40 @@ void incAutomacaoPasso() {
                     r["quadros"] = JSONValue(trs);
                     r["trilhas"] = a.lanes.length;
                 }
+                break;
+            case "mover":
+                if (incActivePuppet() is null) { r["ok"] = false; break; }
+                bool ligar = !("ligar" in passo.object) || passo["ligar"].boolean;
+                if (ligar) {
+                    moverHz = ("hz" in passo.object) ? numero(passo["hz"]) : 0.5;
+                    moverInicio = MonoTime.currTime;
+                    moverQuadros = 0;
+                } else {
+                    r["quadros_movidos"] = moverQuadros;
+                    foreach (param; incActivePuppet().parameters) param.value = param.defaults;
+                }
+                movendo = ligar;
+                r["parametros"] = incActivePuppet().parameters.length;
+                r["ok"] = true;
+                break;
+            case "cair_teste":
+                // Q13: confere o registro de queda (ivt_falha) com a mesma queda do notebook do dono:
+                // chamada por um ponteiro de função nulo. Só no build de automação.
+                {
+                    static __gshared void function() nulo;
+                    gravar();
+                    nulo();
+                }
+                r["ok"] = false;
+                break;
+            case "esperar_s":
+                import core.time : msecs;
+                prazo = MonoTime.currTime + msecs(cast(long)(numero(passo["segundos"]) * 1000));
+                comPrazo = true;
+                r["ok"] = true;
+                break;
+            case "spout", "spout_congelar", "spout_estado", "spout_fase", "spout_fim", "janela":
+                acaoSpout(acao, passo, r);
                 break;
             case "ref3d", "ref3d_projecao", "ref3d_conflito", "ref3d_ciclos", "ref3d_painel", "ref3d_fim":
                 acaoRef3D(passo["acao"].str, passo, r);

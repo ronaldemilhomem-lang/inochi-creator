@@ -1,0 +1,23 @@
+{
+ "schema_version": 1,
+ "etapa": "H01",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "parametro-sem-id",
+   "arquivo": "source/creator/windows/trkbind.d",
+   "trecho": "if (igSelectable(param.name.toStringz, isSelected)) {",
+   "operacao": "Um parâmetro só tem uuid e nome. Não há id semântico ('isto é o giro da cabeça'): ligar rastreamento, movimentos e física depende de a pessoa escolher pelo nome, um a um, em cada modelo.",
+   "prioridade": "alta",
+   "proposta": "catálogo docs/h01/catalogo.json e o id de cada parâmetro na seção EXT org.inochivtuber.parametros (uuid -> ids), que o SDK preserva; sem a seção, liga pelo nome (exato no catálogo, depois padrões da G04)"
+  },
+  {
+   "id": "nome-com-nul",
+   "arquivo": "source/creator/panels/parameters.d",
+   "trecho": "\"Param #%d\\0\".format(parameters.length),",
+   "operacao": "O editor cria o parâmetro com um caractere NUL no fim do nome ('Param #3\\0'; também 'Mouth #n\\0'), e o nome é gravado assim no arquivo. Quem compara nomes (Inochi Session, scripts, este catálogo) vê 'Param #3' ≠ 'Param #3\\0'.",
+   "prioridade": "média",
+   "proposta": "criar sem o \\0 (a caixa de texto do ImGui já trata o fim da string) e, ao abrir, tirar o NUL do fim dos nomes antigos; no catálogo, toda comparação de nome já tira o NUL"
+  }
+ ]
+}

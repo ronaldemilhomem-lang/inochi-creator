@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "etapa": "C03",
+  "estado": "rascunho; C03 pendente no plano (depende da B06, da P04 e da P20)",
+  "metodo": "Leitura do gerador de contorno original (automesh/contours.d, dcv bwlabel) contra o critério da C03 e a decisão da P04 (marching squares, filtro de área, margem, Douglas-Peucker e interseção com o Clipper2 em 1/1024 px).",
+  "o_que_ja_existe": [
+    "o pipeline vencedor da P04 já roda fora do editor (tools/p04_harness.cpp) e passou em 12 imagens, 157 texturas reais e 800 máscaras de fuzz",
+    "o gerador original continua como alternativa (C04 pede preservá-lo)"
+  ],
+  "lacunas": [
+    {
+      "id": "ilhas-nao-separadas",
+      "arquivo": "source/creator/viewport/common/automesh/contours.d",
+      "trecho": "labelFound[labels[y, x]] = true;",
+      "operacao": "O laço por ilha só marca rótulos de pixels transparentes, e o bwlabel do dcv dá rótulo 0 a todo o fundo. Resultado: o laço roda uma vez, sobre a área transparente, e as ilhas nunca são tratadas uma a uma (a P04 mediu triângulos sobrepostos em ilhas, ruído e côncavo).",
+      "prioridade": "alta",
+      "proposta": "trocar pela extração da P04, que devolve cada ilha e cada buraco como anel próprio com o pai"
+    },
+    {
+      "id": "buracos-cobertos",
+      "arquivo": "source/creator/viewport/common/automesh/contours.d",
+      "trecho": "return mesh.autoTriangulate();",
+      "operacao": "Os pontos do contorno vão para um Delaunay sem restrição, que cobre o fecho convexo: buracos e concavidades ficam dentro da malha (sobra de 34% no anel e 59% no côncavo, P04).",
+      "prioridade": "alta",
+      "proposta": "entregar anéis com buracos para a triangulação com restrições (C04)"
+    },
+    {
+      "id": "contorno-curto-some",
+      "arquivo": "source/creator/viewport/common/automesh/contours.d",
+      "trecho": "if (contour.length < 10)",
+      "operacao": "Contornos com menos de 10 pontos são jogados fora sem aviso: peças pequenas (cílios, brilhos) podem ficar sem malha; provável causa da cobertura zero em 8 peças reais na P04.",
+      "prioridade": "alta",
+      "proposta": "filtrar por área (4 px² na P04) e avisar quantos anéis saíram"
+    },
+    {
+      "id": "escalas-fora-da-forma",
+      "arquivo": "source/creator/viewport/common/automesh/contours.d",
+      "trecho": "return contour.map!((c) { return (c - moment)*scale + moment; })().array;",
+      "operacao": "Cópias do contorno escaladas em volta do centro (0,1 a 1,1) põem vértices fora da peça (escala 1,1) e, em formas côncavas, também as cópias menores caem fora.",
+      "prioridade": "média",
+      "proposta": "pontos internos só dentro do anel e a distância mínima da borda (grade da P04, C04/C05)"
+    },
+    {
+      "id": "espelho-vertical-ignorado",
+      "arquivo": "source/creator/viewport/common/automesh/contours.d",
+      "trecho": "auto resampling(vec2[] contour, double rate, bool mirrorHoriz, float axisHoriz, bool mirrorVert, float axisVert) {",
+      "operacao": "A reamostragem recebe o espelho vertical mas não usa: a opção de simetria vertical não tem efeito no gerador de contorno.",
+      "prioridade": "média",
+      "proposta": "tratar os dois eixos ou esconder a opção vertical para esse gerador"
+    },
+    {
+      "id": "amostragem-sem-forma",
+      "arquivo": "source/creator/viewport/common/automesh/contours.d",
+      "trecho": "if ((c-prev).lengthSquared > rate*rate) {",
+      "operacao": "Os pontos do contorno são escolhidos só por distância, sem olhar a curvatura: cantos e pontas finas podem ser cortados.",
+      "prioridade": "média",
+      "proposta": "Douglas-Peucker com eps limitado pela margem (regra da P04: eps <= margem mantém todo centro opaco dentro)"
+    }
+  ],
+  "contrato_shim": {
+    "nota": "Shim extern \"C\" em C++17 (/MT no Windows, como o piloto da P03), sobre o Clipper2 fixado na P04. Nada de exceção atravessa a fronteira.",
+    "funcoes": [
+      "int ivt_contorno_versao(void)",
+      "int ivt_contornos_extrair(const uint8_t* alfa, int largura, int altura, int passo_linha, const IvtContornoParams* p, IvtAneis** saida)",
+      "void ivt_aneis_liberar(IvtAneis* aneis)"
+    ],
+    "tipos": {
+      "IvtContornoParams": "int limiar_alfa; double area_min_px2; double margem_px; double eps_px",
+      "IvtAneis": "int n; IvtAnel* aneis",
+      "IvtAnel": "int tipo (0 externo, 1 buraco); int pai (-1 sem pai); int n_pontos; int64_t* xy (pares x,y em 1/1024 px, origem no canto de cima à esquerda); double area_px2"
+    },
+    "retornos": {
+      "0": "ok",
+      "1": "parâmetro inválido",
+      "2": "sem memória",
+      "3": "erro interno (mensagem em ivt_contorno_erro)"
+    },
+    "regras": [
+      "imagem vazia devolve 0 anéis; o editor cai no quad, como o original faz hoje",
+      "mesma entrada dá a mesma saída em Windows e Linux (P04 já conferiu isso no CI)",
+      "o editor converte para coordenadas centradas na textura (x - largura/2, y - altura/2)",
+      "contagem de ilhas, buracos e pais tem de bater com tools/c03_contornos.py no corpus da P04"
+    ]
+  },
+  "predefinicoes": {
+    "Normal": {
+      "limiar_alfa": 15,
+      "area_min_px2": 4,
+      "margem_px": 1,
+      "eps_px": 1,
+      "medido": "P04 (padrão)"
+    },
+    "Menos triângulos finos": {
+      "limiar_alfa": 15,
+      "area_min_px2": 4,
+      "margem_px": 2,
+      "eps_px": 2,
+      "medido": "P04 (finos 19% -> 7%, sobra 2,8% -> 5,4%)"
+    },
+    "Peças finas": {
+      "limiar_alfa": 1,
+      "area_min_px2": 1,
+      "margem_px": 1,
+      "eps_px": 0.5,
+      "medido": "não; calibrar na C03 com cílios e pálpebras"
+    }
+  }
+}

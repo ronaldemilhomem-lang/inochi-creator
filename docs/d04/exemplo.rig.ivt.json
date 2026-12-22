@@ -1,0 +1,248 @@
+{
+ "formato": "rig.ivt",
+ "versao": 1,
+ "nota": "Exemplo do rascunho D04: tronco, cabeça, dois braços e uma mecha. Coordenadas em px, y para baixo; ângulos em radianos; limite sobre o desvio da pose neutra (P06).",
+ "ossos": [
+  {
+   "id": "b-corpo",
+   "nome": "Corpo",
+   "pai": null,
+   "origem": [
+    500,
+    900
+   ],
+   "angulo_repouso": -1.5707963267948966,
+   "comprimento": 220,
+   "limite": [
+    -0.3490658503988659,
+    0.3490658503988659
+   ]
+  },
+  {
+   "id": "b-pescoco",
+   "nome": "Pescoço",
+   "pai": "b-corpo",
+   "origem": [
+    220,
+    0
+   ],
+   "angulo_repouso": 0.0,
+   "comprimento": 60,
+   "limite": [
+    -0.4363323129985824,
+    0.4363323129985824
+   ]
+  },
+  {
+   "id": "b-cabeca",
+   "nome": "Cabeça",
+   "pai": "b-pescoco",
+   "origem": [
+    60,
+    0
+   ],
+   "angulo_repouso": 0.0,
+   "comprimento": 140,
+   "limite": [
+    -0.5235987755982988,
+    0.5235987755982988
+   ]
+  },
+  {
+   "id": "b-ombro-e",
+   "nome": "Ombro esquerdo",
+   "pai": "b-corpo",
+   "origem": [
+    200,
+    -90
+   ],
+   "angulo_repouso": 1.5707963267948966,
+   "comprimento": 0.0,
+   "limite": null
+  },
+  {
+   "id": "b-braco-e",
+   "nome": "Braço esquerdo",
+   "pai": "b-ombro-e",
+   "origem": [
+    0,
+    0
+   ],
+   "angulo_repouso": -0.5235987755982988,
+   "comprimento": 160,
+   "limite": [
+    -2.6179938779914944,
+    1.0471975511965976
+   ]
+  },
+  {
+   "id": "b-antebraco-e",
+   "nome": "Antebraço esquerdo",
+   "pai": "b-braco-e",
+   "origem": [
+    160,
+    0
+   ],
+   "angulo_repouso": 0.0,
+   "comprimento": 140,
+   "limite": [
+    0.0,
+    2.6179938779914944
+   ]
+  },
+  {
+   "id": "b-ombro-d",
+   "nome": "Ombro direito",
+   "pai": "b-corpo",
+   "origem": [
+    200,
+    90
+   ],
+   "angulo_repouso": -1.5707963267948966,
+   "comprimento": 0.0,
+   "limite": null
+  },
+  {
+   "id": "b-braco-d",
+   "nome": "Braço direito",
+   "pai": "b-ombro-d",
+   "origem": [
+    0,
+    0
+   ],
+   "angulo_repouso": 0.5235987755982988,
+   "comprimento": 160,
+   "limite": [
+    -1.0471975511965976,
+    2.6179938779914944
+   ]
+  },
+  {
+   "id": "b-antebraco-d",
+   "nome": "Antebraço direito",
+   "pai": "b-braco-d",
+   "origem": [
+    160,
+    0
+   ],
+   "angulo_repouso": 0.0,
+   "comprimento": 140,
+   "limite": [
+    -2.6179938779914944,
+    0.0
+   ]
+  },
+  {
+   "id": "b-mecha-1",
+   "nome": "Mecha 1",
+   "pai": "b-cabeca",
+   "origem": [
+    100,
+    60
+   ],
+   "angulo_repouso": 2.9670597283903604,
+   "comprimento": 50,
+   "limite": null
+  },
+  {
+   "id": "b-mecha-2",
+   "nome": "Mecha 2",
+   "pai": "b-mecha-1",
+   "origem": [
+    50,
+    0
+   ],
+   "angulo_repouso": 0.0,
+   "comprimento": 50,
+   "limite": [
+    -0.6108652381980153,
+    0.6108652381980153
+   ]
+  },
+  {
+   "id": "b-mecha-3",
+   "nome": "Mecha 3",
+   "pai": "b-mecha-2",
+   "origem": [
+    50,
+    0
+   ],
+   "angulo_repouso": 0.0,
+   "comprimento": 50,
+   "limite": [
+    -0.6108652381980153,
+    0.6108652381980153
+   ]
+  }
+ ],
+ "pesos": {
+  "parte-braco-e": {
+   "vertices": 4,
+   "influencias": [
+    [
+     [
+      "b-braco-e",
+      1.0
+     ]
+    ],
+    [
+     [
+      "b-braco-e",
+      0.6
+     ],
+     [
+      "b-antebraco-e",
+      0.4
+     ]
+    ],
+    [
+     [
+      "b-antebraco-e",
+      0.5
+     ],
+     [
+      "b-braco-e",
+      0.5
+     ]
+    ],
+    [
+     [
+      "b-antebraco-e",
+      1.0
+     ]
+    ]
+   ]
+  },
+  "parte-mecha": {
+   "vertices": 3,
+   "influencias": [
+    [
+     [
+      "b-mecha-1",
+      1.0
+     ]
+    ],
+    [
+     [
+      "b-mecha-1",
+      0.3
+     ],
+     [
+      "b-mecha-2",
+      0.4
+     ],
+     [
+      "b-mecha-3",
+      0.3
+     ]
+    ],
+    [
+     [
+      "b-mecha-3",
+      1.0
+     ]
+    ]
+   ]
+  }
+ }
+}

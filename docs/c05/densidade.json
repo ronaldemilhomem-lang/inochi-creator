@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "etapa": "C05",
+  "estado": "rascunho; C05 pendente no plano (depende da C04 e da P20)",
+  "metodo": "Leitura dos geradores (contours.d, grid.d) e do export da malha (mesh.d) contra o critério da C05: detalhe nos olhos, boca e bordas; limites de vértices.",
+  "regras": {
+    "nota": "Valores iniciais; calibrar na C05 com as peças reais da P04 (157 texturas) e a métrica de ângulos.",
+    "limiar_alfa": 15,
+    "espacamento_px": 32,
+    "espacamento_min_px": 8,
+    "ganho_detalhe": 3,
+    "fator_nome": 0.6,
+    "nomes_detalhe": "olho|eye|íris|iris|pupil|boca|mouth|l[aá]bio|lip|dente|teeth|tongue|l[ií]ngua|c[ií]lio|lash|sobrancelha|brow|me\\b|kuchi|mayu",
+    "limite_vertices": 2000
+  },
+  "o_que_ja_existe": [
+    "o gerador original tem predefinições por tipo de peça (Normal, Detailed mesh, Small parts, Thin and minimum parts), mas a densidade é a mesma na peça toda",
+    "a P04 já mede a malha (ângulo mínimo, aresta máxima, sobra), dá para comparar densidade fixa e adaptativa com a mesma régua"
+  ],
+  "lacunas": [
+    {
+      "id": "limite-16-bits",
+      "arquivo": "source/creator/viewport/common/mesh.d",
+      "trecho": "indices[vertex] = indiceIdx++;",
+      "operacao": "O índice dos vértices é de 16 bits (ushort, também no formato do Inochi2D). Passando de 65.535 vértices o contador volta a zero sem aviso e a malha sai corrompida.",
+      "prioridade": "alta",
+      "proposta": "limite de vértices por peça (padrão 2.000) aplicado no gerador, e recusa com aviso no export acima de 65.535"
+    },
+    {
+      "id": "export-quadratico",
+      "arquivo": "source/creator/viewport/common/mesh.d",
+      "trecho": "bool hasIndiceSeq(ushort a, ushort b, ushort c) {",
+      "operacao": "Para cada triângulo candidato o export percorre todos os triângulos já achados; o tempo cresce com o quadrado do número de triângulos (leitura do código), então malha densa trava ao aplicar.",
+      "prioridade": "média",
+      "proposta": "com a lista de faces da C04 o export fica linear; até lá, o limite de vértices protege"
+    },
+    {
+      "id": "densidade-uniforme",
+      "arquivo": "source/creator/viewport/common/automesh/contours.d",
+      "trecho": "float SAMPLING_STEP = 32;",
+      "operacao": "A densidade é uma só para a peça inteira: para ter detalhe no olho, a peça toda fica densa.",
+      "prioridade": "média",
+      "proposta": "campo de espaçamento pelo detalhe da imagem e pelo nome da peça (tools/c05_densidade.py)"
+    },
+    {
+      "id": "sem-estimativa",
+      "arquivo": "source/creator/viewport/common/automesh/contours.d",
+      "trecho": "\"sampling_rate\", &SAMPLING_STEP, 1,",
+      "operacao": "O controle de amostragem vai de 1 a 200 px sem mostrar quantos vértices vão sair; com 1 px uma peça grande passa fácil do limite de 16 bits.",
+      "prioridade": "baixa",
+      "proposta": "mostrar a estimativa de vértices e o limite ao lado do controle"
+    }
+  ]
+}

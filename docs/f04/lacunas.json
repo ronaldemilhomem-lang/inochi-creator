@@ -1,0 +1,15 @@
+{
+ "schema_version": 1,
+ "etapa": "F04",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "depuracao-so-linha",
+   "arquivo": "source/creator/viewport/model/package.d",
+   "trecho": "selectedDriver.drawDebug();",
+   "operacao": "Do nó de física selecionado, o editor desenha só a linha da âncora até o bob (SimplePhysics.drawDebug, magenta). Não mostra forças, direção de repouso, nem como o nó responde.",
+   "prioridade": "média",
+   "proposta": "camada de depuração com as setas de tools/f04_forcas.setas, o pivô com a direção de repouso e o gráfico de resposta no inspetor; ligar e desligar por tipo de seta"
+  }
+ ]
+}

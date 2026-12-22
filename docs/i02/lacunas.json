@@ -1,0 +1,23 @@
+{
+ "schema_version": 1,
+ "etapa": "I02",
+ "estado": "rascunho (etapa pendente no plano)",
+ "lacunas": [
+  {
+   "id": "sem-calibracao",
+   "arquivo": "source/creator/viewport/test/package.d",
+   "trecho": "if (axis == 0) param.value.x = param.unmapAxis(0, clamp(inverse ? 1-val : val, 0, 1));",
+   "operacao": "O valor do app vai direto para o parâmetro: sem pose neutra (quem senta torto fica com a cabeça torta), sem escala por pessoa e sem saber o sinal de cada eixo do app. A única opção é 'inverter'. A P11 mediu que o MediaPipe vê o giro 11% menor e o OpenSeeFace de 16% a 22% maior.",
+   "prioridade": "alta",
+   "proposta": "calibração guiada (tools/i02_rosto.calibrar): neutro de 2 s parado + três poses até onde for confortável; acha eixo, sinal e escala de qualquer app e recusa com o motivo quando não dá"
+  },
+  {
+   "id": "congela-quando-perde",
+   "arquivo": "source/creator/viewport/test/package.d",
+   "trecho": "if (!adaptor || !adaptor.isRunning) return;",
+   "operacao": "Quando o app para de mandar (rosto fora da câmera, Wi-Fi caiu), o adaptador continua 'rodando' e os parâmetros ficam congelados no último valor para sempre. O facetrack-d tem isReceivingData, mas o editor não usa. Não há suavização nenhuma no editor, e quando o rosto volta o personagem pula.",
+   "prioridade": "alta",
+   "proposta": "One Euro por canal (P13), segurar 0,3 s e voltar ao neutro do catálogo; na volta, filtros zerados e rampa de 0,2 s"
+  }
+ ]
+}

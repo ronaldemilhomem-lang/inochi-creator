@@ -1,0 +1,62 @@
+name: InochiVTuber - P15 OBS (Spout2)
+
+# P15: piloto isolado do envio ao OBS. Roda só quando os arquivos da P15 mudam, para iterar sem
+# esperar o build inteiro do editor; a fundação chama os mesmos passos.
+on:
+  push:
+    branches: ['inochivtuber/p15-**', 'claude/**']
+    paths: ['tools/p15/**', 'tools/p15_obs.py', 'tests/foundation/test_p15_obs.py', '.github/workflows/p15-obs.yml']
+  workflow_dispatch:
+    inputs:
+      longo:
+        description: 'Segundos da sessao longa'
+        default: '600'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p15-obs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  spout2:
+    name: P15 - Spout2 com alfa (Windows, Mesa llvmpipe)
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+      - name: Testes do orquestrador
+        run: python -m unittest tests.foundation.test_p15_obs -v
+      - name: Compilar remetente e receptor com o SDK Spout2 fixado
+        shell: pwsh
+        run: |
+          . ./tools/windows_environment.ps1
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          python tools/p15_obs.py build --spout (Join-Path $env:RUNNER_TEMP 'spout2') --bin (Join-Path $env:RUNNER_TEMP 'p15-bin') --mesa --output artifacts/p15-build.json
+          $rc = $LASTEXITCODE
+          Get-Content artifacts/p15-build.json
+          exit $rc
+      - name: Cenarios Spout2 (quedas, reconexao, tamanhos, alfa, sessao longa)
+        shell: pwsh
+        run: |
+          $longo = '${{ github.event.inputs.longo }}'
+          if (-not $longo) { $longo = '600' }
+          python tools/p15_obs.py spout --bin (Join-Path $env:RUNNER_TEMP 'p15-bin') --longo $longo --output artifacts/p15-spout-windows.json
+          $rc = $LASTEXITCODE
+          python tools/p15_obs.py resumo --report artifacts/p15-spout-windows.json --output artifacts/p15-resumo-windows.json > $null
+          Write-Output "===== artifacts/p15-resumo-windows.json"; Get-Content artifacts/p15-resumo-windows.json
+          Write-Output "===== artifacts/p15-spout-windows.json"; Get-Content artifacts/p15-spout-windows.json
+          exit $rc
+      - name: Guardar relatorios
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p15-obs-windows
+          path: artifacts/p15-*.json
+          if-no-files-found: warn

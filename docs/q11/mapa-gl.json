@@ -1,0 +1,5179 @@
+{
+ "origem": "i2d-opengl (BASE.lock), bind/*.d",
+ "funcoes": {
+  "glAccum": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glActiveShaderProgram": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glActiveTexture": {
+   "exige": "1.3",
+   "arquivo": "gl13.d"
+  },
+  "glAlphaFunc": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glAreTexturesResident": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glArrayElement": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glAttachShader": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glBegin": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glBeginConditionalRender": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glBeginQuery": {
+   "exige": "1.5",
+   "arquivo": "gl15.d"
+  },
+  "glBeginQueryIndexed": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBTransformFeedback3",
+   "arquivo": "arb/core_40.d"
+  },
+  "glBeginTransformFeedback": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glBindAttribLocation": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glBindBuffer": {
+   "exige": "1.5",
+   "arquivo": "gl15.d"
+  },
+  "glBindBufferBase": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glBindBufferRange": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glBindBuffersBase": {
+   "exige": "4.4",
+   "ou_extensao": "hasARBMultBind",
+   "arquivo": "arb/core_44.d"
+  },
+  "glBindBuffersRange": {
+   "exige": "4.4",
+   "ou_extensao": "hasARBMultBind",
+   "arquivo": "arb/core_44.d"
+  },
+  "glBindFragDataLocation": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glBindFragDataLocationIndexed": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBBlendFuncExtended",
+   "arquivo": "arb/core_33.d"
+  },
+  "glBindFramebuffer": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBFramebufferObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glBindImageTexture": {
+   "exige": "4.2",
+   "ou_extensao": "hasARBShaderImageLoadStore",
+   "arquivo": "arb/core_42.d"
+  },
+  "glBindImageTextures": {
+   "exige": "4.4",
+   "ou_extensao": "hasARBMultBind",
+   "arquivo": "arb/core_44.d"
+  },
+  "glBindProgramPipeline": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glBindRenderbuffer": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBFramebufferObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glBindSampler": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBSamplerObjects",
+   "arquivo": "arb/core_33.d"
+  },
+  "glBindSamplers": {
+   "exige": "4.4",
+   "ou_extensao": "hasARBMultBind",
+   "arquivo": "arb/core_44.d"
+  },
+  "glBindTexture": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glBindTextureUnit": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glBindTextures": {
+   "exige": "4.4",
+   "ou_extensao": "hasARBMultBind",
+   "arquivo": "arb/core_44.d"
+  },
+  "glBindTransformFeedback": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBTransformFeedback2",
+   "arquivo": "arb/core_40.d"
+  },
+  "glBindVertexArray": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBVertexArrayObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glBindVertexBuffer": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBVertexAttribBinding",
+   "arquivo": "arb/core_43.d"
+  },
+  "glBindVertexBuffers": {
+   "exige": "4.4",
+   "ou_extensao": "hasARBMultBind",
+   "arquivo": "arb/core_44.d"
+  },
+  "glBlendBarrierKHR": {
+   "exige": "extensao",
+   "has": "hasKHRBlendEquationAdvancedCoherent",
+   "arquivo": "khr/khr_01.d"
+  },
+  "glBlendColor": {
+   "exige": "1.4",
+   "arquivo": "gl14.d"
+  },
+  "glBlendEquation": {
+   "exige": "1.4",
+   "arquivo": "gl14.d"
+  },
+  "glBlendEquationSeparate": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glBlendEquationSeparatei": {
+   "exige": "4.0",
+   "arquivo": "gl40.d"
+  },
+  "glBlendEquationi": {
+   "exige": "4.0",
+   "arquivo": "gl40.d"
+  },
+  "glBlendFunc": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glBlendFuncSeparate": {
+   "exige": "1.4",
+   "arquivo": "gl14.d"
+  },
+  "glBlendFuncSeparatei": {
+   "exige": "4.0",
+   "arquivo": "gl40.d"
+  },
+  "glBlendFunci": {
+   "exige": "4.0",
+   "arquivo": "gl40.d"
+  },
+  "glBlitFramebuffer": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBFramebufferObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glBlitNamedFramebuffer": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glBufferAddressRangeNV": {
+   "exige": "extensao",
+   "has": "hasNVVertexBufferUnifiedMemory",
+   "arquivo": "nv/nv_32.d"
+  },
+  "glBufferData": {
+   "exige": "1.5",
+   "arquivo": "gl15.d"
+  },
+  "glBufferStorage": {
+   "exige": "4.4",
+   "ou_extensao": "hasARBBufferStorage",
+   "arquivo": "arb/core_44.d"
+  },
+  "glBufferSubData": {
+   "exige": "1.5",
+   "arquivo": "gl15.d"
+  },
+  "glCallCommandListNV": {
+   "exige": "extensao",
+   "has": "hasNVCommandList",
+   "arquivo": "nv/nv_44.d"
+  },
+  "glCallList": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glCallLists": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glCheckFramebufferStatus": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBFramebufferObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glCheckNamedFramebufferStatus": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glClampColor": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glClear": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glClearAccum": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glClearBufferData": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBClearBufferObject",
+   "arquivo": "arb/core_43.d"
+  },
+  "glClearBufferSubData": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBClearBufferObject",
+   "arquivo": "arb/core_43.d"
+  },
+  "glClearBufferfi": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glClearBufferfv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glClearBufferiv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glClearBufferuiv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glClearColor": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glClearDepth": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glClearDepthf": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBES2Compatibility",
+   "arquivo": "arb/core_41.d"
+  },
+  "glClearIndex": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glClearNamedBufferData": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glClearNamedBufferDataEXT": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBClearBufferObject",
+   "arquivo": "arb/core_43.d"
+  },
+  "glClearNamedBufferSubData": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glClearNamedBufferSubDataEXT": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBClearBufferObject",
+   "arquivo": "arb/core_43.d"
+  },
+  "glClearNamedFramebufferfi": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glClearNamedFramebufferfv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glClearNamedFramebufferiv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glClearNamedFramebufferuiv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glClearStencil": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glClearTexImage": {
+   "exige": "4.4",
+   "ou_extensao": "hasARBClearTexture",
+   "arquivo": "arb/core_44.d"
+  },
+  "glClearTexSubImage": {
+   "exige": "4.4",
+   "ou_extensao": "hasARBClearTexture",
+   "arquivo": "arb/core_44.d"
+  },
+  "glClientActiveTexture": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glClientWaitSync": {
+   "exige": "3.2",
+   "ou_extensao": "hasARBSync",
+   "arquivo": "arb/core_32.d"
+  },
+  "glClipControl": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBClipControl",
+   "arquivo": "arb/core_45.d"
+  },
+  "glClipPlane": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor3b": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor3bv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor3d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor3dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor3f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor3fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor3i": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor3iv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor3s": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor3sv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor3ub": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor3ubv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor3ui": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor3uiv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor3us": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor3usv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor4b": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor4bv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor4d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor4dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor4f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor4fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor4i": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor4iv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor4s": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor4sv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor4ub": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor4ubv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor4ui": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor4uiv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor4us": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColor4usv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColorFormatNV": {
+   "exige": "extensao",
+   "has": "hasNVVertexBufferUnifiedMemory",
+   "arquivo": "nv/nv_32.d"
+  },
+  "glColorMask": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glColorMaski": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glColorMaterial": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColorPointer": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glColorSubTable": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glColorTable": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glColorTableParameterfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glColorTableParameteriv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glCommandListSegmentsNV": {
+   "exige": "extensao",
+   "has": "hasNVCommandList",
+   "arquivo": "nv/nv_44.d"
+  },
+  "glCompileCommandListNV": {
+   "exige": "extensao",
+   "has": "hasNVCommandList",
+   "arquivo": "nv/nv_44.d"
+  },
+  "glCompileShader": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glCompressedTexImage1D": {
+   "exige": "1.3",
+   "arquivo": "gl13.d"
+  },
+  "glCompressedTexImage2D": {
+   "exige": "1.3",
+   "arquivo": "gl13.d"
+  },
+  "glCompressedTexImage3D": {
+   "exige": "1.3",
+   "arquivo": "gl13.d"
+  },
+  "glCompressedTexSubImage1D": {
+   "exige": "1.3",
+   "arquivo": "gl13.d"
+  },
+  "glCompressedTexSubImage2D": {
+   "exige": "1.3",
+   "arquivo": "gl13.d"
+  },
+  "glCompressedTexSubImage3D": {
+   "exige": "1.3",
+   "arquivo": "gl13.d"
+  },
+  "glCompressedTextureSubImage1D": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glCompressedTextureSubImage2D": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glCompressedTextureSubImage3D": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glConvolutionFilter1D": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glConvolutionFilter2D": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glConvolutionParameterf": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glConvolutionParameterfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glConvolutionParameteri": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glConvolutionParameteriv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glCopyBufferSubData": {
+   "exige": "3.1",
+   "ou_extensao": "hasARBCopyBuffer",
+   "arquivo": "arb/core_31.d"
+  },
+  "glCopyColorSubTable": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glCopyColorTable": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glCopyConvolutionFilter1D": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glCopyConvolutionFilter2D": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glCopyImageSubData": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBCopyImage",
+   "arquivo": "arb/core_43.d"
+  },
+  "glCopyNamedBufferSubData": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glCopyPixels": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glCopyTexImage1D": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glCopyTexImage2D": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glCopyTexSubImage1D": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glCopyTexSubImage2D": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glCopyTexSubImage3D": {
+   "exige": "1.2",
+   "arquivo": "gl12.d"
+  },
+  "glCopyTextureSubImage1D": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glCopyTextureSubImage2D": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glCopyTextureSubImage3D": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glCreateBuffers": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glCreateCommandListsNV": {
+   "exige": "extensao",
+   "has": "hasNVCommandList",
+   "arquivo": "nv/nv_44.d"
+  },
+  "glCreateFramebuffers": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glCreateProgram": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glCreateProgramPipelines": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glCreateQueries": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glCreateRenderbuffers": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glCreateSamplers": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glCreateShader": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glCreateShaderProgramv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glCreateStatesNV": {
+   "exige": "extensao",
+   "has": "hasNVCommandList",
+   "arquivo": "nv/nv_44.d"
+  },
+  "glCreateSyncFromCLeventARB": {
+   "exige": "extensao",
+   "has": "hasARBCLEvent",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glCreateTextures": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glCreateTransformFeedbacks": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glCreateVertexArrays": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glCullFace": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glDebugMessageCallback": {
+   "exige": "4.3",
+   "ou_extensao": "hasKHRDebug",
+   "arquivo": "arb/core_43.d"
+  },
+  "glDebugMessageCallbackARB": {
+   "exige": "extensao",
+   "has": "hasARBDebugOutput",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glDebugMessageControl": {
+   "exige": "4.3",
+   "ou_extensao": "hasKHRDebug",
+   "arquivo": "arb/core_43.d"
+  },
+  "glDebugMessageControlARB": {
+   "exige": "extensao",
+   "has": "hasARBDebugOutput",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glDebugMessageInsert": {
+   "exige": "4.3",
+   "ou_extensao": "hasKHRDebug",
+   "arquivo": "arb/core_43.d"
+  },
+  "glDebugMessageInsertARB": {
+   "exige": "extensao",
+   "has": "hasARBDebugOutput",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glDeleteBuffers": {
+   "exige": "1.5",
+   "arquivo": "gl15.d"
+  },
+  "glDeleteCommandListsNV": {
+   "exige": "extensao",
+   "has": "hasNVCommandList",
+   "arquivo": "nv/nv_44.d"
+  },
+  "glDeleteFramebuffers": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBFramebufferObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glDeleteLists": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glDeleteProgram": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glDeleteProgramPipelines": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glDeleteQueries": {
+   "exige": "1.5",
+   "arquivo": "gl15.d"
+  },
+  "glDeleteRenderbuffers": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBFramebufferObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glDeleteSamplers": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBSamplerObjects",
+   "arquivo": "arb/core_33.d"
+  },
+  "glDeleteShader": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glDeleteStatesNV": {
+   "exige": "extensao",
+   "has": "hasNVCommandList",
+   "arquivo": "nv/nv_44.d"
+  },
+  "glDeleteSync": {
+   "exige": "3.2",
+   "ou_extensao": "hasARBSync",
+   "arquivo": "arb/core_32.d"
+  },
+  "glDeleteTextures": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glDeleteTransformFeedbacks": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBTransformFeedback2",
+   "arquivo": "arb/core_40.d"
+  },
+  "glDeleteVertexArrays": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBVertexArrayObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glDepthFunc": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glDepthMask": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glDepthRange": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glDepthRangeArrayv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBViewportArray",
+   "arquivo": "arb/core_41.d"
+  },
+  "glDepthRangeIndexed": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBViewportArray",
+   "arquivo": "arb/core_41.d"
+  },
+  "glDepthRangef": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBES2Compatibility",
+   "arquivo": "arb/core_41.d"
+  },
+  "glDetachShader": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glDisable": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glDisableClientState": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glDisableVertexArrayAttrib": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glDisableVertexAttribArray": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glDisablei": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glDispatchCompute": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBComputeShader",
+   "arquivo": "arb/core_43.d"
+  },
+  "glDispatchComputeGroupSizeARB": {
+   "exige": "extensao",
+   "has": "hasARBComputeVariableGroupSize",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glDispatchComputeIndirect": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBComputeShader",
+   "arquivo": "arb/core_43.d"
+  },
+  "glDrawArrays": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glDrawArraysIndirect": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBDrawIndirect",
+   "arquivo": "arb/core_40.d"
+  },
+  "glDrawArraysInstanced": {
+   "exige": "3.1",
+   "arquivo": "gl31.d"
+  },
+  "glDrawArraysInstancedBaseInstance": {
+   "exige": "4.2",
+   "ou_extensao": "hasARBBaseInstance",
+   "arquivo": "arb/core_42.d"
+  },
+  "glDrawBuffer": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glDrawBuffers": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glDrawCommandsAddressNV": {
+   "exige": "extensao",
+   "has": "hasNVCommandList",
+   "arquivo": "nv/nv_44.d"
+  },
+  "glDrawCommandsNV": {
+   "exige": "extensao",
+   "has": "hasNVCommandList",
+   "arquivo": "nv/nv_44.d"
+  },
+  "glDrawCommandsStatesAddressNV": {
+   "exige": "extensao",
+   "has": "hasNVCommandList",
+   "arquivo": "nv/nv_44.d"
+  },
+  "glDrawCommandsStatesNV": {
+   "exige": "extensao",
+   "has": "hasNVCommandList",
+   "arquivo": "nv/nv_44.d"
+  },
+  "glDrawElements": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glDrawElementsBaseVertex": {
+   "exige": "3.2",
+   "ou_extensao": "hasARBDrawElementsBaseVertex",
+   "arquivo": "arb/core_32.d"
+  },
+  "glDrawElementsIndirect": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBDrawIndirect",
+   "arquivo": "arb/core_40.d"
+  },
+  "glDrawElementsInstanced": {
+   "exige": "3.1",
+   "arquivo": "gl31.d"
+  },
+  "glDrawElementsInstancedBaseInstance": {
+   "exige": "4.2",
+   "ou_extensao": "hasARBBaseInstance",
+   "arquivo": "arb/core_42.d"
+  },
+  "glDrawElementsInstancedBaseVertex": {
+   "exige": "3.2",
+   "ou_extensao": "hasARBDrawElementsBaseVertex",
+   "arquivo": "arb/core_32.d"
+  },
+  "glDrawElementsInstancedBaseVertexBaseInstance": {
+   "exige": "4.2",
+   "ou_extensao": "hasARBBaseInstance",
+   "arquivo": "arb/core_42.d"
+  },
+  "glDrawPixels": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glDrawRangeElements": {
+   "exige": "1.2",
+   "arquivo": "gl12.d"
+  },
+  "glDrawRangeElementsBaseVertex": {
+   "exige": "3.2",
+   "ou_extensao": "hasARBDrawElementsBaseVertex",
+   "arquivo": "arb/core_32.d"
+  },
+  "glDrawTransformFeedback": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBTransformFeedback2",
+   "arquivo": "arb/core_40.d"
+  },
+  "glDrawTransformFeedbackInstanced": {
+   "exige": "4.2",
+   "ou_extensao": "hasARBTransformFeedbackInstanced",
+   "arquivo": "arb/core_42.d"
+  },
+  "glDrawTransformFeedbackStream": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBTransformFeedback3",
+   "arquivo": "arb/core_40.d"
+  },
+  "glDrawTransformFeedbackStreamInstanced": {
+   "exige": "4.2",
+   "ou_extensao": "hasARBTransformFeedbackInstanced",
+   "arquivo": "arb/core_42.d"
+  },
+  "glEdgeFlagFormatNV": {
+   "exige": "extensao",
+   "has": "hasNVVertexBufferUnifiedMemory",
+   "arquivo": "nv/nv_32.d"
+  },
+  "glEdgeFlagPointer": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glEnable": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glEnableClientState": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glEnableVertexArrayAttrib": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glEnableVertexAttribArray": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glEnablei": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glEnd": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glEndConditionalRender": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glEndList": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glEndQuery": {
+   "exige": "1.5",
+   "arquivo": "gl15.d"
+  },
+  "glEndQueryIndexed": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBTransformFeedback3",
+   "arquivo": "arb/core_40.d"
+  },
+  "glEndTransformFeedback": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glEvalCoord1d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glEvalCoord1dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glEvalCoord1f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glEvalCoord1fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glEvalCoord2d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glEvalCoord2dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glEvalCoord2f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glEvalCoord2fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glEvalMesh1": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glEvalMesh2": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glEvalPoint1": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glEvalPoint2": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glFeedbackBuffer": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glFenceSync": {
+   "exige": "3.2",
+   "ou_extensao": "hasARBSync",
+   "arquivo": "arb/core_32.d"
+  },
+  "glFinish": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glFlush": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glFlushMappedBufferRange": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBMapBufferRange",
+   "arquivo": "arb/core_30.d"
+  },
+  "glFlushMappedNamedBufferRange": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glFogCoordFormatNV": {
+   "exige": "extensao",
+   "has": "hasNVVertexBufferUnifiedMemory",
+   "arquivo": "nv/nv_32.d"
+  },
+  "glFogCoordPointer": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glFogCoordd": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glFogCoorddv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glFogCoordf": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glFogCoordfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glFogf": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glFogfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glFogi": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glFogiv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glFramebufferParameteri": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBFramebufferNoAttachments",
+   "arquivo": "arb/core_43.d"
+  },
+  "glFramebufferRenderbuffer": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBFramebufferObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glFramebufferTexture": {
+   "exige": "3.2",
+   "arquivo": "gl32.d"
+  },
+  "glFramebufferTexture1D": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBFramebufferObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glFramebufferTexture2D": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBFramebufferObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glFramebufferTexture3D": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBFramebufferObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glFramebufferTextureARB": {
+   "exige": "extensao",
+   "has": "hasARBGeometryShader4",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glFramebufferTextureFaceARB": {
+   "exige": "extensao",
+   "has": "hasARBGeometryShader4",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glFramebufferTextureLayer": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBFramebufferObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glFramebufferTextureLayerARB": {
+   "exige": "extensao",
+   "has": "hasARBGeometryShader4",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glFrontFace": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glFrustum": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glGenBuffers": {
+   "exige": "1.5",
+   "arquivo": "gl15.d"
+  },
+  "glGenFramebuffers": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBFramebufferObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glGenLists": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glGenProgramPipelines": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glGenQueries": {
+   "exige": "1.5",
+   "arquivo": "gl15.d"
+  },
+  "glGenRenderbuffers": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBFramebufferObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glGenSamplers": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBSamplerObjects",
+   "arquivo": "arb/core_33.d"
+  },
+  "glGenTextures": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glGenTransformFeedbacks": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBTransformFeedback2",
+   "arquivo": "arb/core_40.d"
+  },
+  "glGenVertexArrays": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBVertexArrayObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glGenerateMipmap": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBFramebufferObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glGenerateTextureMipmap": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetActiveAtomicCounterBufferiv": {
+   "exige": "4.2",
+   "ou_extensao": "hasARBShaderAtomicCounters",
+   "arquivo": "arb/core_42.d"
+  },
+  "glGetActiveAttrib": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glGetActiveSubroutineName": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBShaderSubroutine",
+   "arquivo": "arb/core_40.d"
+  },
+  "glGetActiveSubroutineUniformName": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBShaderSubroutine",
+   "arquivo": "arb/core_40.d"
+  },
+  "glGetActiveSubroutineUniformiv": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBShaderSubroutine",
+   "arquivo": "arb/core_40.d"
+  },
+  "glGetActiveUniform": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glGetActiveUniformBlockName": {
+   "exige": "3.1",
+   "ou_extensao": "hasARBUniformBufferObject",
+   "arquivo": "arb/core_31.d"
+  },
+  "glGetActiveUniformBlockiv": {
+   "exige": "3.1",
+   "ou_extensao": "hasARBUniformBufferObject",
+   "arquivo": "arb/core_31.d"
+  },
+  "glGetActiveUniformName": {
+   "exige": "3.1",
+   "ou_extensao": "hasARBUniformBufferObject",
+   "arquivo": "arb/core_31.d"
+  },
+  "glGetActiveUniformsiv": {
+   "exige": "3.1",
+   "ou_extensao": "hasARBUniformBufferObject",
+   "arquivo": "arb/core_31.d"
+  },
+  "glGetAttachedShaders": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glGetAttribLocation": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glGetBooleani_v": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glGetBooleanv": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glGetBufferParameteri64v": {
+   "exige": "3.2",
+   "arquivo": "gl32.d"
+  },
+  "glGetBufferParameteriv": {
+   "exige": "1.5",
+   "arquivo": "gl15.d"
+  },
+  "glGetBufferParameterui64vNV": {
+   "exige": "extensao",
+   "has": "hasNVShaderBufferLoad",
+   "arquivo": "nv/nv_30.d"
+  },
+  "glGetBufferPointerv": {
+   "exige": "1.5",
+   "arquivo": "gl15.d"
+  },
+  "glGetBufferSubData": {
+   "exige": "1.5",
+   "arquivo": "gl15.d"
+  },
+  "glGetClipPlane": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glGetColorTable": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glGetColorTableParameterfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glGetColorTableParameteriv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glGetCommandHeaderNV": {
+   "exige": "extensao",
+   "has": "hasNVCommandList",
+   "arquivo": "nv/nv_44.d"
+  },
+  "glGetCompressedTexImage": {
+   "exige": "1.3",
+   "arquivo": "gl13.d"
+  },
+  "glGetCompressedTextureImage": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetCompressedTextureSubImage": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBGetTextureSubImage",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetConvolutionFilter": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glGetConvolutionParameterfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glGetConvolutionParameteriv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glGetDebugMessageLog": {
+   "exige": "4.3",
+   "ou_extensao": "hasKHRDebug",
+   "arquivo": "arb/core_43.d"
+  },
+  "glGetDebugMessageLogARB": {
+   "exige": "extensao",
+   "has": "hasARBDebugOutput",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glGetDoublei_v": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBViewportArray",
+   "arquivo": "arb/core_41.d"
+  },
+  "glGetDoublev": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glGetError": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glGetFloati_v": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBViewportArray",
+   "arquivo": "arb/core_41.d"
+  },
+  "glGetFloatv": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glGetFragDataIndex": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBBlendFuncExtended",
+   "arquivo": "arb/core_33.d"
+  },
+  "glGetFragDataLocation": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glGetFramebufferAttachmentParameteriv": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBFramebufferObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glGetFramebufferParameteriv": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBFramebufferNoAttachments",
+   "arquivo": "arb/core_43.d"
+  },
+  "glGetGraphicsResetStatus": {
+   "exige": "4.5",
+   "ou_extensao": "hasKHRRobustness",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetHistogram": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glGetHistogramParameterfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glGetHistogramParameteriv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glGetImageHandleARB": {
+   "exige": "extensao",
+   "has": "hasARBBindlessTexture",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glGetInteger64i_v": {
+   "exige": "3.2",
+   "arquivo": "gl32.d"
+  },
+  "glGetInteger64v": {
+   "exige": "3.2",
+   "ou_extensao": "hasARBSync",
+   "arquivo": "arb/core_32.d"
+  },
+  "glGetIntegeri_v": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glGetIntegerui64i_vNV": {
+   "exige": "extensao",
+   "has": "hasNVVertexBufferUnifiedMemory",
+   "arquivo": "nv/nv_32.d"
+  },
+  "glGetIntegerui64vNV": {
+   "exige": "extensao",
+   "has": "hasNVShaderBufferLoad",
+   "arquivo": "nv/nv_30.d"
+  },
+  "glGetIntegerv": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glGetInternalformati64v": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBInternalFormatQuery2",
+   "arquivo": "arb/core_43.d"
+  },
+  "glGetInternalformativ": {
+   "exige": "4.2",
+   "ou_extensao": "hasARBInternalFormatQuery",
+   "arquivo": "arb/core_42.d"
+  },
+  "glGetLightfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glGetLightiv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glGetMapdv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glGetMapfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glGetMapiv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glGetMaterialfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glGetMaterialiv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glGetMinmax": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glGetMinmaxParameterfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glGetMinmaxParameteriv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glGetMultisamplefv": {
+   "exige": "3.2",
+   "ou_extensao": "hasARBTextureMultiSample",
+   "arquivo": "arb/core_32.d"
+  },
+  "glGetNamedBufferParameteri64v": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetNamedBufferParameteriv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetNamedBufferParameterui64vNV": {
+   "exige": "extensao",
+   "has": "hasNVShaderBufferLoad",
+   "arquivo": "nv/nv_30.d"
+  },
+  "glGetNamedBufferPointerv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetNamedBufferSubData": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetNamedFramebufferAttachmentParameteriv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetNamedFramebufferParameteriv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetNamedFramebufferParameterivEXT": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBFramebufferNoAttachments",
+   "arquivo": "arb/core_43.d"
+  },
+  "glGetNamedRenderbufferParameteriv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetObjectLabel": {
+   "exige": "4.3",
+   "ou_extensao": "hasKHRDebug",
+   "arquivo": "arb/core_43.d"
+  },
+  "glGetObjectPtrLabel": {
+   "exige": "4.3",
+   "ou_extensao": "hasKHRDebug",
+   "arquivo": "arb/core_43.d"
+  },
+  "glGetPixelMapfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glGetPixelMapuiv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glGetPixelMapusv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glGetPolygonStipple": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glGetProgramBinary": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBGetProgramBinary",
+   "arquivo": "arb/core_41.d"
+  },
+  "glGetProgramInfoLog": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glGetProgramInterfaceiv": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBProgramInterfaceQuery",
+   "arquivo": "arb/core_43.d"
+  },
+  "glGetProgramPipelineInfoLog": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glGetProgramPipelineiv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glGetProgramResourceIndex": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBProgramInterfaceQuery",
+   "arquivo": "arb/core_43.d"
+  },
+  "glGetProgramResourceLocation": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBProgramInterfaceQuery",
+   "arquivo": "arb/core_43.d"
+  },
+  "glGetProgramResourceLocationIndex": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBProgramInterfaceQuery",
+   "arquivo": "arb/core_43.d"
+  },
+  "glGetProgramResourceName": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBProgramInterfaceQuery",
+   "arquivo": "arb/core_43.d"
+  },
+  "glGetProgramResourceiv": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBProgramInterfaceQuery",
+   "arquivo": "arb/core_43.d"
+  },
+  "glGetProgramStageiv": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBShaderSubroutine",
+   "arquivo": "arb/core_40.d"
+  },
+  "glGetProgramiv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glGetQueryBufferObjecti64v": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetQueryBufferObjectiv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetQueryBufferObjectui64v": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetQueryBufferObjectuiv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetQueryIndexediv": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBTransformFeedback3",
+   "arquivo": "arb/core_40.d"
+  },
+  "glGetQueryObjecti64v": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBTimerQuery",
+   "arquivo": "arb/core_33.d"
+  },
+  "glGetQueryObjectiv": {
+   "exige": "1.5",
+   "arquivo": "gl15.d"
+  },
+  "glGetQueryObjectui64v": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBTimerQuery",
+   "arquivo": "arb/core_33.d"
+  },
+  "glGetQueryObjectuiv": {
+   "exige": "1.5",
+   "arquivo": "gl15.d"
+  },
+  "glGetQueryiv": {
+   "exige": "1.5",
+   "arquivo": "gl15.d"
+  },
+  "glGetRenderbufferParameteriv": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBFramebufferObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glGetSamplerParameterIiv": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBSamplerObjects",
+   "arquivo": "arb/core_33.d"
+  },
+  "glGetSamplerParameterIuiv": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBSamplerObjects",
+   "arquivo": "arb/core_33.d"
+  },
+  "glGetSamplerParameterfv": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBSamplerObjects",
+   "arquivo": "arb/core_33.d"
+  },
+  "glGetSamplerParameteriv": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBSamplerObjects",
+   "arquivo": "arb/core_33.d"
+  },
+  "glGetSeparableFilter": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glGetShaderInfoLog": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glGetShaderPrecisionFormat": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBES2Compatibility",
+   "arquivo": "arb/core_41.d"
+  },
+  "glGetShaderSource": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glGetShaderiv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glGetStageIndexNV": {
+   "exige": "extensao",
+   "has": "hasNVCommandList",
+   "arquivo": "nv/nv_44.d"
+  },
+  "glGetString": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glGetStringi": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glGetSubroutineIndex": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBShaderSubroutine",
+   "arquivo": "arb/core_40.d"
+  },
+  "glGetSubroutineUniformLocation": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBShaderSubroutine",
+   "arquivo": "arb/core_40.d"
+  },
+  "glGetSynciv": {
+   "exige": "3.2",
+   "ou_extensao": "hasARBSync",
+   "arquivo": "arb/core_32.d"
+  },
+  "glGetTexEnvfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glGetTexEnviv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glGetTexGendv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glGetTexGenfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glGetTexGeniv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glGetTexImage": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glGetTexLevelParameterfv": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glGetTexLevelParameteriv": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glGetTexParameterIiv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glGetTexParameterIuiv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glGetTexParameterfv": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glGetTexParameteriv": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glGetTextureHandleARB": {
+   "exige": "extensao",
+   "has": "hasARBBindlessTexture",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glGetTextureImage": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetTextureLevelParameterfv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetTextureLevelParameteriv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetTextureParameterIiv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetTextureParameterIuiv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetTextureParameterfv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetTextureParameteriv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetTextureSamplerHandleARB": {
+   "exige": "extensao",
+   "has": "hasARBBindlessTexture",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glGetTextureSubImage": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBGetTextureSubImage",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetTransformFeedbackVarying": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glGetTransformFeedbacki64_v": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetTransformFeedbacki_v": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetTransformFeedbackiv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetUniformBlockIndex": {
+   "exige": "3.1",
+   "ou_extensao": "hasARBUniformBufferObject",
+   "arquivo": "arb/core_31.d"
+  },
+  "glGetUniformIndices": {
+   "exige": "3.1",
+   "ou_extensao": "hasARBUniformBufferObject",
+   "arquivo": "arb/core_31.d"
+  },
+  "glGetUniformLocation": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glGetUniformSubroutineuiv": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBShaderSubroutine",
+   "arquivo": "arb/core_40.d"
+  },
+  "glGetUniformdv": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBGPUShaderFP64",
+   "arquivo": "arb/core_40.d"
+  },
+  "glGetUniformfv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glGetUniformi64vARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glGetUniformiv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glGetUniformui64vARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glGetUniformui64vNV": {
+   "exige": "extensao",
+   "has": "hasNVShaderBufferLoad",
+   "arquivo": "nv/nv_30.d"
+  },
+  "glGetUniformuiv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glGetVertexArrayIndexed64iv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetVertexArrayIndexediv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetVertexArrayiv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetVertexAttribIiv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glGetVertexAttribIuiv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glGetVertexAttribLdv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBVertexAttrib64Bit",
+   "arquivo": "arb/core_41.d"
+  },
+  "glGetVertexAttribLui64vARB": {
+   "exige": "extensao",
+   "has": "hasARBBindlessTexture",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glGetVertexAttribPointerv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glGetVertexAttribdv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glGetVertexAttribfv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glGetVertexAttribiv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glGetnCompressedTexImage": {
+   "exige": "4.5",
+   "arquivo": "gl45.d"
+  },
+  "glGetnTexImage": {
+   "exige": "4.5",
+   "arquivo": "gl45.d"
+  },
+  "glGetnUniformdv": {
+   "exige": "4.5",
+   "arquivo": "gl45.d"
+  },
+  "glGetnUniformfv": {
+   "exige": "4.5",
+   "ou_extensao": "hasKHRRobustness",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetnUniformi64vARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glGetnUniformiv": {
+   "exige": "4.5",
+   "ou_extensao": "hasKHRRobustness",
+   "arquivo": "arb/core_45.d"
+  },
+  "glGetnUniformui64vARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glGetnUniformuiv": {
+   "exige": "4.5",
+   "ou_extensao": "hasKHRRobustness",
+   "arquivo": "arb/core_45.d"
+  },
+  "glHint": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glHistogram": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glIndexFormatNV": {
+   "exige": "extensao",
+   "has": "hasNVVertexBufferUnifiedMemory",
+   "arquivo": "nv/nv_32.d"
+  },
+  "glIndexMask": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glIndexPointer": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glIndexd": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glIndexdv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glIndexf": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glIndexfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glIndexi": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glIndexiv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glIndexs": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glIndexsv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glIndexub": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glIndexubv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glInitNames": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glInterleavedArrays": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glInvalidateBufferData": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBInvalidateSubdata",
+   "arquivo": "arb/core_43.d"
+  },
+  "glInvalidateBufferSubData": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBInvalidateSubdata",
+   "arquivo": "arb/core_43.d"
+  },
+  "glInvalidateFramebuffer": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBInvalidateSubdata",
+   "arquivo": "arb/core_43.d"
+  },
+  "glInvalidateNamedFramebufferData": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glInvalidateNamedFramebufferSubData": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glInvalidateSubFramebuffer": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBInvalidateSubdata",
+   "arquivo": "arb/core_43.d"
+  },
+  "glInvalidateTexImage": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBInvalidateSubdata",
+   "arquivo": "arb/core_43.d"
+  },
+  "glInvalidateTexSubImage": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBInvalidateSubdata",
+   "arquivo": "arb/core_43.d"
+  },
+  "glIsBuffer": {
+   "exige": "1.5",
+   "arquivo": "gl15.d"
+  },
+  "glIsBufferResidentNV": {
+   "exige": "extensao",
+   "has": "hasNVShaderBufferLoad",
+   "arquivo": "nv/nv_30.d"
+  },
+  "glIsCommandListNV": {
+   "exige": "extensao",
+   "has": "hasNVCommandList",
+   "arquivo": "nv/nv_44.d"
+  },
+  "glIsEnabled": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glIsEnabledi": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glIsFramebuffer": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBFramebufferObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glIsImageHandleResidentARB": {
+   "exige": "extensao",
+   "has": "hasARBBindlessTexture",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glIsList": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glIsNamedBufferResidentNV": {
+   "exige": "extensao",
+   "has": "hasNVShaderBufferLoad",
+   "arquivo": "nv/nv_30.d"
+  },
+  "glIsProgram": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glIsProgramPipeline": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glIsQuery": {
+   "exige": "1.5",
+   "arquivo": "gl15.d"
+  },
+  "glIsRenderbuffer": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBFramebufferObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glIsSampler": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBSamplerObjects",
+   "arquivo": "arb/core_33.d"
+  },
+  "glIsShader": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glIsStateNV": {
+   "exige": "extensao",
+   "has": "hasNVCommandList",
+   "arquivo": "nv/nv_44.d"
+  },
+  "glIsSync": {
+   "exige": "3.2",
+   "ou_extensao": "hasARBSync",
+   "arquivo": "arb/core_32.d"
+  },
+  "glIsTexture": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glIsTextureHandleResidentARB": {
+   "exige": "extensao",
+   "has": "hasARBBindlessTexture",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glIsTransformFeedback": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBTransformFeedback2",
+   "arquivo": "arb/core_40.d"
+  },
+  "glIsVertexArray": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBVertexArrayObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glLightModelf": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glLightModelfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glLightModeli": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glLightModeliv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glLightf": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glLightfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glLighti": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glLightiv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glLineStipple": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glLineWidth": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glLinkProgram": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glListBase": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glListDrawCommandsStatesClientNV": {
+   "exige": "extensao",
+   "has": "hasNVCommandList",
+   "arquivo": "nv/nv_44.d"
+  },
+  "glLoadIdentity": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glLoadMatrixd": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glLoadMatrixf": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glLoadName": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glLoadTransposeMatrixd": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glLoadTransposeMatrixf": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glLogicOp": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glMakeBufferNonResidentNV": {
+   "exige": "extensao",
+   "has": "hasNVShaderBufferLoad",
+   "arquivo": "nv/nv_30.d"
+  },
+  "glMakeBufferResidentNV": {
+   "exige": "extensao",
+   "has": "hasNVShaderBufferLoad",
+   "arquivo": "nv/nv_30.d"
+  },
+  "glMakeImageHandleNonResidentARB": {
+   "exige": "extensao",
+   "has": "hasARBBindlessTexture",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glMakeImageHandleResidentARB": {
+   "exige": "extensao",
+   "has": "hasARBBindlessTexture",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glMakeNamedBufferNonResidentNV": {
+   "exige": "extensao",
+   "has": "hasNVShaderBufferLoad",
+   "arquivo": "nv/nv_30.d"
+  },
+  "glMakeNamedBufferResidentNV": {
+   "exige": "extensao",
+   "has": "hasNVShaderBufferLoad",
+   "arquivo": "nv/nv_30.d"
+  },
+  "glMakeTextureHandleNonResidentARB": {
+   "exige": "extensao",
+   "has": "hasARBBindlessTexture",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glMakeTextureHandleResidentARB": {
+   "exige": "extensao",
+   "has": "hasARBBindlessTexture",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glMap1d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glMap1f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glMap2d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glMap2f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glMapBuffer": {
+   "exige": "1.5",
+   "arquivo": "gl15.d"
+  },
+  "glMapBufferRange": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBMapBufferRange",
+   "arquivo": "arb/core_30.d"
+  },
+  "glMapGrid1d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glMapGrid1f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glMapGrid2d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glMapGrid2f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glMapNamedBuffer": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glMapNamedBufferRange": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glMaterialf": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glMaterialfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glMateriali": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glMaterialiv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glMatrixMode": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glMemoryBarrier": {
+   "exige": "4.2",
+   "ou_extensao": "hasARBShaderImageLoadStore",
+   "arquivo": "arb/core_42.d"
+  },
+  "glMemoryBarrierByRegion": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBES31Compatibility",
+   "arquivo": "arb/core_45.d"
+  },
+  "glMinSampleShading": {
+   "exige": "4.0",
+   "arquivo": "gl40.d"
+  },
+  "glMinSampleShadingARB": {
+   "exige": "extensao",
+   "has": "hasARBSampleShading",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glMinmax": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glMultMatrixd": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glMultMatrixf": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glMultTransposeMatrixd": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultTransposeMatrixf": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiDrawArrays": {
+   "exige": "1.4",
+   "arquivo": "gl14.d"
+  },
+  "glMultiDrawArraysIndirect": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBMultiDrawIndirect",
+   "arquivo": "arb/core_43.d"
+  },
+  "glMultiDrawArraysIndirectCount": {
+   "exige": "4.6",
+   "arquivo": "gl46.d"
+  },
+  "glMultiDrawArraysIndirectCountARB": {
+   "exige": "extensao",
+   "has": "hasARBIndirectParameters",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glMultiDrawElements": {
+   "exige": "1.4",
+   "arquivo": "gl14.d"
+  },
+  "glMultiDrawElementsBaseVertex": {
+   "exige": "3.2",
+   "ou_extensao": "hasARBDrawElementsBaseVertex",
+   "arquivo": "arb/core_32.d"
+  },
+  "glMultiDrawElementsIndirect": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBMultiDrawIndirect",
+   "arquivo": "arb/core_43.d"
+  },
+  "glMultiDrawElementsIndirectCount": {
+   "exige": "4.6",
+   "arquivo": "gl46.d"
+  },
+  "glMultiDrawElementsIndirectCountARB": {
+   "exige": "extensao",
+   "has": "hasARBIndirectParameters",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glMultiTexCoord1d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord1dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord1f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord1fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord1i": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord1iv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord1s": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord1sv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord2d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord2dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord2f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord2fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord2i": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord2iv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord2s": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord2sv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord3d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord3dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord3f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord3fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord3i": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord3iv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord3s": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord3sv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord4d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord4dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord4f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord4fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord4i": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord4iv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord4s": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glMultiTexCoord4sv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep13.d"
+  },
+  "glNamedBufferData": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glNamedBufferStorage": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glNamedBufferStorageEXT": {
+   "exige": "4.4",
+   "ou_extensao": "hasARBBufferStorage",
+   "arquivo": "arb/core_44.d"
+  },
+  "glNamedBufferSubData": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glNamedFramebufferDrawBuffer": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glNamedFramebufferDrawBuffers": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glNamedFramebufferParameteri": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glNamedFramebufferParameteriEXT": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBFramebufferNoAttachments",
+   "arquivo": "arb/core_43.d"
+  },
+  "glNamedFramebufferReadBuffer": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glNamedFramebufferRenderbuffer": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glNamedFramebufferTexture": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glNamedFramebufferTextureLayer": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glNamedRenderbufferStorage": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glNamedRenderbufferStorageMultisample": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glNewList": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glNormal3b": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glNormal3bv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glNormal3d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glNormal3dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glNormal3f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glNormal3fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glNormal3i": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glNormal3iv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glNormal3s": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glNormal3sv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glNormalFormatNV": {
+   "exige": "extensao",
+   "has": "hasNVVertexBufferUnifiedMemory",
+   "arquivo": "nv/nv_32.d"
+  },
+  "glNormalPointer": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glObjectLabel": {
+   "exige": "4.3",
+   "ou_extensao": "hasKHRDebug",
+   "arquivo": "arb/core_43.d"
+  },
+  "glObjectPtrLabel": {
+   "exige": "4.3",
+   "ou_extensao": "hasKHRDebug",
+   "arquivo": "arb/core_43.d"
+  },
+  "glOrtho": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glPassThrough": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glPatchParameterfv": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBTesselationShader",
+   "arquivo": "arb/core_40.d"
+  },
+  "glPatchParameteri": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBTesselationShader",
+   "arquivo": "arb/core_40.d"
+  },
+  "glPauseTransformFeedback": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBTransformFeedback2",
+   "arquivo": "arb/core_40.d"
+  },
+  "glPixelMapfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glPixelMapuiv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glPixelMapusv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glPixelStoref": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glPixelStorei": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glPixelTransferf": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glPixelTransferi": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glPixelZoom": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glPointParameterf": {
+   "exige": "1.4",
+   "arquivo": "gl14.d"
+  },
+  "glPointParameterfv": {
+   "exige": "1.4",
+   "arquivo": "gl14.d"
+  },
+  "glPointParameteri": {
+   "exige": "1.4",
+   "arquivo": "gl14.d"
+  },
+  "glPointParameteriv": {
+   "exige": "1.4",
+   "arquivo": "gl14.d"
+  },
+  "glPointSize": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glPolygonMode": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glPolygonOffset": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glPolygonOffsetClamp": {
+   "exige": "4.6",
+   "ou_extensao": "hasARBPolygonOffsetClamp",
+   "arquivo": "arb/core_46.d"
+  },
+  "glPolygonStipple": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glPopAttrib": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glPopClientAttrib": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glPopDebugGroup": {
+   "exige": "4.3",
+   "ou_extensao": "hasKHRDebug",
+   "arquivo": "arb/core_43.d"
+  },
+  "glPopMatrix": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glPopName": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glPrimitiveRestartIndex": {
+   "exige": "3.1",
+   "arquivo": "gl31.d"
+  },
+  "glPrioritizeTextures": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glProgramBinary": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBGetProgramBinary",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramParameteri": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBGetProgramBinary",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramParameteriARB": {
+   "exige": "extensao",
+   "has": "hasARBGeometryShader4",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glProgramUniform1d": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform1dv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform1f": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform1fv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform1i": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform1i64ARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glProgramUniform1i64vARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glProgramUniform1iv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform1ui": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform1ui64ARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glProgramUniform1ui64vARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glProgramUniform1uiv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform2d": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform2dv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform2f": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform2fv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform2i": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform2i64ARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glProgramUniform2i64vARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glProgramUniform2iv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform2ui": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform2ui64ARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glProgramUniform2ui64vARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glProgramUniform2uiv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform3d": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform3dv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform3f": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform3fv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform3i": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform3i64ARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glProgramUniform3i64vARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glProgramUniform3iv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform3ui": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform3ui64ARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glProgramUniform3ui64vARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glProgramUniform3uiv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform4d": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform4dv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform4f": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform4fv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform4i": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform4i64ARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glProgramUniform4i64vARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glProgramUniform4iv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform4ui": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniform4ui64ARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glProgramUniform4ui64vARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glProgramUniform4uiv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniformHandleui64ARB": {
+   "exige": "extensao",
+   "has": "hasARBBindlessTexture",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glProgramUniformHandleui64vARB": {
+   "exige": "extensao",
+   "has": "hasARBBindlessTexture",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glProgramUniformMatrix2dv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniformMatrix2fv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniformMatrix2x3dv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniformMatrix2x3fv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniformMatrix2x4dv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniformMatrix2x4fv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniformMatrix3dv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniformMatrix3fv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniformMatrix3x2dv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniformMatrix3x2fv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniformMatrix3x4dv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniformMatrix3x4fv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniformMatrix4dv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniformMatrix4fv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniformMatrix4x2dv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniformMatrix4x2fv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniformMatrix4x3dv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniformMatrix4x3fv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glProgramUniformui64NV": {
+   "exige": "extensao",
+   "has": "hasNVShaderBufferLoad",
+   "arquivo": "nv/nv_30.d"
+  },
+  "glProgramUniformui64vNV": {
+   "exige": "extensao",
+   "has": "hasNVShaderBufferLoad",
+   "arquivo": "nv/nv_30.d"
+  },
+  "glProvokingVertex": {
+   "exige": "3.2",
+   "ou_extensao": "hasARBProvokingVertex",
+   "arquivo": "arb/core_32.d"
+  },
+  "glPushAttrib": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glPushClientAttrib": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glPushDebugGroup": {
+   "exige": "4.3",
+   "ou_extensao": "hasKHRDebug",
+   "arquivo": "arb/core_43.d"
+  },
+  "glPushMatrix": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glPushName": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glQueryCounter": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBTimerQuery",
+   "arquivo": "arb/core_33.d"
+  },
+  "glRasterPos2d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos2dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos2f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos2fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos2i": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos2iv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos2s": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos2sv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos3d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos3dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos3f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos3fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos3i": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos3iv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos3s": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos3sv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos4d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos4dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos4f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos4fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos4i": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos4iv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos4s": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRasterPos4sv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glReadBuffer": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glReadPixels": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glReadnPixels": {
+   "exige": "4.5",
+   "ou_extensao": "hasKHRRobustness",
+   "arquivo": "arb/core_45.d"
+  },
+  "glRectd": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRectdv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRectf": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRectfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRecti": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRectiv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRects": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRectsv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glReleaseShaderCompiler": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBES2Compatibility",
+   "arquivo": "arb/core_41.d"
+  },
+  "glRenderMode": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRenderbufferStorage": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBFramebufferObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glRenderbufferStorageMultisample": {
+   "exige": "3.0",
+   "ou_extensao": "hasARBFramebufferObject",
+   "arquivo": "arb/core_30.d"
+  },
+  "glResetHistogram": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glResetMinmax": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glResumeTransformFeedback": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBTransformFeedback2",
+   "arquivo": "arb/core_40.d"
+  },
+  "glRotated": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glRotatef": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glSampleCoverage": {
+   "exige": "1.3",
+   "arquivo": "gl13.d"
+  },
+  "glSampleMaski": {
+   "exige": "3.2",
+   "ou_extensao": "hasARBTextureMultiSample",
+   "arquivo": "arb/core_32.d"
+  },
+  "glSamplerParameterIiv": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBSamplerObjects",
+   "arquivo": "arb/core_33.d"
+  },
+  "glSamplerParameterIuiv": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBSamplerObjects",
+   "arquivo": "arb/core_33.d"
+  },
+  "glSamplerParameterf": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBSamplerObjects",
+   "arquivo": "arb/core_33.d"
+  },
+  "glSamplerParameterfv": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBSamplerObjects",
+   "arquivo": "arb/core_33.d"
+  },
+  "glSamplerParameteri": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBSamplerObjects",
+   "arquivo": "arb/core_33.d"
+  },
+  "glSamplerParameteriv": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBSamplerObjects",
+   "arquivo": "arb/core_33.d"
+  },
+  "glScaled": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glScalef": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glScissor": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glScissorArrayv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBViewportArray",
+   "arquivo": "arb/core_41.d"
+  },
+  "glScissorIndexed": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBViewportArray",
+   "arquivo": "arb/core_41.d"
+  },
+  "glScissorIndexedv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBViewportArray",
+   "arquivo": "arb/core_41.d"
+  },
+  "glSecondaryColor3b": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glSecondaryColor3bv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glSecondaryColor3d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glSecondaryColor3dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glSecondaryColor3f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glSecondaryColor3fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glSecondaryColor3i": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glSecondaryColor3iv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glSecondaryColor3s": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glSecondaryColor3sv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glSecondaryColor3ub": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glSecondaryColor3ubv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glSecondaryColor3ui": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glSecondaryColor3uiv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glSecondaryColor3us": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glSecondaryColor3usv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glSecondaryColorFormatNV": {
+   "exige": "extensao",
+   "has": "hasNVVertexBufferUnifiedMemory",
+   "arquivo": "nv/nv_32.d"
+  },
+  "glSecondaryColorPointer": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glSelectBuffer": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glSeparableFilter2D": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep12.d"
+  },
+  "glShadeModel": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glShaderBinary": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBES2Compatibility",
+   "arquivo": "arb/core_41.d"
+  },
+  "glShaderSource": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glShaderStorageBlockBinding": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBShaderStorageBufferObject",
+   "arquivo": "arb/core_43.d"
+  },
+  "glSpecializeShader": {
+   "exige": "4.6",
+   "arquivo": "gl46.d"
+  },
+  "glSpecializeShaderARB": {
+   "exige": "extensao",
+   "has": "hasARBGLSPIRV",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glStateCaptureNV": {
+   "exige": "extensao",
+   "has": "hasNVCommandList",
+   "arquivo": "nv/nv_44.d"
+  },
+  "glStencilFunc": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glStencilFuncSeparate": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glStencilMask": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glStencilMaskSeparate": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glStencilOp": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glStencilOpSeparate": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glTexBuffer": {
+   "exige": "3.1",
+   "arquivo": "gl31.d"
+  },
+  "glTexBufferARB": {
+   "exige": "extensao",
+   "has": "hasARBTextureBufferObject",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glTexBufferRange": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBTextureBufferRange",
+   "arquivo": "arb/core_43.d"
+  },
+  "glTexCoord1d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord1dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord1f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord1fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord1i": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord1iv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord1s": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord1sv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord2d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord2dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord2f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord2fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord2i": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord2iv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord2s": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord2sv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord3d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord3dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord3f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord3fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord3i": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord3iv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord3s": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord3sv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord4d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord4dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord4f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord4fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord4i": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord4iv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord4s": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoord4sv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexCoordFormatNV": {
+   "exige": "extensao",
+   "has": "hasNVVertexBufferUnifiedMemory",
+   "arquivo": "nv/nv_32.d"
+  },
+  "glTexCoordPointer": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexEnvf": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexEnvfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexEnvi": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexEnviv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexGend": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexGendv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexGenf": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexGenfv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexGeni": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexGeniv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTexImage1D": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glTexImage2D": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glTexImage2DMultisample": {
+   "exige": "3.2",
+   "ou_extensao": "hasARBTextureMultiSample",
+   "arquivo": "arb/core_32.d"
+  },
+  "glTexImage3D": {
+   "exige": "1.2",
+   "arquivo": "gl12.d"
+  },
+  "glTexImage3DMultisample": {
+   "exige": "3.2",
+   "ou_extensao": "hasARBTextureMultiSample",
+   "arquivo": "arb/core_32.d"
+  },
+  "glTexPageCommitmentARB": {
+   "exige": "extensao",
+   "has": "hasARBSparseTexture",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glTexParameterIiv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glTexParameterIuiv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glTexParameterf": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glTexParameterfv": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glTexParameteri": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glTexParameteriv": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glTexStorage1D": {
+   "exige": "4.2",
+   "ou_extensao": "hasARBTextureStorage",
+   "arquivo": "arb/core_42.d"
+  },
+  "glTexStorage2D": {
+   "exige": "4.2",
+   "ou_extensao": "hasARBTextureStorage",
+   "arquivo": "arb/core_42.d"
+  },
+  "glTexStorage2DMultisample": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBTextureStorageMultisample",
+   "arquivo": "arb/core_43.d"
+  },
+  "glTexStorage3D": {
+   "exige": "4.2",
+   "ou_extensao": "hasARBTextureStorage",
+   "arquivo": "arb/core_42.d"
+  },
+  "glTexStorage3DMultisample": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBTextureStorageMultisample",
+   "arquivo": "arb/core_43.d"
+  },
+  "glTexSubImage1D": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glTexSubImage2D": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glTexSubImage3D": {
+   "exige": "1.2",
+   "arquivo": "gl12.d"
+  },
+  "glTextureBarrier": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBTextureBarrier",
+   "arquivo": "arb/core_45.d"
+  },
+  "glTextureBuffer": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glTextureBufferRange": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glTextureBufferRangeEXT": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBTextureBufferRange",
+   "arquivo": "arb/core_43.d"
+  },
+  "glTexturePageCommitmentEXT": {
+   "exige": "extensao",
+   "has": "hasARBSparseTexture",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glTextureParameterIiv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glTextureParameterIuiv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glTextureParameterf": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glTextureParameterfv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glTextureParameteri": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glTextureParameteriv": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glTextureStorage1D": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glTextureStorage1DEXT": {
+   "exige": "4.2",
+   "ou_extensao": "hasARBTextureStorage",
+   "arquivo": "arb/core_42.d"
+  },
+  "glTextureStorage2D": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glTextureStorage2DEXT": {
+   "exige": "4.2",
+   "ou_extensao": "hasARBTextureStorage",
+   "arquivo": "arb/core_42.d"
+  },
+  "glTextureStorage2DMultisample": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glTextureStorage2DMultisampleEXT": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBTextureStorageMultisample",
+   "arquivo": "arb/core_43.d"
+  },
+  "glTextureStorage3D": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glTextureStorage3DEXT": {
+   "exige": "4.2",
+   "ou_extensao": "hasARBTextureStorage",
+   "arquivo": "arb/core_42.d"
+  },
+  "glTextureStorage3DMultisample": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glTextureStorage3DMultisampleEXT": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBTextureStorageMultisample",
+   "arquivo": "arb/core_43.d"
+  },
+  "glTextureSubImage1D": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glTextureSubImage2D": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glTextureSubImage3D": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glTextureView": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBTextureView",
+   "arquivo": "arb/core_43.d"
+  },
+  "glTransformFeedbackBufferBase": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glTransformFeedbackBufferRange": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glTransformFeedbackVaryings": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glTranslated": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glTranslatef": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glUniform1d": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBGPUShaderFP64",
+   "arquivo": "arb/core_40.d"
+  },
+  "glUniform1dv": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBGPUShaderFP64",
+   "arquivo": "arb/core_40.d"
+  },
+  "glUniform1f": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glUniform1fv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glUniform1i": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glUniform1i64ARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glUniform1i64vARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glUniform1iv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glUniform1ui": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glUniform1ui64ARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glUniform1ui64vARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glUniform1uiv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glUniform2d": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBGPUShaderFP64",
+   "arquivo": "arb/core_40.d"
+  },
+  "glUniform2dv": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBGPUShaderFP64",
+   "arquivo": "arb/core_40.d"
+  },
+  "glUniform2f": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glUniform2fv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glUniform2i": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glUniform2i64ARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glUniform2i64vARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glUniform2iv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glUniform2ui": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glUniform2ui64ARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glUniform2ui64vARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glUniform2uiv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glUniform3d": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBGPUShaderFP64",
+   "arquivo": "arb/core_40.d"
+  },
+  "glUniform3dv": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBGPUShaderFP64",
+   "arquivo": "arb/core_40.d"
+  },
+  "glUniform3f": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glUniform3fv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glUniform3i": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glUniform3i64ARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glUniform3i64vARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glUniform3iv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glUniform3ui": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glUniform3ui64ARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glUniform3ui64vARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glUniform3uiv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glUniform4d": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBGPUShaderFP64",
+   "arquivo": "arb/core_40.d"
+  },
+  "glUniform4dv": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBGPUShaderFP64",
+   "arquivo": "arb/core_40.d"
+  },
+  "glUniform4f": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glUniform4fv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glUniform4i": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glUniform4i64ARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glUniform4i64vARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glUniform4iv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glUniform4ui": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glUniform4ui64ARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glUniform4ui64vARB": {
+   "exige": "extensao",
+   "has": "hasARBGPUShaderInt64",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glUniform4uiv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glUniformBlockBinding": {
+   "exige": "3.1",
+   "ou_extensao": "hasARBUniformBufferObject",
+   "arquivo": "arb/core_31.d"
+  },
+  "glUniformHandleui64ARB": {
+   "exige": "extensao",
+   "has": "hasARBBindlessTexture",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glUniformHandleui64vARB": {
+   "exige": "extensao",
+   "has": "hasARBBindlessTexture",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glUniformMatrix2dv": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBGPUShaderFP64",
+   "arquivo": "arb/core_40.d"
+  },
+  "glUniformMatrix2fv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glUniformMatrix2x3dv": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBGPUShaderFP64",
+   "arquivo": "arb/core_40.d"
+  },
+  "glUniformMatrix2x3fv": {
+   "exige": "2.1",
+   "arquivo": "gl21.d"
+  },
+  "glUniformMatrix2x4dv": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBGPUShaderFP64",
+   "arquivo": "arb/core_40.d"
+  },
+  "glUniformMatrix2x4fv": {
+   "exige": "2.1",
+   "arquivo": "gl21.d"
+  },
+  "glUniformMatrix3dv": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBGPUShaderFP64",
+   "arquivo": "arb/core_40.d"
+  },
+  "glUniformMatrix3fv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glUniformMatrix3x2dv": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBGPUShaderFP64",
+   "arquivo": "arb/core_40.d"
+  },
+  "glUniformMatrix3x2fv": {
+   "exige": "2.1",
+   "arquivo": "gl21.d"
+  },
+  "glUniformMatrix3x4dv": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBGPUShaderFP64",
+   "arquivo": "arb/core_40.d"
+  },
+  "glUniformMatrix3x4fv": {
+   "exige": "2.1",
+   "arquivo": "gl21.d"
+  },
+  "glUniformMatrix4dv": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBGPUShaderFP64",
+   "arquivo": "arb/core_40.d"
+  },
+  "glUniformMatrix4fv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glUniformMatrix4x2dv": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBGPUShaderFP64",
+   "arquivo": "arb/core_40.d"
+  },
+  "glUniformMatrix4x2fv": {
+   "exige": "2.1",
+   "arquivo": "gl21.d"
+  },
+  "glUniformMatrix4x3dv": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBGPUShaderFP64",
+   "arquivo": "arb/core_40.d"
+  },
+  "glUniformMatrix4x3fv": {
+   "exige": "2.1",
+   "arquivo": "gl21.d"
+  },
+  "glUniformSubroutinesuiv": {
+   "exige": "4.0",
+   "ou_extensao": "hasARBShaderSubroutine",
+   "arquivo": "arb/core_40.d"
+  },
+  "glUniformui64NV": {
+   "exige": "extensao",
+   "has": "hasNVShaderBufferLoad",
+   "arquivo": "nv/nv_30.d"
+  },
+  "glUniformui64vNV": {
+   "exige": "extensao",
+   "has": "hasNVShaderBufferLoad",
+   "arquivo": "nv/nv_30.d"
+  },
+  "glUnmapBuffer": {
+   "exige": "1.5",
+   "arquivo": "gl15.d"
+  },
+  "glUnmapNamedBuffer": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glUseProgram": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glUseProgramStages": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glValidateProgram": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glValidateProgramPipeline": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBSeparateShaderObjects",
+   "arquivo": "arb/core_41.d"
+  },
+  "glVertex2d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex2dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex2f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex2fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex2i": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex2iv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex2s": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex2sv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex3d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex3dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex3f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex3fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex3i": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex3iv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex3s": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex3sv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex4d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex4dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex4f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex4fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex4i": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex4iv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex4s": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertex4sv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glVertexArrayAttribBinding": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glVertexArrayAttribFormat": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glVertexArrayAttribIFormat": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glVertexArrayAttribLFormat": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glVertexArrayBindVertexBufferEXT": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBVertexAttribBinding",
+   "arquivo": "arb/core_43.d"
+  },
+  "glVertexArrayBindingDivisor": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glVertexArrayElementBuffer": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glVertexArrayVertexAttribBindingEXT": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBVertexAttribBinding",
+   "arquivo": "arb/core_43.d"
+  },
+  "glVertexArrayVertexAttribDivisorEXT": {
+   "exige": "extensao",
+   "has": "hasARBInstancedArrays",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glVertexArrayVertexAttribFormatEXT": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBVertexAttribBinding",
+   "arquivo": "arb/core_43.d"
+  },
+  "glVertexArrayVertexAttribIFormatEXT": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBVertexAttribBinding",
+   "arquivo": "arb/core_43.d"
+  },
+  "glVertexArrayVertexAttribLFormatEXT": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBVertexAttribBinding",
+   "arquivo": "arb/core_43.d"
+  },
+  "glVertexArrayVertexBindingDivisorEXT": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBVertexAttribBinding",
+   "arquivo": "arb/core_43.d"
+  },
+  "glVertexArrayVertexBuffer": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glVertexArrayVertexBuffers": {
+   "exige": "4.5",
+   "ou_extensao": "hasARBDirectStateAccess",
+   "arquivo": "arb/core_45.d"
+  },
+  "glVertexAttrib1d": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib1dv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib1f": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib1fv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib1s": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib1sv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib2d": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib2dv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib2f": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib2fv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib2s": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib2sv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib3d": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib3dv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib3f": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib3fv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib3s": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib3sv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib4Nbv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib4Niv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib4Nsv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib4Nub": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib4Nubv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib4Nuiv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib4Nusv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib4bv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib4d": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib4dv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib4f": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib4fv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib4iv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib4s": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib4sv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib4ubv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib4uiv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttrib4usv": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexAttribBinding": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBVertexAttribBinding",
+   "arquivo": "arb/core_43.d"
+  },
+  "glVertexAttribDivisor": {
+   "exige": "3.3",
+   "arquivo": "gl33.d"
+  },
+  "glVertexAttribDivisorARB": {
+   "exige": "extensao",
+   "has": "hasARBInstancedArrays",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glVertexAttribFormat": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBVertexAttribBinding",
+   "arquivo": "arb/core_43.d"
+  },
+  "glVertexAttribFormatNV": {
+   "exige": "extensao",
+   "has": "hasNVVertexBufferUnifiedMemory",
+   "arquivo": "nv/nv_32.d"
+  },
+  "glVertexAttribI1i": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribI1iv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribI1ui": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribI1uiv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribI2i": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribI2iv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribI2ui": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribI2uiv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribI3i": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribI3iv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribI3ui": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribI3uiv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribI4bv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribI4i": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribI4iv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribI4sv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribI4ubv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribI4ui": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribI4uiv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribI4usv": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribIFormat": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBVertexAttribBinding",
+   "arquivo": "arb/core_43.d"
+  },
+  "glVertexAttribIFormatNV": {
+   "exige": "extensao",
+   "has": "hasNVVertexBufferUnifiedMemory",
+   "arquivo": "nv/nv_32.d"
+  },
+  "glVertexAttribIPointer": {
+   "exige": "3.0",
+   "arquivo": "gl30.d"
+  },
+  "glVertexAttribL1d": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBVertexAttrib64Bit",
+   "arquivo": "arb/core_41.d"
+  },
+  "glVertexAttribL1dv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBVertexAttrib64Bit",
+   "arquivo": "arb/core_41.d"
+  },
+  "glVertexAttribL1ui64ARB": {
+   "exige": "extensao",
+   "has": "hasARBBindlessTexture",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glVertexAttribL1ui64vARB": {
+   "exige": "extensao",
+   "has": "hasARBBindlessTexture",
+   "arquivo": "arb/arb_01.d"
+  },
+  "glVertexAttribL2d": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBVertexAttrib64Bit",
+   "arquivo": "arb/core_41.d"
+  },
+  "glVertexAttribL2dv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBVertexAttrib64Bit",
+   "arquivo": "arb/core_41.d"
+  },
+  "glVertexAttribL3d": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBVertexAttrib64Bit",
+   "arquivo": "arb/core_41.d"
+  },
+  "glVertexAttribL3dv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBVertexAttrib64Bit",
+   "arquivo": "arb/core_41.d"
+  },
+  "glVertexAttribL4d": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBVertexAttrib64Bit",
+   "arquivo": "arb/core_41.d"
+  },
+  "glVertexAttribL4dv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBVertexAttrib64Bit",
+   "arquivo": "arb/core_41.d"
+  },
+  "glVertexAttribLFormat": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBVertexAttribBinding",
+   "arquivo": "arb/core_43.d"
+  },
+  "glVertexAttribLPointer": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBVertexAttrib64Bit",
+   "arquivo": "arb/core_41.d"
+  },
+  "glVertexAttribP1ui": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBVertexType2101010Rev",
+   "arquivo": "arb/core_33.d"
+  },
+  "glVertexAttribP1uiv": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBVertexType2101010Rev",
+   "arquivo": "arb/core_33.d"
+  },
+  "glVertexAttribP2ui": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBVertexType2101010Rev",
+   "arquivo": "arb/core_33.d"
+  },
+  "glVertexAttribP2uiv": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBVertexType2101010Rev",
+   "arquivo": "arb/core_33.d"
+  },
+  "glVertexAttribP3ui": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBVertexType2101010Rev",
+   "arquivo": "arb/core_33.d"
+  },
+  "glVertexAttribP3uiv": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBVertexType2101010Rev",
+   "arquivo": "arb/core_33.d"
+  },
+  "glVertexAttribP4ui": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBVertexType2101010Rev",
+   "arquivo": "arb/core_33.d"
+  },
+  "glVertexAttribP4uiv": {
+   "exige": "3.3",
+   "ou_extensao": "hasARBVertexType2101010Rev",
+   "arquivo": "arb/core_33.d"
+  },
+  "glVertexAttribPointer": {
+   "exige": "2.0",
+   "arquivo": "gl20.d"
+  },
+  "glVertexBindingDivisor": {
+   "exige": "4.3",
+   "ou_extensao": "hasARBVertexAttribBinding",
+   "arquivo": "arb/core_43.d"
+  },
+  "glVertexFormatNV": {
+   "exige": "extensao",
+   "has": "hasNVVertexBufferUnifiedMemory",
+   "arquivo": "nv/nv_32.d"
+  },
+  "glVertexPointer": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep11.d"
+  },
+  "glViewport": {
+   "exige": "1.1",
+   "arquivo": "gl11.d"
+  },
+  "glViewportArrayv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBViewportArray",
+   "arquivo": "arb/core_41.d"
+  },
+  "glViewportIndexedf": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBViewportArray",
+   "arquivo": "arb/core_41.d"
+  },
+  "glViewportIndexedfv": {
+   "exige": "4.1",
+   "ou_extensao": "hasARBViewportArray",
+   "arquivo": "arb/core_41.d"
+  },
+  "glWaitSync": {
+   "exige": "3.2",
+   "ou_extensao": "hasARBSync",
+   "arquivo": "arb/core_32.d"
+  },
+  "glWindowPos2d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glWindowPos2dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glWindowPos2f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glWindowPos2fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glWindowPos2i": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glWindowPos2iv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glWindowPos2s": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glWindowPos2sv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glWindowPos3d": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glWindowPos3dv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glWindowPos3f": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glWindowPos3fv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glWindowPos3i": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glWindowPos3iv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glWindowPos3s": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  },
+  "glWindowPos3sv": {
+   "exige": "obsoleta",
+   "arquivo": "dep/dep14.d"
+  }
+ }
+}

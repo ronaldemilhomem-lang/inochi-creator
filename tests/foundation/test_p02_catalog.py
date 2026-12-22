@@ -91,6 +91,16 @@ class CatalogCheckTests(unittest.TestCase):
         del self.cand("iki")["maturidade"]["commits_365d"]
         self.rejects("maturidade incompleta")
 
+    def test_unavailable_only_for_rejected_with_evidence(self):
+        self.cand("rigby2d")["indisponivel"] = {"desde": "2026-12-15", "evidencia": "docs/p02/catalogo.json"}
+        self.rejects("só candidato rejeitado")
+        self.catalog = load(CATALOG)
+        self.cand("openbone-samlinb")["indisponivel"]["evidencia"] = "docs/nao-existe.json"
+        self.rejects("não existe")
+        self.catalog = load(CATALOG)
+        self.cand("openbone-samlinb")["indisponivel"]["desde"] = "ontem"
+        self.rejects("sem data")
+
     def test_detects_external_file_copied_into_repository(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -160,6 +170,27 @@ class CatalogVerifyTests(unittest.TestCase):
     def test_declared_missing_license_is_contradicted_by_root_file(self):
         self.cand["licenca"] = {"spdx": "NOASSERTION", "categoria": "ausente", "arquivo": None, "sha256": None}
         self.assertIn("licença declarada ausente", " ".join(verify_candidate(self.cand, self.work)["problemas"]))
+
+    def test_unavailable_repository_tolerated_only_when_marked(self):
+        import p02_catalog
+        cand = copy.deepcopy(next(c for c in load(CATALOG)["candidatos"] if c["id"] == "openbone-samlinb"))
+        apagado = "git fetch -q --filter=tree:0: fatal: could not read Username for 'https://github.com': terminal prompts disabled"
+
+        def fetch_falha(c, w, msg=apagado):
+            raise CatalogError(msg)
+        original = p02_catalog.fetch
+        try:
+            p02_catalog.fetch = fetch_falha
+            r = verify_candidate(cand, Path("."), metrics=False)
+            self.assertTrue(r["ok"])
+            self.assertEqual(r["problemas_tolerados"], [apagado])
+            p02_catalog.fetch = lambda c, w: fetch_falha(c, w, "git cat-file blob x: fatal: bad object")
+            self.assertFalse(verify_candidate(cand, Path("."), metrics=False)["ok"], "outro erro não é tolerado")
+            p02_catalog.fetch = fetch_falha
+            del cand["indisponivel"]
+            self.assertFalse(verify_candidate(cand, Path("."), metrics=False)["ok"], "sem a marca, reprova")
+        finally:
+            p02_catalog.fetch = original
 
     def test_unknown_commit_fails_instead_of_using_another_revision(self):
         self.cand["commit"] = "1" * 40
