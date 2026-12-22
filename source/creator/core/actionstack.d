@@ -57,7 +57,47 @@ void incActionPush(Action action) {
             actions[currentLevel] = actions[currentLevel][0..actionPointer[currentLevel]]~action;
             actionPointer[currentLevel]++;
         }
+
+        if (cast(TextureHoldingAction)action) trimHeldTextures();
     }
+}
+
+/// How much texture memory the history may keep to itself, in bytes.
+private enum size_t MAX_HELD_TEXTURES = 512*1024*1024;
+
+/**
+    Forgets the oldest actions while the history keeps too many textures the puppet doesn't use.
+    The latest action always stays.
+*/
+private void trimHeldTextures() {
+    import creator : incActivePuppet, incFreeMemory;
+
+    bool[Texture] used;
+    foreach(texture; incActivePuppet().textureSlots) used[texture] = true;
+
+    size_t heldBytes() {
+        bool[Texture] held;
+        foreach(action; actions[currentLevel]) {
+            if (auto holding = cast(TextureHoldingAction)action) holding.collectTextures(held);
+        }
+
+        size_t bytes;
+        foreach(texture; held.byKey) {
+            // Mipmaps take up another third.
+            if (texture !in used) bytes += cast(size_t)texture.width*texture.height*texture.channels*4/3;
+        }
+        return bytes;
+    }
+
+    bool trimmed;
+    while (actionPointer[currentLevel] > 1 && heldBytes() > MAX_HELD_TEXTURES) {
+        actions[currentLevel] = actions[currentLevel][1..$].dup;
+        actionPointer[currentLevel]--;
+        trimmed = true;
+    }
+
+    // Textures give their memory back once they're collected.
+    if (trimmed) incFreeMemory();
 }
 
 /**

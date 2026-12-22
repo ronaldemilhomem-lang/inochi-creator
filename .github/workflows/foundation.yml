@@ -1107,6 +1107,10 @@ jobs:
           $rc = $LASTEXITCODE
           if (Test-Path artifacts/q06-fuzz.json) { Write-Output "===== q06-fuzz.json"; Get-Content artifacts/q06-fuzz.json }
           exit $rc
+      - name: B05 - desfazer e refazer 25 edicoes em sequencia, projeto salvo igual em cada ponto
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: python tools/b05_editor.py testar --out-dir (Join-Path $env:SRC 'out') --output artifacts/b05-desfazer.json
       - name: Q10 (rascunho) - editor morto no meio de salvar e disco cheio, projeto original intacto
         if: matrix.label == 'windows-fork' && success()
         shell: pwsh

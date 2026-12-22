@@ -864,6 +864,9 @@ Texture incGetGrid() {
 
 void incHandleShortcuts() {
     auto io = igGetIO();
+
+    // Text fields have an undo of their own
+    if (io.WantTextInput) return;
     
     if (incShortcut("Ctrl+Shift+Z", true)) {
         incActionRedo();

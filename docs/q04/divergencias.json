@@ -22,10 +22,10 @@
    "origem": "A02 VIDEO-01; commit 8c74d6f"
   },
   "source/creator/core/package.d": {
-   "sha256": "efec11d02dd6e0ada0cf5f1b4913f5b77893022b5661e7162fcb16d4b8114848",
-   "linhas": 25,
-   "motivo": "Pede OpenGL 3.3 core (mínimo dos shaders do SDK) e recusa contexto mais antigo com aviso próprio.",
-   "origem": "Pedido do dono em 22/12/2026; achados C01, F01 e Q11"
+   "sha256": "81deaa733c90d20f97f565d2d43c62592da6d01cdb42dd82e8f17a17c90567a3",
+   "linhas": 26,
+   "motivo": "Pede OpenGL 3.3 core (mínimo dos shaders do SDK) e recusa contexto mais antigo com aviso próprio. Atalhos de desfazer/refazer não agem no projeto enquanto um campo de texto está em edição.",
+   "origem": "Pedido do dono em 22/12/2026; achados C01, F01 e Q11; lacunas da B05"
   },
   "source/creator/utils/crashdump.d": {
    "sha256": "b1532fa551b8988902fcaf959d00dc8118d638046740133d1c32cf70d4eddb37",
@@ -34,10 +34,10 @@
    "origem": "Pedido do dono em 22/12/2026; achados C01, F01 e Q11"
   },
   "source/creator/panels/inspector.d": {
-   "sha256": "f6c9e1ee0a80bdc23cac32fa9d50764ce8af6b3ab566a48d70aafca44c97edd0",
-   "linhas": 5,
-   "motivo": "Trocar o albedo confere emissiva e bump (índice errado no upstream) e avisa quando tira uma delas.",
-   "origem": "Pedido do dono em 22/12/2026; achados C01, F01 e Q11"
+   "sha256": "734310308007ba9cc2272774ebad0d77bfe75e6212773382bb2725ce897febe5",
+   "linhas": 94,
+   "motivo": "Trocar o albedo confere emissiva e bump (índice errado no upstream) e avisa quando tira uma delas. Nome, mistura, texturas e propagar MeshGroup passam pelas ações de nodeedit.d.",
+   "origem": "Pedido do dono em 22/12/2026; achados C01, F01 e Q11; lacunas da B05"
   },
   "source/creator/io/exporttiming.d": {
    "sha256": "4d19520127b9cf742a33420a938683111ea39a2bba336731e5e7f97b9d9772fd",
@@ -76,10 +76,10 @@
    "origem": "A02 SAVE-01; commit ceec86f"
   },
   "source/creator/package.d": {
-   "sha256": "e788b70bb4db357264870147b4d8edd561a53929e8713fd4267b8435c83a61c7",
-   "linhas": 36,
-   "motivo": "incSaveProject devolve bool e só troca o caminho ativo e a lista de recentes depois de gravar de fato. Abrir e importar conferem o modelo (modelcheck); salvar usa incWriteFileSwapped.",
-   "origem": "A02 SAVE-01; commit ceec86f; Pedido do dono em 22/12/2026; achados Q06 e Q10"
+   "sha256": "966d4c29f9cbd231a0f9ff00e80a9cb96f0bff7cb5d4a5574ad7489a909c8d50",
+   "linhas": 49,
+   "motivo": "incSaveProject devolve bool e só troca o caminho ativo e a lista de recentes depois de gravar de fato. Abrir e importar conferem o modelo (modelcheck); salvar usa incWriteFileSwapped. Sangrar texturas trabalha em cópias e entra no histórico.",
+   "origem": "A02 SAVE-01; commit ceec86f; Pedido do dono em 22/12/2026; achados Q06 e Q10; lacunas da B05"
   },
   "source/creator/panels/tracking.d": {
    "sha256": "a5b479f4d808b735431dc1ffdf0de493ae7854ec8f7e9f0fe9cf9f6ef1bf1fa4",
@@ -122,6 +122,66 @@
    "origem": "Pedido do dono em 22/12/2026; achados Q06 e Q10",
    "sha256": "3afc79afbcba3ff1bca1f92c34e6a85e967205db5e4879e761d8855611787ed0",
    "linhas": 5
+  },
+  "source/creator/actions/nodeedit.d": {
+   "sha256": "d49133eadc78c88672a839c7b9317a0390bbb88040ff8fb47b778f4de3172042",
+   "linhas": 457,
+   "motivo": "Módulo novo: ações de desfazer para renomear, mistura, texturas, propagar MeshGroup, centralizar, duplicar, mesclar PSD/KRA e IDs.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+  },
+  "source/creator/actions/package.d": {
+   "sha256": "5d4fcd5c379584497b64acc352d663502c3cee46c88d677cc9cd2a559419da35",
+   "linhas": 1,
+   "motivo": "Importa nodeedit.d.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+  },
+  "source/creator/core/actionstack.d": {
+   "sha256": "73e587d68e8920a24c9898f785548918d1f514facb8f3e5423608e2777137f0a",
+   "linhas": 27,
+   "motivo": "Histórico guarda no máximo 512 MB de texturas que só ele usa; saem as ações mais antigas.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+  },
+  "source/creator/panels/nodes.d": {
+   "sha256": "2b069930714779c005bf68633c83e6d88f9c0dd3a9ba84b349755d04166857b1",
+   "linhas": 59,
+   "motivo": "Duplicar, mostrar/ocultar e recalcular origem passam pelas ações de nodeedit.d; a função da origem foi para lá.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+  },
+  "source/creator/utils/repair.d": {
+   "sha256": "b6dec0a39e6eb217547f4e8281fcd5336bf2247732725474b380279e54519dce",
+   "linhas": 17,
+   "motivo": "IDs e pré-multiplicar com desfazer; textura sem canal alfa fica como está.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+  },
+  "source/creator/widgets/label.d": {
+   "sha256": "a2c2bace8e072f06dcde89d08e8400c68077c98962f296e9596c4b42deef7090",
+   "linhas": 6,
+   "motivo": "Ícones de mostrar/ocultar com desfazer.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+  },
+  "source/creator/widgets/mainmenu.d": {
+   "sha256": "57041a284ec1543b53b998f4f8144247a90d2a8cd667da63826fe14f4df03ff0",
+   "linhas": 11,
+   "motivo": "Ferramentas de textura e reparo desligadas durante a edição de malha, onde o histórico é outro.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+  },
+  "source/creator/windows/kramerge.d": {
+   "sha256": "6d8cea0b7f2355e06d27abd09c8210c80ab956ae085889e767ca5eee1ba15842",
+   "linhas": 6,
+   "motivo": "Mesclagem é um passo no histórico; a textura antiga não é mais liberada na hora.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+  },
+  "source/creator/windows/psdmerge.d": {
+   "sha256": "6d8cea0b7f2355e06d27abd09c8210c80ab956ae085889e767ca5eee1ba15842",
+   "linhas": 6,
+   "motivo": "Mesclagem é um passo no histórico; a textura antiga não é mais liberada na hora.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+  },
+  "source/creator/actions/node.d": {
+   "sha256": "d626d11a21548ad48f15dea88ed5cde5c03d6f197814cbc75ef063e4c0eb86b6",
+   "linhas": 4,
+   "motivo": "Mudanças de valor só se juntam no histórico quando são do mesmo valor; antes, mover dois nós em seguida virava um passo só.",
+   "origem": "Pedido do dono em 22/12/2026 (falha do desfazer achada nas lacunas da B05)"
   }
  }
 }

@@ -18,8 +18,8 @@ continuam. Emissiva e bump de tamanho diferente do albedo são recusadas no Insp
 |---|---|
 | Trocar o albedo aceita qualquer tamanho/proporção sem aviso nem prévia; a imagem estica na malha | alta |
 | **Erro de índice**: o laço que limpa emissiva/bump usa `i` da fatia `[1..$]` a partir de 0, confere o albedo com ele mesmo e nunca confere o bump (**corrigido em 22/12/2026**, com aviso) | alta |
-| Mesclar PSD libera a imagem antiga na hora, sem conferir nem poder voltar | alta |
-| Mesclar KRA: o mesmo | alta |
+| Mesclar PSD troca a imagem sem conferir se combina com a malha (desde 22/12/2026 dá para desfazer) | média |
+| Mesclar KRA: o mesmo | média |
 | Albedo de outro tamanho apaga a emissiva em silêncio | média |
 | `ex.msg[0..11]` falharia com mensagem de erro curta; conferido em 22/12/2026: não acontece hoje, a mensagem sempre traz o caminho do arquivo | baixa |
 | Mesclagem com camada de outro tamanho: UV recalculada pelos vértices, imagem cortada/desalinhada sem aviso | média |

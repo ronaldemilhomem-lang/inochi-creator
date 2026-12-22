@@ -5,10 +5,8 @@
     Authors: Luna Nielsen
 */
 module creator.utils.repair;
+import creator.actions.nodeedit;
 import inochi2d;
-
-private {
-}
 
 /**
     Attempts to repair a corrupt puppet
@@ -26,8 +24,14 @@ void incAttemptRepairPuppet(Puppet p) {
     Attempts to repair puppet IDs
 */
 void incRegenerateNodeIDs(Node n) {
+    auto action = new NodeIDsAction(n);
+    regenerateNodeIDs(n);
+    action.push();
+}
+
+private void regenerateNodeIDs(Node n) {
     foreach(child; n.children) {
-        incRegenerateNodeIDs(child);
+        regenerateNodeIDs(child);
     }
 
     // Force a new UUID
@@ -35,9 +39,15 @@ void incRegenerateNodeIDs(Node n) {
 }
 
 void incPremultTextures(Puppet p) {
-    foreach(ref Texture texture; p.textureSlots) {
+    Texture[Texture] replacements;
+    foreach(texture; p.textureSlots) {
+
+        // Without an alpha channel there's nothing to multiply by.
+        if (texture.channels != 4) continue;
+
         ubyte[] data = texture.getTextureData();
         inTexPremultiply(data);
-        texture.setData(data);
+        replacements[texture] = new Texture(data, texture.width, texture.height);
     }
+    incReplaceTextures(replacements);
 }

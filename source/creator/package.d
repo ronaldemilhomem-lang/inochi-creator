@@ -13,6 +13,7 @@ import creator.viewport.model;
 import creator.viewport.model.deform;
 import creator.core;
 import creator.core.actionstack;
+import creator.actions.nodeedit : incDuplicateTexture, incReplaceTextures;
 import creator.windows;
 import creator.windows.autosave;
 import creator.atlas;
@@ -443,11 +444,21 @@ void incRegenerateMipmaps() {
 void incRebleedTextures() {
     incTaskAdd("Rebleed", () {
         incTaskStatus("Bleeding textures...");
-        foreach(i, Texture texture; activeProject.puppet.textureSlots) {
-            incTaskProgress(cast(float)i/activeProject.puppet.textureSlots.length);
+        Puppet puppet = activeProject.puppet;
+        Texture[] textures = puppet.textureSlots.dup;
+        Texture[Texture] replacements;
+        foreach(i, Texture texture; textures) {
+            incTaskProgress(cast(float)i/textures.length);
             incTaskYield();
-            incColorBleedPixels(texture);
+
+            // Without an alpha channel there are no transparent pixels to bleed in to.
+            if (texture.channels != 4) continue;
+            replacements[texture] = incDuplicateTexture(texture);
+            incColorBleedPixels(replacements[texture]);
         }
+
+        // The project may have been closed while this was running.
+        if (puppet is incActivePuppet()) incReplaceTextures(replacements);
     });
     incSetStatus(_("Texture bleeding completed."));
 }

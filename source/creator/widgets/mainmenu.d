@@ -412,6 +412,9 @@ void incMainMenu() {
                 if (igBeginMenu(__("Tools"), true)) {
                     import creator.utils.repair : incAttemptRepairPuppet, incRegenerateNodeIDs;
 
+                    // The mesh editor drops its history when it closes, these couldn't be undone after that.
+                    bool canRepair = incEditMode() != EditMode.VertexEdit;
+
                     igTextColored(ImVec4(0.7, 0.5, 0.5, 1), __("Puppet Data"));
                     igSeparator();
 
@@ -452,13 +455,13 @@ void incMainMenu() {
 
                     // Premultiply textures, causing every pixel value in every texture to
                     // be multiplied by their Alpha (transparency) component
-                    if (igMenuItem(__("Premultiply textures"), "", false)) {
+                    if (igMenuItem(__("Premultiply textures"), "", false, canRepair)) {
                         import creator.utils.repair : incPremultTextures;
                         incPremultTextures(incActivePuppet());
                     }
                     incTooltip(_("Premultiplies textures by their alpha component.\n\nOnly use this if your textures look garbled after importing files from an older version of Inochi Creator."));
                     
-                    if (igMenuItem(__("Bleed textures..."), "", false)) {
+                    if (igMenuItem(__("Bleed textures..."), "", false, canRepair)) {
                         incRebleedTextures();
                     }
                     incTooltip(_("Causes color to bleed out in to fully transparent pixels, this solves outlines on straight alpha compositing.\n\nOnly use this if your game engine can't use premultiplied alpha."));
@@ -488,13 +491,13 @@ void incMainMenu() {
                     igSeparator();
 
                     // FULL REPAIR
-                    if (igMenuItem(__("Attempt full repair..."), "", false)) {
+                    if (igMenuItem(__("Attempt full repair..."), "", false, canRepair)) {
                         incAttemptRepairPuppet(incActivePuppet());
                     }
                     incTooltip(_("Attempts all the recovery and repair methods below on the currently loaded model"));
 
                     // REGEN NODE IDs
-                    if (igMenuItem(__("Regenerate Node IDs"), "", false)) {
+                    if (igMenuItem(__("Regenerate Node IDs"), "", false, canRepair)) {
                         import creator.utils.repair : incAttemptRepairPuppet;
                         incRegenerateNodeIDs(incActivePuppet().root);
                     }
@@ -504,7 +507,7 @@ void incMainMenu() {
                     igSpacing();
                     igSpacing();
                     igSeparator();
-                    if (igMenuItem(__("Verify INP File..."), "", false)) {
+                    if (igMenuItem(__("Verify INP File..."), "", false, canRepair)) {
                         incAttemptRepairPuppet(incActivePuppet());
                     }
                     incTooltip(_("Attempts to verify and repair INP files"));

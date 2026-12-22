@@ -140,6 +140,14 @@
                                                   ligar false devolve os valores padrão
       {"acao": "janela", "estado": "minimizar"|"restaurar"}
                                                   P15: minimiza ou devolve a janela do editor
+      {"acao": "historico"}                       B05: ações na pilha de desfazer e a posição atual
+      {"acao": "desfazer"} / {"acao": "refazer"}  B05: o mesmo que Ctrl+Z e Ctrl+Shift+Z
+      {"acao": "selecionar", "no": "..."}         B05: seleciona o nó pelo nome (sem "no", nenhum)
+      {"acao": "editar", "edicao": "...", "no": "...", ...}
+                                                  B05: uma edição com histórico, pelas mesmas funções
+                                                  dos painéis: renomear, mistura, textura, propagar,
+                                                  visivel, centralizar, duplicar, mesclar_psd,
+                                                  mesclar_kra, premultiplicar, sangrar, reparo, ids
     O relatório é regravado a cada passo, para sobrar evidência se o editor cair. Os diálogos
     abertos pelo editor (erro ao abrir, por exemplo) entram em cada passo.
 
@@ -153,6 +161,7 @@ version (InAutomation):
 
 import creator;
 import creator.core : incExit;
+import creator.core.actionstack : incActionCanRedo, incActionCanUndo, incActionHistory, incActionIndex, incActionPush, incActionRedo, incActionUndo;
 import creator.io.inpexport : IncINPExportSettings, IncINPPreviewInfo, incINPExport, incINPExportGenPreview;
 import creator.viewport.common.automesh : AutoMeshProcessor, ContourAutoMeshProcessor, GridAutoMeshProcessor;
 import creator.viewport.common.mesh : IncMesh;
@@ -1182,6 +1191,27 @@ void incAutomacaoPasso() {
                 r["texturas"] = p.textureSlots.length;
                 r["ok"] = true;
                 break;
+            case "historico":
+                historico(r);
+                break;
+            case "desfazer":
+                r["ok"] = incActionCanUndo();
+                incActionUndo();
+                historico(r);
+                break;
+            case "refazer":
+                r["ok"] = incActionCanRedo();
+                incActionRedo();
+                historico(r);
+                break;
+            case "selecionar":
+                Node alvo = "no" in passo ? noPeloNome(passo["no"].str) : null;
+                incSelectNode(alvo);
+                r["ok"] = alvo !is null || "no" !in passo;
+                break;
+            case "editar":
+                editar(passo, r);
+                break;
             case "esperar":
                 espera = cast(int) passo["quadros"].integer;
                 r["ok"] = true;
@@ -1669,6 +1699,107 @@ private void linhaDoTempo(JSONValue passo, ref JSONValue r) {
     r["animacao"] = nome;
     r["painel_timeline"] = painel;
     r["ok"] = painel;
+}
+
+/// B05: nó pelo nome, sem contar o \0 que o campo de texto do Inspector deixa no fim.
+private Node noPeloNome(string nome) {
+    import std.string : fromStringz, toStringz;
+    foreach (no; incActivePuppet().findNodesType!Node(incActivePuppet().root))
+        if (no.name.toStringz.fromStringz == nome) return no;
+    return null;
+}
+
+/// B05: uma edição, pelas mesmas funções que os painéis, menus e janelas chamam.
+private void editar(JSONValue passo, ref JSONValue r) {
+    import creator.actions;
+    import creator.utils.repair : incAttemptRepairPuppet, incPremultTextures, incRegenerateNodeIDs;
+    import creator.windows.kramerge : KRAMergeWindow;
+    import creator.windows.psdmerge : PSDMergeWindow;
+    import std.conv : to;
+
+    // As janelas guardam as opções em membros privados.
+    void mesclar(T)(T janela) {
+        __traits(getMember, janela, "renameMapped") = true;
+        __traits(getMember, janela, "retranslateMapped") = true;
+        janela.automacaoMesclar();
+    }
+
+    Node no = "no" in passo ? noPeloNome(passo["no"].str) : null;
+    r["ok"] = no !is null || "no" !in passo;
+    if (!r["ok"].boolean) return;
+    switch (passo["edicao"].str) {
+        case "renomear":
+            // uma tecla por vez, como o campo de texto
+            incBeginRename();
+            string nome = passo["valor"].str;
+            foreach (i; 1 .. nome.length + 1) {
+                string antes = no.name;
+                no.name = nome[0 .. i];
+                incActionPush(new NodeRenameAction(no, antes));
+            }
+            break;
+        case "mistura":
+            immutable modo = passo["valor"].str.to!BlendMode;
+            if (auto parte = cast(Part) no) incSetBlendingMode(parte, modo);
+            else incSetBlendingMode(cast(Composite) no, modo);
+            break;
+        case "textura":
+            auto acao = new PartTexturesAction([cast(Part) no]);
+            auto usage = passo["slot"].str.to!TextureUsage;
+            (cast(Part) no).textures[usage] = "arquivo" in passo ? new Texture(ShallowTexture(passo["arquivo"].str, 4)) : null;
+            incActivePuppet().populateTextureSlots();
+            acao.push();
+            break;
+        case "arrastar":
+            // três avanços do mesmo campo, como o arraste do Inspector: um passo só no histórico
+            float* x = passo["campo"].str == "malha" ? &(cast(Drawable) no).getMesh().origin.vector[0]
+                : &no.localTransform.translation.vector[0];
+            immutable inicio = *x;
+            foreach (i; 1 .. 4) {
+                *x = inicio + i * cast(float) numero(passo["valor"]) / 3;
+                incActionPush(new NodeValueChangeAction!(Node, float)("X", no, inicio, *x, x));
+            }
+            break;
+        case "propagar":
+            incSetPropagateMeshGroup(cast(Composite) no, passo["valor"].boolean);
+            break;
+        case "visivel":
+            incSetNodeEnabled(no, passo["valor"].boolean);
+            break;
+        case "centralizar":
+            incRecalculateNodeOrigin(no);
+            break;
+        case "duplicar":
+            r["ok"] = incDuplicateNode(no) !is null;
+            break;
+        case "mesclar_psd":
+            mesclar(new PSDMergeWindow(passo["arquivo"].str));
+            break;
+        case "mesclar_kra":
+            mesclar(new KRAMergeWindow(passo["arquivo"].str));
+            break;
+        case "premultiplicar":
+            incPremultTextures(incActivePuppet());
+            break;
+        case "sangrar":
+            incRebleedTextures(); // termina alguns quadros depois
+            break;
+        case "reparo":
+            incAttemptRepairPuppet(incActivePuppet());
+            break;
+        case "ids":
+            incRegenerateNodeIDs(incActivePuppet().root);
+            break;
+        default:
+            r["ok"] = false;
+            r["erro"] = "edição desconhecida";
+    }
+}
+
+/// B05: tamanho e posição da pilha de desfazer.
+private void historico(ref JSONValue r) {
+    r["acoes"] = incActionHistory().length;
+    r["posicao"] = incActionIndex();
 }
 
 private size_t contarNos(Node no) {
