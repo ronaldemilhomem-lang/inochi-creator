@@ -1,0 +1,212 @@
+{
+ "editor": {
+  "resumo": {
+   "funcoes_usadas": 90,
+   "chamadas": 375,
+   "maior_versao_do_nucleo": "3.3",
+   "por_exigencia": {
+    "1.1": [
+     "glBindTexture",
+     "glBlendFunc",
+     "glClear",
+     "glClearColor",
+     "glClearDepth",
+     "glColorMask",
+     "glCullFace",
+     "glDeleteTextures",
+     "glDepthFunc",
+     "glDepthMask",
+     "glDisable",
+     "glDrawArrays",
+     "glDrawBuffer",
+     "glDrawElements",
+     "glEnable",
+     "glFinish",
+     "glFrontFace",
+     "glGenTextures",
+     "glGetBooleanv",
+     "glGetError",
+     "glGetFloatv",
+     "glGetIntegerv",
+     "glGetString",
+     "glGetTexImage",
+     "glIsEnabled",
+     "glIsTexture",
+     "glPixelStorei",
+     "glPolygonMode",
+     "glReadBuffer",
+     "glReadPixels",
+     "glScissor",
+     "glTexImage2D",
+     "glTexParameteri",
+     "glViewport"
+    ],
+    "1.3": [
+     "glActiveTexture"
+    ],
+    "1.4": [
+     "glBlendEquation",
+     "glBlendFuncSeparate"
+    ],
+    "1.5": [
+     "glBindBuffer",
+     "glBufferData",
+     "glDeleteBuffers",
+     "glGenBuffers",
+     "glIsBuffer"
+    ],
+    "2.0": [
+     "glAttachShader",
+     "glBlendEquationSeparate",
+     "glCompileShader",
+     "glCreateProgram",
+     "glCreateShader",
+     "glDeleteProgram",
+     "glDeleteShader",
+     "glDetachShader",
+     "glDisableVertexAttribArray",
+     "glEnableVertexAttribArray",
+     "glGetAttribLocation",
+     "glGetProgramInfoLog",
+     "glGetProgramiv",
+     "glGetShaderInfoLog",
+     "glGetShaderiv",
+     "glGetUniformLocation",
+     "glIsProgram",
+     "glIsShader",
+     "glLinkProgram",
+     "glShaderSource",
+     "glUniform1i",
+     "glUniform3f",
+     "glUniform4fv",
+     "glUniformMatrix4fv",
+     "glUseProgram",
+     "glVertexAttribPointer"
+    ],
+    "3.0": [
+     "glBindFramebuffer",
+     "glBindRenderbuffer",
+     "glBindVertexArray",
+     "glBlitFramebuffer",
+     "glCheckFramebufferStatus",
+     "glDeleteFramebuffers",
+     "glDeleteRenderbuffers",
+     "glDeleteVertexArrays",
+     "glDisablei",
+     "glEnablei",
+     "glFramebufferRenderbuffer",
+     "glFramebufferTexture2D",
+     "glGenFramebuffers",
+     "glGenRenderbuffers",
+     "glGenVertexArrays",
+     "glIsEnabledi",
+     "glIsFramebuffer",
+     "glIsRenderbuffer",
+     "glIsVertexArray",
+     "glRenderbufferStorage"
+    ],
+    "3.2": [
+     "glDrawElementsBaseVertex"
+    ],
+    "3.3": [
+     "glBindSampler"
+    ]
+   }
+  },
+  "achados": []
+ },
+ "sdk_inochi2d": {
+  "resumo": {
+   "funcoes_usadas": 69,
+   "chamadas": 378,
+   "maior_versao_do_nucleo": "3.0",
+   "por_exigencia": {
+    "1.1": [
+     "glBindTexture",
+     "glBlendFunc",
+     "glClear",
+     "glClearColor",
+     "glClearStencil",
+     "glColorMask",
+     "glDeleteTextures",
+     "glDisable",
+     "glDrawArrays",
+     "glDrawElements",
+     "glEnable",
+     "glFlush",
+     "glGenTextures",
+     "glGetFloatv",
+     "glGetTexImage",
+     "glLineWidth",
+     "glPixelStorei",
+     "glPointSize",
+     "glStencilFunc",
+     "glStencilMask",
+     "glStencilOp",
+     "glTexImage2D",
+     "glTexParameterf",
+     "glTexParameterfv",
+     "glTexParameteri",
+     "glTexSubImage2D",
+     "glViewport"
+    ],
+    "1.3": [
+     "glActiveTexture"
+    ],
+    "1.4": [
+     "glBlendEquation",
+     "glBlendFuncSeparate"
+    ],
+    "1.5": [
+     "glBindBuffer",
+     "glBufferData",
+     "glGenBuffers"
+    ],
+    "2.0": [
+     "glAttachShader",
+     "glBlendEquationSeparate",
+     "glCompileShader",
+     "glCreateProgram",
+     "glCreateShader",
+     "glDeleteProgram",
+     "glDeleteShader",
+     "glDetachShader",
+     "glDisableVertexAttribArray",
+     "glDrawBuffers",
+     "glEnableVertexAttribArray",
+     "glGetProgramInfoLog",
+     "glGetProgramiv",
+     "glGetShaderInfoLog",
+     "glGetShaderiv",
+     "glGetUniformLocation",
+     "glLinkProgram",
+     "glShaderSource",
+     "glUniform1f",
+     "glUniform1i",
+     "glUniform2f",
+     "glUniform3f",
+     "glUniform4f",
+     "glUniformMatrix4fv",
+     "glUseProgram",
+     "glVertexAttribPointer"
+    ],
+    "3.0": [
+     "glBindFramebuffer",
+     "glBindVertexArray",
+     "glBlitFramebuffer",
+     "glDisablei",
+     "glEnablei",
+     "glFramebufferTexture2D",
+     "glGenFramebuffers",
+     "glGenVertexArrays",
+     "glGenerateMipmap"
+    ],
+    "extensao": [
+     "glBlendBarrierKHR"
+    ]
+   }
+  },
+  "achados": []
+ },
+ "erros": []
+}

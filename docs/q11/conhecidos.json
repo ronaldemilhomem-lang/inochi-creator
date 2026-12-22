@@ -1,0 +1,5 @@
+{
+ "nota": "Achados da Q11 já conhecidos: não derrubam o CI. 'achados' vem de tools/q11_gpu.py conferir (chave tipo:funcao:arquivo); 'editor' são perfis de OpenGL em que o editor cai ou trava em vez de recusar com mensagem (tools/q11_gpu.py editor). Cada entrada tem resultado e proposta.",
+ "achados": {},
+ "editor": {}
+}

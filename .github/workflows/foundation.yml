@@ -170,6 +170,8 @@ jobs:
         run: python tools/q06_fuzz.py
       - name: Q09 (rascunho) - fila, supervisor e gerente com linhas de verdade, cancelar e fechar no meio
         run: python tools/q09_concorrencia.py --output artifacts/q09-concorrencia.json
+      - name: Q11 (rascunho) - toda chamada OpenGL acima de 3.1 ou de extensao confere a versao ou o has*() antes
+        run: python tools/q11_gpu.py conferir --output artifacts/q11-inventario.json
       - name: Conferir dub.selections.json contra BASE.lock
         run: python tools/pinned_deps.py selections --check
       - name: Preparar compilador candidato com SHA-256 conferido
@@ -1084,6 +1086,17 @@ jobs:
           name: InochiVTuber-p19-${{ github.sha }}
           path: artifacts/p19-medicao
           retention-days: 7
+      - name: Q11 (rascunho) - OpenGL forcado a versoes menores e sem extensoes (Mesa) - abre, recusa ou cai
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          # com o SDK fixado em .deps: o inventario cobre tambem o inochi2d
+          python tools/q11_gpu.py conferir --deps (Join-Path $env:SRC '.deps') --output artifacts/q11-inventario-sdk.json
+          $rc = $LASTEXITCODE
+          python tools/q11_gpu.py editor --out-dir (Join-Path $env:SRC 'out') --modelo fixtures/example-models/Aka.inx --output artifacts/q11-editor.json
+          if ($LASTEXITCODE) { $rc = 1 }
+          if (Test-Path artifacts/q11-editor.json) { Write-Output "===== q11-editor.json"; Get-Content artifacts/q11-editor.json }
+          exit $rc
       - name: Q06 (rascunho) - fuzz de arquivos no editor (conteudo, grande, bytes trocados e cortes da Aka)
         if: matrix.label == 'windows-fork' && success()
         shell: pwsh
