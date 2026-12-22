@@ -26,26 +26,44 @@ def raw_pair(root):
     alpha = bytes(4) + bytes([63, 64, 128, 0] * 3)
     (root/"raw.psd").write_bytes(source)
     (root/"plain.psd").write_bytes(make_psd([(plain, pixels[:-16] + alpha)]))
+    # Same RGB with implicit and explicit opacity. RLE uses the same RGB value.
+    for name, options in (("opaque", {}), ("rgb", dict(alpha=False)),
+                          ("rgb-rle", dict(alpha=False, compression=1))):
+        item = make_layer("Opaque", width=4, height=4, **options)
+        (root/(name+".psd")).write_bytes(make_psd([item]))
+    masked, rgb = make_layer("RawMask", width=4, height=4, mask=True, alpha=False)
+    (root/"rgb-mask.psd").write_bytes(make_psd([(masked.replace(rect, shifted), rgb[:-16] + values)]))
+    expected = bytes(4) + bytes([127, 128, 255, 0] * 3)
+    (root/"mask-control.psd").write_bytes(make_psd([(plain, pixels[:-16] + expected)]))
     return source
 
 
 def check_raw(root, exe):
     source = raw_pair(root)
     steps = []
-    for name in ("plain", "raw"):
+    names = ("plain", "raw", "opaque", "rgb", "rgb-rle", "mask-control", "rgb-mask")
+    for name in names:
         steps.extend([dict(acao="importar_psd", arquivo=str(root/(name+".psd")), aceitar=True, pastas=True),
                       dict(acao="salvar_como", arquivo=str(root/(name+".inx")))])
     run = run_script(root/"app", exe, root/"raw-session", steps, 90, False)
     print(json.dumps(run, ensure_ascii=False))
     if (not run["concluido"] or run["exit_code"] != 0 or run["timeout"] or run["crashdumps"]
-            or len(run["passos"]) != 4 or not all(r["ok"] for r in run["passos"])):
+            or len(run["passos"]) != len(steps) or not all(r["ok"] for r in run["passos"])):
         raise RuntimeError("Falha no controle RAW.")
     control = texture_contents(root/"plain.inx")[1]
     actual = texture_contents(root/"raw.inx")[1]
     if (len(control) != 1 or None in control or control != actual or
             (root/"raw.psd").read_bytes() != source):
         raise RuntimeError("Máscara RAW deslocada não corresponde à referência.")
-    return dict(shifted_raw_exact=True, texture_sha256=actual[0])
+    opaque = texture_contents(root/"opaque.inx")[1]
+    masked = texture_contents(root/"mask-control.inx")[1]
+    if (len(opaque) != 1 or None in opaque or len(masked) != 1 or None in masked
+            or opaque == masked or masked == control):
+        raise RuntimeError("Referências de opacidade inválidas.")
+    for name, expected in (("rgb", opaque), ("rgb-rle", opaque), ("rgb-mask", masked)):
+        if texture_contents(root/(name+".inx"))[1] != expected:
+            raise RuntimeError(f"Alfa implícito incorreto em {name}.")
+    return dict(shifted_raw_exact=True, texture_sha256=actual[0], implicit_alpha_cases=3)
 
 
 def main():

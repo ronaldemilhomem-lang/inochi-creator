@@ -1049,7 +1049,14 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                 }
             } else {
                 
+                // checkLayers requires RGB and readMask removes channel -2.
+                // psd-d 0.6.3 otherwise fills absent transparency with zero.
+                const bool implicitOpaque = layer.psdLayerRef.channels.length == 3;
                 layer.psdLayerRef.extractLayerImage();
+                if (implicitOpaque) {
+                    auto rgba = layer.psdLayerRef.data;
+                    for (size_t i = 3; i < rgba.length; i += 4) rgba[i] = 255;
+                }
                 visits += cast(ulong)layer.psdLayerRef.width * layer.psdLayerRef.height *
                           (parents.length + (plane !is null ? 1 : 0));
                 enforce(visits <= 256_000_000, "Máscaras aninhadas excedem o limite de processamento.");

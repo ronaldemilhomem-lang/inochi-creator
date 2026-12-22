@@ -26,7 +26,7 @@ def tag(key, data):
 
 def make_layer(name="layer", *, width=2, height=2, left=0, top=0,
                compression=0, hidden=False, blend=b"norm", kind=0,
-               mask=False, bad_rle=False, duplicate=False, more_tags=b""):
+               mask=False, bad_rle=False, duplicate=False, more_tags=b"", alpha=True):
     name_bytes = name.encode("mac_roman", errors="replace")[:255]
     pascal = bytes([len(name_bytes)]) + name_bytes
     pascal += b"\0" * (-len(pascal) % 4)
@@ -36,7 +36,9 @@ def make_layer(name="layer", *, width=2, height=2, left=0, top=0,
     if kind:
         extra += tag(b"lsct", pack("I", kind))
     extra += more_tags
-    ids = [] if kind else [0, 1, 2, -1]
+    ids = [] if kind else [0, 1, 2]
+    if not kind and alpha:
+        ids.append(-1)
     if mask:
         ids.append(-2)
     if duplicate:
