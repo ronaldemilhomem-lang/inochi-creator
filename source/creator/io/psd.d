@@ -42,7 +42,7 @@ class IncPSDLayer {
     @serdeIgnore
     int index;
     @serdeIgnore
-    size_t behindRank;
+    float behindZ = 0;
 
     @serdeIgnore
     IncPSDLayer parent;
@@ -542,6 +542,30 @@ private bool singleRaster(IncPSDLayer group) {
     return group.children.length == 1 && !group.children[0].isLayerGroup;
 }
 
+// A folder can share the background draw order only when it adds no
+// separate attenuation. Validate the entire subtree before assigning Z.
+private bool normalBackground(IncPSDLayer layer) {
+    if (!layer.isLayerGroup) return layer.blendMode == BlendMode.Normal;
+    if (layer.psdLayerRef.opacity != 255 || layer.psdLayerRef.layerMask.length)
+        return false;
+    foreach (child; layer.children)
+        if (!normalBackground(child)) return false;
+    return true;
+}
+
+private void orderBackground(IncPSDLayer parent) {
+    // Keep folder nodes and their children close in absolute Z so
+    // reparenting does not lose precision. PSD records are capped at 4096.
+    float fadeZ = -cast(float)parent.children[0].index;
+    float spacing = 1.0f / (parent.count + 1);
+    size_t rank = 0;
+    void visit(IncPSDLayer layer) {
+        layer.behindZ = fadeZ - cast(float)(++rank) * spacing;
+        foreach (child; layer.children) visit(child);
+    }
+    foreach (back; parent.children[1 .. $]) visit(back);
+}
+
 // The isolated surface is initially clear. Draw the folder, fade it,
 // then insert normal rasters from nearest to farthest behind it.
 private bool canDrawBehind(IncPSDLayer layer) {
@@ -551,7 +575,7 @@ private bool canDrawBehind(IncPSDLayer layer) {
     if (!front.isLayerGroup || front.psdLayerRef.layerMask.length ||
         front.psdLayerRef.opacity == 255 || singleRaster(front)) return false;
     foreach (back; layer.children[1 .. $])
-        if (back.isLayerGroup || back.blendMode != BlendMode.Normal) return false;
+        if (!normalBackground(back)) return false;
     return true;
 }
 
@@ -962,10 +986,8 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                          parents[$-1].coverage.length && !parents[$-1].rect.defaultColor &&
                          (cast(Composite)n) !is null &&
                          (layer.parent.children[$-1] is layer || canDrawBehind(layer.parent))) {
-                    if (layer.parent.children[$-1] !is layer) {
-                        foreach (i, back; layer.parent.children[1 .. $])
-                            back.behindRank = i + 1;
-                    }
+                    if (layer.parent.children[$-1] !is layer)
+                        orderBackground(layer.parent);
                     // The group slot follows its children and precedes every
                     // sibling. The enclosing composite isolates the background.
                     plane.rect = parents[$-1].rect;
@@ -1058,7 +1080,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
 
                 part.enabled = shown && visible;
                 part.opacity = (cast(float)layer.psdLayerRef.opacity)/255;
-                part.blendingMode = layer.behindRank ? BlendMode.DestinationOver : layer.blendMode;
+                part.blendingMode = layer.behindZ > 0 ? BlendMode.DestinationOver : layer.blendMode;
 
                 if (parents.length && parents[$-1].pieceOpacity)
                     part.opacity = part.opacity * (parents[$-1].opacity / 255.0f);
@@ -1081,12 +1103,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
             if (child) {
                 if (layer.isLayerGroup) child.enabled = shown && visible;
                 child.name = layer.name;
-                // Reserve the interval immediately after the fade, before
-                // the parent mask. Rank one is the nearest background.
-                child.zSort = layer.behindRank
-                    ? -cast(float)layer.parent.children[0].index -
-                      cast(float)layer.behindRank / layer.parent.children.length
-                    : -cast(float)layer.index;
+                child.zSort = layer.behindZ > 0 ? layer.behindZ : -cast(float)layer.index;
                 child.reparent(n, 0);
             }
 

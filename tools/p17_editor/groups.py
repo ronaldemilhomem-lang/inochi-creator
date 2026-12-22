@@ -58,7 +58,8 @@ def colored_pair(kind):
         return make_psd([part("Background", Image.new("RGBA", blue.size, (40,40,40,255)))], side, side)
     attenuated = kind == "deep-attenuated"
     blocked = kind == "deep-blocked"
-    stack = kind == "deep-stack"
+    nested = kind == "deep-nested-stack"
+    stack = kind == "deep-stack" or nested
     sibling = kind == "deep-sibling" or blocked or stack
     above = kind == "deep-above"
     multi = kind == "deep-multi" or sibling or above
@@ -228,7 +229,8 @@ def colored_pair(kind):
                 # Front and exposing a second piece two folders deeper.
                 def folder_tag(name):
                     record, channels = make_layer(name, kind=1, width=0, height=0)
-                    if (attenuated and name == "Detail") or (multi and name == "Front"):
+                    if ((attenuated and name == "Detail") or (multi and name == "Front")
+                            or (blocked and name == "Nested")):
                         record = bytearray(record)
                         record[record.index(b"8BIMnorm")+8] = 128
                     return bytes(record), channels
@@ -236,8 +238,13 @@ def colored_pair(kind):
                 if stack:
                     extra_piece.append(part("Mid", Image.new("RGBA", blue.size, (0,0,255,128))))
                     extra_piece.append(part("Near", Image.new("RGBA", blue.size, (255,0,0,64))))
+                if nested:
+                    far, mid, near = extra_piece
+                    extra_piece = [divider, far, divider, mid, near,
+                                   folder_tag("Colors"), folder_tag("Backdrop")]
                 if blocked:
-                    extra_piece.extend([divider, part("Second", blue), folder_tag("Nested")])
+                    extra_piece.extend([divider, part("Second", blue), part("Third", red),
+                                        folder_tag("Nested")])
                 layers = [*extra_piece, divider, divider, lower, folder_tag("Detail"), moving, folder_tag("Front")]
                 if above:
                     stripe = Image.new("RGBA", blue.size)
@@ -690,6 +697,18 @@ def check_groups(root, exe):
         for label in ("again", "both"):
             if not np.array_equal(original, frame(root/(case+"-"+label+".rgba"))):
                 raise RuntimeError("Divergência ao reabrir ou restaurar os subgrupos.")
+        if case == "deep-nested-stack":
+            for group in ("Back", "Group"):
+                base = "/Outer/"+group+"/Backdrop"
+                required = {base+"/Sibling", base+"/Colors/Mid", base+"/Colors/Near"}
+                if not required <= set(nodes):
+                    raise RuntimeError(f"Hierarquia de fundo perdida: {required-set(nodes)}")
+            suffixes = ("", "-again", "-front", "-hidden", "-back", "-reset", "-both")
+            for suffix in suffixes:
+                if (root/(case+suffix+".rgba")).read_bytes() != (root/("deep-stack"+suffix+".rgba")).read_bytes():
+                    raise RuntimeError(f"Ordem de fundo divergente em {suffix}.")
+            print("nested-stack-check", len(suffixes), "exact", flush=True)
+            return len(suffixes)
         if case in ("deep-sibling", "deep-stack"):
             for name in ("Back", "Group"):
                 base = "/Outer/"+name
@@ -1031,6 +1050,7 @@ def check_groups(root, exe):
     soft["sibling_fade"] = check_independent("deep-above")
     soft["behind"] = check_independent("deep-sibling")
     soft["stack"] = check_independent("deep-stack")
+    soft["nested_stack"] = check_independent("deep-nested-stack")
     blocked = "deep-blocked"
     (root/(blocked+".psd")).write_bytes(colored_pair(blocked))
     if not all(r["ok"] for r in execute(blocked+"-import", [load(blocked), save(blocked)])):
