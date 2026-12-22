@@ -8,6 +8,7 @@ on:
       - 'tools/p20_registro.py'
       - 'tools/p20_pose.py'
       - 'tools/p20_psd.py'
+      - 'tools/p20_export/**'
       - 'tools/p20_mediapipe.py'
       - 'tests/foundation/test_p20_registro.py'
       - 'docs/p20/**'
@@ -74,5 +75,19 @@ jobs:
             /BASE.lock
             /source/creator/io/psd.d
             /tools/p17_editor/check.py
+            /tools/p17/
             /tests/p17/test_preflight.py
       - run: python tools/p20_psd.py build/p17
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - run: python -m pip install numpy==2.3.5 Pillow==13.0.0
+      - run: npm install --prefix tools/p20_export --ignore-scripts --no-audit --no-fund
+      - run: python -c "import json; print('LOCK_PSD', json.dumps(json.load(open('tools/p20_export/package-lock.json'))))"
+      - name: Exportar com runtime privado no Windows
+        if: runner.os == 'Windows'
+        run: python tools/p20_export/check.py
+      - name: Exportar sem rede no Linux
+        if: runner.os == 'Linux'
+        run: sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- /usr/bin/env PATH="$PATH" LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" "$(which python)" tools/p20_export/check.py
