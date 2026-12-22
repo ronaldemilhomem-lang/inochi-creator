@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "etapa": "B02",
- "estado": "rascunho; B02 pendente no plano (depende da B01 e da P20)",
+ "estado": "menus e atalhos no editor (PR da B02); itens de outras etapas ainda não aparecem",
  "menus": [
   "Arquivo",
   "Editar",
@@ -24,7 +24,7 @@
    "acao": "Pergunta se salva o projeto atual e abre um projeto vazio.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "New"
    }
   },
@@ -37,7 +37,7 @@
    "acao": "Abre um projeto .inx.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Open"
    }
   },
@@ -50,7 +50,7 @@
    "acao": "Submenu com os últimos projetos abertos.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Recent"
    }
   },
@@ -63,7 +63,7 @@
    "acao": "Submenu com as cópias automáticas do projeto (ligado à B06).",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Autosaves"
    }
   },
@@ -76,7 +76,7 @@
    "acao": "Salva o projeto; sem caminho, age como Salvar como.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Save"
    }
   },
@@ -89,7 +89,7 @@
    "acao": "Salva o projeto num novo arquivo.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Save As..."
    }
   },
@@ -102,7 +102,7 @@
    "acao": "Cria um projeto a partir das camadas de um PSD (leitor com o patch da P17).",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Photoshop Document"
    }
   },
@@ -115,7 +115,7 @@
    "acao": "Cria um projeto a partir das camadas de um arquivo do Krita.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Krita Document"
    }
   },
@@ -128,7 +128,7 @@
    "acao": "Abre um modelo pronto, com edição limitada.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Inochi2D Puppet"
    }
   },
@@ -141,7 +141,7 @@
    "acao": "Cria um projeto com as imagens PNG, TGA e JPEG de uma pasta.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Image Folder"
    }
   },
@@ -154,9 +154,8 @@
    "acao": "Acrescenta camadas de um PSD ao projeto aberto.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
-    "rotulo": "Photoshop Document",
-    "nota": "segundo uso do rótulo, no submenu Merge"
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Photoshop Document"
    }
   },
   {
@@ -168,9 +167,8 @@
    "acao": "Acrescenta camadas de um arquivo do Krita.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
-    "rotulo": "Krita Document",
-    "nota": "submenu Merge"
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Krita Document"
    }
   },
   {
@@ -182,21 +180,8 @@
    "acao": "Acrescenta arquivos de imagem como novas partes.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Image Files"
-   }
-  },
-  {
-   "menu": "Arquivo",
-   "id": "arquivo.mesclar_projeto",
-   "nome": "Mesclar > Projeto InochiVTuber...",
-   "atalho": "—",
-   "ativo_quando": "projeto aberto",
-   "acao": "Acrescenta o conteúdo de outro projeto.",
-   "origem": {
-    "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
-    "rotulo": "Inochi Creator Project"
    }
   },
   {
@@ -208,7 +193,7 @@
    "acao": "Pergunta se salva e fecha o projeto.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Close Project"
    }
   },
@@ -221,7 +206,7 @@
    "acao": "Abre as configurações (vem de Editar no editor original).",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Settings"
    }
   },
@@ -234,7 +219,7 @@
    "acao": "Abre a pasta de configuração no gerenciador de arquivos.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Open Configuration Folder"
    }
   },
@@ -247,7 +232,7 @@
    "acao": "Pergunta se salva e fecha o programa.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Quit"
    }
   },
@@ -260,7 +245,7 @@
    "acao": "Desfaz a última ação (B05).",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Undo"
    }
   },
@@ -273,7 +258,7 @@
    "acao": "Refaz a ação desfeita; Ctrl+Y também (B05).",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Redo"
    }
   },
@@ -283,10 +268,10 @@
    "nome": "Recortar",
    "atalho": "Ctrl+X",
    "ativo_quando": "nó selecionado",
-   "acao": "Copia o nó selecionado para a área de transferência e o remove (hoje desligado no original).",
+   "acao": "Copia o nó selecionado para a área de transferência e o remove.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Cut"
    }
   },
@@ -296,10 +281,10 @@
    "nome": "Copiar",
    "atalho": "Ctrl+C",
    "ativo_quando": "nó selecionado",
-   "acao": "Copia o nó selecionado (hoje desligado no original).",
+   "acao": "Copia o nó selecionado.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Copy"
    }
   },
@@ -309,10 +294,10 @@
    "nome": "Colar",
    "atalho": "Ctrl+V",
    "ativo_quando": "área de transferência com nó",
-   "acao": "Cola o nó copiado no pai selecionado (hoje desligado no original).",
+   "acao": "Cola o nó copiado no pai selecionado.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Paste"
    }
   },
@@ -324,8 +309,9 @@
    "ativo_quando": "nó selecionado",
    "acao": "Duplica o nó selecionado.",
    "origem": {
-    "tipo": "novo",
-    "etapa": "B02"
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Duplicate"
    }
   },
   {
@@ -336,8 +322,9 @@
    "ativo_quando": "nó selecionado, fora da linha do tempo",
    "acao": "Remove o nó selecionado.",
    "origem": {
-    "tipo": "novo",
-    "etapa": "B02"
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Delete"
    }
   },
   {
@@ -346,11 +333,11 @@
    "nome": "Selecionar tudo",
    "atalho": "Ctrl+A",
    "ativo_quando": "projeto aberto",
-   "acao": "Seleciona todos os nós (atalho já existe, sem item de menu).",
+   "acao": "Seleciona todos os nós.",
    "origem": {
-    "tipo": "atalho_existente",
-    "fonte": "source/creator/package.d",
-    "atalho": "Ctrl+A"
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Select All"
    }
   },
   {
@@ -359,11 +346,11 @@
    "nome": "Limpar seleção",
    "atalho": "Escape",
    "ativo_quando": "há seleção",
-   "acao": "Tira a seleção (atalho já existe).",
+   "acao": "Tira a seleção.",
    "origem": {
-    "tipo": "atalho_existente",
-    "fonte": "source/creator/package.d",
-    "atalho": "Escape"
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Clear Selection"
    }
   },
   {
@@ -423,7 +410,7 @@
    "acao": "Submenu que liga e desliga cada painel (lista gerada dos painéis registrados).",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Panels"
    }
   },
@@ -436,7 +423,7 @@
    "acao": "Volta os painéis ao layout padrão do espaço atual (B03).",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Reset Layout"
    }
   },
@@ -445,11 +432,12 @@
    "id": "ver.enquadrar",
    "nome": "Enquadrar modelo",
    "atalho": "F",
-   "ativo_quando": "projeto aberto, foco na visão",
+   "ativo_quando": "fora da edição de malha",
    "acao": "Centraliza e ajusta o zoom no modelo.",
    "origem": {
-    "tipo": "novo",
-    "etapa": "B02"
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Frame Model"
    }
   },
   {
@@ -461,7 +449,7 @@
    "acao": "Salva a imagem do editor em PNG.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Save Screenshot"
    }
   },
@@ -474,7 +462,7 @@
    "acao": "Mostra FPS e tempo de quadro.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Show Stats for Nerds"
    }
   },
@@ -487,8 +475,8 @@
    "acao": "Submenu com Editor de estilo, Depurador, Métricas e Pilha do ImGui (só em build de desenvolvimento).",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
-    "rotulo": "Style Editor"
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "ImGui Debugging"
    }
   },
   {
@@ -500,7 +488,7 @@
    "acao": "Copia os vínculos de rastreamento de um modelo exportado pelo Inochi Session.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Import Inochi Session Data"
    }
   },
@@ -513,7 +501,7 @@
    "acao": "Pré-multiplica as texturas pelo alfa (modelos antigos).",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Premultiply textures"
    }
   },
@@ -526,7 +514,7 @@
    "acao": "Espalha a cor para os pixels transparentes (contorno em alfa reto).",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Bleed textures..."
    }
   },
@@ -539,7 +527,7 @@
    "acao": "Regera os mipmaps.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Generate Mipmaps..."
    }
   },
@@ -564,7 +552,7 @@
    "acao": "Cria informação de camada a partir dos nomes dos nós.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Generate fake layer name info..."
    }
   },
@@ -601,7 +589,7 @@
    "acao": "Roda todos os reparos abaixo.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Attempt full repair..."
    }
   },
@@ -614,21 +602,8 @@
    "acao": "Gera IDs novos para todos os nós.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Regenerate Node IDs"
-   }
-  },
-  {
-   "menu": "Modelo",
-   "id": "modelo.verificar_inp",
-   "nome": "Recuperação > Verificar arquivo INP...",
-   "atalho": "—",
-   "ativo_quando": "sempre",
-   "acao": "Confere e tenta reparar um arquivo INP.",
-   "origem": {
-    "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
-    "rotulo": "Verify INP File..."
    }
   },
   {
@@ -636,11 +611,38 @@
    "id": "rig.novo_parametro",
    "nome": "Novo parâmetro...",
    "atalho": "Ctrl+Shift+P",
-   "ativo_quando": "projeto aberto",
-   "acao": "Cria um parâmetro 1D ou 2D.",
+   "ativo_quando": "modo de edição do modelo",
+   "acao": "Submenu com os tipos de parâmetro; o atalho cria um 1D de 0 a 1.",
    "origem": {
-    "tipo": "novo",
-    "etapa": "B02"
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "New Parameter"
+   }
+  },
+  {
+   "menu": "Rig",
+   "id": "rig.zerar_parametros",
+   "nome": "Zerar parâmetros",
+   "atalho": "—",
+   "ativo_quando": "há parâmetro",
+   "acao": "Volta todos os parâmetros ao valor padrão.",
+   "origem": {
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Reset parameters"
+   }
+  },
+  {
+   "menu": "Rig",
+   "id": "rig.pares",
+   "nome": "Configurar pares de espelho...",
+   "atalho": "—",
+   "ativo_quando": "sempre",
+   "acao": "Abre a janela que liga as partes da esquerda e da direita.",
+   "origem": {
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Configure Flip Pairings"
    }
   },
   {
@@ -723,8 +725,9 @@
    "ativo_quando": "projeto aberto",
    "acao": "Liga e desliga a simulação no editor.",
    "origem": {
-    "tipo": "novo",
-    "etapa": "F01"
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Enable physics"
    }
   },
   {
@@ -768,11 +771,12 @@
    "id": "fisica.reiniciar",
    "nome": "Reiniciar simulação",
    "atalho": "Ctrl+Shift+R",
-   "ativo_quando": "simulação ligada",
+   "ativo_quando": "sempre",
    "acao": "Volta a física ao repouso.",
    "origem": {
-    "tipo": "novo",
-    "etapa": "F01"
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Reset physics"
    }
   },
   {
@@ -783,9 +787,9 @@
    "ativo_quando": "espaço Animação",
    "acao": "Toca ou pausa a animação; Ctrl+Espaço volta ao início (atalho já existe).",
    "origem": {
-    "tipo": "atalho_existente",
-    "fonte": "source/creator/package.d",
-    "atalho": "Space"
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Play / Pause"
    }
   },
   {
@@ -796,9 +800,9 @@
    "ativo_quando": "espaço Animação",
    "acao": "Volta um quadro (atalho já existe).",
    "origem": {
-    "tipo": "atalho_existente",
-    "fonte": "source/creator/package.d",
-    "atalho": "LeftArrow"
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Previous Frame"
    }
   },
   {
@@ -809,9 +813,9 @@
    "ativo_quando": "espaço Animação",
    "acao": "Avança um quadro (atalho já existe).",
    "origem": {
-    "tipo": "atalho_existente",
-    "fonte": "source/creator/package.d",
-    "atalho": "RightArrow"
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Next Frame"
    }
   },
   {
@@ -819,12 +823,12 @@
    "id": "animacao.chave",
    "nome": "Inserir quadro-chave",
    "atalho": "K",
-   "ativo_quando": "espaço Animação, parâmetro selecionado",
+   "ativo_quando": "espaço Animação",
    "acao": "Grava o valor atual como chave. No original é N ou Insert, que ficam como alternativos.",
    "origem": {
-    "tipo": "atalho_existente",
-    "fonte": "source/creator/package.d",
-    "atalho": "N"
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Add Keyframe"
    }
   },
   {
@@ -832,12 +836,12 @@
    "id": "animacao.remover_chave",
    "nome": "Remover quadro-chave",
    "atalho": "Shift+K",
-   "ativo_quando": "espaço Animação, chave no quadro",
+   "ativo_quando": "espaço Animação",
    "acao": "Apaga a chave do quadro. No original é R ou Delete.",
    "origem": {
-    "tipo": "atalho_existente",
-    "fonte": "source/creator/package.d",
-    "atalho": "R"
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Remove Keyframe"
    }
   },
   {
@@ -845,11 +849,12 @@
    "id": "animacao.nova",
    "nome": "Nova animação...",
    "atalho": "—",
-   "ativo_quando": "projeto aberto",
+   "ativo_quando": "fora da edição de malha",
    "acao": "Cria uma animação (G01).",
    "origem": {
-    "tipo": "novo",
-    "etapa": "G01"
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "New Animation..."
    }
   },
   {
@@ -969,9 +974,8 @@
    "acao": "Exporta o modelo para o runtime.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
-    "rotulo": "Inochi2D Puppet",
-    "nota": "submenu Export"
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Inochi2D Puppet"
    }
   },
   {
@@ -983,7 +987,7 @@
    "acao": "Exporta a imagem atual em PNG.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "PNG (*.png)"
    }
   },
@@ -996,7 +1000,7 @@
    "acao": "Exporta em JPEG.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "JPEG (*.jpeg)"
    }
   },
@@ -1009,7 +1013,7 @@
    "acao": "Exporta em TGA.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "TARGA (*.tga)"
    }
   },
@@ -1022,7 +1026,7 @@
    "acao": "Exporta a animação em vídeo (J01, FFmpeg da P18).",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Video"
    }
   },
@@ -1056,10 +1060,10 @@
    "nome": "Documentação",
    "atalho": "F1",
    "ativo_quando": "sempre",
-   "acao": "Abre a documentação do InochiVTuber (local, offline).",
+   "acao": "Abre a documentação do Inochi Creator no navegador (a do InochiVTuber entra depois).",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Online Documentation"
    }
   },
@@ -1072,7 +1076,7 @@
    "acao": "Abre a documentação do formato Inochi2D no navegador.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Inochi2D Documentation"
    }
   },
@@ -1084,8 +1088,9 @@
    "ativo_quando": "sempre",
    "acao": "Mostra esta lista de atalhos.",
    "origem": {
-    "tipo": "novo",
-    "etapa": "B02"
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Keyboard Shortcuts"
    }
   },
   {
@@ -1093,11 +1098,11 @@
    "id": "ajuda.bug",
    "nome": "Relatar um problema...",
    "atalho": "—",
-   "ativo_quando": "sempre",
-   "acao": "Abre a página de relatos do projeto (sem enviar dados).",
+   "ativo_quando": "página de relatos ligada (config.d)",
+   "acao": "Abre a página de relatos do projeto (sem enviar dados). Escondido enquanto o endereço estiver vazio.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Report a Bug"
    }
   },
@@ -1106,11 +1111,11 @@
    "id": "ajuda.ideia",
    "nome": "Sugerir uma função...",
    "atalho": "—",
-   "ativo_quando": "sempre",
-   "acao": "Abre a página de sugestões do projeto.",
+   "ativo_quando": "página de sugestões ligada (config.d)",
+   "acao": "Abre a página de sugestões do projeto. Escondido enquanto o endereço estiver vazio.",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "Request a Feature"
    }
   },
@@ -1123,7 +1128,7 @@
    "acao": "Versão, licenças e créditos (avisos de terceiros da P01).",
    "origem": {
     "tipo": "existente",
-    "fonte": "source/creator/widgets/mainmenu.d",
+    "fonte": "source/creator/widgets/menuitems.d",
     "rotulo": "About"
    }
   }
@@ -1179,6 +1184,42 @@
   },
   {
    "rotulo": "ImGui Stack Tool",
+   "motivo": "Dentro de Ver > Depuração da interface."
+  },
+  {
+   "rotulo": "Inochi Creator Project",
+   "motivo": "Mesclar outro projeto não fazia nada no original."
+  },
+  {
+   "rotulo": "Verify INP File...",
+   "motivo": "Só repetia o reparo completo do modelo aberto, sem conferir arquivo."
+  },
+  {
+   "rotulo": "Textures",
+   "motivo": "Submenu; os itens estão em Modelo > Texturas."
+  },
+  {
+   "rotulo": "Puppet Recovery",
+   "motivo": "Submenu; os itens estão em Modelo > Recuperação."
+  },
+  {
+   "rotulo": "Model",
+   "motivo": "Nome do menu (vira Modelo)."
+  },
+  {
+   "rotulo": "Rig",
+   "motivo": "Nome do menu."
+  },
+  {
+   "rotulo": "Physics",
+   "motivo": "Nome do menu (vira Física)."
+  },
+  {
+   "rotulo": "Animation",
+   "motivo": "Nome do menu (vira Animação)."
+  },
+  {
+   "rotulo": "Style Editor",
    "motivo": "Dentro de Ver > Depuração da interface."
   }
  ]

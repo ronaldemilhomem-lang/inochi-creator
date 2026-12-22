@@ -184,6 +184,11 @@ ImGuiKey incKeyScancode(string c) {
         case "Right": return ImGuiKey.RightArrow;
         case "Up": return ImGuiKey.UpArrow;
         case "Down": return ImGuiKey.DownArrow;
+        case "Space": return ImGuiKey.Space;
+        case "Delete": return ImGuiKey.Delete;
+        case "Escape": return ImGuiKey.Escape;
+        case ",": return ImGuiKey.Comma;
+        case "/": return ImGuiKey.Slash;
         default: return ImGuiKey.None;
     }
 }

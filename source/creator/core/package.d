@@ -860,7 +860,7 @@ Texture incGetGrid() {
 void incHandleShortcuts() {
     auto io = igGetIO();
     
-    if (incShortcut("Ctrl+Shift+Z", true)) {
+    if (incShortcut("Ctrl+Shift+Z", true) || (!io.WantTextInput && incShortcut("Ctrl+Y", true))) {
         incActionRedo();
     } else if (incShortcut("Ctrl+Z", true)) {
         incActionUndo();

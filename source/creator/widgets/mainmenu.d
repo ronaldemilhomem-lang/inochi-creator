@@ -7,6 +7,9 @@
 module creator.widgets.mainmenu;
 import creator.windows;
 import creator.widgets;
+import creator.widgets.menuitems;
+import creator.actions.nodeclip;
+import creator.widgets.parametermenu;
 import creator.panels;
 import creator.core;
 import creator.core.input;
@@ -46,10 +49,7 @@ void incMainMenu() {
     igPushStyleColor(ImGuiCol.BorderShadow, ImVec4(0, 0, 0, 0));
     igPushStyleColor(ImGuiCol.Separator, ImVec4(0, 0, 0, 0));
 
-        if (incShortcut("Ctrl+N")) incNewProjectAsk();
-        if (incShortcut("Ctrl+O")) incFileOpen();
-        if (incShortcut("Ctrl+S")) incFileSave();
-        if (incShortcut("Ctrl+Shift+S")) incFileSaveAs();
+        menuShortcuts();
 
         if (!incSettingsGet("hasDoneQuickSetup", false)) igBeginDisabled();
 
@@ -83,466 +83,41 @@ void incMainMenu() {
             igPushStyleColor(ImGuiCol.BorderShadow, borderShadow);
             igPushStyleColor(ImGuiCol.Separator, seperator);
                 if (igBeginMenu(__("File"), true)) {
-                    if(igMenuItem(__("New"), "Ctrl+N", false, true)) {
-                        incNewProjectAsk();
-                    }
-
-                    if (igMenuItem(__("Open"), "Ctrl+O", false, true)) {
-                        incFileOpen();
-                    }
-
-                    string[] prevProjects = incGetPrevProjects();
-                    AutosaveRecord[] prevAutosaves = incGetPrevAutosaves();
-                    if (igBeginMenu(__("Recent"), prevProjects.length > 0)) {
-                        import std.path : baseName;
-                        if (igBeginMenu(__("Autosaves"), prevAutosaves.length > 0)) {
-                            foreach(saveRecord; prevAutosaves) {
-                                auto autosavePath = saveRecord.autosavePath.baseName.toStringz;
-                                if (igMenuItem(autosavePath, "", false, true)) {
-                                    incOpenProject(
-                                        saveRecord.mainsavePath,
-                                        saveRecord.autosavePath
-                                    );
-                                }
-                                incTooltip(saveRecord.autosavePath);
-                            }
-                            igEndMenu();
-                        }
-
-                        foreach(project; incGetPrevProjects) {
-                            if (igMenuItem(project.baseName.toStringz, "", false, true)) {
-                                incOpenProject(project);
-                            }
-                            incTooltip(project);
-                        }
-                        igEndMenu();
-                    }
-                    
-                    if(igMenuItem(__("Save"), "Ctrl+S", false, true)) {
-                        incFileSave();
-                    }
-                    
-                    if(igMenuItem(__("Save As..."), "Ctrl+Shift+S", false, true)) {
-                        incFileSaveAs();
-                    }
-
-                    if (igBeginMenu(__("Import"), true)) {
-                        if(igMenuItem(__("Photoshop Document"), "", false, true)) {
-                            incPopWelcomeWindow();
-                            incImportShowPSDDialog();
-                        }
-                        incTooltip(_("Import a standard Photoshop PSD file."));
-                        if(igMenuItem(__("Krita Document"), "", false, true)) {
-                            incPopWelcomeWindow();
-                            incImportShowKRADialog();
-                        }
-                        incTooltip(_("Import a standard Krita KRA file."));
-
-                        if (igMenuItem(__("Inochi2D Puppet"), "", false, true)) {
-                            const TFD_Filter[] filters = [
-                                { ["*.inp"], "Inochi2D Puppet (*.inp)" }
-                            ];
-
-                            string file = incShowOpenDialog(filters, _("Import..."));
-                            if (file) {
-                                incImportINP(file);
-                            }
-                        }
-                        incTooltip(_("Import existing puppet file, editing options limited"));
-
-                        if (igMenuItem(__("Image Folder"))) {
-                            string folder = incShowOpenFolderDialog(_("Select a Folder..."));
-                            if (folder) {
-                                incImportFolder(folder);
-                            }
-                        }
-                        incTooltip(_("Supports PNGs, TGAs and JPEGs."));
-                        igEndMenu();
-                    }
-                    if (igBeginMenu(__("Merge"), true)) {
-                        if(igMenuItem(__("Photoshop Document"), "", false, true)) {
-                            const TFD_Filter[] filters = [
-                                { ["*.psd"], "Photoshop Document (*.psd)" }
-                            ];
-
-                            string file = incShowOpenDialog(filters, _("Import..."));
-                            if (file) {
-                                incPopWelcomeWindow();
-                                incPushWindow(new PSDMergeWindow(file));
-                            }
-                        }
-                        incTooltip(_("Merge layers from Photoshop document"));
-
-                        if(igMenuItem(__("Krita Document"), "", false, true)) {
-                            const TFD_Filter[] filters = [
-                                { ["*.kra"], "Krita Document (*.kra)" }
-                            ];
-
-                            string file = incShowOpenDialog(filters, _("Import..."));
-                            if (file) {
-                                incPopWelcomeWindow();
-                                incPushWindow(new KRAMergeWindow(file));
-                            }
-                        }
-                        incTooltip(_("Merge layers from Krita document"));
-
-                        if(igMenuItem(__("Image Files"), "", false, true)) {
-                            const TFD_Filter[] filters = [
-                                { ["*.png"], "Portable Network Graphics (*.png)" },
-                                { ["*.jpeg", "*.jpg"], "JPEG Image (*.jpeg)" },
-                                { ["*.tga"], "TARGA Graphics (*.tga)" }
-                            ];
-
-                            string path = incShowImportDialog(filters, _("Import..."), true);
-                            if (path) {
-                                try {
-                                    incCreatePartsFromFiles(path.split("|"));
-                                } catch (Exception ex) {
-                                    incDialog(__("Error"), ex.msg);
-                                }
-                            }
-                        }
-                        incTooltip(_("Merges (adds) selected image files to project"));
-
-                        if (igMenuItem(__("Inochi Creator Project"), "", false, true)) {
-                            incPopWelcomeWindow();
-                            // const TFD_Filter[] filters = [
-                            //     { ["*.inp"], "Inochi2D Puppet (*.inp)" }
-                            // ];
-
-                            // c_str filename = tinyfd_openFileDialog(__("Import..."), "", filters, false);
-                            // if (filename !is null) {
-                            //     string file = cast(string)filename.fromStringz;
-                            // }
-                        }
-                        incTooltip(_("Merge another Inochi Creator project in to this one"));
-                        
-                        igEndMenu();
-                    }
-
-                    if (igBeginMenu(__("Export"), true)) {
-                        if(igMenuItem(__("Inochi2D Puppet"), "", false, true)) {
-                            const TFD_Filter[] filters = [
-                                { ["*.inp"], "Inochi2D Puppet (*.inp)" }
-                            ];
-
-                            string file = incShowSaveDialog(filters, "", _("Export..."));
-                            if (file) incExportINP(file);
-                        }
-                        if (igBeginMenu(__("Image"), true)) {
-                            if(igMenuItem(__("PNG (*.png)"), "", false, true)) {
-                                const TFD_Filter[] filters = [
-                                    { ["*.png"], "Portable Network Graphics (*.png)" }
-                                ];
-
-                                string file = incShowSaveDialog(filters, "", _("Export..."));
-                                if (file) incPushWindow(new ImageExportWindow(file.setExtension("png")));
-                            }
-
-                            if(igMenuItem(__("JPEG (*.jpeg)"), "", false, true)) {
-                                const TFD_Filter[] filters = [
-                                    { ["*.jpeg", "*.jpg"], "JPEG Image (*.jpeg)" }
-                                ];
-
-                                string file = incShowSaveDialog(filters, "", _("Export..."));
-                                if (file) incPushWindow(new ImageExportWindow(file.setExtension("jpeg")));
-                            }
-
-                            if(igMenuItem(__("TARGA (*.tga)"), "", false, true)) {
-                                const TFD_Filter[] filters = [
-                                    { ["*.tga"], "TARGA Graphics (*.tga)" }
-                                ];
-
-                                string file = incShowSaveDialog(filters, "", _("Export..."));
-                                if (file) incPushWindow(new ImageExportWindow(file.setExtension("tga")));
-                            }
-
-                            igEndMenu();
-                        }
-                        if(igMenuItem(__("Video"), "", false, incVideoCanExport())) {
-                            const TFD_Filter[] filters = [
-                                { ["*.mp4"], "H.264 Video (*.mp4)" },
-                                { ["*.avi"], "AVI Video (*.avi)" },
-                                { ["*.webm"], "WebM Video (*.webm)" },
-                                { ["*.png"], "PNG Sequence (*.png)" }
-                            ];
-
-                            string file = incShowSaveDialog(filters, "", _("Export..."));
-                            if (file) {
-
-                                // Fallback to .mp4
-                                if (!extension(file)) file = file.setExtension("mp4");
-                                incPushWindow(new VideoExportWindow(file));
-                            }
-                        }
-                        igEndMenu();
-                    }
-
-                    // Close Project option
-                    if (igMenuItem(__("Close Project")))
-                        incCloseProjectAsk();
-
-                    // Quit option
-                    if (igMenuItem(__("Quit"), "Alt+F4", false, true)) incExitSaveAsk();
+                    menuFile();
                     igEndMenu();
                 }
-                
                 if (igBeginMenu(__("Edit"), true)) {
-                    if(igMenuItem(__("Undo"), "Ctrl+Z", false, incActionCanUndo())) incActionUndo();
-                    if(igMenuItem(__("Redo"), "Ctrl+Shift+Z", false, incActionCanRedo())) incActionRedo();
-                    
-                    igSeparator();
-                    if(igMenuItem(__("Cut"), "Ctrl+X", false, false)) {}
-                    if(igMenuItem(__("Copy"), "Ctrl+C", false, false)) {}
-                    if(igMenuItem(__("Paste"), "Ctrl+V", false, false)) {}
-
-                    igSeparator();
-                    if(igMenuItem(__("Settings"), "", false, true)) {
-                        if (!incIsSettingsOpen) incPushWindow(new SettingsWindow);
-                    }
-                    
-                    debug {
-                        igSpacing();
-                        igSpacing();
-
-                        igTextColored(ImVec4(0.7, 0.5, 0.5, 1), __("ImGui Debugging"));
-
-                        igSeparator();
-                        if(igMenuItem(__("Style Editor"), "", dbgShowStyleEditor, true)) dbgShowStyleEditor = !dbgShowStyleEditor;
-                        if(igMenuItem(__("ImGui Debugger"), "", dbgShowDebugger, true)) dbgShowDebugger = !dbgShowDebugger;
-                        if(igMenuItem(__("ImGui Metrics"), "", dbgShowMetrics, true)) dbgShowMetrics = !dbgShowMetrics;
-                        if(igMenuItem(__("ImGui Stack Tool"), "", dbgShowStackTool, true)) dbgShowStackTool = !dbgShowStackTool;
-                    }
+                    menuEdit();
                     igEndMenu();
                 }
-
                 if (igBeginMenu(__("View"), true)) {
-                    if (igMenuItem(__("Reset Layout"), null, false, true)) {
-                        incSetDefaultLayout();
-                    }
-                    igSeparator();
-
-                    // Spacing
-                    igSpacing();
-                    igSpacing();
-
-                    igTextColored(ImVec4(0.7, 0.5, 0.5, 1), __("Panels"));
-                    igSeparator();
-
-                    foreach(panel; incPanels) {
-
-                        // Skip panels that'll always be visible
-                        if (panel.alwaysVisible) continue;
-
-                        if (!panel.isActive()) igBeginDisabled();
-
-                        // Show menu item for panel
-                        if(igMenuItem(panel.displayNameC, null, panel.visible, true)) {
-                            panel.visible = !panel.visible;
-                            incSettingsSet(panel.name~".visible", panel.visible);
-                        }
-
-                        if (!panel.isActive()) {
-                            igEndDisabled();
-                            incTooltip(_("Panel is not visible in current edit mode."));
-                        }
-                    }
-
-                    // Spacing
-                    igSpacing();
-                    igSpacing();
-
-                    igTextColored(ImVec4(0.7, 0.5, 0.5, 1), __("Configuration"));
-
-                    // Opens the directory where configuration resides in the user's file browser.
-                    if (igMenuItem(__("Open Configuration Folder"), null, false, true)) {
-                        incOpenLink(incGetAppConfigPath());
-                    }
-
-                    // Spacing
-                    igSpacing();
-                    igSpacing();
-                    
-                    
-                    igTextColored(ImVec4(0.7, 0.5, 0.5, 1), __("Extras"));
-
-                    igSeparator();
-                    if (igMenuItem(__("Save Screenshot"), "", false, true)) {
-                        const TFD_Filter[] filters = [
-                            { ["*.png"], "PNG Image (*.png)" }
-                        ];
-                        
-                        string filename = incShowSaveDialog(filters, "", _("Save Screenshot..."));
-                        if (filename) {
-                            string file = filename.setExtension("png");
-
-                            // Dump viewport to RGBA byte array
-                            int width, height;
-                            inGetViewport(width, height);
-                            Texture outTexture = new Texture(null, width, height);
-
-                            // Texture data
-                            inSetClearColor(0, 0, 0, 0);
-                            inBeginScene();
-                                incActivePuppet().update();
-                                incActivePuppet().draw();
-                            inEndScene();
-                            ubyte[] textureData = new ubyte[inViewportDataLength()];
-                            inDumpViewport(textureData);
-                            inTexUnPremuliply(textureData);
-                            incResetClearColor();
-                            
-                            // Write to texture
-                            outTexture.setData(textureData);
-
-                            outTexture.save(file);
-                        }
-                    }
-                    incTooltip(_("Saves screenshot as PNG of the editor framebuffer."));
-
-                    if (igMenuItem(__("Show Stats for Nerds"), "", incShowStatsForNerds, true)) {
-                        incShowStatsForNerds = !incShowStatsForNerds;
-                        incSettingsSet("NerdStats", incShowStatsForNerds);
-                    }
-
-
+                    menuView();
                     igEndMenu();
                 }
-
-                if (igBeginMenu(__("Tools"), true)) {
-                    import creator.utils.repair : incAttemptRepairPuppet, incRegenerateNodeIDs;
-
-                    igTextColored(ImVec4(0.7, 0.5, 0.5, 1), __("Puppet Data"));
-                    igSeparator();
-
-                    // Opens the directory where configuration resides in the user's file browser.
-                    if (igMenuItem(__("Import Inochi Session Data"), null, false, true)) {
-                        const TFD_Filter[] filters = [
-                            { ["*.inp"], "Inochi2D Puppet (*.inp)" }
-                        ];
-
-                        if (string path = incShowImportDialog(filters, _("Import..."))) {
-                            Puppet p = inLoadPuppet!ExPuppet(path);
-                            bool imported = false;
-
-                            if ("com.inochi2d.inochi-session.bindings" in p.extData) {
-                                incActivePuppet().extData["com.inochi2d.inochi-session.bindings"] = p.extData["com.inochi2d.inochi-session.bindings"].dup;
-                                imported = true;
-                            }
-
-                            if ("com.inochi2d.inochi-session.animations" in p.extData) {
-                                incActivePuppet().extData["com.inochi2d.inochi-session.animations"] = p.extData["com.inochi2d.inochi-session.animations"].dup;
-                                imported = true;
-                            }
-                            
-                            if(imported){
-                                incSetStatus(_("Successfully overwrote Inochi Session tracking data..."));
-                            } else {
-                                incDialog(__("Error"), _("There was no Inochi Session data to import!"));
-                            }
-
-                            destroy!false(p);
-                        }
-                    }
-                    incTooltip(_("Imports tracking data from an exported Inochi2D model which has been set up in Inochi Session."));
-                    
-
-                    igTextColored(ImVec4(0.7, 0.5, 0.5, 1), __("Puppet Texturing"));
-                    igSeparator();
-
-                    // Premultiply textures, causing every pixel value in every texture to
-                    // be multiplied by their Alpha (transparency) component
-                    if (igMenuItem(__("Premultiply textures"), "", false)) {
-                        import creator.utils.repair : incPremultTextures;
-                        incPremultTextures(incActivePuppet());
-                    }
-                    incTooltip(_("Premultiplies textures by their alpha component.\n\nOnly use this if your textures look garbled after importing files from an older version of Inochi Creator."));
-                    
-                    if (igMenuItem(__("Bleed textures..."), "", false)) {
-                        incRebleedTextures();
-                    }
-                    incTooltip(_("Causes color to bleed out in to fully transparent pixels, this solves outlines on straight alpha compositing.\n\nOnly use this if your game engine can't use premultiplied alpha."));
-
-                    if (igMenuItem(__("Generate Mipmaps..."), "", false)) {
-                        incRegenerateMipmaps();
-                    }
-                    incTooltip(_("Regenerates the puppet's mipmaps."));
-
-                    if (igMenuItem(__("Generate fake layer name info..."), "", false)) {
-                        import creator.ext;
-                        auto parts = incActivePuppet().getAllParts();
-                        foreach(ref part; parts) {
-                            auto expart = cast(ExPart)part;
-                            if (expart) {
-                                expart.layerPath = "/"~part.name;
-                            }
-                        }
-                    }
-                    incTooltip(_("Generates fake layer info based on node names"));
-
-                    // Spacing
-                    igSpacing();
-                    igSpacing();
-
-                    igTextColored(ImVec4(0.7, 0.5, 0.5, 1), __("Puppet Recovery"));
-                    igSeparator();
-
-                    // FULL REPAIR
-                    if (igMenuItem(__("Attempt full repair..."), "", false)) {
-                        incAttemptRepairPuppet(incActivePuppet());
-                    }
-                    incTooltip(_("Attempts all the recovery and repair methods below on the currently loaded model"));
-
-                    // REGEN NODE IDs
-                    if (igMenuItem(__("Regenerate Node IDs"), "", false)) {
-                        import creator.utils.repair : incAttemptRepairPuppet;
-                        incRegenerateNodeIDs(incActivePuppet().root);
-                    }
-                    incTooltip(_("Regenerates all the unique IDs for the model"));
-
-                    // Spacing
-                    igSpacing();
-                    igSpacing();
-                    igSeparator();
-                    if (igMenuItem(__("Verify INP File..."), "", false)) {
-                        incAttemptRepairPuppet(incActivePuppet());
-                    }
-                    incTooltip(_("Attempts to verify and repair INP files"));
-
+                if (igBeginMenu(__("Model"), true)) {
+                    menuModel();
                     igEndMenu();
                 }
-
+                if (igBeginMenu(__("Rig"), true)) {
+                    menuRig();
+                    igEndMenu();
+                }
+                if (igBeginMenu(__("Physics"), true)) {
+                    menuPhysics();
+                    igEndMenu();
+                }
+                if (igBeginMenu(__("Animation"), true)) {
+                    menuAnimation();
+                    igEndMenu();
+                }
+                if (igBeginMenu(__("Export"), true)) {
+                    menuExport();
+                    igEndMenu();
+                }
                 if (igBeginMenu(__("Help"), true)) {
-
-                    if(igMenuItem(__("Online Documentation"), "", false, true)) {
-                        incOpenLink("https://github.com/Inochi2D/inochi-creator/wiki");
-                    }
-                    
-                    if(igMenuItem(__("Inochi2D Documentation"), "", false, true)) {
-                        incOpenLink("https://github.com/Inochi2D/inochi2d/wiki");
-                    }
-                    igSpacing();
-                    igSeparator();
-                    igSpacing();
-                    
-
-                    if (igMenuItem(__("Report a Bug"))) {
-                        incOpenLink(INC_BUG_REPORT_URI);
-                    }
-                    if (igMenuItem(__("Request a Feature"))) {
-                        incOpenLink(INC_FEATURE_REQ_URI);
-                    }
-                    igSpacing();
-                    igSeparator();
-                    igSpacing();
-
-
-                    if(igMenuItem(__("About"), "", false, true)) {
-                        incPushWindow(new AboutWindow);
-                    }
+                    menuHelp();
                     igEndMenu();
                 }
-                
             igPopStyleColor();
             igPopStyleColor();
             igPopStyleColor();
@@ -595,4 +170,505 @@ void incMainMenu() {
     if (dbgShowDebugger) igShowAboutWindow(&dbgShowDebugger);
     if (dbgShowStackTool) igShowStackToolWindow();
     if (dbgShowMetrics) igShowMetricsWindow();
+}
+
+void incOpenSettings() {
+    if (!incIsSettingsOpen) incPushWindow(new SettingsWindow);
+}
+
+void incTogglePhysics() {
+    incActivePuppet().enableDrivers = !incActivePuppet().enableDrivers;
+}
+
+private:
+
+void exportPuppet() {
+    const TFD_Filter[] filters = [
+        { ["*.inp"], "Inochi2D Puppet (*.inp)" }
+    ];
+
+    string file = incShowSaveDialog(filters, "", _("Export..."));
+    if (file) incExportINP(file);
+}
+
+/// Shortcuts of the menu items. Undo and redo are in incHandleShortcuts, the ones of the
+/// animation in incAnimationUpdate and Ctrl+A and Escape in incModelEditorCommonHotKeys.
+void menuShortcuts() {
+    if (incMenuShortcut!"arquivo.novo") incNewProjectAsk();
+    if (incMenuShortcut!"arquivo.abrir") incFileOpen();
+    if (incMenuShortcut!"arquivo.salvar") incFileSave();
+    if (incMenuShortcut!"arquivo.salvar_como") incFileSaveAs();
+
+    // The others must not run while typing, nor behind another window.
+    if (igGetIO().WantTextInput || incGetWindowsOpen() > 0) return;
+    if (!incSettingsGet("hasDoneQuickSetup", false)) return;
+
+    if (incMenuShortcut!"arquivo.fechar") incCloseProjectAsk();
+    if (incMenuShortcut!"arquivo.config") incOpenSettings();
+    if (incMenuShortcut!"exp.inp") exportPuppet();
+    if (incMenuShortcut!"ajuda.documentacao") incOpenLink("https://github.com/Inochi2D/inochi-creator/wiki");
+    if (incMenuShortcut!"ajuda.atalhos") incPushWindow(new ShortcutsWindow);
+    if (incMenuShortcut!"fisica.simular") incTogglePhysics();
+    if (incMenuShortcut!"fisica.reiniciar") incActivePuppet().resetDrivers();
+    if (incEditMode() != EditMode.VertexEdit && incMenuShortcut!"ver.enquadrar") incFocusCamera(incActivePuppet().root);
+    if (incEditMode() == EditMode.ModelEdit && incMenuShortcut!"rig.novo_parametro") incParameterAddDefault();
+
+    if (!incCanEditNodes()) return;
+    if (incMenuShortcut!"editar.recortar") incCutSelectedNodes();
+    if (incMenuShortcut!"editar.copiar") incCopySelectedNodes();
+    if (incMenuShortcut!"editar.colar") incPasteNodes();
+    if (incMenuShortcut!"editar.duplicar") incDuplicateSelectedNodes();
+    if (incMenuShortcut!"editar.excluir") incDeleteSelectedNodes();
+}
+
+/// File menu
+void menuFile() {
+    if (incMenuEntry!"arquivo.novo"()) {
+        incNewProjectAsk();
+    }
+    if (incMenuEntry!"arquivo.abrir"()) {
+        incFileOpen();
+    }
+
+    string[] prevProjects = incGetPrevProjects();
+    AutosaveRecord[] prevAutosaves = incGetPrevAutosaves();
+    if (incBeginSubmenu!"arquivo.recentes"(prevProjects.length > 0)) {
+        foreach(project; prevProjects) {
+            if (igMenuItem(project.baseName.toStringz, "", false, true)) {
+                incOpenProject(project);
+            }
+            incTooltip(project);
+        }
+        igEndMenu();
+    }
+    if (incBeginSubmenu!"arquivo.autosalvos"(prevAutosaves.length > 0)) {
+        foreach(saveRecord; prevAutosaves) {
+            auto autosavePath = saveRecord.autosavePath.baseName.toStringz;
+            if (igMenuItem(autosavePath, "", false, true)) {
+                incOpenProject(
+                    saveRecord.mainsavePath,
+                    saveRecord.autosavePath
+                );
+            }
+            incTooltip(saveRecord.autosavePath);
+        }
+        igEndMenu();
+    }
+    igSeparator();
+    if (incMenuEntry!"arquivo.salvar"()) {
+        incFileSave();
+    }
+    if (incMenuEntry!"arquivo.salvar_como"()) {
+        incFileSaveAs();
+    }
+    igSeparator();
+    if (igBeginMenu(__("Import"), true)) {
+        if (incMenuEntry!"arquivo.importar_psd"()) {
+            incPopWelcomeWindow();
+            incImportShowPSDDialog();
+        }
+        incTooltip(_("Import a standard Photoshop PSD file."));
+        if (incMenuEntry!"arquivo.importar_kra"()) {
+            incPopWelcomeWindow();
+            incImportShowKRADialog();
+        }
+        incTooltip(_("Import a standard Krita KRA file."));
+        if (incMenuEntry!"arquivo.importar_inp"()) {
+            const TFD_Filter[] filters = [
+                { ["*.inp"], "Inochi2D Puppet (*.inp)" }
+            ];
+
+            string file = incShowOpenDialog(filters, _("Import..."));
+            if (file) {
+                incImportINP(file);
+            }
+        }
+        incTooltip(_("Import existing puppet file, editing options limited"));
+        if (incMenuEntry!"arquivo.importar_pasta"()) {
+            string folder = incShowOpenFolderDialog(_("Select a Folder..."));
+            if (folder) {
+                incImportFolder(folder);
+            }
+        }
+        incTooltip(_("Supports PNGs, TGAs and JPEGs."));
+        igEndMenu();
+    }
+    if (igBeginMenu(__("Merge"), true)) {
+        if (incMenuEntry!"arquivo.mesclar_psd"()) {
+            const TFD_Filter[] filters = [
+                { ["*.psd"], "Photoshop Document (*.psd)" }
+            ];
+
+            string file = incShowOpenDialog(filters, _("Import..."));
+            if (file) {
+                incPopWelcomeWindow();
+                incPushWindow(new PSDMergeWindow(file));
+            }
+        }
+        incTooltip(_("Merge layers from Photoshop document"));
+        if (incMenuEntry!"arquivo.mesclar_kra"()) {
+            const TFD_Filter[] filters = [
+                { ["*.kra"], "Krita Document (*.kra)" }
+            ];
+
+            string file = incShowOpenDialog(filters, _("Import..."));
+            if (file) {
+                incPopWelcomeWindow();
+                incPushWindow(new KRAMergeWindow(file));
+            }
+        }
+        incTooltip(_("Merge layers from Krita document"));
+        if (incMenuEntry!"arquivo.mesclar_imagens"()) {
+            const TFD_Filter[] filters = [
+                { ["*.png"], "Portable Network Graphics (*.png)" },
+                { ["*.jpeg", "*.jpg"], "JPEG Image (*.jpeg)" },
+                { ["*.tga"], "TARGA Graphics (*.tga)" }
+            ];
+
+            string path = incShowImportDialog(filters, _("Import..."), true);
+            if (path) {
+                try {
+                    incCreatePartsFromFiles(path.split("|"));
+                } catch (Exception ex) {
+                    incDialog(__("Error"), ex.msg);
+                }
+            }
+        }
+        incTooltip(_("Merges (adds) selected image files to project"));
+        igEndMenu();
+    }
+    igSeparator();
+    if (incMenuEntry!"arquivo.fechar"()) {
+        incCloseProjectAsk();
+    }
+    igSeparator();
+    if (incMenuEntry!"arquivo.config"()) {
+        incOpenSettings();
+    }
+    // Opens the directory where configuration resides in the user's file browser.
+    if (incMenuEntry!"arquivo.pasta_config"()) {
+        incOpenLink(incGetAppConfigPath());
+    }
+    igSeparator();
+    if (incMenuEntry!"arquivo.sair"()) {
+        incExitSaveAsk();
+    }
+}
+
+/// Edit menu
+void menuEdit() {
+    if (incMenuEntry!"editar.desfazer"(incActionCanUndo())) {
+        incActionUndo();
+    }
+    if (incMenuEntry!"editar.refazer"(incActionCanRedo())) {
+        incActionRedo();
+    }
+    igSeparator();
+    bool hasSelection = incHasNodeSelection();
+    if (incMenuEntry!"editar.recortar"(hasSelection)) {
+        incCutSelectedNodes();
+    }
+    if (incMenuEntry!"editar.copiar"(hasSelection)) {
+        incCopySelectedNodes();
+    }
+    if (incMenuEntry!"editar.colar"(incCanPasteNodes())) {
+        incPasteNodes();
+    }
+    if (incMenuEntry!"editar.duplicar"(hasSelection)) {
+        incDuplicateSelectedNodes();
+    }
+    if (incMenuEntry!"editar.excluir"(hasSelection)) {
+        incDeleteSelectedNodes();
+    }
+    igSeparator();
+    if (incMenuEntry!"editar.selecionar_tudo"(incCanEditNodes())) {
+        incSelectAll();
+    }
+    if (incMenuEntry!"editar.limpar_selecao"(hasSelection)) {
+        incUnselectNodes();
+    }
+}
+
+/// View menu
+void menuView() {
+    if (incBeginSubmenu!"ver.paineis"()) {
+        foreach(panel; incPanels) {
+
+            // Skip panels that'll always be visible
+            if (panel.alwaysVisible) continue;
+
+            if (!panel.isActive()) igBeginDisabled();
+
+            // Show menu item for panel
+            if(igMenuItem(panel.displayNameC, null, panel.visible, true)) {
+                panel.visible = !panel.visible;
+                incSettingsSet(panel.name~".visible", panel.visible);
+            }
+
+            if (!panel.isActive()) {
+                igEndDisabled();
+                incTooltip(_("Panel is not visible in current edit mode."));
+            }
+        }
+        igEndMenu();
+    }
+    if (incMenuEntry!"ver.resetar_layout"()) {
+        incSetDefaultLayout();
+    }
+    igSeparator();
+    if (incMenuEntry!"ver.enquadrar"(incEditMode() != EditMode.VertexEdit)) {
+        incFocusCamera(incActivePuppet().root);
+    }
+    igSeparator();
+    if (incMenuEntry!"ver.captura"()) {
+        const TFD_Filter[] filters = [
+            { ["*.png"], "PNG Image (*.png)" }
+        ];
+
+        string filename = incShowSaveDialog(filters, "", _("Save Screenshot..."));
+        if (filename) {
+            string file = filename.setExtension("png");
+
+            // Dump viewport to RGBA byte array
+            int width, height;
+            inGetViewport(width, height);
+            Texture outTexture = new Texture(null, width, height);
+
+            // Texture data
+            inSetClearColor(0, 0, 0, 0);
+            inBeginScene();
+                incActivePuppet().update();
+                incActivePuppet().draw();
+            inEndScene();
+            ubyte[] textureData = new ubyte[inViewportDataLength()];
+            inDumpViewport(textureData);
+            inTexUnPremuliply(textureData);
+            incResetClearColor();
+            
+            // Write to texture
+            outTexture.setData(textureData);
+
+            outTexture.save(file);
+        }
+    }
+    incTooltip(_("Saves screenshot as PNG of the editor framebuffer."));
+    if (incMenuEntry!"ver.estatisticas"(true, incShowStatsForNerds)) {
+        incShowStatsForNerds = !incShowStatsForNerds;
+        incSettingsSet("NerdStats", incShowStatsForNerds);
+    }
+    debug {
+        igSeparator();
+        if (incBeginSubmenu!"ver.depuracao"()) {
+            if(igMenuItem(__("Style Editor"), "", dbgShowStyleEditor, true)) dbgShowStyleEditor = !dbgShowStyleEditor;
+            if(igMenuItem(__("ImGui Debugger"), "", dbgShowDebugger, true)) dbgShowDebugger = !dbgShowDebugger;
+            if(igMenuItem(__("ImGui Metrics"), "", dbgShowMetrics, true)) dbgShowMetrics = !dbgShowMetrics;
+            if(igMenuItem(__("ImGui Stack Tool"), "", dbgShowStackTool, true)) dbgShowStackTool = !dbgShowStackTool;
+            igEndMenu();
+        }
+    }
+}
+
+/// Model menu
+void menuModel() {
+    import creator.utils.repair : incAttemptRepairPuppet, incRegenerateNodeIDs, incPremultTextures;
+
+    // The mesh editor drops its history when it closes, these couldn't be undone after that.
+    bool canRepair = incEditMode() != EditMode.VertexEdit;
+
+    if (igBeginMenu(__("Textures"), true)) {
+        if (incMenuEntry!"modelo.premultiplicar"(canRepair)) {
+            incPremultTextures(incActivePuppet());
+        }
+        incTooltip(_("Premultiplies textures by their alpha component.\n\nOnly use this if your textures look garbled after importing files from an older version of Inochi Creator."));
+        if (incMenuEntry!"modelo.sangrar"(canRepair)) {
+            incRebleedTextures();
+        }
+        incTooltip(_("Causes color to bleed out in to fully transparent pixels, this solves outlines on straight alpha compositing.\n\nOnly use this if your game engine can't use premultiplied alpha."));
+        if (incMenuEntry!"modelo.mipmaps"()) {
+            incRegenerateMipmaps();
+        }
+        incTooltip(_("Regenerates the puppet's mipmaps."));
+        igEndMenu();
+    }
+    if (incMenuEntry!"modelo.nomes_camadas"()) {
+        auto parts = incActivePuppet().getAllParts();
+        foreach(ref part; parts) {
+            auto expart = cast(ExPart)part;
+            if (expart) {
+                expart.layerPath = "/"~part.name;
+            }
+        }
+    }
+    incTooltip(_("Generates fake layer info based on node names"));
+    if (incMenuEntry!"modelo.importar_dados_session"()) {
+        const TFD_Filter[] filters = [
+            { ["*.inp"], "Inochi2D Puppet (*.inp)" }
+        ];
+
+        if (string path = incShowImportDialog(filters, _("Import..."))) {
+            Puppet p = inLoadPuppet!ExPuppet(path);
+            bool imported = false;
+
+            if ("com.inochi2d.inochi-session.bindings" in p.extData) {
+                incActivePuppet().extData["com.inochi2d.inochi-session.bindings"] = p.extData["com.inochi2d.inochi-session.bindings"].dup;
+                imported = true;
+            }
+
+            if ("com.inochi2d.inochi-session.animations" in p.extData) {
+                incActivePuppet().extData["com.inochi2d.inochi-session.animations"] = p.extData["com.inochi2d.inochi-session.animations"].dup;
+                imported = true;
+            }
+            
+            if(imported){
+                incSetStatus(_("Successfully overwrote Inochi Session tracking data..."));
+            } else {
+                incDialog(__("Error"), _("There was no Inochi Session data to import!"));
+            }
+
+            destroy!false(p);
+        }
+    }
+    incTooltip(_("Imports tracking data from an exported Inochi2D model which has been set up in Inochi Session."));
+    igSeparator();
+    if (igBeginMenu(__("Puppet Recovery"), true)) {
+        if (incMenuEntry!"modelo.reparar"(canRepair)) {
+            incAttemptRepairPuppet(incActivePuppet());
+        }
+        incTooltip(_("Attempts all the recovery and repair methods below on the currently loaded model"));
+        if (incMenuEntry!"modelo.regenerar_ids"(canRepair)) {
+            incRegenerateNodeIDs(incActivePuppet().root);
+        }
+        incTooltip(_("Regenerates all the unique IDs for the model"));
+        igEndMenu();
+    }
+}
+
+/// Rig menu
+void menuRig() {
+    if (incBeginSubmenu!"rig.novo_parametro"(incEditMode() == EditMode.ModelEdit)) {
+        incParameterAddMenu(incMenuItemOf!"rig.novo_parametro".shortcut);
+        igEndMenu();
+    }
+    if (incMenuEntry!"rig.zerar_parametros"(incActivePuppet().parameters.length > 0)) {
+        foreach(ref parameter; incActivePuppet().parameters) {
+            parameter.value = parameter.defaults;
+        }
+    }
+    igSeparator();
+    if (incMenuEntry!"rig.pares"()) {
+        incPushWindow(new FlipPairWindow());
+    }
+}
+
+/// Physics menu
+void menuPhysics() {
+    if (incMenuEntry!"fisica.simular"(true, incActivePuppet().enableDrivers)) {
+        incTogglePhysics();
+    }
+    if (incMenuEntry!"fisica.reiniciar"()) {
+        incActivePuppet().resetDrivers();
+    }
+}
+
+/// Animation menu
+void menuAnimation() {
+    bool canEdit = incAnimationCanEdit();
+    if (incMenuEntry!"animacao.tocar"(canEdit)) {
+        incAnimationTogglePlay();
+    }
+    if (incMenuEntry!"animacao.quadro_anterior"(canEdit)) {
+        incAnimationStep(-1);
+    }
+    if (incMenuEntry!"animacao.proximo_quadro"(canEdit)) {
+        incAnimationStep(1);
+    }
+    igSeparator();
+    if (incMenuEntry!"animacao.chave"(canEdit)) {
+        incAnimationKeyframeAddAll();
+    }
+    if (incMenuEntry!"animacao.remover_chave"(canEdit)) {
+        incAnimationKeyframeRemoveAll();
+    }
+    igSeparator();
+    if (incMenuEntry!"animacao.nova"(incEditMode() != EditMode.VertexEdit)) {
+        incSetEditMode(EditMode.AnimEdit);
+        incPushWindow(new EditAnimationWindow());
+    }
+}
+
+/// Export menu
+void menuExport() {
+    if (incMenuEntry!"exp.inp"()) {
+        exportPuppet();
+    }
+    if (igBeginMenu(__("Image"), true)) {
+        if (incMenuEntry!"exp.png"()) {
+            const TFD_Filter[] filters = [
+                { ["*.png"], "Portable Network Graphics (*.png)" }
+            ];
+
+            string file = incShowSaveDialog(filters, "", _("Export..."));
+            if (file) incPushWindow(new ImageExportWindow(file.setExtension("png")));
+        }
+        if (incMenuEntry!"exp.jpeg"()) {
+            const TFD_Filter[] filters = [
+                { ["*.jpeg", "*.jpg"], "JPEG Image (*.jpeg)" }
+            ];
+
+            string file = incShowSaveDialog(filters, "", _("Export..."));
+            if (file) incPushWindow(new ImageExportWindow(file.setExtension("jpeg")));
+        }
+        if (incMenuEntry!"exp.tga"()) {
+            const TFD_Filter[] filters = [
+                { ["*.tga"], "TARGA Graphics (*.tga)" }
+            ];
+
+            string file = incShowSaveDialog(filters, "", _("Export..."));
+            if (file) incPushWindow(new ImageExportWindow(file.setExtension("tga")));
+        }
+        igEndMenu();
+    }
+    if (incMenuEntry!"exp.video"(incVideoCanExport())) {
+        const TFD_Filter[] filters = [
+            { ["*.mp4"], "H.264 Video (*.mp4)" },
+            { ["*.avi"], "AVI Video (*.avi)" },
+            { ["*.webm"], "WebM Video (*.webm)" },
+            { ["*.png"], "PNG Sequence (*.png)" }
+        ];
+
+        string file = incShowSaveDialog(filters, "", _("Export..."));
+        if (file) {
+
+            // Fallback to .mp4
+            if (!extension(file)) file = file.setExtension("mp4");
+            incPushWindow(new VideoExportWindow(file));
+        }
+    }
+}
+
+/// Help menu
+void menuHelp() {
+    if (incMenuEntry!"ajuda.documentacao"()) {
+        incOpenLink("https://github.com/Inochi2D/inochi-creator/wiki");
+    }
+    if (incMenuEntry!"ajuda.doc_inochi2d"()) {
+        incOpenLink("https://github.com/Inochi2D/inochi2d/wiki");
+    }
+    if (incMenuEntry!"ajuda.atalhos"()) {
+        incPushWindow(new ShortcutsWindow);
+    }
+    igSeparator();
+    static if (INC_BUG_REPORT_URI.length > 0) {
+        if (incMenuEntry!"ajuda.bug"()) {
+            incOpenLink(INC_BUG_REPORT_URI);
+        }
+    }
+    static if (INC_FEATURE_REQ_URI.length > 0) {
+        if (incMenuEntry!"ajuda.ideia"()) {
+            incOpenLink(INC_FEATURE_REQ_URI);
+        }
+    }
+    if (incMenuEntry!"ajuda.sobre"()) {
+        incPushWindow(new AboutWindow);
+    }
 }

@@ -2976,3 +2976,63 @@ msgstr ""
 #: source/creator/windows/welcome.d:355
 msgid "Inochi Creator Start"
 msgstr ""
+
+#: source/creator/widgets/mainmenu.d
+msgid "Model"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Rig"
+msgstr ""
+
+#: source/creator/widgets/mainmenu.d
+msgid "Physics"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Select All"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Clear Selection"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Frame Model"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "New Parameter"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Play / Pause"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Previous Frame"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Next Frame"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Remove Keyframe"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Keyboard Shortcuts"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Space"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Left Arrow"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Right Arrow"
+msgstr ""

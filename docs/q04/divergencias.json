@@ -40,10 +40,10 @@
    "origem": "A02 SAVE-01; commit ceec86f"
   },
   "source/creator/package.d": {
-   "sha256": "293bcb559a76665b7477b2b8798aefa5ef2307908160592a509d8fcb4541945e",
-   "linhas": 19,
-   "motivo": "incSaveProject devolve bool e só troca o caminho ativo e a lista de recentes depois de gravar de fato.",
-   "origem": "A02 SAVE-01; commit ceec86f"
+   "sha256": "10c025783d2f068aa86d6b53fb922faee5a9564f8b9ed0c9498ff71ba764b2d5",
+   "linhas": 108,
+   "motivo": "incSaveProject devolve bool e só troca o caminho ativo e a lista de recentes depois de gravar de fato. B02: ações da animação em funções, para o menu usar; K e Shift+K criam e removem keyframe.",
+   "origem": "A02 SAVE-01; commit ceec86f; B02"
   },
   "source/creator/panels/tracking.d": {
    "sha256": "a5b479f4d808b735431dc1ffdf0de493ae7854ec8f7e9f0fe9cf9f6ef1bf1fa4",
@@ -64,16 +64,16 @@
    "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
   },
   "source/creator/config.d": {
-   "sha256": "f2ea1b295068862fcac7868d0d51b78e4b59c5fd33bf4ac4d7e7d4381218c9d8",
-   "linhas": 17,
-   "motivo": "Nome do programa (INC_APP_NAME), troca do nome nos textos traduzidos (incAppText), banner sem artista e sem links de doação do upstream.",
-   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
+   "sha256": "15d1df51843150ea9314ec048a6411275b9024f481a43209a6966264da169858",
+   "linhas": 28,
+   "motivo": "Nome do programa (INC_APP_NAME), troca do nome nos textos traduzidos (incAppText), banner sem artista e sem links de doação do upstream. B02: links de relato, sugestão e Discord vazios (itens escondidos) e página do projeto do fork.",
+   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026); B02"
   },
   "source/creator/core/package.d": {
-   "sha256": "e2a8f22a546d20b4b9846f6e2ff7045d2e2f02505197c991379f20b399615859",
-   "linhas": 17,
-   "motivo": "Título da janela, ícone, logo do menu e desenho do Sobre em res/marca/.",
-   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
+   "sha256": "914ffaa56d7a0100d7a5b02e5a5d37cd7826fb4f21aaf8538d8068b654e77bc2",
+   "linhas": 19,
+   "motivo": "Título da janela, ícone, logo do menu e desenho do Sobre em res/marca/. B02: Ctrl+Y também refaz.",
+   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026); B02"
   },
   "source/creator/utils/crashdump.d": {
    "sha256": "5cb06a62a3ba5e961daae43f748676aa11f01fc5b46d42dbfe54511ff97cbe99",
@@ -110,6 +110,66 @@
    "linhas": 30,
    "motivo": "Tela inicial com o banner e o logo de res/marca/, sem o nome da artista do banner antigo.",
    "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
+  },
+  "source/creator/actions/node.d": {
+   "sha256": "2ba3074b0d369356d55f3c62dc2b7a9405ed5f58608359533595a9fc11b787ca",
+   "linhas": 25,
+   "motivo": "recursiveDuplicate copia malha, máscaras e lista de texturas em vez de dividir com o original, guarda o caminho de camada e a malha do MeshGroup e pula câmera; excluir vários nós soma as máscaras apagadas no mesmo grupo.",
+   "origem": "B02 (plano, fase B)"
+  },
+  "source/creator/actions/nodeclip.d": {
+   "sha256": "d0bcec77f76f22025b7c7015b3a49cf0c863a2335cb95421292e6dfe14c2576a",
+   "linhas": 161,
+   "motivo": "Módulo novo: recortar, copiar, colar, duplicar e excluir nós, com desfazer.",
+   "origem": "B02 (plano, fase B)"
+  },
+  "source/creator/actions/package.d": {
+   "sha256": "0e6f26a3bd09203e6a1a1694a469471cdc2e4b3462c1e6e2917343db08283e1d",
+   "linhas": 1,
+   "motivo": "Importa o módulo nodeclip.",
+   "origem": "B02 (plano, fase B)"
+  },
+  "source/creator/core/input.d": {
+   "sha256": "98c60251ff1b42da1214c275a1fe40b627a0c36f660bbf610b029535f167aa91",
+   "linhas": 5,
+   "motivo": "Teclas Espaço, Delete, Esc, vírgula e barra para os atalhos do menu.",
+   "origem": "B02 (plano, fase B)"
+  },
+  "source/creator/panels/parameters.d": {
+   "sha256": "4c1e974f73be77130ab249105c9f85e9ea104c46b4752e7e1c373ef015a2a8a8",
+   "linhas": 57,
+   "motivo": "Os itens de criar parâmetro foram para widgets/parametermenu.d, usado também pelo menu principal.",
+   "origem": "B02 (plano, fase B)"
+  },
+  "source/creator/widgets/mainmenu.d": {
+   "sha256": "81231157b3a561a11935fee900e525ec39da8bad78d61aa2f67b76a2a3eb281f",
+   "linhas": 804,
+   "motivo": "Menus do mapa docs/ui/menus.json (Arquivo, Editar, Ver, Modelo, Rig, Física, Animação, Exportar e Ajuda), com os atalhos lidos da tabela de menuitems.d.",
+   "origem": "B02 (plano, fase B)"
+  },
+  "source/creator/widgets/menuitems.d": {
+   "sha256": "6fe7abb00fe66a4f370f3d597f47e53f529284a2acd438e755cb1419f36196a5",
+   "linhas": 114,
+   "motivo": "Módulo novo: tabela única com nome e atalho de cada item de menu.",
+   "origem": "B02 (plano, fase B)"
+  },
+  "source/creator/widgets/parametermenu.d": {
+   "sha256": "d893966f4c7d46ecf5fe87106e495629a2bfd1f3aacce410cbe6b09264fd890d",
+   "linhas": 77,
+   "motivo": "Módulo novo: itens de criar parâmetro tirados de panels/parameters.d, sem mudar o que fazem.",
+   "origem": "B02 (plano, fase B)"
+  },
+  "source/creator/windows/package.d": {
+   "sha256": "168e044b7c86d95e05a7020356fc8f41bdfd23c16f03c7a717aa865f2b958b27",
+   "linhas": 1,
+   "motivo": "Importa a janela de atalhos.",
+   "origem": "B02 (plano, fase B)"
+  },
+  "source/creator/windows/shortcuts.d": {
+   "sha256": "2b017098d594b10966cf96a5bb63ca7502206f3c0748a2c8c9b47797ce018190",
+   "linhas": 62,
+   "motivo": "Módulo novo: janela com a lista de atalhos de teclado.",
+   "origem": "B02 (plano, fase B)"
   }
  }
 }

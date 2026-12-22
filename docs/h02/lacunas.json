@@ -5,7 +5,7 @@
  "lacunas": [
   {
    "id": "so-parametro-generico",
-   "arquivo": "source/creator/panels/parameters.d",
+   "arquivo": "source/creator/widgets/parametermenu.d",
    "trecho": "if (igMenuItem(__(\"Add Mouth Shape\"), \"\", false, true)) {",
    "operacao": "O menu de parâmetros só cria parâmetros genéricos (1D 0..1, 1D -1..1, 2D, Mouth Shape) chamados 'Param #n'. Não olha as camadas, não sabe o que o modelo já tem e não impede criar dois parâmetros para a mesma coisa.",
    "prioridade": "alta",

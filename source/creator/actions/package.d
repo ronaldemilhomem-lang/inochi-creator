@@ -6,6 +6,7 @@
 */
 module creator.actions;
 public import creator.actions.node;
+public import creator.actions.nodeclip;
 public import creator.actions.parameter;
 public import creator.actions.binding;
 public import creator.actions.mesheditor;
