@@ -159,7 +159,7 @@ version (InAutomation):
 
 import creator;
 import creator.core : incExit;
-import creator.core.actionstack : incActionCanRedo, incActionCanUndo, incActionHistory, incActionIndex, incActionRedo, incActionUndo;
+import creator.core.actionstack : incActionCanRedo, incActionCanUndo, incActionHistory, incActionIndex, incActionPush, incActionRedo, incActionUndo;
 import creator.io.inpexport : IncINPExportSettings, IncINPPreviewInfo, incINPExport, incINPExportGenPreview;
 import creator.viewport.common.automesh : AutoMeshProcessor, ContourAutoMeshProcessor, GridAutoMeshProcessor;
 import creator.viewport.common.mesh : IncMesh;
