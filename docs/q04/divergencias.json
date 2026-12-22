@@ -122,6 +122,12 @@
    "linhas": 6,
    "motivo": "Mesclagem é um passo no histórico; a textura antiga não é mais liberada na hora.",
    "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+  },
+  "source/creator/actions/node.d": {
+   "sha256": "d626d11a21548ad48f15dea88ed5cde5c03d6f197814cbc75ef063e4c0eb86b6",
+   "linhas": 4,
+   "motivo": "Mudanças de valor só se juntam no histórico quando são do mesmo valor; antes, mover dois nós em seguida virava um passo só.",
+   "origem": "Pedido do dono em 22/12/2026 (falha do desfazer achada nas lacunas da B05)"
   }
  }
 }

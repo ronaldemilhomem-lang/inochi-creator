@@ -161,6 +161,9 @@ def casos(pasta: Path) -> list[dict]:
         e("mistura", "Cara", valor="Multiply"), e("mistura", "Cara", valor="Screen"),
         e("mistura", "Composto", valor="Multiply"),
         e("textura", "Cara", slot="Emissive"), e("textura", "Olho", slot="Albedo", arquivo=str(pasta / "troca.tga")),
+        # nós diferentes, e campos com o mesmo nome no mesmo nó, são passos separados
+        e("arrastar", "Cara", campo="posicao", valor=6), e("arrastar", "Olho", campo="posicao", valor=-9),
+        e("arrastar", "Olho", campo="malha", valor=3),
         e("propagar", "Composto", valor=False),
         e("visivel", "Cara", valor=False), e("visivel", "Malha", valor=False), e("visivel", "Malha", valor=True),
         e("centralizar", "Malha"), e("centralizar", "Corpo"),

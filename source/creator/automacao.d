@@ -1737,6 +1737,16 @@ private void editar(JSONValue passo, ref JSONValue r) {
             incActivePuppet().populateTextureSlots();
             acao.push();
             break;
+        case "arrastar":
+            // três avanços do mesmo campo, como o arraste do Inspector: um passo só no histórico
+            float* x = passo["campo"].str == "malha" ? &(cast(Drawable) no).getMesh().origin.vector[0]
+                : &no.localTransform.translation.vector[0];
+            immutable inicio = *x;
+            foreach (i; 1 .. 4) {
+                *x = inicio + i * cast(float) numero(passo["valor"]) / 3;
+                incActionPush(new NodeValueChangeAction!(Node, float)("X", no, inicio, *x, x));
+            }
+            break;
         case "propagar":
             incSetPropagateMeshGroup(cast(Composite) no, passo["valor"].boolean);
             break;

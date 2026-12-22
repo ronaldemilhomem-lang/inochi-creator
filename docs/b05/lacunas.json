@@ -10,14 +10,6 @@
  },
  "lacunas": [
   {
-   "id": "mescla-entre-nos",
-   "arquivo": "source/creator/actions/node.d",
-   "trecho": "return (otherChange !is null && otherChange.getName() == this.getName());",
-   "operacao": "Mudar a posição X de um nó e, em seguida, a de outro vira um passo só: o Ctrl+Z volta apenas o primeiro e o refazer dá ao primeiro o valor do segundo. Reproduzido no editor em 22/12/2026.",
-   "prioridade": "alta",
-   "proposta": "comparar também o nó (e o endereço do valor) antes de mesclar"
-  },
-  {
    "id": "cores-e-opacidade",
    "arquivo": "source/creator/panels/inspector.d",
    "trecho": "igSliderFloat(\"###Opacity\", &node.opacity, 0, 1f, \"%0.2f\");",
@@ -48,6 +40,14 @@
    "operacao": "Gerar informação de camadas falsa não entra no histórico. Visto no código, não reproduzido.",
    "prioridade": "baixa",
    "proposta": "guardar o layerPath antigo de cada parte"
+  },
+  {
+   "id": "mescla-entre-parametros",
+   "arquivo": "source/creator/actions/parameter.d",
+   "trecho": "return (otherChange !is null && this.name == otherChange.name);",
+   "operacao": "As ações de limite de parâmetro (e as de valor de vínculo, em binding.d) também juntam pelo nome: mudar o mesmo campo de dois parâmetros em seguida pode virar um passo só. Visto no código, não reproduzido.",
+   "prioridade": "média",
+   "proposta": "comparar também o parâmetro ou vínculo antes de juntar"
   }
  ],
  "corrigidas": [
@@ -122,6 +122,12 @@
    "prioridade": "média",
    "operacao": "Reparo completo e regenerar IDs",
    "correcao": "NodeIDsAction no reparo completo, em regenerar IDs e em verificar INP"
+  },
+  {
+   "id": "mescla-entre-nos",
+   "prioridade": "alta",
+   "operacao": "Mudar a posição X de um nó e, em seguida, a de outro vira um passo só: o Ctrl+Z volta apenas o primeiro e o refazer dá ao primeiro o valor do segundo. Reproduzido no editor em 22/12/2026.",
+   "correcao": "NodeValueChangeAction só junta mudanças do mesmo valor (mesmo endereço); vale também para posição e origem da malha do mesmo nó, que têm o mesmo nome"
   }
  ]
 }

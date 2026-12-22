@@ -524,10 +524,13 @@ public:
 
     /**
         Gets whether this node can merge with an other
+
+        Names repeat between nodes, and even within one node (translation and mesh offset
+        are both "X"), so only changes to the very same value may merge.
     */
     bool canMerge(Action other) {
         TSelf otherChange = cast(TSelf) other;
-        return (otherChange !is null && otherChange.getName() == this.getName());
+        return (otherChange !is null && otherChange.valuePtr is this.valuePtr);
     }
 }
 

@@ -33,11 +33,15 @@ O que mudou está em `corrigidas` de `docs/b05/lacunas.json`. As ações novas f
 - as ferramentas de textura e de reparo ficam desligadas enquanto a malha está em edição, porque ali o
   histórico é outro.
 
+Também corrigido, achado no caminho e reproduzido no editor antigo: mexer na posição de um nó e
+depois na de outro virava um passo só; o Ctrl+Z voltava só o primeiro, e o refazer dava a ele o valor do
+segundo. Agora só se juntam mudanças do mesmo valor.
+
 ## Como foi testado
 
-`tools/b05_editor.py testar` (passo no CI, Windows) faz 22 edições em sequência no editor de
+`tools/b05_editor.py testar` (passo no CI, Windows) faz 25 edições em sequência no editor de
 automação, desfaz todas e refaz todas, salvando a cada passo, e compara o projeto salvo (JSON e
-texturas) com o do mesmo ponto na ida. No Linux, 22 de 22 desfizeram e refizeram igual. Os mesmos
+texturas) com o do mesmo ponto na ida. No Linux, 25 de 25 desfizeram e refizeram igual. Os mesmos
 casos foram repetidos com cliques e teclado de verdade, comparando também com o resultado do editor
 antigo: só mudam os IDs, que são sorteados. Na Aka (modelo grande), o histórico cortou as ações antigas ao
 passar de 512 MB.
@@ -47,8 +51,8 @@ passar de 512 MB.
 `tools/b05_desfazer.py` (passo no CI) confere que cada trecho citado ainda existe. Achados durante a
 correção e **não corrigidos** aqui:
 
-- **mexer na posição de um nó e depois na de outro vira um passo só** (alta, reproduzido): o Ctrl+Z
-  volta só o primeiro, e o refazer dá a ele o valor do segundo;
+- limites de parâmetros e valores de vínculos ainda se juntam pelo nome, como os nós antes (visto no
+  código, não reproduzido);
 - cores, emissão, opacidade e limiar; máscaras do composite; área da câmera; informação de camadas
   falsa: vistos no código, não reproduzidos.
 
