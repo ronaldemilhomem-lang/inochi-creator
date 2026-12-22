@@ -35,6 +35,14 @@
    "proposta": "nome temporário único e apagado no erro"
   },
   {
+   "id": "autosave-mensagem",
+   "arquivo": "source/creator/package.d",
+   "trecho": "incSetStatus(_(\"%s saved successfully.\").format(currProjectPath));",
+   "operacao": "O autossalvamento mostra \"projeto salvo\" com o caminho do projeto principal, que não foi salvo, e um erro do autossalvamento abre uma janela de erro no meio do trabalho.",
+   "prioridade": "baixa",
+   "proposta": "mensagem própria do autossalvamento; erro vai para a faixa de aviso (U07)"
+  },
+  {
    "id": "congela",
    "arquivo": "source/creator/package.d",
    "trecho": "incActivePuppet().populateTextureSlots();",
@@ -52,11 +60,6 @@
   {
    "id": "autosave-lock-sem-sucesso",
    "operacao": "O arquivo de trava (que avisa \"há autossalvamento mais novo\") é criado mesmo se o autossalvamento falhou.",
-   "correcao": "incAutosaveProject (creator.io.autosave), 22/12/2026"
-  },
-  {
-   "id": "autosave-mensagem",
-   "operacao": "O autossalvamento mostra \"projeto salvo\" com o caminho do projeto principal, que não foi salvo, e um erro do autossalvamento abre uma janela de erro no meio do trabalho.",
    "correcao": "incAutosaveProject (creator.io.autosave), 22/12/2026"
   }
  ]
