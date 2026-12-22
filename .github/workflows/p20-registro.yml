@@ -40,3 +40,6 @@ jobs:
           python-version: '3.13.17'
       - run: python -m unittest discover -s tests/foundation -p test_p20_registro.py -v
       - run: python tools/p20_registro.py --output build/p20.json
+      - name: Comparar arquivos internos do Pose Full
+        if: runner.os == 'Linux' && github.event_name != 'pull_request'
+        run: python tools/p20_pose.py
