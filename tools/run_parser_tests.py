@@ -21,6 +21,7 @@ def main():
     command = [compiler, "-unittest", "-main", "-boundscheck=on", f"-of={executable}",
                "source/creator/io/codeclist.d"]
     report = {"command": command, "editor_build": False}
+    command.append("source/creator/io/ffmpegpath.d")
     build = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=120)
     report["build_exit_code"] = build.returncode
     logs = build.stdout + build.stderr

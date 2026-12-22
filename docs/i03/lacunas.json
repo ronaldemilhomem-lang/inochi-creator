@@ -7,7 +7,7 @@
    "id": "escuta-em-toda-rede",
    "arquivo": "source/creator/viewport/test/package.d",
    "trecho": "incTestSetAdaptorOption(\"osf_bind_ip\", incSettingsGet(\"osf_bind_ip\", \"0.0.0.0\"));",
-   "operacao": "OpenSeeFace e VMC escutam em 0.0.0.0 por padrão: a porta fica aberta em toda placa de rede do PC, inclusive numa rede pública. Qualquer aparelho que alcance o PC mexe no avatar.",
+   "operacao": "(Só em compilação experimental hoje; ver docs/j05/lacunas.json.) OpenSeeFace e VMC escutam em 0.0.0.0 por padrão: a porta fica aberta em toda placa de rede do PC, inclusive numa rede pública. Qualquer aparelho que alcance o PC mexe no avatar.",
    "prioridade": "alta",
    "proposta": "escutar só na placa da rede do celular (tools/i03_celular.conferir_ip devolve qual), e só depois do consentimento"
   },
@@ -15,7 +15,7 @@
    "id": "ip-do-celular-nao-confere-nada",
    "arquivo": "source/creator/panels/tracking.d",
    "trecho": "incTooltip(_(\"The IP Address of your iPhone,\\nYou can find it in the VSeeFace Config panel in VTube Studio\"));",
-   "operacao": "O editor pede o IP do celular, mas não confere se é da rede local nem da mesma sub-rede, e o adaptador aceita pacote de qualquer IP (P14). Não há consentimento, nem aviso de que o protocolo não tem senha, nem dica quando nada chega.",
+   "operacao": "(Só em compilação experimental hoje; ver docs/j05/lacunas.json.) O editor pede o IP do celular, mas não confere se é da rede local nem da mesma sub-rede, e o adaptador aceita pacote de qualquer IP (P14). Não há consentimento, nem aviso de que o protocolo não tem senha, nem dica quando nada chega.",
    "prioridade": "alta",
    "proposta": "fluxo do tools/i03_celular: consentimento → IP conferido (local, mesma sub-rede) → esperar dados com dicas → desafio do gesto (piscar ou abrir a boca) nos dados daquele IP → pareado; revogar fecha e apaga"
   }

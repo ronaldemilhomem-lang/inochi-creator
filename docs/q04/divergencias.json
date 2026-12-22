@@ -22,10 +22,16 @@
    "origem": "A02 VIDEO-01; commit 8c74d6f"
   },
   "source/creator/io/videoexport.d": {
-   "sha256": "f8912fa7dcdd39df8886cf964911d5c38c65df7b2d59ab3abb4be9c5faf54f2d",
-   "linhas": 31,
-   "motivo": "Exportação de vídeo passa a usar o parser de codeclist.d (VIDEO-01).",
-   "origem": "A02 VIDEO-01; commit 8c74d6f"
+   "sha256": "717f11fb2baac47cc82229d95e4000fb523e9e80a842d2ffffc9d3203cd1c0d9",
+   "linhas": 43,
+   "motivo": "Exportação de vídeo usa o parser de codeclist.d (VIDEO-01) e abre o FFmpeg pelo caminho completo (ffmpegpath.d).",
+   "origem": "A02 VIDEO-01; commit 8c74d6f; J05, pedido do dono em 22/12/2026"
+  },
+  "source/creator/io/ffmpegpath.d": {
+   "sha256": "e1f844ca1bf9b8040d57bcfe8841c2ef611d16922990c3d135a493c360182683",
+   "linhas": 101,
+   "motivo": "Módulo novo: acha o FFmpeg sem procurar na pasta atual, com testes.",
+   "origem": "J05, pedido do dono em 22/12/2026"
   },
   "source/creator/io/package.d": {
    "sha256": "3e9d78c7be0f185220526a7e33eb52c7054c81b4d82a953a8753b24e4e5f96f6",

@@ -14,7 +14,7 @@
   {
    "id": "ffmpeg-qualquer-do-path",
    "arquivo": "source/creator/io/videoexport.d",
-   "trecho": "\"ffmpeg\", ",
+   "trecho": "ffmpegPath, ",
    "operacao": "Usa o FFmpeg que estiver no PATH, com qualquer codec que ele tiver (inclusive H.264/GPL) e opções livres digitadas pela pessoa. O codec e a licença do arquivo exportado dependem da máquina.",
    "prioridade": "alta",
    "proposta": "só o FFmpeg 7.1.5 do perfil LGPL aprovado na P20, codec mpeg4; H.264 recusado com o motivo até a E02"
