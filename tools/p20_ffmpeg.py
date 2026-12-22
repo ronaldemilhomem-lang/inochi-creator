@@ -1,0 +1,85 @@
+"""P20: auditar a compilação Windows da receita da P18."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+BUILD = ROOT / "build"
+SOURCE = "ffmpeg-7.1.5.tar.xz"
+SHA = "de668509caf9e35e3cd162473441fdb29538c6d96ed080292b3cf9e6fc5d558f"
+RECIPE = "3543fc9ded3124404abd97bbcd2fc45f510a46242f6d815d91b606069c1b677c"
+REVISION = "09cdea07c15110f0f10fe1fc0295de97251c324f"
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def verify_config(text):
+    flags = dict(re.findall(r"^#define (\w+) ([01])$", text, re.M))
+    for key, value in {"CONFIG_GPL": "0", "CONFIG_NONFREE": "0", "CONFIG_VERSION3": "0",
+                       "CONFIG_ZLIB": "1", "HAVE_X86ASM": "1"}.items():
+        if flags.get(key) != value:
+            raise ValueError(f"Configuração ausente ou divergente: {key}")
+
+
+def check_recipe(path):
+    if hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != RECIPE:
+        raise ValueError("Receita diferente da P18 revisada")
+
+
+def run(*args):
+    return subprocess.check_output(args, timeout=30, text=True, encoding="utf-8", errors="replace")
+
+
+def main():
+    pilot = BUILD / "p18/tools/p18"
+    sys.path.insert(0, str(pilot))
+    from pilot import Clip, encode, write_audio
+
+    recipe = pilot / "build_ffmpeg.sh"
+    check_recipe(recipe)
+    if digest(BUILD / SOURCE) != SHA:
+        raise ValueError("Fonte diferente da referência")
+    work = BUILD / "ffmpeg-build"
+    verify_config((work / "config.h").read_text(encoding="utf-8"))
+    report = {"commit_p18": REVISION, "fonte": SHA, "receita": RECIPE, "programas": {}}
+    out = BUILD / "p20-media"
+    out.mkdir()
+    for name in ("COPYING.LGPLv2.1", "LICENSE.md"):
+        shutil.copyfile(BUILD / "ffmpeg-7.1.5" / name, out / name)
+    shutil.copyfile(recipe, out / recipe.name)
+    for name in ("ffmpeg", "ffprobe"):
+        exe = work / (name + ".exe")
+        version = run(exe, "-version")
+        license_text = run(exe, "-hide_banner", "-L")
+        if not version.startswith(name + " version 7.1.5 ") or "Lesser General Public License" not in license_text:
+            raise ValueError(f"Identificação inesperada: {name} {version[:100]} {license_text[:200]}")
+        dlls = sorted(re.findall(r"DLL Name:\s*(\S+)", run("objdump", "-p", exe)))
+        if not dlls:
+            raise ValueError("Lista de bibliotecas vazia")
+        report["programas"][name] = {"sha256": digest(exe), "dlls": dlls}
+        (out / (name + ".txt")).write_text(version + "\n" + license_text, encoding="utf-8")
+        print(name, "DLLs", dlls, flush=True)
+    clip = Clip(128, 128, 10, 10)
+    audio = work / "audio.wav"
+    write_audio(audio, float(clip.duration))
+    palette = work / "palette.png"
+    for filename in ("palette.png", "teste.gif", "teste.mp4"):
+        target = work / filename
+        encode(work / "ffmpeg.exe", None, clip, target,
+               audio=audio if target.suffix == ".mp4" else None,
+               palette=palette if target.suffix == ".gif" else None,
+               ffprobe=work / "ffprobe.exe")
+    report["teste"] = {"formatos": ["MP4 MPEG-4 Part 2/AAC", "GIF"], "quadros": clip.frames}
+    report["avisos"] = {p.name: digest(p) for p in out.iterdir()}
+    (out / "inventario.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print("P20 mídia OK", json.dumps(report["teste"]))
+
+
+if __name__ == "__main__":
+    main()

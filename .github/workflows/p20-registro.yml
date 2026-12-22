@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - 'tools/p20_registro.py'
+      - 'tools/p20_ffmpeg.py'
       - 'tools/p20_pose.py'
       - 'tools/p20_psd.py'
       - 'tools/p20_export/**'
@@ -107,5 +108,50 @@ jobs:
         with:
           name: p20-avisos-psd-${{ matrix.os }}
           path: build/p20-notices/*.txt
+          if-no-files-found: error
+          retention-days: 14
+  midia:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 09cdea07c15110f0f10fe1fc0295de97251c324f
+          path: build/p18
+          persist-credentials: false
+          sparse-checkout: tools/p18
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13.17'
+      - run: python -c "from tools.p20_ffmpeg import check_recipe, BUILD; check_recipe(BUILD/'p18/tools/p18/build_ffmpeg.sh')"
+      - uses: msys2/setup-msys2@66cd2cce69caa17b53920067426061ca1de3a884
+        id: msys2
+        with:
+          msystem: UCRT64
+          update: true
+          install: make curl tar xz mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-nasm mingw-w64-ucrt-x86_64-zlib
+      - shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          cd build
+          curl -fL --retry 3 https://ffmpeg.org/releases/ffmpeg-7.1.5.tar.xz -o ffmpeg-7.1.5.tar.xz
+          echo 'de668509caf9e35e3cd162473441fdb29538c6d96ed080292b3cf9e6fc5d558f  ffmpeg-7.1.5.tar.xz' | sha256sum -c -
+          tar -xf ffmpeg-7.1.5.tar.xz
+          bash p18/tools/p18/build_ffmpeg.sh ffmpeg-7.1.5 ffmpeg-build
+      - shell: pwsh
+        run: |
+          $bin = Join-Path '${{ steps.msys2.outputs.msys2-location }}' 'ucrt64/bin'
+          $bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - run: python -m pip install numpy==2.3.5 Pillow==13.0.0
+      - run: python tools/p20_ffmpeg.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: p20-ffmpeg-avisos-windows
+          path: build/p20-media/
           if-no-files-found: error
           retention-days: 14
