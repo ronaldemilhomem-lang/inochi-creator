@@ -15,7 +15,6 @@ import creator.widgets.dummy;
 import creator.widgets.label : incText;
 import creator.io.autosave;
 import i18n;
-import std.path : stripExtension;
 import bindbc.imgui;
 
 class RestoreSaveWindow : Window {
@@ -59,9 +58,7 @@ protected:
             igSameLine(0, 0);
 
             if (igButton(__("Restore"), ImVec2(64, 24))) {
-                string backupDir = getAutosaveDir(projectPath.stripExtension);
-                auto entries = currentBackups(backupDir);
-                incOpenProject(projectPath, entries[$-1]);
+                incRestoreAutosave(projectPath);
                 this.close();
             }
         }

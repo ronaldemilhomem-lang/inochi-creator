@@ -57,7 +57,19 @@ troca, um desligamento pode deixar o arquivo novo vazio — lacuna `sem-gravar-n
 | a cópia automática congela a live enquanto grava | média |
 | `.swp` pela metade fica ao lado do projeto | baixa |
 
+## Correções no editor (22/12/2026, PR separado, a pedido do dono)
+
+As quatro lacunas altas e o `.swp` pela metade foram corrigidos; o texto acima descreve o editor
+**antes**. Detalhe em `corrigidas`, dentro de `docs/q10/lacunas.json`. Seguem abertas as duas médias.
+
+- Cada projeto tem a própria pasta de cópias, pelo caminho completo. As cópias feitas pela versão
+  anterior não são movidas: continuam no disco e no menu de cópias, mas a janela "Restaurar" não as oferece.
+- A cópia antiga só é apagada depois de a nova estar salva. Por isso, durante a gravação há uma cópia
+  a mais que o limite.
+- Restaurar abre a cópia mais nova; sem cópia, avisa e abre o projeto salvo.
+- Gravação que falha fecha o arquivo e apaga o `.swp`; a exportação `.inp` usa a mesma função.
+- Teste novo no editor de verdade: `tools/q10_recuperacao.py copias` (Windows e Linux).
+
 ## Falta (para a etapa real)
 
-- Corrigir as lacunas altas no editor (fase B) e rodar de novo: o achado do disco cheio sai da lista.
 - Falta de luz de verdade (desligar a VM no meio) e pendrive/rede.

@@ -45,10 +45,17 @@ void incReleaseLockfile() { ++releases; }
 void incSetStatus(string message) { }
 void incSetWindowTitle(string title) { }
 void incDialog(string title, string message) { ++errors; }
-void inWriteINPPuppet(Puppet model, string path) {
+ubyte[] inWriteINPPuppetMemory(Puppet model) {
     ++writerCalls;
-    write(path, partialWriteFailure ? "partial" : "fixture-model");
-    if (partialWriteFailure) throw new Exception("Injected serializer failure after partial write");
+    return cast(ubyte[])"fixture-model".dup;
+}
+void incWriteFileSwapped(string path, string swapPath, const(ubyte)[] data) {
+    static import safe = creator.io.safewrite;
+    if (partialWriteFailure) {
+        write(swapPath, "partial");
+        throw new Exception("Injected failure after partial write");
+    }
+    safe.incWriteFileSwapped(path, swapPath, data);
 }
 void failingCallback(Puppet model) { throw new Exception("Injected callback failure"); }
 
@@ -186,6 +193,7 @@ unittest {
         handler.onClickYes();
         assert(handler.closed == 0, "Failed final rename must not close the project");
         assert(readText(marker) == "original" && errors == 1);
+        assert(!exists(currProjectPath ~ ".swp"), "Q10: a failed save must not leave the swap file");
         assert(previousProjects.length == 0);
     });
 }
@@ -208,6 +216,21 @@ unittest {
         assert(currProjectPath == dialogPath ~ ".inx", "Remember the actual saved filename");
         assert(readText(currProjectPath) == "fixture-model");
     });
+}
+
+version(linux) unittest {
+    // Q10: a short write (full disk) fails, closes the file and keeps the original.
+    import creator.io.safewrite : incWriteFile;
+    import std.algorithm.searching : count;
+    size_t openFiles() { return dirEntries("/proc/self/fd", SpanMode.shallow).count!"true"; }
+    auto before = openFiles();
+    foreach (i; 0..8) {
+        bool failed;
+        try incWriteFile("/dev/full", new ubyte[1 << 20]);
+        catch (Exception ex) failed = true;
+        assert(failed, "writing to a full disk must fail");
+    }
+    assert(openFiles() == before, "failed writes must not leak open files");
 }
 
 unittest {

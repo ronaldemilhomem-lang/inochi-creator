@@ -2984,3 +2984,28 @@ msgstr ""
 #: source/creator/windows/welcome.d:355
 msgid "Inochi Creator Start"
 msgstr ""
+
+#: source/creator/io/autosave.d
+#, c-format
+msgid "No backup was found for this project. The last saved version was opened instead."
+msgstr ""
+
+#: source/creator/io/autosave.d
+#, c-format
+msgid "Autosave failed: %s"
+msgstr ""
+
+#: source/creator/io/modelcheck.d
+#, c-format
+msgid "The file is damaged: the mesh of \"%s\" has no valid vertices."
+msgstr ""
+
+#: source/creator/io/modelcheck.d
+#, c-format
+msgid "The file is damaged: a deformation of \"%s\" does not match its mesh."
+msgstr ""
+
+#: source/creator/package.d
+#, c-format
+msgid "These layers have an empty mesh, so their deformations were cleared:\n\n%s"
+msgstr ""
