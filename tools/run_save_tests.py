@@ -55,7 +55,7 @@ def main() -> int:
     source.write_text(generated, encoding="utf-8")
     binary = output / ("save-contract-tests.exe" if platform.system() == "Windows" else "save-contract-tests")
     command = [compiler, "-unittest", "-main", "-boundscheck=on", f"-of={binary}", str(source),
-               str(ROOT / "source/creator/io/safewrite.d")]
+               str(ROOT / "source/creator/io/safewrite.d"), str(ROOT / "source/creator/io/modeldata.d")]
     build = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, errors="replace", timeout=120)
     report = {"scope": "production save bodies, image predicate and tracking setup; serializer/UI/adaptor doubles; real filesystem",
               "editor_build": False, "command": command, "unittest_blocks": template.count("\nunittest {"),

@@ -3102,3 +3102,7 @@ msgstr "O arquivo está danificado: uma deformação de \"%s\" não combina com 
 #, c-format
 msgid "These layers have an empty mesh, so their deformations were cleared:\n\n%s"
 msgstr "Estas camadas estão com a malha vazia, então as deformações delas foram apagadas:\n\n%s"
+
+#: source/creator/package.d
+msgid "Backup copy of the project saved."
+msgstr "Cópia automática do projeto salva."

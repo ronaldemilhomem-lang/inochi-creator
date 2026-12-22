@@ -6,8 +6,8 @@
   {
    "id": "salva-sem-validar",
    "arquivo": "source/creator/package.d",
-   "trecho": "incWriteFileSwapped(finalPath, swapPath, inWriteINPPuppetMemory(incActivePuppet()));",
-   "operacao": "Salvar grava o puppet como está, sem conferir referências, pontos de eixo, grades de valores nem texturas. Um ponto de eixo repetido vira NaN na hora de animar; uma ligação para nó apagado vai para o arquivo e some no próximo abrir.",
+   "trecho": "incCheckModelData(data);",
+   "operacao": "Salvar grava o puppet como está, só com a estrutura do arquivo conferida (B06), sem conferir referências, pontos de eixo, grades de valores nem texturas. Um ponto de eixo repetido vira NaN na hora de animar; uma ligação para nó apagado vai para o arquivo e some no próximo abrir.",
    "prioridade": "alta",
    "proposta": "rodar tools/h03_estrutura.validar antes de salvar: erro bloqueia com a lista (código, onde, porquê) e opção de corrigir ou salvar mesmo assim; aviso só aparece no painel"
   },

@@ -3084,3 +3084,7 @@ msgstr ""
 #, c-format
 msgid "These layers have an empty mesh, so their deformations were cleared:\n\n%s"
 msgstr ""
+
+#: source/creator/package.d
+msgid "Backup copy of the project saved."
+msgstr ""

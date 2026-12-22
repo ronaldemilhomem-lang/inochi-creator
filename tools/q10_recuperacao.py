@@ -447,12 +447,14 @@ def conferir() -> list[str]:
     pkg = (ROOT / "source/creator/package.d").read_text(encoding="utf-8")
     ini = pkg.index("bool incSaveProject(")
     corpo = pkg[ini:pkg.index("\n}\n", ini)]
-    for need in ('string swapPath = finalPath ~ ".swp";', "incWriteFileSwapped(finalPath, swapPath, inWriteINPPuppetMemory(incActivePuppet()));",
+    for need in ('string swapPath = finalPath ~ ".swp";', "incCheckModelData(data);\n        incWriteFileSwapped(finalPath, swapPath, data, !isAutosave);",
                  "return false;"):
         if need not in corpo:
             erros.append(f"incSaveProject mudou: falta '{need}' (a Q10 supõe .swp + troca e falha sem exceção)")
     seguro = (ROOT / "source/creator/io/safewrite.d").read_text(encoding="utf-8")
-    if "incWriteFile(swapPath, data);\n    rename(swapPath, path);" not in seguro:
+    if ("incWriteFile(swapPath, data);\n    enforce(hasContent(swapPath, data)" not in seguro
+            or "if (keepPrevious) incKeepPrevious(path);\n    replaceFile(swapPath, path);" not in seguro
+            or "file.rawWrite(data);\n    syncFile(file);" not in seguro):
         erros.append("incWriteFileSwapped mudou: tem de gravar o .swp inteiro e só depois trocar")
     if "inWriteINPPuppet(" in corpo:
         erros.append("incSaveProject grava direto no projeto: morrer no meio estraga o original")

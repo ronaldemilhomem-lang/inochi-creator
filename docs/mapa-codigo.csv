@@ -5,9 +5,9 @@ Janela SDL2 e contexto OpenGL,B04,source/creator/core/package.d,incOpenWindow,19
 Docking e layout original,B03,source/creator/core/package.d,incSetDefaultLayout,661,c90445db103d54c858a057a15329f77d104a590d441043f8a22591af6da9f5d2,preservar e avaliar extensao
 Desfazer/refazer,B05,source/creator/core/actionstack.d,incActionPush,39,0046faf9726442e9e40d2e53eff34b6d9d051c52ea7325f45fecb3dacb934d6f,preservar e avaliar extensao
 Desfazer/refazer,B05,source/creator/core/actionstack.d,incActionUndo,66,0046faf9726442e9e40d2e53eff34b6d9d051c52ea7325f45fecb3dacb934d6f,preservar e avaliar extensao
-Projeto e estado editor,B06,source/creator/package.d,Project,40,0c32475bec6fff69eff954268dd53f5fc88f44d6d3717090e427d3789408a6a1,preservar e avaliar extensao
-Abertura INX,B06,source/creator/package.d,incOpenProject,214,0c32475bec6fff69eff954268dd53f5fc88f44d6d3717090e427d3789408a6a1,preservar e avaliar extensao
-Salvar INX por arquivo temporário,B06,source/creator/package.d,incSaveProject,304,0c32475bec6fff69eff954268dd53f5fc88f44d6d3717090e427d3789408a6a1,preservar e avaliar extensao
+Projeto e estado editor,B06,source/creator/package.d,Project,41,7525a74674c92a11db84e256ac89c4371e0d9228d03a4f7bdc9d7b38597fb8b0,preservar e avaliar extensao
+Abertura INX,B06,source/creator/package.d,incOpenProject,215,7525a74674c92a11db84e256ac89c4371e0d9228d03a4f7bdc9d7b38597fb8b0,preservar e avaliar extensao
+Salvar INX por arquivo temporário,B06,source/creator/package.d,incSaveProject,305,7525a74674c92a11db84e256ac89c4371e0d9228d03a4f7bdc9d7b38597fb8b0,preservar e avaliar extensao
 Confirmação ao fechar,B06,source/creator/io/save.d,CloseAskHandler,139,2dd6f65ff79013b351471a9ba91d7186c67105755947d696b5a3e1a88a47eb81,preservar e avaliar extensao
 Autosave original,B06,source/creator/io/autosave.d,incAutosaveProject,147,a064c89eff72cfd6b4df06bbace5b54dfe07a1eb171b341da7b2141ecf5ab930,preservar e avaliar extensao
 Importação PSD,C01,source/creator/io/psd.d,incImportPSD,180,e510b6404f4481ad214f50621fb6ed0befc6cded2dbfcf4f50e540e58a4b4044,preservar e avaliar extensao
@@ -20,7 +20,7 @@ Extensões do modelo,D01,source/creator/ext/package.d,ExPuppet,16,a845f4de6fbb30
 Grupos de parâmetros,H01,source/creator/ext/param.d,ExParameterGroup,11,2ae551813dd9110123616bf7c10c3e8b40732ece08bda44ca0a4ab2157cdb20c,preservar e avaliar extensao
 Timeline original,G01,source/creator/panels/timeline.d,TimelinePanel,43,4c6a18821a0844fbbf52661efd8028a44e7142abdc9c9872d56d5ddfb32e1e5c,preservar e avaliar extensao
 Lista de animações,G04,source/creator/panels/animlist.d,AnimListPanel,21,481f875a938c4949d89bb44b043f1f1b39c9536bf88f533a6094379579121808,preservar e avaliar extensao
-Controle da animação,G02,source/creator/package.d,incAnimationKeyframeAdd,831,0c32475bec6fff69eff954268dd53f5fc88f44d6d3717090e427d3789408a6a1,preservar e avaliar extensao
+Controle da animação,G02,source/creator/package.d,incAnimationKeyframeAdd,846,7525a74674c92a11db84e256ac89c4371e0d9228d03a4f7bdc9d7b38597fb8b0,preservar e avaliar extensao
 Recepção de tracking experimental,I01,source/creator/viewport/test/package.d,incTestRestartTracker,137,a75878c62f4ec3aae367f9bbfe3b8450e5faaf70d638c80d274f2885e6d17032,preservar e avaliar extensao
 Painel de tracking experimental,I02,source/creator/panels/tracking.d,TrackingPanel,23,13a7bc7da093e59b21c25fd7ba6d38e0c0e5a9c4ccd67fda018b59e65bb25a9f,preservar e avaliar extensao
 Vínculos do tracking,I01,source/creator/viewport/test/package.d,TrackingBinding,33,a75878c62f4ec3aae367f9bbfe3b8450e5faaf70d638c80d274f2885e6d17032,preservar e avaliar extensao

@@ -32,3 +32,29 @@ projeto.
 3. Teste de verdade na automação: matar o processo em pontos fixos da gravação (antes do rename,
    depois do rename, durante o autossalvamento) e conferir que o original abre e que a
    recuperação oferece a cópia certa. Disco cheio simulado com uma pasta de cota pequena (Q06/Q10).
+
+## Aplicada no editor (22/12/2026)
+
+Junta o que o PR 33 já tinha corrigido (cópias por projeto, cópia antiga só sai depois da nova,
+aviso só com cópia feita, `.swp` apagado na falha) com o que faltava. Vale sobre a proposta acima.
+
+- Antes de trocar o arquivo, o editor confere a estrutura do modelo (`io/modeldata.d`), manda gravar
+  no disco e relê o temporário. Se algo não bate, o projeto antigo fica como estava.
+- A versão anterior do projeto fica ao lado, como `<projeto>.inx.bak`. Para usá-la, basta renomear.
+  Cópias automáticas e exportações não criam `.bak`. Sem espaço ou permissão para o `.bak`, o projeto
+  é salvo mesmo assim.
+- A cópia automática tem mensagem própria, e um erro dela não abre janela.
+- O nome do temporário continua fixo, para que o salvar seguinte reaproveite um que sobrou de queda.
+- **Falta** a lacuna `congela`: salvar ainda para a janela. No container, com o editor desenhando por
+  software e outro teste rodando junto, montar a Aka levou 2,7 s e escrever o arquivo, 0,02 s. O que
+  demora é montar o modelo na memória, então gravar em segundo plano pede uma cópia do modelo.
+- O formato `.ivtproj` não entrou.
+
+### Conferido no container (Linux)
+
+- `run_save_tests.py`: `.bak` com a versão anterior, falha do `.bak`, modelo incompleto e cópia automática.
+- `q10_recuperacao.py matar`: editor morto em 10 pontos da gravação da Aka; o projeto ficou inteiro
+  (o antigo ou o novo) em todos.
+- `q10_recuperacao.py copias`, com Aka e Midori: aprovado.
+
+Não testado: queda de energia de verdade. No Windows, depende do CI.
