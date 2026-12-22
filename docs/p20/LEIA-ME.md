@@ -163,8 +163,19 @@ executou o adaptador da P17 como processo separado. A preparação copia o
 executável do Node 24.24.0, o adaptador e os módulos para uma pasta temporária.
 O adaptador roda pelo caminho absoluto, com PATH vazio, sem NODE_PATH e sem
 busca global. A preparação usa rede. No Linux, a execução do teste usa um
-espaço de rede isolado. No Windows, o teste verifica a independência do PATH
-e não verifica tentativas de conexão. O Python coordena o ensaio da P17.
+espaço de rede isolado. O Python coordena o ensaio da P17.
+
+Na [execução 51191720481](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/51191720481),
+a VM Windows Server 2022 confirmou uma conexão TCP de controle com o GitHub.
+Uma regra temporária de saída do firewall bloqueou apenas o node.exe privado.
+As sondas com o mesmo executável e endereço receberam EACCES imediatamente
+antes e depois do ensaio. A remoção da regra restabeleceu a conexão.
+A sonda não envia arquivos. Um timeout não comprova o bloqueio.
+
+A exportação, a releitura e o controle de falha passaram com a regra ativa.
+O teste demonstra que o adaptador funciona com a saída de rede bloqueada.
+Ele não monitora todas as tentativas de comunicação nem isola o editor inteiro.
+O bloqueio é aplicado somente na VM de CI do GitHub.
 
 O PSD sintético RGB8 de 8 × 8 tem três camadas raster, grupo, nome acentuado,
 camada oculta, deslocamento negativo e uma máscara de 16 pixels. O teste
