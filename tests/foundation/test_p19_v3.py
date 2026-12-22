@@ -269,6 +269,7 @@ with patch.object(b, 'tasklist_pid', return_value=123), patch.object(b.subproces
                 bench.plano_retomada(dict(self.fixture_parcial(), **{k: v}), self.fixture_parcial(), 3, 30)
         r = self.fixture_parcial()
         r["sessoes"][0]["obs_aberto"] = True
+        r["sessoes"][0]["processos"]["obs"] = {"segundos_com_amostra": 25}
         with self.assertRaises(ValueError):
             bench.plano_retomada(r, self.fixture_parcial(), 3, 30)
 
@@ -361,6 +362,43 @@ with patch.object(b, 'tasklist_pid', return_value=123), patch.object(b.subproces
         validas, aberturas = bench.plano_retomada(anterior, self.fixture_parcial(), 3, 30)
         self.assertEqual(validas, [])
         self.assertEqual(aberturas, anterior["aberturas"])
+
+    @unittest.skipUnless(importlib.util.find_spec("psutil"), "psutil necessário para coleta real")
+    def test_obs_encerrado_preserva_amostras_e_interrompe(self):
+        # O processo substituto termina logo após o primeiro checkpoint.
+        proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        try:
+            def interromper(rel):
+                proc.terminate()
+                proc.wait(timeout=10)
+
+            with patch.object(amostrador, "Pdh", side_effect=OSError("sem PDH")):
+                rel = amostrador.amostrar({"obs": proc.pid}, 5, intervalo=0.05,
+                                         checkpoint=interromper)
+            self.assertTrue(rel["parcial"])
+            self.assertIn("OBS", rel["erro"])
+            self.assertEqual(len(rel["amostras"]), 1)
+            self.assertIsNotNone(rel["amostras"][0]["obs"])
+            s = dict(self.previa(), obs_aberto=True, amostrador_parcial=True,
+                     obs_interrompido=rel["obs_interrompido"], amostrador_erro=rel["erro"])
+            self.assertIn(rel["erro"], bench.verificar_previa(s))
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait(timeout=10)
+
+    def test_obs_cobertura_diagnostico_e_retomada(self):
+        for segundos in (None, 0, 22, True, 23, 25):
+            with self.subTest(segundos=segundos):
+                r = self.fixture_parcial()
+                s = r["sessoes"][0]
+                s["obs_aberto"] = True
+                if segundos is not None:
+                    s["processos"]["obs"] = {"segundos_com_amostra": segundos}
+                completo = segundos in (23, 25)
+                self.assertEqual(bench.verificar_previa(s, segundos=25) == [], completo)
+                validas, _ = bench.plano_retomada(r, r, 3, 30)
+                self.assertEqual(validas, [s] if completo else [])
 
     def test_preflight_fail_closed(self):
         self.assertIn("FPS e latência do rastreamento", bench.verificar_previa({}))

@@ -199,7 +199,13 @@ def verificar_previa(s, exigir_gpu=True, segundos=None, camera=False):
     if exigir_gpu and (not s.get("gpu_contadores") or not numero(gpu.get("p95"), 0, 100)
                        or not numero(gpu.get("n"), minimo)):
         faltou.append("contador GPU")
-    if not s.get("obs_aberto") and not (s.get("receptor") or {}).get("quadros_novos"):
+    if s.get("obs_aberto") is True:
+        obs = (s.get("processos") or {}).get("obs")
+        if s.get("obs_interrompido") and s.get("amostrador_erro"):
+            faltou.append(s["amostrador_erro"])
+        if not isinstance(obs, dict) or not numero(obs.get("segundos_com_amostra"), minimo):
+            faltou.append("amostras insuficientes do OBS")
+    elif not (s.get("receptor") or {}).get("quadros_novos"):
         faltou.append("receptor sem quadros")
     return sorted(set(faltou))
 
@@ -382,6 +388,8 @@ def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path
             out["rastreio_stderr"] = err_r.strip()[-600:]
         out.update({"s_ate_editor_pronto": s_abrir, "editor_rc": procs["editor"].returncode, "obs_aberto": bool(obs),
                     "amostrador_rc": amostrador.returncode, "rastreio_rc": rc_r})
+        if obs:
+            out["obs_interrompido"] = amostras.get("obs_interrompido") is True
         out["amostrador_parcial"] = amostras.get("parcial") is not False
         if amostrador.returncode or amostras.get("erro") or out["amostrador_parcial"]:
             out["amostrador_erro"] = (amostras.get("erro") or

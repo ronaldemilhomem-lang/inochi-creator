@@ -158,6 +158,10 @@ def amostrar(pids: dict[str, int], segundos: float, intervalo: float = 1.0, *, c
         espera = proximo - time.monotonic()
         if espera > 0:
             time.sleep(espera)
+        if "obs" in pids and ("obs" not in procs or not procs["obs"].is_running()):
+            rel["obs_interrompido"] = True
+            rel["erro"] = "OBS encerrado ou reiniciado durante a coleta"
+            break
         proximo += intervalo
         a: dict = {"t": round(time.monotonic() - t0, 2), "cpu_pc": psutil.cpu_percent(None),
                    "mem_pc_usada_mb": round(psutil.virtual_memory().used / 2 ** 20)}
@@ -204,7 +208,7 @@ def amostrar(pids: dict[str, int], segundos: float, intervalo: float = 1.0, *, c
             break
     if pdh is not None:
         pdh.fechar()
-    return dict(rel, parcial=False)
+    return dict(rel, parcial="erro" in rel)
 
 
 def publicar(saida: Path, rel: dict):
