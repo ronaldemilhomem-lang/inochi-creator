@@ -70,10 +70,10 @@
    "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026); B02"
   },
   "source/creator/core/package.d": {
-   "sha256": "914ffaa56d7a0100d7a5b02e5a5d37cd7826fb4f21aaf8538d8068b654e77bc2",
-   "linhas": 19,
-   "motivo": "Título da janela, ícone, logo do menu e desenho do Sobre em res/marca/. B02: Ctrl+Y também refaz.",
-   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026); B02"
+   "sha256": "372c33c141ab50f80a0d8366e7bf9b19f2113b50df431157904ab90d486cf0d8",
+   "linhas": 53,
+   "motivo": "Título da janela, ícone, logo do menu e desenho do Sobre em res/marca/. B02: Ctrl+Y também refaz. B03/B04: o arranjo padrão vem de core/workspace.d.",
+   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026); B02; B04"
   },
   "source/creator/utils/crashdump.d": {
    "sha256": "5cb06a62a3ba5e961daae43f748676aa11f01fc5b46d42dbfe54511ff97cbe99",
@@ -142,16 +142,16 @@
    "origem": "B02 (plano, fase B)"
   },
   "source/creator/widgets/mainmenu.d": {
-   "sha256": "81231157b3a561a11935fee900e525ec39da8bad78d61aa2f67b76a2a3eb281f",
-   "linhas": 804,
-   "motivo": "Menus do mapa docs/ui/menus.json (Arquivo, Editar, Ver, Modelo, Rig, Física, Animação, Exportar e Ajuda), com os atalhos lidos da tabela de menuitems.d.",
-   "origem": "B02 (plano, fase B)"
+   "sha256": "5ff01a1fb9e4a03f808af45784af09378376bf32e9567b00a6dc6b340c336030",
+   "linhas": 823,
+   "motivo": "Menus do mapa docs/ui/menus.json (Arquivo, Editar, Ver, Modelo, Rig, Física, Animação, Exportar e Ajuda), com os atalhos lidos da tabela de menuitems.d. B04: submenu Área de Trabalho.",
+   "origem": "B02 (plano, fase B); B04"
   },
   "source/creator/widgets/menuitems.d": {
-   "sha256": "6fe7abb00fe66a4f370f3d597f47e53f529284a2acd438e755cb1419f36196a5",
-   "linhas": 114,
-   "motivo": "Módulo novo: tabela única com nome e atalho de cada item de menu.",
-   "origem": "B02 (plano, fase B)"
+   "sha256": "bfa2860e9daf4d464160714d0c0e53bc40c19df701081201249c520e020c38d9",
+   "linhas": 118,
+   "motivo": "Módulo novo: tabela única com nome e atalho de cada item de menu. B04: itens das áreas de trabalho.",
+   "origem": "B02 (plano, fase B); B04"
   },
   "source/creator/widgets/parametermenu.d": {
    "sha256": "d893966f4c7d46ecf5fe87106e495629a2bfd1f3aacce410cbe6b09264fd890d",
@@ -170,6 +170,24 @@
    "linhas": 62,
    "motivo": "Módulo novo: janela com a lista de atalhos de teclado.",
    "origem": "B02 (plano, fase B)"
+  },
+  "source/creator/core/workspace.d": {
+   "sha256": "51b69ab6c4054c7c5f43bc32cc50416c2c08518c9c338435e9223f90c123cf63",
+   "linhas": 200,
+   "motivo": "Módulo novo: as quatro áreas de trabalho (docs/ui/layouts.json), com arranjo e painéis guardados por área.",
+   "origem": "B03/B04 (plano, fase B)"
+  },
+  "source/creator/panels/package.d": {
+   "sha256": "ff7b868b648bd8b8a645f315abb48b337735b167c34d7ae7a27cf449ceb5002c",
+   "linhas": 22,
+   "motivo": "Cada área de trabalho lembra quais painéis estão abertos.",
+   "origem": "B03/B04 (plano, fase B)"
+  },
+  "source/creator/widgets/toolbar.d": {
+   "sha256": "68cf6426de8f5c95db40e28680e5f992c4cc5ffb98dc1906ae21937516b35fd0",
+   "linhas": 45,
+   "motivo": "Os botões de modo viram os quatro botões de área de trabalho.",
+   "origem": "B03/B04 (plano, fase B)"
   }
  }
 }

@@ -13,6 +13,7 @@ import creator.widgets.parametermenu;
 import creator.panels;
 import creator.core;
 import creator.core.input;
+import creator.core.workspace;
 import creator.utils.link;
 import creator.config;
 import creator.io.autosave;
@@ -210,6 +211,10 @@ void menuShortcuts() {
     if (incMenuShortcut!"ajuda.atalhos") incPushWindow(new ShortcutsWindow);
     if (incMenuShortcut!"fisica.simular") incTogglePhysics();
     if (incMenuShortcut!"fisica.reiniciar") incActivePuppet().resetDrivers();
+    if (incMenuShortcut!"ver.espaco_modelagem") incWorkspaceSet(Workspace.Modeling);
+    if (incMenuShortcut!"ver.espaco_rig") incWorkspaceSet(Workspace.Rigging);
+    if (incMenuShortcut!"ver.espaco_animacao") incWorkspaceSet(Workspace.Animation);
+    if (incMenuShortcut!"ver.espaco_ao_vivo") incWorkspaceSet(Workspace.Live);
     if (incEditMode() != EditMode.VertexEdit && incMenuShortcut!"ver.enquadrar") incFocusCamera(incActivePuppet().root);
     if (incEditMode() == EditMode.ModelEdit && incMenuShortcut!"rig.novo_parametro") incParameterAddDefault();
 
@@ -391,6 +396,21 @@ void menuEdit() {
 
 /// View menu
 void menuView() {
+    if (igBeginMenu(__("Workspace"), incWorkspaceCanChange())) {
+        if (incMenuEntry!"ver.espaco_modelagem"(true, incWorkspace() == Workspace.Modeling)) {
+            incWorkspaceSet(Workspace.Modeling);
+        }
+        if (incMenuEntry!"ver.espaco_rig"(true, incWorkspace() == Workspace.Rigging)) {
+            incWorkspaceSet(Workspace.Rigging);
+        }
+        if (incMenuEntry!"ver.espaco_animacao"(true, incWorkspace() == Workspace.Animation)) {
+            incWorkspaceSet(Workspace.Animation);
+        }
+        if (incMenuEntry!"ver.espaco_ao_vivo"(true, incWorkspace() == Workspace.Live)) {
+            incWorkspaceSet(Workspace.Live);
+        }
+        igEndMenu();
+    }
     if (incBeginSubmenu!"ver.paineis"()) {
         foreach(panel; incPanels) {
 
@@ -401,8 +421,7 @@ void menuView() {
 
             // Show menu item for panel
             if(igMenuItem(panel.displayNameC, null, panel.visible, true)) {
-                panel.visible = !panel.visible;
-                incSettingsSet(panel.name~".visible", panel.visible);
+                panel.setVisible(!panel.visible);
             }
 
             if (!panel.isActive()) {
@@ -591,7 +610,7 @@ void menuAnimation() {
     }
     igSeparator();
     if (incMenuEntry!"animacao.nova"(incEditMode() != EditMode.VertexEdit)) {
-        incSetEditMode(EditMode.AnimEdit);
+        incWorkspaceSet(Workspace.Animation);
         incPushWindow(new EditAnimationWindow());
     }
 }

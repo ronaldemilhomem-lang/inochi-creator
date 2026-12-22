@@ -356,49 +356,53 @@
   {
    "menu": "Ver",
    "id": "ver.espaco_modelagem",
-   "nome": "Espaço: Modelagem",
+   "nome": "Área de trabalho > Modelagem",
    "atalho": "Ctrl+1",
-   "ativo_quando": "sempre",
+   "ativo_quando": "fora da edição de malha",
    "acao": "Troca para o espaço de trabalho Modelagem (B04).",
    "origem": {
-    "tipo": "novo",
-    "etapa": "B04"
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Modeling"
    }
   },
   {
    "menu": "Ver",
    "id": "ver.espaco_rig",
-   "nome": "Espaço: Rig",
+   "nome": "Área de trabalho > Rig",
    "atalho": "Ctrl+2",
-   "ativo_quando": "sempre",
+   "ativo_quando": "fora da edição de malha",
    "acao": "Troca para o espaço Rig (B04).",
    "origem": {
-    "tipo": "novo",
-    "etapa": "B04"
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Rigging"
    }
   },
   {
    "menu": "Ver",
    "id": "ver.espaco_animacao",
-   "nome": "Espaço: Animação",
+   "nome": "Área de trabalho > Animação",
    "atalho": "Ctrl+3",
-   "ativo_quando": "sempre",
+   "ativo_quando": "fora da edição de malha",
    "acao": "Troca para o espaço Animação (B04).",
    "origem": {
-    "tipo": "novo",
-    "etapa": "B04"
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Animation"
    }
   },
   {
    "menu": "Ver",
    "id": "ver.espaco_ao_vivo",
-   "nome": "Espaço: Ao vivo",
+   "nome": "Área de trabalho > Ao vivo",
    "atalho": "Ctrl+4",
-   "ativo_quando": "sempre",
+   "ativo_quando": "fora da edição de malha",
    "acao": "Troca para o espaço Ao vivo (B04).",
    "origem": {
-    "tipo": "novo",
-    "etapa": "B04"
+    "tipo": "existente",
+    "fonte": "source/creator/widgets/menuitems.d",
+    "rotulo": "Live"
    }
   },
   {
@@ -1221,6 +1225,10 @@
   {
    "rotulo": "Style Editor",
    "motivo": "Dentro de Ver > Depuração da interface."
+  },
+  {
+   "rotulo": "Workspace",
+   "motivo": "Submenu; os itens estão em Ver > Área de trabalho."
   }
  ]
 }

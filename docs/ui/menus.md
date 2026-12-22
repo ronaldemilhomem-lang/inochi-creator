@@ -44,10 +44,10 @@ pela etapa indicada.
 
 | Item | Atalho | Ativo quando | Ação | Origem |
 |---|---|---|---|---|
-| Espaço: Modelagem | Ctrl+1 | sempre | Troca para o espaço de trabalho Modelagem (B04). | etapa B04 |
-| Espaço: Rig | Ctrl+2 | sempre | Troca para o espaço Rig (B04). | etapa B04 |
-| Espaço: Animação | Ctrl+3 | sempre | Troca para o espaço Animação (B04). | etapa B04 |
-| Espaço: Ao vivo | Ctrl+4 | sempre | Troca para o espaço Ao vivo (B04). | etapa B04 |
+| Área de trabalho > Modelagem | Ctrl+1 | fora da edição de malha | Troca para o espaço de trabalho Modelagem (B04). | editor: Modeling |
+| Área de trabalho > Rig | Ctrl+2 | fora da edição de malha | Troca para o espaço Rig (B04). | editor: Rigging |
+| Área de trabalho > Animação | Ctrl+3 | fora da edição de malha | Troca para o espaço Animação (B04). | editor: Animation |
+| Área de trabalho > Ao vivo | Ctrl+4 | fora da edição de malha | Troca para o espaço Ao vivo (B04). | editor: Live |
 | Painéis | — | sempre | Submenu que liga e desliga cada painel (lista gerada dos painéis registrados). | editor: Panels |
 | Restaurar layout | — | sempre | Volta os painéis ao layout padrão do espaço atual (B03). | editor: Reset Layout |
 | Enquadrar modelo | F | fora da edição de malha | Centraliza e ajusta o zoom no modelo. | editor: Frame Model |
@@ -168,3 +168,4 @@ pela etapa indicada.
 | Physics | Nome do menu (vira Física). |
 | Animation | Nome do menu (vira Animação). |
 | Style Editor | Dentro de Ver > Depuração da interface. |
+| Workspace | Submenu; os itens estão em Ver > Área de trabalho. |

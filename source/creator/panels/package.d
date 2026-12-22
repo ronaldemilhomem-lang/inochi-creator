@@ -27,6 +27,14 @@ private:
     bool drewContents;
     bool wasVisible;
 
+    // Every workspace remembers its own panels
+    string visibleKey;
+
+    void saveVisibility() {
+        wasVisible = visible;
+        if (visibleKey) incSettingsSet(visibleKey, visible);
+    }
+
 protected:
     ImVec2 panelSpace;
     abstract void onUpdate();
@@ -41,7 +49,7 @@ protected:
 
         // Handle panel visibility settings save for closing tabs
         // and skipping content draw
-        if (wasVisible != visible) incSettingsSet(name~".visible", visible);
+        if (wasVisible != visible) saveVisibility();
         if (!drewContents) return;
 
         // Setup debug state and such.
@@ -88,13 +96,26 @@ public:
 
         // Workaround for the fact that panels are initialized in shared static this
         this.displayName_ = _(this.displayName_);
-        if (incSettingsCanGet(this.name_~".visible")) {
-            visible = incSettingsGet!bool(this.name_~".visible");
-            wasVisible = visible;
-        }
 
         windowID = "%s###%s".format(displayName_, name_).toStringz;
         displayNamePtr = displayName_.toStringz;
+    }
+
+    /**
+        Shows or hides the panel in the current workspace
+    */
+    final void setVisible(bool value) {
+        visible = value;
+        saveVisibility();
+    }
+
+    /**
+        Loads the visibility the panel has in a workspace
+    */
+    final void setWorkspace(string workspace, bool default_) {
+        visibleKey = "%s.visible.%s".format(name_, workspace);
+        visible = incSettingsGet(visibleKey, default_);
+        wasVisible = visible;
     }
 
     final string name() {

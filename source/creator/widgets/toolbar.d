@@ -8,9 +8,11 @@ module creator.widgets.toolbar;
 import creator.viewport;
 import creator.widgets;
 import creator.core;
+import creator.core.workspace;
 import creator.windows;
 import creator;
 import i18n;
+import std.string : toStringz;
 
 void incToolbar() {
     auto flags = 
@@ -80,33 +82,32 @@ void incToolbar() {
                     igEndDisabled();
                 igPopStyleVar(2);
 
-                // Render mode switch buttons
-                ImVec2 avail;
-                igGetContentRegionAvail(&avail);
-                debug(InExperimental) igDummy(ImVec2(avail.x-(32*3), 0));
-                else igDummy(ImVec2(avail.x-(32*2), 0));
-                igPushStyleVar(ImGuiStyleVar.FramePadding, ImVec2(0, 0));
-                igPushStyleVar(ImGuiStyleVar.FrameRounding, 0);
-                    igPushStyleVar(ImGuiStyleVar.ItemSpacing, ImVec2(0, 0));
-                        if(incEditMode != EditMode.VertexEdit) {
-                            if (incButtonColored("", ImVec2(32, 32), incEditMode == EditMode.ModelEdit ? ImVec4.init : ImVec4(0.6f, 0.6f, 0.6f, 1f))) {
-                                incSetEditMode(EditMode.ModelEdit);
-                            }
-                            incTooltip(_("Edit Puppet"));
+                // Render the workspaces, on the right
+                if (incWorkspaceCanChange()) {
+                    string[4] names = [_("Modeling"), _("Rigging"), _("Animation"), _("Live")];
+                    float[4] widths;
+                    float total = 0;
+                    foreach(i, name; names) {
+                        widths[i] = incMeasureString(name).x+24;
+                        total += widths[i];
+                    }
 
-                            if (incButtonColored("", ImVec2(32, 32), incEditMode == EditMode.AnimEdit ? ImVec4.init : ImVec4(0.6f, 0.6f, 0.6f, 1f))) {
-                                incSetEditMode(EditMode.AnimEdit);
-                            }
-                            incTooltip(_("Edit Animation"));
-                            debug(InExperimental) {
-                                if (incButtonColored("", ImVec2(32, 32), incEditMode == EditMode.ModelTest ? ImVec4.init : ImVec4(0.6f, 0.6f, 0.6f, 1f))) {
-                                    incSetEditMode(EditMode.ModelTest);
+                    ImVec2 avail;
+                    igGetContentRegionAvail(&avail);
+                    igPushStyleVar(ImGuiStyleVar.FramePadding, ImVec2(0, 0));
+                    igPushStyleVar(ImGuiStyleVar.FrameRounding, 0);
+                    igPushStyleVar(ImGuiStyleVar.ItemSpacing, ImVec2(0, 0));
+                        igDummy(ImVec2(avail.x-total, 0));
+                        igBeginDisabled(incWelcomeWindowOnTop());
+                            foreach(i, name; names) {
+                                bool active = incWorkspace() == i;
+                                if (incButtonColored(name.toStringz, ImVec2(widths[i], 32), active ? ImVec4.init : ImVec4(0.6f, 0.6f, 0.6f, 1f))) {
+                                    incWorkspaceSet(cast(Workspace)i);
                                 }
-                                incTooltip(_("Test Puppet"));
                             }
-                        }
-                    igPopStyleVar();
-                igPopStyleVar(2);
+                        igEndDisabled();
+                    igPopStyleVar(3);
+                }
 
                 igEndMenuBar();
             } else {

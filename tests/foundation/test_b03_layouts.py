@@ -1,4 +1,4 @@
-"""B03/B04 (rascunho): layouts dos quatro espaços seguem a U04 e cobrem todos os painéis do editor."""
+"""B03/B04: layouts dos quatro espaços seguem a U04 e cobrem todos os painéis do editor."""
 import json
 from pathlib import Path
 import sys
@@ -27,6 +27,10 @@ class Layouts(unittest.TestCase):
         self.assertTrue(any("sem lugar" in e for e in m.conferir(d)))
         d = doc(); d["espacos"]["rig"]["ocultos"].append("Fantasma")
         self.assertTrue(any("não existe" in e for e in m.conferir(d)))
+
+    def test_editor_igual_ao_mapa(self):
+        d = doc(); d["espacos"]["rig"]["arvore"]["fracao"] = 0.2
+        self.assertTrue(any("diferente da do mapa" in e for e in m.conferir(d)))
 
     def test_regras_u04(self):
         d = doc(); arv = d["espacos"]["modelagem"]["arvore"]
