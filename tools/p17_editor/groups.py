@@ -58,7 +58,8 @@ def colored_pair(kind):
         return make_psd([part("Background", Image.new("RGBA", blue.size, (40,40,40,255)))], side, side)
     attenuated = kind == "deep-attenuated"
     blocked = kind == "deep-blocked"
-    sibling = kind == "deep-sibling" or blocked
+    stack = kind == "deep-stack"
+    sibling = kind == "deep-sibling" or blocked or stack
     above = kind == "deep-above"
     multi = kind == "deep-multi" or sibling or above
     flat_multi = kind == "multi"
@@ -232,8 +233,11 @@ def colored_pair(kind):
                         record[record.index(b"8BIMnorm")+8] = 128
                     return bytes(record), channels
                 extra_piece = [part("Sibling", green)] if sibling else []
+                if stack:
+                    extra_piece.append(part("Mid", Image.new("RGBA", blue.size, (0,0,255,128))))
+                    extra_piece.append(part("Near", Image.new("RGBA", blue.size, (255,0,0,64))))
                 if blocked:
-                    extra_piece.append(part("Second", blue))
+                    extra_piece.extend([divider, part("Second", blue), folder_tag("Nested")])
                 layers = [*extra_piece, divider, divider, lower, folder_tag("Detail"), moving, folder_tag("Front")]
                 if above:
                     stripe = Image.new("RGBA", blue.size)
@@ -686,7 +690,7 @@ def check_groups(root, exe):
         for label in ("again", "both"):
             if not np.array_equal(original, frame(root/(case+"-"+label+".rgba"))):
                 raise RuntimeError("Divergência ao reabrir ou restaurar os subgrupos.")
-        if case == "deep-sibling":
+        if case in ("deep-sibling", "deep-stack"):
             for name in ("Back", "Group"):
                 base = "/Outer/"+name
                 if not {base+"/Sibling", base+"/Front/Máscara PSD"} <= set(nodes):
@@ -695,13 +699,25 @@ def check_groups(root, exe):
             # Green behind half-strength blue/red, then the outer 128 fade.
             blue, red = [0,64,64,128], [64,64,0,128]
             green, yellow = [0,128,0,128], [64,128,0,128]
+            if case == "deep-stack":
+                for name in ("Back", "Group"):
+                    base = "/Outer/"+name
+                    if not {base+"/Near", base+"/Mid"} <= set(nodes):
+                        raise RuntimeError("Camadas de fundo perdidas ao salvar.")
+                # Independent source-over reference in PSD order.
+                def expected(piece):
+                    bg = np.array([0., 255., 0.])
+                    for color, alpha in [([0,0,255],128), ([255,0,0],64), (piece,128)]:
+                        bg = bg*(1-alpha/255) + np.array(color)*(alpha/255)
+                    return [*np.rint(bg*128/255).astype(int), 128]
+                blue, red, green, yellow = map(expected, ([0,0,255], [255,0,0], [0,255,0], [255,255,0]))
             errors = []
             for label, left, right in [("", blue, red), ("-again", blue, red),
                     ("-front", blue, red), ("-hidden", blue, green),
                     ("-back", yellow, green), ("-reset", blue, green), ("-both", blue, red)]:
                 img = frame(root/(case+label+".rgba"))
                 samples = img[h//2, [w//2-120,w//2+120]]
-                print("behind-check", label, samples.tolist(), flush=True)
+                print("behind-check", case, label, samples.tolist(), flush=True)
                 errors.append(int(np.max(np.abs(samples-[left,right]))))
             if max(errors) > 2:
                 raise RuntimeError("Fundo independente alterado pela opacidade da pasta.")
@@ -1014,6 +1030,7 @@ def check_groups(root, exe):
     soft["multi_opacity"] = check_independent("deep-multi")
     soft["sibling_fade"] = check_independent("deep-above")
     soft["behind"] = check_independent("deep-sibling")
+    soft["stack"] = check_independent("deep-stack")
     blocked = "deep-blocked"
     (root/(blocked+".psd")).write_bytes(colored_pair(blocked))
     if not all(r["ok"] for r in execute(blocked+"-import", [load(blocked), save(blocked)])):

@@ -41,7 +41,8 @@ class IncPSDLayer {
 
     @serdeIgnore
     int index;
-    bool drawBehind;
+    @serdeIgnore
+    size_t behindRank;
 
     @serdeIgnore
     IncPSDLayer parent;
@@ -542,14 +543,16 @@ private bool singleRaster(IncPSDLayer group) {
 }
 
 // The isolated surface is initially clear. Draw the folder, fade it,
-// then place a single normal raster behind the accumulated result.
+// then insert normal rasters from nearest to farthest behind it.
 private bool canDrawBehind(IncPSDLayer layer) {
-    if (layer.children.length != 2 || !layer.psdLayerRef.layerMask.length ||
+    if (layer.children.length < 2 || !layer.psdLayerRef.layerMask.length ||
         layer.psdLayerRef.layerMask[0].defaultColor) return false;
-    auto front = layer.children[0], back = layer.children[1];
-    return front.isLayerGroup && !front.psdLayerRef.layerMask.length &&
-        front.psdLayerRef.opacity != 255 && !singleRaster(front) &&
-        !back.isLayerGroup && back.blendMode == BlendMode.Normal;
+    auto front = layer.children[0];
+    if (!front.isLayerGroup || front.psdLayerRef.layerMask.length ||
+        front.psdLayerRef.opacity == 255 || singleRaster(front)) return false;
+    foreach (back; layer.children[1 .. $])
+        if (back.isLayerGroup || back.blendMode != BlendMode.Normal) return false;
+    return true;
 }
 
 // Composite scans through ordinary nodes and sorts descendant pieces by
@@ -959,8 +962,10 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                          parents[$-1].coverage.length && !parents[$-1].rect.defaultColor &&
                          (cast(Composite)n) !is null &&
                          (layer.parent.children[$-1] is layer || canDrawBehind(layer.parent))) {
-                    if (layer.parent.children[$-1] !is layer)
-                        layer.parent.children[$-1].drawBehind = true;
+                    if (layer.parent.children[$-1] !is layer) {
+                        foreach (i, back; layer.parent.children[1 .. $])
+                            back.behindRank = i + 1;
+                    }
                     // The group slot follows its children and precedes every
                     // sibling. The enclosing composite isolates the background.
                     plane.rect = parents[$-1].rect;
@@ -1053,7 +1058,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
 
                 part.enabled = shown && visible;
                 part.opacity = (cast(float)layer.psdLayerRef.opacity)/255;
-                part.blendingMode = layer.drawBehind ? BlendMode.DestinationOver : layer.blendMode;
+                part.blendingMode = layer.behindRank ? BlendMode.DestinationOver : layer.blendMode;
 
                 if (parents.length && parents[$-1].pieceOpacity)
                     part.opacity = part.opacity * (parents[$-1].opacity / 255.0f);
@@ -1076,9 +1081,11 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
             if (child) {
                 if (layer.isLayerGroup) child.enabled = shown && visible;
                 child.name = layer.name;
-                // The half-slot is between the folder fade and the parent mask.
-                child.zSort = layer.drawBehind
-                    ? -cast(float)layer.parent.children[0].index - 0.5f
+                // Reserve the interval immediately after the fade, before
+                // the parent mask. Rank one is the nearest background.
+                child.zSort = layer.behindRank
+                    ? -cast(float)layer.parent.children[0].index -
+                      cast(float)layer.behindRank / layer.parent.children.length
                     : -cast(float)layer.index;
                 child.reparent(n, 0);
             }
