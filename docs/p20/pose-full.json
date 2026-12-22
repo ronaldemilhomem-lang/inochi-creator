@@ -1,0 +1,17 @@
+{
+ "1": {
+  "membros": {
+   "pose_detector.tflite": "04f5a96483f8ce5913f8730ad2aa0c4c999c80a4b75653bc0e4712de18e104b2",
+   "pose_landmarks_detector.tflite": "82be6d591b9dad7d29fe21dc9fd892bf8b9602c458fb05209283de8282a0c488"
+  },
+  "sha256": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1"
+ },
+ "iguais": true,
+ "latest": {
+  "membros": {
+   "pose_detector.tflite": "04f5a96483f8ce5913f8730ad2aa0c4c999c80a4b75653bc0e4712de18e104b2",
+   "pose_landmarks_detector.tflite": "82be6d591b9dad7d29fe21dc9fd892bf8b9602c458fb05209283de8282a0c488"
+  },
+  "sha256": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad"
+ }
+}

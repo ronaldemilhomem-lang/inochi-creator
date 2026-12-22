@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - 'tools/p20_registro.py'
+      - 'tools/p20_pose.py'
       - 'tests/foundation/test_p20_registro.py'
       - 'docs/p20/**'
       - 'docs/licencas/**'
@@ -41,5 +42,5 @@ jobs:
       - run: python -m unittest discover -s tests/foundation -p test_p20_registro.py -v
       - run: python tools/p20_registro.py --output build/p20.json
       - name: Comparar arquivos internos do Pose Full
-        if: runner.os == 'Linux' && github.event_name != 'pull_request'
+        if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch'
         run: python tools/p20_pose.py

@@ -185,6 +185,50 @@ class Candidatas(unittest.TestCase):
         self.assertTrue(any("G0 aprovado com candidatas" in e for e in self.erros(reg)))
 
 
+class PoseFull(unittest.TestCase):
+    def setUp(self):
+        self.rel = p.resolver(ROOT, "docs/p20/pose-full.json")
+        self.hashes = [self.rel[k]["sha256"] for k in ("1", "latest")]
+
+    def test_membro_alterado_apesar_do_resumo(self):
+        for pacote in ("1", "latest"):
+            for nome in self.rel[pacote]["membros"]:
+                with patch.dict(self.rel[pacote]["membros"], {nome: "0" * 64}):
+                    self.assertFalse(p.pose_equivalente(self.rel, *self.hashes))
+
+    def test_sem_evidencia_ou_pacotes_invertidos(self):
+        for rel in (None, {}, dict(self.rel, iguais=False)):
+            self.assertFalse(p.pose_equivalente(rel, *self.hashes))
+        self.assertFalse(p.pose_equivalente(self.rel, *reversed(self.hashes)))
+
+    def test_membros_ausentes_ou_extras_nos_dois_pacotes(self):
+        for pacote in ("1", "latest"):
+            self.rel[pacote]["membros"]["extra"] = "c" * 64
+        self.assertFalse(p.pose_equivalente(self.rel, *self.hashes))
+        for pacote in ("1", "latest"):
+            self.rel[pacote]["membros"].clear()
+        self.assertFalse(p.pose_equivalente(self.rel, *self.hashes))
+
+    def test_container_diferente_com_modelos_iguais(self):
+        import io
+        import hashlib
+        import zipfile
+        import p20_pose
+        registros = []
+        for comentario in (b"um", b"dois"):
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w") as z:
+                z.comment = comentario
+                for nome in sorted(p20_pose.MEMBROS):
+                    z.writestr(nome, nome.encode())
+            dados = buf.getvalue()
+            with self.assertRaises(ValueError):
+                p20_pose.resumir(dados, "0" * 64)
+            registros.append(p20_pose.resumir(dados, hashlib.sha256(dados).hexdigest()))
+        self.assertNotEqual(registros[0]["sha256"], registros[1]["sha256"])
+        self.assertEqual(registros[0]["membros"], registros[1]["membros"])
+
+
 class PortaoG0(unittest.TestCase):
     def conferir(self, reg=None):
         return p.conferir(registro=reg or registro())
@@ -198,7 +242,7 @@ class PortaoG0(unittest.TestCase):
         for info in reg["etapas"].values():
             info["estado"] = "concluida"
         for d in reg["dependencias"]:
-            if d["decisao"] == "candidata" or d["id"] == "mediapipe-pose-maos":
+            if d["decisao"] == "candidata":
                 d["decisao"] = "alternativa"
                 d["motivo"] = "fixture de fechamento, não decisão real"
             if d.get("portao_pendencia") == "antes_g0":
@@ -209,7 +253,7 @@ class PortaoG0(unittest.TestCase):
     def test_rascunho_real_bloqueado_e_cpu_preservada(self):
         r = self.conferir()
         self.assertEqual(r["erros"], [])
-        self.assertEqual(len(r["bloqueios_g0"]), 5)
+        self.assertEqual(len(r["bloqueios_g0"]), 4)
         self.assertEqual(r["pendencias_posteriores"]["spout2"]["etapa"], "I06")
         self.assertFalse(r["pronto_para_g0"])
         self.assertEqual(r["sbom_base"]["dub_conferidas"], 38)
@@ -234,10 +278,10 @@ class PortaoG0(unittest.TestCase):
             dep(reg, "spout2")["etapa_resolucao"] = "P19"
             self.assertTrue(any("depende da P20" in e for e in self.conferir(reg)["erros"]))
 
-    def test_rosto_auditoria_e_pose_bloqueada(self):
+    def test_auditoria_de_rosto_e_pose(self):
         r = self.conferir()
         self.assertEqual(r["pendencias_posteriores"]["mediapipe-face"]["etapa"], "J05")
-        self.assertIn("mediapipe-pose-maos", r["bloqueios_g0"])
+        self.assertEqual(r["pendencias_posteriores"]["mediapipe-pose-maos"]["etapa"], "J05")
 
     def test_ficha_facial_incompleta_ou_trocada(self):
         for campo, valor in (("spdx", "MIT"), ("url", "https://example.org"), ("sha256_publicado", "a" * 64)):
@@ -249,7 +293,7 @@ class PortaoG0(unittest.TestCase):
     def test_pose_full_divergente_nao_pode_ser_adiada(self):
         reg = registro()
         d = dep(reg, "mediapipe-pose-maos")
-        d.update(portao_pendencia="depois_g0", etapa_resolucao="J05")
+        d["fichas_modelos"]["pose_full.task"]["sha256_publicado"] = "c" * 64
         self.assertTrue(any("pose_full.task" in e for e in self.conferir(reg)["erros"]))
 
     def test_pose_full_nao_encobre_falha_em_maos_ou_lite(self):

@@ -315,8 +315,8 @@
    "obrigacoes": "cartões dos modelos e Apache-2.0",
    "plano_b": "pose full no lugar da lite; sem mãos",
    "entra_em": "I04",
-   "pendencia": "Confirmar a cobertura da variante pose Full da P12. O SHA-256 difere do cartão consultado. Pose Lite e mãos conferidas. Manter auditoria final em J05.",
-   "portao_pendencia": "antes_g0",
+   "pendencia": "Auditar os modelos efetivamente distribuídos, os cartões, a licença e os avisos aplicáveis em J05.",
+   "portao_pendencia": "depois_g0",
    "fichas_modelos": {
     "pose_lite.task": {
      "url": "https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Lite",
@@ -333,7 +333,8 @@
      "spdx": "Apache-2.0",
      "sha256_publicado": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad"
     }
-   }
+   },
+   "etapa_resolucao": "J05"
   },
   {
    "id": "makehuman-base",

@@ -426,6 +426,22 @@ def conferir_dependencia(raiz: Path, d: dict, pol: dict, etapas_plano: dict) -> 
     return erros
 
 
+def pose_equivalente(rel, p12, publicado):
+    """Confere os dois pacotes e cada componente, sem confiar só no resumo."""
+    if not isinstance(rel, dict) or rel.get("iguais") is not True:
+        return False
+    for chave, sha in (("1", p12), ("latest", publicado)):
+        pacote = rel.get(chave)
+        if not isinstance(pacote, dict) or pacote.get("sha256") != sha:
+            return False
+        membros = pacote.get("membros")
+        if not isinstance(membros, dict) or set(membros) != {"pose_detector.tflite", "pose_landmarks_detector.tflite"}:
+            return False
+        if not all(isinstance(v, str) and SHA256.fullmatch(v) for v in membros.values()):
+            return False
+    return rel["1"]["membros"] == rel["latest"]["membros"]
+
+
 def conferir_fichas(raiz: Path, d: dict) -> list[str]:
     """Mantém divergências de versão visíveis até a revisão da evidência."""
     nomes = {
@@ -455,9 +471,15 @@ def conferir_fichas(raiz: Path, d: dict) -> list[str]:
         origem = arquivos.get(nome) if isinstance(arquivos, dict) else None
         if not isinstance(origem, dict) or not origem.get("sha256"):
             erros.append(f"{ident}: modelo ausente na origem para {nome}")
+        elif nome == "pose_full.task":
+            try:
+                rel = resolver(raiz, "docs/p20/pose-full.json")
+            except (KeyError, OSError, ValueError):
+                rel = None
+            if not pose_equivalente(rel, origem["sha256"], ficha["sha256_publicado"]):
+                erros.append(f"{ident}: equivalência não comprovada para {nome}")
         elif origem["sha256"] != ficha["sha256_publicado"]:
-            if nome != "pose_full.task" or d.get("portao_pendencia") != "antes_g0" or not d.get("pendencia"):
-                erros.append(f"{ident}: SHA-256 da ficha diverge para {nome} sem bloqueio previsto")
+            erros.append(f"{ident}: SHA-256 da ficha diverge para {nome}")
     return erros
 
 

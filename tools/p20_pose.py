@@ -46,4 +46,8 @@ def comparar():
 
 
 if __name__ == "__main__":
-    print(json.dumps(comparar(), sort_keys=True))
+    resultado = comparar()
+    print(json.dumps(resultado, sort_keys=True))
+    salvo = json.loads((ROOT / "docs/p20/pose-full.json").read_text(encoding="utf-8"))
+    if not resultado["iguais"] or resultado != salvo:
+        raise SystemExit("A comparação não confirma a evidência salva.")
