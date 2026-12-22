@@ -57,6 +57,9 @@ core e, sem ele, mostrar uma mensagem clara de OpenGL insuficiente antes de comp
 agora exige que padrão, 3.3 e os dois "sem extensão" abram, e que abaixo de 3.3 o editor recuse
 sem cair nem travar.
 
+**Corrigido em 22/12/2026:** o editor pede 3.3 e, sem ele, mostra um aviso traduzido que manda
+atualizar o driver. O CI agora exige esse aviso nos perfis abaixo de 3.3.
+
 ## 3. Placas para a etapa real
 
 `docs/q11/matriz.json`: Intel UHD Gen9, Intel UHD Gen12 (o notebook do dono), Iris Xe/Arc, Radeon

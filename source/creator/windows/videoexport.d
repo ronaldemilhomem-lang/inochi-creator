@@ -18,22 +18,28 @@ import i18n;
 import inmath;
 import inochi2d;
 import creator.io.videoexport;
+import creator.io.exporttiming;
 import inochi2d.core.animation.player;
 
 private {
     float acc = 0;
     float forcedTimestep = 1;
+    bool exporting = false;
 
     double exportDeltaTime() {
         return acc;
     }
 
+    /// Gives the clock back to the editor, has to run however the export ended.
     void incEndExportVideo() {
+        if (!exporting) return;
+        exporting = false;
         inSetTimingFunc(() { return igGetTime(); });
         incActivePuppet().resetDrivers();
     }
 
     void incBeginExportVideo(float timestep) {
+        exporting = true;
         acc = 0;
         forcedTimestep = timestep;
         inSetTimingFunc(&exportDeltaTime);
@@ -61,7 +67,6 @@ private:
     AnimationPlayer player;
     AnimationPlaybackRef playback;
     int framerate = -1;
-    float lengthFactor = 1;
     float frametime = 0;
     int loops = 0;
 
@@ -148,6 +153,7 @@ protected:
                 incDialog("ENCODE_ERROR", __("Error"), "FFMPEG Encoding Error:\n"~vctx.errors());
                 vctx.end();
                 vctx = null;
+                incEndExportVideo();
             }
         }
 
@@ -239,22 +245,19 @@ protected:
 
                     loops = clamp(loops, 1, int.max);
 
-                    frametime = playback.animation.timestep;
-                    lengthFactor = 1;
-                    if (framerate >= 1 && framerate != playback.fps) {
-                        lengthFactor = framerate/playback.fps;
-                        frametime = 1.0/framerate;
-                    }
-
-                    int beginLen = cast(int)ceil(cast(float)playback.loopPointBegin*lengthFactor);
-                    int endLen = cast(int)ceil((cast(float)playback.animation.length-cast(float)playback.loopPointEnd)*lengthFactor);
-                    int loopLen = cast(int)ceil((cast(float)playback.loopPointEnd-cast(float)playback.loopPointBegin)*lengthFactor);
-
-                    int realLength = beginLen+(loopLen*loops)+endLen;
+                    ExportTiming timing = incExportTiming(
+                        playback.animation.timestep, 
+                        playback.animation.length, 
+                        playback.loopPointBegin, 
+                        playback.loopPointEnd, 
+                        loops, 
+                        framerate
+                    );
+                    frametime = timing.frametime;
 
                     VideoExportSettings settings;
-                    settings.frames = cast(int)(realLength);
-                    settings.framerate = framerate < 1 ? playback.fps : framerate;
+                    settings.frames = timing.frames;
+                    settings.framerate = timing.framerate;
                     settings.codec = codec.tag;
                     settings.width = selectedCamera.getViewport().x;
                     settings.height = selectedCamera.getViewport().y;
@@ -263,7 +266,7 @@ protected:
                     done = false;
 
                     vctx = new VideoEncodingContext(settings);
-                    incBeginExportVideo(frametime/lengthFactor);
+                    incBeginExportVideo(frametime);
                     playback.play(loops > 0, true);
                     player.prerenderAll();
                 }
@@ -283,6 +286,14 @@ protected:
             }
         }
         igEndChild();
+    }
+
+    override
+    void onClose() {
+
+        // The window can also be closed by its title bar, in the middle of an export.
+        if (vctx && !done) vctx.end();
+        incEndExportVideo();
     }
 
 public:

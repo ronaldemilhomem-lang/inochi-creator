@@ -1,9 +1,9 @@
 {
- "nota": "Q11 (rascunho): placas representativas para a etapa real. Nenhuma foi testada ainda; a única GPU real medida até agora é a do notebook do dono (P15/P19/Q13). O editor pede OpenGL 3.2 core e, se não der, 3.1 core (source/creator/core/package.d), mas os shaders do SDK são GLSL 3.30: o mínimo real é OpenGL 3.3 (medido no CI com o Mesa forçado, 22/12). As funções gl* chamadas não passam de 3.3 e as acima de 3.1 têm conferência (docs/q11/inventario.json).",
+ "nota": "Q11 (rascunho): placas representativas para a etapa real. Nenhuma foi testada ainda; a única GPU real medida até agora é a do notebook do dono (P15/P19/Q13). O editor pede OpenGL 3.3 core (source/creator/core/package.d), o mínimo dos shaders GLSL 3.30 do SDK (medido no CI com o Mesa forçado, 22/12). As funções gl* chamadas não passam de 3.3 e as acima de 3.1 têm conferência (docs/q11/inventario.json).",
  "minimo": {
   "opengl": "3.3 core (shaders #version 330 do SDK)",
   "glsl": "3.30",
-  "observacao": "O editor pede 3.2 e aceita 3.1, mas com 3.2/3.1 para na compilação do primeiro shader com uma caixa de erro técnica em inglês. Todas as placas da lista dão 4.1 ou mais; o mínimo importa para máquina virtual, área de trabalho remota e driver genérico do Windows."
+  "observacao": "Sem OpenGL 3.3 o editor mostra um aviso para atualizar o driver e não abre. Todas as placas da lista dão 4.1 ou mais; o mínimo importa para máquina virtual, área de trabalho remota e driver genérico do Windows."
  },
  "placas": [
   {
@@ -73,19 +73,9 @@
  ],
  "lacunas": [
   {
-   "id": "pede-3.2-mas-precisa-3.3",
-   "gravidade": "média",
-   "texto": "O editor pede contexto 3.2 (reserva 3.1), mas os shaders do SDK exigem GLSL 3.30. Com driver 3.2/3.1 a pessoa vê 'Compilation error for part->vertex ... GLSL 3.30 is not supported' numa caixa. Proposta: pedir 3.3 core e, sem ele, mostrar a mensagem de OpenGL insuficiente (lacuna abaixo) antes de compilar shader."
-  },
-  {
    "id": "sem-aviso-de-driver",
    "gravidade": "média",
    "texto": "O editor não lê nem guarda o fabricante/versão do driver; um relato de problema não diz em qual GPU foi. Proposta: gravar GL_VENDOR/GL_RENDERER/GL_VERSION no log e no crashdump."
-  },
-  {
-   "id": "erro-de-contexto-em-ingles-e-tecnico",
-   "gravidade": "média",
-   "texto": "Sem OpenGL 3.1 a mensagem é 'Failed to create GL 3.2 or 3.1 core context!' numa caixa genérica de exceção. Proposta: mensagem em português dizendo o que falta e como atualizar o driver."
   },
   {
    "id": "crashdump-na-area-de-trabalho-com-caixa",
@@ -96,6 +86,18 @@
    "id": "sem-escolha-de-gpu",
    "gravidade": "média",
    "texto": "Em notebook com duas GPUs o Windows escolhe a integrada. Proposta: exportar NvOptimusEnablement/AmdPowerXpressRequestHighPerformance (só se a medição mostrar ganho) ou ensinar a escolher no Windows."
+  }
+ ],
+ "corrigidas": [
+  {
+   "id": "pede-3.2-mas-precisa-3.3",
+   "texto": "O editor pede contexto 3.2 (reserva 3.1), mas os shaders do SDK exigem GLSL 3.30. Com driver 3.2/3.1 a pessoa vê 'Compilation error for part->vertex ... GLSL 3.30 is not supported' numa caixa. Proposta: pedir 3.3 core e, sem ele, mostrar a mensagem de OpenGL insuficiente (lacuna abaixo) antes de compilar shader.",
+   "correcao": "incOpenWindow pede 3.3 core e confere a versão recebida antes de compilar shader, 22/12/2026"
+  },
+  {
+   "id": "erro-de-contexto-em-ingles-e-tecnico",
+   "texto": "Sem OpenGL 3.1 a mensagem é 'Failed to create GL 3.2 or 3.1 core context!' numa caixa genérica de exceção. Proposta: mensagem em português dizendo o que falta e como atualizar o driver.",
+   "correcao": "UnsupportedOpenGLException mostra o que falta e como atualizar o driver, traduzido, 22/12/2026"
   }
  ]
 }

@@ -17,7 +17,7 @@ continuam. Emissiva e bump de tamanho diferente do albedo são recusadas no Insp
 | Lacuna | Prioridade |
 |---|---|
 | Trocar o albedo aceita qualquer tamanho/proporção sem aviso nem prévia; a imagem estica na malha | alta |
-| **Erro de índice**: o laço que limpa emissiva/bump usa `i` da fatia `[1..$]` a partir de 0, confere o albedo com ele mesmo e nunca confere o bump | alta |
+| **Erro de índice**: o laço que limpa emissiva/bump usa `i` da fatia `[1..$]` a partir de 0, confere o albedo com ele mesmo e nunca confere o bump (**corrigido em 22/12/2026**, com aviso) | alta |
 | Mesclar PSD libera a imagem antiga na hora, sem conferir nem poder voltar | alta |
 | Mesclar KRA: o mesmo | alta |
 | Albedo de outro tamanho apaga a emissiva em silêncio | média |
@@ -53,7 +53,7 @@ reais.
 1. Um só `ivtTrocarTextura(parte, uso, imagem)` para Inspector, PSD e KRA: classifica, mostra
    prévia, registra um comando de desfazer com as texturas velhas (albedo e secundárias) e só então
    troca. Nada é liberado (`dispose`) antes de o comando sair do histórico.
-2. Corrigir o índice (`foreach(i; 1..TextureUsage.COUNT)`) e o `startsWith("unsupported")`.
+2. Corrigir o `startsWith("unsupported")` (o índice foi corrigido em 22/12/2026).
 3. Na janela de mesclagem, cada camada mapeada mostra a classe; as de risco/incompatíveis ficam
    desmarcadas até o usuário confirmar.
 4. Aceite (R12): troca compatível mantém chaves; imagem diferente sinaliza risco; desfazer restaura

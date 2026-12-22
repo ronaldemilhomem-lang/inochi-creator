@@ -1529,6 +1529,22 @@ msgstr ""
 msgid "Inochi Creator Crashdump"
 msgstr "Inochi Creator Crashdump"
 
+#: source/creator/utils/crashdump.d
+msgid ""
+"Inochi Creator needs OpenGL 3.3, which this computer does not offer.\n"
+"\n"
+"Update the driver of your graphics card (Intel, AMD or NVIDIA) from the manufacturer's website and open the program again.\n"
+"This also happens in virtual machines and over remote desktop."
+msgstr ""
+"O Inochi Creator precisa do OpenGL 3.3, que este computador não oferece.\n"
+"\n"
+"Atualize o driver da placa de vídeo (Intel, AMD ou NVIDIA) pelo site do fabricante e abra o programa de novo.\n"
+"Isso também acontece em máquina virtual e em área de trabalho remota."
+
+#: source/creator/panels/inspector.d
+msgid "The Emissive or Bumpmap texture was removed, as its size does not match the new Albedo texture."
+msgstr "A textura Emissive ou Bumpmap foi removida, porque o tamanho dela não combina com a nova textura Albedo."
+
 #: source/creator/viewport/common/automesh/contours.d:183
 #: source/creator/viewport/common/automesh/contours.d:185
 msgid "Presets"

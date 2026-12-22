@@ -29,20 +29,12 @@
       "proposta": "comparar velho x novo (proporção, contorno alfa, vértices fora do alfa) e mostrar prévia; risco ou incompatível pede confirmação e oferece remapear (C02)"
     },
     {
-      "id": "indice-secundarias",
-      "arquivo": "source/creator/panels/inspector.d",
-      "trecho": "foreach(i, _; p.textures[1..$]) {",
-      "operacao": "Erro de índice: o laço anda sobre a fatia [1..$] mas usa i a partir de 0, então confere o albedo contra ele mesmo e nunca confere a textura bump; bump de tamanho errado sobra depois de trocar o albedo.",
-      "prioridade": "alta",
-      "proposta": "usar foreach(i; 1..TextureUsage.COUNT) e teste que troca o albedo com emissiva e bump presentes"
-    },
-    {
       "id": "secundarias-somem",
       "arquivo": "source/creator/panels/inspector.d",
       "trecho": "p.textures[i] = null;",
-      "operacao": "Quando o albedo muda de tamanho, a emissiva é apagada em silêncio, sem aviso e sem desfazer.",
+      "operacao": "Quando o albedo muda de tamanho, a emissiva e a bump de tamanho diferente são apagadas sem desfazer (desde 22/12/2026 um aviso conta que saíram).",
       "prioridade": "média",
-      "proposta": "avisar quais texturas vão sair, guardar no comando de desfazer e oferecer redimensionar"
+      "proposta": "guardar no comando de desfazer e oferecer redimensionar"
     },
     {
       "id": "erro-curto",
@@ -83,6 +75,13 @@
       "operacao": "A mesclagem só troca o albedo; emissiva e bump do tamanho antigo continuam na parte e ficam fora de lugar.",
       "prioridade": "média",
       "proposta": "conferir tamanho das secundárias e avisar ou tirar junto (com desfazer)"
+    }
+  ],
+  "corrigidas": [
+    {
+      "id": "indice-secundarias",
+      "operacao": "Erro de índice: o laço anda sobre a fatia [1..$] mas usa i a partir de 0, então confere o albedo contra ele mesmo e nunca confere a textura bump; bump de tamanho errado sobra depois de trocar o albedo.",
+      "correcao": "incInspectorTextureSlot confere emissiva e bump e avisa quando tira uma delas, 22/12/2026"
     }
   ]
 }
