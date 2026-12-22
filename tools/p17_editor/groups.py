@@ -57,10 +57,11 @@ def colored_pair(kind):
     if kind == "background-only":
         return make_psd([part("Background", Image.new("RGBA", blue.size, (40,40,40,255)))], side, side)
     attenuated = kind == "deep-attenuated"
-    blocked = kind == "deep-blocked"
+    masked_back = kind == "deep-masked-back"
+    faded_back = kind == "deep-faded-back" or masked_back
     nested = kind == "deep-nested-stack"
     stack = kind == "deep-stack" or nested
-    sibling = kind == "deep-sibling" or blocked or stack
+    sibling = kind == "deep-sibling" or faded_back or stack
     above = kind == "deep-above"
     multi = kind == "deep-multi" or sibling or above
     flat_multi = kind == "multi"
@@ -230,7 +231,7 @@ def colored_pair(kind):
                 def folder_tag(name):
                     record, channels = make_layer(name, kind=1, width=0, height=0)
                     if ((attenuated and name == "Detail") or (multi and name == "Front")
-                            or (blocked and name == "Nested")):
+                            or (faded_back and name == "Nested")):
                         record = bytearray(record)
                         record[record.index(b"8BIMnorm")+8] = 128
                     return bytes(record), channels
@@ -242,7 +243,13 @@ def colored_pair(kind):
                     far, mid, near = extra_piece
                     extra_piece = [divider, far, divider, mid, near,
                                    folder_tag("Colors"), folder_tag("Backdrop")]
-                if blocked:
+                if masked_back:
+                    # A translucent red piece over blue. Only the right half
+                    # of their folder contributes, at 192/255 and 128/255.
+                    top = Image.new("RGBA", blue.size, (255,0,0,128))
+                    extra_piece.extend([divider, part("Second", blue), part("Third", top),
+                                        folder("Nested", 64, 128, 192, 0)])
+                elif faded_back:
                     extra_piece.extend([divider, part("Second", blue), part("Third", red),
                                         folder_tag("Nested")])
                 layers = [*extra_piece, divider, divider, lower, folder_tag("Detail"), moving, folder_tag("Front")]
@@ -709,7 +716,7 @@ def check_groups(root, exe):
                     raise RuntimeError(f"Ordem de fundo divergente em {suffix}.")
             print("nested-stack-check", len(suffixes), "exact", flush=True)
             return len(suffixes)
-        if case in ("deep-sibling", "deep-stack"):
+        if case in ("deep-sibling", "deep-stack", "deep-faded-back", "deep-masked-back"):
             for name in ("Back", "Group"):
                 base = "/Outer/"+name
                 if not {base+"/Sibling", base+"/Front/Máscara PSD"} <= set(nodes):
@@ -730,6 +737,24 @@ def check_groups(root, exe):
                         bg = bg*(1-alpha/255) + np.array(color)*(alpha/255)
                     return [*np.rint(bg*128/255).astype(int), 128]
                 blue, red, green, yellow = map(expected, ([0,0,255], [255,0,0], [0,255,0], [255,255,0]))
+            if case in ("deep-faded-back", "deep-masked-back"):
+                for name in ("Back", "Group"):
+                    base = "/Outer/"+name+"/Nested"
+                    if not {base+"/Second", base+"/Third"} <= set(nodes):
+                        raise RuntimeError("Camadas da pasta de fundo ausentes.")
+                # Reference: compose red over blue FIRST, fade the result
+                # once over green, then apply the moving piece and outer fade.
+                def expected_back(piece, right):
+                    masked = case == "deep-masked-back"
+                    group = np.array([128,0,127] if masked else [255,0,0], dtype=float)
+                    fade = (128/255) * ((192/255 if right else 0) if masked else 1)
+                    bg = group*fade + np.array([0,255,0])*(1-fade)
+                    result = np.array(piece)*(128/255) + bg*(127/255)
+                    return [*np.rint(result*128/255).astype(int), 128]
+                blue = expected_back([0,0,255], False)
+                yellow = expected_back([255,255,0], False)
+                red = expected_back([255,0,0], True)
+                green = expected_back([0,255,0], True)
             errors = []
             for label, left, right in [("", blue, red), ("-again", blue, red),
                     ("-front", blue, red), ("-hidden", blue, green),
@@ -1051,15 +1076,8 @@ def check_groups(root, exe):
     soft["behind"] = check_independent("deep-sibling")
     soft["stack"] = check_independent("deep-stack")
     soft["nested_stack"] = check_independent("deep-nested-stack")
-    blocked = "deep-blocked"
-    (root/(blocked+".psd")).write_bytes(colored_pair(blocked))
-    if not all(r["ok"] for r in execute(blocked+"-import", [load(blocked), save(blocked)])):
-        raise RuntimeError("Falha com opacidade própria na pasta interna.")
-    paths = read(blocked)
-    if (not {"/Outer/Back/Front/Detail/Yellow", "/Outer/Back/Sibling"} <= set(paths)
-            or any(path.endswith("/Máscara PSD") for path in paths)):
-        raise RuntimeError("Opacidade interna tratada como pasta neutra.")
-    print("deep-opacity-check", "fallback", flush=True)
+    soft["faded_back"] = check_independent("deep-faded-back")
+    soft["masked_back"] = check_independent("deep-masked-back")
     soft["deep"] = {name: check_independent("deep-"+name)
                     for name in ("soft-conflict", "soft-opacity", "soft-shared")}
     (root/"overlay-only.psd").write_bytes(colored_pair("overlay-only"))

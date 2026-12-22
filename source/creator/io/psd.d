@@ -542,12 +542,10 @@ private bool singleRaster(IncPSDLayer group) {
     return group.children.length == 1 && !group.children[0].isLayerGroup;
 }
 
-// A folder can share the background draw order only when it adds no
-// separate attenuation. Validate the entire subtree before assigning Z.
+// The foreground composite stays live. Background folders use their
+// own front-to-back alpha compensation before DestinationOver drawing.
 private bool normalBackground(IncPSDLayer layer) {
     if (!layer.isLayerGroup) return layer.blendMode == BlendMode.Normal;
-    if (layer.psdLayerRef.opacity != 255 || layer.psdLayerRef.layerMask.length)
-        return false;
     foreach (child; layer.children)
         if (!normalBackground(child)) return false;
     return true;
@@ -583,6 +581,8 @@ private bool canDrawBehind(IncPSDLayer layer) {
 // their document order. An unmasked folder containing every piece can
 // use this surface's opacity. Once a branch splits, that would fade siblings.
 private bool sharedSurface(IncPSDLayer layer, bool whole = true, bool direct = true) {
+    if (direct && canDrawBehind(layer))
+        return sharedSurface(layer.children[0], false, false);
     whole = whole && layer.children.length == 1;
     foreach (child; layer.children) {
         if (!child.isLayerGroup) continue;
@@ -592,7 +592,7 @@ private bool sharedSurface(IncPSDLayer layer, bool whole = true, bool direct = t
             layer.psdLayerRef.layerMask.length && !layer.psdLayerRef.layerMask[0].defaultColor;
         if (child.psdLayerRef.layerMask.length ||
             (child.psdLayerRef.opacity != 255 && !whole && !bottom &&
-             !(direct && canDrawBehind(layer)) && !singleRaster(child)) ||
+             !singleRaster(child)) ||
             !sharedSurface(child, whole, false)) return false;
     }
     return true;
@@ -961,7 +961,13 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
             if (cached !is null) probed.remove(layer);
             float live = -1;
             if (layer.isLayerGroup && settings.keepStructure && plane !is null) {
-                if (!parents.length) {
+                if (layer.behindZ > 0) {
+                    // Never use a scene-wide fade or a nested Composite here:
+                    // either would affect the already drawn foreground.
+                    if (parents.length && parents[$-1].spatial && !plane.coverage.length && singleRaster(layer)) {
+                        plane.pieceOpacity = plane.spatial = true;
+                    }
+                } else if (!parents.length) {
                     plane.distributeClip = canDistributeClip(layer, plane) || canShareGradient(layer, plane);
                     if (!plane.distributeClip && canClipPieces(layer, plane)) {
                         // Stencil each part inside ONE composite. The parent
