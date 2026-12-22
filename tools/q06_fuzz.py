@@ -283,7 +283,8 @@ def testar(out_dir: Path, corpus: Path) -> dict:
             rel["casos"].append({"id": c["id"], "grupo": c["grupo"], **r})
             print(f"[q06] {c['id']}: {r['resultado']} ({r['s']} s, pico {r['pico_mib']} MiB)", file=sys.stderr, flush=True)
     # achado já registrado (com a proposta de correção) não derruba o CI; achado novo, sim
-    conhecidos = json.loads(CONHECIDOS.read_text(encoding="utf-8")).get("casos", {})
+    doc_conhecidos = json.loads(CONHECIDOS.read_text(encoding="utf-8"))
+    conhecidos = doc_conhecidos.get("casos", {})
     ruins = [c for c in rel["casos"] if c["resultado"] in ("caiu", "travou", "memoria")
              and (conhecidos.get(c["id"]) or {}).get("resultado") != c["resultado"]]
     rel["achados_conhecidos"] = sorted(c["id"] for c in rel["casos"] if c["resultado"] in ("caiu", "travou", "memoria")
@@ -291,7 +292,12 @@ def testar(out_dir: Path, corpus: Path) -> dict:
     rel["contagem"] = {k: sum(c["resultado"] == k for c in rel["casos"])
                        for k in ("recusou", "abriu", "caiu", "travou", "memoria")}
     rel["erros"] = [f"{c['id']}: {c['resultado']} (rc {c['rc']})" for c in ruins]
-    rel["resultado"] = "aprovado" if not ruins else "reprovado"
+    # caso já corrigido tem de continuar com o resultado combinado (recusar ou abrir)
+    for cid, v in doc_conhecidos.get("corrigidos", {}).items():
+        visto = next((c["resultado"] for c in rel["casos"] if c["id"] == cid), "não rodou")
+        if visto != v["resultado"] and visto not in ("caiu", "travou", "memoria"):
+            rel["erros"].append(f"{cid}: {visto}, devia ser {v['resultado']}")
+    rel["resultado"] = "aprovado" if not rel["erros"] else "reprovado"
     return rel
 
 

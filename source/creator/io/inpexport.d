@@ -6,7 +6,7 @@ import std.algorithm.sorting;
 import std.algorithm.mutation;
 import i18n;
 import std.exception;
-import std.file : rename;
+import creator.io.safewrite;
 
 private {
     vec2 mapUVCoord(vec2 value, vec2 min, vec2 max) {
@@ -391,6 +391,5 @@ void incINPExport(Puppet puppet, IncINPExportSettings settings, string file) {
     
     // using swp prevent file corruption
     string swapPath = file ~ ".export.swp";
-    inWriteINPPuppet(source, swapPath);
-    rename(swapPath, file);
+    incWriteFileSwapped(file, swapPath, inWriteINPPuppetMemory(source));
 }
