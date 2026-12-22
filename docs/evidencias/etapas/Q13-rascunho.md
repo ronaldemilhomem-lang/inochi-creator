@@ -67,3 +67,28 @@ receptor sem nenhum buraco acima de 100 ms (maior intervalo 39 ms).
   latência ponta a ponta (a P19 mede em sessões de 10 min).
 - Repetir com a versão instalada pela J06 em vez do editor de automação, quando o editor tiver o
   modo ao vivo de produção (I06).
+
+## Primeira rodada no notebook do dono (21/12) e registro de queda
+
+- Pacote usado: o antigo (`5cb1fe4`), Midori, Intel UHD (Gen12), Windows 11 25H2.
+- **O editor caiu aos 53 min** (0,878 h), antes do primeiro salvamento: código 0xC0000005, endereço
+  0. O registro do Windows (evento 1000) diz só "módulo unknown, deslocamento 0": uma chamada por um
+  ponteiro de função nulo, sem dizer quem chamou. Sem saída do editor e sem crash dump. Nada foi
+  salvo nem perdido.
+- Até a queda: sem travamento; handles 508–515, GDI 21–23, USER 25–27 parados. A memória privada
+  sobe e desce ~200 MB (coletor de lixo do D) entre 1,10 e 1,39 GB; a inclinação deu 156 MB/h nos
+  53 min e 97 MB/h nos últimos 33 min, o que é ruído em menos de 1 h.
+- O que mudou por causa disso (commits `ac25f4a` a `7e07e5f`):
+  - `tools/q13/ivt_falha.d`: na queda, o editor de automação grava `falha.txt` (endereço, linha,
+    retornos da pilha como módulo+deslocamento) e `falha.dmp` (minidump sem a memória do processo);
+    o `.pdb` vai no pacote e `estressar.py` põe o nome das funções; o evento 1000 entra no resultado.
+    Conferido no CI com uma queda de propósito igual (ponteiro nulo): a primeira linha da pilha
+    sai `creator.automacao.incAutomacaoPasso+0x3462`, ou seja, aponta a função que fez a chamada.
+  - A medição do Spout2 guardava 4 números por quadro sem limite; agora usa séries de memória fixa
+    (`tools/p15/ivt_serie.d`).
+  - O crescimento de memória só reprova com 3 h ou mais de série.
+- A Q11 conferiu todas as chamadas de OpenGL do editor e do SDK: nenhuma pode virar ponteiro nulo
+  numa placa com OpenGL 3.3 (a do notebook dá 4.6). A causa da queda segue aberta até uma rodada
+  nova com o pacote `7e07e5f` mostrar o `falha-q13.txt`.
+- Rodada curta do pacote novo no CI (Mesa): inconclusiva como esperado (curta demais), sem queda,
+  travamento ou perda; o receptor recebeu 40.495 quadros a 107 qps, maior intervalo 38 ms.
