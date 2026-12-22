@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Junta num pacote só tudo o que o dono testa no notebook: o editor, a P19 e a Q13.
+"""Junta num programa só tudo o que o dono testa no notebook: o editor, a P19 e a Q13.
 
     python tools/testes_dono.py montar --editor PASTA --p19 PASTA --q13 PASTA --commit SHA --saida PASTA
 
 As três pastas são as que os passos A06, P19 e Q13 do CI já montaram e validaram; aqui elas só
-mudam de lugar. O pacote ganha a tradução pt-BR do editor, o roteiro (docs/testes-dono/roteiro.md)
-e um .cmd por teste. Reprova se alguma pasta vier de outro commit ou com executável diferente do
+mudam de lugar. O pacote ganha a janela que conduz tudo (testes_app.py, aberta pelo ABRIR-TESTES.cmd),
+a conferência automática, a tradução pt-BR do editor e o roteiro (docs/testes-dono/). Reprova se alguma pasta vier de outro commit ou com executável diferente do
 que foi validado.
 SPDX-License-Identifier: BSD-2-Clause
 """
@@ -23,38 +23,48 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 ROTEIRO = ROOT / "docs" / "testes-dono" / "roteiro.md"
 IDIOMA = "pt-BR"
+MIOLO = "arquivos"
 PASTAS = {"editor": "1-editor", "p19": "2-desempenho", "q13": "3-24-horas"}
 REGISTROS = {"p19": "pacote-medicao.json", "q13": "pacote-q13.json"}
 OBRIGATORIOS = {"editor": ["inochi-creator.exe", "MANIFESTO.json"],
                 "p19": ["medir.py", "fontes-p19.json", "programa/inochi-creator-automacao.exe"],
                 "q13": ["estressar.py", "programa/inochi-creator-automacao.exe", "programa/inochi-creator-automacao.pdb"]}
-# Só ASCII: o cmd lê o arquivo na página de código da máquina.
-PYTHON_CMD = """@echo off
+# a conferência roda a B05 e a Q10 do CI; estes são os módulos que elas usam
+CONFERENCIA = ["testes_conferencia.py", "b05_editor.py", "b05_desfazer.py", "q01_fixtures.py", "q10_recuperacao.py",
+               "a06_open_models.py", "a06_medicao_dono.py", "a06_roundtrip.py",
+               "check_q01.py", "hardware_profile.py", "inx_inspect.py"]
+ABRIR = "ABRIR-TESTES.cmd"
+# Só ASCII: o cmd lê o arquivo na página de código da máquina. Sem argumento abre só a janela;
+# com argumento (CI) espera o fim e devolve o código de saída.
+ABRIR_CMD = """@echo off
 setlocal
-cd /d "%~dp0{pasta}"
+cd /d "%~dp0"
+if not exist "arquivos\\testes.pyw" goto extrair
+set PY=py -3
+set PYW=pyw -3
 py -3 -V >nul 2>&1
-if not errorlevel 1 (
-  py -3 {script} %*
-  goto fim
-)
+if not errorlevel 1 goto abrir
+set PY=python
+set PYW=pythonw
 python -V >nul 2>&1
-if not errorlevel 1 (
-  python {script} %*
-  goto fim
-)
-echo O Python 3 nao foi encontrado neste computador.
-:fim
-set RC=%ERRORLEVEL%
+if errorlevel 1 goto sem_python
+:abrir
+if not "%~1"=="" goto esperar
+start "" %PYW% "%~dp0arquivos\\testes.pyw"
+exit /b 0
+:esperar
+%PY% "%~dp0arquivos\\testes.pyw" %*
+exit /b %ERRORLEVEL%
+:extrair
+echo Extraia o zip inteiro para uma pasta, como C:\\testes, e abra de novo.
 pause
-exit /b %RC%
+exit /b 1
+:sem_python
+echo O Python 3 nao foi encontrado neste computador.
+echo Instale pelo site python.org e abra de novo.
+pause
+exit /b 1
 """
-EDITOR_CMD = """@echo off
-cd /d "%~dp01-editor"
-start "" "%~dp01-editor\\inochi-creator.exe" %*
-"""
-LANCADORES = {"1-ABRIR-EDITOR.cmd": EDITOR_CMD,
-              "2-TESTAR-DESEMPENHO.cmd": PYTHON_CMD.format(pasta="2-desempenho", script="medir.py"),
-              "3-TESTAR-24-HORAS.cmd": PYTHON_CMD.format(pasta="3-24-horas", script="estressar.py")}
 
 
 def sha256(p: Path) -> str:
@@ -137,14 +147,20 @@ def montar(origem: dict[str, Path], commit: str, saida: Path) -> dict:
         return {"aprovado": False, "erros": erros}
     if saida.exists():
         shutil.rmtree(saida)
-    saida.mkdir(parents=True)
+    miolo = saida / MIOLO
+    miolo.mkdir(parents=True)
     for k, pasta in origem.items():
-        shutil.copytree(pasta, saida / PASTAS[k])
+        shutil.copytree(pasta, miolo / PASTAS[k])
     textos = ler_po((ROOT / "tl" / f"{IDIOMA}.po").read_text(encoding="utf-8"))
-    (saida / PASTAS["editor"] / "i18n").mkdir()
-    (saida / PASTAS["editor"] / "i18n" / f"{IDIOMA}.mo").write_bytes(montar_mo(textos))
-    for nome, texto in LANCADORES.items():
-        (saida / nome).write_bytes(texto.replace("\n", "\r\n").encode("ascii"))
+    (miolo / PASTAS["editor"] / "i18n").mkdir()
+    (miolo / PASTAS["editor"] / "i18n" / f"{IDIOMA}.mo").write_bytes(montar_mo(textos))
+    (miolo / "conferencia").mkdir()
+    for nome in CONFERENCIA:
+        shutil.copyfile(ROOT / "tools" / nome, miolo / "conferencia" / nome)
+    shutil.copyfile(ROOT / "tools" / "testes_app.py", miolo / "testes.pyw")
+    shutil.copyfile(ROTEIRO.with_name("itens.json"), miolo / "itens.json")
+    (miolo / "pacote.json").write_text(json.dumps({"commit": commit}) + "\n", encoding="utf-8")
+    (saida / ABRIR).write_bytes(ABRIR_CMD.replace("\n", "\r\n").encode("ascii"))
     # com BOM e CRLF o Bloco de Notas abre certo em qualquer Windows
     roteiro = ROTEIRO.read_text(encoding="utf-8").replace("\n", "\r\n")
     (saida / "LEIA-PRIMEIRO.txt").write_bytes(b"\xef\xbb\xbf" + roteiro.encode("utf-8"))

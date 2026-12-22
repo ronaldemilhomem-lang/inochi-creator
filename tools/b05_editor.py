@@ -218,7 +218,8 @@ def mascaras(boneco: dict) -> list[tuple]:
     return [(n["name"], nomes.get(m["source"]), m["mode"]) for n in nos for m in n.get("masks", [])]
 
 
-def testar(out_dir: Path, limite=240.0) -> dict:
+def testar(out_dir: Path, limite=240.0, mesa=True) -> dict:
+    """`mesa` só vale no Windows: sem ele, usa a placa de vídeo do computador."""
     import a06_open_models as opener
     erros: list[str] = []
     rel: dict = {"edicoes": []}
@@ -226,7 +227,7 @@ def testar(out_dir: Path, limite=240.0) -> dict:
         work = Path(td)
         gerar(work)
         if sys.platform == "win32":
-            opener.prepare_app(out_dir, work / "mesa", True, "inochi-creator-automacao.exe")
+            opener.prepare_app(out_dir, work / "mesa", mesa, "inochi-creator-automacao.exe")
             exe = work / "mesa/app/inochi-creator-automacao.exe"
         else:
             exe = out_dir / "inochi-creator-automacao"

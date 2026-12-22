@@ -1,0 +1,20 @@
+[
+ {"grupo": "Visual e menus", "itens": [
+  {"id": "nome-logo", "titulo": "Nome e logo novos", "como": "Olhe o título da janela e o canto do menu. Aparecem o nome InochiVTuber e o logo novo."},
+  {"id": "areas", "titulo": "Áreas de trabalho", "como": "Clique em Modelagem, Rig, Animação e Ao Vivo, no canto direito de cima. Os painéis trocam. Ctrl+1 a Ctrl+4 fazem o mesmo."},
+  {"id": "painel-lembrado", "titulo": "O painel fica como você deixou", "como": "Mude o tamanho de um painel, vá para outra área e volte. Feche o editor e abra de novo. O tamanho continua o mesmo."},
+  {"id": "resetar-layout", "titulo": "Resetar Layout", "como": "Em Ver > Resetar Layout, só a área em que você está volta ao normal."},
+  {"id": "atalhos", "titulo": "Lista de atalhos", "como": "Ajuda > Atalhos de Teclado mostra a lista. A tecla F centraliza o modelo."}]},
+ {"grupo": "Copiar e desfazer (na área Modelagem)", "itens": [
+  {"id": "copiar", "titulo": "Copiar, duplicar e excluir", "como": "Selecione uma parte. Use Ctrl+C e Ctrl+V, depois Ctrl+D, depois Delete. Cada Ctrl+Z desfaz uma dessas ações."},
+  {"id": "renomear", "titulo": "Desfazer o nome", "como": "Mude o nome de uma parte, clique fora do nome e aperte Ctrl+Z. O nome antigo volta."},
+  {"id": "mover-dois", "titulo": "Desfazer dois movimentos", "como": "Mova uma parte e depois outra. O primeiro Ctrl+Z desfaz só a segunda."},
+  {"id": "bumpmap", "titulo": "Trocar textura com Bumpmap", "como": "Numa parte com Bumpmap, troque a Albedo por uma de outro tamanho. Aparece um aviso e a Bumpmap sai. O Ctrl+Z traz as duas de volta. Se nenhuma parte tiver Bumpmap, marque Pulei."}]},
+ {"grupo": "Salvar e recuperar", "itens": [
+  {"id": "mascaras", "titulo": "Máscaras depois de regenerar IDs", "como": "Vá em Modelo > Recuperação de Puppet > Regenerar IDs de Node. Salve, feche e abra. Olhos, boca e sombras continuam certos."},
+  {"id": "salvar", "titulo": "Salvar sem travar", "como": "Mude algo e salve com Ctrl+S. A janela quase não para, e a barra de baixo avisa quando salvou."},
+  {"id": "versao-anterior", "titulo": "Versão anterior guardada", "como": "Salve de novo. Ao lado do projeto aparece um arquivo terminado em .inx.bak."},
+  {"id": "copia-automatica", "titulo": "Cópia automática", "como": "Abra o Boneco da Pasta A, mova uma parte sem salvar e espere aparecer \"Cópia automática do projeto salva\" (1 minuto). Feche o editor pelo Gerenciador de Tarefas. Faça o mesmo com o Boneco da Pasta B. Abra cada um e clique em Restaurar. Cada projeto volta com o próprio boneco e com a mudança."}]},
+ {"grupo": "Vídeo (precisa do FFmpeg)", "itens": [
+  {"id": "video", "titulo": "Vídeo em 15 e em 60 quadros", "como": "Exporte a mesma animação em 15 e em 60 quadros por segundo, em Exportar > Vídeo. Os dois vídeos têm a mesma duração, e o cabelo e a roupa balançam igual. Se o item Vídeo estiver apagado ou o projeto não tiver animação, marque Pulei."}]}
+]

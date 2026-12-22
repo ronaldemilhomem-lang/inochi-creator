@@ -87,11 +87,11 @@ def classificar(projeto: Path, original: str, ref: dict | None) -> dict:
 
 # ------------------------------------------------------------------ editor de automação
 
-def _app(out_dir: Path, work: Path) -> Path:
+def _app(out_dir: Path, work: Path, mesa=True) -> Path:
     if os.name != "nt":
         return out_dir   # Linux (só `copias`): roda do próprio out/, com o OpenGL do sistema
     import a06_open_models as opener
-    opener.prepare_app(out_dir, work, True, EXE)
+    opener.prepare_app(out_dir, work, mesa, EXE)
     return work / "app"
 
 
@@ -268,7 +268,7 @@ def _copias(d: Path) -> list[Path]:
     return sorted(d.glob("*.inx"))
 
 
-def copias(out_dir: Path, modelo: Path, modelo2: Path) -> dict:
+def copias(out_dir: Path, modelo: Path, modelo2: Path, mesa=True) -> dict:
     rel: dict = {}
     erros: list[str] = []
 
@@ -278,7 +278,7 @@ def copias(out_dir: Path, modelo: Path, modelo2: Path) -> dict:
 
     with tempfile.TemporaryDirectory(prefix="ivt-q10c-") as td:
         work = Path(td).resolve()
-        app = _app(out_dir, work / "mesa")
+        app = _app(out_dir, work / "mesa", mesa)
         run = work / "run"
         a, b = work / "pasta A" / "modelo.inx", work / "pasta B" / "modelo.inx"
         for p, m in ((a, modelo), (b, modelo2)):

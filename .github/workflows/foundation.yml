@@ -1180,15 +1180,27 @@ jobs:
             --p19 artifacts/p19-medicao/InochiVTuber-p19 --q13 artifacts/q13-estresse/InochiVTuber-q13 `
             --commit $env:GITHUB_SHA --saida $t
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          # os lancadores numa pasta com espaco e acento, como a pessoa pode extrair
+          # o programa inteiro numa pasta com espaco e acento, como a pessoa pode extrair. O ensaio aperta os
+          # mesmos botoes: abre o editor e roda a conferencia, o diagnostico da P19 e 3 min da Q13
           $v = Join-Path $env:RUNNER_TEMP 'Testes do Usuário'
           Copy-Item -Recurse $t $v
-          foreach ($c in '2-TESTAR-DESEMPENHO.cmd', '3-TESTAR-24-HORAS.cmd') {
-            $saida = '' | & (Join-Path $v $c) --help
-            $rc = $LASTEXITCODE
-            $saida
-            if ($rc -or -not ($saida -match '--saida')) { Write-Host "::error::$c rc=$rc"; exit 1 }
+          python -c "import sys,shutil,pathlib; sys.path.insert(0,'tools'); import a06_open_models as a; e=pathlib.Path(sys.argv[1]); w=pathlib.Path(sys.argv[2]); w.mkdir(); a.prepare_app(e,w,True); [shutil.copy2(w/'app'/d,e/d) for d in a.MESA_DLLS]" "$v/arquivos/1-editor" (Join-Path $env:RUNNER_TEMP 'mesa-testes')
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$v/ABRIR-TESTES.cmd" --ensaio --modelo-oficial (Resolve-Path fixtures/example-models/Aka.inx) --modelo-oficial (Resolve-Path fixtures/example-models/Midori.inx)
+          $rc = $LASTEXITCODE
+          foreach ($f in 'ensaio.json', 'RESULTADO-PARA-MANDAR.json') { Write-Output "===== $f"; Get-Content -Encoding utf8 "$v/resultados/$f" }
+          if ($rc) { Write-Host "::error::ensaio rc=$rc"; exit 1 }
+          # dois cliques: sem argumento a janela abre pelo pythonw e o cmd termina
+          & "$v/ABRIR-TESTES.cmd"
+          $janela = $null
+          for ($i = 0; $i -lt 30 -and -not $janela; $i++) {
+            Start-Sleep 1
+            $janela = Get-Process | Where-Object { $_.MainWindowTitle -eq 'InochiVTuber - Testes' }
           }
+          if (-not $janela) { Write-Host '::error::a janela nao abriu com dois cliques'; exit 1 }
+          Write-Output "janela aberta por $($janela.ProcessName)"
+          $janela | Stop-Process -Force
+          exit 0
       - name: Testes do dono - pacote unico (artefato de 7 dias, uso interno)
         if: matrix.label == 'windows-fork' && success()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
