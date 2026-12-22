@@ -507,6 +507,11 @@
           "file": "patches/inochi2d/0003-q02-ser-tipo.patch",
           "sha256": "c445687ee91305aa8d22fbe7acb3c74effaf2395533ec9409b9e1271a1b7a9b4",
           "finding": "Q02-SER-TIPO"
+        },
+        {
+          "file": "patches/inochi2d/0004-p17-destination-over.patch",
+          "sha256": "df593b417523d021739308cc6c4337e7eca9336b3d23d70c4b607fc26b2cf454",
+          "finding": "P17-DESTINATION-OVER"
         }
       ],
       "patch_decision": "docs/decisoes/ADR-007-correcoes-no-sdk.md"

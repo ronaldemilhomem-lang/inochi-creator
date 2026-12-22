@@ -1,0 +1,169 @@
+{
+  "run_id": 49770286580,
+  "commit": "e8f655e6d436d50d682285a4e6ecda730e7df06b",
+  "source": "resumos JSON emitidos pelo passo Rodar matriz de PSDs gerados por bibliotecas reais; 16 testes em cada job",
+  "artifacts": [
+    {
+      "id": 16985776041,
+      "name": "p17-psd-ubuntu-24.04"
+    },
+    {
+      "id": 16985440736,
+      "name": "p17-psd-windows-2022"
+    }
+  ],
+  "jobs": [
+    {
+      "os": "windows-2022",
+      "job_id": 153327013024,
+      "tests": 16,
+      "passed": 16,
+      "matrix": {
+        "files": [
+          {
+            "file": "camadas-ag-psd.psd",
+            "status": "candidato_legado",
+            "codes": []
+          },
+          {
+            "file": "camadas-photoshopapi.psd",
+            "status": "incompativel_legado",
+            "codes": [
+              "BLEND_RANGES",
+              "RECURSO_APARENCIA",
+              "ZIP"
+            ]
+          },
+          {
+            "file": "limites-ag-psd.psd",
+            "status": "candidato_legado",
+            "codes": []
+          },
+          {
+            "file": "limites-photoshopapi.psd",
+            "status": "incompativel_legado",
+            "codes": [
+              "BLEND_RANGES",
+              "RECURSO_APARENCIA",
+              "ZIP"
+            ]
+          },
+          {
+            "file": "nome-longo-ag-psd.psd",
+            "status": "candidato_legado",
+            "codes": []
+          },
+          {
+            "file": "nome-longo-photoshopapi.psd",
+            "status": "incompativel_legado",
+            "codes": [
+              "BLEND_RANGES",
+              "RECURSO_APARENCIA",
+              "ZIP"
+            ]
+          },
+          {
+            "file": "advanced-mask.psd",
+            "status": "incompativel_legado",
+            "codes": [
+              "CANAIS",
+              "GRUPO",
+              "GRUPO_OCULTO",
+              "MASCARA",
+              "MISTURA",
+              "PIXEL_IRRELEVANTE"
+            ]
+          },
+          {
+            "file": "advanced-no-mask.psd",
+            "status": "revisar",
+            "codes": [
+              "GRUPO",
+              "GRUPO_OCULTO",
+              "MISTURA",
+              "PIXEL_IRRELEVANTE"
+            ]
+          }
+        ],
+        "problems": [],
+        "passed": true
+      }
+    },
+    {
+      "os": "ubuntu-24.04",
+      "job_id": 153327013438,
+      "tests": 16,
+      "passed": 16,
+      "matrix": {
+        "files": [
+          {
+            "file": "camadas-ag-psd.psd",
+            "status": "candidato_legado",
+            "codes": []
+          },
+          {
+            "file": "camadas-photoshopapi.psd",
+            "status": "incompativel_legado",
+            "codes": [
+              "BLEND_RANGES",
+              "RECURSO_APARENCIA",
+              "ZIP"
+            ]
+          },
+          {
+            "file": "limites-ag-psd.psd",
+            "status": "candidato_legado",
+            "codes": []
+          },
+          {
+            "file": "limites-photoshopapi.psd",
+            "status": "incompativel_legado",
+            "codes": [
+              "BLEND_RANGES",
+              "RECURSO_APARENCIA",
+              "ZIP"
+            ]
+          },
+          {
+            "file": "nome-longo-ag-psd.psd",
+            "status": "candidato_legado",
+            "codes": []
+          },
+          {
+            "file": "nome-longo-photoshopapi.psd",
+            "status": "incompativel_legado",
+            "codes": [
+              "BLEND_RANGES",
+              "RECURSO_APARENCIA",
+              "ZIP"
+            ]
+          },
+          {
+            "file": "advanced-mask.psd",
+            "status": "incompativel_legado",
+            "codes": [
+              "CANAIS",
+              "GRUPO",
+              "GRUPO_OCULTO",
+              "MASCARA",
+              "MISTURA",
+              "PIXEL_IRRELEVANTE"
+            ]
+          },
+          {
+            "file": "advanced-no-mask.psd",
+            "status": "revisar",
+            "codes": [
+              "GRUPO",
+              "GRUPO_OCULTO",
+              "MISTURA",
+              "PIXEL_IRRELEVANTE"
+            ]
+          }
+        ],
+        "problems": [],
+        "passed": true
+      }
+    }
+  ]
+}

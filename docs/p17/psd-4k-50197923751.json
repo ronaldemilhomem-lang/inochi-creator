@@ -1,0 +1,122 @@
+{
+  "run_id": 50197923751,
+  "commit": "276cc7b68e8a43f0e7cdbd53ab41fe476ca6141b",
+  "identical": true,
+  "local_reader": "ImageMagick 7.1.1-43 Q16",
+  "results": {
+    "ubuntu": {
+      "ci": {
+        "width": 3840,
+        "height": 2160,
+        "layers": 12,
+        "export": {
+          "layer_exact": true,
+          "preflight": "incompativel_legado",
+          "appearance": {
+            "pixels": 8294400,
+            "alpha_differences": 0,
+            "opaque_rgb_differences": 0,
+            "raw_rgb_max_delta": 2,
+            "background_rgb_max_delta": 1,
+            "pixels_over_one_level": 0,
+            "passed": true
+          }
+        },
+        "reopened": {
+          "sha256": "aa19e56ebc73b0c83dcab12c32e772cd1ac08a1360f4b151392e4d59890fa438",
+          "size_bytes": 1175814,
+          "channels": {
+            "checked": 48,
+            "odd_lengths": 0,
+            "masks": 3,
+            "mask_pixels": 91053,
+            "passed": true
+          },
+          "composite": {
+            "pillow": "13.0.0",
+            "mode": "RGBA",
+            "alpha_differences": 0,
+            "opaque_rgb_differences": 0,
+            "visible_white_max_delta": 1,
+            "passed": true
+          },
+          "passed": true
+        },
+        "export_verified_s": 3.081,
+        "reopen_s": 0.686,
+        "passed": true
+      },
+      "local_imagemagick_q16": {
+        "pixels": 8294400,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 2,
+        "background_rgb_max_delta": 1,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "negative_controls": [
+        "Pixels divergentes na camada 7, canal 0.",
+        "Geometria divergente na camada 0.",
+        "Pixels de máscara divergentes na camada 11."
+      ]
+    },
+    "windows": {
+      "ci": {
+        "width": 3840,
+        "height": 2160,
+        "layers": 12,
+        "export": {
+          "layer_exact": true,
+          "preflight": "incompativel_legado",
+          "appearance": {
+            "pixels": 8294400,
+            "alpha_differences": 0,
+            "opaque_rgb_differences": 0,
+            "raw_rgb_max_delta": 2,
+            "background_rgb_max_delta": 1,
+            "pixels_over_one_level": 0,
+            "passed": true
+          }
+        },
+        "reopened": {
+          "sha256": "aa19e56ebc73b0c83dcab12c32e772cd1ac08a1360f4b151392e4d59890fa438",
+          "size_bytes": 1175814,
+          "channels": {
+            "checked": 48,
+            "odd_lengths": 0,
+            "masks": 3,
+            "mask_pixels": 91053,
+            "passed": true
+          },
+          "composite": {
+            "pillow": "13.0.0",
+            "mode": "RGBA",
+            "alpha_differences": 0,
+            "opaque_rgb_differences": 0,
+            "visible_white_max_delta": 1,
+            "passed": true
+          },
+          "passed": true
+        },
+        "export_verified_s": 6.116,
+        "reopen_s": 0.986,
+        "passed": true
+      },
+      "local_imagemagick_q16": {
+        "pixels": 8294400,
+        "alpha_differences": 0,
+        "opaque_rgb_differences": 0,
+        "raw_rgb_max_delta": 2,
+        "background_rgb_max_delta": 1,
+        "pixels_over_one_level": 0,
+        "passed": true
+      },
+      "negative_controls": [
+        "Pixels divergentes na camada 7, canal 0.",
+        "Geometria divergente na camada 0.",
+        "Pixels de máscara divergentes na camada 11."
+      ]
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "commit": "f8a8e01bf9e6d6553322ed3bee0c3b6bc926955e",
+  "run": 50270229046,
+  "platform": "windows-2022",
+  "input": {
+    "source_sha256": "aa19e56ebc73b0c83dcab12c32e772cd1ac08a1360f4b151392e4d59890fa438",
+    "copy_sha256": "8e71f27f0e76ab5899606ab94c2c5a0d837edb2c08a89790fe6a1d4e484e0c83",
+    "layers": 12,
+    "masks_baked": 3,
+    "native_exact": true,
+    "appearance_exact_before_export": true
+  },
+  "comparison": {
+    "textures": {
+      "comparavel": true,
+      "nos_com_textura": 12,
+      "slots": [
+        12,
+        12
+      ],
+      "mesma_ordem_de_slots": true,
+      "nos_com_pixels_diferentes": 0,
+      "nos_com_referencias_reescritas": 0,
+      "exemplo_referencias_reescritas": null,
+      "aprovado": true
+    },
+    "viewport": {
+      "comparavel": true,
+      "largura": 917,
+      "altura": 689,
+      "pixels_dentro_4": 1,
+      "ssim_blocos_8": 1,
+      "fracao_nao_transparente": 0.2322,
+      "identico": true,
+      "aprovado": true
+    },
+    "identical": true,
+    "sha256_before": "760ee1e940cd5212186db43aa5db5da46dec0c63f80aee0dd1896b231576c51a",
+    "sha256_after": "760ee1e940cd5212186db43aa5db5da46dec0c63f80aee0dd1896b231576c51a",
+    "reference_exact": true,
+    "raw": {
+      "shifted_raw_exact": true,
+      "texture_sha256": "9ca9140794c4969c0498fd7365738bee381a6ff030ef842e3f8975b99736af5d"
+    }
+  }
+}

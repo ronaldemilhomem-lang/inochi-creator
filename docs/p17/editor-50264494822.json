@@ -1,0 +1,77 @@
+{
+  "commit": "f397d4bd9de434c0b24d79e02fc0e86f5b792009",
+  "run": 50264494822,
+  "editor": {
+    "executable": "inochi-creator-automacao.exe",
+    "executable_sha256": "58fb62d06576647d6f99335f93f70839a135fec6524c9864403a9f97a8c20bf9",
+    "gl_backend": "Mesa llvmpipe 26.3.1 (software), somente teste",
+    "mesa_sha256": "64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1"
+  },
+  "frames": 300,
+  "captures": [
+    {
+      "largura": 917,
+      "altura": 689,
+      "camera": [
+        -14,
+        -2.5,
+        0.158431276679039,
+        0.158431276679039,
+        -14,
+        -2.5
+      ],
+      "limites": [
+        -1943,
+        -1087,
+        1971,
+        1092
+      ]
+    },
+    {
+      "largura": 917,
+      "altura": 689,
+      "camera": [
+        -14,
+        -2.5,
+        0.158431276679039,
+        0.158431276679039,
+        -14,
+        -2.5
+      ],
+      "limites": [
+        -1943,
+        -1087,
+        1971,
+        1092
+      ]
+    }
+  ],
+  "comparison": {
+    "textures": {
+      "comparavel": true,
+      "nos_com_textura": 12,
+      "slots": [
+        12,
+        12
+      ],
+      "mesma_ordem_de_slots": true,
+      "nos_com_pixels_diferentes": 0,
+      "nos_com_referencias_reescritas": 0,
+      "exemplo_referencias_reescritas": null,
+      "aprovado": true
+    },
+    "viewport": {
+      "comparavel": true,
+      "largura": 917,
+      "altura": 689,
+      "pixels_dentro_4": 1,
+      "ssim_blocos_8": 1,
+      "fracao_nao_transparente": 0.2322,
+      "identico": true,
+      "aprovado": true
+    },
+    "identical": true,
+    "sha256_before": "760ee1e940cd5212186db43aa5db5da46dec0c63f80aee0dd1896b231576c51a",
+    "sha256_after": "760ee1e940cd5212186db43aa5db5da46dec0c63f80aee0dd1896b231576c51a"
+  }
+}
