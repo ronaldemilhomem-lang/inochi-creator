@@ -28,6 +28,7 @@ SPDX-License-Identifier: BSD-2-Clause
 module ivt_celular;
 
 import core.sync.mutex : Mutex;
+import core.atomic : atomicLoad, atomicStore;
 import core.thread : Thread;
 import core.time : MonoTime, msecs, seconds, Duration;
 import std.conv : to;
@@ -349,13 +350,22 @@ class Receptor {
         mtx = new Mutex();
     }
 
+    /// Chamadas de ciclo de vida são serializadas pela thread controladora.
+    /// Contadores são cumulativos; cada início começa sem amostra pendente.
     void iniciar() {
+        if (linha !is null) return;
         sock = new UdpSocket();
+        scope (failure) {
+            sock.close();
+            sock = null;
+            linha = null;
+            limparSessao(Estado.parado);
+        }
         sock.bind(new InternetAddress(ipLocal, portaLocal));
         sock.setOption(SocketOptionLevel.SOCKET, SocketOption.RCVTIMEO, 20.msecs);
         portaLocal = (cast(InternetAddress) sock.localAddress).port;
-        fim = false;
-        est = Estado.procurando;
+        atomicStore(fim, false);
+        limparSessao(Estado.procurando);
         linha = new Thread(&rodar);
         linha.isDaemon = true;
         linha.start();
@@ -363,11 +373,24 @@ class Receptor {
 
     void parar() {
         if (linha is null) return;
-        fim = true;
+        atomicStore(fim, true);
         linha.join(false);
         sock.close();
+        sock = null;
         linha = null;
-        est = Estado.parado;
+        limparSessao(Estado.parado);
+    }
+
+    // Antes de iniciar a thread ou depois de join: o relógio e a indicação de
+    // recebimento pertencem à sessão, não aos contadores históricos.
+    private void limparSessao(Estado novoEstado) {
+        mtx.lock();
+        scope (exit) mtx.unlock();
+        ultima = Amostra.init;
+        temNova = false;
+        jaRecebeu = false;
+        ultimoValido = MonoTime.zero;
+        est = novoEstado;
     }
 
     ushort porta() const {
@@ -420,7 +443,7 @@ class Receptor {
         auto ultimoEnvio = MonoTime.zero;
         auto janela = MonoTime.currTime;
         uint nesteSegundo = 0;
-        while (!fim) {
+        while (!atomicLoad(fim)) {
             auto agora = MonoTime.currTime;
             // pedido do VTS a cada 1 s; aperto de mão do iFacialMocap a cada 1 s só sem dados
             bool semDados = !jaRecebeu || agora - ultimoValido > 1.seconds;
@@ -430,7 +453,12 @@ class Receptor {
             }
             if (jaRecebeu && agora - ultimoValido > PERDA_MS.msecs) {
                 mtx.lock();
-                if (est == Estado.recebendo) est = Estado.perdido;
+                if (est == Estado.recebendo) {
+                    est = Estado.perdido;
+                    // Não entregar uma pose pendente da conexão já perdida.
+                    temNova = false;
+                    ultima = Amostra.init;
+                }
                 mtx.unlock();
             }
             Address deA = de;
@@ -504,3 +532,4 @@ unittest {
         lerIFM(buf[0 .. n], a, m);
     }
 }
+
