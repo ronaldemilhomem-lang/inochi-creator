@@ -62,7 +62,7 @@ class Lacunas(unittest.TestCase):
         self.assertEqual(m.conferir(doc()), [])
 
     def test_trecho_que_sumiu_reprova(self):
-        d = doc(); d["lacunas"][1]["trecho"] = "foreach(i; 1..TextureUsage.COUNT) {"
+        d = doc(); d["lacunas"][1]["trecho"] = "foreach(i, _; p.textures[1..$]) {"
         self.assertTrue(any("não está mais" in e for e in m.conferir(d)))
 
     def test_limites_invertidos_reprovam(self):

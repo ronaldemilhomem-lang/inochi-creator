@@ -17,6 +17,7 @@ import creator.widgets.modal;
 import creator.backend.gl;
 import creator.io.autosave;
 import creator.io.save;
+import creator.utils.crashdump : UnsupportedOpenGLException;
 
 import std.exception;
 
@@ -262,7 +263,7 @@ void incOpenWindow() {
 
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GLprofile.SDL_GL_CONTEXT_PROFILE_CORE);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
 
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
@@ -296,18 +297,14 @@ void incOpenWindow() {
         isWayland = info.subsystem == SDL_SYSWM_TYPE.SDL_SYSWM_WAYLAND;
     }
 
+    // Inochi2D's shaders are GLSL 3.30, older contexts can't compile them.
     GLSupport support;
-    gl_context = SDL_GL_CreateContext(window);
+    gl_context = window ? SDL_GL_CreateContext(window) : null;
     if (!gl_context) {
-        SDL_DestroyWindow(window);
-
-        SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GLprofile.SDL_GL_CONTEXT_PROFILE_CORE);
-        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
-        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 1);
-        window = tryCreateWindow(WIN_TITLE, flags);
-        gl_context = SDL_GL_CreateContext(window);
+        string reason = SDL_GetError().fromStringz.idup;
+        if (window) SDL_DestroyWindow(window);
+        throw new UnsupportedOpenGLException(reason);
     }
-    enforce(gl_context !is null, "Failed to create GL 3.2 or 3.1 core context!");
     SDL_GL_SetSwapInterval(1);
 
     // Load GL 3
@@ -322,8 +319,17 @@ void incOpenWindow() {
         default: break;
     }
 
+    // Without a proper driver Windows hands out an old context instead of failing.
+    if (openGLContextVersion() < GLSupport.gl33) {
+        string found = "%s, %s".format(
+            glGetString(GL_VERSION).fromStringz,
+            glGetString(GL_RENDERER).fromStringz
+        );
+        SDL_GL_DeleteContext(gl_context);
+        SDL_DestroyWindow(window);
+        throw new UnsupportedOpenGLException(found);
+    }
 
-    import std.string : fromStringz;
     version(Windows) {
         
         // Windows is heck when it comes to /SUBSYSTEM:windows

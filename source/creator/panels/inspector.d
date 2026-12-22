@@ -648,11 +648,14 @@ void incInspectorTextureSlot(Part p, TextureUsage usage, string title, ImVec2 el
                         p.textures[usage] = new Texture(tex);
                         
                         if (usage == TextureUsage.Albedo) {
-                            foreach(i, _; p.textures[1..$]) {
+                            bool removed;
+                            foreach(i; 1..p.textures.length) {
                                 if (p.textures[i] && (p.textures[i].width != p.textures[0].width || p.textures[i].height != p.textures[0].height)) {
                                     p.textures[i] = null;
+                                    removed = true;
                                 }
                             }
+                            if (removed) incDialog(__("Warning!"), _("The Emissive or Bumpmap texture was removed, as its size does not match the new Albedo texture."), DialogLevel.Warning);
                         }
                     } catch(Exception ex) {
                         if (ex.msg[0..11] == "unsupported") {

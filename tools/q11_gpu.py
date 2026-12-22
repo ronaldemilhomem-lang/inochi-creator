@@ -10,8 +10,8 @@ Três partes:
 
 2. `inventario`/`conferir`: acha cada chamada gl* no editor (source/), nos protótipos que entram no
    build de automação (tools/p07, p08, p10, p15, q13) e no SDK (.deps/inochi2d, quando existe) e
-   cruza com o mapa. O editor pede um contexto core 3.2 e, se não conseguir, 3.1
-   (source/creator/core/package.d). Com bindbc, uma função que o contexto não tem fica com o
+   cruza com o mapa. O editor pede um contexto core 3.3
+   (source/creator/core/package.d); a conferência segue mais rígida, a partir de 3.1. Com bindbc, uma função que o contexto não tem fica com o
    ponteiro NULO: chamá-la derruba o editor no endereço 0, sem mensagem. São achados:
    - acima de 3.1/3.2 sem conferir a versão do contexto;
    - extensão sem conferir has*() por perto;
@@ -292,6 +292,9 @@ def editor(out_dir: Path, modelo: Path, timeout: float) -> dict:
              if p["id"] in esperado and p["resultado"] != esperado[p["id"]]]
     erros += [f"{p['id']}: {p['resultado']} (deveria recusar com mensagem)" for p in perfis if p["resultado"] in ("caiu", "travou")
               and p["id"] not in esperado and p["id"] not in _conhecidos_editor()]
+    # e a recusa tem de ser o aviso de OpenGL, não um erro de shader
+    erros += [f"{p['id']}: recusou sem o aviso de OpenGL 3.3" for p in perfis if p["id"] not in esperado
+              and p["resultado"].startswith("recusou") and "UnsupportedOpenGLException" not in (p["excecao"] or "")]
     return {"app": app, "perfis": perfis, "erros": erros}
 
 

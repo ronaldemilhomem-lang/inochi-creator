@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile and execute the real D parser independently of the graphical editor."""
+"""Compile and execute the real D codec parser and export timing independently of the graphical editor."""
 import hashlib
 import json
 from pathlib import Path
@@ -19,7 +19,7 @@ def main():
         return 2
     executable = output / ("codeclist-tests.exe" if platform.system() == "Windows" else "codeclist-tests")
     command = [compiler, "-unittest", "-main", "-boundscheck=on", f"-of={executable}",
-               "source/creator/io/codeclist.d"]
+               "source/creator/io/codeclist.d", "source/creator/io/exporttiming.d"]
     report = {"command": command, "editor_build": False}
     build = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=120)
     report["build_exit_code"] = build.returncode

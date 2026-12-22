@@ -14,6 +14,34 @@ import std.traits;
 import std.array;
 import i18n;
 
+/**
+    The computer does not offer the OpenGL version needed to draw anything.
+
+    This is about the graphics driver, so the user gets told what to do instead
+    of being asked to report a crash.
+*/
+class UnsupportedOpenGLException : Exception {
+    this(string found, string file = __FILE__, size_t line = __LINE__) {
+        super("OpenGL 3.3 is not available (" ~ found ~ ")", file, line);
+    }
+}
+
+private void showUnsupportedOpenGL(UnsupportedOpenGLException ex) {
+    string message = _("Inochi Creator needs OpenGL 3.3, which this computer does not offer.\n\nUpdate the driver of your graphics card (Intel, AMD or NVIDIA) from the manufacturer's website and open the program again.\nThis also happens in virtual machines and over remote desktop.")
+        ~ "\n\n" ~ ex.msg;
+    version(Windows) ShowMessageBox(message, "Inochi Creator");
+    else {
+        import bindbc.sdl : SDL_ShowSimpleMessageBox, SDL_MESSAGEBOX_ERROR;
+        import core.stdc.locale : setlocale, LC_CTYPE;
+        import std.string : toStringz;
+        stderr.writeln(message);
+
+        // X11 cuts the text at the first accent without a locale.
+        setlocale(LC_CTYPE, "");
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Inochi Creator", message.toStringz, null);
+    }
+}
+
 string genCrashDump(T...)(Throwable t, T state) {
     string[] args;
     static foreach(i; 0 .. state.length) {
@@ -93,6 +121,11 @@ void crashdump(T...)(Throwable throwable, T state) {
         writeCrashDump("inochi-creator-crashdump", throwable, state);
     } catch (Exception ex) {
         writeln("Failed to write crash dump" ~ ex.msg);
+    }
+
+    if (auto ex = cast(UnsupportedOpenGLException)throwable) {
+        showUnsupportedOpenGL(ex);
+        return;
     }
 
     // Use appropriate system method to notify user where crash dump is.

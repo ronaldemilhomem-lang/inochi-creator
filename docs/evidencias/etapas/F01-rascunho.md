@@ -43,6 +43,10 @@ como a P09 pediu.
 
    O `resetDrivers` vem logo depois da troca, mas a física do primeiro quadro ainda roda com o
    passo negativo. Isso precisa ser confirmado no editor de verdade antes de corrigir.
+
+   **Conferido no editor em 22/12/2026: não acontece.** O `resetDrivers` chama `inUpdate` outra
+   vez, e o passo que chega à física é 0. A mesma medição achou três defeitos de verdade no relógio
+   da exportação, já corrigidos (`corrigidas` em `docs/f01/auditoria.json`).
 2. **Média — o inspetor aceita física instável sem avisar.** As faixas dos campos aceitam, por
    exemplo, uma mola de 20 Hz com amortecimento 2, que explode a 60 FPS.
 3. **Média — comprimento 0 é aceito.** Todo passo vira número inválido e é desfeito: o nó congela,
@@ -53,7 +57,6 @@ para o editor e para o runtime estendido.
 
 ## Falta para fechar a F01 (depois da P20)
 
-- Confirmar o achado 1 no editor com a automação e corrigir.
 - O nó de física com o modo (compatível, passo fixo ou corrente) e os avisos no inspetor.
 
 ## Verificação

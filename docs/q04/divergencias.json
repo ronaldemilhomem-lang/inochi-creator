@@ -21,6 +21,36 @@
    "motivo": "Parser da lista de codecs do FFmpeg isolado num módulo próprio, sem RangeError em linha curta.",
    "origem": "A02 VIDEO-01; commit 8c74d6f"
   },
+  "source/creator/core/package.d": {
+   "sha256": "efec11d02dd6e0ada0cf5f1b4913f5b77893022b5661e7162fcb16d4b8114848",
+   "linhas": 25,
+   "motivo": "Pede OpenGL 3.3 core (mínimo dos shaders do SDK) e recusa contexto mais antigo com aviso próprio.",
+   "origem": "Pedido do dono em 22/12/2026; achados C01, F01 e Q11"
+  },
+  "source/creator/utils/crashdump.d": {
+   "sha256": "b1532fa551b8988902fcaf959d00dc8118d638046740133d1c32cf70d4eddb37",
+   "linhas": 25,
+   "motivo": "UnsupportedOpenGLException: aviso claro sobre o driver no lugar da caixa de queda.",
+   "origem": "Pedido do dono em 22/12/2026; achados C01, F01 e Q11"
+  },
+  "source/creator/panels/inspector.d": {
+   "sha256": "f6c9e1ee0a80bdc23cac32fa9d50764ce8af6b3ab566a48d70aafca44c97edd0",
+   "linhas": 5,
+   "motivo": "Trocar o albedo confere emissiva e bump (índice errado no upstream) e avisa quando tira uma delas.",
+   "origem": "Pedido do dono em 22/12/2026; achados C01, F01 e Q11"
+  },
+  "source/creator/io/exporttiming.d": {
+   "sha256": "4d19520127b9cf742a33420a938683111ea39a2bba336731e5e7f97b9d9772fd",
+   "linhas": 54,
+   "motivo": "Módulo novo: conta de quadros, qps e passo de tempo da exportação de vídeo, com testes.",
+   "origem": "Pedido do dono em 22/12/2026; achados C01, F01 e Q11"
+  },
+  "source/creator/windows/videoexport.d": {
+   "sha256": "536194ae5fde006e15181c4a2f4d3fdf4cf27b5c79b90ba1050f06ccae396995",
+   "linhas": 37,
+   "motivo": "Usa exporttiming (passo e duração certos com qps diferente) e devolve o relógio ao editor em todo fim de exportação.",
+   "origem": "Pedido do dono em 22/12/2026; achados C01, F01 e Q11"
+  },
   "source/creator/io/videoexport.d": {
    "sha256": "f8912fa7dcdd39df8886cf964911d5c38c65df7b2d59ab3abb4be9c5faf54f2d",
    "linhas": 31,

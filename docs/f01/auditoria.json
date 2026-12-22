@@ -26,14 +26,6 @@
  },
  "lacunas": [
   {
-   "id": "exportacao-relogio-volta",
-   "arquivo": "source/creator/windows/videoexport.d",
-   "trecho": "inSetTimingFunc(&exportDeltaTime);",
-   "operacao": "Ao começar a exportar vídeo, a função de tempo passa a contar de 0, e o inUpdate seguinte dá deltaTime = 0 − (tempo do editor), negativo. O resetDrivers vem logo depois, mas o primeiro quadro ainda roda a física com esse passo para trás. Na réplica, se a pose do quadro 0 tira a âncora do lugar, o pêndulo vira 152° e a mola explode.",
-   "prioridade": "alta",
-   "proposta": "zerar o relógio sem passo negativo (chamar inUpdate duas vezes depois de trocar a função, ou usar o relógio seguro); confirmar no editor com a automação antes de corrigir"
-  },
-  {
    "id": "inspetor-sem-aviso-de-instabilidade",
    "arquivo": "source/creator/panels/inspector.d",
    "trecho": "incDragFloat(\"damping_angle\", &node.angleDamping, adjustSpeed/100, 0, 5, \"%.2f\", ImGuiSliderFlags.NoRoundToFormat);",
@@ -53,5 +45,28 @@
  "fora_do_codigo": [
   "o teto de 10 s e a falta de piso estão no SDK (SimplePhysics.updateDriver); a correção fica no relógio que o editor passa ao Inochi2D",
   "a mola sem amortecimento ganha energia (achado da P09); o aviso aponta para a mola corrigida"
+ ],
+ "descartadas": [
+  {
+   "id": "exportacao-relogio-volta",
+   "motivo": "Não acontece no editor: resetDrivers chama inUpdate de novo, então o passo negativo é jogado fora antes de a física rodar. Medido em 22/12/2026 com uma sonda no lugar de um nó de física: nenhum passo negativo em 6 exportações."
+  }
+ ],
+ "corrigidas": [
+  {
+   "id": "exportacao-passo-errado",
+   "operacao": "Com qps do vídeo diferente do da animação, uma divisão de inteiros errava a conta: 15 qps numa animação de 30 dava passo infinito e nenhum vídeo; 60 qps rodava a física na metade da velocidade.",
+   "correcao": "incExportTiming (creator.io.exporttiming), 22/12/2026"
+  },
+  {
+   "id": "exportacao-automatica-29-qps",
+   "operacao": "No automático, uma animação de 30 qps saía num vídeo de 29 (1/30 em float, truncado).",
+   "correcao": "incExportTiming arredonda, 22/12/2026"
+  },
+  {
+   "id": "exportacao-relogio-preso",
+   "operacao": "Erro do FFmpeg ou janela fechada no X no meio da exportação deixavam o relógio do vídeo ligado: a física do editor parava até exportar outro vídeo ou reabrir o programa.",
+   "correcao": "incEndExportVideo em todo fim de exportação, 22/12/2026"
+  }
  ]
 }
