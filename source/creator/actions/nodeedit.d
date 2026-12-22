@@ -594,7 +594,22 @@ private:
 
     void apply(uint[] ids) {
         foreach(i, node; nodes) node.forceSetUUID(ids[i]);
+        updateMasks();
         incActivePuppet().rescanNodes();
+    }
+
+    // A mask is saved by the ID of its source, kept apart from the source itself.
+    // Left with an old ID, it finds no node when the project is opened again and is dropped.
+    void updateMasks() {
+        void update(MaskBinding[] masks) {
+            foreach(ref mask; masks) {
+                if (mask.maskSrc !is null) mask.maskSrcUUID = mask.maskSrc.uuid;
+            }
+        }
+
+        Node root = incActivePuppet().root;
+        foreach(part; incActivePuppet().findNodesType!Part(root)) update(part.masks);
+        foreach(composite; incActivePuppet().findNodesType!Composite(root)) update(composite.masks);
     }
 
 public:
@@ -604,6 +619,7 @@ public:
     }
 
     void push() {
+        updateMasks();
         newIDs = capture();
         incActionPush(this);
     }
