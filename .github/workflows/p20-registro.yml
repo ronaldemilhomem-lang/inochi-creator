@@ -14,6 +14,7 @@ on:
       - '.github/workflows/foundation.yml'
       - 'docs/p*/candidatos.json'
       - 'docs/p02/catalogo.json'
+      - 'docs/p19/fontes.json'
       - 'docs/evidencias/etapas/dados/p15/**'
       - 'tools/p15_obs.py'
       - 'patches/psd-d/**'

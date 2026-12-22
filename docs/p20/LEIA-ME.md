@@ -75,3 +75,14 @@ de verificação do arquivo local correspondente. Para ag-psd e PhotoshopAPI,
 confere o nome e a versão no comando de instalação. O teste lê o formato
 atual de foundation.yml e pode exigir ajuste se os comandos forem reescritos.
 Essa conferência documental não baixa nem executa os pacotes.
+
+## Rastreamento do pacote P19
+
+O verificador compara a versão do MediaPipe instalada na P11 e na P19 com
+o registro da P20. Para cada modelo da P19, confere a URL e o SHA-256
+pelo nome do arquivo. O rosto vem da P11. A pose lite e as mãos vêm da P12.
+As variantes full e heavy da P12 ficam fora do pacote de medição.
+
+A conferência compara os manifestos locais. Continuam pendentes a escolha
+do código-fonte da biblioteca para o produto e a revisão das licenças dos
+modelos. O teste não autoriza a distribuição.

@@ -424,6 +424,43 @@ def conferir_dependencia(raiz: Path, d: dict, pol: dict, etapas_plano: dict) -> 
     return erros
 
 
+def conferir_rastreio_p19(raiz: Path, dependencias: list[dict]) -> list[str]:
+    """Compara o pacote de medição com a seleção dos pilotos P11 e P12."""
+    try:
+        pacote = resolver(raiz, "docs/p19/fontes.json")
+        if pacote["stage"] != "P19" or pacote["schema_version"] != 1:
+            return ["P19: manifesto de rastreamento incompatível"]
+        versao = {d["id"]: d for d in dependencias}["mediapipe"]["versao"]
+        p11 = resolver(raiz, "docs/p11/candidatos.json#fontes")
+        corpo = resolver(raiz, "docs/p12/candidatos.json#fontes.mediapipe_modelos.baixar")
+        origens = {"face_landmarker.task": p11["mediapipe_modelo"]["baixar"],
+                   "pose_lite.task": corpo, "hand.task": corpo}
+        erros = []
+        for etapa, pacotes in (("P11", p11["mediapipe"]["pip"]), ("P19", pacote["pip"])):
+            if not isinstance(pacotes, list) or not all(isinstance(x, str) for x in pacotes):
+                return [f"{etapa}: lista pip inválida"]
+            pins = [x for x in pacotes if re.match(r"^\s*mediapipe\b", x, re.I)]
+            if pins != [f"mediapipe=={versao}"]:
+                erros.append(f"{etapa}: versão do MediaPipe ausente, duplicada ou divergente da P20")
+        modelos = pacote["modelos"]
+        if not isinstance(modelos, dict) or set(modelos) != set(origens):
+            return erros + ["P19: conjunto de modelos diferente de rosto, pose lite e mãos"]
+        for nome, origem in origens.items():
+            modelo = modelos[nome]
+            esperado = origem[nome]
+            if not isinstance(modelo, dict) or not isinstance(esperado, dict):
+                erros.append(f"P19: entrada inválida para {nome}")
+                continue
+            url, sha = modelo.get("url"), modelo.get("sha256")
+            if not isinstance(url, str) or not url or url != esperado.get("url"):
+                erros.append(f"P19: URL divergente para {nome}")
+            if not isinstance(sha, str) or not SHA256.fullmatch(sha) or sha != esperado.get("sha256"):
+                erros.append(f"P19: SHA-256 divergente para {nome}")
+        return erros
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return [f"P19: fontes de rastreamento ausentes ou inválidas ({exc})"]
+
+
 def conferir(raiz: Path = ROOT, registro: dict | None = None) -> dict:
     reg = registro if registro is not None else json.loads((raiz / "docs/p20/registro.json").read_text(encoding="utf-8"))
     etapas_plano = plano(raiz)
@@ -475,6 +512,7 @@ def conferir(raiz: Path = ROOT, registro: dict | None = None) -> dict:
         ids = [d["id"] for d in reg["dependencias"]]
     if len(ids) != len(set(ids)):
         erros.append("ids repetidos em dependencias")
+    erros += conferir_rastreio_p19(raiz, reg.get("dependencias", []))
     ausentes = IDS_MINIMOS - set(ids)
     if ausentes:
         erros.append(f"dependências mínimas ausentes: {sorted(ausentes)}")

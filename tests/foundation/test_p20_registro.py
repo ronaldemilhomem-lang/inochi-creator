@@ -21,6 +21,45 @@ def dep(reg: dict, ident: str) -> dict:
     return next(d for d in reg["dependencias"] if d["id"] == ident)
 
 
+class RastreioP19(unittest.TestCase):
+    def setUp(self):
+        self.pacote = p.resolver(ROOT, "docs/p19/fontes.json")
+
+    def conferir(self):
+        resolver = p.resolver
+
+        def ler(raiz, ref):
+            return self.pacote if ref == "docs/p19/fontes.json" else resolver(raiz, ref)
+
+        with patch.object(p, "resolver", side_effect=ler):
+            return p.conferir()["erros"]
+
+    def test_pacote_ausente_ou_invalido(self):
+        for pacote in (None, {}, dict(self.pacote, stage="P11"), dict(self.pacote, pip=None)):
+            self.pacote = pacote
+            self.assertTrue(any("P19:" in e for e in self.conferir()))
+
+    def test_versao_do_mediapipe(self):
+        for pins in ([], ["mediapipe==0.1"], ["mediapipe==1.3.0", "MediaPipe>=1.0"]):
+            self.pacote["pip"] = pins
+            self.assertTrue(any("MediaPipe" in e for e in self.conferir()))
+
+    def test_modelos_ausentes_ou_extras(self):
+        modelos = self.pacote["modelos"]
+        modelos["pose_full.task"] = modelos["pose_lite.task"]
+        self.assertTrue(any("conjunto de modelos" in e for e in self.conferir()))
+        del modelos["pose_full.task"], modelos["hand.task"]
+        self.assertTrue(any("conjunto de modelos" in e for e in self.conferir()))
+
+    def test_troca_de_url_ou_hash_entre_modelos(self):
+        modelos = self.pacote["modelos"]
+        for nome, outro in zip(modelos, list(modelos)[1:] + list(modelos)[:1]):
+            for campo in ("url", "sha256"):
+                with self.subTest(nome=nome, campo=campo), patch.dict(
+                        modelos[nome], {campo: modelos[outro][campo]}):
+                    self.assertTrue(any(nome in e for e in self.conferir()))
+
+
 class Registro(unittest.TestCase):
     def test_registro_real_consistente_e_nao_pronto(self):
         r = p.conferir()
