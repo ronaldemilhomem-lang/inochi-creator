@@ -361,15 +361,59 @@ def limpar_usuario(t: str) -> str:
     return re.sub(r"(?i)(\\users\\)[^\\]+", r"\1*", t)
 
 
-def coletar_falha(w: Path, destino: Path) -> dict | None:
-    """falha.txt/falha.dmp gravados pelo editor (tools/q13/ivt_falha.d) na queda."""
+def nomear(texto: str, app: Path | None) -> str:
+    """Põe o nome da função (pelo .pdb ao lado do .exe) nas linhas 'inochi-creator-automacao.exe+0x...'
+    que o editor ainda não nomeou. Roda depois da queda, com o dbghelp do Windows, no próprio PC."""
+    if os.name != "nt" or app is None or not (app / EXE).exists():
+        return texto
+    import ctypes
+    from ctypes import wintypes
+    import re
+    try:
+        dbg = ctypes.WinDLL("dbghelp")
+    except OSError:
+        return texto
+    h = wintypes.HANDLE(0x51A7)   # qualquer valor único serve quando não se "invade" o processo
+    dbg.SymSetOptions.argtypes = [wintypes.DWORD]
+    dbg.SymInitializeW.argtypes = [wintypes.HANDLE, wintypes.LPCWSTR, wintypes.BOOL]
+    dbg.SymLoadModuleExW.argtypes = [wintypes.HANDLE, wintypes.HANDLE, wintypes.LPCWSTR, wintypes.LPCWSTR,
+                                     ctypes.c_uint64, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD]
+    dbg.SymLoadModuleExW.restype = ctypes.c_uint64
+    dbg.SymFromAddrW.argtypes = [wintypes.HANDLE, ctypes.c_uint64, ctypes.POINTER(ctypes.c_uint64), ctypes.c_void_p]
+    dbg.SymCleanup.argtypes = [wintypes.HANDLE]
+    dbg.SymSetOptions(0x2 | 0x10)
+    if not dbg.SymInitializeW(h, str(app), False):
+        return texto
+    try:
+        base = dbg.SymLoadModuleExW(h, None, str(app / EXE), None, 0x10000000, 0, None, 0)
+        if not base:
+            return texto
+        si = (ctypes.c_ubyte * (88 + 2 * 512))()
+
+        def troca(m: re.Match) -> str:
+            ctypes.memset(si, 0, len(si))
+            ctypes.c_uint32.from_buffer(si, 0).value = 88
+            ctypes.c_uint32.from_buffer(si, 80).value = 511
+            desloc = ctypes.c_uint64()
+            if not dbg.SymFromAddrW(h, base + int(m.group(2), 16), ctypes.byref(desloc), si):
+                return m.group(0)
+            nome = ctypes.wstring_at(ctypes.addressof(si) + 84)
+            return f"{m.group(0)}  {nome}+0x{desloc.value:x}"
+        return re.sub(r"(?m)^(.*" + re.escape(EXE) + r"\+0x([0-9a-fA-F]+))(?!.*  \S)$", troca, texto)
+    finally:
+        dbg.SymCleanup(h)
+
+
+def coletar_falha(w: Path, destino: Path, app: Path | None = None) -> dict | None:
+    """falha.txt/falha.dmp gravados pelo editor (tools/q13/ivt_falha.d) na queda; as linhas do
+    executável ganham o nome da função pelo .pdb (nomear)."""
     txt, dmp = w / "falha.txt", w / "falha.dmp"
     if not txt.exists() and not dmp.exists():
         return None
     out: dict = {}
     if txt.exists():
-        out["texto"] = limpar_usuario(txt.read_text(encoding="utf-8", errors="replace"))[:12000]
-        shutil.copyfile(txt, destino.with_name("falha-q13.txt"))
+        out["texto"] = limpar_usuario(nomear(txt.read_text(encoding="utf-8", errors="replace"), app))[:12000]
+        destino.with_name("falha-q13.txt").write_text(out["texto"], encoding="utf-8")
     if dmp.exists():
         out["dump_kib"] = round(dmp.stat().st_size / 1024)
         shutil.copyfile(dmp, destino.with_name("falha-q13.dmp"))
@@ -454,7 +498,7 @@ def rodar(app: Path, modelo: Path, work: Path, blocos_n: int, bloco_s: float, am
         texto = (w / "editor-saida.txt").read_text(encoding="utf-8", errors="replace")
         out["editor_saida_fim"] = texto[-1500:]
     if editor.returncode:
-        out["falha"] = coletar_falha(w, saida)
+        out["falha"] = coletar_falha(w, saida, app)
         out["erros_windows"] = erros_windows()
     out["tamanhos_salvos_kib"] = [round(p.stat().st_size / 1024) for p in sorted(salvos.glob("*.inx"))]
     serie_saida.write_text(json.dumps({"amostra_s": amostra_s, "amostras": amostras}), encoding="utf-8")
@@ -496,7 +540,7 @@ def testar_falha(saida: Path, mesa: bool) -> int:
             rc = p.returncode
         except subprocess.TimeoutExpired:
             rc = None
-        falha = coletar_falha(w, saida)
+        falha = coletar_falha(w, saida, work / "app")
         time.sleep(5)   # o Windows grava o evento 1000 depois que o processo some
         eventos = erros_windows(minutos=10)
         erros = conferir_falha(rc, falha, eventos)
