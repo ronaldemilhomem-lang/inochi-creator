@@ -48,19 +48,21 @@ enum INC_BANNER_ARTIST_PAGE = "";
 
 /**
     URI for bug reports, for unofficial builds this SHOULD be changed.
+
+    Set to "" to hide the menu item. InochiVTuber has no page for reports yet, and its bugs should not go to Inochi2D.
 */
-enum INC_BUG_REPORT_URI = "https://github.com/Inochi2D/inochi-creator/issues/new?assignees=&labels=bug&template=bug-report.yml&title=%5BBUG%5D";
+enum INC_BUG_REPORT_URI = "";
 
 /**
     URI for feature requests, for the most part this doesn't need to be changed
-    unless you're making a fork.
+    unless you're making a fork. Set to "" to hide the menu item.
 */
-enum INC_FEATURE_REQ_URI = "https://github.com/Inochi2D/inochi-creator/issues/new?assignees=&labels=enhancement&template=feature_request.yml&title=%5BFeature+Request%5D";
+enum INC_FEATURE_REQ_URI = "";
 
 /**
     URI to website for the project, change this if you fork the project.
 */
-enum INC_INFO_WEBSITE_URI = "https://inochi2d.com/";
+enum INC_INFO_WEBSITE_URI = "https://github.com/ronaldemilhomem-lang/inochi-creator";
 
 /**
     URI to buy a copy, unused for non-official builds
@@ -80,7 +82,7 @@ enum INC_INFO_DOCS_URI = "https://docs.inochi2d.com/";
 
     Set to "" to disable the link.
 */
-enum INC_INFO_DISCORD_URI = "https://discord.com/invite/abnxwN6r9v";
+enum INC_INFO_DISCORD_URI = "";
 
 /**
     Whether to show donation links.

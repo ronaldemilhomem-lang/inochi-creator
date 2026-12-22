@@ -6,7 +6,7 @@
   {
    "id": "sem-exportar-psd",
    "arquivo": "source/creator/widgets/mainmenu.d",
-   "trecho": "if(igMenuItem(__(\"Inochi2D Puppet\"), \"\", false, true)) {",
+   "trecho": "if (incMenuEntry!\"exp.inp\"()) {",
    "operacao": "O menu Exportar só tem Puppet (.inp), Imagem (PNG/JPEG/TGA, a cena composta) e Vídeo. Não há como tirar a arte do modelo de volta em camadas para o programa de desenho.",
    "prioridade": "alta",
    "proposta": "Exportar > PSD (arte em camadas): uma camada por Part, com nome, posição, opacidade e visibilidade, gravada pelo ag-psd; sem rig"

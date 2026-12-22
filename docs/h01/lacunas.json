@@ -13,7 +13,7 @@
   },
   {
    "id": "nome-com-nul",
-   "arquivo": "source/creator/panels/parameters.d",
+   "arquivo": "source/creator/widgets/parametermenu.d",
    "trecho": "\"Param #%d\\0\".format(parameters.length),",
    "operacao": "O editor cria o parâmetro com um caractere NUL no fim do nome ('Param #3\\0'; também 'Mouth #n\\0'), e o nome é gravado assim no arquivo. Quem compara nomes (Inochi Session, scripts, este catálogo) vê 'Param #3' ≠ 'Param #3\\0'.",
    "prioridade": "média",

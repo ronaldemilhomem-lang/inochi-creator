@@ -735,51 +735,80 @@ void incAnimationUpdate() {
     }
 
     if (incEditMode() == EditMode.AnimEdit && incAnimationCurrent && incGetWindowsOpen() == 0) {
-        if (igIsKeyPressed(ImGuiKey.Space, false)) {
-            if (!incAnimationCurrent.playing || incAnimationCurrent.paused){
-                if (igIsKeyDown(ImGuiKey.LeftCtrl) || igIsKeyDown(ImGuiKey.RightCtrl) && incAnimationCurrent.frame != 0) {
-                    incAnimationCurrent.seek(0);
-                }
-                
-                incAnimationCurrent.play(true);
-            } else {
-                if (igIsKeyDown(ImGuiKey.LeftCtrl) || igIsKeyDown(ImGuiKey.RightCtrl)) {
-                    incAnimationPlayer.stopAll(igIsKeyDown(ImGuiKey.LeftShift) || igIsKeyDown(ImGuiKey.RightShift));
-                } else {
-                    incAnimationCurrent.pause();
-                }
-            }
+        bool shift = igGetIO().KeyShift;
+        if (igIsKeyPressed(ImGuiKey.Space, false)) incAnimationTogglePlay();
+        if (igIsKeyPressed(ImGuiKey.LeftArrow, true)) incAnimationStep(-1);
+        if (igIsKeyPressed(ImGuiKey.RightArrow, true)) incAnimationStep(1);
+
+        // K and Shift+K are the shortcuts in the menu, the others were already there.
+        if (!igGetIO().WantTextInput) {
+            if ((igIsKeyPressed(ImGuiKey.K, false) && !shift) || igIsKeyPressed(ImGuiKey.N, false) || igIsKeyPressed(ImGuiKey.Insert, false))
+                incAnimationKeyframeAddAll();
+            if ((igIsKeyPressed(ImGuiKey.K, false) && shift) || igIsKeyPressed(ImGuiKey.R, false) || igIsKeyPressed(ImGuiKey.Delete, false))
+                incAnimationKeyframeRemoveAll();
         }
+    }
+}
 
-        if (igIsKeyPressed(ImGuiKey.LeftArrow, true) && incAnimationCurrent.frame > 0) {
-            incAnimationCurrent.seek(incAnimationCurrent.frame-1);
-            incAnimationRender();
+/**
+    Gets whether there's an animation open for editing
+*/
+bool incAnimationCanEdit() {
+    return incEditMode() == EditMode.AnimEdit && incAnimationCurrent;
+}
+
+/**
+    Plays or pauses the current animation, with Ctrl it goes back to the start
+*/
+void incAnimationTogglePlay() {
+    if (!incAnimationCanEdit()) return;
+    if (!incAnimationCurrent.playing || incAnimationCurrent.paused){
+        if (igIsKeyDown(ImGuiKey.LeftCtrl) || igIsKeyDown(ImGuiKey.RightCtrl) && incAnimationCurrent.frame != 0) {
+            incAnimationCurrent.seek(0);
         }
-
-        if (igIsKeyPressed(ImGuiKey.RightArrow, true) && incAnimationCurrent.frame+1 < incAnimationCurrent.frames) {
-            incAnimationCurrent.seek(incAnimationCurrent.frame+1);
-            incAnimationRender();
+        
+        incAnimationCurrent.play(true);
+    } else {
+        if (igIsKeyDown(ImGuiKey.LeftCtrl) || igIsKeyDown(ImGuiKey.RightCtrl)) {
+            incAnimationPlayer.stopAll(igIsKeyDown(ImGuiKey.LeftShift) || igIsKeyDown(ImGuiKey.RightShift));
+        } else {
+            incAnimationCurrent.pause();
         }
+    }
+}
 
-        if (igIsKeyPressed(ImGuiKey.N, false) || igIsKeyPressed(ImGuiKey.Insert, false)) {
-            foreach(ref lane; incAnimationCurrent.animation.lanes) {
-                auto param = lane.paramRef.targetParam;
-                auto axis = lane.paramRef.targetAxis;
-                auto value = param.value.vector[axis];
+/**
+    Moves the current animation by some frames, it stops at the ends
+*/
+void incAnimationStep(int frames) {
+    if (!incAnimationCanEdit()) return;
+    int target = cast(int)incAnimationCurrent.frame+frames;
+    if (target < 0 || target >= cast(int)incAnimationCurrent.frames) return;
+    incAnimationCurrent.seek(target);
+    incAnimationRender();
+}
 
-                incAnimationKeyframeAdd(param, axis, value);
-            }
-        }
+/**
+    Adds a keyframe with the current value to every lane
+*/
+void incAnimationKeyframeAddAll() {
+    if (!incAnimationCanEdit()) return;
+    foreach(ref lane; incAnimationCurrent.animation.lanes) {
+        auto param = lane.paramRef.targetParam;
+        auto axis = lane.paramRef.targetAxis;
+        auto value = param.value.vector[axis];
 
-        if (igIsKeyPressed(ImGuiKey.R, false) || igIsKeyPressed(ImGuiKey.Delete, false)) {
-            foreach(ref lane; incAnimationCurrent.animation.lanes) {
-                auto param = lane.paramRef.targetParam;
-                auto axis = lane.paramRef.targetAxis;
-                auto value = param.value.vector[axis];
+        incAnimationKeyframeAdd(param, axis, value);
+    }
+}
 
-                incAnimationKeyframeRemove(param, axis);
-            }
-        }
+/**
+    Removes the keyframe of the current frame from every lane
+*/
+void incAnimationKeyframeRemoveAll() {
+    if (!incAnimationCanEdit()) return;
+    foreach(ref lane; incAnimationCurrent.animation.lanes) {
+        incAnimationKeyframeRemove(lane.paramRef.targetParam, lane.paramRef.targetAxis);
     }
 }
 

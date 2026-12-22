@@ -2161,7 +2161,7 @@ msgstr "ImGui Stack Tool"
 
 #: source/creator/widgets/mainmenu.d:368
 msgid "View"
-msgstr "Exibir"
+msgstr "Ver"
 
 #: source/creator/widgets/mainmenu.d:369
 msgid "Reset Layout"
@@ -2169,7 +2169,7 @@ msgstr "Resetar Layout"
 
 #: source/creator/widgets/mainmenu.d:378
 msgid "Panels"
-msgstr "Panels"
+msgstr "Painéis"
 
 #: source/creator/widgets/mainmenu.d:396
 msgid "Panel is not visible in current edit mode."
@@ -2993,3 +2993,63 @@ msgstr "Apoiadores de Github"
 #: source/creator/windows/welcome.d:362
 msgid "Inochi Creator Start"
 msgstr "Abrir Inochi Creator"
+
+#: source/creator/widgets/mainmenu.d
+msgid "Model"
+msgstr "Modelo"
+
+#: source/creator/widgets/menuitems.d
+msgid "Rig"
+msgstr "Rig"
+
+#: source/creator/widgets/mainmenu.d
+msgid "Physics"
+msgstr "Física"
+
+#: source/creator/widgets/menuitems.d
+msgid "Select All"
+msgstr "Selecionar Tudo"
+
+#: source/creator/widgets/menuitems.d
+msgid "Clear Selection"
+msgstr "Limpar Seleção"
+
+#: source/creator/widgets/menuitems.d
+msgid "Frame Model"
+msgstr "Enquadrar Modelo"
+
+#: source/creator/widgets/menuitems.d
+msgid "New Parameter"
+msgstr "Novo Parâmetro"
+
+#: source/creator/widgets/menuitems.d
+msgid "Play / Pause"
+msgstr "Tocar / Pausar"
+
+#: source/creator/widgets/menuitems.d
+msgid "Previous Frame"
+msgstr "Quadro Anterior"
+
+#: source/creator/widgets/menuitems.d
+msgid "Next Frame"
+msgstr "Próximo Quadro"
+
+#: source/creator/widgets/menuitems.d
+msgid "Remove Keyframe"
+msgstr "Remover Keyframe"
+
+#: source/creator/widgets/menuitems.d
+msgid "Keyboard Shortcuts"
+msgstr "Atalhos de Teclado"
+
+#: source/creator/widgets/menuitems.d
+msgid "Space"
+msgstr "Espaço"
+
+#: source/creator/widgets/menuitems.d
+msgid "Left Arrow"
+msgstr "Seta para a Esquerda"
+
+#: source/creator/widgets/menuitems.d
+msgid "Right Arrow"
+msgstr "Seta para a Direita"

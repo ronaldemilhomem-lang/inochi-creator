@@ -1,4 +1,4 @@
-# B02 — menus e atalhos (rascunho)
+# B02 — menus e atalhos (no editor)
 
 - Data: 17/12/2026. Branch `claude/project-thread-477o7t`. **A B02 continua `pendente`** no plano
   (depende da B01, que depende da P20). Rascunho do documento que a U02 pede, antes do código.
@@ -30,3 +30,35 @@
 
 Trocar o `mainmenu.d` para seguir o mapa, com um teste na automação que abre cada menu e confere
 que o item existe, o atalho funciona e o estado ativo bate com a coluna "Ativo quando".
+
+## Aplicada no editor (22/12/2026)
+
+O dono escolheu começar a fase B antes do G0, em PRs separados e sem merge. Este item vale sobre o
+"Falta" acima.
+
+- `source/creator/widgets/menuitems.d` tem o nome e o atalho de cada item. O menu (`mainmenu.d`), o
+  teclado e a janela **Ajuda > Atalhos de teclado** leem a mesma tabela, e `tools/b02_menus.py check`
+  compara a tabela com `docs/ui/menus.json` nos dois sentidos.
+- Menus no editor: Arquivo, Editar, Ver, Modelo, Rig, Física, Animação, Exportar e Ajuda.
+  **Rastreamento fica de fora até a fase I**: nenhum item dele funcionaria hoje. Itens de outras
+  etapas também não aparecem.
+- Funções novas: recortar, copiar, colar, duplicar e excluir nós (todas com desfazer), enquadrar o
+  modelo (F), reiniciar a física, Ctrl+Y para refazer e K / Shift+K para keyframes.
+- A cópia de um nó dividia malha e máscaras com o original em `recursiveDuplicate`; agora é
+  independente. Vínculos de parâmetros não são copiados com o nó.
+- Saíram: "Mesclar > Projeto" (não fazia nada), "Verificar arquivo INP" (só repetia o reparo
+  completo) e "Donate". Relatar problema, sugerir função e Discord ficam escondidos porque
+  apontavam para o Inochi2D e o repositório do fork está com Issues desligado.
+
+### Conferido no container (Linux, build `linux-automacao`)
+
+- Os 9 menus abertos e olhados em pt-BR.
+- Com a Aka.inx: duplicar, desfazer, refazer e excluir, com a imagem do modelo sem mudança; Skirt
+  duplicada e colada e o projeto salvo: 100 nós viram 116, nenhum UUID repetido nem máscara solta.
+  Depois de desfazer tudo e salvar, voltam os 100 nós.
+- Animação nova: quadros 0, 5, 6 e 7 com K e Shift+K no 6; o arquivo salvo tem as chaves 0, 5 e 7.
+- Ctrl+Shift+P, Ctrl+A, Esc, F e Ctrl+/ usados pelo teclado.
+
+Não testado: Windows com placa de vídeo real e cada atalho um a um em automação.
+
+Achado antigo, não corrigido aqui: selecionar um nó no Inspetor grava um `\0` no fim do nome dele.

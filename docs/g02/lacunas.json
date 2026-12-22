@@ -14,7 +14,7 @@
   {
    "id": "delete-apaga-em-todas-as-trilhas",
    "arquivo": "source/creator/package.d",
-   "trecho": "if (igIsKeyPressed(ImGuiKey.R, false) || igIsKeyPressed(ImGuiKey.Delete, false)) {",
+   "trecho": "igIsKeyPressed(ImGuiKey.R, false) || igIsKeyPressed(ImGuiKey.Delete, false))",
    "operacao": "No modo Animação, R ou Delete apagam a chave do quadro atual em TODAS as trilhas (e N/Insert põem em todas), sem seleção e sem desfazer. Um Delete por engano apaga o quadro inteiro da animação.",
    "prioridade": "alta",
    "proposta": "Delete apaga só a seleção de chaves (G01/P07); K e Shift+K da B02 põem/tiram nas trilhas selecionadas; tudo desfazível"

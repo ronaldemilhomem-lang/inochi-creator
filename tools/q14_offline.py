@@ -4,7 +4,7 @@
 Critério do plano: "VM sem internet, modelos locais, sem downloads implícitos".
 
 1. **Fonte** (todo CI, `conferir`), por cima da lista revisada da J05:
-   - todo `incOpenLink` só roda depois de um clique da pessoa (botão, item de menu, link de texto,
+   - todo `incOpenLink` só roda depois de um clique da pessoa (botão, item de menu ou o atalho dele, link de texto,
      item clicado ou o callback de link do markdown), olhando as linhas logo acima da chamada;
    - todo endereço `http(s)://` no código fica num desses lugares: constante `INC_*` usada só por
      link, argumento de `incOpenLink` ou texto para a pessoa ler; nunca vai para rede ou processo;
@@ -38,7 +38,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import j05_seguranca as j5  # noqa: E402
 
 GATILHOS = re.compile(r"\bigButton\s*\(|\bigMenuItem\s*\(|\bincTextLinkWithIcon\s*\(|\bigIsItemClicked\s*\(|"
-                      r"\blinkCallback\s*=")
+                      r"\blinkCallback\s*=|\bincMenuEntry!|\bincMenuShortcut!")
 JANELA = 3                       # linhas acima da chamada onde o clique tem de estar
 URL = re.compile(r"https?://")
 REDE_SO_EM = {"source/creator/viewport/test/package.d", "source/creator/panels/tracking.d"}
