@@ -1170,6 +1170,33 @@ jobs:
           name: InochiVTuber-q13-${{ github.sha }}
           path: artifacts/q13-estresse
           retention-days: 7
+      - name: Testes do dono - editor, P19 e Q13 num pacote so, com um roteiro
+        if: matrix.label == 'windows-fork' && success()
+        shell: pwsh
+        run: |
+          # as tres pastas ja passaram nos passos delas; aqui so mudam de lugar, com o hash conferido
+          $t = 'artifacts/testes-dono/InochiVTuber-testes'
+          python tools/testes_dono.py montar --editor artifacts/a06-teste-do-dono/InochiVTuber-referencia `
+            --p19 artifacts/p19-medicao/InochiVTuber-p19 --q13 artifacts/q13-estresse/InochiVTuber-q13 `
+            --commit $env:GITHUB_SHA --saida $t
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # os lancadores numa pasta com espaco e acento, como a pessoa pode extrair
+          $v = Join-Path $env:RUNNER_TEMP 'Testes do Usuário'
+          Copy-Item -Recurse $t $v
+          foreach ($c in '2-TESTAR-DESEMPENHO.cmd', '3-TESTAR-24-HORAS.cmd') {
+            $saida = '' | & (Join-Path $v $c) --help
+            $rc = $LASTEXITCODE
+            $saida
+            if ($rc -or -not ($saida -match '--saida')) { Write-Host "::error::$c rc=$rc"; exit 1 }
+          }
+      - name: Testes do dono - pacote unico (artefato de 7 dias, uso interno)
+        if: matrix.label == 'windows-fork' && success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: InochiVTuber-testes-${{ github.sha }}
+          path: artifacts/testes-dono
+          retention-days: 7
+          if-no-files-found: error
       - name: Exibir log integral do build (evidencia legivel no log do job)
         if: always()
         shell: bash
@@ -2149,5 +2176,3 @@ jobs:
           path: artifacts/q05-*
           if-no-files-found: warn
           retention-days: 14
-
-

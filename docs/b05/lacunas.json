@@ -36,7 +36,7 @@
   {
    "id": "info-camadas-falsa",
    "arquivo": "source/creator/widgets/mainmenu.d",
-   "trecho": "igMenuItem(__(\"Generate fake layer name info...\"), \"\", false)",
+   "trecho": "incMenuEntry!\"modelo.nomes_camadas\"()",
    "operacao": "Gerar informação de camadas falsa não entra no histórico. Visto no código, não reproduzido.",
    "prioridade": "baixa",
    "proposta": "guardar o layerPath antigo de cada parte"
