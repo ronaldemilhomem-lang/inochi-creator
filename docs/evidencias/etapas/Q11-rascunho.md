@@ -26,7 +26,7 @@ automação (P07, P08, P10, P15, Q13) e do SDK inochi2d:
 | SDK inochi2d | 69 | 3.0; extensão `glBlendBarrierKHR` atrás de `inAdvancedBlending` | **0** |
 
 Nenhuma função obsoleta (que nunca existe no perfil core) nem desconhecida. Conclusão: pelo código,
-**o editor não chama ponteiro nulo do OpenGL** em nenhuma placa que dê 3.1 ou mais. A queda da Q13
+**o editor não chama ponteiro nulo do OpenGL** em nenhuma placa que dê 3.3 ou mais (o mínimo real, ver abaixo). A queda da Q13
 não vem de função de OpenGL que faltou (fica para o registro de queda da Q13 dizer).
 O CI reprova chamada nova sem conferência (`docs/q11/conhecidos.json` vazio).
 
@@ -36,9 +36,26 @@ No windows-fork, `tools/q11_gpu.py editor` abre a Aka com o Mesa llvmpipe força
 (`MESA_GL_VERSION_OVERRIDE`/`MESA_EXTENSION_OVERRIDE`) em 8 perfis: padrão, 3.3, 3.2, 3.1, 3.0,
 2.1, sem modos de mistura avançados e sem filtro anisotrópico. Cada um sai como abriu, recusou,
 recusou com caixa (a exceção do editor abre uma `MessageBoxW` e grava o crashdump na Área de
-Trabalho), caiu ou travou. Padrão, 3.3 e 3.2 têm de abrir; abaixo disso, cair ou travar é achado.
+Trabalho), caiu ou travou.
 
-Resultado: _pendente do CI_.
+Resultado (CI windows-2022, commit `549244d`):
+
+| Perfil | Resultado |
+|---|---|
+| Mesa padrão (4.5) | abriu (6,8 s) |
+| OpenGL 3.3 | abriu |
+| sem modos de mistura avançados | abriu (o SDK cai no modo antigo, como previsto) |
+| sem filtro anisotrópico | abriu |
+| **OpenGL 3.2** | **recusou com caixa**: "Compilation error for part->vertex: GLSL 3.30 is not supported" |
+| **OpenGL 3.1** | **recusou com caixa**: o mesmo erro de shader |
+| OpenGL 3.0 e 2.1 | recusou com caixa: "Failed to create GL 3.2 or 3.1 core context!" |
+
+Nenhum perfil caiu nem travou calado. **Achado (média): o editor pede 3.2 e aceita 3.1, mas os
+shaders do SDK são GLSL 3.30, então o mínimo de verdade é OpenGL 3.3.** Com 3.2/3.1 a pessoa vê um
+erro de compilação de shader em inglês numa caixa, sem saber que é o driver. Proposta: pedir 3.3
+core e, sem ele, mostrar uma mensagem clara de OpenGL insuficiente antes de compilar shader. O CI
+agora exige que padrão, 3.3 e os dois "sem extensão" abram, e que abaixo de 3.3 o editor recuse
+sem cair nem travar.
 
 ## 3. Placas para a etapa real
 

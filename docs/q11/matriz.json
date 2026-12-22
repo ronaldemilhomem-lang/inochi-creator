@@ -1,15 +1,67 @@
 {
- "nota": "Q11 (rascunho): placas representativas para a etapa real. Nenhuma foi testada ainda; a única GPU real medida até agora é a do notebook do dono (P15/P19/Q13). O editor pede OpenGL 3.2 core e, se não der, 3.1 core (source/creator/core/package.d); com as conferências de versão do imgui (g_GlVersion) e do SDK (inAdvancedBlending) ele não exige nada acima de 3.0 fora delas (docs/q11/inventario.json).",
- "minimo": {"opengl": "3.2 core (3.1 core como reserva)", "glsl": "1.50 (1.40 na reserva)", "observacao": "Todas as placas da lista dão 4.1 ou mais; o mínimo importa para máquina virtual, área de trabalho remota e driver genérico do Windows (Microsoft Basic Display: sem OpenGL de verdade)."},
+ "nota": "Q11 (rascunho): placas representativas para a etapa real. Nenhuma foi testada ainda; a única GPU real medida até agora é a do notebook do dono (P15/P19/Q13). O editor pede OpenGL 3.2 core e, se não der, 3.1 core (source/creator/core/package.d), mas os shaders do SDK são GLSL 3.30: o mínimo real é OpenGL 3.3 (medido no CI com o Mesa forçado, 22/12). As funções gl* chamadas não passam de 3.3 e as acima de 3.1 têm conferência (docs/q11/inventario.json).",
+ "minimo": {
+  "opengl": "3.3 core (shaders #version 330 do SDK)",
+  "glsl": "3.30",
+  "observacao": "O editor pede 3.2 e aceita 3.1, mas com 3.2/3.1 para na compilação do primeiro shader com uma caixa de erro técnica em inglês. Todas as placas da lista dão 4.1 ou mais; o mínimo importa para máquina virtual, área de trabalho remota e driver genérico do Windows."
+ },
  "placas": [
-  {"fabricante": "Intel", "familia": "UHD 600/620 (notebook antigo, Gen9)", "opengl": "4.6", "por_que": "piso realista de notebook; driver Windows DCH", "medido": "não"},
-  {"fabricante": "Intel", "familia": "UHD (Gen12, U300/Alder Lake-N)", "opengl": "4.6", "por_que": "é o notebook do dono (driver 32.0.101.6737)", "medido": "P15 (Spout em modo CPU), P19 parcial, Q13 caiu aos 53 min (sem causa ainda)"},
-  {"fabricante": "Intel", "familia": "Iris Xe / Arc", "opengl": "4.6", "por_que": "notebook atual comum", "medido": "não"},
-  {"fabricante": "AMD", "familia": "Radeon Vega integrada (Ryzen 3000–5000)", "opengl": "4.6", "por_que": "integrada AMD mais comum; driver OpenGL AMD historicamente mais frágil", "medido": "não"},
-  {"fabricante": "AMD", "familia": "RX 6000/7000", "opengl": "4.6", "por_que": "placa dedicada AMD de streamer", "medido": "não"},
-  {"fabricante": "NVIDIA", "familia": "GTX 1050/1650", "opengl": "4.6", "por_que": "dedicada de entrada mais vista em PCs de live", "medido": "não"},
-  {"fabricante": "NVIDIA", "familia": "RTX 3060/4060", "opengl": "4.6", "por_que": "dedicada comum hoje; notebook com duas GPUs (Optimus) escolhe a integrada por padrão", "medido": "não"},
-  {"fabricante": "Software", "familia": "Mesa llvmpipe 26.3.1", "opengl": "4.5", "por_que": "reserva sem GPU e o que o CI usa", "medido": "CI windows-fork (A06, Q05, Q06, Q10, Q13, Q14)"}
+  {
+   "fabricante": "Intel",
+   "familia": "UHD 600/620 (notebook antigo, Gen9)",
+   "opengl": "4.6",
+   "por_que": "piso realista de notebook; driver Windows DCH",
+   "medido": "não"
+  },
+  {
+   "fabricante": "Intel",
+   "familia": "UHD (Gen12, U300/Alder Lake-N)",
+   "opengl": "4.6",
+   "por_que": "é o notebook do dono (driver 32.0.101.6737)",
+   "medido": "P15 (Spout em modo CPU), P19 parcial, Q13 caiu aos 53 min (sem causa ainda)"
+  },
+  {
+   "fabricante": "Intel",
+   "familia": "Iris Xe / Arc",
+   "opengl": "4.6",
+   "por_que": "notebook atual comum",
+   "medido": "não"
+  },
+  {
+   "fabricante": "AMD",
+   "familia": "Radeon Vega integrada (Ryzen 3000–5000)",
+   "opengl": "4.6",
+   "por_que": "integrada AMD mais comum; driver OpenGL AMD historicamente mais frágil",
+   "medido": "não"
+  },
+  {
+   "fabricante": "AMD",
+   "familia": "RX 6000/7000",
+   "opengl": "4.6",
+   "por_que": "placa dedicada AMD de streamer",
+   "medido": "não"
+  },
+  {
+   "fabricante": "NVIDIA",
+   "familia": "GTX 1050/1650",
+   "opengl": "4.6",
+   "por_que": "dedicada de entrada mais vista em PCs de live",
+   "medido": "não"
+  },
+  {
+   "fabricante": "NVIDIA",
+   "familia": "RTX 3060/4060",
+   "opengl": "4.6",
+   "por_que": "dedicada comum hoje; notebook com duas GPUs (Optimus) escolhe a integrada por padrão",
+   "medido": "não"
+  },
+  {
+   "fabricante": "Software",
+   "familia": "Mesa llvmpipe 26.3.1",
+   "opengl": "4.5",
+   "por_que": "reserva sem GPU e o que o CI usa",
+   "medido": "CI windows-fork (A06, Q05, Q06, Q10, Q13, Q14)"
+  }
  ],
  "o_que_medir_em_cada_placa": [
   "abrir Aka e Midori (tempo e janela certa, A06)",
@@ -20,9 +72,30 @@
   "texto do driver: fabricante, versão e data (P19/hardware_profile)"
  ],
  "lacunas": [
-  {"id": "sem-aviso-de-driver", "gravidade": "média", "texto": "O editor não lê nem guarda o fabricante/versão do driver; um relato de problema não diz em qual GPU foi. Proposta: gravar GL_VENDOR/GL_RENDERER/GL_VERSION no log e no crashdump."},
-  {"id": "erro-de-contexto-em-ingles-e-tecnico", "gravidade": "média", "texto": "Sem OpenGL 3.1 a mensagem é 'Failed to create GL 3.2 or 3.1 core context!' numa caixa genérica de exceção. Proposta: mensagem em português dizendo o que falta e como atualizar o driver."},
-  {"id": "crashdump-na-area-de-trabalho-com-caixa", "gravidade": "baixa", "texto": "Exceção mostra MessageBoxW e grava o crashdump na Área de Trabalho; em teste automático a caixa trava o processo. Proposta: pasta de logs do app e caixa só se houver janela."},
-  {"id": "sem-escolha-de-gpu", "gravidade": "média", "texto": "Em notebook com duas GPUs o Windows escolhe a integrada. Proposta: exportar NvOptimusEnablement/AmdPowerXpressRequestHighPerformance (só se a medição mostrar ganho) ou ensinar a escolher no Windows."}
+  {
+   "id": "pede-3.2-mas-precisa-3.3",
+   "gravidade": "média",
+   "texto": "O editor pede contexto 3.2 (reserva 3.1), mas os shaders do SDK exigem GLSL 3.30. Com driver 3.2/3.1 a pessoa vê 'Compilation error for part->vertex ... GLSL 3.30 is not supported' numa caixa. Proposta: pedir 3.3 core e, sem ele, mostrar a mensagem de OpenGL insuficiente (lacuna abaixo) antes de compilar shader."
+  },
+  {
+   "id": "sem-aviso-de-driver",
+   "gravidade": "média",
+   "texto": "O editor não lê nem guarda o fabricante/versão do driver; um relato de problema não diz em qual GPU foi. Proposta: gravar GL_VENDOR/GL_RENDERER/GL_VERSION no log e no crashdump."
+  },
+  {
+   "id": "erro-de-contexto-em-ingles-e-tecnico",
+   "gravidade": "média",
+   "texto": "Sem OpenGL 3.1 a mensagem é 'Failed to create GL 3.2 or 3.1 core context!' numa caixa genérica de exceção. Proposta: mensagem em português dizendo o que falta e como atualizar o driver."
+  },
+  {
+   "id": "crashdump-na-area-de-trabalho-com-caixa",
+   "gravidade": "baixa",
+   "texto": "Exceção mostra MessageBoxW e grava o crashdump na Área de Trabalho; em teste automático a caixa trava o processo. Proposta: pasta de logs do app e caixa só se houver janela."
+  },
+  {
+   "id": "sem-escolha-de-gpu",
+   "gravidade": "média",
+   "texto": "Em notebook com duas GPUs o Windows escolhe a integrada. Proposta: exportar NvOptimusEnablement/AmdPowerXpressRequestHighPerformance (só se a medição mostrar ganho) ou ensinar a escolher no Windows."
+  }
  ]
 }

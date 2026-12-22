@@ -285,7 +285,9 @@ def editor(out_dir: Path, modelo: Path, timeout: float) -> dict:
             r = rodar_perfil(work / "app", exe, modelo, p, work, timeout)
             print(f"[q11] {r['id']}: {r['resultado']} (rc {r['rc']}, {r['s']} s)", flush=True)
             perfis.append(r)
-    esperado = {"mesa-padrao": "abriu", "gl-3.3": "abriu", "gl-3.2": "abriu"}
+    # o mínimo de verdade é 3.3: os shaders do SDK são "#version 330" (achado da Q11, 22/12). Abaixo
+    # disso o editor tem de recusar (com caixa ou mensagem), nunca cair ou travar sem dizer nada
+    esperado = {"mesa-padrao": "abriu", "gl-3.3": "abriu", "sem-blend-avancado": "abriu", "sem-anisotropico": "abriu"}
     erros = [f"{p['id']}: {p['resultado']}, esperado {esperado[p['id']]}" for p in perfis
              if p["id"] in esperado and p["resultado"] != esperado[p["id"]]]
     erros += [f"{p['id']}: {p['resultado']} (deveria recusar com mensagem)" for p in perfis if p["resultado"] in ("caiu", "travou")
