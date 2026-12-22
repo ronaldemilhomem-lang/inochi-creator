@@ -64,6 +64,9 @@ def prepare(package, node_license):
     for name, data in notices.items():
         (folder / name).write_bytes(data)
     hashes = {name: sha(data) for name, data in notices.items()}
+    reference = Path(__file__).resolve().parents[2] / "docs/p20/avisos-psd.json"
+    if hashes != json.loads(reference.read_bytes())["sha256"]:
+        raise ValueError("Avisos do pacote diferentes da revisão da P20")
     verify(folder, hashes)
     print("P20 LICENSE", json.dumps(hashes, sort_keys=True), flush=True)
     return hashes

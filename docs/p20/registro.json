@@ -431,10 +431,10 @@
    "versao": "34.2.6",
    "spdx": "MIT",
    "distribuicao": "processo_auxiliar_privado",
-   "obrigacoes": "Avisos de ag-psd e base64-js (MIT), pako (MIT e Zlib) e revisão das licenças do runtime e componentes.",
+   "obrigacoes": "Incluir licença completa do Node 24.24.0 com avisos de terceiros, MIT de ag-psd e base64-js e MIT e Zlib do pako. Conferir docs/p20/avisos-psd.json.",
    "plano_b": "PhotoshopAPI 0.9.1 (BSD-3-Clause)",
    "entra_em": "J03",
-   "pendencia": "Fechar P17 e revisar o runtime privado e os avisos antes do G0. A integração no editor cabe à J03.",
+   "pendencia": "Fechar a P17 e decidir a adoção do runtime privado no G0. Revisão documental do piloto registrada. Integração J03 e auditoria do pacote final J05.",
    "portao_pendencia": "antes_g0",
    "runtime_piloto": "node@24.24.0",
    "lock_piloto_sha256": "cba355f4fac8146293828cfed0cbc179f735429a19e425bba00837cabae73e17"

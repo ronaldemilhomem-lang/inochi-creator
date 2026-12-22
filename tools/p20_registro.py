@@ -319,6 +319,14 @@ def conferir_exportador(raiz: Path, dep: dict) -> list[str]:
         itens = json.loads(dados)["packages"]
         fluxo = (raiz / ".github/workflows/p20-registro.yml").read_text(encoding="utf-8")
         versao = dep["versao"]
+        avisos = json.loads((raiz / "docs/p20/avisos-psd.json").read_bytes())
+        nomes = {"node-24.24.0.txt", "ag-psd-34.2.6.txt", "base64-js-1.5.1.txt",
+                 "pako-2.1.0.txt", "pako-2.1.0-zlib.txt"}
+        if (not SHA1.fullmatch(avisos["node_commit"])
+                or "ref: " + avisos["node_commit"] not in fluxo
+                or set(avisos["sha256"]) != nomes
+                or not all(SHA256.fullmatch(h) for h in avisos["sha256"].values())):
+            return ["ag-psd: revisão de avisos incompatível"]
         if (hashlib.sha256(dados).hexdigest() != dep.get("lock_piloto_sha256")
                 or pacote.get("private") is not True
                 or pacote["dependencies"] != {"ag-psd": versao}

@@ -235,6 +235,43 @@ class Candidatas(unittest.TestCase):
         self.assertTrue(any("G0 aprovado com candidatas" in e for e in self.erros(reg)))
 
 
+class AvisosPSD(unittest.TestCase):
+    def test_avisos_ausentes_alterados_ou_extras(self):
+        import tempfile
+        from p20_export import notices
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            hashes = {"a.txt": notices.sha(b"original")}
+            with self.assertRaises(ValueError):
+                notices.verify(pasta, hashes)
+            (pasta / "a.txt").write_bytes(b"original")
+            notices.verify(pasta, hashes)
+            (pasta / "a.txt").write_bytes(b"alterado")
+            with self.assertRaises(ValueError):
+                notices.verify(pasta, hashes)
+            (pasta / "a.txt").write_bytes(b"original")
+            (pasta / "b.txt").touch()
+            with self.assertRaises(ValueError):
+                notices.verify(pasta, hashes)
+
+    def test_node_incompleto(self):
+        import tempfile
+        from p20_export import notices
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            aviso = pasta / "LICENSE"
+            aviso.write_text("MIT", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Node"):
+                notices.collect(pasta, aviso, {})
+
+    def test_licencas_e_versoes_do_lock(self):
+        from p20_export import notices
+        itens = p.resolver(ROOT, "tools/p20_export/package-lock.json")["packages"]
+        self.assertEqual({k: (v["version"], v["license"]) for k, v in itens.items() if k},
+                         {"node_modules/" + n: info for n, info in notices.EXPECTED.items()})
+        self.assertEqual(notices.EXPECTED["pako"][1], "(MIT AND Zlib)")
+
+
 class ExportadorWindows(unittest.TestCase):
     def ensaio(self, respostas, falhar=False):
         from p20_export import offline_windows as offline

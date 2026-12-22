@@ -186,5 +186,31 @@ Sem a cópia local do ag-psd, a operação deve falhar e preservar o destino.
 
 O lock fixa ag-psd 34.2.6, base64-js 1.5.1 e pako 2.1.0. A CI usa npm ci
 sem scripts de instalação. A J03 deve ligar a saída de arte do editor ao
-exportador. A escolha final depende do encerramento da P17 e da revisão do
-runtime e dos avisos de distribuição. Nenhum binário é publicado pelo teste.
+exportador. A escolha final depende do encerramento da P17 e da decisão do G0.
+Nenhum binário é publicado pelo teste.
+
+## Revisão documental do exportador em 22/12/2026
+
+A [execução 51193979825](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/51193979825)
+produziu cinco avisos com os mesmos hashes no Windows e no Linux.
+O [manifesto](avisos-psd.json) registra o commit do Node e os hashes dos
+textos normalizados para LF. A CI verifica os arquivos antes e depois da
+exportação e guarda uma cópia dos avisos como artefato por 14 dias.
+
+| Componente | Evidência incluída em licenses |
+| --- | --- |
+| Node.js 24.24.0 | [LICENSE integral](https://github.com/nodejs/node/blob/5ce7963b998f5e944b6f18def1dbe23e7e2e164d/LICENSE), com 44 seções de terceiros |
+| ag-psd 34.2.6 | Licença MIT do pacote instalado |
+| base64-js 1.5.1 | Licença MIT do pacote instalado |
+| pako 2.1.0 | Licença MIT e aviso Zlib do cabeçalho de lib/zlib/deflate.js |
+
+O lock do npm fixa as três dependências JavaScript e a integridade dos arquivos
+baixados. O script recusa módulos adicionais, versões ou licenças diferentes
+e alterações nos textos. Os avisos são reunidos antes do teste sem rede.
+
+O LICENSE do Node contém referências à GPL para aclocal.m4 e config.guess
+na seção ICU, com exceções descritas no próprio arquivo. O ensaio conserva
+o texto completo e copia somente o executável do runtime. A revisão não
+atribui uma única licença a todos os componentes do Node. Na J05, confrontar
+o binário e os arquivos efetivamente entregues com os avisos e o inventário
+final. Esta verificação não aprova a distribuição nem encerra a P17.
