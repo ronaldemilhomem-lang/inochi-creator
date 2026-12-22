@@ -4,20 +4,20 @@
  "estado": "rascunho (etapa pendente no plano)",
  "lacunas": [
   {
-   "id": "ffmpeg-pelo-path",
+   "id": "ffmpeg-da-maquina-sem-conferir",
    "arquivo": "source/creator/io/videoexport.d",
-   "trecho": "auto output = execute([\"ffmpeg\", \"-codecs\"]);",
-   "operacao": "O editor chama \"ffmpeg\" pelo nome, nas duas linhas de comando e nesta consulta. Vale o primeiro ffmpeg do PATH; no Windows, a busca olha antes a pasta do programa e a pasta atual. Um ffmpeg.exe posto ao lado de um projeto aberto pode rodar no lugar do verdadeiro.",
-   "prioridade": "alta",
-   "proposta": "caminho absoluto do FFmpeg que vai no instalador (P20/J06), conferido pelo SHA-256 do registro P20; nunca o PATH"
+   "trecho": "auto output = execute([ffmpegPath, \"-codecs\"]);",
+   "operacao": "O editor usa o ffmpeg.exe que estiver ao lado dele ou nas pastas do PATH, sem conferir a origem. Trocar esse arquivo já exige poder gravar na pasta do programa ou numa pasta do PATH.",
+   "prioridade": "baixa",
+   "proposta": "quando o instalador levar o FFmpeg (P20/J06), preferir esse, conferido pelo SHA-256 do registro P20"
   },
   {
    "id": "rastreio-escuta-em-todas-as-placas",
    "arquivo": "source/creator/viewport/test/package.d",
    "trecho": "incTestSetAdaptorOption(\"osf_bind_ip\", incSettingsGet(\"osf_bind_ip\", \"0.0.0.0\"));",
-   "operacao": "OpenSeeFace e VMC escutam em 0.0.0.0 por padrão: qualquer máquina da rede (Wi-Fi de evento, por exemplo) manda pacotes de rastreio para o editor sem pareamento.",
-   "prioridade": "alta",
-   "proposta": "padrão 127.0.0.1; celular só pelo pareamento da I03 (escuta na placa da rede local, desafio por gesto)"
+   "operacao": "OpenSeeFace e VMC escutam em 0.0.0.0 por padrão, mas só em compilação com debug(InExperimental): o painel e o botão do modo de teste não existem no editor distribuído, e o rastreador só liga nesse modo. Conferido em 22/12/2026: com tracking_mode=3 gravado nas configurações, o editor linux-full não abre porta UDP.",
+   "prioridade": "baixa",
+   "proposta": "resolver antes de liberar o rastreamento para o usuário (fase I): padrão 127.0.0.1; celular e outro PC pelo pareamento da I03, sem cortar quem já usa"
   },
   {
    "id": "kra-sem-limite-de-descompressao",
@@ -42,6 +42,14 @@
    "operacao": "Os links do texto Sobre (e da tela de aviso) vão direto para o navegador do sistema, com qualquer esquema (file:, programas registrados). Hoje o texto vem com o programa, mas o caminho aceita qualquer coisa.",
    "prioridade": "baixa",
    "proposta": "incOpenLink só aceita https:// (e a pasta de configuração por uma função própria)"
+  }
+ ],
+ "corrigidas": [
+  {
+   "id": "ffmpeg-pelo-path",
+   "prioridade": "alta",
+   "operacao": "O editor chama \"ffmpeg\" pelo nome, nas duas linhas de comando e nesta consulta. Vale o primeiro ffmpeg do PATH; no Windows, a busca olha antes a pasta do programa e a pasta atual. Um ffmpeg.exe posto ao lado de um projeto aberto pode rodar no lugar do verdadeiro.",
+   "correcao": "creator.io.ffmpegpath procura ao lado do editor (Windows) e nas pastas absolutas do PATH, nunca na pasta atual, e o FFmpeg é sempre aberto pelo caminho completo"
   }
  ]
 }

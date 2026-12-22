@@ -13,9 +13,11 @@ import std.stdio : writeln;
 import i18n;
 import std.path;
 import creator.io.codeclist : ParsedVideoCodec, parseVideoCodecs;
+import creator.io.ffmpegpath : incFindFFmpeg;
 
 private {
     bool hasffmpeg;
+    string ffmpegPath;
     VideoCodec[] codecs;
 
     bool parseEncoders(string output) {
@@ -53,7 +55,7 @@ private {
         if (settings.codec == "auto") {
             out_ = [
                 // Command
-                "ffmpeg", 
+                ffmpegPath, 
 
                 // Auto replace files
                 "-y",
@@ -87,7 +89,7 @@ private {
         } else {
             out_ = [
                 // Command
-                "ffmpeg", 
+                ffmpegPath, 
 
                 // Auto replace files
                 "-y",
@@ -252,7 +254,11 @@ ref VideoCodec[] incVideoCodecs() {
 */
 void incInitVideoExport() {
     try {
-        auto output = execute(["ffmpeg", "-codecs"]);
+        // Always start it by its full path, a bare name could run a file from the project's folder.
+        ffmpegPath = incFindFFmpeg();
+        if (ffmpegPath.length == 0) return;
+
+        auto output = execute([ffmpegPath, "-codecs"]);
         if (output.status == 0) {
             hasffmpeg = parseEncoders(output.output);
         }
