@@ -1,4 +1,5 @@
 """Exercise the packaged PSD adapter without a global Node installation."""
+from contextlib import nullcontext
 import json
 import os
 from pathlib import Path
@@ -50,27 +51,38 @@ def main():
         print("Runtime privado", runtime, flush=True)
         if runtime != "v24.24.0":
             raise RuntimeError("Versão inesperada do Node")
-        doc = sample()
-        target = root / "Modelo teste.psd"
-        def adapter(*args):
-            invoke(package, *args)
-        result = verified_export(doc, target, invoke=adapter)
-        result["pixels"] = verify_channels(target, doc)
-        result["preview"] = read_composite(target, doc)
-        if not result["preview"]["passed"]:
-            raise RuntimeError("Composição divergente")
-        original = target.read_bytes()
-        (package / "node_modules/ag-psd").rename(package / "removido")
-        try:
-            verified_export(doc, target, replace=True, invoke=adapter)
-        except subprocess.CalledProcessError as exc:
-            if b"Cannot find module 'ag-psd'" not in exc.stderr:
-                raise
-            if target.read_bytes() != original:
-                raise RuntimeError("O destino foi alterado após falha")
-        else:
-            raise RuntimeError("Dependência externa encontrada")
+        isolation = nullcontext()
+        if "--windows-offline" in sys.argv:
+            from offline_windows import blocked
+            isolation = blocked(package / "node.exe")
+        with isolation:
+            result = exercise(root, package, verified_export, verify_channels, read_composite)
         print("P20 PSD OK", json.dumps(result))
+
+
+def exercise(root, package, verified_export, verify_channels, read_composite):
+    doc = sample()
+    target = root / "Modelo teste.psd"
+    def adapter(*args):
+        invoke(package, *args)
+    result = verified_export(doc, target, invoke=adapter)
+    result["pixels"] = verify_channels(target, doc)
+    result["preview"] = read_composite(target, doc)
+    if not result["preview"]["passed"]:
+        raise RuntimeError("Composição divergente")
+    original = target.read_bytes()
+    (package / "node_modules/ag-psd").rename(package / "removido")
+    try:
+        verified_export(doc, target, replace=True, invoke=adapter)
+    except subprocess.CalledProcessError as exc:
+        if b"Cannot find module 'ag-psd'" not in exc.stderr:
+            raise
+        if target.read_bytes() != original:
+            raise RuntimeError("O destino foi alterado após falha")
+    else:
+        raise RuntimeError("Dependência externa encontrada")
+    return result
+
 
 
 if __name__ == "__main__":
