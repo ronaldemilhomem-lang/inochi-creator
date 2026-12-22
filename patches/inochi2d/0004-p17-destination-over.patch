@@ -1,0 +1,33 @@
+--- a/source/inochi2d/core/nodes/common.d
++++ b/source/inochi2d/core/nodes/common.d
+@@ -64,6 +64,10 @@
+                 glBlendEquation(GL_FUNC_ADD);
+                 glBlendFunc(GL_ONE_MINUS_DST_COLOR, GL_ONE_MINUS_SRC_ALPHA); break;
+             
++            case BlendMode.DestinationOver:
++                glBlendEquation(GL_FUNC_ADD);
++                glBlendFunc(GL_ONE_MINUS_DST_ALPHA, GL_ONE); break;
++
+             case BlendMode.DestinationIn:
+                 glBlendEquation(GL_FUNC_ADD);
+                 glBlendFunc(GL_ZERO, GL_SRC_ALPHA); break;
+@@ -89,6 +93,7 @@
+              BlendMode.AddGlow,
+              BlendMode.Subtract,
+              BlendMode.Inverse,
++             BlendMode.DestinationOver,
+              BlendMode.DestinationIn,
+              BlendMode.ClipToLower,
+              BlendMode.SliceFromLower:
+@@ -209,7 +214,10 @@
+     // Special blending mode that slices the drawable
+     // via a lower rendered area.
+     // Basically inverse ClipToLower
+-    SliceFromLower
++    SliceFromLower,
++
++    // Premultiplied source behind the accumulated destination.
++    DestinationOver
+ }
+ 
+ bool inIsAdvancedBlendMode(BlendMode mode) {

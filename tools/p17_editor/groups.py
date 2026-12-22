@@ -57,7 +57,8 @@ def colored_pair(kind):
     if kind == "background-only":
         return make_psd([part("Background", Image.new("RGBA", blue.size, (40,40,40,255)))], side, side)
     attenuated = kind == "deep-attenuated"
-    sibling = kind == "deep-sibling"
+    blocked = kind == "deep-blocked"
+    sibling = kind == "deep-sibling" or blocked
     above = kind == "deep-above"
     multi = kind == "deep-multi" or sibling or above
     flat_multi = kind == "multi"
@@ -231,6 +232,8 @@ def colored_pair(kind):
                         record[record.index(b"8BIMnorm")+8] = 128
                     return bytes(record), channels
                 extra_piece = [part("Sibling", green)] if sibling else []
+                if blocked:
+                    extra_piece.append(part("Second", blue))
                 layers = [*extra_piece, divider, divider, lower, folder_tag("Detail"), moving, folder_tag("Front")]
                 if above:
                     stripe = Image.new("RGBA", blue.size)
@@ -683,6 +686,26 @@ def check_groups(root, exe):
         for label in ("again", "both"):
             if not np.array_equal(original, frame(root/(case+"-"+label+".rgba"))):
                 raise RuntimeError("Divergência ao reabrir ou restaurar os subgrupos.")
+        if case == "deep-sibling":
+            for name in ("Back", "Group"):
+                base = "/Outer/"+name
+                if not {base+"/Sibling", base+"/Front/Máscara PSD"} <= set(nodes):
+                    raise RuntimeError("Fundo independente ou máscara interna ausente.")
+            # Sample opposite sides where only one subgroup contributes.
+            # Green behind half-strength blue/red, then the outer 128 fade.
+            blue, red = [0,64,64,128], [64,64,0,128]
+            green, yellow = [0,128,0,128], [64,128,0,128]
+            errors = []
+            for label, left, right in [("", blue, red), ("-again", blue, red),
+                    ("-front", blue, red), ("-hidden", blue, green),
+                    ("-back", yellow, green), ("-reset", blue, green), ("-both", blue, red)]:
+                img = frame(root/(case+label+".rgba"))
+                samples = img[h//2, [w//2-120,w//2+120]]
+                print("behind-check", label, samples.tolist(), flush=True)
+                errors.append(int(np.max(np.abs(samples-[left,right]))))
+            if max(errors) > 2:
+                raise RuntimeError("Fundo independente alterado pela opacidade da pasta.")
+            return errors
         if case == "deep-above":
             for group in ("Back", "Group"):
                 base = "/Outer/"+group
@@ -990,7 +1013,8 @@ def check_groups(root, exe):
     check_independent("multi")
     soft["multi_opacity"] = check_independent("deep-multi")
     soft["sibling_fade"] = check_independent("deep-above")
-    blocked = "deep-sibling"
+    soft["behind"] = check_independent("deep-sibling")
+    blocked = "deep-blocked"
     (root/(blocked+".psd")).write_bytes(colored_pair(blocked))
     if not all(r["ok"] for r in execute(blocked+"-import", [load(blocked), save(blocked)])):
         raise RuntimeError("Falha com opacidade própria na pasta interna.")
