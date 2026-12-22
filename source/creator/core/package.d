@@ -774,6 +774,9 @@ bool incIsCloseRequested() {
     Exit Inochi Creator
 */
 void incExit() {
+    import creator : incSaveWait;
+    incSaveWait();
+
     done = true;
 
     int w, h;

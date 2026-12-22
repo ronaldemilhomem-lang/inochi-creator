@@ -3088,3 +3088,7 @@ msgstr ""
 #: source/creator/package.d
 msgid "Backup copy of the project saved."
 msgstr ""
+
+#: source/creator/package.d
+msgid "Saving %s..."
+msgstr ""

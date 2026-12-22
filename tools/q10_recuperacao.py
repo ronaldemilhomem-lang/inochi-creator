@@ -5,7 +5,7 @@ Critério da etapa: "Disco cheio, processo morto e projeto original intacto".
 
 O editor salva escrevendo `<projeto>.inx.swp` e trocando pelo projeto (rename). A Q10 confere isso
 no programa de verdade e lista o que o código não cobre (docs/q10/lacunas.json: cópia automática
-congelando a live, sem gravar no disco antes de trocar).
+durante a live).
 
 Subcomandos (Windows, editor de automação da A06 com o Mesa):
   matar  --out-dir OUT --modelo Midori.inx --output r.json
@@ -20,7 +20,7 @@ Subcomandos (Windows, editor de automação da A06 com o Mesa):
   copias --out-dir OUT --modelo Aka.inx --modelo2 Midori.inx --output r.json      (Windows e Linux)
          cópia automática: dois projetos de mesmo nome em pastas diferentes não dividem as cópias; uma
          cópia que falha não apaga a antiga nem cria o aviso; restaurar abre a mais nova; restaurar sem
-         cópia avisa e abre o projeto salvo. O editor é morto entre as rodadas, como numa queda
+         cópia avisa e abre o projeto salvo; editar, trocar de projeto ou sair enquanto grava. O editor é morto entre as rodadas, como numa queda
   (sem subcomando) regras: lacunas citam o código atual; salvar continua por .swp + rename
 SPDX-License-Identifier: BSD-2-Clause
 """
@@ -338,6 +338,23 @@ def copias(out_dir: Path, modelo: Path, modelo2: Path) -> dict:
             exige(ps[0].get("ok") is True and bool(ps[0].get("dialogos")), "restaurar sem cópia não avisou ou não abriu")
             exige(ps[1].get("texturas") == ref[b]["textures"], "não abriu o projeto salvo")
         exige(sha256(a) == sha256(modelo) and sha256(b) == sha256(modelo2), "um projeto original mudou")
+
+        # 5. editar, trocar de projeto e sair enquanto grava: o arquivo é o projeto de quando mandou salvar
+        editar = lambda p: {"acao": "salvar_e_editar", "arquivo": str(p)}     # noqa: E731
+        nova, saida, sumida = work / "pasta B" / "nova.inx", work / "pasta B" / "saida.inx", work / "nao existe" / "x.inx"
+        ps, rc = _ate_o_fim(app, work / "gravando", [
+            abrir(b), {"acao": "esperar", "quadros": 30}, editar(nova), {"acao": "conferir_salvo", "arquivo": str(nova)},
+            abrir(b), editar(nova), abrir(a), {"acao": "conferir_salvo", "arquivo": str(nova)},
+            editar(sumida), abrir(b), estado, editar(saida)])
+        exige(rc == 0 and len(ps) == 12, f"editar enquanto grava: rc {rc}, {len(ps)} passos")
+        if len(ps) == 12:
+            rel["gravando"] = {"janela_parada_ms": ps[2].get("janela_parada_ms")}
+            exige(ps[2].get("gravando_ao_editar") is True, "a gravação não continuou depois de liberar a janela")
+            exige(all(ps[i].get("ok") for i in (0, 2, 3, 4, 5, 6, 7)), f"a edição entrou no arquivo salvo: {ps[2:8]}")
+            exige(ps[9].get("ok") is False and bool(ps[9].get("dialogos")) and ps[10].get("texturas") == ref[a]["textures"],
+                  f"gravação que falhou deixou trocar de projeto: {ps[9:11]}")
+        exige(saida.is_file() and (resumo(saida) or {}).get("textures") == ref[a]["textures"],
+              "sair no meio da gravação perdeu o arquivo")
         if erros:
             rel["editor_saida"] = _saida(run)
     rel["erros"] = erros
@@ -445,18 +462,31 @@ def disco_cheio(out_dir: Path, modelo: Path, mb=64, livre_mb=6, limite=300.0) ->
 def conferir() -> list[str]:
     erros = list(b5.conferir(json.loads(LACUNAS.read_text(encoding="utf-8"))))
     pkg = (ROOT / "source/creator/package.d").read_text(encoding="utf-8")
+    trabalho = (ROOT / "source/creator/io/savejob.d").read_text(encoding="utf-8")
     ini = pkg.index("bool incSaveProject(")
-    corpo = pkg[ini:pkg.index("\n}\n", ini)]
-    for need in ('string swapPath = finalPath ~ ".swp";', "incCheckModelData(data);\n        incWriteFileSwapped(finalPath, swapPath, data, !isAutosave);",
-                 "return false;"):
-        if need not in corpo:
-            erros.append(f"incSaveProject mudou: falta '{need}' (a Q10 supõe .swp + troca e falha sem exceção)")
+    corpo = pkg[ini:pkg.index("void incSaveFailed(", ini)]
+    for need, onde in (("    if (!incSaveStart(path, autosaveStamp)) return false;\n    return incSaveWait();", corpo),
+                       ("    job.wait();\n\n    if (job.failed) {\n        incSaveFailed(job.path, job.isAutosave, job.error);\n"
+                        "        return false;", corpo),
+                       ('incCheckModelData(data);\n            incWriteFileSwapped(path, path~".swp", data, keepPrevious);',
+                        trabalho)):
+        if need not in onde:
+            erros.append(f"salvar mudou: falta '{need}' (a Q10 supõe .swp + troca e falha sem exceção)")
+    # Trocar de projeto ou sair no meio da gravação perderia o que a pessoa mandou salvar
+    for arquivo, funcao in (("package.d", "void incNewProject("), ("package.d", "bool incOpenProject(string path)"),
+                            ("package.d", "bool incOpenProject(string mainPath"), ("core/package.d", "void incExit("),
+                            ("io/save.d", "    void start("), ("io/psd.d", "void incImportPSD("),
+                            ("io/kra.d", "void incImportKRA(")):
+        texto = (ROOT / "source/creator" / arquivo).read_text(encoding="utf-8")
+        ini = texto.index(funcao)
+        if "incSaveWait()" not in "\n".join(texto[ini:].split("\n")[:8]):
+            erros.append(f"{arquivo}: {funcao.strip()}...) tem de esperar a gravação em andamento (incSaveWait)")
     seguro = (ROOT / "source/creator/io/safewrite.d").read_text(encoding="utf-8")
     if ("incWriteFile(swapPath, data);\n    enforce(hasContent(swapPath, data)" not in seguro
             or "if (keepPrevious) incKeepPrevious(path);\n    replaceFile(swapPath, path);" not in seguro
             or "file.rawWrite(data);\n    syncFile(file);" not in seguro):
         erros.append("incWriteFileSwapped mudou: tem de gravar o .swp inteiro e só depois trocar")
-    if "inWriteINPPuppet(" in corpo:
+    if "inWriteINPPuppet(" in corpo + trabalho:
         erros.append("incSaveProject grava direto no projeto: morrer no meio estraga o original")
     return erros
 

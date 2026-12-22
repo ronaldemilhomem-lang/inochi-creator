@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "etapa": "B06",
- "estado": "6 das 7 lacunas corrigidas no editor (PRs 33 e da B06); falta congela",
+ "estado": "as 7 lacunas corrigidas no editor (PR 33 e os dois da B06)",
  "metodo": "Leitura de incSaveProject (package.d) e do autossalvamento (io/autosave.d) contra o critério: escrita atômica, snapshots e recuperação depois de o editor fechar sozinho.",
  "o_que_ja_existe": [
   "grava num .swp e renomeia",
@@ -9,16 +9,7 @@
   "arquivo de trava para oferecer o autossalvamento mais novo ao abrir",
   "falha ao salvar não troca o caminho do projeto (corrigido antes, ver comentário no código)"
  ],
- "lacunas": [
-  {
-   "id": "congela",
-   "arquivo": "source/creator/package.d",
-   "trecho": "incActivePuppet().populateTextureSlots();",
-   "operacao": "Salvar e autossalvar rodam na mesma thread da interface: em modelo grande o editor congela durante a gravação.",
-   "prioridade": "média",
-   "proposta": "copiar o modelo em memória e gravar em segundo plano (medir na Q12)"
-  }
- ],
+ "lacunas": [],
  "corrigidas": [
   {
    "id": "autosave-apaga-antes",
@@ -53,6 +44,12 @@
    "prioridade": "baixa",
    "operacao": "O autossalvamento mostra \"projeto salvo\" com o caminho do projeto principal, que não foi salvo, e um erro do autossalvamento abre uma janela de erro no meio do trabalho.",
    "correcao": "mensagem própria para a cópia automática; o erro vai para a barra de status, sem janela"
+  },
+  {
+   "id": "congela",
+   "prioridade": "média",
+   "operacao": "Salvar e autossalvar rodam na mesma thread da interface: em modelo grande o editor congela durante a gravação.",
+   "correcao": "incSnapshotModel copia o modelo na janela (Midori no container: cerca de 0,1 s em vez de 0,5 s) e SaveJob monta, confere e troca o arquivo em segundo plano; abrir, criar, importar PSD/KRA e sair esperam a gravação. Acima de 512 MB de texturas abertas, a janela ainda para enquanto o arquivo é montado"
   }
  ]
 }

@@ -11,6 +11,10 @@
     principal do editor, entre quadros, chamando as mesmas funções que o menu usa:
       {"acao": "abrir", "arquivo": "..."}        incOpenProject
       {"acao": "salvar_como", "arquivo": "..."}  incSaveProject
+      {"acao": "salvar_e_editar", "arquivo": "..."}  incSaveStart (menu Salvar, sem esperar) e, com
+                                                  a gravação em andamento, muda nomes e uma textura
+      {"acao": "conferir_salvo", "arquivo": "..."}  espera a gravação; o arquivo tem de ter os mesmos
+                                                  bytes que inWriteINPPuppetMemory antes da edição
       {"acao": "copia_automatica"}               incAutosaveProject do projeto aberto
       {"acao": "restaurar_copia", "arquivo": "..."}  incRestoreAutosave (botão Restaurar)
       {"acao": "capturar", "arquivo": "..."}     inDumpViewport (RGBA cru da cena do Inochi2D)
@@ -174,7 +178,7 @@ import bindbc.imgui;
 import bindbc.opengl;
 import core.time : MonoTime;
 import std.datetime.stopwatch : AutoStart, StopWatch;
-import std.file : readText, write;
+import std.file : readText, write, read;
 import std.json;
 import std.math : abs, isFinite;
 import std.algorithm : min, max;
@@ -186,6 +190,8 @@ private __gshared {
     string saida;
     size_t atual;
     int espera;
+    int quadrosSalvando;     // quadros da janela com uma gravação em andamento
+    ubyte[] salvoEsperado;
     bool ativo;
     bool terminou;
     StopWatch relogio;
@@ -1121,6 +1127,7 @@ void incAutomacaoPasso() {
         }
         return;
     }
+    if (incSaveRunning()) quadrosSalvando++;
     if (espera > 0) {
         espera--;
         return;
@@ -1152,6 +1159,28 @@ void incAutomacaoPasso() {
             case "salvar_como":
                 r["arquivo"] = passo["arquivo"].str;
                 r["ok"] = incSaveProject(passo["arquivo"].str);
+                break;
+            case "salvar_e_editar":
+                r["arquivo"] = passo["arquivo"].str;
+                incActivePuppet().populateTextureSlots();
+                salvoEsperado = inWriteINPPuppetMemory(incActivePuppet());
+                quadrosSalvando = 0;
+                auto parada = StopWatch(AutoStart.yes);
+                r["ok"] = incSaveStart(passo["arquivo"].str);
+                r["janela_parada_ms"] = parada.peek.total!"usecs" / 1000.0;
+                foreach (no; incActivePuppet().findNodesType!Part(incActivePuppet().root)) no.name = "editado";
+                if (incActivePuppet().textureSlots.length > 0) {
+                    Texture primeira = incActivePuppet().textureSlots[0];
+                    primeira.setData(new ubyte[primeira.width*primeira.height*primeira.channels]);
+                }
+                r["gravando_ao_editar"] = incSaveRunning();
+                espera = 0;
+                break;
+            case "conferir_salvo":
+                r["arquivo"] = passo["arquivo"].str;
+                r["quadros_salvando"] = quadrosSalvando;
+                r["salvou"] = incSaveWait();
+                r["ok"] = read(passo["arquivo"].str) == salvoEsperado;
                 break;
             case "copia_automatica":
                 // Mesmo caminho do relógio da cópia automática (incCheckAutosave), sem esperar

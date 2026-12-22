@@ -3106,3 +3106,7 @@ msgstr "Estas camadas estão com a malha vazia, então as deformações delas fo
 #: source/creator/package.d
 msgid "Backup copy of the project saved."
 msgstr "Cópia automática do projeto salva."
+
+#: source/creator/package.d
+msgid "Saving %s..."
+msgstr "Salvando %s..."

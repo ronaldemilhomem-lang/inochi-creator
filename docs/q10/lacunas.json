@@ -7,9 +7,9 @@
    "id": "autosave-trava-a-live",
    "arquivo": "source/app.d",
    "trecho": "incCheckAutosave();",
-   "operacao": "A cópia automática roda no laço principal, a cada 5 minutos por padrão, e grava o projeto inteiro (20 MB na Midori) parando a janela e a saída para o OBS enquanto grava.",
-   "prioridade": "média",
-   "proposta": "pular a cópia automática durante a live (saída ligada) ou gravar numa thread com uma cópia do projeto"
+   "operacao": "A cópia automática roda no laço principal, a cada 5 minutos por padrão. Desde a B06 só a cópia do modelo para a janela e a saída para o OBS (cerca de 0,1 s na Midori, no container); o resto é gravado em segundo plano. Numa live isso ainda pode aparecer como um engasgo.",
+   "prioridade": "baixa",
+   "proposta": "pular a cópia automática durante a live (saída ligada)"
   }
  ],
  "corrigidas": [
@@ -23,7 +23,7 @@
    "id": "autosave-apaga-antes-de-salvar",
    "prioridade": "alta",
    "operacao": "A cópia automática apaga a mais antiga ANTES de saber se a nova vai dar certo, e cria o aviso de \"fechou de repente\" mesmo se ela falhou. Com o disco cheio e o limite em 1 cópia, sobra zero cópia e um aviso apontando para nada.",
-   "correcao": "incAutosaveProject só apaga as antigas e cria o aviso depois que incSaveProject devolve true; erro vira texto na barra de status, sem derrubar o editor"
+   "correcao": "incAutosaveProject só apaga as antigas e cria o aviso depois que a cópia nova está gravada; erro vira texto na barra de status, sem derrubar o editor"
   },
   {
    "id": "restaurar-sem-copia-cai",

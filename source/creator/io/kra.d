@@ -178,6 +178,9 @@ class KRALoadHandler : ImportKeepHandler {
     Note: You should invoke incAskImportKRA for UI interaction.
 */
 void incImportKRA(string file, IncKRAImportSettings settings = IncKRAImportSettings.init) {
+
+    // If the save fails the project stays open, or what was not saved would be lost
+    if (!incSaveWait()) return;
     incNewProject();
     // TODO: Split this up to a seperate file and make it cleaner
     try {
