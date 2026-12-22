@@ -26,6 +26,7 @@
 #include <vector>
 #include <algorithm>
 #include <set>
+#include <cmath>
 #include "SpoutDX.h"
 #include "p15_padrao.h"
 
@@ -53,7 +54,7 @@ int main(int argc, char** argv)
 {
     std::string nome = "InochiVTuber P15", saida;
     unsigned semente = 0;
-    double segundos = 10;
+    double segundos = 10, limite_fps = 0;
     bool livre = false, gravado = false, parar = false;
     double t_gravado = -1, t_ultimo_visto = -1; // t_ultimo_novo zera na queda; este não
     std::string gravar;
@@ -66,11 +67,16 @@ int main(int argc, char** argv)
         else if (a == "--semente") semente = (unsigned)atoi(prox());
         else if (a == "--saida") saida = prox();
         else if (a == "--livre") livre = true;
+        else if (a == "--limite-fps") limite_fps = atof(prox());
         else if (a == "--parar-ao-gravar") parar = true;
         else if (a == "--gravar") gravar = prox();
         else if (a == "--gravar-tamanho") sscanf(prox(), "%ux%u", &gw, &gh);
         else if (a == "--gravar-apos") gravar_apos = (unsigned)std::max(1, atoi(prox()));
         else { fprintf(stderr, "argumento desconhecido: %s\n", a.c_str()); return 2; }
+    }
+    if (!std::isfinite(limite_fps) || limite_fps < 0 || limite_fps > 240 ||
+        (limite_fps > 0 && (!livre || !gravar.empty()))) {
+        fprintf(stderr, "limite-fps requer modo livre sem gravacao e valor ate 240\n"); return 2;
     }
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
     timeBeginPeriod(1);
@@ -108,7 +114,13 @@ int main(int argc, char** argv)
     std::set<std::string> tamanhos;
     std::string formatos;
 
+    double proxima_consulta = 0;
     while (agora() < segundos && !(parar && gravado && agora() > t_gravado + 1.0)) {
+        // P19: receiver at a realistic polling cadence; P15 default remains unchanged.
+        if (limite_fps > 0) {
+            while (agora() < proxima_consulta) Sleep(1);
+            proxima_consulta = agora() + 1.0 / limite_fps;
+        }
         bool ok = rx.ReceiveTexture(&tex);
         if (ok && rx.IsUpdated()) {
             atualizacoes++;
@@ -134,6 +146,8 @@ int main(int argc, char** argv)
         if (!ok && conectado) { conectado = false; desconexoes++; tem_ultimo = false; t_ultimo_novo = -1; }
         if (ok && tex && stg && rx.IsFrameNew()) {
             double tr0 = agora();
+            // The P19 receiver only checks availability; normal P15 pixel verification is unchanged.
+            if (limite_fps == 0) {
             ctx->CopyResource(stg, tex);
             D3D11_MAPPED_SUBRESOURCE m = {};
             if (SUCCEEDED(ctx->Map(stg, 0, D3D11_MAP_READ, 0, &m))) {
@@ -149,6 +163,7 @@ int main(int argc, char** argv)
                     } else memcpy(dst, src, (size_t)w * 4);
                 }
                 ctx->Unmap(stg, 0);
+            }
             }
             LARGE_INTEGER agora_qpc; QueryPerformanceCounter(&agora_qpc);
             t_leitura.push_back((agora() - tr0) * 1000);
@@ -274,7 +289,7 @@ int main(int argc, char** argv)
         "  \"fps_recebido\": %.3f,\n  \"maior_intervalo_ms\": %.3f,\n"
         "  \"latencia_ms\": {\"p50\": %.3f, \"p95\": %.3f, \"p99\": %.3f, \"max\": %.3f},\n"
         "  \"ms_leitura\": {\"p50\": %.3f, \"p95\": %.3f, \"max\": %.3f},\n  \"exemplos_diferentes\": [%s],\n"
-        "  \"livre\": %s,\n  \"gravado\": %s,\n  \"quadros_no_tamanho_gravado\": %u,\n  \"buracos_acima_de_100ms\": [%s]\n",
+        "  \"limite_fps\": %.3f,\n  \"livre\": %s,\n  \"gravado\": %s,\n  \"quadros_no_tamanho_gravado\": %u,\n  \"buracos_acima_de_100ms\": [%s]\n",
         aprovado ? "true" : "false", esc(nome.c_str()).c_str(), esc(adaptador).c_str(), dur,
         primeiro, conexoes, desconexoes, atualizacoes, tams.c_str(), formatos.c_str(),
         novos, validos, cab_invalido, rgba_trocado_visto ? "true" : "false",
@@ -283,7 +298,7 @@ int main(int argc, char** argv)
         maior_intervalo * 1000,
         pct(latencias, .5), pct(latencias, .95), pct(latencias, .99), pct(latencias, 1),
         pct(t_leitura, .5), pct(t_leitura, .95), pct(t_leitura, 1), exs.c_str(),
-        livre ? "true" : "false", gravado ? "true" : "false", no_tamanho, bs.c_str());
+        limite_fps, livre ? "true" : "false", gravado ? "true" : "false", no_tamanho, bs.c_str());
     rel += buf;
     rel += "}\n";
     if (tex) tex->Release();
@@ -295,3 +310,4 @@ int main(int argc, char** argv)
     if (!saida.empty()) { FILE* f = fopen(saida.c_str(), "wb"); if (f) { fputs(rel.c_str(), f); fclose(f); } }
     return aprovado ? 0 : 1;
 }
+

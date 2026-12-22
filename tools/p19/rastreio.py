@@ -113,6 +113,7 @@ class Fonte:
         if self.camera and platform.system() == "Windows":
             self.cap = cv2.VideoCapture(int(fonte), cv2.CAP_DSHOW)
             if not self.cap.isOpened():
+                self.cap.release()
                 self.cap = cv2.VideoCapture(int(fonte))
         else:
             self.cap = cv2.VideoCapture(int(fonte) if self.camera else fonte)
@@ -181,8 +182,25 @@ def angulos(M) -> tuple[float, float, float]:
             math.degrees(math.atan2(r[1, 0], r[0, 0])))
 
 
+def gravar_json(p: Path, dados: dict):
+    # Replace atomically so the parent never reads half a JSON.
+    tmp = p.with_suffix(p.suffix + ".tmp")
+    tmp.write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
+    for tentativa in range(10):
+        try:
+            tmp.replace(p)
+            break
+        except PermissionError:
+            if tentativa == 9:
+                raise
+            time.sleep(0.05)
+
+
 def rodar(a) -> dict:
     import numpy as np
+    saida_path = Path(a.saida)
+    gravar_json(saida_path, {"parcial": True, "fase": "inicializando", "quadros": 0,
+                            "pid_real": os.getpid()})
     t0 = time.perf_counter()
     mp, det = criar(Path(a.modelos), not a.sem_corpo, not a.sem_maos)
     ms_criar = (time.perf_counter() - t0) * 1000
@@ -204,7 +222,21 @@ def rodar(a) -> dict:
     fim_aquec = inicio + a.aquecimento
     cpu0 = None
     mem_serie = []
+    ultimo_checkpoint = 0.0
+
+    def checkpoint(fase):
+        agora = time.perf_counter()
+        dur = agora - t_cpu0 if cpu0 is not None else 0
+        gravar_json(saida_path, {"parcial": True, "fase": fase, "quadros": quadros,
+                                "pid_real": os.getpid(), "segundos_medidos": round(dur, 1),
+                                "fps": round(quadros / dur, 2) if dur and quadros else None,
+                                "ms_captura_ate_resultado": resumo(lat),
+                                "falhas_leitura": falhas_leitura})
+        return agora
+    ultimo_checkpoint = checkpoint("aquecimento")
     while time.perf_counter() - inicio < a.aquecimento + a.segundos:
+        if time.perf_counter() - ultimo_checkpoint >= 5:
+            ultimo_checkpoint = checkpoint("medindo" if cpu0 is not None else "aquecimento")
         q = fonte.ler()
         if q is None:
             falhas_leitura += 1
@@ -263,12 +295,13 @@ def rodar(a) -> dict:
             mem_serie.append([round(capturado - fim_aquec, 1), memoria_mb()[0]])
     dur = time.perf_counter() - (t_cpu0 if cpu0 is not None else inicio)
     cpu = (time.process_time() - cpu0) if cpu0 is not None else 0.0
+    checkpoint("encerrando")
     fonte.fechar()
     for d in det.values():
         d.close()
     atual, pico = memoria_mb()
     return {
-        "schema_version": 1, "etapa": "P19", "fonte": "camera" if fonte.camera else ("sintetica" if fonte.sintetica else "video"),
+        "schema_version": 2, "etapa": "P19", "parcial": False, "pid_real": os.getpid(), "fonte": "camera" if fonte.camera else ("sintetica" if fonte.sintetica else "video"),
         "resolucao": [fonte.w, fonte.h], "fps_pedido_a_fonte": fonte.fps, "modelos": sorted(det),
         "mediapipe": getattr(mp, "__version__", None), "python": sys.version.split()[0],
         "ms_criar": round(ms_criar, 1), "aquecimento_s": a.aquecimento, "segundos_medidos": round(dur, 1),
@@ -280,6 +313,7 @@ def rodar(a) -> dict:
         "cpu_processo_pct_do_pc": round(100 * cpu / dur / (os.cpu_count() or 1), 1) if dur > 0 else None,
         "memoria_mb": {"atual": atual, "pico": pico}, "memoria_serie_mb": mem_serie,
         "falhas_leitura": falhas_leitura,
+        **({"erro": "captura interrompida antes do fim"} if not quadros or falhas_leitura > 30 else {}),
     }
 
 
@@ -296,8 +330,13 @@ def main(argv: list[str] | None = None) -> int:
     try:
         rel = rodar(a)
     except Exception as exc:  # noqa: BLE001 - vira relatório, para o pacote seguir
-        rel = {"schema_version": 1, "etapa": "P19", "erro": f"{exc.__class__.__name__}: {exc}"[:500]}
-    Path(a.saida).write_text(json.dumps(rel, ensure_ascii=False, indent=1), encoding="utf-8")
+        try:
+            rel = json.loads(Path(a.saida).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            rel = {}
+        rel.update({"schema_version": 2, "etapa": "P19", "parcial": True,
+                    "erro": f"{exc.__class__.__name__}: {exc}"[:500]})
+    gravar_json(Path(a.saida), rel)
     print(json.dumps({k: rel.get(k) for k in ("fps", "ms_captura_ate_resultado", "erro") if k in rel}, ensure_ascii=False))
     return 0 if "erro" not in rel else 1
 
