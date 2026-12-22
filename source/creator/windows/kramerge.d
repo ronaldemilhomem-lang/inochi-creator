@@ -10,6 +10,7 @@ import creator.core;
 import creator.widgets;
 import creator;
 import creator.ext;
+import creator.actions.nodeedit : MergeLayersAction;
 import std.string;
 import creator.utils.link;
 import inochi2d;
@@ -164,6 +165,8 @@ private:
         
         vec2i docCenter = vec2i(document.width/2, document.height/2);
         auto puppet = incActivePuppet();
+        auto action = new MergeLayersAction();
+        Node[] newNodes;
 
         // Apply all the bindings to the node tree.
         foreach(binding; bindings) {
@@ -208,13 +211,14 @@ private:
                     }
                 }
 
-                (cast(ExPart)binding.node).textures[0].dispose();
+                // The old texture is not disposed, the history needs it to undo the merge.
                 (cast(ExPart)binding.node).textures[0] = binding.layerTexture;
                 (cast(ExPart)binding.node).layerPath = binding.layerPath;
             } else {
                 auto part = incCreateExPart(binding.layerTexture, binding.node, binding.layer.name);
                 part.layerPath = binding.layerPath;
                 part.localTransform.translation = localPosition;
+                newNodes ~= part;
             }
         }
         
@@ -225,6 +229,7 @@ private:
 
         // Repopulate texture slots, removing unused textures
         puppet.populateTextureSlots();
+        action.push(newNodes);
     }
 
     void layerView() {
@@ -446,6 +451,9 @@ protected:
     }
 
 public:
+    // B05: o teste de desfazer aperta o botão Merge por aqui.
+    version (InAutomation) void automacaoMesclar() { apply(); }
+
     ~this() { }
 
     this(string path) {

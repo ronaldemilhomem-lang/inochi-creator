@@ -20,20 +20,20 @@
    "proposta": "tarefa com dono (o projeto) e cancelar: incNewProject/incOpenProject cancelam as tarefas do projeto anterior antes de trocar"
   },
   {
-   "id": "rebleed-le-projeto-ativo",
-   "arquivo": "source/creator/package.d",
-   "trecho": "incTaskProgress(cast(float)i/activeProject.puppet.textureSlots.length);",
-   "operacao": "O Rebleed relê activeProject a cada passo (entre um yield e outro): se o projeto mudou, o progresso divide pelo número de texturas do projeto novo (pode passar de 100% ou dividir por zero num projeto vazio).",
-   "prioridade": "baixa",
-   "proposta": "guardar o puppet e a lista de texturas no começo da tarefa"
-  },
-  {
    "id": "fila-de-tarefas-sem-trava",
    "arquivo": "source/creator/core/tasks.d",
    "trecho": "__gshared:",
    "operacao": "A fila de tarefas e o status são __gshared sem trava. Hoje só o laço principal mexe neles; com o rastreamento (I06) e a exportação (J01) em linhas próprias, um incTaskAdd ou incSetStatus vindo de outra linha corre com o laço principal.",
    "prioridade": "média",
    "proposta": "outras linhas nunca mexem na fila: mandam mensagem para o laço principal (fila com trava ou std.concurrency), como o Supervisor da I06 e a Fila da J01"
+  }
+ ],
+ "corrigidas": [
+  {
+   "id": "rebleed-le-projeto-ativo",
+   "prioridade": "baixa",
+   "operacao": "O Rebleed relê activeProject a cada passo (entre um yield e outro): se o projeto mudou, o progresso divide pelo número de texturas do projeto novo (pode passar de 100% ou dividir por zero num projeto vazio).",
+   "correcao": "incRebleedTextures guarda o puppet e a lista de texturas no começo da tarefa, 22/12/2026"
   }
  ]
 }

@@ -15,7 +15,7 @@ Não tem linhas: as tarefas em segundo plano são fibras no laço principal
 - **uma exceção dentro de uma tarefa derruba o editor** (alta): o `call()` da fibra joga a
   exceção no laço principal;
 - não há como cancelar uma tarefa nem limpar a fila ao trocar de projeto (média);
-- o Rebleed relê o projeto ativo a cada passo (baixa);
+- o Rebleed relia o projeto ativo a cada passo (baixa; **corrigido em 22/12/2026**);
 - a fila de tarefas é compartilhada sem trava; vira problema quando o rastreamento e a exportação
   tiverem linhas próprias (média).
 

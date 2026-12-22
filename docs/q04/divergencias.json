@@ -40,10 +40,10 @@
    "origem": "A02 SAVE-01; commit ceec86f"
   },
   "source/creator/package.d": {
-   "sha256": "293bcb559a76665b7477b2b8798aefa5ef2307908160592a509d8fcb4541945e",
-   "linhas": 19,
-   "motivo": "incSaveProject devolve bool e só troca o caminho ativo e a lista de recentes depois de gravar de fato.",
-   "origem": "A02 SAVE-01; commit ceec86f"
+   "sha256": "01fd927af8258b93373a67a7d8784f0647947d4cf4eb3737a4185e395d6a8334",
+   "linhas": 32,
+   "motivo": "incSaveProject devolve bool e só troca o caminho ativo e a lista de recentes depois de gravar de fato. Sangrar texturas trabalha em cópias e entra no histórico.",
+   "origem": "A02 SAVE-01; commit ceec86f; Pedido do dono em 22/12/2026; lacunas da B05"
   },
   "source/creator/panels/tracking.d": {
    "sha256": "a5b479f4d808b735431dc1ffdf0de493ae7854ec8f7e9f0fe9cf9f6ef1bf1fa4",
@@ -56,6 +56,72 @@
    "linhas": 4,
    "motivo": "Modo de teste restaura osf_bind_ip e osf_bind_port antes de reiniciar o rastreador.",
    "origem": "A02 TRACK-01; commit ceec86f"
+  },
+  "source/creator/actions/nodeedit.d": {
+   "sha256": "d49133eadc78c88672a839c7b9317a0390bbb88040ff8fb47b778f4de3172042",
+   "linhas": 457,
+   "motivo": "Módulo novo: ações de desfazer para renomear, mistura, texturas, propagar MeshGroup, centralizar, duplicar, mesclar PSD/KRA e IDs.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+  },
+  "source/creator/actions/package.d": {
+   "sha256": "5d4fcd5c379584497b64acc352d663502c3cee46c88d677cc9cd2a559419da35",
+   "linhas": 1,
+   "motivo": "Importa nodeedit.d.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+  },
+  "source/creator/core/actionstack.d": {
+   "sha256": "73e587d68e8920a24c9898f785548918d1f514facb8f3e5423608e2777137f0a",
+   "linhas": 27,
+   "motivo": "Histórico guarda no máximo 512 MB de texturas que só ele usa; saem as ações mais antigas.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+  },
+  "source/creator/core/package.d": {
+   "sha256": "f451aef7cbb396f8bfcf06547cbd7deeea546188be96264c9f5a0ea711e893e0",
+   "linhas": 1,
+   "motivo": "Atalhos de desfazer/refazer não agem no projeto enquanto um campo de texto está em edição.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+  },
+  "source/creator/panels/inspector.d": {
+   "sha256": "a747f0b81fc93d6dc5b91bcb50c57b4a59b89a6ef2ceba3dd26521ed3b910ae1",
+   "linhas": 89,
+   "motivo": "Nome, mistura, texturas e propagar MeshGroup passam pelas ações de nodeedit.d.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+  },
+  "source/creator/panels/nodes.d": {
+   "sha256": "2b069930714779c005bf68633c83e6d88f9c0dd3a9ba84b349755d04166857b1",
+   "linhas": 59,
+   "motivo": "Duplicar, mostrar/ocultar e recalcular origem passam pelas ações de nodeedit.d; a função da origem foi para lá.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+  },
+  "source/creator/utils/repair.d": {
+   "sha256": "b6dec0a39e6eb217547f4e8281fcd5336bf2247732725474b380279e54519dce",
+   "linhas": 17,
+   "motivo": "IDs e pré-multiplicar com desfazer; textura sem canal alfa fica como está.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+  },
+  "source/creator/widgets/label.d": {
+   "sha256": "a2c2bace8e072f06dcde89d08e8400c68077c98962f296e9596c4b42deef7090",
+   "linhas": 6,
+   "motivo": "Ícones de mostrar/ocultar com desfazer.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+  },
+  "source/creator/widgets/mainmenu.d": {
+   "sha256": "57041a284ec1543b53b998f4f8144247a90d2a8cd667da63826fe14f4df03ff0",
+   "linhas": 11,
+   "motivo": "Ferramentas de textura e reparo desligadas durante a edição de malha, onde o histórico é outro.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+  },
+  "source/creator/windows/kramerge.d": {
+   "sha256": "6d8cea0b7f2355e06d27abd09c8210c80ab956ae085889e767ca5eee1ba15842",
+   "linhas": 6,
+   "motivo": "Mesclagem é um passo no histórico; a textura antiga não é mais liberada na hora.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+  },
+  "source/creator/windows/psdmerge.d": {
+   "sha256": "6d8cea0b7f2355e06d27abd09c8210c80ab956ae085889e767ca5eee1ba15842",
+   "linhas": 6,
+   "motivo": "Mesclagem é um passo no histórico; a textura antiga não é mais liberada na hora.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
   }
  }
 }

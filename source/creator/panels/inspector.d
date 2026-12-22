@@ -282,10 +282,14 @@ void incModelModeHeader(Node node) {
     igPushID(node.uuid);
         string typeString = "%s".format(incTypeIdToIcon(node.typeId()));
         auto len = incMeasureString(typeString);
-        if (incInputText("###MODEL_NODE_HEADER", incAvailableSpace().x-24, node.name)) {
+        string oldName = node.name.idup; // The text field edits the name in place
+        bool renamed = incInputText("###MODEL_NODE_HEADER", incAvailableSpace().x-24, node.name);
+        if (igIsItemActivated()) incBeginRename();
+        if (renamed) {
             try {
                 node.name = node.name.toStringz.fromStringz;
             } catch (std.utf.UTFException e) {}
+            incActionPush(new NodeRenameAction(node, oldName));
         }
         igSameLine(0, 0);
         incDummy(ImVec2(-len.x, len.y));
@@ -613,6 +617,7 @@ void incInspectorTextureSlot(Part p, TextureUsage usage, string title, ImVec2 el
         incTextureSlot(title, p.textures[usage], elemSize);
 
         void applyTextureToSlot(Part p, TextureUsage usage, string file) {
+            auto action = new PartTexturesAction([p]);
             switch(file.extension.toLower) {
                 case ".png", ".tga", ".jpeg", ".jpg":
 
@@ -665,6 +670,7 @@ void incInspectorTextureSlot(Part p, TextureUsage usage, string title, ImVec2 el
                     incActivePuppet().rescanNodes();
                     incActivePuppet().populateTextureSlots();
                     incActivePuppet().updateTextureState();
+                    action.push();
                     break;
                     
                 default:
@@ -708,15 +714,18 @@ void incInspectorTextureSlot(Part p, TextureUsage usage, string title, ImVec2 el
 
                 if (usage != TextureUsage.Albedo) {
                     if (igMenuItem(__("Remove"))) {
+                        auto action = new PartTexturesAction([p]);
                         p.textures[usage] = null;
                         
                         incActivePuppet().rescanNodes();
                         incActivePuppet().populateTextureSlots();
+                        action.push();
                     }
                 } else {
                     // Option which causes the Albedo color to be the emission color.
                     // The item will glow the same color as it, itself is.
                     if (igMenuItem(__("Make Emissive"))) {
+                        auto action = new PartTexturesAction([p]);
                         p.textures[TextureUsage.Emissive] = new Texture(
                             ShallowTexture(
                                 p.textures[usage].getTextureData(true),
@@ -730,6 +739,7 @@ void incInspectorTextureSlot(Part p, TextureUsage usage, string title, ImVec2 el
                         incActivePuppet().rescanNodes();
                         incActivePuppet().populateTextureSlots();
                         incActivePuppet().updateTextureState();
+                        action.push();
                     }
                 }
 
@@ -806,64 +816,64 @@ void incInspectorModelPart(Part node) {
 
             // Normal blending mode as used in Photoshop, generally
             // the default blending mode photoshop starts a layer out as.
-            if (igSelectable(__("Normal"), node.blendingMode == BlendMode.Normal)) node.blendingMode = BlendMode.Normal;
+            if (igSelectable(__("Normal"), node.blendingMode == BlendMode.Normal)) incSetBlendingMode(node, BlendMode.Normal);
             
             // Multiply blending mode, in which this texture's color data
             // will be multiplied with the color data already in the framebuffer.
-            if (igSelectable(__("Multiply"), node.blendingMode == BlendMode.Multiply)) node.blendingMode = BlendMode.Multiply;
+            if (igSelectable(__("Multiply"), node.blendingMode == BlendMode.Multiply)) incSetBlendingMode(node, BlendMode.Multiply);
                             
             // Screen blending mode
-            if (igSelectable(__("Screen"), node.blendingMode == BlendMode.Screen)) node.blendingMode = BlendMode.Screen;
+            if (igSelectable(__("Screen"), node.blendingMode == BlendMode.Screen)) incSetBlendingMode(node, BlendMode.Screen);
 
             // Overlay blending mode
-            if (igSelectable(__("Overlay"), node.blendingMode == BlendMode.Overlay)) node.blendingMode = BlendMode.Overlay;
+            if (igSelectable(__("Overlay"), node.blendingMode == BlendMode.Overlay)) incSetBlendingMode(node, BlendMode.Overlay);
 
             // Darken blending mode
-            if (igSelectable(__("Darken"), node.blendingMode == BlendMode.Darken)) node.blendingMode = BlendMode.Darken;
+            if (igSelectable(__("Darken"), node.blendingMode == BlendMode.Darken)) incSetBlendingMode(node, BlendMode.Darken);
 
             // Lighten blending mode
-            if (igSelectable(__("Lighten"), node.blendingMode == BlendMode.Lighten)) node.blendingMode = BlendMode.Lighten;
+            if (igSelectable(__("Lighten"), node.blendingMode == BlendMode.Lighten)) incSetBlendingMode(node, BlendMode.Lighten);
                     
             // Color Dodge blending mode
-            if (igSelectable(__("Color Dodge"), node.blendingMode == BlendMode.ColorDodge)) node.blendingMode = BlendMode.ColorDodge;
+            if (igSelectable(__("Color Dodge"), node.blendingMode == BlendMode.ColorDodge)) incSetBlendingMode(node, BlendMode.ColorDodge);
                     
             // Linear Dodge blending mode
-            if (igSelectable(__("Linear Dodge"), node.blendingMode == BlendMode.LinearDodge)) node.blendingMode = BlendMode.LinearDodge;
+            if (igSelectable(__("Linear Dodge"), node.blendingMode == BlendMode.LinearDodge)) incSetBlendingMode(node, BlendMode.LinearDodge);
                     
             // Add (Glow) blending mode
-            if (igSelectable(__("Add (Glow)"), node.blendingMode == BlendMode.AddGlow)) node.blendingMode = BlendMode.AddGlow;
+            if (igSelectable(__("Add (Glow)"), node.blendingMode == BlendMode.AddGlow)) incSetBlendingMode(node, BlendMode.AddGlow);
                     
             // Color Burn blending mode
-            if (igSelectable(__("Color Burn"), node.blendingMode == BlendMode.ColorBurn)) node.blendingMode = BlendMode.ColorBurn;
+            if (igSelectable(__("Color Burn"), node.blendingMode == BlendMode.ColorBurn)) incSetBlendingMode(node, BlendMode.ColorBurn);
                     
             // Hard Light blending mode
-            if (igSelectable(__("Hard Light"), node.blendingMode == BlendMode.HardLight)) node.blendingMode = BlendMode.HardLight;
+            if (igSelectable(__("Hard Light"), node.blendingMode == BlendMode.HardLight)) incSetBlendingMode(node, BlendMode.HardLight);
                     
             // Soft Light blending mode
-            if (igSelectable(__("Soft Light"), node.blendingMode == BlendMode.SoftLight)) node.blendingMode = BlendMode.SoftLight;
+            if (igSelectable(__("Soft Light"), node.blendingMode == BlendMode.SoftLight)) incSetBlendingMode(node, BlendMode.SoftLight);
                             
             // Subtract blending mode
-            if (igSelectable(__("Subtract"), node.blendingMode == BlendMode.Subtract)) node.blendingMode = BlendMode.Subtract;
+            if (igSelectable(__("Subtract"), node.blendingMode == BlendMode.Subtract)) incSetBlendingMode(node, BlendMode.Subtract);
                             
             // Difference blending mode
-            if (igSelectable(__("Difference"), node.blendingMode == BlendMode.Difference)) node.blendingMode = BlendMode.Difference;
+            if (igSelectable(__("Difference"), node.blendingMode == BlendMode.Difference)) incSetBlendingMode(node, BlendMode.Difference);
                             
             // Exclusion blending mode
-            if (igSelectable(__("Exclusion"), node.blendingMode == BlendMode.Exclusion)) node.blendingMode = BlendMode.Exclusion;
+            if (igSelectable(__("Exclusion"), node.blendingMode == BlendMode.Exclusion)) incSetBlendingMode(node, BlendMode.Exclusion);
                             
             // Inverse blending mode
-            if (igSelectable(__("Inverse"), node.blendingMode == BlendMode.Inverse)) node.blendingMode = BlendMode.Inverse;
+            if (igSelectable(__("Inverse"), node.blendingMode == BlendMode.Inverse)) incSetBlendingMode(node, BlendMode.Inverse);
             incTooltip(_("Inverts the color by a factor of the overlying color"));
                             
             // Destination In blending mode
-            if (igSelectable(__("Destination In"), node.blendingMode == BlendMode.DestinationIn)) node.blendingMode = BlendMode.DestinationIn;
+            if (igSelectable(__("Destination In"), node.blendingMode == BlendMode.DestinationIn)) incSetBlendingMode(node, BlendMode.DestinationIn);
                             
             // Clip to Lower blending mode
-            if (igSelectable(__("Clip to Lower"), node.blendingMode == BlendMode.ClipToLower)) node.blendingMode = BlendMode.ClipToLower;
+            if (igSelectable(__("Clip to Lower"), node.blendingMode == BlendMode.ClipToLower)) incSetBlendingMode(node, BlendMode.ClipToLower);
             incTooltip(_("Special blending mode that causes (while respecting transparency) the part to be clipped to everything underneath"));
                             
             // Slice from Lower blending mode
-            if (igSelectable(__("Slice from Lower"), node.blendingMode == BlendMode.SliceFromLower)) node.blendingMode = BlendMode.SliceFromLower;
+            if (igSelectable(__("Slice from Lower"), node.blendingMode == BlendMode.SliceFromLower)) incSetBlendingMode(node, BlendMode.SliceFromLower);
             incTooltip(_("Special blending mode that causes (while respecting transparency) the part to be slice by everything underneath.\nBasically reverse Clip to Lower."));
             
             igEndCombo();
@@ -1018,57 +1028,57 @@ void incInspectorModelComposite(Composite node) {
 
             // Normal blending mode as used in Photoshop, generally
             // the default blending mode photoshop starts a layer out as.
-            if (igSelectable(__("Normal"), node.blendingMode == BlendMode.Normal)) node.blendingMode = BlendMode.Normal;
+            if (igSelectable(__("Normal"), node.blendingMode == BlendMode.Normal)) incSetBlendingMode(node, BlendMode.Normal);
             
             // Multiply blending mode, in which this texture's color data
             // will be multiplied with the color data already in the framebuffer.
-            if (igSelectable(__("Multiply"), node.blendingMode == BlendMode.Multiply)) node.blendingMode = BlendMode.Multiply;
+            if (igSelectable(__("Multiply"), node.blendingMode == BlendMode.Multiply)) incSetBlendingMode(node, BlendMode.Multiply);
                             
             // Screen blending mode
-            if (igSelectable(__("Screen"), node.blendingMode == BlendMode.Screen)) node.blendingMode = BlendMode.Screen;
+            if (igSelectable(__("Screen"), node.blendingMode == BlendMode.Screen)) incSetBlendingMode(node, BlendMode.Screen);
 
             // Overlay blending mode
-            if (igSelectable(__("Overlay"), node.blendingMode == BlendMode.Overlay)) node.blendingMode = BlendMode.Overlay;
+            if (igSelectable(__("Overlay"), node.blendingMode == BlendMode.Overlay)) incSetBlendingMode(node, BlendMode.Overlay);
 
             // Darken blending mode
-            if (igSelectable(__("Darken"), node.blendingMode == BlendMode.Darken)) node.blendingMode = BlendMode.Darken;
+            if (igSelectable(__("Darken"), node.blendingMode == BlendMode.Darken)) incSetBlendingMode(node, BlendMode.Darken);
 
             // Lighten blending mode
-            if (igSelectable(__("Lighten"), node.blendingMode == BlendMode.Lighten)) node.blendingMode = BlendMode.Lighten;
+            if (igSelectable(__("Lighten"), node.blendingMode == BlendMode.Lighten)) incSetBlendingMode(node, BlendMode.Lighten);
                     
             // Color Dodge blending mode
-            if (igSelectable(__("Color Dodge"), node.blendingMode == BlendMode.ColorDodge)) node.blendingMode = BlendMode.ColorDodge;
+            if (igSelectable(__("Color Dodge"), node.blendingMode == BlendMode.ColorDodge)) incSetBlendingMode(node, BlendMode.ColorDodge);
                     
             // Linear Dodge blending mode
-            if (igSelectable(__("Linear Dodge"), node.blendingMode == BlendMode.LinearDodge)) node.blendingMode = BlendMode.LinearDodge;
+            if (igSelectable(__("Linear Dodge"), node.blendingMode == BlendMode.LinearDodge)) incSetBlendingMode(node, BlendMode.LinearDodge);
                     
             // Add (Glow) blending mode
-            if (igSelectable(__("Add (Glow)"), node.blendingMode == BlendMode.AddGlow)) node.blendingMode = BlendMode.AddGlow;
+            if (igSelectable(__("Add (Glow)"), node.blendingMode == BlendMode.AddGlow)) incSetBlendingMode(node, BlendMode.AddGlow);
                     
             // Color Burn blending mode
-            if (igSelectable(__("Color Burn"), node.blendingMode == BlendMode.ColorBurn)) node.blendingMode = BlendMode.ColorBurn;
+            if (igSelectable(__("Color Burn"), node.blendingMode == BlendMode.ColorBurn)) incSetBlendingMode(node, BlendMode.ColorBurn);
                     
             // Hard Light blending mode
-            if (igSelectable(__("Hard Light"), node.blendingMode == BlendMode.HardLight)) node.blendingMode = BlendMode.HardLight;
+            if (igSelectable(__("Hard Light"), node.blendingMode == BlendMode.HardLight)) incSetBlendingMode(node, BlendMode.HardLight);
                     
             // Soft Light blending mode
-            if (igSelectable(__("Soft Light"), node.blendingMode == BlendMode.SoftLight)) node.blendingMode = BlendMode.SoftLight;
+            if (igSelectable(__("Soft Light"), node.blendingMode == BlendMode.SoftLight)) incSetBlendingMode(node, BlendMode.SoftLight);
                             
             // Subtract blending mode
-            if (igSelectable(__("Subtract"), node.blendingMode == BlendMode.Subtract)) node.blendingMode = BlendMode.Subtract;
+            if (igSelectable(__("Subtract"), node.blendingMode == BlendMode.Subtract)) incSetBlendingMode(node, BlendMode.Subtract);
                             
             // Difference blending mode
-            if (igSelectable(__("Difference"), node.blendingMode == BlendMode.Difference)) node.blendingMode = BlendMode.Difference;
+            if (igSelectable(__("Difference"), node.blendingMode == BlendMode.Difference)) incSetBlendingMode(node, BlendMode.Difference);
                             
             // Exclusion blending mode
-            if (igSelectable(__("Exclusion"), node.blendingMode == BlendMode.Exclusion)) node.blendingMode = BlendMode.Exclusion;
+            if (igSelectable(__("Exclusion"), node.blendingMode == BlendMode.Exclusion)) incSetBlendingMode(node, BlendMode.Exclusion);
                             
             // Inverse blending mode
-            if (igSelectable(__("Inverse"), node.blendingMode == BlendMode.Inverse)) node.blendingMode = BlendMode.Inverse;
+            if (igSelectable(__("Inverse"), node.blendingMode == BlendMode.Inverse)) incSetBlendingMode(node, BlendMode.Inverse);
             incTooltip(_("Inverts the color by a factor of the overlying color"));
                             
             // Destination In blending mode
-            if (igSelectable(__("Destination In"), node.blendingMode == BlendMode.DestinationIn)) node.blendingMode = BlendMode.DestinationIn;
+            if (igSelectable(__("Destination In"), node.blendingMode == BlendMode.DestinationIn)) incSetBlendingMode(node, BlendMode.DestinationIn);
             
             igEndCombo();
         }
@@ -1178,10 +1188,7 @@ void incInspectorModelComposite(Composite node) {
 
         bool propagateMeshGroup = node.propagateMeshGroup;
         if (igCheckbox(__("Propagate MeshGroup"), &propagateMeshGroup)) {
-            node.propagateMeshGroup = propagateMeshGroup;
-            long offset = node.parent !is null? node.parent.children.countUntil(node): 0;
-            if (node.parent !is null)
-                node.reparent(node.parent, offset);
+            incSetPropagateMeshGroup(node, propagateMeshGroup);
         }
         incTooltip(_("Allow ascendant MeshGroup to deform children of Composite"));
 
