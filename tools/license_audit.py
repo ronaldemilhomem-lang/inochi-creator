@@ -150,6 +150,18 @@ def check(ctx: Context) -> dict:
         candidates = {f"res/{imported}", imported}
         if not candidates & covered:
             errors.append(f"Recurso embutido via import() sem inventário: {imported}")
+        for c in components:
+            if c["distribuido"] == "nao" and candidates & {a["caminho"] for a in c.get("arquivos", [])}:
+                errors.append(f"{c['id']}: marcado como não distribuído, mas embutido via import(): {imported}")
+    for rc in sorted((ctx.root / "build-aux").rglob("*.rc")):
+        for icon in re.findall(r'\bICON\s+"([^"]+)"', rc.read_text(encoding="utf-8", errors="replace")):
+            target = (rc.parent / icon).resolve()
+            rel = target.relative_to(ctx.root.resolve()).as_posix() if target.is_relative_to(ctx.root.resolve()) else icon
+            owner = next((c for c in components if rel in {a["caminho"] for a in c.get("arquivos", [])}), None)
+            if owner is None:
+                errors.append(f"Ícone de {rc.name} sem inventário: {rel}")
+            elif owner["distribuido"] == "nao":
+                errors.append(f"{owner['id']}: marcado como não distribuído, mas é o ícone de {rc.name}")
     counts: dict[str, int] = {}
     for c in components:
         try:
@@ -235,6 +247,8 @@ def download_location(ctx: Context, c: dict) -> str:
         for sub in ctx.deps.get("i2d-imgui", {}).get("submodules", []):
             if sub["path"] == origin["caminho"]:
                 return f"git+{sub['repository']}@{sub['commit']}"
+    if origin["type"] == "repositorio" and origin.get("url"):   # arquivo do fork, que o upstream não tem
+        return f"git+{origin['url']}"
     if origin["type"] == "repositorio":
         return f"git+{ctx.lock['creator']['repository']}@{ctx.lock['creator']['commit']}"
     if origin["type"] == "externo" and origin.get("revisao"):

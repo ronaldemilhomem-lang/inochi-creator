@@ -236,7 +236,7 @@ def capturar(hwnd: int) -> tuple[bytes, int, int, str]:
     return bytes(px), w, h, metodo
 
 
-def janela(pid: int, titulo: str) -> int | None:
+def janela(pid: int, titulos: tuple[str, ...]) -> int | None:
     import ctypes
     from ctypes import wintypes
     u = ctypes.WinDLL("user32")
@@ -250,7 +250,7 @@ def janela(pid: int, titulo: str) -> int | None:
             n = u.GetWindowTextLengthW(hwnd)
             b = ctypes.create_unicode_buffer(n + 1)
             u.GetWindowTextW(hwnd, b, n + 1)
-            if titulo in b.value:
+            if any(t in b.value for t in titulos):
                 achou.append(hwnd)
         return True
     u.EnumWindows(cb_t(cb), 0)
@@ -281,7 +281,7 @@ def abrir_e_capturar(app: Path, modelo: Path, work: Path, espera: float, timeout
     shutil.copy2(modelo, copia)
     env = dict(os.environ, INOCHI_CONFIG_PATH=str(config), GALLIUM_DRIVER="llvmpipe")
     antes = ao._dumps()
-    quer = ao.expected_title(copia)
+    quer = ao.expected_titles(copia)
     t0 = time.perf_counter()
     p = subprocess.Popen([str(app / "inochi-creator.exe"), str(copia)], cwd=app, env=env,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

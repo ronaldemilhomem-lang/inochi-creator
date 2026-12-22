@@ -344,16 +344,16 @@
      "sha256": "03011039bf4261cb118d8a320ec68b990d85c4270173def4e75a35098a449af8"
     }
    ],
-   "distribuido": "bloqueado",
-   "vinculo": "embutido",
+   "distribuido": "nao",
+   "vinculo": "nenhum",
    "licenca_declarada": "LicenseRef-Inochi2D-Branding",
    "licenca_concluida": "LicenseRef-Inochi2D-Branding",
    "copyright": [
     "Inochi2D Project (ativos de marca; README do upstream, linhas 31-32)"
    ],
    "avisos": [],
-   "status": "bloqueado",
-   "nota": "Embutido sempre (welcome.d), inclusive sem InBranding: nem a configuração barebones do upstream o exclui. Substituir por arte própria ou obter autorização antes de distribuir."
+   "status": "nao_distribuido",
+   "nota": "Fora do build desde a B01 (22/12/2026): welcome.d usa res/marca/banner.png. O arquivo continua no repositório, herdado do upstream; tools/license_audit.py reprova se voltar a ser embutido."
   },
   {
    "id": "marca-inochi2d",
@@ -400,16 +400,82 @@
      "sha256": "c3e6bd00203660a397eec26a4485304abf98eef847e14d83e5d9f333b7b36eaf"
     }
    ],
-   "distribuido": "bloqueado",
-   "vinculo": "embutido",
+   "distribuido": "nao",
+   "vinculo": "nenhum",
    "licenca_declarada": "LicenseRef-Inochi2D-Branding",
    "licenca_concluida": "LicenseRef-Inochi2D-Branding",
    "copyright": [
     "Inochi2D Project; logo de James Daniel; mascote: design Kinu, arte ku-ini, chibi いろは (CONTRIBUTORS.md)"
    ],
    "avisos": [],
-   "status": "bloqueado",
-   "nota": "Embutidos com version(InBranding) (configurações *-full/*-nightly/*-demo) e o ícone pelo .rc do Windows; version.h grava 'Inochi2D Project'/'Inochi Creator' nos metadados do .exe. O README do upstream exige permissão por issue para pacotes não oficiais."
+   "status": "nao_distribuido",
+   "nota": "Fora do build desde a B01 (22/12/2026): o editor e o .rc do Windows usam res/marca/. Os arquivos continuam no repositório, herdados do upstream; tools/license_audit.py reprova se voltarem a ser embutidos."
+  },
+  {
+   "id": "marca-inochivtuber",
+   "nome": "Logo, ícones e banner do InochiVTuber",
+   "tipo": "imagem",
+   "origem": {
+    "type": "repositorio",
+    "url": "https://github.com/ronaldemilhomem-lang/inochi-creator"
+   },
+   "arquivos": [
+    {
+     "caminho": "res/marca/banner-logo.png",
+     "sha256": "1deaddf649791a0990e9e3fe009d5f0c3d8fedcb7a1d016285a998a2c37a47ab"
+    },
+    {
+     "caminho": "res/marca/banner.png",
+     "sha256": "2760facc2720bdeb92211b31ebd69c4d37c6908241305733c26a3ba761cfc548"
+    },
+    {
+     "caminho": "res/marca/icon.png",
+     "sha256": "7ee675ef234b2345ba6898c99b5cfe0aefe668eefdfe65b9fac10fb0cd86a0fd"
+    },
+    {
+     "caminho": "res/marca/inochivtuber.ico",
+     "sha256": "3830ce2209d70087dcb7f2ce4a9c49eb4a7ab0c83c287641dd96a4a21c8b3af2"
+    },
+    {
+     "caminho": "res/marca/logo.png",
+     "sha256": "293fada1371bfb6279717cb12448f0c2484f033c8b2050ef026a30b4601365d3"
+    },
+    {
+     "caminho": "res/marca/logo_256.png",
+     "sha256": "b3b82ec9a20d7f9e5c7a1642f7c41d3690d978a349670950ab96bd0915dcc9bd"
+    },
+    {
+     "caminho": "res/marca/ui-error.png",
+     "sha256": "6cf24963030e6fc66918f5012f20fc5d119c7fd26e3d81aebeaa7d8b1d625e40"
+    },
+    {
+     "caminho": "res/marca/ui-info.png",
+     "sha256": "03fc2baeda87fb13a7b39f98476b05a73581d4fcb0c7c0df473d6e5f4399471b"
+    },
+    {
+     "caminho": "res/marca/ui-mascote.png",
+     "sha256": "dd3aaa202d1f26209134987f3fc6c281b535105e7bbd70423bd671503c10d651"
+    },
+    {
+     "caminho": "res/marca/ui-warning.png",
+     "sha256": "0bb74883109e889978f5e4e3600a30d4bc8177358af01ec271afed9bda076e8d"
+    }
+   ],
+   "distribuido": "sim",
+   "vinculo": "embutido",
+   "licenca_declarada": "BSD-2-Clause",
+   "licenca_concluida": "BSD-2-Clause",
+   "copyright": [
+    "InochiVTuber (desenho próprio, gerado por tools/b01_marca.py)"
+   ],
+   "avisos": [
+    {
+     "caminho": "LICENSE",
+     "sha256": "ffeefbd12382fe6a9a9087f03365351b96364f42e50187a8af87e71038e6e948"
+    }
+   ],
+   "status": "aprovado",
+   "nota": "Formas geométricas e texto em Noto Sans (OFL-1.1, componente fonte-noto-sans). Logo aprovado pelo dono em 21/12/2026 (docs/b01/manifesto-marca.json)."
   },
   {
    "id": "dub:bcaa",

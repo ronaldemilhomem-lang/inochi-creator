@@ -155,7 +155,7 @@ def start_empty(app: Path, work: Path, timeout: float, settle: float) -> dict:
                 break
             titles = opener._window_titles(process.pid)
             result["titles_seen"] = sorted(set(result["titles_seen"]) | set(titles))
-            if any(t.startswith("Inochi Creator") for t in titles):
+            if any(t.startswith(opener.APP_NAMES) for t in titles):
                 result.update(state="opened", seconds_to_window=round(time.perf_counter() - start, 3))
                 break
             time.sleep(0.05)

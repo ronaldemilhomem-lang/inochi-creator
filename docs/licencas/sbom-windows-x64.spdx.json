@@ -3,7 +3,7 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "InochiVTuber-base-windows-x64",
-  "documentNamespace": "https://github.com/ronaldemilhomem-lang/inochi-creator/spdx/windows-x64/89ad52b45539eb6876f3eb15198870a679f6747b-5a33ca04dd8d1bdb",
+  "documentNamespace": "https://github.com/ronaldemilhomem-lang/inochi-creator/spdx/windows-x64/89ad52b45539eb6876f3eb15198870a679f6747b-e73964c294331714",
   "creationInfo": {
     "created": "2026-12-01T00:00:00Z",
     "creators": [
@@ -533,7 +533,7 @@
       "licenseConcluded": "LicenseRef-Inochi2D-Branding",
       "licenseDeclared": "LicenseRef-Inochi2D-Branding",
       "copyrightText": "Inochi2D Project (ativos de marca; README do upstream, linhas 31-32)",
-      "comment": "status=bloqueado; distribuido=bloqueado; vinculo=embutido. Embutido sempre (welcome.d), inclusive sem InBranding: nem a configuração barebones do upstream o exclui. Substituir por arte própria ou obter autorização antes de distribuir."
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=nenhum. Fora do build desde a B01 (22/12/2026): welcome.d usa res/marca/banner.png. O arquivo continua no repositório, herdado do upstream; tools/license_audit.py reprova se voltar a ser embutido."
     },
     {
       "name": "Textura de grade",
@@ -573,7 +573,17 @@
       "licenseConcluded": "LicenseRef-Inochi2D-Branding",
       "licenseDeclared": "LicenseRef-Inochi2D-Branding",
       "copyrightText": "Inochi2D Project; logo de James Daniel; mascote: design Kinu, arte ku-ini, chibi いろは (CONTRIBUTORS.md)",
-      "comment": "status=bloqueado; distribuido=bloqueado; vinculo=embutido. Embutidos com version(InBranding) (configurações *-full/*-nightly/*-demo) e o ícone pelo .rc do Windows; version.h grava 'Inochi2D Project'/'Inochi Creator' nos metadados do .exe. O README do upstream exige permissão por issue para pacotes não oficiais."
+      "comment": "status=nao_distribuido; distribuido=nao; vinculo=nenhum. Fora do build desde a B01 (22/12/2026): o editor e o .rc do Windows usam res/marca/. Os arquivos continuam no repositório, herdados do upstream; tools/license_audit.py reprova se voltarem a ser embutidos."
+    },
+    {
+      "name": "Logo, ícones e banner do InochiVTuber",
+      "SPDXID": "SPDXRef-marca-inochivtuber",
+      "downloadLocation": "git+https://github.com/ronaldemilhomem-lang/inochi-creator",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-2-Clause",
+      "licenseDeclared": "BSD-2-Clause",
+      "copyrightText": "InochiVTuber (desenho próprio, gerado por tools/b01_marca.py)",
+      "comment": "status=aprovado; distribuido=sim; vinculo=embutido. Formas geométricas e texto em Noto Sans (OFL-1.1, componente fonte-noto-sans). Logo aprovado pelo dono em 21/12/2026 (docs/b01/manifesto-marca.json)."
     },
     {
       "name": "Modelo Aka (exemplo oficial Inochi2D)",
@@ -1058,9 +1068,10 @@
       "relatedSpdxElement": "SPDXRef-fonte-opendyslexic"
     },
     {
-      "spdxElementId": "SPDXRef-File-inochi-creator.exe",
-      "relationshipType": "CONTAINS",
-      "relatedSpdxElement": "SPDXRef-imagem-banner"
+      "spdxElementId": "SPDXRef-imagem-banner",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-DOCUMENT",
+      "comment": "não distribuído no Windows (nenhum)"
     },
     {
       "spdxElementId": "SPDXRef-File-inochi-creator.exe",
@@ -1078,9 +1089,15 @@
       "relatedSpdxElement": "SPDXRef-inochi-creator"
     },
     {
+      "spdxElementId": "SPDXRef-marca-inochi2d",
+      "relationshipType": "OTHER",
+      "relatedSpdxElement": "SPDXRef-DOCUMENT",
+      "comment": "não distribuído no Windows (nenhum)"
+    },
+    {
       "spdxElementId": "SPDXRef-File-inochi-creator.exe",
       "relationshipType": "CONTAINS",
-      "relatedSpdxElement": "SPDXRef-marca-inochi2d"
+      "relatedSpdxElement": "SPDXRef-marca-inochivtuber"
     },
     {
       "spdxElementId": "SPDXRef-modelo-aka",

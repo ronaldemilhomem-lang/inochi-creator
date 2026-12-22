@@ -2345,6 +2345,10 @@ msgstr "Solicitar um Feature"
 msgid "About"
 msgstr "Sobre"
 
+#: source/creator/windows/about.d:85
+msgid "Based on Inochi Creator, by the Inochi2D Project"
+msgstr "Baseado no Inochi Creator, do Inochi2D Project"
+
 #. Donate button
 #: source/creator/widgets/mainmenu.d:594 source/creator/widgets/mainmenu.d:617
 #: source/creator/windows/about.d:124

@@ -37,9 +37,26 @@ O teste `test_b01_marca.py` também confere que todo PNG bloqueado no inventári
   vale só para o logo e os ícones. Não haverá tema novo em `ui/tema.json`.
 - O nome (InochiVTuber) não foi perguntado à parte.
 
-## Falta (depois da P20)
+## Aplicada no editor (22/12/2026)
 
+O dono autorizou a fase B no editor antes do G0, em PRs separados e sem entrar na versão principal
+até ele testar. Isto não é o G0, e a etapa segue `pendente` no plano.
+
+- O editor embute só `res/marca/`: ícone da janela e do menu, tela inicial, avisos (informação,
+  atenção, erro) e o desenho da janela Sobre.
+- O nome na tela é InochiVTuber (`INC_APP_NAME` em `source/creator/config.d`). Os textos traduzidos
+  mantêm o msgid original e o nome é trocado depois, então nenhum idioma perde tradução.
+- A janela Sobre diz "Baseado no Inochi Creator, do Inochi2D Project", e os créditos continuam lá.
+- Windows: ícone do `.exe` e nome do produto em `version.h`. O arquivo ainda se chama
+  `inochi-creator.exe`, e a pasta de configuração é a mesma.
+- Cores da interface: sem mudança.
+- `tools/license_audit.py` reprova se um ativo marcado como fora do build voltar a ser embutido.
+- Os testes do CI que esperam o título da janela aceitam o nome novo (fork) e o antigo (upstream).
+
+Ainda do Inochi2D: os links de ajuda, site, Discord e relato de erro; o ícone do macOS e o
+instalador WiX, que não usamos (o instalador é o da J06).
+
+## Falta
+
+- Teste do dono no Windows e a P20/G0 para concluir a etapa.
 - Confirmar com o dono o nome como parte da U01, se ainda for preciso.
-- Trocar os `import(...)` do editor (`core/package.d`, `windows/welcome.d`, `widgets/dialog.d`) e
-  o `.ico` do `.rc` para `res/marca/`, tirar os ativos bloqueados do build e atualizar o
-  inventário de licenças e o SBOM. O tema da interface fica o padrão do app (decisão de 21/12).
