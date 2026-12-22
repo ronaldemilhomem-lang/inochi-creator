@@ -40,6 +40,7 @@ import sys
 
 import p20_mediapipe
 import p20_psd
+import p20_ffmpeg
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRO = ROOT / "docs/p20/registro.json"
@@ -464,6 +465,13 @@ def conferir_dependencia(raiz: Path, d: dict, pol: dict, etapas_plano: dict) -> 
         erros += p20_mediapipe.validar(d, manifesto)
     if nome == "ag-psd":
         erros += conferir_exportador(raiz, d)
+    if nome == "ffmpeg":
+        if (d.get("distribuicao") != "executaveis_separados"
+                or d.get("spdx") != "LGPL-2.1-or-later"
+                or d.get("revisao_p18") != p20_ffmpeg.REVISION
+                or d.get("receita_sha256") != p20_ffmpeg.RECIPE
+                or d.get("sha256") != {p20_ffmpeg.SOURCE: p20_ffmpeg.SHA}):
+            erros.append("ffmpeg: perfil divergente da compilação revisada")
     if nome == "psd-d-patch-p17":
         erros += p20_psd.conferir(raiz, d)
     if nome == "spout2":

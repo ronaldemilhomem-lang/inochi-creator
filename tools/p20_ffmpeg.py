@@ -39,6 +39,7 @@ def run(*args):
 def main():
     pilot = BUILD / "p18/tools/p18"
     sys.path.insert(0, str(pilot))
+    import pilot as media
     from pilot import Clip, encode, write_audio
 
     recipe = pilot / "build_ffmpeg.sh"
@@ -65,12 +66,28 @@ def main():
         report["programas"][name] = {"sha256": digest(exe), "dlls": dlls}
         (out / (name + ".txt")).write_text(version + "\n" + license_text, encoding="utf-8")
         print(name, "DLLs", dlls, flush=True)
+    # Keep the original verifier. If it rejects the staged file, obtain the
+    # native diagnostic before the pilot cleans up its temporary directory.
+    verify = media._validate_staged
+
+    def diagnose(path, clip, audio, ffprobe, cancel):
+        try:
+            return verify(path, clip, audio, ffprobe, cancel)
+        except RuntimeError:
+            info = subprocess.run([ffprobe, "-v", "error", "-count_frames", "-show_streams",
+                                   "-show_format", "-of", "json", path],
+                                  capture_output=True, timeout=30)
+            print("Diagnóstico", path.name, info.returncode, repr(info.stderr[:1500]), flush=True)
+            raise
+
+    media._validate_staged = diagnose
     clip = Clip(128, 128, 10, 10)
     audio = work / "audio.wav"
     write_audio(audio, float(clip.duration))
     palette = work / "palette.png"
     for filename in ("palette.png", "teste.gif", "teste.mp4"):
         target = work / filename
+        print("Exportando", filename, flush=True)
         encode(work / "ffmpeg.exe", None, clip, target,
                audio=audio if target.suffix == ".mp4" else None,
                palette=palette if target.suffix == ".gif" else None,

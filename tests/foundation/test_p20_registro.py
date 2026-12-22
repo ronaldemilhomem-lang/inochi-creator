@@ -235,6 +235,40 @@ class Candidatas(unittest.TestCase):
         self.assertTrue(any("G0 aprovado com candidatas" in e for e in self.erros(reg)))
 
 
+class PerfilFFmpeg(unittest.TestCase):
+    def test_perfil_da_compilacao(self):
+        flags = {"CONFIG_GPL": 0, "CONFIG_NONFREE": 0, "CONFIG_VERSION3": 0,
+                 "CONFIG_ZLIB": 1, "HAVE_X86ASM": 1}
+
+        def conferir(dados):
+            p.p20_ffmpeg.verify_config("\n".join(f"#define {k} {v}" for k, v in dados.items()))
+
+        conferir(flags)
+        for nome in flags:
+            with self.subTest(nome=nome), self.assertRaises(ValueError):
+                conferir(dict(flags, **{nome: 1 - flags[nome]}))
+            with self.subTest(ausente=nome), self.assertRaises(ValueError):
+                conferir({k: v for k, v in flags.items() if k != nome})
+
+    def test_receita_modificada(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            arquivo = Path(tmp) / "build_ffmpeg.sh"
+            arquivo.write_text("--enable-gpl", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                p.p20_ffmpeg.check_recipe(arquivo)
+
+    def test_piloto_nao_e_dll_e_nao_aprova_distribuicao(self):
+        r = p.conferir()
+        self.assertIn("ffmpeg", r["bloqueios_g0"])
+        self.assertNotIn("ffmpeg", r["no_produto"])
+        for campo, valor in (("distribuicao", "dll"), ("receita_sha256", "0" * 64),
+                             ("revisao_p18", "0" * 40), ("spdx", "MIT")):
+            reg = registro()
+            dep(reg, "ffmpeg")[campo] = valor
+            self.assertTrue(any("ffmpeg: perfil" in e for e in p.conferir(registro=reg)["erros"]))
+
+
 class AvisosPSD(unittest.TestCase):
     def test_avisos_ausentes_alterados_ou_extras(self):
         import tempfile

@@ -78,7 +78,7 @@
   },
   "P18": {
    "estado": "aguardando_codex",
-   "resumo": "Exportação MP4/GIF (PR #22, Codex). FFmpeg 7.1.5 compilado da fonte no perfil LGPL; cancelamento seguro proposto em tools/p18_exportar.py (P18-cancelamento.md)."
+   "resumo": "O piloto do PR #22 executa FFmpeg e FFprobe como processos separados para MP4 MPEG-4 Part 2/AAC e GIF. Integração J01/J02 pendente."
   },
   "P19": {
    "estado": "aguardando_teste_do_dono",
@@ -461,13 +461,15 @@
     "ffmpeg-7.1.5.tar.xz": "de668509caf9e35e3cd162473441fdb29538c6d96ed080292b3cf9e6fc5d558f"
    },
    "spdx": "LGPL-2.1-or-later",
-   "distribuicao": "dll",
-   "avaliacao": "build com --disable-gpl, --disable-nonfree e sem version3 (receita do piloto); LGPL permite distribuir como DLL separada com a fonte correspondente, a receita de compilação e o aviso; sem H.264 até a E02 (patentes)",
-   "obrigacoes": "LGPL-2.1: fonte correspondente e receita de compilação junto, aviso, DLL trocável pelo usuário",
+   "distribuicao": "executaveis_separados",
+   "avaliacao": "O editor chama processos separados. O perfil desativa GPL, nonfree e version3. A revisão de distribuição deve abranger a ligação interna dos executáveis, zlib e demais runtimes. O teste não autoriza a redistribuição.",
+   "obrigacoes": "Preparar avisos e licença, fonte correspondente exata, alterações, receita, instruções de reconstrução e inventário das bibliotecas distribuídas. Revisar condições para a forma de ligação escolhida.",
    "plano_b": "exportar sequência de PNG e deixar o vídeo para um programa externo",
    "entra_em": "J01",
-   "pendencia": "exige avaliação do dono (LGPL, política C07); H.264 pendente da E02; NASM obrigatório (sem ele a cor sai errada)",
-   "portao_pendencia": "antes_g0"
+   "pendencia": "Fechar P18, revisar distribuição e obter decisão do dono no G0 (C07). Avaliar codecs e patentes na E02. H.264 fora do piloto.",
+   "portao_pendencia": "antes_g0",
+   "revisao_p18": "09cdea07c15110f0f10fe1fc0295de97251c324f",
+   "receita_sha256": "3543fc9ded3124404abd97bbcd2fc45f510a46242f6d815d91b606069c1b677c"
   }
  ]
 }
