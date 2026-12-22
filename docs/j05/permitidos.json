@@ -6,15 +6,15 @@
    "regra": "processo",
    "arquivo": "source/creator/io/videoexport.d",
    "trecho": "this.ffmpegPipes = pipeProcess(",
-   "motivo": "exportar vídeo: lista de argumentos (sem shell); o caminho do programa é a lacuna",
-   "lacuna": "ffmpeg-pelo-path"
+   "motivo": "exportar vídeo: lista de argumentos (sem shell); programa pelo caminho completo",
+   "lacuna": "ffmpeg-da-maquina-sem-conferir"
   },
   {
    "regra": "processo",
    "arquivo": "source/creator/io/videoexport.d",
-   "trecho": "auto output = execute([\"ffmpeg\", \"-codecs\"]);",
+   "trecho": "auto output = execute([ffmpegPath, \"-codecs\"]);",
    "motivo": "descobrir codecs; sem shell",
-   "lacuna": "ffmpeg-pelo-path"
+   "lacuna": "ffmpeg-da-maquina-sem-conferir"
   },
   {
    "regra": "rede",

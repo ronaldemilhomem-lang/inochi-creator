@@ -25,8 +25,8 @@ Recepção de tracking experimental,I01,source/creator/viewport/test/package.d,i
 Painel de tracking experimental,I02,source/creator/panels/tracking.d,TrackingPanel,23,13a7bc7da093e59b21c25fd7ba6d38e0c0e5a9c4ccd67fda018b59e65bb25a9f,preservar e avaliar extensao
 Vínculos do tracking,I01,source/creator/viewport/test/package.d,TrackingBinding,33,a75878c62f4ec3aae367f9bbfe3b8450e5faaf70d638c80d274f2885e6d17032,preservar e avaliar extensao
 Exportação INP,J04,source/creator/io/inpexport.d,incINPExport,383,748637a6fb35c1476b80c712717fd33866992e1ff55cc16e35712d9fd8a14719,preservar e avaliar extensao
-Exportação por FFmpeg,J01,source/creator/io/videoexport.d,VideoEncodingContext,135,fca4a40b728e5a70d0c0ac8964210cc196d1e6323d2df92ec759745f2bf820c6,preservar e avaliar extensao
-Configuração FFmpeg,J01,source/creator/io/videoexport.d,VideoExportSettings,213,fca4a40b728e5a70d0c0ac8964210cc196d1e6323d2df92ec759745f2bf820c6,preservar e avaliar extensao
+Exportação por FFmpeg,J01,source/creator/io/videoexport.d,VideoEncodingContext,136,d090aca721f761bed87b71b0563deaa1b761e8bab6ed35e3d5233e592994dbda,preservar e avaliar extensao
+Configuração FFmpeg,J01,source/creator/io/videoexport.d,VideoExportSettings,214,d090aca721f761bed87b71b0563deaa1b761e8bab6ed35e3d5233e592994dbda,preservar e avaliar extensao
 Tradução e idiomas,B02,source/creator/core/i18n.d,incLocaleInit,86,e439e4eb9a9133da03961db3254dff748ad900f4af01a3c17bf6a40efd81014a,preservar e avaliar extensao
 Parser robusto de saída FFmpeg,A02,source/creator/io/codeclist.d,parseVideoCodecs,23,e73402227e1e0cc6c72421d278f4b84829e6feb396fbc9e596c1640822c0eb16,extracao do parser original; correção de bounds testada em D
 Tratamento de erro na importacao de imagens,A02,source/creator/io/package.d,incCreatePartsFromFiles,170,4812484798ca03c176145c7a06adf8a80d5e41a66995ee7f04d337962e551fe4,corrigir regressao preservando API existente

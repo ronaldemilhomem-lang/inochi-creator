@@ -26,11 +26,21 @@ Uma guarda que roda em todo CI, para a superfície de ataque só crescer com rev
 
 | Lacuna | Prioridade |
 |---|---|
-| **O FFmpeg é chamado pelo nome.** Vale o primeiro `ffmpeg` do PATH; no Windows, a busca olha antes a pasta do programa e a pasta atual. Um `ffmpeg.exe` posto ao lado de um projeto pode rodar no lugar do verdadeiro. Proposta: caminho absoluto do FFmpeg do instalador, conferido pelo SHA-256 do registro P20 | alta |
-| **O rastreio escuta em todas as placas** (OpenSeeFace e VMC em `0.0.0.0` por padrão). Qualquer máquina da rede manda rastreio sem pareamento. Proposta: `127.0.0.1` por padrão; celular só pelo pareamento da I03 | alta |
+| **O FFmpeg da máquina não é conferido.** O editor usa o que estiver ao lado dele ou no PATH; trocar esse arquivo já exige gravar nessas pastas. Proposta: preferir o FFmpeg do instalador, conferido pelo SHA-256 do registro P20 | baixa |
+| **O rastreio escuta em todas as placas** (OpenSeeFace e VMC em `0.0.0.0`), mas só em compilação com `debug(InExperimental)`. O editor distribuído não tem essa tela nem abre a porta. Resolver antes de liberar o rastreamento: `127.0.0.1` por padrão e pareamento da I03 | baixa |
 | **O .kra não tem limite de descompressão.** O kra-d expande cada membro do zip sem conferir o tamanho: bomba de zip | média |
 | **Textura até 2 GiB, sem teto de quantidade.** Só vale o teto do imagefmt. Medido: zeros comprimem **1029:1** no deflate, então um .inx de 20 MB pode pedir ~20 GB. Proposta: 16384 px por lado e teto da soma por modelo | média |
 | **Link de markdown sem filtro.** Os textos Sobre e de aviso abrem qualquer esquema (`file:`, programas registrados). Hoje o texto vem com o programa | baixa |
+
+## Revisão de 22/12/2026
+
+- **FFmpeg trocado (era alta): corrigido.** Era real: o editor chama o FFmpeg em toda abertura, só
+  para listar codecs, e a pasta atual vinha na busca. Teste no Linux, com um `ffmpeg` plantado na pasta
+  do projeto e uma entrada vazia ou `.` no PATH: a versão anterior rodou o plantado; a corrigida rodou o
+  instalado. A regra também tem teste próprio (`creator.io.ffmpegpath`), que o CI roda no Windows.
+- **Rastreio em `0.0.0.0` (era alta): menos grave do que estava escrito.** Só existe em compilação
+  experimental. O programa `linux-full` não tem os textos do painel e não abre porta UDP, mesmo com
+  `tracking_mode` gravado nas configurações. Código não mudado.
 
 ## Já coberto em outras etapas
 
