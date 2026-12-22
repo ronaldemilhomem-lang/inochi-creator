@@ -3,7 +3,7 @@
 
 Cada lacuna cita um trecho exato do arquivo. Se o trecho some (o código mudou ou a lacuna foi
 corrigida), o check reprova até a lista ser revista: assim a lista não fica velha em silêncio. Também
-confere que o limite do histórico ainda é por número de ações.
+confere que o limite do histórico (número de ações e memória das texturas) não mudou sem revisão.
 
 Uso: python tools/b05_desfazer.py [lacunas.json ...]   (sem argumento: B05 e B06)
 SPDX-License-Identifier: BSD-2-Clause

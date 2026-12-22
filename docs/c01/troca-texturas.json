@@ -55,17 +55,17 @@
     {
       "id": "psd-descarta-original",
       "arquivo": "source/creator/windows/psdmerge.d",
-      "trecho": "(cast(ExPart)binding.node).textures[0].dispose();",
-      "operacao": "Mesclar PSD libera a imagem antiga na hora, sem conferir compatibilidade com a malha e sem como voltar.",
-      "prioridade": "alta",
-      "proposta": "guardar a textura antiga no comando de desfazer (B05 mesclar-psd), classificar cada troca e marcar as de risco na janela antes de aplicar"
+      "trecho": "(cast(ExPart)binding.node).textures[0] = binding.layerTexture;",
+      "operacao": "Mesclar PSD troca a imagem sem conferir se ela combina com a malha. Desde 22/12/2026 dá para desfazer: a imagem antiga fica no histórico (B05).",
+      "prioridade": "média",
+      "proposta": "classificar cada troca e marcar as de risco na janela antes de aplicar"
     },
     {
       "id": "kra-descarta-original",
       "arquivo": "source/creator/windows/kramerge.d",
-      "trecho": "(cast(ExPart)binding.node).textures[0].dispose();",
-      "operacao": "Mesclar KRA faz o mesmo que o PSD: libera a imagem antiga sem conferir nem poder voltar.",
-      "prioridade": "alta",
+      "trecho": "(cast(ExPart)binding.node).textures[0] = binding.layerTexture;",
+      "operacao": "Mesclar KRA troca a imagem sem conferir se ela combina com a malha. Desde 22/12/2026 dá para desfazer: a imagem antiga fica no histórico (B05).",
+      "prioridade": "média",
       "proposta": "mesma correção do PSD, num só código para as duas rotas"
     },
     {

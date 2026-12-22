@@ -11,6 +11,7 @@ public import creator.actions.binding;
 public import creator.actions.mesheditor;
 public import creator.actions.drawable;
 public import creator.actions.mesh;
+public import creator.actions.nodeedit;
 
 /**
     An undo/redo-able action

@@ -128,6 +128,55 @@ msgstr ""
 msgid "%s can not be reparented in to %s due to a circular dependency."
 msgstr ""
 
+#: source/creator/actions/nodeedit.d:83
+#, c-format
+msgid "Renamed %s to %s"
+msgstr ""
+
+#: source/creator/actions/nodeedit.d:370
+#, c-format
+msgid "Recalculated origin of %s"
+msgstr ""
+
+#: source/creator/actions/nodeedit.d:371
+#, c-format
+msgid "Restored origin of %s"
+msgstr ""
+
+#: source/creator/actions/nodeedit.d:441
+#, c-format
+msgid "Changed textures of %s"
+msgstr ""
+
+#: source/creator/actions/nodeedit.d:442
+msgid "Changed the puppet's textures"
+msgstr ""
+
+#: source/creator/actions/nodeedit.d:445
+#, c-format
+msgid "Restored textures of %s"
+msgstr ""
+
+#: source/creator/actions/nodeedit.d:446
+msgid "Restored the puppet's textures"
+msgstr ""
+
+#: source/creator/actions/nodeedit.d:567
+msgid "Merged image layers"
+msgstr ""
+
+#: source/creator/actions/nodeedit.d:568
+msgid "Removed merged image layers"
+msgstr ""
+
+#: source/creator/actions/nodeedit.d:614
+msgid "Regenerated node IDs"
+msgstr ""
+
+#: source/creator/actions/nodeedit.d:615
+msgid "Restored node IDs"
+msgstr ""
+
 #: source/creator/actions/node.d:94
 msgid "nodes"
 msgstr ""

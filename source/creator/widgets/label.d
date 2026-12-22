@@ -213,8 +213,10 @@ private {
 void incNodeIconButton(ref Node node, string typeString) {
     if (node.enabled) incText(typeString);
     else incTextDisabled(typeString);
-    if (igIsItemClicked())
-        node.enabled = !node.enabled;
+    if (igIsItemClicked()) {
+        import creator.actions.nodeedit : incSetNodeEnabled;
+        incSetNodeEnabled(node, !node.enabled);
+    }
 }
 
 void incNodeIconButton(ref Node node) {

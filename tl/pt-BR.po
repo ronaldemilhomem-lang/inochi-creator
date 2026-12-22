@@ -139,6 +139,55 @@ msgstr "%s->A deformação do %s foi editado."
 msgid "%s can not be reparented in to %s due to a circular dependency."
 msgstr "%s não pode ser reparentado em %s por conta da dependência circular."
 
+#: source/creator/actions/nodeedit.d:83
+#, c-format
+msgid "Renamed %s to %s"
+msgstr "%s renomeado para %s"
+
+#: source/creator/actions/nodeedit.d:370
+#, c-format
+msgid "Recalculated origin of %s"
+msgstr "Origem de %s recalculada"
+
+#: source/creator/actions/nodeedit.d:371
+#, c-format
+msgid "Restored origin of %s"
+msgstr "Origem de %s restaurada"
+
+#: source/creator/actions/nodeedit.d:441
+#, c-format
+msgid "Changed textures of %s"
+msgstr "Texturas de %s trocadas"
+
+#: source/creator/actions/nodeedit.d:442
+msgid "Changed the puppet's textures"
+msgstr "Texturas do modelo trocadas"
+
+#: source/creator/actions/nodeedit.d:445
+#, c-format
+msgid "Restored textures of %s"
+msgstr "Texturas de %s restauradas"
+
+#: source/creator/actions/nodeedit.d:446
+msgid "Restored the puppet's textures"
+msgstr "Texturas do modelo restauradas"
+
+#: source/creator/actions/nodeedit.d:567
+msgid "Merged image layers"
+msgstr "Camadas de imagem mescladas"
+
+#: source/creator/actions/nodeedit.d:568
+msgid "Removed merged image layers"
+msgstr "Camadas mescladas removidas"
+
+#: source/creator/actions/nodeedit.d:614
+msgid "Regenerated node IDs"
+msgstr "IDs dos nós regenerados"
+
+#: source/creator/actions/nodeedit.d:615
+msgid "Restored node IDs"
+msgstr "IDs dos nós restaurados"
+
 #: source/creator/actions/node.d:94
 msgid "nodes"
 msgstr "nodes"

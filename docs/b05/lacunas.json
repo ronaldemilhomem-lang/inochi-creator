@@ -2,108 +2,132 @@
  "schema_version": 1,
  "etapa": "B05",
  "estado": "rascunho; B05 pendente no plano (depende da B02 e da P20)",
- "metodo": "Busca no código por trechos que mudam o modelo fora de source/creator/actions (nome, mistura, textura, visibilidade, transformação, hierarquia, parâmetros) e leitura de cada caso: sem incActionPush/GroupAction perto, é lacuna. 153 trechos achados, 98 sem ação por perto; a maioria é carregamento de imagens da interface, importação (projeto novo) ou ferramenta de malha que grava a ação ao aplicar. As lacunas reais estão abaixo.",
+ "metodo": "Busca no código por trechos que mudam o modelo fora de source/creator/actions (nome, mistura, textura, visibilidade, transformação, hierarquia, parâmetros) e leitura de cada caso: sem incActionPush/GroupAction perto, é lacuna. 153 trechos achados, 98 sem ação por perto; a maioria é carregamento de imagens da interface, importação (projeto novo) ou ferramenta de malha que grava a ação ao aplicar. As lacunas reais estão abaixo. Em 22/12/2026 as 12 foram reproduzidas no editor com mouse e teclado, corrigidas e movidas para \"corrigidas\"; \"lacunas\" passou a listar o que sobrou, achado durante a correção.",
  "limite_atual": {
   "onde": "source/creator/core/actionstack.d",
-  "trecho": "maxUndoHistory = incSettingsGet!size_t(\"MaxUndoHistory\", 100);",
-  "achado": "O limite é de 100 ações, não de memória: uma ação que guarda texturas (ou um GroupAction grande) não conta mais que trocar um nome. O critério da B05 pede limite de memória."
+  "trecho": "heldBytes() > MAX_HELD_TEXTURES",
+  "achado": "Desde 22/12/2026 são dois limites: 100 ações e 512 MB de texturas que só o histórico usa. Passou do teto, saem as mais antigas; a última sempre fica. Malhas e deformações não entram na conta de memória."
  },
  "lacunas": [
   {
-   "id": "renomear-no",
+   "id": "cores-e-opacidade",
    "arquivo": "source/creator/panels/inspector.d",
-   "trecho": "node.name = node.name.toStringz.fromStringz;",
-   "operacao": "Renomear nó no Inspector",
+   "trecho": "igSliderFloat(\"###Opacity\", &node.opacity, 0, 1f, \"%0.2f\");",
+   "operacao": "Cores (multiply e screen), força da emissão, opacidade e limiar da máscara, na parte e no composite, não entram no histórico. Visto no código, não reproduzido.",
+   "prioridade": "média",
+   "proposta": "NodeValueChangeAction, mesclando enquanto arrasta"
+  },
+  {
+   "id": "mascaras-composite",
+   "arquivo": "source/creator/panels/inspector.d",
+   "trecho": "node.masks = node.masks.remove(i);",
+   "operacao": "Pôr, tirar e reordenar máscaras do composite, e trocar o modo Máscara/Dodge, não entram no histórico. Visto no código, não reproduzido.",
+   "prioridade": "média",
+   "proposta": "a mesma ação de máscara que a parte já usa"
+  },
+  {
+   "id": "camera-area",
+   "arquivo": "source/creator/panels/inspector.d",
+   "trecho": "igDragFloat2(\"###VIEWPORT\", &node.getViewport().vector, 2);",
+   "operacao": "Área da câmera não entra no histórico. Visto no código, não reproduzido.",
+   "prioridade": "baixa",
+   "proposta": "NodeValueChangeAction"
+  },
+  {
+   "id": "info-camadas-falsa",
+   "arquivo": "source/creator/widgets/mainmenu.d",
+   "trecho": "igMenuItem(__(\"Generate fake layer name info...\"), \"\", false)",
+   "operacao": "Gerar informação de camadas falsa não entra no histórico. Visto no código, não reproduzido.",
+   "prioridade": "baixa",
+   "proposta": "guardar o layerPath antigo de cada parte"
+  },
+  {
+   "id": "mescla-entre-parametros",
+   "arquivo": "source/creator/actions/parameter.d",
+   "trecho": "return (otherChange !is null && this.name == otherChange.name);",
+   "operacao": "As ações de limite de parâmetro (e as de valor de vínculo, em binding.d) também juntam pelo nome: mudar o mesmo campo de dois parâmetros em seguida pode virar um passo só. Visto no código, não reproduzido.",
+   "prioridade": "média",
+   "proposta": "comparar também o parâmetro ou vínculo antes de juntar"
+  }
+ ],
+ "corrigidas": [
+  {
+   "id": "renomear-no",
    "prioridade": "alta",
-   "proposta": "NodeValueChangeAction para name, mesclando enquanto digita"
+   "operacao": "Renomear nó no Inspector",
+   "correcao": "NodeRenameAction: um passo por vez que a pessoa edita o nome; dentro do campo de texto o Ctrl+Z continua sendo o do texto"
   },
   {
    "id": "mistura-parte",
-   "arquivo": "source/creator/panels/inspector.d",
-   "trecho": "if (igSelectable(__(\"Multiply\"), node.blendingMode == BlendMode.Multiply)) node.blendingMode",
-   "operacao": "Modo de mistura (parte e composite, 2 blocos com 16 e 15 opções)",
    "prioridade": "alta",
-   "proposta": "um NodeValueChangeAction por troca"
+   "operacao": "Modo de mistura (parte e composite, 2 blocos com 16 e 15 opções)",
+   "correcao": "BlendingModeAction nas 36 opções (parte e composite)"
   },
   {
    "id": "textura-slot",
-   "arquivo": "source/creator/panels/inspector.d",
-   "trecho": "p.textures[usage] = new Texture(tex);",
-   "operacao": "Trocar ou tirar textura de um slot (albedo, emissiva, bump)",
    "prioridade": "alta",
-   "proposta": "ação que guarda a textura antiga (custa memória: entra no limite por bytes)"
+   "operacao": "Trocar ou tirar textura de um slot (albedo, emissiva, bump)",
+   "correcao": "PartTexturesAction nos 4 caminhos do slot (tirar, carregar, arrastar, virar emissiva); guarda também as secundárias que saem junto"
   },
   {
    "id": "propagar-meshgroup",
-   "arquivo": "source/creator/panels/inspector.d",
-   "trecho": "node.propagateMeshGroup = propagateMeshGroup;",
-   "operacao": "Propagar MeshGroup (e o reparent que vem junto)",
    "prioridade": "média",
-   "proposta": "GroupAction com o valor e o NodeMoveAction"
+   "operacao": "Propagar MeshGroup (e o reparent que vem junto)",
+   "correcao": "PropagateMeshGroupAction, com a posição exata do nó"
   },
   {
    "id": "visibilidade",
-   "arquivo": "source/creator/panels/nodes.d",
-   "trecho": "n.enabled = enabled;",
-   "operacao": "Mostrar/ocultar nó (e filhos) na árvore e no rótulo",
    "prioridade": "média",
-   "proposta": "NodeValueChangeAction de enabled, agrupado na árvore"
+   "operacao": "Mostrar/ocultar nó (e filhos) na árvore e no rótulo",
+   "correcao": "incSetNodeEnabled no menu Mostrar/Ocultar. treeSetEnabled, o trecho citado antes, é código que ninguém chama"
   },
   {
    "id": "visibilidade-rotulo",
-   "arquivo": "source/creator/widgets/label.d",
-   "trecho": "node.enabled = !node.enabled;",
-   "operacao": "Mostrar/ocultar pelo ícone do rótulo",
    "prioridade": "média",
-   "proposta": "idem"
+   "operacao": "Mostrar/ocultar pelo ícone do rótulo",
+   "correcao": "incSetNodeEnabled nos ícones da árvore e do Inspector"
   },
   {
    "id": "centralizar",
-   "arquivo": "source/creator/panels/nodes.d",
-   "trecho": "node.localTransform.translation.x = center.x;",
-   "operacao": "Centralizar nó (move o nó, os filhos e os vértices do MeshGroup)",
    "prioridade": "alta",
-   "proposta": "GroupAction de transformações e deformação"
+   "operacao": "Centralizar nó (move o nó, os filhos e os vértices do MeshGroup)",
+   "correcao": "RecalculateOriginAction: nó, filhos, malha e deformações"
   },
   {
    "id": "duplicar",
-   "arquivo": "source/creator/panels/nodes.d",
-   "trecho": "x.parent = n.parent;",
-   "operacao": "Duplicar nó",
    "prioridade": "alta",
-   "proposta": "NodeAddAction com o nó duplicado"
+   "operacao": "Duplicar nó",
+   "correcao": "NodeAddedAction"
   },
   {
    "id": "mesclar-psd",
-   "arquivo": "source/creator/windows/psdmerge.d",
-   "trecho": "(cast(ExPart)binding.node).textures[0] = binding.layerTexture;",
-   "operacao": "Mesclar PSD (troca nomes, posições e texturas de várias partes)",
    "prioridade": "alta",
-   "proposta": "GroupAction de toda a mesclagem, ou cópia do projeto antes (B06)"
+   "operacao": "Mesclar PSD (troca nomes, posições e texturas de várias partes)",
+   "correcao": "MergeLayersAction: nomes, posições, malhas, texturas e camadas novas num passo só; a imagem antiga não é mais liberada na hora"
   },
   {
    "id": "mesclar-kra",
-   "arquivo": "source/creator/windows/kramerge.d",
-   "trecho": "(cast(ExPart)binding.node).textures[0] = binding.layerTexture;",
-   "operacao": "Mesclar KRA",
    "prioridade": "alta",
-   "proposta": "idem"
+   "operacao": "Mesclar KRA",
+   "correcao": "MergeLayersAction, a mesma do PSD"
   },
   {
    "id": "ferramentas-textura",
-   "arquivo": "source/creator/widgets/mainmenu.d",
-   "trecho": "incPremultTextures(incActivePuppet());",
-   "operacao": "Pré-multiplicar, sangrar e regerar mipmaps (menu Ferramentas)",
    "prioridade": "média",
-   "proposta": "fazer ponto de restauração do projeto (B06) antes, já que guardar todas as texturas na pilha é caro"
+   "operacao": "Pré-multiplicar, sangrar e regerar mipmaps (menu Ferramentas)",
+   "correcao": "pré-multiplicar e sangrar trabalham em cópias e trocam tudo num passo (PartTexturesAction). Gerar mipmaps não muda nada do projeto: não era lacuna"
   },
   {
    "id": "reparo",
-   "arquivo": "source/creator/widgets/mainmenu.d",
-   "trecho": "incAttemptRepairPuppet",
-   "operacao": "Reparo completo e regenerar IDs",
    "prioridade": "média",
-   "proposta": "idem: ponto de restauração antes"
+   "operacao": "Reparo completo e regenerar IDs",
+   "correcao": "NodeIDsAction no reparo completo, em regenerar IDs e em verificar INP"
+  },
+  {
+   "id": "mescla-entre-nos",
+   "prioridade": "alta",
+   "operacao": "Mudar a posição X de um nó e, em seguida, a de outro vira um passo só: o Ctrl+Z volta apenas o primeiro e o refazer dá ao primeiro o valor do segundo. Reproduzido no editor em 22/12/2026.",
+   "correcao": "NodeValueChangeAction só junta mudanças do mesmo valor (mesmo endereço); vale também para posição e origem da malha do mesmo nó, que têm o mesmo nome"
   }
  ]
 }
