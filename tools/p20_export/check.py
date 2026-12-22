@@ -38,7 +38,9 @@ def main():
     from export_matrix import read_composite, verify_channels
     from export_verified import verified_export
 
-    with tempfile.TemporaryDirectory(prefix="P20 PSD ") as tmp:
+    # A short Windows TEMP alias (RUNNER~1) is not a valid firewall program path.
+    folder = ROOT / "build" if "--windows-offline" in sys.argv else None
+    with tempfile.TemporaryDirectory(prefix="P20 PSD ", dir=folder) as tmp:
         root = Path(tmp)
         package = root / "Conversor local"
         package.mkdir()
@@ -54,7 +56,7 @@ def main():
         isolation = nullcontext()
         if "--windows-offline" in sys.argv:
             from offline_windows import blocked
-            isolation = blocked(package / "node.exe")
+            isolation = blocked((package / "node.exe").resolve(strict=True))
         with isolation:
             result = exercise(root, package, verified_export, verify_channels, read_composite)
         print("P20 PSD OK", json.dumps(result))

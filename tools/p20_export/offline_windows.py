@@ -24,7 +24,7 @@ def probe(node, address):
 def firewall(node, name, create):
     command = (
         "New-NetFirewallRule -Name $env:P20_RULE -DisplayName $env:P20_RULE "
-        "-Direction Outbound -Program $env:P20_PROGRAM -Profile Any -Action Block | Out-Null"
+        "-Direction Outbound -Program $env:P20_PROGRAM -Action Block | Out-Null"
         if create else
         "Remove-NetFirewallRule -Name $env:P20_RULE"
     )
@@ -39,6 +39,7 @@ def blocked(node):
     if os.name != "nt" or os.environ.get("P20_RUNNER") != "github-hosted":
         raise RuntimeError("Teste restrito à VM Windows hospedada pelo GitHub")
     # A conexão de controle abre TCP sem transmitir o documento ou enviar HTTP.
+    print("P20 Windows aplicativo", node, flush=True)
     address = socket.gethostbyname("github.com")
     name = "P20-PSD-" + uuid4().hex
     if probe(node, address) != "connected":

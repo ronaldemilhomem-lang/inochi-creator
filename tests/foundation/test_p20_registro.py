@@ -235,6 +235,55 @@ class Candidatas(unittest.TestCase):
         self.assertTrue(any("G0 aprovado com candidatas" in e for e in self.erros(reg)))
 
 
+class ExportadorWindows(unittest.TestCase):
+    def ensaio(self, respostas, falhar=False):
+        from p20_export import offline_windows as offline
+        with patch("builtins.print"), patch.object(offline, "os") as sistema, \
+                patch.object(offline.socket, "gethostbyname", return_value="192.0.2.1"), \
+                patch.object(offline, "probe", side_effect=respostas), \
+                patch.object(offline, "firewall") as regra:
+            sistema.name = "nt"
+            sistema.environ = {"P20_RUNNER": "github-hosted"}
+            self.regra = regra
+            self.executou = False
+            with offline.blocked("node.exe"):
+                self.executou = True
+                if falhar:
+                    raise ValueError("falha no exportador")
+
+    def conferir_limpeza(self):
+        inicio, fim = self.regra.call_args_list
+        self.assertEqual(inicio.args[:2], fim.args[:2])
+        self.assertEqual((inicio.args[2], fim.args[2]), (True, False))
+
+    def test_controles_de_rede(self):
+        self.ensaio(["connected", "EACCES", "EPERM", "connected"])
+        self.assertTrue(self.executou)
+        self.conferir_limpeza()
+
+    def test_sem_controle_inicial_nao_altera_firewall(self):
+        with self.assertRaises(RuntimeError):
+            self.ensaio(["timeout"])
+        self.regra.assert_not_called()
+        self.assertFalse(self.executou)
+
+    def test_timeout_nao_comprova_bloqueio(self):
+        with self.assertRaises(RuntimeError):
+            self.ensaio(["connected", "timeout"])
+        self.assertFalse(self.executou)
+        self.conferir_limpeza()
+
+    def test_falha_de_exportacao_remove_regra(self):
+        with self.assertRaises(ValueError):
+            self.ensaio(["connected", "EACCES"], falhar=True)
+        self.conferir_limpeza()
+
+    def test_bloqueio_precisa_durar_ate_o_fim(self):
+        with self.assertRaises(RuntimeError):
+            self.ensaio(["connected", "EACCES", "connected"])
+        self.conferir_limpeza()
+
+
 class PoseFull(unittest.TestCase):
     def setUp(self):
         self.rel = p.resolver(ROOT, "docs/p20/pose-full.json")
