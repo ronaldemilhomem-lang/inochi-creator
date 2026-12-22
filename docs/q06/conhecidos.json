@@ -2,5 +2,18 @@
  "schema_version": 1,
  "etapa": "Q06",
  "nota": "achados do fuzz já registrados: caso -> resultado e proposta. Só some daqui quando o editor for corrigido.",
- "casos": {}
+ "casos": {
+  "verts-texto": {
+   "resultado": "travou",
+   "visto": "CI windows-fork 21/12, commit c74af32",
+   "descricao": "o editor abre o arquivo e para de andar (nenhum quadro depois de abrir) até ser morto aos 90 s; memória parada",
+   "proposta": "validar a malha ao abrir (tipos, tamanho de verts/uvs/indices) e recusar com mensagem; o validador da C06/H03 já faz isso em Python"
+  },
+  "malha-vazia": {
+   "resultado": "travou",
+   "visto": "CI windows-fork 21/12, commit c74af32",
+   "descricao": "uma Part com malha sem vértices nem índices: o editor abre e trava. Uma malha vazia aparece na vida real (apagar todos os vértices de uma camada)",
+   "proposta": "malha vazia não é desenhada nem entra na deformação (pular no render e no bake) e vira aviso V08 da H03 ao abrir"
+  }
+ }
 }
