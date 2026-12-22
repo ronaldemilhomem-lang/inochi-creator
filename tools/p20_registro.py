@@ -419,8 +419,45 @@ def conferir_dependencia(raiz: Path, d: dict, pol: dict, etapas_plano: dict) -> 
             erros.append(f"{nome}: pendência anterior ao G0 não usa etapa_resolucao")
     elif portao or resolucao:
         erros.append(f"{nome}: classificação sem pendência")
+    if nome in ("mediapipe-face", "mediapipe-pose-maos") and d.get("decisao") == "adotar":
+        erros += conferir_fichas(raiz, d)
     if nome == "spout2":
         erros += conferir_cpu_spout(raiz, d, etapas_plano)
+    return erros
+
+
+def conferir_fichas(raiz: Path, d: dict) -> list[str]:
+    """Mantém divergências de versão visíveis até a revisão da evidência."""
+    nomes = {
+        "mediapipe-face": {"face_landmarker.task": "FaceLandmarker"},
+        "mediapipe-pose-maos": {"pose_lite.task": "PoseLandmarker-Lite",
+                               "pose_full.task": "PoseLandmarker-Full",
+                               "hand.task": "HandLandmarker-Full"},
+    }
+    ident = d["id"]
+    fichas = d.get("fichas_modelos")
+    if not isinstance(fichas, dict) or set(fichas) != set(nomes[ident]):
+        return [f"{ident}: conjunto de fichas incompleto ou inesperado"]
+    try:
+        arquivos = resolver(raiz, d["fonte"])["baixar"]
+    except (KeyError, TypeError, OSError, ValueError):
+        return [f"{ident}: origem dos modelos indisponível"]
+    erros = []
+    for nome, slug in nomes[ident].items():
+        ficha = fichas[nome]
+        url = "https://huggingface.co/litert-community/MediaPipe-" + slug
+        if (not isinstance(ficha, dict) or ficha.get("url") != url
+                or ficha.get("spdx") != "Apache-2.0" or ficha.get("spdx") != d.get("spdx")
+                or not isinstance(ficha.get("sha256_publicado"), str)
+                or not SHA256.fullmatch(ficha["sha256_publicado"])):
+            erros.append(f"{ident}: ficha inválida para {nome}")
+            continue
+        origem = arquivos.get(nome) if isinstance(arquivos, dict) else None
+        if not isinstance(origem, dict) or not origem.get("sha256"):
+            erros.append(f"{ident}: modelo ausente na origem para {nome}")
+        elif origem["sha256"] != ficha["sha256_publicado"]:
+            if nome != "pose_full.task" or d.get("portao_pendencia") != "antes_g0" or not d.get("pendencia"):
+                erros.append(f"{ident}: SHA-256 da ficha diverge para {nome} sem bloqueio previsto")
     return erros
 
 

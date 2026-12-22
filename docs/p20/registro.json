@@ -279,8 +279,16 @@
    "obrigacoes": "cartão do modelo e Apache-2.0",
    "plano_b": "OpenSeeFace modelo -1",
    "entra_em": "I01",
-   "pendencia": "Verificar e registrar a cobertura da licença dos modelos .task antes do G0; auditoria final de distribuição em J05.",
-   "portao_pendencia": "antes_g0"
+   "pendencia": "Auditar o arquivo facial efetivamente empacotado, a licença, o cartão e os avisos aplicáveis em J05.",
+   "portao_pendencia": "depois_g0",
+   "etapa_resolucao": "J05",
+   "fichas_modelos": {
+    "face_landmarker.task": {
+     "url": "https://huggingface.co/litert-community/MediaPipe-FaceLandmarker",
+     "spdx": "Apache-2.0",
+     "sha256_publicado": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"
+    }
+   }
   },
   {
    "id": "openseeface",
@@ -307,8 +315,25 @@
    "obrigacoes": "cartões dos modelos e Apache-2.0",
    "plano_b": "pose full no lugar da lite; sem mãos",
    "entra_em": "I04",
-   "pendencia": "Verificar e registrar a cobertura da licença dos modelos .task antes do G0; auditoria final de distribuição em J05.",
-   "portao_pendencia": "antes_g0"
+   "pendencia": "Confirmar a cobertura da variante pose Full da P12. O SHA-256 difere do cartão consultado. Pose Lite e mãos conferidas. Manter auditoria final em J05.",
+   "portao_pendencia": "antes_g0",
+   "fichas_modelos": {
+    "pose_lite.task": {
+     "url": "https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Lite",
+     "spdx": "Apache-2.0",
+     "sha256_publicado": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a"
+    },
+    "hand.task": {
+     "url": "https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full",
+     "spdx": "Apache-2.0",
+     "sha256_publicado": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1"
+    },
+    "pose_full.task": {
+     "url": "https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Full",
+     "spdx": "Apache-2.0",
+     "sha256_publicado": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad"
+    }
+   }
   },
   {
    "id": "makehuman-base",

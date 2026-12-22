@@ -198,7 +198,7 @@ class PortaoG0(unittest.TestCase):
         for info in reg["etapas"].values():
             info["estado"] = "concluida"
         for d in reg["dependencias"]:
-            if d["decisao"] == "candidata":
+            if d["decisao"] == "candidata" or d["id"] == "mediapipe-pose-maos":
                 d["decisao"] = "alternativa"
                 d["motivo"] = "fixture de fechamento, não decisão real"
             if d.get("portao_pendencia") == "antes_g0":
@@ -209,7 +209,7 @@ class PortaoG0(unittest.TestCase):
     def test_rascunho_real_bloqueado_e_cpu_preservada(self):
         r = self.conferir()
         self.assertEqual(r["erros"], [])
-        self.assertEqual(len(r["bloqueios_g0"]), 6)
+        self.assertEqual(len(r["bloqueios_g0"]), 5)
         self.assertEqual(r["pendencias_posteriores"]["spout2"]["etapa"], "I06")
         self.assertFalse(r["pronto_para_g0"])
         self.assertEqual(r["sbom_base"]["dub_conferidas"], 38)
@@ -233,6 +233,30 @@ class PortaoG0(unittest.TestCase):
             self.assertEqual(r["erros"], [])
             dep(reg, "spout2")["etapa_resolucao"] = "P19"
             self.assertTrue(any("depende da P20" in e for e in self.conferir(reg)["erros"]))
+
+    def test_rosto_auditoria_e_pose_bloqueada(self):
+        r = self.conferir()
+        self.assertEqual(r["pendencias_posteriores"]["mediapipe-face"]["etapa"], "J05")
+        self.assertIn("mediapipe-pose-maos", r["bloqueios_g0"])
+
+    def test_ficha_facial_incompleta_ou_trocada(self):
+        for campo, valor in (("spdx", "MIT"), ("url", "https://example.org"), ("sha256_publicado", "a" * 64)):
+            with self.subTest(campo=campo):
+                reg = registro()
+                dep(reg, "mediapipe-face")["fichas_modelos"]["face_landmarker.task"][campo] = valor
+                self.assertTrue(any("face_landmarker.task" in e for e in self.conferir(reg)["erros"]))
+
+    def test_pose_full_divergente_nao_pode_ser_adiada(self):
+        reg = registro()
+        d = dep(reg, "mediapipe-pose-maos")
+        d.update(portao_pendencia="depois_g0", etapa_resolucao="J05")
+        self.assertTrue(any("pose_full.task" in e for e in self.conferir(reg)["erros"]))
+
+    def test_pose_full_nao_encobre_falha_em_maos_ou_lite(self):
+        for nome in ("hand.task", "pose_lite.task"):
+            reg = registro()
+            dep(reg, "mediapipe-pose-maos")["fichas_modelos"][nome]["sha256_publicado"] = "b" * 64
+            self.assertTrue(any(nome in e for e in self.conferir(reg)["erros"]))
 
     def test_a06_ainda_aberta_impede_g0(self):
         reg, plano = self.fixture_fechada()

@@ -34,7 +34,7 @@ Pendências que impedem pedir o G0 (aprovação do dono):
 - FFmpeg: aprovar a LGPL nos termos da avaliação;
 - MediaPipe: a biblioteca do PyPI tenta mandar dados de uso; o produto precisa dela compilada do
   código, com commit fixado (I01/J05);
-- modelos `.task` do MediaPipe: cobertura da licença do pacote (J05).
+- MediaPipe Pose Full precisa de evidência para a versão usada na P12.
 
 ## Verificação automática
 
@@ -49,7 +49,7 @@ O SBOM do produto final ainda precisa ser gerado.
 A classificação proposta usa `antes_g0` para os itens que precisam de decisão
 antes da aprovação e `depois_g0` para acompanhamento em etapa posterior.
 Essa segunda categoria exige uma etapa aberta que dependa de P20.
-As três candidatas também aparecem entre as seis pendências anteriores ao G0.
+As três candidatas também aparecem entre as cinco pendências anteriores ao G0.
 O relatório de prontidão não concede aprovação. A decisão continua com o dono.
 
 ## Conferência da base Windows em 17/12/2026
@@ -83,6 +83,28 @@ o registro da P20. Para cada modelo da P19, confere a URL e o SHA-256
 pelo nome do arquivo. O rosto vem da P11. A pose lite e as mãos vêm da P12.
 As variantes full e heavy da P12 ficam fora do pacote de medição.
 
-A conferência compara os manifestos locais. Continuam pendentes a escolha
-do código-fonte da biblioteca para o produto e a revisão das licenças dos
-modelos. O teste não autoriza a distribuição.
+## Fichas dos modelos em 22/12/2026
+
+As páginas do Google para [rosto](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker#models),
+[pose](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker#models)
+e [mãos](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker#models)
+indicam as fichas usadas abaixo. O registro guarda as URLs, os identificadores
+de licença e os hashes publicados na data da consulta. A comparação usa os
+manifestos da P11 e da P12, sem baixar os binários durante os testes.
+
+| Arquivo local | Ficha com licença Apache-2.0 | SHA-256 |
+| --- | --- | --- |
+| face_landmarker.task | [Rosto](https://huggingface.co/litert-community/MediaPipe-FaceLandmarker) | Coincide |
+| pose_lite.task | [Pose Lite](https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Lite) | Coincide |
+| hand.task | [Mãos](https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full) | Coincide |
+| pose_full.task | [Pose Full](https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Full) | Diverge |
+
+A referência de rosto atende à conferência documental anterior ao G0.
+A auditoria da distribuição continua na J05. O registro de corpo e mãos
+permanece bloqueado porque a P12 usa a variante Full com hash iniciado por
+`5134a3aa` e a ficha descreve outra, iniciada por `4eaa5eb7`. É preciso
+obter evidência para o arquivo exato ou validar uma substituição na P12.
+A variante Heavy fica fora da seleção do produto. Nenhum modelo foi trocado.
+
+A revisão da biblioteca MediaPipe continua separada. A aprovação do G0 e
+a autorização para distribuir o instalador permanecem pendentes.
