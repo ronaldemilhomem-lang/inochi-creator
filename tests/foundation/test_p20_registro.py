@@ -238,7 +238,7 @@ class Candidatas(unittest.TestCase):
 class PerfilFFmpeg(unittest.TestCase):
     def test_perfil_da_compilacao(self):
         flags = {"CONFIG_GPL": 0, "CONFIG_NONFREE": 0, "CONFIG_VERSION3": 0,
-                 "CONFIG_ZLIB": 1, "HAVE_X86ASM": 1}
+                 "CONFIG_ZLIB": 1, "HAVE_X86ASM": 1, "CONFIG_GIF_PARSER": 1}
 
         def conferir(dados):
             p.p20_ffmpeg.verify_config("\n".join(f"#define {k} {v}" for k, v in dados.items()))

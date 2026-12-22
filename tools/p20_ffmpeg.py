@@ -1,6 +1,7 @@
 """P20: auditar a compilação Windows da receita da P18."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -11,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 SOURCE = "ffmpeg-7.1.5.tar.xz"
 SHA = "de668509caf9e35e3cd162473441fdb29538c6d96ed080292b3cf9e6fc5d558f"
-RECIPE = "3543fc9ded3124404abd97bbcd2fc45f510a46242f6d815d91b606069c1b677c"
-REVISION = "09cdea07c15110f0f10fe1fc0295de97251c324f"
+RECIPE = "686614399c7f4977b29b77d0d51cb005eab45bdd21e3751598246ad6c443dbad"
+REVISION = "239365b95caff71f3da7dd51de43e14814ad7a25"
 
 
 def digest(path):
@@ -22,7 +23,7 @@ def digest(path):
 def verify_config(text):
     flags = dict(re.findall(r"^#define (\w+) ([01])$", text, re.M))
     for key, value in {"CONFIG_GPL": "0", "CONFIG_NONFREE": "0", "CONFIG_VERSION3": "0",
-                       "CONFIG_ZLIB": "1", "HAVE_X86ASM": "1"}.items():
+                       "CONFIG_ZLIB": "1", "HAVE_X86ASM": "1", "CONFIG_GIF_PARSER": "1"}.items():
         if flags.get(key) != value:
             raise ValueError(f"Configuração ausente ou divergente: {key}")
 
@@ -47,7 +48,8 @@ def main():
     if digest(BUILD / SOURCE) != SHA:
         raise ValueError("Fonte diferente da referência")
     work = BUILD / "ffmpeg-build"
-    verify_config((work / "config.h").read_text(encoding="utf-8"))
+    verify_config("\n".join((work / name).read_text(encoding="utf-8")
+                            for name in ("config.h", "config_components.h")))
     report = {"commit_p18": REVISION, "fonte": SHA, "receita": RECIPE, "programas": {}}
     out = BUILD / "p20-media"
     out.mkdir()
@@ -81,6 +83,11 @@ def main():
             raise
 
     media._validate_staged = diagnose
+    report["dependencias"] = {}
+    for dll in ("libwinpthread-1.dll", "libz-1.dll"):
+        arquivo = next(Path(p) / dll for p in os.environ["PATH"].split(os.pathsep)
+                       if (Path(p) / dll).is_file())
+        report["dependencias"][dll] = digest(arquivo)
     clip = Clip(128, 128, 10, 10)
     audio = work / "audio.wav"
     write_audio(audio, float(clip.duration))

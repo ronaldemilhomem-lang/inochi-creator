@@ -468,8 +468,8 @@
    "entra_em": "J01",
    "pendencia": "Fechar P18, revisar distribuição e obter decisão do dono no G0 (C07). Avaliar codecs e patentes na E02. H.264 fora do piloto.",
    "portao_pendencia": "antes_g0",
-   "revisao_p18": "09cdea07c15110f0f10fe1fc0295de97251c324f",
-   "receita_sha256": "3543fc9ded3124404abd97bbcd2fc45f510a46242f6d815d91b606069c1b677c"
+   "revisao_p18": "239365b95caff71f3da7dd51de43e14814ad7a25",
+   "receita_sha256": "686614399c7f4977b29b77d0d51cb005eab45bdd21e3751598246ad6c443dbad"
   }
  ]
 }

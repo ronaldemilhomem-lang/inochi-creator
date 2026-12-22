@@ -26,8 +26,7 @@ As 12 dependências diretas da base formam uma entrada agrupada.
   O editor decodifica os canais de imagem. O ag-psd 34.2.6 continua
   candidato à exportação, com PhotoshopAPI 0.9.1 como alternativa.
 - P18: **FFmpeg 7.1.5** perfil LGPL compilado da fonte. A LGPL está em "exige avaliação" na
-  política: a avaliação escrita está no registro (DLL separada, fonte e receita junto, sem H.264
-  até a E02) e a aprovação é do dono no G0.
+  política. O piloto usa dois executáveis separados. A decisão continua com o dono no G0.
 
 Pendências que impedem pedir o G0 (aprovação do dono):
 - P19: medição no notebook do dono;
@@ -214,3 +213,29 @@ o texto completo e copia somente o executável do runtime. A revisão não
 atribui uma única licença a todos os componentes do Node. Na J05, confrontar
 o binário e os arquivos efetivamente entregues com os avisos e o inventário
 final. Esta verificação não aprova a distribuição nem encerra a P17.
+
+## Auditoria do piloto de mídia Windows
+
+A P18 chama ffmpeg.exe e ffprobe.exe em processos separados. A P20 verifica
+a receita e o arquivo fonte 7.1.5 antes de compilar. Ela verifica as opções
+efetivas em config.h e config_components.h, a identificação de licença dos
+programas e a tabela de importações de cada executável. O perfil inclui
+NASM e o parser GIF. Sem esse parser, o leitor do piloto falhou na
+[decodificação LZW](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/51197033165)
+apesar do sucesso anterior com o leitor externo.
+
+A verificação usa o FFprobe recém-compilado para validar um GIF e um MP4
+MPEG-4 Part 2 com áudio AAC. O artefato de revisão guarda inventário, hashes,
+receita, licença e avisos por 14 dias. Ele não inclui os executáveis nem
+substitui a entrega das fontes correspondentes.
+
+### Pendências para distribuição
+
+- Conferir os componentes vinculados internamente e a origem, versões e
+  avisos das DLLs de terceiros, incluindo libwinpthread-1.dll e libz-1.dll.
+- Preparar as fontes exatas, alterações, ferramentas e instruções de
+  reconstrução. Conferir as condições da forma de ligação escolhida usando
+  a [orientação do FFmpeg](https://ffmpeg.org/legal.html) e o
+  [texto da LGPL 2.1](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html).
+- Avaliar os codecs na E02. H.264 fica fora desta receita. A P18 e a decisão
+  do G0 continuam abertas.

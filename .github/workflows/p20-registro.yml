@@ -121,7 +121,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 09cdea07c15110f0f10fe1fc0295de97251c324f
+          ref: 239365b95caff71f3da7dd51de43e14814ad7a25
           path: build/p18
           persist-credentials: false
           sparse-checkout: tools/p18
