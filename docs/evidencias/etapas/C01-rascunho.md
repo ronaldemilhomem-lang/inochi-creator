@@ -21,7 +21,7 @@ continuam. Emissiva e bump de tamanho diferente do albedo são recusadas no Insp
 | Mesclar PSD libera a imagem antiga na hora, sem conferir nem poder voltar | alta |
 | Mesclar KRA: o mesmo | alta |
 | Albedo de outro tamanho apaga a emissiva em silêncio | média |
-| `ex.msg[0..11]` derruba o editor se a mensagem de erro for curta | média |
+| `ex.msg[0..11]` falharia com mensagem de erro curta; conferido em 22/12/2026: não acontece hoje, a mensagem sempre traz o caminho do arquivo | baixa |
 | Mesclagem com camada de outro tamanho: UV recalculada pelos vértices, imagem cortada/desalinhada sem aviso | média |
 | Mesclagem troca só o albedo; emissiva e bump antigos ficam fora de lugar | média |
 
