@@ -35,6 +35,7 @@ def invoke(package, command, source, dest):
 
 
 def main():
+    from notices import prepare, verify
     from export_matrix import read_composite, verify_channels
     from export_verified import verified_export
 
@@ -53,12 +54,15 @@ def main():
         print("Runtime privado", runtime, flush=True)
         if runtime != "v24.24.0":
             raise RuntimeError("Versão inesperada do Node")
+        hashes = prepare(package, ROOT / "build/node-source/LICENSE")
         isolation = nullcontext()
         if "--windows-offline" in sys.argv:
             from offline_windows import blocked
             isolation = blocked((package / "node.exe").resolve(strict=True))
         with isolation:
             result = exercise(root, package, verified_export, verify_channels, read_composite)
+        verify(package / "licenses", hashes)
+        shutil.copytree(package / "licenses", ROOT / "build/p20-notices", dirs_exist_ok=True)
         print("P20 PSD OK", json.dumps(result))
 
 
