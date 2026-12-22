@@ -156,8 +156,10 @@ def matar(out_dir: Path, modelo: Path, limite=300.0) -> dict:
         copiar(modelo, projeto)
         swp.unlink(missing_ok=True)
         p, r = _rodar(app, work / "cal", _salvar(projeto))
-        t0, visto, fim_swp = time.monotonic(), None, None
+        t0, visto, fim_swp, t_pedido = time.monotonic(), None, None, None
         while p.poll() is None and time.monotonic() - t0 < limite:
+            if t_pedido is None and len(_passos(r)) >= 2:
+                t_pedido = time.monotonic()   # abriu e esperou: o próximo passo é salvar
             if swp.exists() and visto is None:
                 visto = time.monotonic()
             if visto and fim_swp is None and not swp.exists():
@@ -169,6 +171,7 @@ def matar(out_dir: Path, modelo: Path, limite=300.0) -> dict:
         tamanho = projeto.stat().st_size if projeto.is_file() else 0
         rel["calibracao"] = {"salvou": bool(salvar.get("ok")), "bytes": tamanho, "rc": p.returncode,
                              "s_gravando": round(fim_swp - visto, 3) if visto and fim_swp else None,
+                             "s_ate_swp": round(visto - t_pedido, 3) if visto and t_pedido else None,
                              "igual_ao_original": projeto.is_file() and sha256(projeto) == original}
         ref = resumo(modelo)
         rel["calibracao"]["resumo"] = ref
@@ -176,12 +179,27 @@ def matar(out_dir: Path, modelo: Path, limite=300.0) -> dict:
             rel["calibracao"]["editor_saida"] = _saida(work / "cal")
             erros.append(f"calibração: salvar sem matar falhou ou mudou o projeto ({resumo(projeto)})")
             return {**rel, "erros": erros, "resultado": "reprovado"}
-        for nome, frac in PONTOS:
+        # a gravação do .swp é uma escrita só (s_gravando ~ms): os pontos que valem são no tempo,
+        # entre o pedido de salvar e o .swp aparecer (montando o arquivo na memória), e logo depois
+        cal_t = rel["calibracao"].get("s_ate_swp")
+        pontos = [(f"montando_{int(f * 100)}", ("tempo", f)) for f in (0.25, 0.5, 0.75, 0.95)] if cal_t else []
+        pontos += [(n, ("swp", f)) for n, f in PONTOS]
+        for nome, (modo, frac) in pontos:
             copiar(modelo, projeto)
             swp.unlink(missing_ok=True)
             p, r = _rodar(app, work / f"r-{nome}", _salvar(projeto, [{"acao": "esperar_s", "segundos": 30}]))
-            t0, morto, swp_bytes, viu = time.monotonic(), None, None, False
+            t0, morto, swp_bytes, viu, t_pedido = time.monotonic(), None, None, False, None
             while p.poll() is None and time.monotonic() - t0 < limite:
+                if modo == "tempo":
+                    if t_pedido is None and len(_passos(r)) >= 2:
+                        t_pedido = time.monotonic()
+                    if t_pedido is not None and time.monotonic() - t_pedido >= frac * cal_t:
+                        p.kill()
+                        morto = nome
+                        swp_bytes = swp.stat().st_size if swp.exists() else None
+                        break
+                    time.sleep(0.001)
+                    continue
                 if swp.exists():
                     viu = True
                     try:
@@ -284,6 +302,8 @@ def disco_cheio(out_dir: Path, modelo: Path, mb=64, livre_mb=6, limite=300.0) ->
             rel["editor_rc"] = p.returncode
             rel["editor_vivo_depois_de_falhar"] = bool(estados and estados[0].get("ok"))
             rel["segundo_salvar_ok"] = bool(len(salvos) > 1 and salvos[1].get("ok"))
+            # o que a pessoa leu na janela de erro (a automação guarda a fila de diálogos a cada passo)
+            rel["dialogos"] = sorted({d[:300] for x in salvos for d in (x.get("dialogos") or [])})
             ok = resumo(projeto) == resumo(modelo)
             rel["projeto_no_fim_abre"] = ok
             rel["swp_no_fim"] = swp.exists()
