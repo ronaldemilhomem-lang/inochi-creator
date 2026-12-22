@@ -232,6 +232,8 @@ def matar(out_dir: Path, modelo: Path, limite=300.0) -> dict:
                 erros.append(f"{nome}: projeto {c['estado']} {c.get('resumo')}")
             if morto is None:
                 erros.append(f"{nome}: não deu para matar nesse ponto (o .swp não apareceu?)")
+                rodada.update(s=round(time.monotonic() - t0, 1), passos_gravados=len(_passos(r)),
+                              editor_saida=_saida(work / f"r-{nome}"))
             rel["rodadas"].append(rodada)
     rel["erros"] = erros
     rel["resultado"] = "aprovado" if not erros else "reprovado"

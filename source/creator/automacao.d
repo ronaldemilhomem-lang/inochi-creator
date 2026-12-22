@@ -176,9 +176,10 @@ version (Windows) import ivt_serie : Serie;
 version (Windows) import ivt_falha : instalarFalha;
 import bindbc.imgui;
 import bindbc.opengl;
-import core.time : MonoTime;
+import core.thread : Thread;
+import core.time : MonoTime, msecs;
 import std.datetime.stopwatch : AutoStart, StopWatch;
-import std.file : readText, write, read;
+import std.file : FileException, read, readText, write;
 import std.json;
 import std.math : abs, isFinite;
 import std.algorithm : min, max;
@@ -1711,5 +1712,16 @@ private void gravar() {
     doc["schema_version"] = 1;
     doc["concluido"] = terminou;
     doc["passos"] = JSONValue(registros);
-    write(saida, doc.toPrettyString());
+    // No Windows o std.file.write abre sem compartilhar: se o teste estiver lendo o relatório nesse
+    // instante, a gravação falha, e a exceção pararia o editor numa caixa de erro.
+    immutable texto = doc.toPrettyString();
+    foreach (_; 0 .. 200) {
+        try {
+            write(saida, texto);
+            return;
+        } catch (FileException) {
+            Thread.sleep(5.msecs);
+        }
+    }
+    write(saida, texto);
 }
