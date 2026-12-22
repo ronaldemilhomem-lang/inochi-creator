@@ -24,6 +24,13 @@ def extract_function(source: str, name: str, indent: str = "") -> str:
     return source[header.start():header.end() + ending.end()]
 
 
+def extract_class(source: str, name: str) -> str:
+    found = re.search(rf"(?ms)^class {re.escape(name)} \{{.*?^\}}[ \t]*$", source)
+    if found is None:
+        raise ValueError(f"Class not found: {name}")
+    return found.group(0)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "artifacts")
@@ -37,12 +44,15 @@ def main() -> int:
     if compiler is None:
         parser.exit(2, "ldc2 não encontrado no PATH\n")
     paths = ["source/creator/package.d", "source/creator/io/save.d", "source/creator/io/package.d",
-             "source/creator/viewport/test/package.d"]
+             "source/creator/viewport/test/package.d", "source/creator/io/savejob.d"]
     raw_sources = {path: (subprocess.check_output(["git", "show", f"{args.source_ref}:{path}"], cwd=ROOT)
                           if args.source_ref else (ROOT / path).read_bytes()) for path in paths}
     sources = {path: raw.decode("utf-8") for path, raw in raw_sources.items()}
     template = (ROOT / "tests/foundation/save_contract.d.in").read_text(encoding="utf-8")
-    generated = template.replace("@@SAVE_PROJECT@@", extract_function(sources[paths[0]], "incSaveProject"))
+    generated = template.replace("@@SAVE_PROJECT@@", "\n\n".join(
+        extract_function(sources[paths[0]], name) for name in ("incSaveProject", "incSaveStart", "incSaveWait",
+                                                               "incSaveRunning", "incSaveUpdate", "incSaveFailed")))
+    generated = generated.replace("@@SAVE_JOB@@", extract_class(sources[paths[4]], "SaveJob"))
     generated = generated.replace("@@SAVE_FILE@@", extract_function(sources[paths[1]], "incFileSave"))
     generated = generated.replace("@@SAVE_ON_CLOSE@@", extract_function(sources[paths[1]], "onClickYes", "    "))
     predicate = re.search(r'if\s*\((ex\.msg.*?)\)\s*\{', sources[paths[2]], re.S)
@@ -55,7 +65,7 @@ def main() -> int:
     source.write_text(generated, encoding="utf-8")
     binary = output / ("save-contract-tests.exe" if platform.system() == "Windows" else "save-contract-tests")
     command = [compiler, "-unittest", "-main", "-boundscheck=on", f"-of={binary}", str(source),
-               str(ROOT / "source/creator/io/safewrite.d")]
+               str(ROOT / "source/creator/io/safewrite.d"), str(ROOT / "source/creator/io/modeldata.d")]
     build = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, errors="replace", timeout=120)
     report = {"scope": "production save bodies, image predicate and tracking setup; serializer/UI/adaptor doubles; real filesystem",
               "editor_build": False, "command": command, "unittest_blocks": template.count("\nunittest {"),

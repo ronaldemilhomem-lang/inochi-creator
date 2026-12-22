@@ -13,6 +13,7 @@ import std.process : environment;
 import std.traits;
 import std.array;
 import i18n;
+import creator.config : incAppText;
 
 /**
     The computer does not offer the OpenGL version needed to draw anything.
@@ -129,10 +130,10 @@ void crashdump(T...)(Throwable throwable, T state) {
     }
 
     // Use appropriate system method to notify user where crash dump is.
-    version(OSX) writeln(_("\n\n\n===   Inochi Creator has crashed   ===\nPlease send us the inochi-creator-crashdump.txt file in ~/Library/Logs\nAttach the file as a git issue @ https://github.com/Inochi2D/inochi-creator/issues"));
-    else version(linux) writeln(_("\n\n\n===   Inochi Creator has crashed   ===\nPlease send us the inochi-creator-crashdump.txt file in your log directory, XDG_STATE_HOME. For Flatpak, this is in ~/.var/app/com.inochi2d.inochi-creator.\nAttach the file as a git issue @ https://github.com/Inochi2D/inochi-creator/issues"));
+    version(OSX) writeln(incAppText(_("\n\n\n===   Inochi Creator has crashed   ===\nPlease send us the inochi-creator-crashdump.txt file in ~/Library/Logs\nAttach the file as a git issue @ https://github.com/Inochi2D/inochi-creator/issues")));
+    else version(linux) writeln(incAppText(_("\n\n\n===   Inochi Creator has crashed   ===\nPlease send us the inochi-creator-crashdump.txt file in your log directory, XDG_STATE_HOME. For Flatpak, this is in ~/.var/app/com.inochi2d.inochi-creator.\nAttach the file as a git issue @ https://github.com/Inochi2D/inochi-creator/issues")));
     else version(Windows) ShowMessageBox(
         _("The application has unexpectedly crashed\nPlease send the developers the inochi-creator-crashdump.txt which has been put on your desktop\nVia https://github.com/Inochi2D/inochi-creator/issues"),
-        _("Inochi Creator Crashdump")
+        incAppText(_("Inochi Creator Crashdump"))
     );
 }

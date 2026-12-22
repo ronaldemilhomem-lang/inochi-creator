@@ -100,7 +100,7 @@ def varrer_fonte(raiz: Path = ROOT) -> tuple[list[dict], list[str]]:
     # as constantes de link passam sozinhas: então têm de ser https://
     cfg = (raiz / "source/creator/config.d").read_text(encoding="utf-8")
     for nome, valor in re.findall(r'enum\s+(INC_[A-Z_]+)\s*=\s*"([^"]*)"', cfg):
-        if (nome.endswith("_URI") or nome.endswith("_URL") or nome.endswith("_PAGE")) and not valor.startswith("https://"):
+        if (nome.endswith("_URI") or nome.endswith("_URL") or nome.endswith("_PAGE")) and valor and not valor.startswith("https://"):   # vazio = link desligado
             erros.append(f"config.d: {nome} não é https:// ({valor})")
     return achados, erros
 

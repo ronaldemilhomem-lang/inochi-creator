@@ -12,6 +12,7 @@ import creator.panels;
 import creator.windows;
 import creator.utils.link;
 import creator;
+import creator.config : INC_APP_NAME;
 import creator.widgets.dialog;
 import creator.widgets.modal;
 import creator.backend.gl;
@@ -284,9 +285,9 @@ void incOpenWindow() {
     SDL_SetHint(SDL_HINT_IME_SHOW_UI, "1");
 
     version(InBranding) {
-        debug string WIN_TITLE = "Inochi Creator "~_("(Debug Mode)");
-        else string WIN_TITLE = "Inochi Creator "~INC_VERSION;
-    } else string WIN_TITLE = "Inochi Creator "~_("(Unsupported)");
+        debug string WIN_TITLE = INC_APP_NAME~" "~_("(Debug Mode)");
+        else string WIN_TITLE = INC_APP_NAME~" "~INC_VERSION;
+    } else string WIN_TITLE = INC_APP_NAME~" "~_("(Unsupported)");
     
     window = tryCreateWindow(WIN_TITLE, flags);
     
@@ -355,12 +356,12 @@ void incOpenWindow() {
     version (InBranding) {
 
         // Load image resources
-        tex = ShallowTexture(cast(ubyte[])import("logo.png"));
+        tex = ShallowTexture(cast(ubyte[])import("marca/logo.png"));
         inTexPremultiply(tex.data);
         incLogoI2D = new Texture(tex);
 
         // Load image resources
-        tex = ShallowTexture(cast(ubyte[])import("icon.png"));
+        tex = ShallowTexture(cast(ubyte[])import("marca/icon.png"));
         inTexPremultiply(tex.data);
         incLogo = new Texture(tex);
 
@@ -371,7 +372,7 @@ void incOpenWindow() {
             }
         }
 
-        tex = ShallowTexture(cast(ubyte[])import("ui/ui-ada.png"));
+        tex = ShallowTexture(cast(ubyte[])import("marca/ui-mascote.png"));
         inTexPremultiply(tex.data);
         incAda = new Texture(tex);
     }
@@ -613,6 +614,9 @@ void incFinishFileDrag() {
 }
 
 void incBeginLoopNoEv() {
+    import creator.core.workspace : incWorkspaceBeforeFrame, incWorkspaceBuildLayout;
+    incWorkspaceBeforeFrame();
+
     // Start the Dear ImGui frame
     incGLBackendNewFrame();
     ImGui_ImplSDL2_NewFrame();
@@ -643,10 +647,7 @@ void incBeginLoopNoEv() {
 
     // Add docking space
     viewportDock = igDockSpaceOverViewport(null, ImGuiDockNodeFlags.NoDockingInCentralNode, null);
-    if (!incSettingsCanGet("firstrun_complete")) {
-        incSetDefaultLayout();
-        incSettingsSet("firstrun_complete", true);
-    }
+    incWorkspaceBuildLayout(viewportDock);
 
     // HACK: ImGui Crashes if a popup is rendered on the first frame, let's avoid that.
     if (firstFrame) firstFrame = false;
@@ -664,35 +665,8 @@ void incBeginLoopNoEv() {
 }
 
 void incSetDefaultLayout() {
-    import creator.panels;
-    
-    igDockBuilderRemoveNodeChildNodes(viewportDock);
-    ImGuiID 
-        dockMainID, dockIDNodes, dockIDInspector, dockIDHistory, dockIDParams,
-        dockIDToolSettings, dockIDLoggerAndTextureSlots, dockIDTimeline, dockIDAnimList;
-
-    dockMainID = viewportDock;
-    dockIDAnimList = igDockBuilderSplitNode(dockMainID, ImGuiDir.Left, 0.10f, null, &dockMainID);
-    dockIDNodes = igDockBuilderSplitNode(dockMainID, ImGuiDir.Left, 0.10f, null, &dockMainID);
-    dockIDInspector = igDockBuilderSplitNode(dockIDNodes, ImGuiDir.Down, 0.60f, null, &dockIDNodes);
-    dockIDToolSettings = igDockBuilderSplitNode(dockMainID, ImGuiDir.Right, 0.10f, null, &dockMainID);
-    dockIDHistory = igDockBuilderSplitNode(dockIDToolSettings, ImGuiDir.Down, 0.50f, null, &dockIDToolSettings);
-    dockIDTimeline = igDockBuilderSplitNode(dockMainID, ImGuiDir.Down, 0.15f, null, &dockMainID);
-    dockIDParams = igDockBuilderSplitNode(dockMainID, ImGuiDir.Left, 0.15f, null, &dockMainID);
-
-    igDockBuilderDockWindow("###Nodes", dockIDNodes);
-    igDockBuilderDockWindow("###Inspector", dockIDInspector);
-    igDockBuilderDockWindow("###Tool Settings", dockIDToolSettings);
-    igDockBuilderDockWindow("###History", dockIDHistory);
-    igDockBuilderDockWindow("###Scene", dockIDHistory);
-    debug(InExperimental) igDockBuilderDockWindow("###Tracking", dockIDHistory);
-    igDockBuilderDockWindow("###Timeline", dockIDTimeline);
-    igDockBuilderDockWindow("###Animation List", dockIDAnimList);
-    igDockBuilderDockWindow("###Logger", dockIDTimeline);
-    igDockBuilderDockWindow("###Parameters", dockIDParams);
-    igDockBuilderDockWindow("###Texture Slots", dockIDLoggerAndTextureSlots);
-
-    igDockBuilderFinish(viewportDock);
+    import creator.core.workspace : incWorkspaceReset;
+    incWorkspaceReset();
 }
 
 /**
@@ -806,6 +780,9 @@ bool incIsCloseRequested() {
     Exit Inochi Creator
 */
 void incExit() {
+    import creator : incSaveWait;
+    incSaveWait();
+
     done = true;
 
     int w, h;
@@ -868,7 +845,7 @@ void incHandleShortcuts() {
     // Text fields have an undo of their own
     if (io.WantTextInput) return;
     
-    if (incShortcut("Ctrl+Shift+Z", true)) {
+    if (incShortcut("Ctrl+Shift+Z", true) || (!io.WantTextInput && incShortcut("Ctrl+Y", true))) {
         incActionRedo();
     } else if (incShortcut("Ctrl+Z", true)) {
         incActionUndo();
@@ -876,6 +853,6 @@ void incHandleShortcuts() {
 }
 
 void incSetWindowTitle(string subtitle) {
-    if (subtitle.length > 0) SDL_SetWindowTitle(window, ("Inochi Creator - "~subtitle).toStringz);
-    else SDL_SetWindowTitle(window, "Inochi Creator");
+    if (subtitle.length > 0) SDL_SetWindowTitle(window, (INC_APP_NAME~" - "~subtitle).toStringz);
+    else SDL_SetWindowTitle(window, INC_APP_NAME);
 }

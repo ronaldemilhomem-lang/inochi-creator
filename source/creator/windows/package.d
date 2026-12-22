@@ -27,6 +27,7 @@ public import creator.windows.imgexport;
 public import creator.windows.flipconfig;
 public import creator.windows.videoexport;
 public import creator.windows.editanim;
+public import creator.windows.shortcuts;
 
 version(NoUIScaling) private ImGuiWindowClass* windowClass;
 

@@ -2,6 +2,8 @@
 // The serializer and UI are test doubles. File creation/rename/failures are real.
 module save_contract;
 
+import core.sync.semaphore : Semaphore;
+import core.thread : Thread;
 import std.file;
 import std.path;
 import std.format;
@@ -19,7 +21,11 @@ string[] previousProjects;
 string[] previousAutosaves;
 void function(Puppet)[] saveCallbacks;
 int errors, writerCalls, releases, driverResets;
-bool partialWriteFailure;
+// Read by the thread which writes the file
+__gshared bool partialWriteFailure, incompleteModel;
+__gshared Semaphore holdWrite;
+SaveJob saveJob;
+string lastStatus;
 enum TrackingMode { None, VMC, VTS, OSF, Dummy }
 string[string] settings, options, trackingStartedWith;
 T incSettingsGet(T)(string key, T fallback) {
@@ -42,22 +48,30 @@ string incShowSaveDialog(const(TFD_Filter)[] filters, string path, string title)
 void incAddPrevProject(string path) { previousProjects ~= path; }
 void incAddPrevAutosave(string path) { previousAutosaves ~= path; }
 void incReleaseLockfile() { ++releases; }
-void incSetStatus(string message) { }
+void incSetStatus(string message) { lastStatus = message; }
 void incSetWindowTitle(string title) { }
 void incDialog(string title, string message) { ++errors; }
-ubyte[] inWriteINPPuppetMemory(Puppet model) {
+string modelContent = "fixture-model";
+ubyte[] delegate() incSnapshotModel(Puppet model) {
     ++writerCalls;
-    return cast(ubyte[])"fixture-model".dup;
+    auto data = cast(ubyte[])modelContent.dup;
+    return () => data;
 }
-void incWriteFileSwapped(string path, string swapPath, const(ubyte)[] data) {
+void incCheckModelData(const(ubyte)[] data) {
+    if (incompleteModel) throw new Exception("Injected incomplete model");
+}
+void incWriteFileSwapped(string path, string swapPath, const(ubyte)[] data, bool keepPrevious) {
     static import safe = creator.io.safewrite;
+    if (holdWrite !is null) holdWrite.wait();
     if (partialWriteFailure) {
         write(swapPath, "partial");
         throw new Exception("Injected failure after partial write");
     }
-    safe.incWriteFileSwapped(path, swapPath, data);
+    safe.incWriteFileSwapped(path, swapPath, data, keepPrevious);
 }
 void failingCallback(Puppet model) { throw new Exception("Injected callback failure"); }
+
+@@SAVE_JOB@@
 
 @@SAVE_PROJECT@@
 
@@ -89,7 +103,10 @@ void fixture(scope void delegate(string) test) {
     previousProjects = previousAutosaves = null;
     saveCallbacks = null;
     errors = writerCalls = releases = driverResets = 0;
-    partialWriteFailure = false;
+    partialWriteFailure = incompleteModel = false;
+    lastStatus = null;
+    holdWrite = null;
+    modelContent = "fixture-model";
     settings = options = trackingStartedWith = null;
     test(root);
 }
@@ -216,6 +233,131 @@ unittest {
         assert(currProjectPath == dialogPath ~ ".inx", "Remember the actual saved filename");
         assert(readText(currProjectPath) == "fixture-model");
     });
+}
+
+unittest {
+    // B06: the version before the last save stays as .bak, only for the project itself.
+    fixture((root) {
+        auto project = buildPath(root, "projeto-ç.inx");
+        assert(incSaveProject(project));
+        assert(!exists(project ~ ".bak"), "there was nothing to keep on the first save");
+        foreach (content; ["antes", "um pouco antes"]) {
+            write(project, content);
+            assert(incSaveProject(project));
+            assert(readText(project) == "fixture-model" && readText(project ~ ".bak") == content);
+        }
+        assert(incSaveProject(buildPath(root, "copia"), "1") && incSaveProject(buildPath(root, "copia"), "1"));
+        assert(!exists(buildPath(root, "copia_1.inx.bak")));
+        foreach (entry; dirEntries(root, SpanMode.shallow)) assert(entry.name.extension != ".swp");
+    });
+}
+
+unittest {
+    // B06: not being able to keep the version before is no reason to refuse the save.
+    fixture((root) {
+        auto project = buildPath(root, "projeto.inx");
+        write(project, "original");
+        mkdirRecurse(buildPath(project ~ ".bak", "pasta"));
+        assert(incSaveProject(project) && errors == 0);
+        assert(readText(project) == "fixture-model");
+        assert(!exists(project ~ ".bak.swp"));
+    });
+}
+
+unittest {
+    // B06: a model which can't be opened again never replaces the good file.
+    fixture((root) {
+        auto project = buildPath(root, "projeto.inx");
+        write(project, "original");
+        incompleteModel = true;
+        assert(!incSaveProject(project) && errors == 1);
+        assert(readText(project) == "original" && !exists(project ~ ".bak") && !exists(project ~ ".swp"));
+    });
+}
+
+unittest {
+    // B06: the backup has its own messages and never opens a dialog.
+    fixture((root) {
+        currProjectPath = buildPath(root, "projeto.inx");
+        assert(incSaveProject(buildPath(root, "copia"), "1"));
+        assert(lastStatus == "Backup copy of the project saved.");
+        assert(!incSaveProject(buildPath(root, "missing", "copia"), "2"));
+        assert(errors == 0 && lastStatus.startsWith("Autosave failed: "));
+    });
+}
+
+unittest {
+    // B06: the window goes on while the file is written, and nothing counts as saved before it is.
+    fixture((root) {
+        currProjectPath = buildPath(root, "projeto.inx");
+        write(currProjectPath, "original");
+        holdWrite = new Semaphore(0);
+        assert(incFileSave(true) && incSaveRunning());
+        incSaveUpdate();
+        assert(incSaveRunning() && lastStatus == "Saving projeto.inx...");
+        assert(readText(currProjectPath) == "original" && releases == 0 && previousProjects.length == 0);
+        holdWrite.notify();
+        while (incSaveRunning()) { incSaveUpdate(); Thread.yield(); }
+        assert(readText(currProjectPath) == "fixture-model" && releases == 1);
+        assert(previousProjects == [currProjectPath] && lastStatus.startsWith(currProjectPath));
+    });
+}
+
+unittest {
+    // B06: a save which fails in the background shows the error and is never taken as saved.
+    fixture((root) {
+        auto project = buildPath(root, "projeto.inx");
+        write(project, "original");
+        incompleteModel = true;
+        assert(incSaveStart(project));
+        assert(!incSaveWait() && errors == 1 && readText(project) == "original");
+        assert(currProjectPath.length == 0 && previousProjects.length == 0 && releases == 0);
+        assert(incSaveWait() && errors == 1, "the error is only shown once");
+    });
+}
+
+unittest {
+    // B06: the second save waits for the first, so the newest one is what stays.
+    fixture((root) {
+        auto project = buildPath(root, "projeto.inx");
+        assert(incSaveStart(project));
+        modelContent = "newer-model";
+        assert(incSaveStart(project) && incSaveWait());
+        assert(readText(project) == "newer-model" && readText(project ~ ".bak") == "fixture-model");
+        assert(previousProjects == [project, project]);
+    });
+}
+
+unittest {
+    // B06: old backups are only removed (onSaved) once the new one is on the disk.
+    fixture((root) {
+        int saved;
+        assert(incSaveStart(buildPath(root, "missing", "copia"), "1", () { ++saved; }));
+        assert(!incSaveWait() && saved == 0 && errors == 0);
+        assert(incSaveStart(buildPath(root, "copia"), "2", () { ++saved; }) && saved == 0);
+        assert(incSaveWait() && saved == 1);
+    });
+}
+
+unittest {
+    static import model = creator.io.modeldata;
+    import std.bitmanip : nativeToBigEndian;
+    ubyte[] number(uint value) { return nativeToBigEndian(value).dup; }
+    ubyte[] text(string value) { return cast(ubyte[])value.dup; }
+    bool complete(ubyte[] data) {
+        try model.incCheckModelData(data);
+        catch (Exception ex) return false;
+        return true;
+    }
+
+    auto start = text("TRNSRTS\0") ~ number(7) ~ text(`{"a":1}`);
+    auto textures = text("TEX_SECT") ~ number(1) ~ number(3) ~ text("\1") ~ text("tga");
+    auto extended = text("EXT_SECT") ~ number(1) ~ number(1) ~ text("n") ~ number(2) ~ text("ab");
+    assert(complete(start ~ textures) && complete(start ~ textures ~ extended));
+    foreach (size; 0..(start ~ textures).length) assert(!complete((start ~ textures)[0..size]));
+    foreach (size; 1..extended.length) assert(!complete(start ~ textures ~ extended[0..size]));
+    assert(!complete(start ~ textures ~ extended ~ text("x")));
+    assert(!complete(text("TRNSRTS\0") ~ number(7) ~ text(`{"a":n}`) ~ textures));
 }
 
 version(linux) unittest {

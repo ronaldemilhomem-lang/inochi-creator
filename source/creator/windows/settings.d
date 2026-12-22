@@ -11,6 +11,7 @@ import creator.widgets;
 import creator.core;
 import creator.core.i18n;
 import creator.io;
+import creator.config : incAppText;
 import creator.io.autosave;
 import std.string;
 import creator.utils.link;
@@ -269,7 +270,7 @@ protected:
                 igPushTextWrapPos(256+128);
                     incTextColored(
                         ImVec4(0.8, 0.2, 0.2, 1), 
-                        _("Inochi Creator needs to be restarted for some changes to take effect.")
+                        incAppText(_("Inochi Creator needs to be restarted for some changes to take effect."))
                     );
                 igPopTextWrapPos();
                 igSameLine(0, 0);

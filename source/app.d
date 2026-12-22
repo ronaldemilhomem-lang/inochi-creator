@@ -8,6 +8,7 @@ import std.stdio;
 import std.string;
 import creator.core;
 import creator.core.settings;
+import creator.config : incAppText;
 import creator.utils.crashdump;
 import creator.panels;
 import creator.windows;
@@ -94,7 +95,7 @@ int main(string[] args)
         version(InNightly) incModalAdd(
             new Nagscreen(
                 _("Warning!"), 
-                _("You're running a nightly build of Inochi Creator!\nInochi Creator may crash unexpectedly and you will likely encounter bugs.\nMake sure to save and back up your work often!"),
+                incAppText(_("You're running a nightly build of Inochi Creator!\nInochi Creator may crash unexpectedly and you will likely encounter bugs.\nMake sure to save and back up your work often!")),
                 5
             )
         );
@@ -102,7 +103,7 @@ int main(string[] args)
         version(InDemo) incModalAdd(
             new Nagscreen(
                 _("Thank you!"), 
-                _("Thank you for downloading Inochi Creator!\nSoftware is expensive to create and the same goes for Inochi Creator.\nKindly consider chipping in to fund the development!\n\nTo remove this nagscreen, [buy a copy today!](https://inochi2d.com)"),
+                incAppText(_("Thank you for downloading Inochi Creator!\nSoftware is expensive to create and the same goes for Inochi Creator.\nKindly consider chipping in to fund the development!\n\nTo remove this nagscreen, [buy a copy today!](https://inochi2d.com)")),
                 10
             )
         );
@@ -138,6 +139,7 @@ void incUpdate() {
     incAnimationUpdate();
     inUpdate();
 
+    incSaveUpdate();
     incCheckAutosave();
 
     // Begin IMGUI loop

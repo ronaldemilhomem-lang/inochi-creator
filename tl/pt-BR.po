@@ -2226,7 +2226,7 @@ msgstr "ImGui Stack Tool"
 
 #: source/creator/widgets/mainmenu.d:368
 msgid "View"
-msgstr "Exibir"
+msgstr "Ver"
 
 #: source/creator/widgets/mainmenu.d:369
 msgid "Reset Layout"
@@ -2234,7 +2234,7 @@ msgstr "Resetar Layout"
 
 #: source/creator/widgets/mainmenu.d:378
 msgid "Panels"
-msgstr "Panels"
+msgstr "Painéis"
 
 #: source/creator/widgets/mainmenu.d:396
 msgid "Panel is not visible in current edit mode."
@@ -2409,6 +2409,10 @@ msgstr "Solicitar um Feature"
 #: source/creator/widgets/mainmenu.d:579 source/creator/windows/about.d:133
 msgid "About"
 msgstr "Sobre"
+
+#: source/creator/windows/about.d:85
+msgid "Based on Inochi Creator, by the Inochi2D Project"
+msgstr "Baseado no Inochi Creator, do Inochi2D Project"
 
 #. Donate button
 #: source/creator/widgets/mainmenu.d:594 source/creator/widgets/mainmenu.d:617
@@ -3055,6 +3059,90 @@ msgstr "Apoiadores de Github"
 msgid "Inochi Creator Start"
 msgstr "Abrir Inochi Creator"
 
+#: source/creator/widgets/mainmenu.d
+msgid "Model"
+msgstr "Modelo"
+
+#: source/creator/widgets/menuitems.d
+msgid "Rig"
+msgstr "Rig"
+
+#: source/creator/widgets/mainmenu.d
+msgid "Physics"
+msgstr "Física"
+
+#: source/creator/widgets/menuitems.d
+msgid "Select All"
+msgstr "Selecionar Tudo"
+
+#: source/creator/widgets/menuitems.d
+msgid "Clear Selection"
+msgstr "Limpar Seleção"
+
+#: source/creator/widgets/menuitems.d
+msgid "Frame Model"
+msgstr "Enquadrar Modelo"
+
+#: source/creator/widgets/menuitems.d
+msgid "New Parameter"
+msgstr "Novo Parâmetro"
+
+#: source/creator/widgets/menuitems.d
+msgid "Play / Pause"
+msgstr "Tocar / Pausar"
+
+#: source/creator/widgets/menuitems.d
+msgid "Previous Frame"
+msgstr "Quadro Anterior"
+
+#: source/creator/widgets/menuitems.d
+msgid "Next Frame"
+msgstr "Próximo Quadro"
+
+#: source/creator/widgets/menuitems.d
+msgid "Remove Keyframe"
+msgstr "Remover Keyframe"
+
+#: source/creator/widgets/menuitems.d
+msgid "Keyboard Shortcuts"
+msgstr "Atalhos de Teclado"
+
+#: source/creator/widgets/menuitems.d
+msgid "Space"
+msgstr "Espaço"
+
+#: source/creator/widgets/menuitems.d
+msgid "Left Arrow"
+msgstr "Seta para a Esquerda"
+
+#: source/creator/widgets/menuitems.d
+msgid "Right Arrow"
+msgstr "Seta para a Direita"
+
+#: source/creator/widgets/mainmenu.d
+msgid "Workspace"
+msgstr "Área de Trabalho"
+
+#: source/creator/widgets/menuitems.d
+msgid "Modeling"
+msgstr "Modelagem"
+
+#: source/creator/widgets/menuitems.d
+msgid "Rigging"
+msgstr "Rig"
+
+#: source/creator/widgets/menuitems.d
+msgid "Live"
+msgstr "Ao Vivo"
+
+#: source/creator/panels/scene.d
+msgid "Scene Light Color"
+msgstr "Cor da Luz da Cena"
+
+#: source/creator/panels/scene.d
+msgid "Light Direction"
+msgstr "Direção da Luz"
+
 #: source/creator/io/autosave.d
 #, c-format
 msgid "No backup was found for this project. The last saved version was opened instead."
@@ -3079,3 +3167,11 @@ msgstr "O arquivo está danificado: uma deformação de \"%s\" não combina com 
 #, c-format
 msgid "These layers have an empty mesh, so their deformations were cleared:\n\n%s"
 msgstr "Estas camadas estão com a malha vazia, então as deformações delas foram apagadas:\n\n%s"
+
+#: source/creator/package.d
+msgid "Backup copy of the project saved."
+msgstr "Cópia automática do projeto salva."
+
+#: source/creator/package.d
+msgid "Saving %s..."
+msgstr "Salvando %s..."

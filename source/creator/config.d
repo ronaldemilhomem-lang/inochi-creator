@@ -15,33 +15,54 @@
 module creator.config;
 
 /**
+    Name of the application shown to the user (window title, welcome screen, About).
+
+    InochiVTuber B01: unofficial builds use their own name and artwork (res/marca/).
+*/
+enum INC_APP_NAME = "InochiVTuber";
+
+/**
+    Puts the application name in a translated text.
+
+    The translations keep the original msgids ("Inochi Creator ..."), so every language in tl/
+    still finds them.
+*/
+string incAppText(string text) {
+    import std.array : replace;
+    return text.replace("Inochi Creator", INC_APP_NAME);
+}
+
+/**
     Name of the artist for the included banner.
 
     If you change the banner you SHOULD change this.
+    Set to "" to show no artist (the banner in res/marca/ is made by tools/b01_marca.py).
 */
-enum INC_BANNER_ARTIST_NAME = "nighteden";
+enum INC_BANNER_ARTIST_NAME = "";
 
 /**
     Link to the artist's preferred social media,
     or art posting page.
 */
-enum INC_BANNER_ARTIST_PAGE = "https://mastodon.art/@nighteden";
+enum INC_BANNER_ARTIST_PAGE = "";
 
 /**
     URI for bug reports, for unofficial builds this SHOULD be changed.
+
+    Set to "" to hide the menu item. InochiVTuber has no page for reports yet, and its bugs should not go to Inochi2D.
 */
-enum INC_BUG_REPORT_URI = "https://github.com/Inochi2D/inochi-creator/issues/new?assignees=&labels=bug&template=bug-report.yml&title=%5BBUG%5D";
+enum INC_BUG_REPORT_URI = "";
 
 /**
     URI for feature requests, for the most part this doesn't need to be changed
-    unless you're making a fork.
+    unless you're making a fork. Set to "" to hide the menu item.
 */
-enum INC_FEATURE_REQ_URI = "https://github.com/Inochi2D/inochi-creator/issues/new?assignees=&labels=enhancement&template=feature_request.yml&title=%5BFeature+Request%5D";
+enum INC_FEATURE_REQ_URI = "";
 
 /**
     URI to website for the project, change this if you fork the project.
 */
-enum INC_INFO_WEBSITE_URI = "https://inochi2d.com/";
+enum INC_INFO_WEBSITE_URI = "https://github.com/ronaldemilhomem-lang/inochi-creator";
 
 /**
     URI to buy a copy, unused for non-official builds
@@ -61,14 +82,14 @@ enum INC_INFO_DOCS_URI = "https://docs.inochi2d.com/";
 
     Set to "" to disable the link.
 */
-enum INC_INFO_DISCORD_URI = "https://discord.com/invite/abnxwN6r9v";
+enum INC_INFO_DISCORD_URI = "";
 
 /**
     Whether to show donation links.
 
     These are hardcoded, if you're forking the project set this to false.
 */
-enum INC_INFO_SHOW_DONATE_LINKS = true;
+enum INC_INFO_SHOW_DONATE_LINKS = false;
 
 
 // Runtime variable.

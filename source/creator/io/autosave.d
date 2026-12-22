@@ -131,8 +131,8 @@ void incCheckAutosave() {
     
     long interval = incGetAutosaveInterval();
     long elapsedMinutes = autosaveTimer.peek().total!"minutes";
-    if (elapsedMinutes >= interval) {
-        incAutosaveProject(incProjectPath);
+    if (elapsedMinutes >= interval && !incSaveRunning()) {
+        incAutosaveProject(incProjectPath, true);
         autosaveTimer.reset();
     }
 }
@@ -142,29 +142,29 @@ void incCheckAutosave() {
     Doesn't overwrite the main save file.
 
     Older backups are only removed, and the lockfile only created, once the new backup is
-    safely on disk. Returns whether the backup was written.
+    safely on disk. Returns whether the backup was written, or with `background` whether it started.
 */
-bool incAutosaveProject(string path) {
+bool incAutosaveProject(string path, bool background = false) {
     try {
         string backupDir = getAutosaveDir(path.stripExtension);
         mkdirRecurse(backupDir);
         incWriteAutosaveOwner(backupDir, path);
 
-        // Leave off the .inx extension because it's added by incSaveProject,
+        // Leave off the .inx extension because it's added by incSaveStart,
         // which also reports its own errors.
-        if (!incSaveProject(buildPath(backupDir, path.stripExtension.baseName), bakStampString())) return false;
+        bool started = incSaveStart(buildPath(backupDir, path.stripExtension.baseName), bakStampString(), () {
+            incCreateLockfile(path);
 
-        incCreateLockfile(path);
+            auto entries = currentBackups(backupDir);
+            int fileLimit = max(1, incGetAutosaveFileLimit());
+            if (entries.length > fileLimit) {
+                foreach (entry; entries[0..$-fileLimit]) std.file.remove(entry);
+            }
 
-        auto entries = currentBackups(backupDir);
-        int fileLimit = max(1, incGetAutosaveFileLimit());
-        if (entries.length > fileLimit) {
-            foreach (entry; entries[0..$-fileLimit]) std.file.remove(entry);
-        }
-
-        // Prune autosave list
-        incPruneAutosaveList();
-        return true;
+            // Prune autosave list
+            incPruneAutosaveList();
+        });
+        return started && (background || incSaveWait());
     } catch (Exception ex) {
         // A failing backup (full disk, locked file, ...) must never take the editor down.
         incSetStatus(_("Autosave failed: %s").format(ex.msg));

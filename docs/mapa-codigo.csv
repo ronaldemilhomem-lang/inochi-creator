@@ -1,17 +1,17 @@
 funcao,etapa,arquivo,simbolo,linha,sha256,decisao
-Entrada e laço principal,A01,source/app.d,main,51,9f816fac5f26fdf50cd99c452898523798fc102fb3ab3bd414f5d7f95dc27df7,preservar e avaliar extensao
-Atualização de animação e física,A01,source/app.d,incUpdate,135,9f816fac5f26fdf50cd99c452898523798fc102fb3ab3bd414f5d7f95dc27df7,preservar e avaliar extensao
-Janela SDL2 e contexto OpenGL,B04,source/creator/core/package.d,incOpenWindow,197,dd30cbba9d0d31bfa8e4db6a71c97231ea151a0e7016e89be1856cee839c2645,preservar e avaliar extensao
-Docking e layout original,B03,source/creator/core/package.d,incSetDefaultLayout,666,dd30cbba9d0d31bfa8e4db6a71c97231ea151a0e7016e89be1856cee839c2645,preservar e avaliar extensao
+Entrada e laço principal,A01,source/app.d,main,52,b0d644e5c95c754e0bb0ea0734292446667cdbe5fa57d7250e6e6b413d5b1120,preservar e avaliar extensao
+Atualização de animação e física,A01,source/app.d,incUpdate,136,b0d644e5c95c754e0bb0ea0734292446667cdbe5fa57d7250e6e6b413d5b1120,preservar e avaliar extensao
+Janela SDL2 e contexto OpenGL,B04,source/creator/core/package.d,incOpenWindow,198,1331a9abb406fab9fdd180952ba86207daebcf3b1e911e133ecd15dc0c88753b,preservar e avaliar extensao
+Docking e layout original,B03,source/creator/core/package.d,incSetDefaultLayout,667,1331a9abb406fab9fdd180952ba86207daebcf3b1e911e133ecd15dc0c88753b,preservar e avaliar extensao
 Desfazer/refazer,B05,source/creator/core/actionstack.d,incActionPush,39,f223d454c332d389333419b328ad71870629f3b6353e57103781e01657441aae,preservar e avaliar extensao
 Desfazer/refazer,B05,source/creator/core/actionstack.d,incActionUndo,106,f223d454c332d389333419b328ad71870629f3b6353e57103781e01657441aae,preservar e avaliar extensao
-Projeto e estado editor,B06,source/creator/package.d,Project,41,47274f92fec770cf76b45cd9a8f588f7c86fb0d48a739d7a6b53609ed504ec4d,preservar e avaliar extensao
-Abertura INX,B06,source/creator/package.d,incOpenProject,215,47274f92fec770cf76b45cd9a8f588f7c86fb0d48a739d7a6b53609ed504ec4d,preservar e avaliar extensao
-Salvar INX por arquivo temporário,B06,source/creator/package.d,incSaveProject,305,47274f92fec770cf76b45cd9a8f588f7c86fb0d48a739d7a6b53609ed504ec4d,preservar e avaliar extensao
-Confirmação ao fechar,B06,source/creator/io/save.d,CloseAskHandler,139,2dd6f65ff79013b351471a9ba91d7186c67105755947d696b5a3e1a88a47eb81,preservar e avaliar extensao
-Autosave original,B06,source/creator/io/autosave.d,incAutosaveProject,147,a064c89eff72cfd6b4df06bbace5b54dfe07a1eb171b341da7b2141ecf5ab930,preservar e avaliar extensao
-Importação PSD,C01,source/creator/io/psd.d,incImportPSD,180,e510b6404f4481ad214f50621fb6ed0befc6cded2dbfcf4f50e540e58a4b4044,preservar e avaliar extensao
-Importação KRA,C01,source/creator/io/kra.d,incImportKRA,180,38823626abbb9ad1851547f16dfe64567b137d17e1b76b0941f7e0fb67d3f842,preservar e avaliar extensao
+Projeto e estado editor,B06,source/creator/package.d,Project,42,ce453af49310312070cd7d1ee810b1a9aaccc17f55a5282341667350a164ce47,preservar e avaliar extensao
+Abertura INX,B06,source/creator/package.d,incOpenProject,218,ce453af49310312070cd7d1ee810b1a9aaccc17f55a5282341667350a164ce47,preservar e avaliar extensao
+Salvar INX por arquivo temporário,B06,source/creator/package.d,incSaveProject,314,ce453af49310312070cd7d1ee810b1a9aaccc17f55a5282341667350a164ce47,preservar e avaliar extensao
+Confirmação ao fechar,B06,source/creator/io/save.d,CloseAskHandler,143,8878542a8cb76fadfeaca3b46dcf0fe7ae60ed845c8cd501e8a0f3f5873b5776,preservar e avaliar extensao
+Autosave original,B06,source/creator/io/autosave.d,incAutosaveProject,147,4ef49385b1bd2174f0745dddc5c20cc1988da81bf7726e844daa1d2cd61b19cd,preservar e avaliar extensao
+Importação PSD,C01,source/creator/io/psd.d,incImportPSD,180,8a8d55fad095b8c47054e90c84bb290edd856872e18206efecb64881e9e6a46a,preservar e avaliar extensao
+Importação KRA,C01,source/creator/io/kra.d,incImportKRA,180,83142e30f311f74ea84b7988cef7bbece532f326124e5d8489c6a1a236412664,preservar e avaliar extensao
 Automesh por contornos,C03,source/creator/viewport/common/automesh/contours.d,ContourAutoMeshProcessor,20,0486bda6afbf38a1e3225841da1e94ad4840923bec833226dffae68c28c6c312,preservar e avaliar extensao
 Automesh por grade,C04,source/creator/viewport/common/automesh/grid.d,GridAutoMeshProcessor,20,683c564c3f1bb6522bbbc0b92ffdbb436f8bd9dfeb784429bdb34f5d495549a7,preservar e avaliar extensao
 Interface de automesh,C04,source/creator/viewport/common/automesh/automesh.d,AutoMeshProcessor,6,4995e41d7ad2afe5a7d12d1bc0976d9175b6129a73a45dc919abed40aec77bc9,preservar e avaliar extensao
@@ -20,7 +20,7 @@ Extensões do modelo,D01,source/creator/ext/package.d,ExPuppet,16,a845f4de6fbb30
 Grupos de parâmetros,H01,source/creator/ext/param.d,ExParameterGroup,11,2ae551813dd9110123616bf7c10c3e8b40732ece08bda44ca0a4ab2157cdb20c,preservar e avaliar extensao
 Timeline original,G01,source/creator/panels/timeline.d,TimelinePanel,43,4c6a18821a0844fbbf52661efd8028a44e7142abdc9c9872d56d5ddfb32e1e5c,preservar e avaliar extensao
 Lista de animações,G04,source/creator/panels/animlist.d,AnimListPanel,21,481f875a938c4949d89bb44b043f1f1b39c9536bf88f533a6094379579121808,preservar e avaliar extensao
-Controle da animação,G02,source/creator/package.d,incAnimationKeyframeAdd,813,47274f92fec770cf76b45cd9a8f588f7c86fb0d48a739d7a6b53609ed504ec4d,preservar e avaliar extensao
+Controle da animação,G02,source/creator/package.d,incAnimationKeyframeAdd,916,ce453af49310312070cd7d1ee810b1a9aaccc17f55a5282341667350a164ce47,preservar e avaliar extensao
 Recepção de tracking experimental,I01,source/creator/viewport/test/package.d,incTestRestartTracker,137,a75878c62f4ec3aae367f9bbfe3b8450e5faaf70d638c80d274f2885e6d17032,preservar e avaliar extensao
 Painel de tracking experimental,I02,source/creator/panels/tracking.d,TrackingPanel,23,13a7bc7da093e59b21c25fd7ba6d38e0c0e5a9c4ccd67fda018b59e65bb25a9f,preservar e avaliar extensao
 Vínculos do tracking,I01,source/creator/viewport/test/package.d,TrackingBinding,33,a75878c62f4ec3aae367f9bbfe3b8450e5faaf70d638c80d274f2885e6d17032,preservar e avaliar extensao

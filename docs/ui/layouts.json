@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "etapa": "B03/B04",
- "estado": "rascunho; B03 e B04 pendentes no plano (dependem da B02 e da P20)",
+ "estado": "no editor (PR da B03/B04)",
  "regras_u04": "árvore de nós à esquerda, visão no centro, propriedades e parâmetros à direita, linha do tempo embaixo só na Animação",
  "espacos": {
   "modelagem": {

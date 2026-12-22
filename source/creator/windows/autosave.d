@@ -10,6 +10,7 @@ module creator.windows.autosave;
 
 import creator;
 import creator.windows;
+import creator.config : incAppText;
 import creator.widgets;
 import creator.widgets.dummy;
 import creator.widgets.label : incText;
@@ -41,7 +42,7 @@ protected:
         float availX = incAvailableSpace().x;
         if (igBeginChild("RestoreSaveMessage", ImVec2(0, -28), true)) {
             igPushTextWrapPos(availX);
-                incText(_("Inochi Creator closed unexpectedly while editing this file."));
+                incText(incAppText(_("Inochi Creator closed unexpectedly while editing this file.")));
                 incText(_("Restore data from a backup?"));
             igPopTextWrapPos();
         }

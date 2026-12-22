@@ -4,20 +4,12 @@
  "estado": "rascunho (etapa pendente no plano)",
  "lacunas": [
   {
-   "id": "sem-gravar-no-disco-antes-de-trocar",
-   "arquivo": "source/creator/io/safewrite.d",
-   "trecho": "rename(swapPath, path);",
-   "operacao": "Salvar escreve um .swp e troca pelo projeto, o que protege contra o editor cair no meio. Mas não manda o Windows gravar o .swp no disco antes da troca (FlushFileBuffers). Se a energia cair logo depois, o projeto pode ficar com o tamanho certo e conteúdo zerado.",
-   "prioridade": "média",
-   "proposta": "FlushFileBuffers no .swp antes do rename (fsync no Linux), e MoveFileEx com MOVEFILE_WRITE_THROUGH"
-  },
-  {
    "id": "autosave-trava-a-live",
    "arquivo": "source/app.d",
    "trecho": "incCheckAutosave();",
-   "operacao": "A cópia automática roda no laço principal, a cada 5 minutos por padrão, e grava o projeto inteiro (20 MB na Midori) parando a janela e a saída para o OBS enquanto grava. Se falha, abre a mesma janela de erro a cada 5 minutos.",
-   "prioridade": "média",
-   "proposta": "pular a cópia automática durante a live (saída ligada) ou gravar numa thread com uma cópia do projeto; erro repetido vira aviso na barra de status"
+   "operacao": "A cópia automática roda no laço principal, a cada 5 minutos por padrão. Desde a B06 só a cópia do modelo para a janela e a saída para o OBS (cerca de 0,1 s na Midori, no container); o resto é gravado em segundo plano. Numa live isso ainda pode aparecer como um engasgo.",
+   "prioridade": "baixa",
+   "proposta": "pular a cópia automática durante a live (saída ligada)"
   }
  ],
  "corrigidas": [
@@ -31,7 +23,7 @@
    "id": "autosave-apaga-antes-de-salvar",
    "prioridade": "alta",
    "operacao": "A cópia automática apaga a mais antiga ANTES de saber se a nova vai dar certo, e cria o aviso de \"fechou de repente\" mesmo se ela falhou. Com o disco cheio e o limite em 1 cópia, sobra zero cópia e um aviso apontando para nada.",
-   "correcao": "incAutosaveProject só apaga as antigas e cria o aviso depois que incSaveProject devolve true; erro vira texto na barra de status, sem derrubar o editor"
+   "correcao": "incAutosaveProject só apaga as antigas e cria o aviso depois que a cópia nova está gravada; erro vira texto na barra de status, sem derrubar o editor"
   },
   {
    "id": "restaurar-sem-copia-cai",
@@ -50,6 +42,12 @@
    "prioridade": "alta",
    "operacao": "Achado no CI (22/12, VHD de 64 MB): depois de um salvar que falha por disco cheio, TODO salvar seguinte do mesmo projeto falha com 'being used by another process', mesmo com espaço livre, até fechar o editor. Causa: std.file.write do Phobos do LDC 1.40.0 no Windows termina com cenforce(sum == size && CloseHandle(h)); quando a gravação fica curta, o && não chama CloseHandle e o .swp fica aberto pelo próprio editor, sem compartilhamento. Quem não fecha o editor perde o trabalho que não consegue salvar.",
    "correcao": "incWriteFile (creator.io.safewrite) grava com std.stdio.File, que fecha o arquivo também quando a gravação falha"
+  },
+  {
+   "id": "sem-gravar-no-disco-antes-de-trocar",
+   "prioridade": "média",
+   "operacao": "Salvar escreve um .swp e troca pelo projeto, o que protege contra o editor cair no meio. Mas não manda o Windows gravar o .swp no disco antes da troca (FlushFileBuffers). Se a energia cair logo depois, o projeto pode ficar com o tamanho certo e conteúdo zerado.",
+   "correcao": "incWriteFile grava no disco (fsync/FlushFileBuffers) antes da troca; a troca usa MOVEFILE_WRITE_THROUGH no Windows e fsync da pasta no Linux"
   }
  ]
 }

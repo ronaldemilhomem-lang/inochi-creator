@@ -2388,6 +2388,10 @@ msgstr ""
 msgid "About"
 msgstr ""
 
+#: source/creator/windows/about.d:85
+msgid "Based on Inochi Creator, by the Inochi2D Project"
+msgstr ""
+
 #. Donate button
 #: source/creator/widgets/mainmenu.d:592 source/creator/widgets/mainmenu.d:615
 #: source/creator/windows/about.d:128
@@ -3034,6 +3038,89 @@ msgstr ""
 msgid "Inochi Creator Start"
 msgstr ""
 
+#: source/creator/widgets/mainmenu.d
+msgid "Model"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Rig"
+msgstr ""
+
+#: source/creator/widgets/mainmenu.d
+msgid "Physics"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Select All"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Clear Selection"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Frame Model"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "New Parameter"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Play / Pause"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Previous Frame"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Next Frame"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Remove Keyframe"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Keyboard Shortcuts"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Space"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Left Arrow"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Right Arrow"
+msgstr ""
+
+#: source/creator/widgets/mainmenu.d
+msgid "Workspace"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Modeling"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Rigging"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Live"
+msgstr ""
+
+#: source/creator/panels/scene.d
+msgid "Scene Light Color"
+msgstr ""
+
+#: source/creator/panels/scene.d
+msgid "Light Direction"
+
 #: source/creator/io/autosave.d
 #, c-format
 msgid "No backup was found for this project. The last saved version was opened instead."
@@ -3057,4 +3144,12 @@ msgstr ""
 #: source/creator/package.d
 #, c-format
 msgid "These layers have an empty mesh, so their deformations were cleared:\n\n%s"
+msgstr ""
+
+#: source/creator/package.d
+msgid "Backup copy of the project saved."
+msgstr ""
+
+#: source/creator/package.d
+msgid "Saving %s..."
 msgstr ""

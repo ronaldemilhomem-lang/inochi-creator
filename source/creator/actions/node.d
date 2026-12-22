@@ -8,6 +8,7 @@ module creator.actions.node;
 import creator.core.actionstack;
 import creator.actions;
 import creator;
+import creator.ext;
 import inochi2d;
 import std.format;
 import i18n;
@@ -336,15 +337,22 @@ Node recursiveDuplicate(Node n){
     Node x;
     if (cast(Part) n) {
         Part c = cast(Part) n;
-        Part p = new Part(c.getMesh(),c.textures); 
-        p.textureIds = c.textureIds;
+        // The mesh and the masks must not be shared, editing the copy would change the original.
+        auto mesh = c.getMesh().copy();
+        Part p;
+        if (ExPart ex = cast(ExPart) n) {
+            auto copy = new ExPart(mesh, c.textures.dup);
+            copy.layerPath = ex.layerPath;
+            p = copy;
+        } else p = new Part(mesh, c.textures.dup);
+        p.textureIds = c.textureIds.dup;
         p.tint = c.tint;
         p.screenTint = c.screenTint;
         p.emissionStrength = c.emissionStrength;
         p.blendingMode = c.blendingMode;
         p.opacity = c.opacity;
         p.maskAlphaThreshold = c.maskAlphaThreshold;
-        p.masks = c.masks;
+        p.masks = c.masks.dup;
         x = p;
     } else if (cast(Composite) n) {
         //Do Composites hold any unique data?
@@ -355,11 +363,14 @@ Node recursiveDuplicate(Node n){
         p.blendingMode = c.blendingMode;
         p.opacity = c.opacity;
         p.threshold = c.threshold;
-        p.masks = c.masks;
+        p.masks = c.masks.dup;
         x = p;    
     } else if (cast(MeshGroup) n) {
-        //Do meshgroups hold into any unique data?
+        MeshGroup c = cast(MeshGroup)n;
         MeshGroup p = new MeshGroup(null);
+        auto mesh = c.getMesh().copy();
+        p.rebuffer(mesh);
+        p.dynamic = c.dynamic;
         x = p;
     } else if (cast(SimplePhysics) n) {
         SimplePhysics c = cast(SimplePhysics) n;
@@ -385,9 +396,10 @@ Node recursiveDuplicate(Node n){
     x.enabled = n.enabled;
     x.globalTransform = n.globalTransform;
     x.localTransform = n.localTransform;
-    x.zSort = n.zSort;
+    x.relZSort = n.relZSort;
     foreach (child; n.children()) {
-        x.addChild(recursiveDuplicate(child));
+        // Cameras are not duplicated
+        if (Node copy = recursiveDuplicate(child)) x.addChild(copy);
     }
     return x; 
 }
@@ -436,7 +448,7 @@ void incDeleteChildWithHistory(Node n) {
 void incDeleteChildrenWithHistory(Node[] ns) {
     GroupAction group = null;
     foreach (n; ns) {
-        incDeleteMaskOfNode(n, group);
+        group = incDeleteMaskOfNode(n, group);
     }
     if (group !is null) {
         // Push action to stack

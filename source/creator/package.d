@@ -20,7 +20,8 @@ import creator.atlas;
 import creator.ext;
 import creator.io.autosave;
 import creator.io.modelcheck;
-import creator.io.safewrite;
+import creator.io.modelsnapshot;
+import creator.io.savejob;
 import creator.widgets.dialog;
 
 public import creator.ver;
@@ -59,6 +60,7 @@ private {
     Parameter armedParam;
     size_t armedParamIdx;
     string currProjectPath;
+    SaveJob saveJob;
 
     void function(Puppet)[] loadCallbacks;
     void function(Puppet)[] saveCallbacks;
@@ -172,6 +174,7 @@ void incInitAnimationPlayer(Puppet puppet) {
     if you want to call in UI, also see incNewProjectAsk()
 */
 void incNewProject() {
+    incSaveWait();
     incPopWelcomeWindow();
 
     // Release lockfile, etc. from prev project
@@ -213,6 +216,10 @@ void incResetRootNode(ref Puppet puppet) {
 }
 
 bool incOpenProject(string path) {
+
+    // If the save fails the project stays open, or what was not saved would be lost
+    if (!incSaveWait()) return false;
+
     if (incCheckLockfile(path)) {
         incPushWindow(new RestoreSaveWindow(path));
 
@@ -235,6 +242,8 @@ bool incOpenProject(string path) {
 bool incOpenProject(string mainPath, string backupPath) {
     import std.path : setExtension, baseName;
     import std.file : FileException;
+
+    if (!incSaveWait()) return false;
 
     incClearImguiData();
     
@@ -303,10 +312,25 @@ private void incWarnEmptyMeshes(string[] names) {
 
 /// Returns true only after the project has been written and committed.
 bool incSaveProject(string path, string autosaveStamp = "") {
+    if (!incSaveStart(path, autosaveStamp)) return false;
+    return incSaveWait();
+}
+
+/**
+    Starts saving the project as it is right now, the file is written in the background.
+
+    `onSaved` is called in the main thread after a backup was written. Returns false if the save
+    couldn't even start. incSaveWait tells whether the file was written.
+*/
+bool incSaveStart(string path, string autosaveStamp = "", void delegate() onSaved = null) {
     import std.path : setExtension, baseName;
+
+    // One at a time, so that an older save never replaces a newer one
+    incSaveWait();
+
+    bool isAutosave = autosaveStamp.length > 0;
     try {
         string finalPath;
-        bool isAutosave = autosaveStamp.length > 0 ? true : false;
         if (isAutosave) {
             finalPath = path ~ "_" ~ autosaveStamp ~ ".inx";
         } else {
@@ -318,29 +342,79 @@ bool incSaveProject(string path, string autosaveStamp = "") {
         foreach (func; saveCallbacks)
             func(incActivePuppet());
 
-        // Write the puppet to file, using swp prevent file corruption
-        string swapPath = finalPath ~ ".swp";
-        incWriteFileSwapped(finalPath, swapPath, inWriteINPPuppetMemory(incActivePuppet()));
-
-        // Failed writes must not change the active path or register a file
-        // that does not exist. In particular, closing depends on this result.
-        if (isAutosave) {
-            incAddPrevAutosave(finalPath);
-        } else {
-            currProjectPath = finalPath;
-            incAddPrevProject(finalPath);
-            incReleaseLockfile();
-        }
+        auto build = incSnapshotModel(incActivePuppet());
         incActivePuppet().resetDrivers();
 
+        // It doesn't say saved before it is
+        if (!isAutosave) incSetStatus(_("Saving %s...").format(finalPath.baseName));
+        saveJob = new SaveJob(finalPath, isAutosave, build);
+        saveJob.onSaved = onSaved;
+        return true;
+    } catch(Exception ex) {
+        incSaveFailed(path, isAutosave, ex.msg);
+        return false;
+    }
+}
+
+/**
+    Waits for the save in progress, if there is one. Has to be called before anything which
+    replaces the project or closes the editor. Returns false if that save failed.
+*/
+bool incSaveWait() {
+    import std.path : baseName;
+    if (saveJob is null) return true;
+    SaveJob job = saveJob;
+    saveJob = null;
+    job.wait();
+
+    if (job.failed) {
+        incSaveFailed(job.path, job.isAutosave, job.error);
+        return false;
+    }
+
+    try {
+        // Failed writes must not change the active path or register a file
+        // that does not exist. In particular, closing depends on this result.
+        if (job.isAutosave) {
+            incAddPrevAutosave(job.path);
+            if (job.onSaved !is null) job.onSaved();
+
+            // The project itself was not saved, only a copy
+            incSetStatus(_("Backup copy of the project saved."));
+            return true;
+        }
+
+        currProjectPath = job.path;
+        incAddPrevProject(job.path);
+        incReleaseLockfile();
         incSetStatus(_("%s saved successfully.").format(currProjectPath));
         incSetWindowTitle(currProjectPath.baseName);
         return true;
     } catch(Exception ex) {
-        incSetStatus(_("Failed to save %s").format(path));
-        incDialog(__("Error"), ex.msg);
+        incSaveFailed(job.path, job.isAutosave, ex.msg);
         return false;
     }
+}
+
+/// Gets whether a save is still being written
+bool incSaveRunning() {
+    return saveJob !is null;
+}
+
+/// Finishes the save in progress once its file is written, called every frame
+void incSaveUpdate() {
+    if (saveJob !is null && !saveJob.isRunning) incSaveWait();
+}
+
+void incSaveFailed(string path, bool isAutosave, string error) {
+
+    // Nobody asked for the backup, so it doesn't interrupt the work with a dialog
+    if (isAutosave) {
+        incSetStatus(_("Autosave failed: %s").format(error));
+        return;
+    }
+    incSetStatus(_("Failed to save %s").format(path));
+    incDialog(__("Error"), error);
 }
 
 /**
@@ -759,51 +833,80 @@ void incAnimationUpdate() {
     }
 
     if (incEditMode() == EditMode.AnimEdit && incAnimationCurrent && incGetWindowsOpen() == 0) {
-        if (igIsKeyPressed(ImGuiKey.Space, false)) {
-            if (!incAnimationCurrent.playing || incAnimationCurrent.paused){
-                if (igIsKeyDown(ImGuiKey.LeftCtrl) || igIsKeyDown(ImGuiKey.RightCtrl) && incAnimationCurrent.frame != 0) {
-                    incAnimationCurrent.seek(0);
-                }
-                
-                incAnimationCurrent.play(true);
-            } else {
-                if (igIsKeyDown(ImGuiKey.LeftCtrl) || igIsKeyDown(ImGuiKey.RightCtrl)) {
-                    incAnimationPlayer.stopAll(igIsKeyDown(ImGuiKey.LeftShift) || igIsKeyDown(ImGuiKey.RightShift));
-                } else {
-                    incAnimationCurrent.pause();
-                }
-            }
+        bool shift = igGetIO().KeyShift;
+        if (igIsKeyPressed(ImGuiKey.Space, false)) incAnimationTogglePlay();
+        if (igIsKeyPressed(ImGuiKey.LeftArrow, true)) incAnimationStep(-1);
+        if (igIsKeyPressed(ImGuiKey.RightArrow, true)) incAnimationStep(1);
+
+        // K and Shift+K are the shortcuts in the menu, the others were already there.
+        if (!igGetIO().WantTextInput) {
+            if ((igIsKeyPressed(ImGuiKey.K, false) && !shift) || igIsKeyPressed(ImGuiKey.N, false) || igIsKeyPressed(ImGuiKey.Insert, false))
+                incAnimationKeyframeAddAll();
+            if ((igIsKeyPressed(ImGuiKey.K, false) && shift) || igIsKeyPressed(ImGuiKey.R, false) || igIsKeyPressed(ImGuiKey.Delete, false))
+                incAnimationKeyframeRemoveAll();
         }
+    }
+}
 
-        if (igIsKeyPressed(ImGuiKey.LeftArrow, true) && incAnimationCurrent.frame > 0) {
-            incAnimationCurrent.seek(incAnimationCurrent.frame-1);
-            incAnimationRender();
+/**
+    Gets whether there's an animation open for editing
+*/
+bool incAnimationCanEdit() {
+    return incEditMode() == EditMode.AnimEdit && incAnimationCurrent;
+}
+
+/**
+    Plays or pauses the current animation, with Ctrl it goes back to the start
+*/
+void incAnimationTogglePlay() {
+    if (!incAnimationCanEdit()) return;
+    if (!incAnimationCurrent.playing || incAnimationCurrent.paused){
+        if (igIsKeyDown(ImGuiKey.LeftCtrl) || igIsKeyDown(ImGuiKey.RightCtrl) && incAnimationCurrent.frame != 0) {
+            incAnimationCurrent.seek(0);
         }
-
-        if (igIsKeyPressed(ImGuiKey.RightArrow, true) && incAnimationCurrent.frame+1 < incAnimationCurrent.frames) {
-            incAnimationCurrent.seek(incAnimationCurrent.frame+1);
-            incAnimationRender();
+        
+        incAnimationCurrent.play(true);
+    } else {
+        if (igIsKeyDown(ImGuiKey.LeftCtrl) || igIsKeyDown(ImGuiKey.RightCtrl)) {
+            incAnimationPlayer.stopAll(igIsKeyDown(ImGuiKey.LeftShift) || igIsKeyDown(ImGuiKey.RightShift));
+        } else {
+            incAnimationCurrent.pause();
         }
+    }
+}
 
-        if (igIsKeyPressed(ImGuiKey.N, false) || igIsKeyPressed(ImGuiKey.Insert, false)) {
-            foreach(ref lane; incAnimationCurrent.animation.lanes) {
-                auto param = lane.paramRef.targetParam;
-                auto axis = lane.paramRef.targetAxis;
-                auto value = param.value.vector[axis];
+/**
+    Moves the current animation by some frames, it stops at the ends
+*/
+void incAnimationStep(int frames) {
+    if (!incAnimationCanEdit()) return;
+    int target = cast(int)incAnimationCurrent.frame+frames;
+    if (target < 0 || target >= cast(int)incAnimationCurrent.frames) return;
+    incAnimationCurrent.seek(target);
+    incAnimationRender();
+}
 
-                incAnimationKeyframeAdd(param, axis, value);
-            }
-        }
+/**
+    Adds a keyframe with the current value to every lane
+*/
+void incAnimationKeyframeAddAll() {
+    if (!incAnimationCanEdit()) return;
+    foreach(ref lane; incAnimationCurrent.animation.lanes) {
+        auto param = lane.paramRef.targetParam;
+        auto axis = lane.paramRef.targetAxis;
+        auto value = param.value.vector[axis];
 
-        if (igIsKeyPressed(ImGuiKey.R, false) || igIsKeyPressed(ImGuiKey.Delete, false)) {
-            foreach(ref lane; incAnimationCurrent.animation.lanes) {
-                auto param = lane.paramRef.targetParam;
-                auto axis = lane.paramRef.targetAxis;
-                auto value = param.value.vector[axis];
+        incAnimationKeyframeAdd(param, axis, value);
+    }
+}
 
-                incAnimationKeyframeRemove(param, axis);
-            }
-        }
+/**
+    Removes the keyframe of the current frame from every lane
+*/
+void incAnimationKeyframeRemoveAll() {
+    if (!incAnimationCanEdit()) return;
+    foreach(ref lane; incAnimationCurrent.animation.lanes) {
+        incAnimationKeyframeRemove(lane.paramRef.targetParam, lane.paramRef.targetAxis);
     }
 }
 

@@ -178,6 +178,9 @@ class PSDLoadHandler : ImportKeepHandler {
     Note: You should invoke incAskImportPSD for UI interaction.
 */
 void incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSettings.init) {
+
+    // If the save fails the project stays open, or what was not saved would be lost
+    if (!incSaveWait()) return;
     incNewProject();
     // TODO: Split this up to a seperate file and make it cleaner
     try {

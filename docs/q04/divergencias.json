@@ -24,14 +24,14 @@
   "source/creator/core/package.d": {
    "sha256": "81deaa733c90d20f97f565d2d43c62592da6d01cdb42dd82e8f17a17c90567a3",
    "linhas": 26,
-   "motivo": "Pede OpenGL 3.3 core (mínimo dos shaders do SDK) e recusa contexto mais antigo com aviso próprio. Atalhos de desfazer/refazer não agem no projeto enquanto um campo de texto está em edição.",
-   "origem": "Pedido do dono em 22/12/2026; achados C01, F01 e Q11; lacunas da B05"
+   "motivo": "Pede OpenGL 3.3 core (mínimo dos shaders do SDK) e recusa contexto mais antigo com aviso próprio. Atalhos de desfazer/refazer não agem no projeto enquanto um campo de texto está em edição. Título da janela, ícone, logo do menu e desenho do Sobre em res/marca/. B02: Ctrl+Y também refaz. B03/B04: o arranjo padrão vem de core/workspace.d. B06: salvar roda em segundo plano; trocar de projeto e sair esperam a gravação.",
+   "origem": "Pedido do dono em 22/12/2026; achados C01, F01 e Q11; lacunas da B05; B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026); B02; B04; B06"
   },
   "source/creator/utils/crashdump.d": {
    "sha256": "b1532fa551b8988902fcaf959d00dc8118d638046740133d1c32cf70d4eddb37",
    "linhas": 25,
-   "motivo": "UnsupportedOpenGLException: aviso claro sobre o driver no lugar da caixa de queda.",
-   "origem": "Pedido do dono em 22/12/2026; achados C01, F01 e Q11"
+   "motivo": "UnsupportedOpenGLException: aviso claro sobre o driver no lugar da caixa de queda. Aviso de queda com o nome InochiVTuber.",
+   "origem": "Pedido do dono em 22/12/2026; achados C01, F01 e Q11; B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
   },
   "source/creator/panels/inspector.d": {
    "sha256": "734310308007ba9cc2272774ebad0d77bfe75e6212773382bb2725ce897febe5",
@@ -70,16 +70,16 @@
    "origem": "A02 IO-01; commit ceec86f"
   },
   "source/creator/io/save.d": {
-   "sha256": "f8b98ca6518ebdb496dad2187f7d88fbc9208e9262d31a3ca3ef868feb485c91",
-   "linhas": 6,
-   "motivo": "incFileSave devolve o resultado real do salvamento.",
-   "origem": "A02 SAVE-01; commit ceec86f"
+   "sha256": "c5db26eb599bb5cf4a485617614e5faf82d839eb44fca6efddd121571512f9e7",
+   "linhas": 13,
+   "motivo": "incFileSave devolve o resultado real do salvamento. B06: salvar roda em segundo plano; trocar de projeto e sair esperam a gravação.",
+   "origem": "A02 SAVE-01; commit ceec86f; B06"
   },
   "source/creator/package.d": {
    "sha256": "966d4c29f9cbd231a0f9ff00e80a9cb96f0bff7cb5d4a5574ad7489a909c8d50",
    "linhas": 49,
-   "motivo": "incSaveProject devolve bool e só troca o caminho ativo e a lista de recentes depois de gravar de fato. Abrir e importar conferem o modelo (modelcheck); salvar usa incWriteFileSwapped. Sangrar texturas trabalha em cópias e entra no histórico.",
-   "origem": "A02 SAVE-01; commit ceec86f; Pedido do dono em 22/12/2026; achados Q06 e Q10; lacunas da B05"
+   "motivo": "incSaveProject devolve bool e só troca o caminho ativo e a lista de recentes depois de gravar de fato. Abrir e importar conferem o modelo (modelcheck); salvar usa incWriteFileSwapped. Sangrar texturas trabalha em cópias e entra no histórico. B02: ações da animação em funções, para o menu usar; K e Shift+K criam e removem keyframe. B06: confere o modelo antes de salvar; a cópia automática tem mensagens próprias; salvar roda em segundo plano, e trocar de projeto e sair esperam a gravação.",
+   "origem": "A02 SAVE-01; commit ceec86f; Pedido do dono em 22/12/2026; achados Q06 e Q10; lacunas da B05; B02; B06"
   },
   "source/creator/panels/tracking.d": {
    "sha256": "a5b479f4d808b735431dc1ffdf0de493ae7854ec8f7e9f0fe9cf9f6ef1bf1fa4",
@@ -94,10 +94,10 @@
    "origem": "A02 TRACK-01; commit ceec86f"
   },
   "source/creator/io/safewrite.d": {
-   "motivo": "Módulo novo: gravação que sempre fecha o arquivo e troca .swp -> projeto só quando deu certo.",
-   "origem": "Pedido do dono em 22/12/2026; achados Q06 e Q10",
-   "sha256": "340c3f0fcf186864e3053e97fecc9b2b6dd461d160607a206b3667f6b7763577",
-   "linhas": 27
+   "motivo": "Módulo novo: gravação que sempre fecha o arquivo e troca .swp -> projeto só quando deu certo. B06: grava no disco antes da troca, relê o temporário e guarda a versão anterior como .bak.",
+   "origem": "Pedido do dono em 22/12/2026; achados Q06 e Q10; B06",
+   "sha256": "24ec135b49a007b3cdd1a5ee273fb00919e13774f4c66848599f9ab01b5fc4be",
+   "linhas": 101
   },
   "source/creator/io/modelcheck.d": {
    "motivo": "Módulo novo: confere malhas e deformações ao abrir; recusa arquivo danificado e zera deformação de malha vazia.",
@@ -106,16 +106,16 @@
    "linhas": 47
   },
   "source/creator/io/autosave.d": {
-   "motivo": "Cópias separadas pelo caminho completo, antiga apagada só depois da nova, restaurar a mais nova e sem cair quando não há cópia.",
-   "origem": "Pedido do dono em 22/12/2026; achados Q06 e Q10",
-   "sha256": "286198d0fd43ee80409ab2972e3642b816cfc06961b03b712cd33330e723d8c8",
-   "linhas": 91
+   "motivo": "Cópias separadas pelo caminho completo, antiga apagada só depois da nova, restaurar a mais nova e sem cair quando não há cópia. B06: salvar roda em segundo plano; trocar de projeto e sair esperam a gravação.",
+   "origem": "Pedido do dono em 22/12/2026; achados Q06 e Q10; B06",
+   "sha256": "f78dbe1d789c703ffba894a9641043513ef9838720afb75ecc4a29b32276329c",
+   "linhas": 96
   },
   "source/creator/windows/autosave.d": {
-   "motivo": "Botão Restaurar usa incRestoreAutosave.",
-   "origem": "Pedido do dono em 22/12/2026; achados Q06 e Q10",
-   "sha256": "6250f6d10a0ba0e1ff9064c9e839e4fc7a096a904bcc55fbad4550653b7d25b0",
-   "linhas": 5
+   "sha256": "1e993893b76f356562f37e3976339f48d87bb16bfaa6f1b8b7a400e4070a354b",
+   "linhas": 8,
+   "motivo": "Texto de recuperação com o nome InochiVTuber. Botão Restaurar usa incRestoreAutosave.",
+   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026); Pedido do dono em 22/12/2026; achados Q06 e Q10"
   },
   "source/creator/io/inpexport.d": {
    "motivo": "Exportação .inp grava por incWriteFileSwapped.",
@@ -132,8 +132,8 @@
   "source/creator/actions/package.d": {
    "sha256": "5d4fcd5c379584497b64acc352d663502c3cee46c88d677cc9cd2a559419da35",
    "linhas": 1,
-   "motivo": "Importa nodeedit.d.",
-   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+   "motivo": "Importa nodeedit.d. Importa o módulo nodeclip.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05; B02 (plano, fase B)"
   },
   "source/creator/core/actionstack.d": {
    "sha256": "73e587d68e8920a24c9898f785548918d1f514facb8f3e5423608e2777137f0a",
@@ -162,8 +162,8 @@
   "source/creator/widgets/mainmenu.d": {
    "sha256": "57041a284ec1543b53b998f4f8144247a90d2a8cd667da63826fe14f4df03ff0",
    "linhas": 11,
-   "motivo": "Ferramentas de textura e reparo desligadas durante a edição de malha, onde o histórico é outro.",
-   "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
+   "motivo": "Ferramentas de textura e reparo desligadas durante a edição de malha, onde o histórico é outro. Menus do mapa docs/ui/menus.json (Arquivo, Editar, Ver, Modelo, Rig, Física, Animação, Exportar e Ajuda), com os atalhos lidos da tabela de menuitems.d. B04: submenu Área de Trabalho. B06: salvar roda em segundo plano; trocar de projeto e sair esperam a gravação.",
+   "origem": "Pedido do dono em 22/12/2026; lacunas da B05; B02 (plano, fase B); B04; B06"
   },
   "source/creator/windows/kramerge.d": {
    "sha256": "6d8cea0b7f2355e06d27abd09c8210c80ab956ae085889e767ca5eee1ba15842",
@@ -180,8 +180,134 @@
   "source/creator/actions/node.d": {
    "sha256": "d626d11a21548ad48f15dea88ed5cde5c03d6f197814cbc75ef063e4c0eb86b6",
    "linhas": 4,
-   "motivo": "Mudanças de valor só se juntam no histórico quando são do mesmo valor; antes, mover dois nós em seguida virava um passo só.",
-   "origem": "Pedido do dono em 22/12/2026 (falha do desfazer achada nas lacunas da B05)"
+   "motivo": "Mudanças de valor só se juntam no histórico quando são do mesmo valor; antes, mover dois nós em seguida virava um passo só. recursiveDuplicate copia malha, máscaras e lista de texturas em vez de dividir com o original, guarda o caminho de camada e a malha do MeshGroup e pula câmera; excluir vários nós soma as máscaras apagadas no mesmo grupo.",
+   "origem": "Pedido do dono em 22/12/2026 (falha do desfazer achada nas lacunas da B05); B02 (plano, fase B)"
+  },
+  "source/app.d": {
+   "sha256": "af92922037caef0ebfe0d6668f2825f791a2a5cf9570c87e75baa4f39881b7f1",
+   "linhas": 6,
+   "motivo": "Avisos de build nightly e demo com o nome InochiVTuber. B06: salvar roda em segundo plano; trocar de projeto e sair esperam a gravação.",
+   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026); B06"
+  },
+  "source/creator/config.d": {
+   "sha256": "15d1df51843150ea9314ec048a6411275b9024f481a43209a6966264da169858",
+   "linhas": 28,
+   "motivo": "Nome do programa (INC_APP_NAME), troca do nome nos textos traduzidos (incAppText), banner sem artista e sem links de doação do upstream. B02: links de relato, sugestão e Discord vazios (itens escondidos) e página do projeto do fork.",
+   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026); B02"
+  },
+  "source/creator/widgets/dialog.d": {
+   "sha256": "ed7d547fbb4c2d50bb131bf1fb7c5c437fb9b654d3774f544b5957bb76ce3cc9",
+   "linhas": 6,
+   "motivo": "Ícones dos avisos em res/marca/.",
+   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
+  },
+  "source/creator/windows/about.d": {
+   "sha256": "6e0a62d7c731d5a9e381577d45e1b62eac2df06ececc4fd4210f9faa1c7b5187",
+   "linhas": 4,
+   "motivo": "Nome InochiVTuber e crédito \"Based on Inochi Creator\".",
+   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
+  },
+  "source/creator/windows/settings.d": {
+   "sha256": "7d24b0d5c755a1a22c320d08c822c6fe8e3bf9e754476410b20c79912f900339",
+   "linhas": 3,
+   "motivo": "Aviso de reiniciar com o nome InochiVTuber.",
+   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
+  },
+  "source/creator/windows/welcome.d": {
+   "sha256": "1c13038d4eb54622b98541a4a10886563bd720cdcf070c12cc966ad629fc3864",
+   "linhas": 30,
+   "motivo": "Tela inicial com o banner e o logo de res/marca/, sem o nome da artista do banner antigo.",
+   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
+  },
+  "source/creator/actions/nodeclip.d": {
+   "sha256": "d0bcec77f76f22025b7c7015b3a49cf0c863a2335cb95421292e6dfe14c2576a",
+   "linhas": 161,
+   "motivo": "Módulo novo: recortar, copiar, colar, duplicar e excluir nós, com desfazer.",
+   "origem": "B02 (plano, fase B)"
+  },
+  "source/creator/core/input.d": {
+   "sha256": "98c60251ff1b42da1214c275a1fe40b627a0c36f660bbf610b029535f167aa91",
+   "linhas": 5,
+   "motivo": "Teclas Espaço, Delete, Esc, vírgula e barra para os atalhos do menu.",
+   "origem": "B02 (plano, fase B)"
+  },
+  "source/creator/panels/parameters.d": {
+   "sha256": "4c1e974f73be77130ab249105c9f85e9ea104c46b4752e7e1c373ef015a2a8a8",
+   "linhas": 57,
+   "motivo": "Os itens de criar parâmetro foram para widgets/parametermenu.d, usado também pelo menu principal.",
+   "origem": "B02 (plano, fase B)"
+  },
+  "source/creator/widgets/menuitems.d": {
+   "sha256": "bfa2860e9daf4d464160714d0c0e53bc40c19df701081201249c520e020c38d9",
+   "linhas": 118,
+   "motivo": "Módulo novo: tabela única com nome e atalho de cada item de menu. B04: itens das áreas de trabalho.",
+   "origem": "B02 (plano, fase B); B04"
+  },
+  "source/creator/widgets/parametermenu.d": {
+   "sha256": "d893966f4c7d46ecf5fe87106e495629a2bfd1f3aacce410cbe6b09264fd890d",
+   "linhas": 77,
+   "motivo": "Módulo novo: itens de criar parâmetro tirados de panels/parameters.d, sem mudar o que fazem.",
+   "origem": "B02 (plano, fase B)"
+  },
+  "source/creator/windows/package.d": {
+   "sha256": "168e044b7c86d95e05a7020356fc8f41bdfd23c16f03c7a717aa865f2b958b27",
+   "linhas": 1,
+   "motivo": "Importa a janela de atalhos.",
+   "origem": "B02 (plano, fase B)"
+  },
+  "source/creator/windows/shortcuts.d": {
+   "sha256": "2b017098d594b10966cf96a5bb63ca7502206f3c0748a2c8c9b47797ce018190",
+   "linhas": 62,
+   "motivo": "Módulo novo: janela com a lista de atalhos de teclado.",
+   "origem": "B02 (plano, fase B)"
+  },
+  "source/creator/core/workspace.d": {
+   "sha256": "51b69ab6c4054c7c5f43bc32cc50416c2c08518c9c338435e9223f90c123cf63",
+   "linhas": 200,
+   "motivo": "Módulo novo: as quatro áreas de trabalho (docs/ui/layouts.json), com arranjo e painéis guardados por área.",
+   "origem": "B03/B04 (plano, fase B)"
+  },
+  "source/creator/panels/package.d": {
+   "sha256": "ff7b868b648bd8b8a645f315abb48b337735b167c34d7ae7a27cf449ceb5002c",
+   "linhas": 22,
+   "motivo": "Cada área de trabalho lembra quais painéis estão abertos.",
+   "origem": "B03/B04 (plano, fase B)"
+  },
+  "source/creator/widgets/toolbar.d": {
+   "sha256": "68cf6426de8f5c95db40e28680e5f992c4cc5ffb98dc1906ae21937516b35fd0",
+   "linhas": 45,
+   "motivo": "Os botões de modo viram os quatro botões de área de trabalho.",
+   "origem": "B03/B04 (plano, fase B)"
+  },
+  "source/creator/io/modeldata.d": {
+   "sha256": "e3514da25b20a7e6f545c4341f87fc5fc502893a5eaf60605c6528655df5203d",
+   "linhas": 36,
+   "motivo": "Módulo novo: confere se os bytes de um modelo estão completos antes de trocar o arquivo salvo.",
+   "origem": "B06 (plano, fase B)"
+  },
+  "source/creator/io/savejob.d": {
+   "sha256": "9a34c968fe69dc025dc0cc235258a001fe78eb304b81e6967b46b98c05f60825",
+   "linhas": 48,
+   "motivo": "Módulo novo: monta, confere e grava o arquivo em segundo plano.",
+   "origem": "B06 (plano, fase B)"
+  },
+  "source/creator/io/modelsnapshot.d": {
+   "sha256": "0de58872fd422c3af4177d7babe28d1d1d0cd99273c83d632b89707bb8dfc254",
+   "linhas": 78,
+   "motivo": "Módulo novo: copia o modelo na janela para o arquivo ser montado em segundo plano, com os mesmos bytes do Inochi2D.",
+   "origem": "B06 (plano, fase B)"
+  },
+  "source/creator/io/psd.d": {
+   "motivo": "B06: salvar roda em segundo plano; trocar de projeto e sair esperam a gravação.",
+   "origem": "B06 (plano, fase B)",
+   "sha256": "400b1ecb415e45fbcd288a4523af6306b1ba591aee9be78addb41ae120a5ce04",
+   "linhas": 1
+  },
+  "source/creator/io/kra.d": {
+   "motivo": "B06: salvar roda em segundo plano; trocar de projeto e sair esperam a gravação.",
+   "origem": "B06 (plano, fase B)",
+   "sha256": "400b1ecb415e45fbcd288a4523af6306b1ba591aee9be78addb41ae120a5ce04",
+   "linhas": 1
   }
  }
 }

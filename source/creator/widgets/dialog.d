@@ -31,11 +31,11 @@ enum DialogButtons {
 void incInitDialogs() {
     // Only load Ada in official builds
     version(InBranding) {
-        auto infoTex = ShallowTexture(cast(ubyte[])import("ui/ui-info.png"));
+        auto infoTex = ShallowTexture(cast(ubyte[])import("marca/ui-info.png"));
         inTexPremultiply(infoTex.data);
-        auto warnTex = ShallowTexture(cast(ubyte[])import("ui/ui-warning.png"));
+        auto warnTex = ShallowTexture(cast(ubyte[])import("marca/ui-warning.png"));
         inTexPremultiply(warnTex.data);
-        auto errTex = ShallowTexture(cast(ubyte[])import("ui/ui-error.png"));
+        auto errTex = ShallowTexture(cast(ubyte[])import("marca/ui-error.png"));
         inTexPremultiply(errTex.data);
 
         adaTextures = [
