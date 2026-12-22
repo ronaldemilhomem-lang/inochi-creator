@@ -38,6 +38,8 @@ from pathlib import Path
 import re
 import sys
 
+import p20_mediapipe
+
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRO = ROOT / "docs/p20/registro.json"
 DECISOES = ("adotar", "algoritmo_adaptado", "candidata", "plano_b", "alternativa", "rejeitada", "so_teste")
@@ -421,6 +423,12 @@ def conferir_dependencia(raiz: Path, d: dict, pol: dict, etapas_plano: dict) -> 
         erros.append(f"{nome}: classificação sem pendência")
     if nome in ("mediapipe-face", "mediapipe-pose-maos") and d.get("decisao") == "adotar":
         erros += conferir_fichas(raiz, d)
+    if nome == "mediapipe":
+        try:
+            manifesto = resolver(raiz, "docs/p20/mediapipe.json")
+        except (OSError, ValueError, KeyError):
+            manifesto = None
+        erros += p20_mediapipe.validar(d, manifesto)
     if nome == "spout2":
         erros += conferir_cpu_spout(raiz, d, etapas_plano)
     return erros

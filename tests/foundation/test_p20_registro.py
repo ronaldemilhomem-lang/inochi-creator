@@ -253,14 +253,45 @@ class PortaoG0(unittest.TestCase):
     def test_rascunho_real_bloqueado_e_cpu_preservada(self):
         r = self.conferir()
         self.assertEqual(r["erros"], [])
-        self.assertEqual(len(r["bloqueios_g0"]), 4)
+        self.assertEqual(len(r["bloqueios_g0"]), 3)
         self.assertEqual(r["pendencias_posteriores"]["spout2"]["etapa"], "I06")
         self.assertFalse(r["pronto_para_g0"])
         self.assertEqual(r["sbom_base"]["dub_conferidas"], 38)
 
+    def test_fonte_mediapipe_obrigatoria(self):
+        self.assertEqual(self.conferir()["pendencias_posteriores"]["mediapipe"]["etapa"], "I01")
+        for campo, valor in (("repositorio", "https://example.org"), ("commit", "a" * 40),
+                             ("alvo_bazel", "//mediapipe/tasks/c:libmediapipe.dll")):
+            reg = registro()
+            dep(reg, "mediapipe")[campo] = valor
+            self.assertTrue(any("mediapipe: origem" in e for e in self.conferir(reg)["erros"]))
+
+    def test_inventario_mediapipe_incompleto(self):
+        m = p.p20_mediapipe
+        d = dep(registro(), "mediapipe")
+        manifesto = p.resolver(ROOT, "docs/p20/mediapipe.json")
+        del manifesto["sha256"][m.CORE + "logging/tasks_dummy_logger.h"]
+        self.assertTrue(m.validar(d, manifesto))
+
+    def test_fonte_mediapipe_alterada_ou_ausente(self):
+        import tempfile
+        import hashlib
+        m = p.p20_mediapipe
+        dados = {"sha256": {n: hashlib.sha256(b"ok\n").hexdigest() for n in m.ARQUIVOS}}
+        with tempfile.TemporaryDirectory() as pasta:
+            raiz = Path(pasta)
+            for nome in m.ARQUIVOS:
+                (raiz / nome).parent.mkdir(parents=True, exist_ok=True)
+                (raiz / nome).write_bytes(b"ok\r\n")
+            self.assertEqual(m.conferir_arquivos(raiz, dados), [])
+            (raiz / m.ARQUIVOS[-1]).write_bytes(b"alterado")
+            (raiz / m.ARQUIVOS[-2]).unlink()
+            self.assertEqual(len(m.conferir_arquivos(raiz, dados)), 2)
+
     def test_pendencia_bloqueia_mesmo_com_predecessoras_fechadas(self):
         reg, plano = self.fixture_fechada()
         d = dep(reg, "mediapipe")
+        d.pop("etapa_resolucao")
         d["pendencia"], d["portao_pendencia"] = "fonte ainda não fixada", "antes_g0"
         with patch.object(p, "plano", return_value=plano):
             r = self.conferir(reg)

@@ -31,9 +31,7 @@ As 12 dependências diretas da base formam uma entrada agrupada.
 Pendências que impedem pedir o G0 (aprovação do dono):
 - P19: medição no notebook do dono;
 - P16 a P18 precisam de fechamento no plano, com decisão sobre as candidatas de P17 e P18.
-- FFmpeg: aprovar a LGPL nos termos da avaliação;
-- MediaPipe: a biblioteca do PyPI tenta mandar dados de uso; o produto precisa dela compilada do
-  código, com commit fixado (I01/J05).
+- FFmpeg: aprovar a LGPL nos termos da avaliação.
 
 ## Verificação automática
 
@@ -48,7 +46,7 @@ O SBOM do produto final ainda precisa ser gerado.
 A classificação proposta usa `antes_g0` para os itens que precisam de decisão
 antes da aprovação e `depois_g0` para acompanhamento em etapa posterior.
 Essa segunda categoria exige uma etapa aberta que dependa de P20.
-As três candidatas também aparecem entre as quatro pendências anteriores ao G0.
+As três candidatas continuam pendentes antes do G0.
 O relatório de prontidão não concede aprovação. A decisão continua com o dono.
 
 ## Conferência da base Windows em 17/12/2026
@@ -117,5 +115,25 @@ Se o alias mudar, o verificador recusa o novo download e exige revisão.
 O fluxo manual também repete a comparação. A verificação local de rotina
 cruza os hashes salvos com o registro e a P12.
 
-A revisão da biblioteca MediaPipe continua separada. A aprovação do G0 e
-a autorização para distribuir o instalador permanecem pendentes.
+## Fonte da biblioteca MediaPipe
+
+A P20 fixa a [revisão v1.3.0](https://github.com/google-ai-edge/mediapipe/tree/dd1d0716a979cc3c94803df6c65c0cde3c53726e)
+usada como referência de versão na P11 e na P19. A P12 observou tentativas
+de envio no pacote pronto. A [resposta dos mantenedores](https://github.com/google-ai-edge/mediapipe/issues/6291)
+orienta compilar a biblioteca a partir do código para evitar a telemetria.
+
+O arquivo `mediapipe/tasks/c/BUILD` permite que o alvo Windows copie uma
+DLL pré-compilada. Para a I01, usar Bazel 7.7.0 e selecionar diretamente
+`//mediapipe/tasks/c:mediapipe_source`. A revisão de `task_runner.cc` e das
+regras de compilação mostrou que a fábrica pública de eventos cria
+`TasksDummyLogger`, cujos métodos de registro descartam os eventos.
+
+A CI obtém sete arquivos da revisão fixada e compara os hashes com
+[mediapipe.json](mediapipe.json), normalizando CRLF para LF. A conferência
+pode ser repetida sem rede com `python tools/p20_mediapipe.py CAMINHO`
+sobre uma cópia Git local desse commit. Ela cobre apenas o trecho revisado.
+
+A I01 deve compilar a DLL e testar os modelos locais com entrada sintética.
+Na J05, verificar a origem do binário distribuído e monitorar as tentativas
+de conexão, inclusive as que falharem, durante inicialização, rastreamento
+e encerramento. A aprovação do G0 e a distribuição continuam pendentes.

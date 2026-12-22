@@ -262,8 +262,12 @@
    "obrigacoes": "Apache-2.0: aviso e NOTICE",
    "plano_b": "OpenSeeFace modelo -1",
    "entra_em": "I01",
-   "pendencia": "Fixar a origem e o commit da biblioteca que será compilada sem o envio de uso observado na P12; implementação da integração em I01/J05.",
-   "portao_pendencia": "antes_g0"
+   "pendencia": "Compilar a DLL pelo alvo de fonte e validar o provedor na I01. Auditar o binário e as tentativas de rede na J05.",
+   "portao_pendencia": "depois_g0",
+   "repositorio": "https://github.com/google-ai-edge/mediapipe",
+   "commit": "dd1d0716a979cc3c94803df6c65c0cde3c53726e",
+   "alvo_bazel": "//mediapipe/tasks/c:mediapipe_source",
+   "etapa_resolucao": "I01"
   },
   {
    "id": "mediapipe-face",

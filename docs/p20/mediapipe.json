@@ -1,0 +1,12 @@
+{
+ "commit": "dd1d0716a979cc3c94803df6c65c0cde3c53726e",
+ "sha256": {
+  ".bazelversion": "4eadffff0f101ee257a59e681df1ec9f163ead7c2f0d0865e2be54470c6f3c1b",
+  "mediapipe/tasks/c/BUILD": "391e36d19b34a93ba91658f032c660407fe07092d8021555312bdf68e0023d04",
+  "mediapipe/tasks/cc/core/BUILD": "de1ec51bfa7c10ab7b526b7f6b35ad52f0a2f2c48fcacdb5318f5e01ee265b0c",
+  "mediapipe/tasks/cc/core/task_runner.cc": "9016c83746e578b36b2924918dbd6e2d7a69a1739477404bd2a8f34ee037aa61",
+  "mediapipe/tasks/cc/core/logging/factory/BUILD": "b88b5675a0b033087cbb57bd272ad71b4d469401b15f8087380af38192134164",
+  "mediapipe/tasks/cc/core/logging/factory/logging_factory.cc": "5727ddfe09e3b6b0bfca03e273436f492de497a0cdd5133202927ed23d6e315c",
+  "mediapipe/tasks/cc/core/logging/tasks_dummy_logger.h": "4eb169a8cbad7b95515e84d032c46e229b14836e5d3bcf871a0bc2d5b9a63458"
+ }
+}
