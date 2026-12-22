@@ -121,7 +121,7 @@ class Candidatas(unittest.TestCase):
 
     def test_candidatas_das_etapas_do_codex(self):
         r = p.conferir()
-        self.assertEqual(sorted(r["candidatas"]), ["ag-psd", "ffmpeg", "psd-d-patch-p17"])
+        self.assertEqual(sorted(r["candidatas"]), ["ag-psd", "ffmpeg"])
         self.assertTrue(all(dep(registro(), c)["etapa"] in p.CODEX for c in r["candidatas"]))
 
     def test_sha_que_some_do_workflow_reprova(self):
@@ -160,6 +160,43 @@ class Candidatas(unittest.TestCase):
         self.assertNotIn("rhubarb", r["bloqueios_g0"])
         self.assertNotIn("rhubarb", r["no_produto"])
         self.assertIn("P16", r["etapas_abertas"])
+
+    def test_patch_apenas_no_piloto(self):
+        reg = registro()
+        d = dep(reg, "psd-d-patch-p17")
+        self.assertEqual(d["decisao"], "so_teste")
+        d["distribuicao"] = "codigo_compilado_junto"
+        self.assertTrue(any("reservado" in e for e in self.erros(reg)))
+
+    def test_psd_d_modificado_no_lock(self):
+        d = dep(registro(), "psd-d-patch-p17")
+        lock = p.resolver(ROOT, "BASE.lock")
+        # O resolvedor genérico trata o lock como texto.
+        lock = json.loads(lock["texto"])
+        item = next(x for x in lock["dub_dependencies"] if x["name"] == "psd-d")
+        prova = p.resolver(ROOT, "docs/p20/psd.json")
+        item["patches"] = [{"file": p.p20_psd.PATCH}]
+        self.assertTrue(p.p20_psd.validar(d, lock, prova))
+
+    def test_resultado_zip_incompleto(self):
+        d = dep(registro(), "psd-d-patch-p17")
+        lock = json.loads((ROOT / "BASE.lock").read_text(encoding="utf-8"))
+        for campo in ("exact", "rejected"):
+            prova = p.resolver(ROOT, "docs/p20/psd.json")
+            prova["zip"][campo].pop()
+            self.assertTrue(p.p20_psd.validar(d, lock, prova))
+
+    def test_importador_fora_da_revisao(self):
+        import tempfile
+        d = dep(registro(), "psd-d-patch-p17")
+        with tempfile.TemporaryDirectory() as pasta:
+            raiz = Path(pasta)
+            for nome in p.p20_psd.ARQUIVOS:
+                arq = raiz / nome
+                arq.parent.mkdir(parents=True, exist_ok=True)
+                arq.write_bytes((ROOT / nome).read_bytes() if nome == "BASE.lock" else b"alterado")
+            erros = p.p20_psd.conferir(ROOT, d, raiz)
+            self.assertTrue(any("source/creator/io/psd.d" in e for e in erros))
 
     def test_patch_e_recalculado(self):
         reg = registro(); dep(reg, "psd-d-patch-p17")["sha256"]["patches/psd-d/0001-zip-mascara-alfa.patch"] = "b" * 64
@@ -253,7 +290,7 @@ class PortaoG0(unittest.TestCase):
     def test_rascunho_real_bloqueado_e_cpu_preservada(self):
         r = self.conferir()
         self.assertEqual(r["erros"], [])
-        self.assertEqual(len(r["bloqueios_g0"]), 3)
+        self.assertEqual(len(r["bloqueios_g0"]), 2)
         self.assertEqual(r["pendencias_posteriores"]["spout2"]["etapa"], "I06")
         self.assertFalse(r["pronto_para_g0"])
         self.assertEqual(r["sbom_base"]["dub_conferidas"], 38)

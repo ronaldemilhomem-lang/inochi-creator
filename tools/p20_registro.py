@@ -39,6 +39,7 @@ import re
 import sys
 
 import p20_mediapipe
+import p20_psd
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRO = ROOT / "docs/p20/registro.json"
@@ -429,6 +430,8 @@ def conferir_dependencia(raiz: Path, d: dict, pol: dict, etapas_plano: dict) -> 
         except (OSError, ValueError, KeyError):
             manifesto = None
         erros += p20_mediapipe.validar(d, manifesto)
+    if nome == "psd-d-patch-p17":
+        erros += p20_psd.conferir(raiz, d)
     if nome == "spout2":
         erros += conferir_cpu_spout(raiz, d, etapas_plano)
     return erros

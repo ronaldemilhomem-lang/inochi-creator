@@ -1,0 +1,30 @@
+{
+ "commit": "eb5190104e0c958149c87b24049d206a6912883a",
+ "execucao": 51167811296,
+ "arquivos": {
+  "BASE.lock": "bab6f9317b6bb83250632678168bcda56cf45c1bb228a3f8e814e0290abb753c",
+  "source/creator/io/psd.d": "8ea460486881f3a558bf4d9a729e09996ffc97be3ddd0e98597ee8d30411c1c3",
+  "tools/p17_editor/check.py": "8f7d5c53a722580282c0386f2b064a22d8119b8e99185f2cbe98fa64315e9575",
+  "tests/p17/test_preflight.py": "156c7b8623864a2f19388d39186635b8e5f6c0a46c5491b68b05bb15301b5e2b"
+ },
+ "raw": {
+  "shifted_raw_exact": true,
+  "texture_sha256": "9ca9140794c4969c0498fd7365738bee381a6ff030ef842e3f8975b99736af5d",
+  "implicit_alpha_cases": 3
+ },
+ "zip": {
+  "exact": [
+   "zip",
+   "prediction",
+   "mixed"
+  ],
+  "rejected": [
+   "truncated",
+   "extra",
+   "small",
+   "large",
+   "checksum"
+  ],
+  "texture_sha256": "d0c5d8fb45ca781ac618e70f36962603820171161ba94e1dd42c4d1e50822f7a"
+ }
+}

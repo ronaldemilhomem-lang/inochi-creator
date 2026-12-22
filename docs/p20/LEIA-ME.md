@@ -12,18 +12,19 @@ A I06 reúne os ajustes de desempenho. O transporte por textura na GPU é opcion
   (`docs/licencas/inventario.json`) e contra o estado das etapas no plano. O fluxo dedicado roda em cada envio para codex/p20-verificacao, nas alterações monitoradas da PR e por acionamento manual.
 
 O registro cobre 26 itens. Há 10 escolhas de adoção, 2 algoritmos adaptados,
-3 candidatas, 1 plano B, 2 alternativas, 5 rejeições e 3 itens exclusivos de teste.
+2 candidatas, 1 plano B, 2 alternativas, 5 rejeições e 4 itens exclusivos de teste.
 As 12 dependências diretas da base formam uma entrada agrupada.
 
-## Revisão dos pilotos em 17/12/2026
+## Revisão dos pilotos
 
 - P16. Rhubarb 1.14.0 e eSpeak NG 1.52 ficam restritos a testes. A
   [decisão registrada pelo Claude](https://github.com/ronaldemilhomem-lang/inochi-creator/blob/5ac927e352860c7a2efee756daeb3f6607007f24/docs/evidencias/etapas/P16-tempo.md)
   dispensa a votação. As medições sintéticas favorecem o método próprio de
   energia e formantes com detector de bilabiais. A verificação com vozes naturais
   e a integração no editor seguem para G06 e Q19. A P16 continua aberta no plano.
-- P17: **psd-d 0.6.3 com o patch** de ZIP/máscara (BSD-2) para ler; **ag-psd 34.2.6** (MIT) para
-  gravar, com plano B PhotoshopAPI 0.9.1 (BSD-3, alternativa).
+- A P17 usa **psd-d 0.6.3 sem patch** para a estrutura do documento.
+  O editor decodifica os canais de imagem. O ag-psd 34.2.6 continua
+  candidato à exportação, com PhotoshopAPI 0.9.1 como alternativa.
 - P18: **FFmpeg 7.1.5** perfil LGPL compilado da fonte. A LGPL está em "exige avaliação" na
   política: a avaliação escrita está no registro (DLL separada, fonte e receita junto, sem H.264
   até a E02) e a aprovação é do dono no G0.
@@ -46,7 +47,7 @@ O SBOM do produto final ainda precisa ser gerado.
 A classificação proposta usa `antes_g0` para os itens que precisam de decisão
 antes da aprovação e `depois_g0` para acompanhamento em etapa posterior.
 Essa segunda categoria exige uma etapa aberta que dependa de P20.
-As três candidatas continuam pendentes antes do G0.
+As duas candidatas continuam pendentes antes do G0.
 O relatório de prontidão não concede aprovação. A decisão continua com o dono.
 
 ## Conferência da base Windows em 17/12/2026
@@ -137,3 +138,20 @@ A I01 deve compilar a DLL e testar os modelos locais com entrada sintética.
 Na J05, verificar a origem do binário distribuído e monitorar as tentativas
 de conexão, inclusive as que falharem, durante inicialização, rastreamento
 e encerramento. A aprovação do G0 e a distribuição continuam pendentes.
+
+## Importador PSD em 22/12/2026
+
+A [execução no editor Windows](https://github.com/ronaldemilhomem-lang/inochi-creator/actions/runs/51167811296)
+do [PR #21](https://github.com/ronaldemilhomem-lang/inochi-creator/pull/21)
+usou a biblioteca da base sem o patch experimental. O editor lê os canais
+RGB de 8 bits, alfa e máscaras. As texturas de ZIP, ZIP com predição e
+compressão mista coincidiram com a referência sem compressão. Cinco entradas
+ZIP inválidas foram rejeitadas preservando o projeto aberto.
+
+A P20 mantém o patch apenas no teste comparativo do leitor legado. A CI
+confere os dois arquivos BASE.lock e os hashes do importador e dos testes
+da revisão fixada em [psd.json](psd.json). Para repetir a conferência, use
+`python tools/p20_psd.py CAMINHO` indicando uma cópia da revisão da P17.
+
+O importador ainda precisa ser integrado pelo PR #21. A compatibilidade
+com arquivos externos e a escolha do exportador continuam em avaliação.

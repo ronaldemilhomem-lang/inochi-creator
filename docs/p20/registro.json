@@ -74,7 +74,7 @@
   },
   "P17": {
    "estado": "aguardando_codex",
-   "resumo": "Importação e exportação PSD (PR #21, Codex). Leitura: psd-d da base com o patch de ZIP/máscara (P17-psd-d.md); exportação: ag-psd como primeira opção do Codex."
+   "resumo": "O editor do PR #21 lê os canais RGB8, alfa e máscaras diretamente e usa psd-d 0.6.3 sem patch para a estrutura. Exportação ag-psd em avaliação."
   },
   "P18": {
    "estado": "aguardando_codex",
@@ -410,7 +410,7 @@
    "id": "psd-d-patch-p17",
    "nome": "psd-d 0.6.3 com o patch de ZIP, máscara e alfa",
    "etapa": "P17",
-   "decisao": "candidata",
+   "decisao": "so_teste",
    "fonte": "BASE.lock",
    "commit": "9135f90b7f59b1d3413eb77a37c2a0f276f8d345",
    "versao": "0.6.3",
@@ -418,12 +418,9 @@
     "patches/psd-d/0001-zip-mascara-alfa.patch": "437fbc8888957be3826f837d60673195a8d2e829214d35bf60b076c81158fe1e"
    },
    "spdx": "BSD-2-Clause",
-   "distribuicao": "codigo_compilado_junto",
-   "obrigacoes": "aviso BSD-2 (já no THIRD-PARTY-NOTICES da base); patch próprio declarado",
-   "plano_b": "psd-d sem o patch e recusa com mensagem de ZIP e máscara",
-   "entra_em": "C01",
-   "pendencia": "entrar no BASE.lock como patches (ADR-007) quando a P17 fechar; o editor ainda perde visibilidade de grupo e Hue (importador)",
-   "portao_pendencia": "antes_g0"
+   "distribuicao": "nao_distribuido",
+   "obrigacoes": "Preservar aviso BSD-2 da biblioteca da base.",
+   "motivo": "A P17 validou a leitura de pixels no editor sem usar o extrator do psd-d. O patch fica restrito à comparação do leitor legado."
   },
   {
    "id": "ag-psd",

@@ -7,6 +7,7 @@ on:
     paths:
       - 'tools/p20_registro.py'
       - 'tools/p20_pose.py'
+      - 'tools/p20_psd.py'
       - 'tools/p20_mediapipe.py'
       - 'tests/foundation/test_p20_registro.py'
       - 'docs/p20/**'
@@ -62,3 +63,16 @@ jobs:
             /mediapipe/tasks/cc/core/logging/factory/logging_factory.cc
             /mediapipe/tasks/cc/core/logging/tasks_dummy_logger.h
       - run: python tools/p20_mediapipe.py build/mp-source
+      - name: Conferir a revisão do importador aprovada no teste Windows
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: eb5190104e0c958149c87b24049d206a6912883a
+          path: build/p17
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /BASE.lock
+            /source/creator/io/psd.d
+            /tools/p17_editor/check.py
+            /tests/p17/test_preflight.py
+      - run: python tools/p20_psd.py build/p17
