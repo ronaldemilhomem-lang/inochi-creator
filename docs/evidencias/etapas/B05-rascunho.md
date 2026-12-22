@@ -56,5 +56,11 @@ correção e **não corrigidos** aqui:
 - cores, emissão, opacidade e limiar; máscaras do composite; área da câmera; informação de camadas
   falsa: vistos no código, não reproduzidos.
 
-Fora do desfazer: regenerar IDs não atualiza as máscaras, que se perdem ao reabrir o projeto. Agora dá
-para voltar com Ctrl+Z, mas o defeito continua.
+## Máscaras perdidas ao regenerar IDs: corrigido em 22/12/2026
+
+A máscara guarda o ID do nó que recorta, separado do próprio nó. Regenerar IDs, reparo completo e
+verificar INP trocavam só o ID do nó: na tela nada mudava, mas o projeto salvo reabria sem nenhuma
+máscara. No editor antigo, a Aka perdeu as 22. Agora `NodeIDsAction` atualiza as máscaras de partes e de
+composites ao trocar, desfazer e refazer; a Aka reabre com as 22. O teste do editor confere isso em todos
+os arquivos salvos e reabre o projeto depois de cada troca de IDs. Um projeto já salvo sem as máscaras não
+volta: o ID antigo não diz mais qual era o nó.

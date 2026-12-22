@@ -124,9 +124,9 @@
    "linhas": 5
   },
   "source/creator/actions/nodeedit.d": {
-   "sha256": "d49133eadc78c88672a839c7b9317a0390bbb88040ff8fb47b778f4de3172042",
-   "linhas": 457,
-   "motivo": "Módulo novo: ações de desfazer para renomear, mistura, texturas, propagar MeshGroup, centralizar, duplicar, mesclar PSD/KRA e IDs.",
+   "sha256": "980e71885d45391f16826281ee061c4eba13aa1b860e43f00fb173975729d924",
+   "linhas": 469,
+   "motivo": "Módulo novo: ações de desfazer para renomear, mistura, texturas, propagar MeshGroup, centralizar, duplicar, mesclar PSD/KRA e IDs. Ao trocar IDs, as máscaras acompanham.",
    "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
   },
   "source/creator/actions/package.d": {

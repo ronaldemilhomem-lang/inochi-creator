@@ -3,7 +3,8 @@
 
 Faz cada edição pelas mesmas funções que os painéis chamam (ação "editar" da automação) e salva depois
 de cada uma; desfaz uma por uma e refaz uma por uma, salvando sempre. Cada arquivo tem de ser igual ao
-do mesmo ponto na ida: JSON do boneco e bytes de cada textura.
+do mesmo ponto na ida: JSON do boneco e bytes de cada textura. Em todos, cada máscara tem de apontar para
+um nó que existe; depois de trocar os IDs, o projeto é reaberto e as máscaras têm de ser as mesmas.
 
 Subcomandos:
   gerar  --saida PASTA                       modelo.inx, camadas.psd e camadas.kra (determinísticos)
@@ -78,7 +79,8 @@ def modelo() -> bytes:
         return n
 
     composto = grupo(40, "Composto", 10, -20, [parte(41, "Brilho", 5, 5)], type="Composite", blend_mode="Normal",
-                     tint=[1, 1, 1], screenTint=[0, 0, 0], mask_threshold=0.5, opacity=1, propagate_meshgroup=True)
+                     tint=[1, 1, 1], screenTint=[0, 0, 0], mask_threshold=0.5, opacity=1, propagate_meshgroup=True,
+                     masks=[{"source": 31, "mode": "DodgeMask"}])
     m["nodes"]["children"] = [
         grupo(10, "Corpo", 13, 7, [
             parte(11, "Rosto", -60, -80, emissiva=True),
@@ -203,6 +205,19 @@ def comparar(a: Path, b: Path) -> list[str]:
     return diferencas(ja, jb) + (["texturas"] if ta != tb else [])
 
 
+def mascaras(boneco: dict) -> list[tuple]:
+    """(nó, nome do nó que o recorta, modo), na ordem da árvore; None se o nó da máscara não existe."""
+    nos: list[dict] = []
+
+    def descer(n: dict) -> None:
+        nos.append(n)
+        for f in n.get("children", []):
+            descer(f)
+    descer(boneco["nodes"])
+    nomes = {n["uuid"]: n["name"] for n in nos}
+    return [(n["name"], nomes.get(m["source"]), m["mode"]) for n in nos for m in n.get("masks", [])]
+
+
 def testar(out_dir: Path, limite=240.0) -> dict:
     import a06_open_models as opener
     erros: list[str] = []
@@ -227,6 +242,9 @@ def testar(out_dir: Path, limite=240.0) -> dict:
             passos += [{"acao": "desfazer"}, salvar(f"desfeito-{i}")]
         for i in range(1, len(ed) + 1):
             passos += [{"acao": "refazer"}, salvar(f"refeito-{i}")]
+        troca_ids = [i for i, x in enumerate(ed, 1) if x["edicao"] in ("ids", "reparo")]
+        for i in troca_ids:
+            passos += [{"acao": "abrir", "arquivo": str(work / f"ida-{i}.inx")}, salvar(f"reaberto-{i}")]
         cfg = work / "config"
         cfg.mkdir()
         (cfg / "settings.json").write_text(json.dumps({**opener.SETTINGS, "AutosaveEnabled": False}), encoding="utf-8")
@@ -265,6 +283,17 @@ def testar(out_dir: Path, limite=240.0) -> dict:
                 erros.append(f"{nome}: desfazer não voltou {volta[:5]}")
             if refeito:
                 erros.append(f"{nome}: refazer não repetiu {refeito[:5]}")
+        for p in sorted(work.glob("*-*.inx")):
+            soltas = [no for no, fonte, _ in mascaras(ler(p)[0]) if fonte is None]
+            if soltas:
+                erros.append(f"{p.stem}: máscara aponta para um nó que não existe em {soltas}")
+        rel["mascaras"] = []
+        for i in troca_ids:
+            antes, depois, reaberto = (mascaras(ler(work / f"{n}.inx")[0])
+                                       for n in (f"ida-{i - 1}", f"ida-{i}", f"reaberto-{i}"))
+            rel["mascaras"].append({"edicao": f"{i} {ed[i - 1]['edicao']}", "antes": len(antes), "reaberto": len(reaberto)})
+            if not antes or not antes == depois == reaberto:
+                erros.append(f"{i} {ed[i - 1]['edicao']}: máscaras {antes} viraram {depois}; ao reabrir, {reaberto}")
     rel["erros"] = erros
     rel["resultado"] = "aprovado" if not erros else "reprovado"
     return rel
