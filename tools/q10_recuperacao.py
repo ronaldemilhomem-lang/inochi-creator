@@ -5,7 +5,7 @@ Critério da etapa: "Disco cheio, processo morto e projeto original intacto".
 
 O editor salva escrevendo `<projeto>.inx.swp` e trocando pelo projeto (rename). A Q10 confere isso
 no programa de verdade e lista o que o código não cobre (docs/q10/lacunas.json: cópia automática
-pelo nome, apagada antes de salvar, restaurar sem cópia, sem gravar no disco antes de trocar).
+congelando a live, sem gravar no disco antes de trocar).
 
 Subcomandos (Windows, editor de automação da A06 com o Mesa):
   matar  --out-dir OUT --modelo Midori.inx --output r.json
@@ -17,6 +17,10 @@ Subcomandos (Windows, editor de automação da A06 com o Mesa):
          num disco virtual de 64 MB quase cheio (diskpart, precisa de administrador): salvar tem de
          falhar sem estragar o original e sem derrubar o editor; depois de liberar espaço, salvar
          de novo tem de dar certo
+  copias --out-dir OUT --modelo Aka.inx --modelo2 Midori.inx --output r.json      (Windows e Linux)
+         cópia automática: dois projetos de mesmo nome em pastas diferentes não dividem as cópias; uma
+         cópia que falha não apaga a antiga nem cria o aviso; restaurar abre a mais nova; restaurar sem
+         cópia avisa e abre o projeto salvo. O editor é morto entre as rodadas, como numa queda
   (sem subcomando) regras: lacunas citam o código atual; salvar continua por .swp + rename
 SPDX-License-Identifier: BSD-2-Clause
 """
@@ -39,7 +43,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import b05_desfazer as b5  # noqa: E402
 
 LACUNAS = ROOT / "docs/q10/lacunas.json"
-EXE = "inochi-creator-automacao.exe"
+EXE = "inochi-creator-automacao" + (".exe" if os.name == "nt" else "")
 PASTA = "Projeto Recuperação"
 NOME = "meu projeto.inx"
 PONTOS = (("swp_apareceu", 0.0), ("swp_25", 0.25), ("swp_50", 0.5), ("swp_75", 0.75), ("swp_95", 0.95),
@@ -84,17 +88,19 @@ def classificar(projeto: Path, original: str, ref: dict | None) -> dict:
 # ------------------------------------------------------------------ editor de automação
 
 def _app(out_dir: Path, work: Path) -> Path:
+    if os.name != "nt":
+        return out_dir   # Linux (só `copias`): roda do próprio out/, com o OpenGL do sistema
     import a06_open_models as opener
     opener.prepare_app(out_dir, work, True, EXE)
     return work / "app"
 
 
-def _rodar(app: Path, work: Path, passos: list[dict]) -> tuple[subprocess.Popen, Path]:
+def _rodar(app: Path, work: Path, passos: list[dict], ajustes: dict | None = None) -> tuple[subprocess.Popen, Path]:
     import a06_open_models as opener
     cfg = work / "config"
     cfg.mkdir(parents=True, exist_ok=True)
     # sem cópia automática: o teste mede o salvar da pessoa, não o do relógio
-    (cfg / "settings.json").write_text(json.dumps({**opener.SETTINGS, "AutosaveEnabled": False}), encoding="utf-8")
+    (cfg / "settings.json").write_text(json.dumps({**opener.SETTINGS, "AutosaveEnabled": False, **(ajustes or {})}), encoding="utf-8")
     rel, rot = work / "automacao.json", work / "roteiro.json"
     rel.unlink(missing_ok=True)
     rot.write_text(json.dumps({"saida": str(rel), "passos": passos}), encoding="utf-8")
@@ -232,6 +238,113 @@ def matar(out_dir: Path, modelo: Path, limite=300.0) -> dict:
     return rel
 
 
+# ------------------------------------------------------------------ cópia automática
+
+def _ate_o_fim(app: Path, work: Path, passos: list[dict], matar_no_fim=False, limite=120.0) -> tuple[list[dict], int | None]:
+    """Roda o roteiro. matar_no_fim: espera os passos e mata o editor (queda: o aviso fica)."""
+    n = len(passos)
+    p, r = _rodar(app, work, passos + ([{"acao": "esperar_s", "segundos": 60}] if matar_no_fim else []),
+                  {"AutosaveFileLimit": 1})
+    t0 = time.monotonic()
+    while p.poll() is None and time.monotonic() - t0 < limite:
+        if matar_no_fim and len(_passos(r)) >= n:
+            break
+        time.sleep(0.05)
+    if p.poll() is None:
+        p.kill()
+    p.wait()
+    return _passos(r), p.returncode
+
+
+def _pastas(cfg: Path) -> dict[str, Path]:
+    """caminho do projeto (project-path.txt) -> pasta das cópias."""
+    return {(d / "project-path.txt").read_text(encoding="utf-8"): d for d in (cfg / "autosaves").iterdir()
+            if (d / "project-path.txt").is_file()}
+
+
+def _copias(d: Path) -> list[Path]:
+    return sorted(d.glob("*.inx"))
+
+
+def copias(out_dir: Path, modelo: Path, modelo2: Path) -> dict:
+    rel: dict = {}
+    erros: list[str] = []
+
+    def exige(ok: bool, texto: str) -> None:
+        if not ok:
+            erros.append(texto)
+
+    with tempfile.TemporaryDirectory(prefix="ivt-q10c-") as td:
+        work = Path(td).resolve()
+        app = _app(out_dir, work / "mesa")
+        run = work / "run"
+        a, b = work / "pasta A" / "modelo.inx", work / "pasta B" / "modelo.inx"
+        for p, m in ((a, modelo), (b, modelo2)):
+            p.parent.mkdir()
+            copiar(m, p)
+        ref = {a: resumo(modelo), b: resumo(modelo2)}
+        abrir = lambda p: {"acao": "abrir", "arquivo": str(p)}                # noqa: E731
+        restaurar = lambda p: {"acao": "restaurar_copia", "arquivo": str(p)}  # noqa: E731
+        copia, estado = {"acao": "copia_automatica"}, {"acao": "estado"}
+
+        # 1. mesmo nome, pastas diferentes, limite de 1 cópia; o editor cai com B aberto
+        ps, _ = _ate_o_fim(app, run, [abrir(a), copia, {"acao": "esperar_s", "segundos": 2}, copia, abrir(b), copia], True)
+        exige(len(ps) >= 6 and all(x.get("ok") for x in ps[:6]), f"copiar A, A, B não deu certo: {[x.get('ok') for x in ps]}")
+        pastas = _pastas(run / "config")
+        exige(set(pastas) == {str(a), str(b)}, f"pastas das cópias: {sorted(pastas)}")
+        if erros:
+            return {**rel, "erros": erros, "editor_saida": _saida(run), "resultado": "reprovado"}
+        da, db = pastas[str(a)], pastas[str(b)]
+        rel["copias_por_projeto"] = [len(_copias(da)), len(_copias(db))]
+        exige(rel["copias_por_projeto"] == [1, 1], f"cada projeto devia ter 1 cópia: {rel['copias_por_projeto']}")
+        exige(all(resumo(_copias(d)[0]) == ref[p] for p, d in ((a, da), (b, db))), "a cópia não é do projeto certo")
+        trava = "creator-project.lock"
+        exige(not (da / trava).exists() and (db / trava).exists(), "o aviso de queda devia existir só para B")
+
+        # 2. A abre sem aviso; B oferece restaurar, e restaurar pega a cópia mais nova pelo carimbo
+        velha = db / "modelo_9.inx"       # última em ordem alfabética, mas a mais velha
+        copiar(modelo, velha)
+        os.utime(velha)
+        ps, rc = _ate_o_fim(app, run, [abrir(a), estado, abrir(b), restaurar(b), estado])
+        exige(rc == 0 and len(ps) == 5, f"restaurar: rc {rc}, {len(ps)} passos")
+        if len(ps) == 5:
+            exige(ps[0].get("ok") is True, "A devia abrir direto, sem a janela de restaurar de B")
+            exige(ps[2].get("ok") is False, "B devia oferecer restaurar")
+            exige(ps[3].get("ok") is True and ps[4].get("texturas") == ref[b]["textures"]
+                  and ps[4].get("projeto") == str(b), f"restaurou a cópia errada: {ps[4]}")
+        velha.unlink()
+
+        # 3. uma cópia que falha (o .swp não pode ser criado) não apaga a antiga nem cria o aviso
+        antes = {p.name: sha256(p) for p in _copias(da)}
+        agora = int(time.time())
+        presos = [da / f"modelo_{agora + i}.inx.swp" for i in range(240)]
+        for p in presos:
+            p.mkdir()
+        ps, rc = _ate_o_fim(app, run, [abrir(a), copia, estado], True)
+        exige(len(ps) >= 3 and ps[1].get("ok") is False and ps[2].get("ok") is True,
+              f"a cópia devia falhar sem derrubar o editor: {ps[1:3]}")
+        exige({p.name: sha256(p) for p in _copias(da)} == antes, "a cópia antiga mudou ou sumiu quando a nova falhou")
+        exige(not (da / trava).exists(), "criou o aviso de queda sem ter cópia nova")
+        for p in presos:
+            p.rmdir()
+
+        # 4. aviso de queda sem nenhuma cópia: avisa e abre o projeto salvo
+        for p in _copias(db):
+            p.unlink()
+        (db / trava).write_bytes(b"")
+        ps, rc = _ate_o_fim(app, run, [restaurar(b), estado])
+        exige(rc == 0 and len(ps) == 2, f"restaurar sem cópia derrubou o editor (rc {rc})")
+        if len(ps) == 2:
+            exige(ps[0].get("ok") is True and bool(ps[0].get("dialogos")), "restaurar sem cópia não avisou ou não abriu")
+            exige(ps[1].get("texturas") == ref[b]["textures"], "não abriu o projeto salvo")
+        exige(sha256(a) == sha256(modelo) and sha256(b) == sha256(modelo2), "um projeto original mudou")
+        if erros:
+            rel["editor_saida"] = _saida(run)
+    rel["erros"] = erros
+    rel["resultado"] = "aprovado" if not erros else "reprovado"
+    return rel
+
+
 # ------------------------------------------------------------------ disco cheio (diskpart)
 
 def _diskpart(linhas: list[str]) -> subprocess.CompletedProcess:
@@ -313,12 +426,9 @@ def disco_cheio(out_dir: Path, modelo: Path, mb=64, livre_mb=6, limite=300.0) ->
                 erros.append(f"o original mudou com o disco cheio: {rel.get('projeto_depois_de_falhar')}")
             if not rel["editor_vivo_depois_de_falhar"] or p.returncode != 0:
                 erros.append(f"o editor não continuou depois do erro (rc {p.returncode})")
-            preso = any("used by another process" in d or "sendo usado por outro processo" in d for d in rel["dialogos"])
-            if not rel["segundo_salvar_ok"] and preso and ok and _lacuna("swp-preso-depois-de-disco-cheio"):
-                # achado registrado em docs/q10/lacunas.json: o .swp fica aberto pelo próprio editor
-                # (std.file.write não fecha o arquivo quando a gravação fica curta)
-                rel["achado_conhecido"] = "swp-preso-depois-de-disco-cheio"
-            elif not rel["segundo_salvar_ok"] or not ok:
+            if rel.get("swp_sobrou_mb") is not None:
+                erros.append("o .swp pela metade ficou no disco cheio")
+            if not rel["segundo_salvar_ok"] or not ok:
                 rel["editor_saida"] = _saida(work / "run")
                 erros.append("depois de liberar espaço, salvar não deu certo")
         except (OSError, RuntimeError, subprocess.SubprocessError) as e:
@@ -332,20 +442,19 @@ def disco_cheio(out_dir: Path, modelo: Path, mb=64, livre_mb=6, limite=300.0) ->
 
 # ------------------------------------------------------------------ regras (todo CI)
 
-def _lacuna(id_: str) -> bool:
-    return any(g["id"] == id_ for g in json.loads(LACUNAS.read_text(encoding="utf-8"))["lacunas"])
-
-
 def conferir() -> list[str]:
     erros = list(b5.conferir(json.loads(LACUNAS.read_text(encoding="utf-8"))))
     pkg = (ROOT / "source/creator/package.d").read_text(encoding="utf-8")
     ini = pkg.index("bool incSaveProject(")
     corpo = pkg[ini:pkg.index("\n}\n", ini)]
-    for need in ('string swapPath = finalPath ~ ".swp";', "inWriteINPPuppet(incActivePuppet(), swapPath);",
-                 "rename(swapPath, finalPath);", "return false;"):
+    for need in ('string swapPath = finalPath ~ ".swp";', "incWriteFileSwapped(finalPath, swapPath, inWriteINPPuppetMemory(incActivePuppet()));",
+                 "return false;"):
         if need not in corpo:
             erros.append(f"incSaveProject mudou: falta '{need}' (a Q10 supõe .swp + troca e falha sem exceção)")
-    if "inWriteINPPuppet(incActivePuppet(), finalPath)" in corpo:
+    seguro = (ROOT / "source/creator/io/safewrite.d").read_text(encoding="utf-8")
+    if "incWriteFile(swapPath, data);\n    rename(swapPath, path);" not in seguro:
+        erros.append("incWriteFileSwapped mudou: tem de gravar o .swp inteiro e só depois trocar")
+    if "inWriteINPPuppet(" in corpo:
         erros.append("incSaveProject grava direto no projeto: morrer no meio estraga o original")
     return erros
 
@@ -353,15 +462,19 @@ def conferir() -> list[str]:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd")
-    for nome in ("matar", "disco-cheio"):
+    for nome in ("matar", "disco-cheio", "copias"):
         s = sub.add_parser(nome)
         s.add_argument("--out-dir", type=Path, required=True)
         s.add_argument("--modelo", type=Path, required=True)
         s.add_argument("--output", type=Path, required=True)
+        if nome == "copias":
+            s.add_argument("--modelo2", type=Path, required=True)
     a = ap.parse_args(argv)
     if a.cmd:
-        fn = matar if a.cmd == "matar" else disco_cheio
-        rel = fn(a.out_dir.resolve(), a.modelo.resolve())
+        if a.cmd == "copias":
+            rel = copias(a.out_dir.resolve(), a.modelo.resolve(), a.modelo2.resolve())
+        else:
+            rel = (matar if a.cmd == "matar" else disco_cheio)(a.out_dir.resolve(), a.modelo.resolve())
         a.output.parent.mkdir(parents=True, exist_ok=True)
         a.output.write_text(json.dumps(rel, ensure_ascii=True, indent=1) + "\n", encoding="utf-8")
         print(json.dumps({"resultado": rel["resultado"], "erros": rel["erros"]}, ensure_ascii=True, indent=1))

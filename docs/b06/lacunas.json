@@ -12,16 +12,16 @@
  "lacunas": [
   {
    "id": "sem-fsync",
-   "arquivo": "source/creator/package.d",
-   "trecho": "inWriteINPPuppet(incActivePuppet(), swapPath);\n        rename(swapPath, finalPath);",
+   "arquivo": "source/creator/io/safewrite.d",
+   "trecho": "incWriteFile(swapPath, data);\n    rename(swapPath, path);",
    "operacao": "Salvar grava num .swp e renomeia, mas sem esvaziar o cache do disco (fsync/FlushFileBuffers) antes de renomear: numa queda de energia o arquivo pode ficar vazio ou pela metade com o nome certo.",
    "prioridade": "alta",
    "proposta": "gravar o temporário, fsync do arquivo, renomear (MoveFileEx com WRITE_THROUGH no Windows; fsync da pasta no Linux)"
   },
   {
    "id": "sem-conferencia",
-   "arquivo": "source/creator/package.d",
-   "trecho": "rename(swapPath, finalPath);",
+   "arquivo": "source/creator/io/safewrite.d",
+   "trecho": "incWriteFile(swapPath, data);\n    rename(swapPath, path);",
    "operacao": "O arquivo novo substitui o antigo sem ser relido: um erro do gravador só aparece ao abrir de novo.",
    "prioridade": "alta",
    "proposta": "reler o temporário (cabeçalho, tamanho e carga do modelo) antes de trocar; guardar o anterior como .bak"
@@ -35,36 +35,29 @@
    "proposta": "nome temporário único e apagado no erro"
   },
   {
-   "id": "autosave-apaga-antes",
-   "arquivo": "source/creator/io/autosave.d",
-   "trecho": "while (entries.length >= fileLimit) {\n        std.file.remove(entries[0]);",
-   "operacao": "O autossalvamento apaga a cópia mais antiga antes de gravar a nova: se a gravação falhar, fica uma cópia a menos.",
-   "prioridade": "média",
-   "proposta": "apagar a mais antiga só depois de a nova gravar e conferir"
-  },
-  {
-   "id": "autosave-lock-sem-sucesso",
-   "arquivo": "source/creator/io/autosave.d",
-   "trecho": "incSaveProject(path, bakStampString());\n    incCreateLockfile(lockpath);",
-   "operacao": "O arquivo de trava (que avisa \"há autossalvamento mais novo\") é criado mesmo se o autossalvamento falhou.",
-   "prioridade": "média",
-   "proposta": "criar a trava só quando incSaveProject devolver true"
-  },
-  {
-   "id": "autosave-mensagem",
-   "arquivo": "source/creator/package.d",
-   "trecho": "incSetStatus(_(\"%s saved successfully.\").format(currProjectPath));",
-   "operacao": "O autossalvamento mostra \"projeto salvo\" com o caminho do projeto principal, que não foi salvo, e um erro do autossalvamento abre uma janela de erro no meio do trabalho.",
-   "prioridade": "baixa",
-   "proposta": "mensagem própria do autossalvamento; erro vai para a faixa de aviso (U07)"
-  },
-  {
    "id": "congela",
    "arquivo": "source/creator/package.d",
    "trecho": "incActivePuppet().populateTextureSlots();",
    "operacao": "Salvar e autossalvar rodam na mesma thread da interface: em modelo grande o editor congela durante a gravação.",
    "prioridade": "média",
    "proposta": "copiar o modelo em memória e gravar em segundo plano (medir na Q12)"
+  }
+ ],
+ "corrigidas": [
+  {
+   "id": "autosave-apaga-antes",
+   "operacao": "O autossalvamento apaga a cópia mais antiga antes de gravar a nova: se a gravação falhar, fica uma cópia a menos.",
+   "correcao": "incAutosaveProject (creator.io.autosave), 22/12/2026"
+  },
+  {
+   "id": "autosave-lock-sem-sucesso",
+   "operacao": "O arquivo de trava (que avisa \"há autossalvamento mais novo\") é criado mesmo se o autossalvamento falhou.",
+   "correcao": "incAutosaveProject (creator.io.autosave), 22/12/2026"
+  },
+  {
+   "id": "autosave-mensagem",
+   "operacao": "O autossalvamento mostra \"projeto salvo\" com o caminho do projeto principal, que não foi salvo, e um erro do autossalvamento abre uma janela de erro no meio do trabalho.",
+   "correcao": "incAutosaveProject (creator.io.autosave), 22/12/2026"
   }
  ]
 }

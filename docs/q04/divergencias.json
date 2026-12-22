@@ -40,10 +40,10 @@
    "origem": "A02 SAVE-01; commit ceec86f"
   },
   "source/creator/package.d": {
-   "sha256": "293bcb559a76665b7477b2b8798aefa5ef2307908160592a509d8fcb4541945e",
-   "linhas": 19,
-   "motivo": "incSaveProject devolve bool e só troca o caminho ativo e a lista de recentes depois de gravar de fato.",
-   "origem": "A02 SAVE-01; commit ceec86f"
+   "sha256": "e788b70bb4db357264870147b4d8edd561a53929e8713fd4267b8435c83a61c7",
+   "linhas": 36,
+   "motivo": "incSaveProject devolve bool e só troca o caminho ativo e a lista de recentes depois de gravar de fato. Abrir e importar conferem o modelo (modelcheck); salvar usa incWriteFileSwapped.",
+   "origem": "A02 SAVE-01; commit ceec86f; Pedido do dono em 22/12/2026; achados Q06 e Q10"
   },
   "source/creator/panels/tracking.d": {
    "sha256": "a5b479f4d808b735431dc1ffdf0de493ae7854ec8f7e9f0fe9cf9f6ef1bf1fa4",
@@ -56,6 +56,36 @@
    "linhas": 4,
    "motivo": "Modo de teste restaura osf_bind_ip e osf_bind_port antes de reiniciar o rastreador.",
    "origem": "A02 TRACK-01; commit ceec86f"
+  },
+  "source/creator/io/safewrite.d": {
+   "motivo": "Módulo novo: gravação que sempre fecha o arquivo e troca .swp -> projeto só quando deu certo.",
+   "origem": "Pedido do dono em 22/12/2026; achados Q06 e Q10",
+   "sha256": "340c3f0fcf186864e3053e97fecc9b2b6dd461d160607a206b3667f6b7763577",
+   "linhas": 27
+  },
+  "source/creator/io/modelcheck.d": {
+   "motivo": "Módulo novo: confere malhas e deformações ao abrir; recusa arquivo danificado e zera deformação de malha vazia.",
+   "origem": "Pedido do dono em 22/12/2026; achados Q06 e Q10",
+   "sha256": "05d40b7f4825964b2ea093c5bc962b26800b2ae07785c0b12455732ce620e0ed",
+   "linhas": 47
+  },
+  "source/creator/io/autosave.d": {
+   "motivo": "Cópias separadas pelo caminho completo, antiga apagada só depois da nova, restaurar a mais nova e sem cair quando não há cópia.",
+   "origem": "Pedido do dono em 22/12/2026; achados Q06 e Q10",
+   "sha256": "286198d0fd43ee80409ab2972e3642b816cfc06961b03b712cd33330e723d8c8",
+   "linhas": 91
+  },
+  "source/creator/windows/autosave.d": {
+   "motivo": "Botão Restaurar usa incRestoreAutosave.",
+   "origem": "Pedido do dono em 22/12/2026; achados Q06 e Q10",
+   "sha256": "6250f6d10a0ba0e1ff9064c9e839e4fc7a096a904bcc55fbad4550653b7d25b0",
+   "linhas": 5
+  },
+  "source/creator/io/inpexport.d": {
+   "motivo": "Exportação .inp grava por incWriteFileSwapped.",
+   "origem": "Pedido do dono em 22/12/2026; achados Q06 e Q10",
+   "sha256": "3afc79afbcba3ff1bca1f92c34e6a85e967205db5e4879e761d8855611787ed0",
+   "linhas": 5
   }
  }
 }

@@ -10,9 +10,14 @@ module creator.io.autosave;
 
 import creator.windows.autosave;
 import creator.core;
+import creator.io.safewrite;
 import creator;
+import creator.widgets.dialog : incDialog;
 import i18n;
 import inmath : clamp;
+
+import std.algorithm.comparison : max;
+import std.format : format;
 
 import std.file;
 import std.path;
@@ -23,6 +28,7 @@ import std.conv;
 private {
     StopWatch autosaveTimer;
     enum InProjectLockfile = "creator-project.lock";
+    enum InAutosaveOwnerFile = "project-path.txt";
 }
 
 public void startAutosaveTimer() {
@@ -134,32 +140,36 @@ void incCheckAutosave() {
 /**
     Save the project as a rolling backup.
     Doesn't overwrite the main save file.
+
+    Older backups are only removed, and the lockfile only created, once the new backup is
+    safely on disk. Returns whether the backup was written.
 */
-void incAutosaveProject(string path) {
-    string lockpath = path;
+bool incAutosaveProject(string path) {
+    try {
+        string backupDir = getAutosaveDir(path.stripExtension);
+        mkdirRecurse(backupDir);
+        incWriteAutosaveOwner(backupDir, path);
 
-    // We'll add the extension back later when we need it.
-    path = path.stripExtension;
+        // Leave off the .inx extension because it's added by incSaveProject,
+        // which also reports its own errors.
+        if (!incSaveProject(buildPath(backupDir, path.stripExtension.baseName), bakStampString())) return false;
 
-    string pathBaseName = path.baseName;
+        incCreateLockfile(path);
 
-    string backupDir = getAutosaveDir(path);
-    mkdirRecurse(backupDir);
-    path = buildPath(backupDir, pathBaseName);
+        auto entries = currentBackups(backupDir);
+        int fileLimit = max(1, incGetAutosaveFileLimit());
+        if (entries.length > fileLimit) {
+            foreach (entry; entries[0..$-fileLimit]) std.file.remove(entry);
+        }
 
-    auto entries = currentBackups(backupDir);
-    int fileLimit = incGetAutosaveFileLimit();
-    while (entries.length >= fileLimit) {
-        std.file.remove(entries[0]);
-        entries = currentBackups(backupDir);
+        // Prune autosave list
+        incPruneAutosaveList();
+        return true;
+    } catch (Exception ex) {
+        // A failing backup (full disk, locked file, ...) must never take the editor down.
+        incSetStatus(_("Autosave failed: %s").format(ex.msg));
+        return false;
     }
-
-    // Prune autosave list
-    incPruneAutosaveList();
-
-    // Leave off the .inx extension because it's added by incSaveProject.
-    incSaveProject(path, bakStampString());
-    incCreateLockfile(lockpath);
 }
 
 void incPruneAutosaveList() {
@@ -196,21 +206,74 @@ string bakStampString() {
 
 /**
     Finds the appropriate directory for storing autosaves that corresponds
-    to the given project.
+    to the given project (path without extension).
+
+    The directory depends on the full path, so that projects which share a
+    name but live in different folders never share their backups.
 */
 string getAutosaveDir(string projectPath) {
-    string pathBaseName = projectPath.baseName;
-    string autosaveDir = buildPath(incGetAppConfigPath(), "autosaves", pathBaseName);
-    return autosaveDir;
+    import std.digest : toHexString, LetterCase;
+    import std.digest.sha : sha256Of;
+
+    string fullPath = projectPath.absolutePath.buildNormalizedPath;
+    version(Windows) {
+        // Paths are case insensitive on Windows
+        import std.uni : toLower;
+        fullPath = fullPath.toLower;
+    }
+    string id = sha256Of(fullPath).toHexString!(LetterCase.lower)[0..12].idup;
+    return buildPath(incGetAppConfigPath(), "autosaves", projectPath.baseName ~ "-" ~ id);
 }
 
-auto currentBackups(string projectAutosaveDir) {
-    import std.algorithm;
-    import std.array;
+/**
+    Notes which project the backups belong to, for people looking through the folder.
+*/
+private void incWriteAutosaveOwner(string backupDir, string projectPath) {
+    string ownerFile = buildPath(backupDir, InAutosaveOwnerFile);
+    if (!ownerFile.exists) incWriteFile(ownerFile, cast(const(ubyte)[])projectPath.absolutePath);
+}
+
+/**
+    Gets the time a backup was made from the stamp in its name, -1 if it has none.
+*/
+private long backupStamp(string backupPath) {
+    import std.string : lastIndexOf;
+    string name = backupPath.baseName.stripExtension;
+    try {
+        return name[name.lastIndexOf('_')+1..$].to!long;
+    } catch (ConvException ex) {
+        return -1;
+    }
+}
+
+/**
+    Gets the backups in the given directory, from oldest to newest.
+*/
+string[] currentBackups(string projectAutosaveDir) {
+    import std.algorithm : filter, map, sort;
+    import std.array : array;
+    if (!projectAutosaveDir.exists) return null;
+
     auto entries = dirEntries(projectAutosaveDir, "*.inx", SpanMode.shallow)
         .filter!(a => a.isFile)
+        .map!(a => a.name)
+        .filter!(a => backupStamp(a) >= 0)
         .array;
+    entries.sort!((a, b) => backupStamp(a) < backupStamp(b));
     return entries;
+}
+
+/**
+    Opens the newest backup of the project.
+    Without any backup it says so and opens the project as it was last saved.
+*/
+bool incRestoreAutosave(string projectPath) {
+    auto entries = currentBackups(getAutosaveDir(projectPath.stripExtension));
+    if (entries.length == 0) {
+        incDialog(__("Restore Autosave"), _("No backup was found for this project. The last saved version was opened instead."));
+        return incOpenProject(projectPath, "");
+    }
+    return incOpenProject(projectPath, entries[$-1]);
 }
 
 /**
