@@ -333,6 +333,20 @@ void incAddChildWithHistory(Node n, Node to, string name=null) {
     incActivePuppet().rescanNodes();
 }
 
+/**
+    Copies the list of masks.
+
+    A mask is saved by the ID of its source. The IDs may have been regenerated after the node
+    was cut or copied, and with an old ID the mask would be gone when the project is opened again.
+*/
+private MaskBinding[] copyMasks(MaskBinding[] masks) {
+    auto copy = masks.dup;
+    foreach(ref mask; copy) {
+        if (mask.maskSrc !is null) mask.maskSrcUUID = mask.maskSrc.uuid;
+    }
+    return copy;
+}
+
 Node recursiveDuplicate(Node n){
     Node x;
     if (cast(Part) n) {
@@ -352,7 +366,7 @@ Node recursiveDuplicate(Node n){
         p.blendingMode = c.blendingMode;
         p.opacity = c.opacity;
         p.maskAlphaThreshold = c.maskAlphaThreshold;
-        p.masks = c.masks.dup;
+        p.masks = copyMasks(c.masks);
         x = p;
     } else if (cast(Composite) n) {
         //Do Composites hold any unique data?
@@ -363,7 +377,7 @@ Node recursiveDuplicate(Node n){
         p.blendingMode = c.blendingMode;
         p.opacity = c.opacity;
         p.threshold = c.threshold;
-        p.masks = c.masks.dup;
+        p.masks = copyMasks(c.masks);
         x = p;    
     } else if (cast(MeshGroup) n) {
         MeshGroup c = cast(MeshGroup)n;

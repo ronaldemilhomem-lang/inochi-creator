@@ -22,14 +22,14 @@
    "origem": "A02 VIDEO-01; commit 8c74d6f"
   },
   "source/creator/core/package.d": {
-   "sha256": "81deaa733c90d20f97f565d2d43c62592da6d01cdb42dd82e8f17a17c90567a3",
-   "linhas": 26,
+   "sha256": "e38268f33cb14d764f3df1f8bf567c0ee1f1795225eaf629fe51812ef319c950",
+   "linhas": 81,
    "motivo": "Pede OpenGL 3.3 core (mínimo dos shaders do SDK) e recusa contexto mais antigo com aviso próprio. Atalhos de desfazer/refazer não agem no projeto enquanto um campo de texto está em edição. Título da janela, ícone, logo do menu e desenho do Sobre em res/marca/. B02: Ctrl+Y também refaz. B03/B04: o arranjo padrão vem de core/workspace.d. B06: salvar roda em segundo plano; trocar de projeto e sair esperam a gravação.",
    "origem": "Pedido do dono em 22/12/2026; achados C01, F01 e Q11; lacunas da B05; B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026); B02; B04; B06"
   },
   "source/creator/utils/crashdump.d": {
-   "sha256": "b1532fa551b8988902fcaf959d00dc8118d638046740133d1c32cf70d4eddb37",
-   "linhas": 25,
+   "sha256": "45876e794b51919c397f5464d862e4b76f5c92e4d09581d5e6ba5c96ef585c4c",
+   "linhas": 32,
    "motivo": "UnsupportedOpenGLException: aviso claro sobre o driver no lugar da caixa de queda. Aviso de queda com o nome InochiVTuber.",
    "origem": "Pedido do dono em 22/12/2026; achados C01, F01 e Q11; B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
   },
@@ -76,8 +76,8 @@
    "origem": "A02 SAVE-01; commit ceec86f; B06"
   },
   "source/creator/package.d": {
-   "sha256": "966d4c29f9cbd231a0f9ff00e80a9cb96f0bff7cb5d4a5574ad7489a909c8d50",
-   "linhas": 49,
+   "sha256": "23917a90b3de7d5e101f5bd9f1b390fdaf7f5e611bac0614699ea35ca6220da0",
+   "linhas": 193,
    "motivo": "incSaveProject devolve bool e só troca o caminho ativo e a lista de recentes depois de gravar de fato. Abrir e importar conferem o modelo (modelcheck); salvar usa incWriteFileSwapped. Sangrar texturas trabalha em cópias e entra no histórico. B02: ações da animação em funções, para o menu usar; K e Shift+K criam e removem keyframe. B06: confere o modelo antes de salvar; a cópia automática tem mensagens próprias; salvar roda em segundo plano, e trocar de projeto e sair esperam a gravação.",
    "origem": "A02 SAVE-01; commit ceec86f; Pedido do dono em 22/12/2026; achados Q06 e Q10; lacunas da B05; B02; B06"
   },
@@ -130,8 +130,8 @@
    "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
   },
   "source/creator/actions/package.d": {
-   "sha256": "5d4fcd5c379584497b64acc352d663502c3cee46c88d677cc9cd2a559419da35",
-   "linhas": 1,
+   "sha256": "7a6e18e6b111f9a08cfd71cdfa4e5f106b06e841aff47e6237e9406ae1d6f828",
+   "linhas": 2,
    "motivo": "Importa nodeedit.d. Importa o módulo nodeclip.",
    "origem": "Pedido do dono em 22/12/2026; lacunas da B05; B02 (plano, fase B)"
   },
@@ -160,8 +160,8 @@
    "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
   },
   "source/creator/widgets/mainmenu.d": {
-   "sha256": "57041a284ec1543b53b998f4f8144247a90d2a8cd667da63826fe14f4df03ff0",
-   "linhas": 11,
+   "sha256": "5ec162af6014a0db29e35bae325cefa7aa1363e0f2382ffa12a6b5abd0f09692",
+   "linhas": 823,
    "motivo": "Ferramentas de textura e reparo desligadas durante a edição de malha, onde o histórico é outro. Menus do mapa docs/ui/menus.json (Arquivo, Editar, Ver, Modelo, Rig, Física, Animação, Exportar e Ajuda), com os atalhos lidos da tabela de menuitems.d. B04: submenu Área de Trabalho. B06: salvar roda em segundo plano; trocar de projeto e sair esperam a gravação.",
    "origem": "Pedido do dono em 22/12/2026; lacunas da B05; B02 (plano, fase B); B04; B06"
   },
@@ -178,9 +178,9 @@
    "origem": "Pedido do dono em 22/12/2026; lacunas da B05"
   },
   "source/creator/actions/node.d": {
-   "sha256": "d626d11a21548ad48f15dea88ed5cde5c03d6f197814cbc75ef063e4c0eb86b6",
-   "linhas": 4,
-   "motivo": "Mudanças de valor só se juntam no histórico quando são do mesmo valor; antes, mover dois nós em seguida virava um passo só. recursiveDuplicate copia malha, máscaras e lista de texturas em vez de dividir com o original, guarda o caminho de camada e a malha do MeshGroup e pula câmera; excluir vários nós soma as máscaras apagadas no mesmo grupo.",
+   "sha256": "8237234fa3f9262b21d1ee6227c5f5e61b05d9219ff305623bb208c37d23df2f",
+   "linhas": 39,
+   "motivo": "Mudanças de valor só se juntam no histórico quando são do mesmo valor; antes, mover dois nós em seguida virava um passo só. recursiveDuplicate copia malha, máscaras e lista de texturas em vez de dividir com o original, guarda o caminho de camada e a malha do MeshGroup e pula câmera; excluir vários nós soma as máscaras apagadas no mesmo grupo. A cópia usa o ID atual da origem de cada máscara, para não perder a máscara quando os IDs são regenerados entre copiar e colar.",
    "origem": "Pedido do dono em 22/12/2026 (falha do desfazer achada nas lacunas da B05); B02 (plano, fase B)"
   },
   "source/app.d": {
