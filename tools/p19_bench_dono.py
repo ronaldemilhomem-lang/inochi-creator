@@ -39,7 +39,7 @@ import urllib.request
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "tools"))
 sys.path.insert(0, str(HERE / "tools" / "p19"))
-VERSAO = 2
+VERSAO = 3
 NOME_SPOUT = "InochiVTuber"
 AQUECIMENTO_S = 60     # descartado: método das metas (60 s ou 10%, o maior)
 SESSAO_S = 600         # 10 min medidos por sessão
@@ -108,7 +108,9 @@ def gravar(rel: dict, saida: Path) -> str:
     deu certo fica no arquivo (marcado como parcial)."""
     texto = json.dumps(rel, ensure_ascii=False, indent=1)
     try:
-        Path(saida).write_text(texto, encoding="utf-8")
+        tmp = Path(saida).with_suffix(Path(saida).suffix + ".tmp")
+        tmp.write_text(texto, encoding="utf-8")
+        tmp.replace(saida)
     except OSError as exc:
         print(f"  (não consegui gravar {Path(saida).name}: {exc})", flush=True)
     return texto
@@ -137,9 +139,70 @@ def conferir_rastreio(py: Path, modelos_mp: Path, fonte: str, work: Path, segund
 
 def ler_json(p: Path) -> dict:
     try:
-        return json.loads(p.read_text(encoding="utf-8"))
+        objeto = json.loads(p.read_text(encoding="utf-8"))
+        return objeto if isinstance(objeto, dict) else {}
     except (OSError, ValueError):
         return {}
+
+
+def parar_processo(p):
+    if p.poll() is None:
+        if os.name == "nt":
+            # Only the children launched by this benchmark, including Windows venv redirector.
+            subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+        if p.poll() is None:
+            p.kill()
+    p.wait(timeout=10)
+
+
+def verificar_previa(s, exigir_gpu=True, segundos=None, camera=False):
+    from analise import numero
+    import math
+    minimo = max(10, math.ceil((segundos or 0) * 0.9))
+    r, e = s.get("rastreio") or {}, s.get("editor") or {}
+    faltou = list(s.get("faltou") or [])
+    if (not numero(r.get("fps"), 0.001) or r.get("parcial") or r.get("erro")
+            or not numero((r.get("ms_captura_ate_resultado") or {}).get("p95"), 0)):
+        faltou.append("FPS e latência do rastreamento")
+    if camera and (r.get("fonte") != "camera" or not numero((r.get("achou_pct") or {}).get("rosto"), 0.001, 100)):
+        faltou.append("webcam sem detecção de rosto")
+    if not numero(s.get("latencia_estimada_p95_ms"), 0):
+        faltou.append("latência estimada sem intervalo do editor ou rastreamento")
+    if not numero(e.get("fps"), 0.001) or e.get("passos_com_falha") or e.get("falhas_envio") != 0:
+        faltou.append("editor/Spout2")
+    if (e.get("spout") or {}).get("modo_cpu") is False:
+        faltou.append("Spout2 fora do modo CPU canônico")
+    if s.get("editor_rc") != 0 or s.get("rastreio_rc") != 0 or s.get("amostrador_rc") != 0:
+        faltou.append("processo terminou com erro")
+    cpu = s.get("cpu_pc_pct") or {}
+    if not numero(s.get("amostras"), minimo) or not numero(cpu.get("p95"), 0, 100) or not numero(cpu.get("n"), minimo):
+        faltou.append("amostras de CPU")
+    for nome in ("editor", "rastreio"):
+        proc = (s.get("processos") or {}).get(nome) or {}
+        if (not numero(proc.get("segundos_com_amostra"), minimo)
+                or not numero(proc.get("memoria_ws_mb_max"), 0.001)
+                or not numero((proc.get("cpu_pct_do_pc") or {}).get("p95"), 0)):
+            faltou.append("memória/CPU do " + nome)
+    gpu = s.get("gpu3d_pc_pct") or {}
+    if exigir_gpu and (not s.get("gpu_contadores") or not numero(gpu.get("p95"), 0, 100)
+                       or not numero(gpu.get("n"), minimo)):
+        faltou.append("contador GPU")
+    if not s.get("obs_aberto") and not (s.get("receptor") or {}).get("quadros_novos"):
+        faltou.append("receptor sem quadros")
+    return sorted(set(faltou))
+
+
+def iniciar_rastreio(py, modelos_mp, fonte, aquec, medir, w, log):
+    return subprocess.Popen([str(py), "-I", str(HERE / "tools" / "p19" / "rastreio.py"),
+                             "--modelos", str(modelos_mp), "--fonte", fonte,
+                             "--aquecimento", str(aquec), "--segundos", str(medir),
+                             "--saida", str(w / "rastreio.json")], cwd=w,
+                            stdout=subprocess.DEVNULL, stderr=log)
+
+
+def sem_progresso(agora, ultimo_sinal, mtime):
+    return agora - ultimo_sinal > (60 if mtime is None else 25)
 
 
 def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path, fonte: str, aquec: float, medir: float,
@@ -154,62 +217,123 @@ def sessao(n: int, app: Path, exe: str, py: Path, modelos_mp: Path, modelo: Path
                    encoding="utf-8")
     procs: dict[str, subprocess.Popen] = {}
     pids: dict[str, int] = {}
-    obs = tasklist_pid("obs64.exe")
-    if obs:
-        pids["obs"] = obs
-    else:
-        procs["receptor"] = subprocess.Popen([str(HERE / "p15" / "p15_receber.exe"), "--nome", NOME_SPOUT, "--livre",
-                                              "--segundos", str(aquec + medir + 60), "--saida", str(w / "receptor.json")],
-                                             cwd=HERE / "p15", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        pids["receptor"] = procs["receptor"].pid
-    t0 = time.monotonic()
-    procs["editor"] = subprocess.Popen([str(app / exe)], cwd=app, env=dict(env, INOCHI_CONFIG_PATH=str(config), IVT_AUTOMACAO=str(rot)),
-                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    pids["editor"] = procs["editor"].pid
-    # o rastreamento começa junto com o aquecimento do editor (o modelo já aberto)
-    while time.monotonic() - t0 < 300 and procs["editor"].poll() is None:
-        if any(p.get("acao") == "spout_fase" for p in ler_json(rel_ed).get("passos", [])):
-            break
-        time.sleep(0.5)
-    s_abrir = round(time.monotonic() - t0, 1)
-    procs["rastreio"] = subprocess.Popen([str(py), "-I", str(HERE / "tools" / "p19" / "rastreio.py"), "--modelos", str(modelos_mp),
-                                          "--fonte", fonte, "--aquecimento", str(aquec), "--segundos", str(medir),
-                                          "--saida", str(w / "rastreio.json")], cwd=w,
-                                         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, encoding="utf-8",
-                                         errors="replace")
-    pids["rastreio"] = procs["rastreio"].pid
-    time.sleep(aquec)
-    amostrador = subprocess.run([str(py), "-I", str(HERE / "tools" / "p19" / "amostrador.py"), "--pids",
-                                 ",".join(f"{k}={v}" for k, v in pids.items()), "--segundos", str(medir),
-                                 "--saida", str(w / "amostras.json")], capture_output=True, text=True, timeout=medir + 120)
+    log_r = None
     try:
-        _, err_r = procs["rastreio"].communicate(timeout=aquec + 120)
-    except subprocess.TimeoutExpired:
-        procs["rastreio"].kill()
-        _, err_r = procs["rastreio"].communicate()
-    try:
-        procs["editor"].wait(timeout=120)
-    except subprocess.TimeoutExpired:
-        procs["editor"].kill()
-    if "receptor" in procs:
+        obs = tasklist_pid("obs64.exe")
+        if obs:
+            pids["obs"] = obs
+        else:
+            procs["receptor"] = subprocess.Popen([str(HERE / "p15" / "p15_receber.exe"), "--nome", NOME_SPOUT, "--livre", "--limite-fps", "30",
+                                                  "--segundos", str(aquec + medir + 25), "--saida", str(w / "receptor.json")],
+                                                 cwd=HERE / "p15", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            pids["receptor"] = procs["receptor"].pid
+        t0 = time.monotonic()
+        procs["editor"] = subprocess.Popen([str(app / exe)], cwd=app, env=dict(env, INOCHI_CONFIG_PATH=str(config), IVT_AUTOMACAO=str(rot)),
+                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        pids["editor"] = procs["editor"].pid
+        # o rastreamento começa junto com o aquecimento do editor (o modelo já aberto)
+        while time.monotonic() - t0 < 300 and procs["editor"].poll() is None:
+            if any(p.get("acao") == "spout_fase" for p in ler_json(rel_ed).get("passos", [])):
+                break
+            time.sleep(0.5)
+        s_abrir = round(time.monotonic() - t0, 1)
+        log_r = (w / "rastreio.stderr").open("w", encoding="utf-8")
+        procs["rastreio"] = iniciar_rastreio(py, modelos_mp, fonte, aquec, medir, w, log_r)
+        pids["rastreio"] = procs["rastreio"].pid
+        # Drain native diagnostics to disk, never leave a pipe unread for eleven minutes.
+        # The progress file is written atomically by the actual worker, including its PID.
+        rp = w / "rastreio.json"
+        inicio_r = time.monotonic()
+        ultimo_sinal = inicio_r
+        mtime = None
+        erro_r = None
+        while time.monotonic() - inicio_r < aquec:
+            if procs["rastreio"].poll() is not None:
+                break
+            progresso = ler_json(rp)
+            if rp.exists():
+                novo = rp.stat().st_mtime_ns
+                if novo != mtime:
+                    mtime, ultimo_sinal = novo, time.monotonic()
+            if sem_progresso(time.monotonic(), ultimo_sinal, mtime):
+                erro_r = "rastreamento sem progresso durante aquecimento"
+                parar_processo(procs["rastreio"])
+                break
+            if progresso.get("pid_real"):
+                pids["rastreio"] = progresso["pid_real"]
+            time.sleep(0.2)
+        amostrador = subprocess.Popen([str(py), "-I", str(HERE / "tools" / "p19" / "amostrador.py"), "--pids",
+                                     ",".join(f"{k}={v}" for k, v in pids.items()), "--segundos", str(medir),
+                                     "--saida", str(w / "amostras.json")], stdout=subprocess.DEVNULL,
+                                    stderr=subprocess.DEVNULL)
+        procs["amostrador"] = amostrador
+        prazo = time.monotonic() + medir + 60
+        aviso = time.monotonic()
+        while amostrador.poll() is None or procs["rastreio"].poll() is None:
+            agora = time.monotonic()
+            if rp.exists():
+                novo = rp.stat().st_mtime_ns
+                if novo != mtime:
+                    mtime, ultimo_sinal = novo, agora
+            if procs["rastreio"].poll() is None and sem_progresso(agora, ultimo_sinal, mtime):
+                erro_r = "rastreamento sem progresso; watchdog encerrou o processo"
+                parar_processo(procs["rastreio"])
+            if procs["rastreio"].poll() is not None:
+                parcial_r = ler_json(rp)
+                if procs["rastreio"].returncode != 0 or parcial_r.get("parcial") or not parcial_r.get("fps"):
+                    erro_r = erro_r or parcial_r.get("erro") or "rastreamento terminou sem resultado final válido"
+                    # No need to keep an invalid session running for 10 min.
+                    for k in ("amostrador", "editor", "receptor"):
+                        if k in procs:
+                            parar_processo(procs[k])
+                    break
+            if agora > prazo:
+                erro_r = erro_r or "tempo limite da sessão excedido"
+                for k in ("rastreio", "amostrador"):
+                    parar_processo(procs[k])
+                break
+            if agora >= aviso:
+                progresso = ler_json(rp)
+                print(f"    andamento: {progresso.get('fase', 'iniciando')}, "
+                      f"{progresso.get('quadros', 0)} quadros de rastreamento", flush=True)
+                aviso = agora + 15
+            time.sleep(0.5)
+        log_r.close()
+        with (w / "rastreio.stderr").open("rb") as f:
+            f.seek(max(0, (w / "rastreio.stderr").stat().st_size - 4096))
+            err_r = f.read().decode("utf-8", errors="replace")
         try:
-            procs["receptor"].wait(timeout=90)
+            procs["editor"].wait(timeout=120)
         except subprocess.TimeoutExpired:
-            procs["receptor"].kill()
-    amostras = ler_json(w / "amostras.json")
-    rastreio = ler_json(w / "rastreio.json") or {"erro": (err_r or "")[-600:]}
-    passos = ler_json(rel_ed).get("passos", [])
-    out = analise.sessao(amostras, passos, rastreio, procs["editor"].returncode)
-    if out["rastreio"].get("fps") is None and err_r:
-        out["rastreio_stderr"] = err_r.strip()[-600:]
-    out.update({"s_ate_editor_pronto": s_abrir, "editor_rc": procs["editor"].returncode, "obs_aberto": bool(obs),
-                "amostrador_rc": amostrador.returncode})
-    if amostrador.returncode:
-        out["amostrador_erro"] = (amostrador.stderr or amostras.get("erro") or "")[-600:]
-    if "receptor" in procs:
-        rx = ler_json(w / "receptor.json")
-        out["receptor"] = {k: rx.get(k) for k in ("quadros_novos", "fps_recebido", "maior_intervalo_ms", "buracos_acima_de_100ms")}
-    return out
+            parar_processo(procs["editor"])
+        if "receptor" in procs:
+            try:
+                procs["receptor"].wait(timeout=45)
+            except subprocess.TimeoutExpired:
+                parar_processo(procs["receptor"])
+        amostras = ler_json(w / "amostras.json")
+        rastreio = ler_json(rp)
+        rc_r = procs["rastreio"].returncode
+        if erro_r or rc_r != 0 or not rastreio or rastreio.get("parcial") or (rastreio.get("segundos_medidos") or 0) < medir * 0.9:
+            rastreio.update({"parcial": True, "erro": erro_r or rastreio.get("erro") or
+                             f"rastreamento sem relatório final (rc={rc_r})"})
+        passos = ler_json(rel_ed).get("passos", [])
+        out = analise.sessao(amostras, passos, rastreio, procs["editor"].returncode)
+        if out["rastreio"].get("fps") is None and err_r:
+            out["rastreio_stderr"] = err_r.strip()[-600:]
+        out.update({"s_ate_editor_pronto": s_abrir, "editor_rc": procs["editor"].returncode, "obs_aberto": bool(obs),
+                    "amostrador_rc": amostrador.returncode, "rastreio_rc": rc_r})
+        if amostrador.returncode:
+            out["amostrador_erro"] = (amostras.get("erro") or "")[-600:]
+        if "receptor" in procs:
+            rx = ler_json(w / "receptor.json")
+            out["receptor"] = {k: rx.get(k) for k in ("quadros_novos", "fps_recebido", "limite_fps", "maior_intervalo_ms", "buracos_acima_de_100ms")}
+        return out
+    finally:
+        if log_r is not None and not log_r.closed:
+            log_r.close()
+        for proc in reversed(list(procs.values())):
+            parar_processo(proc)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -222,6 +346,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--mesa", action="store_true", help="só no CI: OpenGL por software")
     ap.add_argument("--modelo-oficial", type=Path, action="append", default=[], help="só no CI: Aka/Midori locais")
     ap.add_argument("--sem-ambiente", action="store_true", help="usa o Python atual (já com mediapipe e psutil)")
+    ap.add_argument("--somente-preflight", action="store_true", help="só diagnóstico curto; não repete aberturas nem sessões longas")
     ap.add_argument("--saida", default=str(HERE / "resultado-p19.json"))
     a = ap.parse_args(argv)
     if os.name != "nt":
@@ -241,8 +366,14 @@ def main(argv: list[str] | None = None) -> int:
     print("1/5 Lendo o hardware...", flush=True)
     rel["hardware"] = a06.hardware()
     print("2/5 Preparando o ambiente do rastreamento (só na primeira vez demora)...", flush=True)
-    saida = Path(a.saida)
+    saida = Path(a.saida).resolve()
+    if saida.exists():
+        print("Resultado anterior existente. Escolha outro arquivo com --saida.")
+        return 2
     rel["parcial"] = True
+    rel["tipo"] = "somente_preflight" if a.somente_preflight else "benchmark"
+    rel["receptor_limite_fps"] = 30
+    gravar(rel, saida)
     py, modelos_mp, rel["ambiente"] = ambiente(fontes, HERE / "ambiente", a.sem_ambiente)
     if rel["ambiente"].get("pip_rc"):
         print("  ATENÇÃO: a instalação do MediaPipe falhou. O rastreamento não vai medir. Erro:\n   ",
@@ -251,42 +382,50 @@ def main(argv: list[str] | None = None) -> int:
         if ok is not True:
             print(f"  ATENÇÃO: modelo {nome}: {ok if isinstance(ok, str) else 'SHA-256 diferente'}", flush=True)
     gravar(rel, saida)
+    if rel["ambiente"].get("pip_rc") or not all(v is True for v in rel["ambiente"]["modelos_sha256_ok"].values()):
+        print("Ambiente inválido. Diagnóstico interrompido antes das sessões.")
+        return 1
     with tempfile.TemporaryDirectory(prefix="ivt-p19-") as td:
         work = Path(td)
         oficiais, rel["avisos"] = a06.fetch_models(work, a.modelo_oficial)
         nomes = {m.name: m for m in oficiais}
-        print(f"3/5 Abrindo {', '.join(nomes) or 'os modelos de teste'} {a.aberturas} vezes cada. Não use o PC...", flush=True)
-        modelos = list(nomes.values()) or [HERE / "modelos" / "assimetrico-400.inx"]
-        common = ["--out-dir", str(HERE / "programa")] + (["--mesa"] if a.mesa else [])
-        opener.main(common + [x for m in modelos for x in ("--fixture", str(m))] +
-                    ["--repeat", str(a.aberturas), "--settle", "3", "--output", str(work / "aberturas.json")])
-        ab = ler_json(work / "aberturas.json")
-        rel["aberturas"] = {r.get("fixture"): {"abertas": f"{r.get('abertas')}/{r.get('repeticoes')}",
-                                               "s_ate_janela": r.get("tempo_ate_janela_s"), "pico_mib": r.get("pico_working_set_mib")}
-                            for r in ab.get("fixtures", []) if isinstance(r, dict)}
-        gravar(rel, saida)
         pesado = nomes.get("Midori.inx") or nomes.get("Aka.inx") or HERE / "modelos" / "assimetrico-400.inx"
         rel["modelo_ao_vivo"] = pesado.name
         app_info = opener.prepare_app(HERE / "programa", work, a.mesa)
         env = dict(os.environ)
         if a.mesa:
             env["GALLIUM_DRIVER"] = "llvmpipe"
-        print("  conferindo a câmera e o rastreamento (uns 20 s; fique na frente da câmera)...", flush=True)
-        rel["conferencia_rastreio"] = conferir_rastreio(py, modelos_mp, a.fonte, work)
-        c = rel["conferencia_rastreio"]
-        if c.get("fps") is not None:
-            print(f"    ok: {c['fps']} FPS, rosto em {(c.get('achou_pct') or {}).get('rosto')}% dos quadros", flush=True)
-        else:
-            print("    ATENÇÃO: o rastreamento não funcionou. Erro:\n    " + str(c.get("erro"))[-400:], flush=True)
-            print("    Se continuar, as sessões medem o editor, mas o rastreamento fica inconclusivo.", flush=True)
+        print("  Diagnóstico curto: editor, câmera, rastreamento, receptor e contadores juntos. "
+              "Fique diante da câmera (cerca de 1 minuto).", flush=True)
+        # Measure the idle machine with the same sampler to identify background load.
+        subprocess.run([str(py), "-I", str(HERE / "tools" / "p19" / "amostrador.py"),
+                        "--segundos", "5", "--saida", str(work / "baseline.json")], timeout=30)
+        base = analise.sessao(ler_json(work / "baseline.json"), [], {})
+        rel["baseline"] = {k: base.get(k) for k in ("amostras", "cpu_pc_pct", "gpu3d_pc_pct", "gpu_contadores")}
+        rel["preflight"] = sessao(0, work / "app", "inochi-creator-automacao.exe", py, modelos_mp,
+                                  pesado, a.fonte, 10, 25, env, work)
+        rel["preflight_faltou"] = verificar_previa(rel["preflight"], exigir_gpu=not a.mesa, segundos=25, camera=a.fonte.isdigit())
         gravar(rel, saida)
-        if c.get("fps") is None and not a.sem_pausas:
-            if input("    Continuar mesmo assim? (s/n) ").strip().lower() not in ("s", "sim"):
-                rel["interrompido"] = "dono parou depois da conferência do rastreamento"
-                gravar(rel, saida)
-                print("\nParado. O que já foi medido está em", saida.name, "- cole no chat.")
-                input("\nAperte Enter para fechar.")
-                return 1
+        if rel["preflight_faltou"]:
+            print("Diagnóstico falhou. Sessões longas não iniciadas.", rel["preflight_faltou"], flush=True)
+            return 1
+        if a.somente_preflight:
+            rel["tipo"] = "somente_preflight"
+            rel["fim"] = time.strftime("%Y-%m-%d %H:%M")
+            gravar(rel, saida)
+            print("Diagnóstico curto concluído; resultado parcial em", saida.name)
+            return 0
+        print(f"3/5 Abrindo {', '.join(nomes) or 'os modelos de teste'} {a.aberturas} vezes cada. Não use o PC...", flush=True)
+        modelos = list(nomes.values()) or [HERE / "modelos" / "assimetrico-400.inx"]
+        common = ["--out-dir", str(HERE / "programa")] + (["--mesa"] if a.mesa else [])
+        if not a.somente_preflight:
+            opener.main(common + [x for m in modelos for x in ("--fixture", str(m))] +
+                    ["--repeat", str(a.aberturas), "--settle", "3", "--output", str(work / "aberturas.json")])
+        ab = ler_json(work / "aberturas.json")
+        rel["aberturas"] = {r.get("fixture"): {"abertas": f"{r.get('abertas')}/{r.get('repeticoes')}",
+                                               "s_ate_janela": r.get("tempo_ate_janela_s"), "pico_mib": r.get("pico_working_set_mib")}
+                            for r in ab.get("fixtures", []) if isinstance(r, dict)}
+        gravar(rel, saida)
         if not a.sem_pausas:
             print("\n4/5 Agora vêm 3 sessões de 11 minutos, como numa live (uns 35 minutos no total).\n"
                   " - Deixe o notebook na tomada e feche jogos e vídeos.\n"
@@ -304,12 +443,20 @@ def main(argv: list[str] | None = None) -> int:
                 s = analise.sessao({}, [], {"erro": "sessão interrompida"})
                 s["erro_sessao"] = f"{exc.__class__.__name__}: {exc}"[:500]
                 s["faltou"] = ["sessão interrompida: " + s["erro_sessao"]]
+            s["faltou"] = verificar_previa(s, exigir_gpu=not a.mesa, segundos=medir, camera=a.fonte.isdigit())
             rel["sessoes"].append(s)
             print(f"    rastreamento {s['rastreio'].get('fps')} FPS, editor {s['editor'].get('fps')} FPS, "
                   f"CPU do PC p95 {(s.get('cpu_pc_pct') or {}).get('p95')}%", flush=True)
             for f in s.get("faltou", []):
                 print(f"    faltou: {f[:300]}", flush=True)
             gravar(rel, saida)
+            if s["faltou"]:
+                rel["combinado"] = analise.combinar(rel["sessoes"])
+                rel["faltou"] = [f"sessão {n}: {f}" for f in s["faltou"]]
+                rel["interrompido"] = "sessão incompleta; não repetir as restantes"
+                gravar(rel, saida)
+                print("Sessão incompleta. Resultados preservados; teste interrompido.")
+                return 1
         rel["app"] = app_info
     try:
         rel["combinado"] = analise.combinar(rel["sessoes"])
@@ -321,6 +468,8 @@ def main(argv: list[str] | None = None) -> int:
         rel["metas"] = {k: {"valor": None, "resultado": "inconclusiva", "erro": f"{exc.__class__.__name__}: {exc}"[:300]}
                         for k in ("M01_fps_rastreio", "M01_latencia_p95_ms", "M02_cpu_p95_minimo",
                                   "M03_memoria_editor_mb", "M03_crescimento_mb_h")}
+    if not a.fonte.isdigit() or a.escala != 1.0 or a.sessoes != 3 or a.mesa:
+        rel["metas"] = {k: dict(v, resultado="inconclusiva", motivo="ensaio reduzido, simulado ou sem webcam") for k, v in rel["metas"].items()}
     rel["faltou"] = [f"sessão {i}: {f}" for i, s in enumerate(rel["sessoes"], 1) for f in s.get("faltou", [])]
     gravar(rel, saida)
     print("\n5/5 Duas perguntas:", flush=True)

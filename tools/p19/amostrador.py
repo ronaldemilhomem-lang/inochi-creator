@@ -83,15 +83,25 @@ def gpu_por_pid(inst: dict[str, float], pids: dict, filtro: str = "") -> dict:
     conj = {r: ({p} if isinstance(p, int) else set(p)) for r, p in pids.items()}
     out = {r: 0.0 for r in conj}
     total = 0.0
+    motores = {}
+    por_rotulo = {r: {} for r in conj}
     for nome, v in inst.items():
         if filtro and filtro not in nome:
             continue
         total += v
+        motor = nome.split("_", 2)[-1]  # remove pid_<n>_, retain adapter and engine ID
+        motores[motor] = motores.get(motor, 0.0) + v
         partes = nome.split("_")
         pid = int(partes[1]) if len(partes) > 1 and partes[0] == "pid" and partes[1].isdigit() else None
         for r, ps in conj.items():
             if pid in ps:
                 out[r] += v
+                por_rotulo[r][motor] = por_rotulo[r].get(motor, 0.0) + v
+    if filtro and not motores:
+        return dict.fromkeys([*conj, "_pc"])
+    if filtro:  # busiest physical 3D engine, not the sum of different engines
+        out = {r: min(100.0, max(v.values(), default=0.0)) for r, v in por_rotulo.items()}
+        total = max(motores.values(), default=0.0)
     out["_pc"] = min(100.0, total)
     return out
 
@@ -154,9 +164,10 @@ def amostrar(pids: dict[str, int], segundos: float, intervalo: float = 1.0) -> d
             ok = False
             for x in arvore(p):
                 try:
+                    uso_cpu = x.cpu_percent(None)
                     with x.oneshot():
                         mi = x.memory_full_info() if platform.system() != "Windows" else x.memory_info()
-                        cpu += x.cpu_percent(None)
+                        cpu += uso_cpu
                         ws += mi.rss
                         priv += getattr(mi, "private", getattr(mi, "uss", 0))
                     pids_arvore.setdefault(r, set()).add(x.pid)
@@ -173,10 +184,13 @@ def amostrar(pids: dict[str, int], segundos: float, intervalo: float = 1.0) -> d
             v = pdh.ler()
             # todas as instâncias e o filtro aqui: o curinga parcial nem sempre vale no PDH
             g = gpu_por_pid(v.get("gpu3d", {}), pids_arvore, "engtype_3D")
-            a["gpu3d_pc"] = round(g.pop("_pc"), 1)
+            # Empty array means missing counter, not measured zero.
+            motor_valido = g["_pc"] is not None
+            total_gpu = g.pop("_pc")
+            a["gpu3d_pc"] = round(total_gpu, 1) if motor_valido else None
             for r in pids:
                 if a.get(r):
-                    a[r]["gpu3d"] = round(g.get(r, 0.0), 1)
+                    a[r]["gpu3d"] = round(g.get(r, 0.0), 1) if motor_valido else None
                     for k in ("gpu_dedicada", "gpu_compartilhada"):
                         a[r][k + "_mb"] = round(gpu_por_pid(v.get(k, {}), pids_arvore).get(r, 0.0) / 2 ** 20, 1)
         amostras.append(a)
