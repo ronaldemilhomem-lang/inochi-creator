@@ -56,6 +56,60 @@
    "linhas": 4,
    "motivo": "Modo de teste restaura osf_bind_ip e osf_bind_port antes de reiniciar o rastreador.",
    "origem": "A02 TRACK-01; commit ceec86f"
+  },
+  "source/app.d": {
+   "sha256": "9f8d0f79345e7a3973d3f8c2a737fc83b7a732ff49aca69680e831ce3fb84e72",
+   "linhas": 5,
+   "motivo": "Avisos de build nightly e demo com o nome InochiVTuber.",
+   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
+  },
+  "source/creator/config.d": {
+   "sha256": "f2ea1b295068862fcac7868d0d51b78e4b59c5fd33bf4ac4d7e7d4381218c9d8",
+   "linhas": 17,
+   "motivo": "Nome do programa (INC_APP_NAME), troca do nome nos textos traduzidos (incAppText), banner sem artista e sem links de doação do upstream.",
+   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
+  },
+  "source/creator/core/package.d": {
+   "sha256": "e2a8f22a546d20b4b9846f6e2ff7045d2e2f02505197c991379f20b399615859",
+   "linhas": 17,
+   "motivo": "Título da janela, ícone, logo do menu e desenho do Sobre em res/marca/.",
+   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
+  },
+  "source/creator/utils/crashdump.d": {
+   "sha256": "5cb06a62a3ba5e961daae43f748676aa11f01fc5b46d42dbfe54511ff97cbe99",
+   "linhas": 7,
+   "motivo": "Aviso de queda com o nome InochiVTuber.",
+   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
+  },
+  "source/creator/widgets/dialog.d": {
+   "sha256": "ed7d547fbb4c2d50bb131bf1fb7c5c437fb9b654d3774f544b5957bb76ce3cc9",
+   "linhas": 6,
+   "motivo": "Ícones dos avisos em res/marca/.",
+   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
+  },
+  "source/creator/windows/about.d": {
+   "sha256": "6e0a62d7c731d5a9e381577d45e1b62eac2df06ececc4fd4210f9faa1c7b5187",
+   "linhas": 4,
+   "motivo": "Nome InochiVTuber e crédito \"Based on Inochi Creator\".",
+   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
+  },
+  "source/creator/windows/autosave.d": {
+   "sha256": "2c3b4a9088f60799cafa3cec0cf7dc81078d70d71bdaffd2d15626044157d2fd",
+   "linhas": 3,
+   "motivo": "Texto de recuperação com o nome InochiVTuber.",
+   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
+  },
+  "source/creator/windows/settings.d": {
+   "sha256": "7d24b0d5c755a1a22c320d08c822c6fe8e3bf9e754476410b20c79912f900339",
+   "linhas": 3,
+   "motivo": "Aviso de reiniciar com o nome InochiVTuber.",
+   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
+  },
+  "source/creator/windows/welcome.d": {
+   "sha256": "1c13038d4eb54622b98541a4a10886563bd720cdcf070c12cc966ad629fc3864",
+   "linhas": 30,
+   "motivo": "Tela inicial com o banner e o logo de res/marca/, sem o nome da artista do banner antigo.",
+   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
   }
  }
 }

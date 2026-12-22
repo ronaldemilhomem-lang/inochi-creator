@@ -2327,6 +2327,10 @@ msgstr ""
 msgid "About"
 msgstr ""
 
+#: source/creator/windows/about.d:85
+msgid "Based on Inochi Creator, by the Inochi2D Project"
+msgstr ""
+
 #. Donate button
 #: source/creator/widgets/mainmenu.d:592 source/creator/widgets/mainmenu.d:615
 #: source/creator/windows/about.d:128

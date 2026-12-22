@@ -23,7 +23,7 @@ class OpenModelsTests(unittest.TestCase):
         self.assertEqual(a06.nearest_rank(list(range(1, 101)), 95), 95)
 
     def test_expected_title_uses_file_name(self):
-        self.assertEqual(a06.expected_title(Path("C:/x/Aka.inx")), "Inochi Creator - Aka.inx")
+        self.assertEqual(a06.expected_titles(Path("C:/x/Aka.inx")), ("InochiVTuber - Aka.inx", "Inochi Creator - Aka.inx"))
 
     def test_fixture_passes_only_with_all_opens_and_no_crash_dump(self):
         ok = a06.fixture_result("Aka.inx", [run(seconds=s) for s in (3, 1, 2, 5, 4)], 5)

@@ -79,8 +79,10 @@ protected:
             igSameLine(0, 8);
             if (igBeginChild("##LogoTextArea", ImVec2(0, -24))) {
 
-                incText("Inochi Creator");
+                incText(INC_APP_NAME);
                 incText(INC_VERSION);
+                igSameLine(0, 8);
+                incText(_("Based on Inochi Creator, by the Inochi2D Project"));
                 igSeparator();
                 igTextColored(ImVec4(0.5, 0.5, 0.5, 1), "I2D v. %s", (IN_VERSION~"\0").ptr);
                 igTextColored(ImVec4(0.5, 0.5, 0.5, 1), "imgui v. %s", igGetVersion());

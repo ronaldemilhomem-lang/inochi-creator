@@ -104,6 +104,19 @@ class InventoryTests(unittest.TestCase):
         self.assertTrue(any("hash divergente" in e for e in errors))
         self.assertTrue(any("res/new.png" in e for e in errors))
 
+    def test_marca_fora_do_build_nao_pode_ser_embutida(self):
+        marca = next(c for c in self.fixture.inventory["componentes"] if c["id"] == "marca")
+        marca.update(distribuido="nao", vinculo="nenhum", status="nao_distribuido")
+        self.fixture.save()
+        self.assertEqual(la.check(self.fixture.context())["errors"], [])
+        (self.fixture.root / "source/b.d").write_text('auto b = import("ui/brand.png");\n', encoding="utf-8")
+        rc = self.fixture.root / "build-aux/windows/app.rc"
+        rc.parent.mkdir(parents=True)
+        rc.write_text('IDI_ICON1 ICON "../../res/ui/brand.png"\n', encoding="utf-8")
+        errors = la.check(self.fixture.context())["errors"]
+        self.assertTrue(any("embutido via import()" in e for e in errors), errors)
+        self.assertTrue(any("é o ícone de app.rc" in e for e in errors), errors)
+
     def test_status_must_follow_policy(self):
         inventory = copy.deepcopy(self.fixture.inventory)
         inventory["componentes"][1]["licenca_concluida"] = "FTL"

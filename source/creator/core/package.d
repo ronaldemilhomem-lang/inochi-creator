@@ -12,6 +12,7 @@ import creator.panels;
 import creator.windows;
 import creator.utils.link;
 import creator;
+import creator.config : INC_APP_NAME;
 import creator.widgets.dialog;
 import creator.widgets.modal;
 import creator.backend.gl;
@@ -283,9 +284,9 @@ void incOpenWindow() {
     SDL_SetHint(SDL_HINT_IME_SHOW_UI, "1");
 
     version(InBranding) {
-        debug string WIN_TITLE = "Inochi Creator "~_("(Debug Mode)");
-        else string WIN_TITLE = "Inochi Creator "~INC_VERSION;
-    } else string WIN_TITLE = "Inochi Creator "~_("(Unsupported)");
+        debug string WIN_TITLE = INC_APP_NAME~" "~_("(Debug Mode)");
+        else string WIN_TITLE = INC_APP_NAME~" "~INC_VERSION;
+    } else string WIN_TITLE = INC_APP_NAME~" "~_("(Unsupported)");
     
     window = tryCreateWindow(WIN_TITLE, flags);
     
@@ -349,12 +350,12 @@ void incOpenWindow() {
     version (InBranding) {
 
         // Load image resources
-        tex = ShallowTexture(cast(ubyte[])import("logo.png"));
+        tex = ShallowTexture(cast(ubyte[])import("marca/logo.png"));
         inTexPremultiply(tex.data);
         incLogoI2D = new Texture(tex);
 
         // Load image resources
-        tex = ShallowTexture(cast(ubyte[])import("icon.png"));
+        tex = ShallowTexture(cast(ubyte[])import("marca/icon.png"));
         inTexPremultiply(tex.data);
         incLogo = new Texture(tex);
 
@@ -365,7 +366,7 @@ void incOpenWindow() {
             }
         }
 
-        tex = ShallowTexture(cast(ubyte[])import("ui/ui-ada.png"));
+        tex = ShallowTexture(cast(ubyte[])import("marca/ui-mascote.png"));
         inTexPremultiply(tex.data);
         incAda = new Texture(tex);
     }
@@ -867,6 +868,6 @@ void incHandleShortcuts() {
 }
 
 void incSetWindowTitle(string subtitle) {
-    if (subtitle.length > 0) SDL_SetWindowTitle(window, ("Inochi Creator - "~subtitle).toStringz);
-    else SDL_SetWindowTitle(window, "Inochi Creator");
+    if (subtitle.length > 0) SDL_SetWindowTitle(window, (INC_APP_NAME~" - "~subtitle).toStringz);
+    else SDL_SetWindowTitle(window, INC_APP_NAME);
 }

@@ -4,7 +4,7 @@
 For each fixture and repetition the tool uses a fresh work folder with a copy of the model and an
 isolated configuration (INOCHI_CONFIG_PATH with settings.json marking the quick setup as done, so
 the editor opens argv[1]). It starts the .exe, measures with a monotonic clock until the window
-title becomes "Inochi Creator - <file name>", keeps the editor running for --settle seconds,
+title becomes "InochiVTuber - <file name>" ("Inochi Creator - " in the upstream build), keeps the editor running for --settle seconds,
 records peak working set and private bytes, terminates it, and records new crash dumps and the
 files the editor created. Originals are hashed before and after and must not change.
 
@@ -28,7 +28,7 @@ import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-TITLE_PREFIX = "Inochi Creator - "
+APP_NAMES = ("InochiVTuber", "Inochi Creator")   # fork (B01) e upstream (Q04 abre os dois)
 SETTINGS = {"hasDoneQuickSetup": True, "KeepLayerFolder": "Ask"}
 MESA_URL = "https://github.com/pal1000/mesa-dist-win/releases/download/26.3.1/mesa3d-26.3.1-release-msvc.7z"
 MESA_SHA256 = "64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1"
@@ -54,8 +54,9 @@ def summarize(values: list[float]) -> dict:
             "min": min(values) if values else None, "max": max(values) if values else None}
 
 
-def expected_title(model: Path) -> str:
-    return TITLE_PREFIX + model.name
+def expected_titles(model: Path) -> tuple[str, ...]:
+    """Título da janela com o modelo aberto, no editor do fork e no do upstream."""
+    return tuple(f"{name} - {model.name}" for name in APP_NAMES)
 
 
 def fixture_result(name: str, runs: list[dict], repeat: int) -> dict:
@@ -169,7 +170,7 @@ def open_once(app: Path, model: Path, work: Path, timeout: float, settle: float)
     shutil.copy2(model, copy)
     env = dict(os.environ, INOCHI_CONFIG_PATH=str(config), GALLIUM_DRIVER="llvmpipe")
     before_dumps = _dumps()
-    want = expected_title(copy)
+    want = expected_titles(copy)
     start = time.perf_counter()
     process = subprocess.Popen([str(app / "inochi-creator.exe"), str(copy)], cwd=app, env=env,
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -183,7 +184,7 @@ def open_once(app: Path, model: Path, work: Path, timeout: float, settle: float)
             for title in titles:
                 if title not in result["titles_seen"]:
                     result["titles_seen"].append(title)
-            if want in titles:
+            if set(want) & set(titles):
                 result.update(state="opened", seconds_to_title=round(time.perf_counter() - start, 3))
                 break
             time.sleep(0.05)

@@ -250,7 +250,7 @@ def abrir_como_ela(destino: Path, staging: Path, copia: Path, cfg: Path | None, 
     _como_ela(f"{sr}\\System32\\cmd.exe", cmd.replace("'", "''"), esperar=False)
     rel: dict = {}
     pid, abriu, mods, titulos = None, None, [], []
-    want = opener.expected_title(copia)
+    want = opener.expected_titles(copia)
     try:
         while time.perf_counter() - t < timeout:
             novo = _pid_editor()
@@ -260,7 +260,7 @@ def abrir_como_ela(destino: Path, staging: Path, copia: Path, cfg: Path | None, 
             pid = novo if novo != antes else pid
             vistos = opener._window_titles(pid) if pid else []
             titulos += [x for x in vistos if x not in titulos]
-            if pid and any(want in x for x in vistos):
+            if pid and any(w in x for w in want for x in vistos):
                 abriu = round(time.perf_counter() - t, 2)
                 time.sleep(settle)
                 mods = _modulos(pid)

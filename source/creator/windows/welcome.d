@@ -109,7 +109,7 @@ protected:
                     igSetCursorPosY(origin.y+12);
                     igSetCursorPosX(origin.x+12);
                     igSetWindowFontScale(2);
-                        incTextBordered("Inochi Creator");
+                        incTextBordered(INC_APP_NAME);
                     igSetWindowFontScale(1);
                     igSetCursorPosX(origin.x+12);
                     incTextBordered(_("Unsupported"));
@@ -121,18 +121,20 @@ protected:
                 incTextShadowed(INC_VERSION);
                 
                 // Banner Artist Name
-                string artistString = INC_BANNER_ARTIST_NAME;
-                vsSize = incMeasureString(artistString);
-                igSetCursorPos(ImVec2(512-(vsSize.x+12), 200-(vsSize.y+8)));
-                incTextBordered(artistString);
+                static if (INC_BANNER_ARTIST_NAME.length > 0) {
+                    string artistString = INC_BANNER_ARTIST_NAME;
+                    vsSize = incMeasureString(artistString);
+                    igSetCursorPos(ImVec2(512-(vsSize.x+12), 200-(vsSize.y+8)));
+                    incTextBordered(artistString);
 
-                if (igIsItemHovered()) {
-                    igSetMouseCursor(ImGuiMouseCursor.Hand);
-                }
+                    if (igIsItemHovered()) {
+                        igSetMouseCursor(ImGuiMouseCursor.Hand);
+                    }
 
-                // Clicking artist link sends you to the artist's page
-                if (igIsItemClicked()) {
-                    incOpenLink(INC_BANNER_ARTIST_PAGE);
+                    // Clicking artist link sends you to the artist's page
+                    if (igIsItemClicked()) {
+                        incOpenLink(INC_BANNER_ARTIST_PAGE);
+                    }
                 }
             igPopStyleColor();
         } 
@@ -197,7 +199,7 @@ protected:
                                 igPushTextWrapPos(avail.x/1.15);
                                     incTextColored(
                                         ImVec4(0.8, 0.2, 0.2, 1), 
-                                        _("Inochi Creator needs to be restarted for some changes to take effect.")
+                                        incAppText(_("Inochi Creator needs to be restarted for some changes to take effect."))
                                     );
                                 igPopTextWrapPos();
                             }
@@ -345,14 +347,14 @@ protected:
 
 public:
     this() {
-        super(_("Inochi Creator Start"));
+        super(incAppText(_("Inochi Creator Start")));
 
-        auto bannerTex = ShallowTexture(cast(ubyte[])import("ui/banner.png"));
+        auto bannerTex = ShallowTexture(cast(ubyte[])import("marca/banner.png"));
         banner = new Texture(bannerTex);
         banner.setAnisotropy(1.5);
 
         version(InBranding) {
-            auto bannerLogoTex = ShallowTexture(cast(ubyte[])import("ui/banner-logo.png"));   
+            auto bannerLogoTex = ShallowTexture(cast(ubyte[])import("marca/banner-logo.png"));   
             inTexPremultiply(bannerLogoTex.data); 
             bannerLogo = new Texture(bannerLogoTex);
         }

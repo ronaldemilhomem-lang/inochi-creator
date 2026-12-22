@@ -15,17 +15,36 @@
 module creator.config;
 
 /**
+    Name of the application shown to the user (window title, welcome screen, About).
+
+    InochiVTuber B01: unofficial builds use their own name and artwork (res/marca/).
+*/
+enum INC_APP_NAME = "InochiVTuber";
+
+/**
+    Puts the application name in a translated text.
+
+    The translations keep the original msgids ("Inochi Creator ..."), so every language in tl/
+    still finds them.
+*/
+string incAppText(string text) {
+    import std.array : replace;
+    return text.replace("Inochi Creator", INC_APP_NAME);
+}
+
+/**
     Name of the artist for the included banner.
 
     If you change the banner you SHOULD change this.
+    Set to "" to show no artist (the banner in res/marca/ is made by tools/b01_marca.py).
 */
-enum INC_BANNER_ARTIST_NAME = "nighteden";
+enum INC_BANNER_ARTIST_NAME = "";
 
 /**
     Link to the artist's preferred social media,
     or art posting page.
 */
-enum INC_BANNER_ARTIST_PAGE = "https://mastodon.art/@nighteden";
+enum INC_BANNER_ARTIST_PAGE = "";
 
 /**
     URI for bug reports, for unofficial builds this SHOULD be changed.
@@ -68,7 +87,7 @@ enum INC_INFO_DISCORD_URI = "https://discord.com/invite/abnxwN6r9v";
 
     These are hardcoded, if you're forking the project set this to false.
 */
-enum INC_INFO_SHOW_DONATE_LINKS = true;
+enum INC_INFO_SHOW_DONATE_LINKS = false;
 
 
 // Runtime variable.

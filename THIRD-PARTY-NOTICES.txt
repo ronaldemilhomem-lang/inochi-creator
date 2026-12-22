@@ -169,6 +169,11 @@ docs/licencas/inventario.json; não edite à mão.
   Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera is a trademark of Bitstream, Inc.
   Textos: T28, T29
 
+* Logo, ícones e banner do InochiVTuber
+  Licença: BSD-2-Clause
+  InochiVTuber (desenho próprio, gerado por tools/b01_marca.py)
+  Textos: T01
+
 * Textura de grade
   Licença: BSD-2-Clause
   Copyright (c) 2020-2023, Inochi2D Project
