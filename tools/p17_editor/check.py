@@ -66,6 +66,78 @@ def check_raw(root, exe):
     return dict(shifted_raw_exact=True, texture_sha256=actual[0], implicit_alpha_cases=3)
 
 
+def zip_cases(root):
+    """Build independent 8-bit planes, including a stream crossing the input buffer."""
+    import random
+    import zlib
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests/p17"))
+    from test_preflight import make_layer, make_psd, pack
+
+    w, h = 149, 127
+    rng = random.Random(17)
+    planes = [rng.randbytes(w*h) for _ in range(5)]
+    record, _ = make_layer("ZIP", width=w, height=h, mask=True)
+
+    def encode(code, fault=None):
+        header = bytearray(record)
+        channels = []
+        for i, plane in enumerate(planes):
+            mode = code if code != -1 else (0, 3, 2, 0, 3)[i]
+            if mode == 3:
+                plane = bytes((v - plane[j-1]) % 256 if j % w else v for j, v in enumerate(plane))
+            payload = zlib.compress(plane) if mode else plane
+            if i == 4 and fault:
+                payload = fault(plane, payload)
+            channel = pack("H", mode) + payload
+            header[20+6*i:24+6*i] = pack("I", len(channel))
+            channels.append(channel)
+        return make_psd([(bytes(header), b"".join(channels))], width=w, height=h)
+
+    valid = {"control": encode(0), "zip": encode(2), "prediction": encode(3), "mixed": encode(-1)}
+    invalid = {
+        "truncated": encode(2, lambda p, c: c[:-1]),
+        "extra": encode(2, lambda p, c: c + b"x"),
+        "small": encode(2, lambda p, c: zlib.compress(p[:-1])),
+        "large": encode(3, lambda p, c: zlib.compress(p + b"x")),
+        "checksum": encode(3, lambda p, c: c[:-1] + bytes([c[-1] ^ 1])),
+    }
+    for name, data in {**valid, **invalid}.items():
+        (root/f"case-{name}.psd").write_bytes(data)
+    return valid, invalid
+
+
+def check_zip(root, exe):
+    valid, invalid = zip_cases(root)
+    steps = []
+    for name in [*valid, *invalid]:
+        steps.append(dict(acao="importar_psd", arquivo=str(root/f"case-{name}.psd"), aceitar=True, pastas=True))
+        if name in valid:
+            steps.append(dict(acao="salvar_como", arquivo=str(root/f"case-{name}.inx")))
+        else:
+            steps.append(dict(acao="estado"))
+    log = run_script(root/"app", exe, root/"zip-session", steps, 120, False)
+    print(json.dumps(log, ensure_ascii=False), flush=True)
+    rows = log["passos"]
+    if (not log["concluido"] or log["timeout"] or log["crashdumps"] or log["exit_code"] != 0
+            or len(rows) != len(steps) or any("excecao" in r for r in rows)):
+        raise RuntimeError("Sessão ZIP incompleta.")
+    control = texture_contents(root/"case-control.inx")[1]
+    if len(control) != 1 or None in control:
+        raise RuntimeError("Referência ZIP sem textura.")
+    for i, (name, data) in enumerate({**valid, **invalid}.items()):
+        row, after = rows[2*i:2*i+2]
+        if (root/f"case-{name}.psd").read_bytes() != data or not after["ok"]:
+            raise RuntimeError(f"Arquivo alterado ou etapa incompleta em {name}.")
+        if name in valid:
+            if not row["ok"] or texture_contents(root/f"case-{name}.inx")[1] != control:
+                raise RuntimeError(f"Textura divergente em {name}.")
+        elif (row["ok"] or not row["mesmo_projeto"] or not row["mesmo_modelo"]
+              or Path(after["projeto"]) != root/"case-mixed.inx"
+              or not any("ZIP" in msg for msg in row["dialogos"])):
+            raise RuntimeError(f"Falha ao recusar ZIP inválido em {name}.")
+    return dict(exact=list(valid)[1:], rejected=list(invalid), texture_sha256=control[0])
+
+
 def main():
     root = Path("build/native").resolve()
     exe = "inochi-creator-automacao.exe"
@@ -187,6 +259,7 @@ def main():
         raise RuntimeError("A cena direta divergiu da cópia de referência.")
     checks["reference_exact"] = True
     checks["raw"] = check_raw(root, exe)
+    checks["zip"] = check_zip(root, exe)
     from groups import check_groups
     checks["groups"] = check_groups(root, exe)
     log["comparacao"] = checks

@@ -349,29 +349,20 @@ private RasterMask readMask(ref File input, ref Layer layer, bool group) {
     auto mask = layer.layerMask[0];
     auto mw = cast(size_t)(mask.right - mask.left);
     auto mh = cast(size_t)(mask.bottom - mask.top);
-    auto coverage = new ubyte[mw * mh];
-    // Never pass channel -2 to the fixed four-pointer RGBA extractor.
+    auto coverage = new ubyte[mw * mh + 1];
+    // The mask has its own rectangle, independent of the RGB planes.
     ChannelInfo[] colors;
     foreach (ch; layer.channels) {
         if (ch.type != -2) {
             colors ~= ch;
             continue;
         }
-        input.seek(ch.fileOffset);
-        ubyte[2] code;
-        enforce(input.rawRead(code[]).length == 2 && code[0] == 0 && code[1] <= 1,
-                "Compressão de máscara incompatível.");
-        if (code[1] == 0) {
-            enforce(ch.dataLength == 2 + coverage.length &&
-                    input.rawRead(coverage).length == coverage.length, "Máscara RAW truncada.");
-        } else {
-            checkRLE(input, ch.dataLength - 2, mw, mh, coverage);
-        }
+        readPlane(input, ch, mw, mh, coverage);
     }
     layer.channels = colors;
     auto result = new RasterMask;
     result.rect = mask;
-    result.coverage = coverage;
+    result.coverage = coverage[0 .. mw * mh];
     result.group = group;
     if (group) result.opacity = layer.opacity;
     return result;
@@ -748,19 +739,79 @@ private bool checkLayers(ref File input, ref PSD doc, bool[] masks) {
             uint bit = 1u << (ch.type + 1);
             enforce(!(seen & bit), "Canal duplicado.");
             seen |= bit;
-            input.seek(ch.fileOffset);
-            ubyte[2] code;
-            enforce(input.rawRead(code[]).length == 2 && code[0] == 0 && code[1] <= 1,
-                    "Compressão incompatível. Use PSD sem compressão ou RLE.");
-            if (code[1] == 0)
-                enforce(ch.dataLength == 2 + w*h, "Tamanho de canal RAW inválido.");
-            else
-                checkRLE(input, ch.dataLength - 2, cast(size_t)w, cast(size_t)h);
         }
         enforce(maskChannel == masks[index], "Canal de máscara ausente.");
         enforce(seen == 14 || seen == 15, "Canais RGB incompletos.");
     }
     return applied;
+}
+
+// Decode only the declared payload. One spare output byte distinguishes an
+// exact fit (possibly with a split zlib trailer) from oversized output.
+private void readPlane(ref File input, ChannelInfo ch, size_t width, size_t height, ubyte[] buffer) {
+    import etc.c.zlib : z_stream, inflateInit, inflate, inflateEnd, Z_OK, Z_NO_FLUSH, Z_STREAM_END;
+
+    input.seek(ch.fileOffset);
+    ubyte[2] code;
+    enforce(input.rawRead(code[]).length == 2 && code[0] == 0 && code[1] <= 3,
+            "Compressão de canal PSD incompatível.");
+    size_t remaining = ch.dataLength - 2;
+    const pixels = width * height;
+    enforce(buffer.length == pixels + 1, "Tamanho inválido do plano PSD.");
+    if (code[1] == 0) {
+        enforce(remaining == pixels && input.rawRead(buffer[0 .. pixels]).length == pixels,
+                "Tamanho de canal RAW inválido.");
+        return;
+    }
+    if (code[1] == 1) {
+        checkRLE(input, remaining, width, height, buffer[0 .. pixels]);
+        return;
+    }
+
+    z_stream stream;
+    enforce(inflateInit(&stream) == Z_OK, "Falha ao iniciar descompressão ZIP.");
+    scope(exit) inflateEnd(&stream);
+    stream.next_out = buffer.ptr;
+    stream.avail_out = cast(uint)buffer.length;
+    ubyte[16384] chunk = void;
+    while (true) {
+        if (!stream.avail_in && remaining) {
+            size_t n = remaining < chunk.length ? remaining : chunk.length;
+            enforce(input.rawRead(chunk[0 .. n]).length == n, "Canal ZIP truncado.");
+            remaining -= n;
+            stream.next_in = chunk.ptr;
+            stream.avail_in = cast(uint)n;
+        }
+        const status = inflate(&stream, Z_NO_FLUSH);
+        enforce(stream.avail_out > 0, "Canal ZIP excede as dimensões declaradas.");
+        if (status == Z_STREAM_END) break;
+        enforce(status == Z_OK, "Canal ZIP inválido ou truncado.");
+    }
+    enforce(!remaining && !stream.avail_in && stream.avail_out == 1,
+            "Tamanho ou fim de canal ZIP inválido.");
+    if (code[1] == 3) {
+        // PSD 8-bit prediction is modulo 256 and restarts at every scanline.
+        foreach (y; 0 .. height) {
+            auto row = buffer[y * width .. (y + 1) * width];
+            foreach (x; 1 .. width) row[x] = cast(ubyte)(row[x] + row[x - 1]);
+        }
+    }
+}
+
+private void readPixels(ref File input, ref Layer layer) {
+    const w = cast(size_t)layer.width;
+    const h = cast(size_t)layer.height;
+    auto plane = new ubyte[w * h + 1];
+    auto rgba = new ubyte[w * h * 4];
+    // checkLayers requires RGB and readMask has separated channel -2.
+    if (layer.channels.length == 3)
+        for (size_t i = 3; i < rgba.length; i += 4) rgba[i] = 255;
+    foreach (ch; layer.channels) {
+        readPlane(input, ch, w, h, plane);
+        size_t slot = ch.type == -1 ? 3 : ch.type;
+        for (size_t i = slot, p = 0; i < rgba.length; i += 4, ++p) rgba[i] = plane[p];
+    }
+    layer.data = rgba;
 }
 
 private void checkRLE(ref File input, size_t length, size_t width, size_t height, ubyte[] decoded = null) {
@@ -1049,14 +1100,7 @@ bool incImportPSD(string file, IncPSDImportSettings settings = IncPSDImportSetti
                 }
             } else {
                 
-                // checkLayers requires RGB and readMask removes channel -2.
-                // psd-d 0.6.3 otherwise fills absent transparency with zero.
-                const bool implicitOpaque = layer.psdLayerRef.channels.length == 3;
-                layer.psdLayerRef.extractLayerImage();
-                if (implicitOpaque) {
-                    auto rgba = layer.psdLayerRef.data;
-                    for (size_t i = 3; i < rgba.length; i += 4) rgba[i] = 255;
-                }
+                readPixels(input, layer.psdLayerRef);
                 visits += cast(ulong)layer.psdLayerRef.width * layer.psdLayerRef.height *
                           (parents.length + (plane !is null ? 1 : 0));
                 enforce(visits <= 256_000_000, "Máscaras aninhadas excedem o limite de processamento.");
