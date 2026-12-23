@@ -4,7 +4,7 @@ namespace VozCore.App;
 
 /// <summary>
 /// Sem uma placa de vídeo de verdade, o Windows imita uma no processador, e isso gasta
-/// quase o triplo do desenho por software que o próprio WPF faz (medido na etapa 9).
+/// mais que o dobro do desenho por software que o próprio WPF faz (medido na etapa 9).
 /// </summary>
 internal static partial class PlacaDeVideo
 {

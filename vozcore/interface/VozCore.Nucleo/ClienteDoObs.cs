@@ -180,7 +180,7 @@ public sealed class ClienteDoObs : IDestino, IDisposable
     /// <exception cref="ErroDoObsException">Sem conexão, ou o OBS recusou.</exception>
     public async Task<JsonObject> Pedir(string tipo, JsonObject? dados = null)
     {
-        if (_conexao is not { } conexao || Estado != EstadoDoObs.Conectado) throw new ErroDoObsException("O OBS não está conectado.");
+        if (_conexao is not { } conexao) throw new ErroDoObsException("O OBS não está conectado.");
         var id = Interlocked.Increment(ref _proximo).ToString(CultureInfo.InvariantCulture);
         var resposta = _pedidos[id] = new(TaskCreationOptions.RunContinuationsAsynchronously);
         try
@@ -257,9 +257,8 @@ public sealed class ClienteDoObs : IDestino, IDisposable
                     await Identificar(conexao, senha, limite.Token);
                 }
                 _conexao = conexao;
-                Estado = EstadoDoObs.Conectado;
                 espera = 1;
-                _ = Tentar(async () => Versao = (string?)(await Pedir("GetVersion"))["obsVersion"] ?? "");
+                _ = Apresentar(conexao);
                 while (await Receber(conexao, parar) is { } m)
                 {
                     if ((int?)m["op"] == 7 && m["d"] is JsonObject d && _pedidos.TryGetValue((string?)d["requestId"] ?? "", out var dono))
@@ -279,6 +278,29 @@ public sealed class ClienteDoObs : IDestino, IDisposable
             // Com a senha errada, insistir só enche o registro do OBS.
             await Task.Delay(TimeSpan.FromSeconds(Estado == EstadoDoObs.SenhaErrada ? 15 : espera), parar).ContinueWith(_ => { }, TaskScheduler.Default);
             espera = Math.Min(espera * 1.5, 10);
+        }
+    }
+
+    /// <summary>
+    /// O OBS aceita a conexão antes de terminar de abrir e, até lá, recusa todos os
+    /// pedidos. Só conta como conectado quando responde ao primeiro.
+    /// </summary>
+    private async Task Apresentar(ClientWebSocket conexao)
+    {
+        while (ReferenceEquals(_conexao, conexao))
+        {
+            try
+            {
+                var versao = (string?)(await Pedir("GetVersion"))["obsVersion"] ?? "";
+                if (!ReferenceEquals(_conexao, conexao)) return;
+                Versao = versao;
+                Estado = EstadoDoObs.Conectado;
+                return;
+            }
+            catch (ErroDoObsException)
+            {
+                await Task.Delay(300);
+            }
         }
     }
 

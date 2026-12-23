@@ -148,7 +148,6 @@ jobs:
           path: pacotes/
           retention-days: 14
       - name: Instalar um microfone virtual
-        if: matrix.os == 'windows-2022'
         run: |
           # VB-CABLE, só nesta máquina de teste: o que toca na saída de som chega ao microfone.
           $zip = "$env:RUNNER_TEMP\cabo.zip"
@@ -161,8 +160,8 @@ jobs:
           $loja = [Security.Cryptography.X509Certificates.X509Store]::new('TrustedPublisher', 'LocalMachine')
           $loja.Open('ReadWrite'); $loja.Add($assinatura.SignerCertificate); $loja.Close()
           Get-Service *audio* | Format-Table Name, Status, StartType
-          Set-Service audiosrc -StartupType Automatic
-          Start-Service audiosrc
+          Set-Service audiosrv -StartupType Automatic
+          Start-Service audiosrv
           $p = Start-Process "$env:RUNNER_TEMP\cabo\VBCABLE_Setup_x64.exe" -ArgumentList '-i', '-h' -PassThru
           if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'A instalação do cabo virtual não terminou.' }
           $chave = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy'
@@ -171,7 +170,6 @@ jobs:
           Start-Sleep 5
           Get-PnpDevice -Class MEDIA, AudioEndpoint | Format-Table Status, Class, FriendlyName, InstanceId -AutoSize | Out-String -Width 200
       - name: Capturar pelo WASAPI, desligar o microfone e ligar de novo
-        if: matrix.os == 'windows-2022'
         run: |
           # Desliga só a entrada do cabo, como quem tira o microfone da tomada.
           $id = (Get-PnpDevice -Class AudioEndpoint | Where-Object FriendlyName -like 'CABLE Output*').InstanceId

@@ -94,6 +94,8 @@ public class TestesDoObs
         private readonly HttpListener _escuta = new();
         public readonly List<JsonNode> Pedidos = [];
         public WebSocket? Conexao;
+        /// <summary>Quantos pedidos ainda recebem "não estou pronto", como no OBS abrindo.</summary>
+        public int Abrindo = 2;
         public int Porta { get; }
 
         public ObsDeMentira(int porta)
@@ -142,13 +144,14 @@ public class TestesDoObs
                 {
                     lock (Pedidos) Pedidos.Add(m["d"]!);
                     var tipo = (string)m["d"]!["requestType"]!;
-                    var existe = (string?)m["d"]!["requestData"]?["sceneName"] != "Nenhuma";
+                    var pronto = Interlocked.Decrement(ref Abrindo) < 0;
+                    var existe = pronto && (string?)m["d"]!["requestData"]?["sceneName"] != "Nenhuma";
                     var dados = tipo switch
                     {
                         "GetVersion" => """{"obsVersion":"99.0"}""", "GetSceneItemId" => """{"sceneItemId":7}""",
                         "GetSceneItemEnabled" => """{"sceneItemEnabled":true}""", _ => "{}",
                     };
-                    await Enviar(c, $$$"""{"op":7,"d":{"requestType":"{{{tipo}}}","requestId":"{{{m["d"]!["requestId"]}}}","requestStatus":{"result":{{{(existe ? "true" : "false")}}},"code":{{{(existe ? 100 : 600)}}}},"responseData":{{{dados}}}}}""");
+                    await Enviar(c, $$$"""{"op":7,"d":{"requestType":"{{{tipo}}}","requestId":"{{{m["d"]!["requestId"]}}}","requestStatus":{"result":{{{(existe ? "true" : "false")}}},"code":{{{(existe ? 100 : pronto ? 600 : 207)}}}},"responseData":{{{dados}}}}}""");
                 }
             }
             catch (WebSocketException) { }

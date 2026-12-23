@@ -313,20 +313,27 @@ Quase todo o consumo do programa é o desenho da tela inicial, no Windows Server
 
 | Modo | Processador | Memória |
 |---|---|---|
-| Minimizada, com a análise ligada | 1,8% de um núcleo | 148 MB |
-| Leve | 22,6% de um núcleo | 156 MB |
-| Completo | 65,8% de um núcleo | 155 MB |
-| Completo, 60 desenhos por segundo | 97,4% de um núcleo | 156 MB |
+| Minimizada, com a análise ligada | 1,0% de um núcleo | 135 MB |
+| Leve | 5,5% de um núcleo | 142 MB |
+| Completo | 16,9% de um núcleo | 132 MB |
+| Completo, 60 desenhos por segundo | 28,1% de um núcleo | 131 MB |
+| Completo, como era antes | 35,9% de um núcleo | 145 MB |
 
+- Sem placa de vídeo, o Windows imita uma no processador, e isso gastava mais do que o desenho por software do WPF. O programa agora reconhece esse caso e escolhe o desenho por software. Em outra execução, a diferença foi maior: de 55,6% para 19,5%.
 - O **modo leve** desenha 10 vezes por segundo e desliga o espectro da tela inicial. O reconhecimento e o OBS não mudam.
-- Os números da tela passaram a mudar 10 vezes por segundo, e o espectrograma é copiado em blocos. Isso reduziu a memória pedida por segundo de 2,5 para 2,1 MB, mas **não baixou o processador de forma clara**: de 9,0% para 8,1% em uma máquina e de 20,7% para 22,7% na outra.
+- Os números da tela passaram a mudar 10 vezes por segundo, e o espectrograma é copiado em blocos. Isso reduziu a memória pedida por segundo de 2,5 para 2,1 MB, mas, sozinho, **não baixou o processador de forma clara**.
 - Em um computador com vídeo integrado, o desenho fica com ele e o processador deve gastar menos. Isso ainda não foi medido.
 
 ### Estabilidade
 
 `VozCore.ProvaLonga` passa fala real pelo motor, pelo painel e pela conexão local, mais rápido que o tempo real, trocando uma palavra do vocabulário a cada frase.
 
-@LONGA@
+| Onde | Som | Perdas | Memória |
+|---|---|---|---|
+| Linux, 700 frases | 24 h | 0 de 8.640.327 quadros | de 564 para 565 MB, com as frases carregadas |
+| Windows Server 2025, 100 frases | 3 h | 0 de 1.080.319 quadros | de 96 para 91 MB |
+
+O maior tempo para 100 ms de som foi de 17 ms.
 
 ### Pendências
 

@@ -47,4 +47,3 @@ Em um computador mais fraco, escolha o **modo leve** em Configurações.
 - Sílabas e palavras curtas só são aceitas quando ditas sozinhas, e poucas passam.
 - Sotaques fora das gravações de treino, crianças, canto e ambientes barulhentos não foram avaliados.
 - O programa ainda não foi testado com leitor de tela.
-- Sem placa de vídeo, a tela inicial no modo completo usa cerca de dois terços de um núcleo do processador. No modo leve, cerca de um quarto.
