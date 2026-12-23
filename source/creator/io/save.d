@@ -28,7 +28,11 @@ bool incFileOpen() {
     return false;
 }
 
-bool incFileSave() {
+/**
+    Saves the project. Without `background` it returns true only after the file was written,
+    which is what has to happen before the project is closed.
+*/
+bool incFileSave(bool background = false) {
     incPopWelcomeWindow();
 
     // If a projeect path is set then the user has opened or saved
@@ -36,7 +40,7 @@ bool incFileSave() {
     if (incProjectPath.length > 0) {
         // TODO: do backups on every save?
 
-        return incSaveProject(incProjectPath);
+        return background ? incSaveStart(incProjectPath) : incSaveProject(incProjectPath);
     } else {
         const TFD_Filter[] filters = [
             { ["*.inx"], "Inochi Creator Project (*.inx)" }
@@ -44,7 +48,7 @@ bool incFileSave() {
 
         string file = incShowSaveDialog(filters, "", _("Save..."));
         if (file) {
-            return incSaveProject(file);
+            return background ? incSaveStart(file) : incSaveProject(file);
         }
     }
     return false;
@@ -58,7 +62,7 @@ void incFileSaveAs() {
 
     string fname = incProjectPath().length > 0 ? incProjectPath : "";
     string file = incShowSaveDialog(filters, fname, _("Save As..."));
-    if (file) incSaveProject(file);
+    if (file) incSaveStart(file);
 }
 
 string incGetSaveProjectOnClose() {
@@ -171,6 +175,10 @@ class CloseAskHandler : DialogHandler {
     }
 
     void start() {
+
+        // The error is already on the screen and the project stays open
+        if (!incSaveWait()) return;
+
         if (!incIsProjectModified()) {
             this.onClickNo();
             return;

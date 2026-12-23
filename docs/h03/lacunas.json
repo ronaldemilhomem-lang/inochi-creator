@@ -5,7 +5,7 @@
  "lacunas": [
   {
    "id": "salva-sem-validar",
-   "arquivo": "source/creator/package.d",
+   "arquivo": "source/creator/io/savejob.d",
    "trecho": "incCheckModelData(data);",
    "operacao": "Salvar grava o puppet como está, só com a estrutura do arquivo conferida (B06), sem conferir referências, pontos de eixo, grades de valores nem texturas. Um ponto de eixo repetido vira NaN na hora de animar; uma ligação para nó apagado vai para o arquivo e some no próximo abrir.",
    "prioridade": "alta",

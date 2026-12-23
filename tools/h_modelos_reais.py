@@ -14,11 +14,12 @@ SPDX-License-Identifier: BSD-2-Clause
 from __future__ import annotations
 
 from collections import Counter
-import faulthandler
 import json
 from pathlib import Path
 import sys
+import threading
 import time
+import traceback
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -35,6 +36,24 @@ def _t(nome, f, tempos):
     tempos[nome] = round(time.perf_counter() - t0, 2)
     print(f"  {nome}: {tempos[nome]} s", file=sys.stderr, flush=True)
     return r
+
+
+def mostrar_onde_esta(cada: float) -> None:
+    """Mostra a pilha do programa de tempos em tempos, para saber onde está quando demora.
+
+    O faulthandler.dump_traceback_later lê as pilhas sem o GIL, com o programa andando, e derrubou
+    o Python no CI (falha de segmentação, rodada 51206385689). Uma thread comum lê com o GIL.
+    """
+    principal = threading.main_thread().ident
+
+    def vigiar() -> None:
+        while True:
+            time.sleep(cada)
+            quadro = sys._current_frames().get(principal)
+            if quadro is not None:
+                print("  ainda rodando:\n" + "".join(traceback.format_stack(quadro)[-4:]), file=sys.stderr, flush=True)
+
+    threading.Thread(target=vigiar, daemon=True).start()
 
 
 def conferir(caminho: Path) -> dict:
@@ -63,7 +82,6 @@ def conferir(caminho: Path) -> dict:
          "h06": a["estado"], "h06_parou": a.get("parou"), "segundos": tempos}
     r["erros"] = []
     if a["estado"] == "falhou":
-        import traceback
         try:
             h6.h2.planejar(h6.camadas(puppet), h6.parametros(puppet), None)
         except Exception:  # noqa: BLE001 — só para mostrar onde
@@ -79,7 +97,7 @@ def conferir(caminho: Path) -> dict:
 
 def main(argv=None) -> int:
     args = sys.argv[1:] if argv is None else argv
-    faulthandler.dump_traceback_later(60, repeat=True)   # mostra onde está, se demorar
+    mostrar_onde_esta(60)
     rels = [conferir(Path(a)) for a in args]
     print(json.dumps(rels, ensure_ascii=True, indent=1))
     return 1 if any(r["erros"] for r in rels) else 0

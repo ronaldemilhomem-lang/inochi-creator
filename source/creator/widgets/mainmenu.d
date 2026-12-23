@@ -197,7 +197,7 @@ void exportPuppet() {
 void menuShortcuts() {
     if (incMenuShortcut!"arquivo.novo") incNewProjectAsk();
     if (incMenuShortcut!"arquivo.abrir") incFileOpen();
-    if (incMenuShortcut!"arquivo.salvar") incFileSave();
+    if (incMenuShortcut!"arquivo.salvar") incFileSave(true);
     if (incMenuShortcut!"arquivo.salvar_como") incFileSaveAs();
 
     // The others must not run while typing, nor behind another window.
@@ -261,7 +261,7 @@ void menuFile() {
     }
     igSeparator();
     if (incMenuEntry!"arquivo.salvar"()) {
-        incFileSave();
+        incFileSave(true);
     }
     if (incMenuEntry!"arquivo.salvar_como"()) {
         incFileSaveAs();

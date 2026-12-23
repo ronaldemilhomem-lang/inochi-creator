@@ -139,6 +139,7 @@ void incUpdate() {
     incAnimationUpdate();
     inUpdate();
 
+    incSaveUpdate();
     incCheckAutosave();
 
     // Begin IMGUI loop
