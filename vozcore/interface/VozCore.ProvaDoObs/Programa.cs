@@ -123,21 +123,24 @@ try
 {
     Conferir("conecta no OBS com senha", await Esperar(() => cliente.Versao.Length > 0, 60), cliente.Versao);
     if (falhas > 0) return 1;
-    // Logo ao abrir, o OBS ainda está carregando as cenas.
-    for (var i = 0; ; i++)
+    // Logo ao abrir, o OBS ainda carrega cenas e plugins e pode levar segundos para
+    // responder. A prova começa depois de três respostas seguidas em menos de 0,5 s.
+    var abertura = Stopwatch.StartNew();
+    for (var rapidas = 0; rapidas < 3 && abertura.Elapsed.TotalSeconds < 90;)
     {
+        var pedido = Stopwatch.StartNew();
         try
         {
-            await cliente.Pedir("CreateScene", new() { ["sceneName"] = CenaDaFala });
-            break;
+            await cliente.Cenas();
+            rapidas = pedido.ElapsedMilliseconds < 500 ? rapidas + 1 : 0;
         }
-        catch (ErroDoObsException erro) when (i < 30)
+        catch (ErroDoObsException)
         {
-            // Um pedido sem resposta pode ter sido feito mesmo assim.
-            if (erro.Message.Contains("601")) break;
-            await Task.Delay(500);
+            rapidas = 0;
         }
+        await Task.Delay(300);
     }
+    await cliente.Pedir("CreateScene", new() { ["sceneName"] = CenaDaFala });
     await cliente.Pedir("CreateScene", new() { ["sceneName"] = CenaDaPalavra });
     await cliente.Pedir("SetCurrentProgramScene", new() { ["sceneName"] = CenaDaFala });
     await cliente.Pedir("CreateInput", new() { ["sceneName"] = CenaDaFala, ["inputName"] = Fonte, ["inputKind"] = "vozcore_indicador" });

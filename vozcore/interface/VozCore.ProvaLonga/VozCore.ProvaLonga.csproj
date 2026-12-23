@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Passa muitas horas de fala pelo motor, sem esperar o tempo real. Não vai no aplicativo. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../VozCore.Nucleo/VozCore.Nucleo.csproj" />
+  </ItemGroup>
+</Project>

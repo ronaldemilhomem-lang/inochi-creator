@@ -23,7 +23,7 @@ jobs:
       matrix:
         os: [windows-2022, windows-2025]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         shell: pwsh
@@ -105,6 +105,44 @@ jobs:
           $codigo = $LASTEXITCODE
           if ($codigo) { Get-ChildItem "$obs\config\obs-studio\logs" | ForEach-Object { Get-Content $_.FullName -Encoding utf8 } }
           exit $codigo
+      - name: Instalar um microfone virtual
+        if: matrix.os == 'windows-2025'
+        run: |
+          # VB-CABLE, só nesta máquina de teste: o que toca na saída de som chega ao microfone.
+          $zip = "$env:RUNNER_TEMP\cabo.zip"
+          curl.exe -sSfL --retry 3 -o $zip https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack43.zip
+          if ($LASTEXITCODE) { exit 1 }
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '66fd0a4d9f4896ff41632b7e3d53892c085c4561f53e8ae8d0f0bc10eedd1cdd') { throw 'O arquivo do cabo virtual mudou.' }
+          Expand-Archive $zip "$env:RUNNER_TEMP\cabo"
+          $assinatura = Get-AuthenticodeSignature (Get-ChildItem "$env:RUNNER_TEMP\cabo\*win10*.cat", "$env:RUNNER_TEMP\cabo\*.cat" | Select-Object -First 1)
+          if ($assinatura.Status -ne 'Valid') { throw "Assinatura do cabo virtual: $($assinatura.Status)" }
+          $loja = [Security.Cryptography.X509Certificates.X509Store]::new('TrustedPublisher', 'LocalMachine')
+          $loja.Open('ReadWrite'); $loja.Add($assinatura.SignerCertificate); $loja.Close()
+          Set-Service audiosrc -StartupType Automatic
+          Start-Service audiosrc
+          $p = Start-Process "$env:RUNNER_TEMP\cabo\VBCABLE_Setup_x64.exe" -ArgumentList '-i', '-h' -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'A instalação do cabo virtual não terminou.' }
+          $chave = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy'
+          New-Item $chave -Force | Out-Null
+          New-ItemProperty $chave -Name LetAppsAccessMicrophone -Value 1 -PropertyType DWord -Force | Out-Null
+          Start-Sleep 5
+          Get-PnpDevice -Class MEDIA, AudioEndpoint | Format-Table Status, Class, FriendlyName, InstanceId -AutoSize | Out-String -Width 200
+      - name: Capturar pelo WASAPI, desligar o microfone e ligar de novo
+        if: matrix.os == 'windows-2025'
+        run: |
+          # Desliga só a entrada do cabo, como quem tira o microfone da tomada.
+          $id = (Get-PnpDevice -Class AudioEndpoint | Where-Object FriendlyName -like 'CABLE Output*').InstanceId
+          if (-not $id) { throw 'Não encontrei a entrada do cabo virtual.' }
+          Set-Content "$env:RUNNER_TEMP\desligar.ps1" "Disable-PnpDevice -InstanceId '$id' -Confirm:`$false"
+          Set-Content "$env:RUNNER_TEMP\ligar.ps1" "Enable-PnpDevice -InstanceId '$id' -Confirm:`$false"
+          vozcore/interface/VozCore.ProvaDoMicrofone/bin/Release/net10.0/VozCore.ProvaDoMicrofone.exe `
+            "$env:RUNNER_TEMP\corpus\LapsBM-M002\LapsBM_0036.wav" 3 `
+            "pwsh -NoProfile -File $env:RUNNER_TEMP\desligar.ps1" "pwsh -NoProfile -File $env:RUNNER_TEMP\ligar.ps1"
+      - name: Procurar vazamentos em 3 h de fala
+        shell: bash
+        run: |
+          vozcore/interface/VozCore.ProvaLonga/bin/Release/net10.0/VozCore.ProvaLonga.exe 3 \
+            vozcore/validacao/palavras_frequentes.txt $(ls "$RUNNER_TEMP"/corpus/*/*.wav | awk 'NR % 7 == 0')
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

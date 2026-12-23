@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using VozCore.Nucleo;
@@ -116,8 +117,12 @@ public partial class Aplicativo : Application
         var medidor = new Medidor();
         var linhas = new List<string> { $"{Environment.ProcessorCount} núcleos, aceleração gráfica nível {RenderCapability.Tier >> 16}" };
         foreach (var (nome, leve, ritmo, janelaAberta) in new[]
-            { ("minimizada", false, 30, false), ("leve", true, 10, true), ("completo", false, 30, true), ("completo, 60 desenhos", false, 60, true) })
         {
+            ("minimizada", false, 30, false), ("leve", true, 10, true), ("completo", false, 30, true),
+            ("completo, 60 desenhos", false, 60, true), ("completo, sem placa de vídeo", false, 30, true),
+        })
+        {
+            RenderOptions.ProcessRenderMode = nome.EndsWith("vídeo") ? RenderMode.SoftwareOnly : RenderMode.Default;
             janela.WindowState = janelaAberta ? WindowState.Normal : WindowState.Minimized;
             contexto.Mudar(antes with { ModoLeve = leve, AtualizacoesPorSegundo = ritmo });
             contexto.Sessao.Reproduzir(fala3);
@@ -130,7 +135,7 @@ public partial class Aplicativo : Application
                 + $"{(GC.GetTotalAllocatedBytes() - alocado) / 1e6 / Segundos:0.0} MB/s alocados");
             contexto.Sessao.Encerrar();
         }
-        janela.WindowState = WindowState.Normal;
+        RenderOptions.ProcessRenderMode = RenderMode.Default;
         contexto.Mudar(antes);
         return linhas;
     }
