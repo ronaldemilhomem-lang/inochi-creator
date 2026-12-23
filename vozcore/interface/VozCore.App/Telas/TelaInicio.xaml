@@ -2,6 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:VozCore.App">
+    <DockPanel>
+    <ContentControl x:Name="LugarDoObs" DockPanel.Dock="Right" Width="236" Margin="12,0,0,0" Focusable="False" />
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="1.1*" MinHeight="130" />
@@ -193,4 +195,5 @@
             </Border>
         </Grid>
     </Grid>
+    </DockPanel>
 </UserControl>

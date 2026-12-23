@@ -14,6 +14,7 @@ public sealed record Configuracao
     public float ConfiancaDasPalavras { get; init; } = 0.7f;
     public int AtualizacoesPorSegundo { get; init; } = 30;
     public long? Perfil { get; init; }
+    public OpcoesDoObs Obs { get; init; } = new();
 
     public static string LocalPadrao => Path.Combine(Path.GetDirectoryName(BancoDeVoz.LocalPadrao)!, "configuracao.json");
 
@@ -47,6 +48,11 @@ public sealed record Configuracao
         RigorDaVoz = Math.Clamp(RigorDaVoz, 0, 3),
         ConfiancaDosFonemas = Math.Clamp(ConfiancaDosFonemas, 0, 1),
         ConfiancaDasPalavras = Math.Clamp(ConfiancaDasPalavras, 0, 1),
+        Obs = (Obs ?? new()) with
+        {
+            Porta = Obs?.Porta is > 0 and < 65536 and var porta ? porta : 4455,
+            Acoes = [.. (Obs?.Acoes ?? []).Where(a => a is not null && Enum.IsDefined(a.Tipo))],
+        },
         AtualizacoesPorSegundo = Math.Clamp(AtualizacoesPorSegundo, 5, 60),
     };
 }

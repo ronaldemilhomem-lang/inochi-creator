@@ -39,6 +39,12 @@ public partial class TelaDiagnostico : UserControl, ITela
         Linha("Consumo", "Processador", $"{_medidor.CpuPorCento:0.0}%");
         Linha("Consumo", "Memória", $"{_medidor.MemoriaMb:0} MB");
         Linha("Consumo", "Desenhos da tela", $"{_contexto.Configuracao.AtualizacoesPorSegundo} por segundo");
+        Linha("OBS", "Programa", ObsInstalado.Achar() is { } obs ? $"versão {obs.Versao.ToString(3)}" : "não encontrado");
+        Linha("OBS", "Conexão local", Textos.ConexaoLocal(_contexto));
+        Linha("OBS", "Comandos", Textos.Comandos(_contexto.Obs));
+        Linha("OBS", "Comandos feitos", _contexto.Obs.AcoesFeitas.ToString());
+        // O texto do erro pode ter o nome de uma cena; o relatório não leva nomes.
+        Linha("OBS", "Último comando", _contexto.Obs.UltimoErro.Length > 0 ? "recusado" : "sem erro");
         Linha("Programa", "Versão", MotorVocal.Versao);
         Linha("Programa", "Windows", Environment.OSVersion.Version.ToString());
         Linha("Programa", ".NET", RuntimeInformation.FrameworkDescription);

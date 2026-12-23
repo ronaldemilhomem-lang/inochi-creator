@@ -1,4 +1,6 @@
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 using VozCore.Nucleo;
 
 namespace VozCore.App;
@@ -7,22 +9,29 @@ namespace VozCore.App;
 public sealed class Contexto : IDisposable
 {
     private readonly string _arquivoDaConfiguracao;
+    private readonly ProtecaoDoWindows _protecao = new();
+    private readonly Distribuidor _destinos;
 
     public Contexto(string? pasta)
     {
         pasta ??= Path.GetDirectoryName(BancoDeVoz.LocalPadrao)!;
         _arquivoDaConfiguracao = Path.Combine(pasta, "configuracao.json");
         Configuracao = Configuracao.Ler(_arquivoDaConfiguracao);
-        Banco = new BancoDeVoz(Path.Combine(pasta, "perfis.db"), new ProtecaoDoWindows());
+        Banco = new BancoDeVoz(Path.Combine(pasta, "perfis.db"), _protecao);
         try
         {
             Sessao = new SessaoDeVoz(Banco, Path.Combine(AppContext.BaseDirectory, "modelos", "pt-br.vzf"));
             Sessao.Aplicar(Configuracao);
             if (Banco.Perfis().FirstOrDefault(p => p.Id == Configuracao.Perfil) is { } perfil) Sessao.UsarPerfil(perfil);
+            _destinos = new Distribuidor([Servidor, Obs]);
+            Sessao.Leu += Publicar;
+            AplicarObs();
         }
         catch
         {
             Sessao?.Dispose();
+            Servidor.Dispose();
+            Obs.Dispose();
             Banco.Dispose();
             throw;
         }
@@ -31,6 +40,10 @@ public sealed class Contexto : IDisposable
     public Configuracao Configuracao { get; private set; }
     public BancoDeVoz Banco { get; }
     public SessaoDeVoz Sessao { get; }
+    public ServidorLocal Servidor { get; } = new();
+    public ClienteDoObs Obs { get; } = new();
+    /// <summary>Um erro que desligou o envio ao OBS até o programa ser aberto de novo.</summary>
+    public string? FalhaDoEnvio { get; private set; }
 
     /// <summary>O item que outra tela pediu para abrir no treinamento.</summary>
     public Item? ParaTreinar { get; set; }
@@ -42,10 +55,39 @@ public sealed class Contexto : IDisposable
     public void Mudar(Configuracao nova)
     {
         if (nova == Configuracao) return;
+        var obsMudou = nova.Obs != Configuracao.Obs;
         Configuracao = nova;
         Sessao.Aplicar(nova);
+        if (obsMudou) AplicarObs();
         nova.Guardar(_arquivoDaConfiguracao);
         ConfiguracaoMudou?.Invoke();
+    }
+
+    public void MudarObs(OpcoesDoObs opcoes) => Mudar(Configuracao with { Obs = opcoes });
+
+    public void GuardarSenhaDoObs(string senha) =>
+        MudarObs(Configuracao.Obs with { SenhaFechada = senha.Length == 0 ? null : _protecao.Fechar(Encoding.UTF8.GetBytes(senha)) });
+
+    private void AplicarObs()
+    {
+        var o = Configuracao.Obs;
+        var senha = "";
+        try
+        {
+            if (o.SenhaFechada is { } fechada) senha = Encoding.UTF8.GetString(_protecao.Abrir(fechada));
+        }
+        catch (CryptographicException)
+        {
+            // Configuração trazida de outro computador: a tela vai mostrar que a senha está errada.
+        }
+        Servidor.Aplicar(o);
+        Obs.Aplicar(o, senha);
+    }
+
+    private void Publicar(Leitura leitura)
+    {
+        _destinos.Publicar(leitura, out var falhas);
+        foreach (var (destino, erro) in falhas) FalhaDoEnvio = $"{destino}: {erro.Message}";
     }
 
     public async Task UsarPerfil(Perfil? perfil)
@@ -70,6 +112,8 @@ public sealed class Contexto : IDisposable
     public void Dispose()
     {
         Sessao.Dispose();
+        Servidor.Dispose();
+        Obs.Dispose();
         Banco.Dispose();
     }
 }
@@ -90,6 +134,30 @@ internal static class Textos
         EstadoDaCaptura.Abrindo => "Abrindo o microfone",
         EstadoDaCaptura.Reconectando => "Procurando o microfone",
         _ => "Analisando uma gravação",
+    };
+
+    public static string ConexaoLocal(Contexto c) => c.FalhaDoEnvio ?? c.Servidor.Erro ?? (!c.Servidor.Ligado ? "Desligada"
+        : c.Servidor.Clientes switch { 0 => "Esperando o OBS", 1 => "1 programa recebendo", var n => $"{n} programas recebendo" });
+
+    /// <summary>Para usar o texto no meio de uma frase.</summary>
+    public static string NoMeio(string t) => char.ToLower(t[0]) + t[1..];
+
+    public static string Comandos(ClienteDoObs c) => c.Estado switch
+    {
+        EstadoDoObs.Conectado => "Conectados",
+        EstadoDoObs.Procurando => "Procurando o OBS",
+        EstadoDoObs.SenhaErrada => "Senha errada",
+        _ => "Desligados",
+    };
+
+    public static string Acao(AcaoPorPalavra a) => a.Tipo switch
+    {
+        TipoDeAcao.TrocarCena => $"Trocar para a cena “{a.Cena}”",
+        TipoDeAcao.MostrarOuEsconder => $"Mostrar ou esconder “{a.Fonte}” na cena “{a.Cena}”",
+        TipoDeAcao.SilenciarOuAtivar => $"Silenciar ou ativar “{a.Fonte}”",
+        TipoDeAcao.IniciarGravacao => "Começar a gravar",
+        TipoDeAcao.PararGravacao => "Parar de gravar",
+        _ => "Salvar o replay",
     };
 
     public static string Tipo(TipoDeItem t) => t switch

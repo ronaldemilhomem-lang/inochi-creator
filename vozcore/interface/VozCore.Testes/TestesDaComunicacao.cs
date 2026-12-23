@@ -153,9 +153,9 @@ public class TestesDaComunicacao
     {
         var bom = new Destino(false);
         var distribuidor = new Distribuidor([new Destino(true), bom]);
-        distribuidor.Publicar(default, out var falhas);
+        distribuidor.Publicar(new Leitura([], [], []), out var falhas);
         Assert.Equal("ruim", Assert.Single(falhas).Destino);
-        distribuidor.Publicar(default, out falhas);
+        distribuidor.Publicar(new Leitura([], [], []), out falhas);
         Assert.Empty(falhas);
         Assert.Equal(2, bom.Recebidas);
     }
@@ -165,7 +165,7 @@ public class TestesDaComunicacao
         public int Recebidas { get; private set; }
         public string Nome => falha ? "ruim" : "bom";
 
-        public void Publicar(Quadro quadro)
+        public void Publicar(Leitura quadro)
         {
             if (falha) throw new IOException();
             Recebidas++;

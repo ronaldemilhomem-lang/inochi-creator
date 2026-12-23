@@ -85,19 +85,21 @@ public sealed class TestesDaSessao : IDisposable
         Assert.Equal(0, copia.Preenchidos);
     }
 
+    private static string Json(Configuracao c) => System.Text.Json.JsonSerializer.Serialize(c);
+
     [Fact]
     public void ConfiguracaoEstragadaVoltaAoPadrao()
     {
         var arquivo = Path.Combine(_pasta, "config", "configuracao.json");
-        Assert.Equal(new Configuracao(), Configuracao.Ler(arquivo));
-        var c = new Configuracao { Microfone = "x", SensibilidadeDb = 6, Perfil = 3 };
+        Assert.Equal(Json(new()), Json(Configuracao.Ler(arquivo)));
+        var c = new Configuracao { Microfone = "x", SensibilidadeDb = 6, Perfil = 3, Obs = new() { Acoes = [new(4, TipoDeAcao.TrocarCena, "Jogo")] } };
         c.Guardar(arquivo);
         c.Guardar(arquivo);
-        Assert.Equal(c, Configuracao.Ler(arquivo));
+        Assert.Equal(Json(c), Json(Configuracao.Ler(arquivo)));
         File.WriteAllText(arquivo, """{"SensibilidadeDb": 900, "AtualizacoesPorSegundo": 0, "Filtro": 77}""");
         Assert.Equal((40f, 5, Filtro.Graves), (Configuracao.Ler(arquivo).SensibilidadeDb,
             Configuracao.Ler(arquivo).AtualizacoesPorSegundo, Configuracao.Ler(arquivo).Filtro));
         File.WriteAllText(arquivo, "{");
-        Assert.Equal(new Configuracao(), Configuracao.Ler(arquivo));
+        Assert.Equal(Json(new()), Json(Configuracao.Ler(arquivo)));
     }
 }

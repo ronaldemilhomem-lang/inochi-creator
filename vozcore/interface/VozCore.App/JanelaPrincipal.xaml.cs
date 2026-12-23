@@ -30,7 +30,7 @@ public partial class JanelaPrincipal : Window
         Tela("Treinamento", "IconeTreinamento", () => new TelaTreinamento(_contexto, Abrir));
         Tela("Vocabulário", "IconeVocabulario", () => new TelaVocabulario(_contexto, Abrir));
         Tela("Perfis", "IconePerfis", () => new TelaPerfis(_contexto));
-        Tela("Integração OBS", "IconeObs", () => new TelaObs());
+        Tela("Integração OBS", "IconeObs", () => new TelaObs(_contexto));
         Tela("Configurações", "IconeConfiguracoes", () => new TelaConfiguracoes(_contexto));
         Tela("Diagnóstico", "IconeDiagnostico", () => new TelaDiagnostico(_contexto, _medidor));
         Tela("Sobre", "IconeSobre", () => new TelaSobre());

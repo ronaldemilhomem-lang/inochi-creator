@@ -10,6 +10,7 @@ public partial class TelaInicio : UserControl, ITela
 {
     private readonly Contexto _contexto;
     private readonly Action<string> _abrir;
+    private readonly PainelDoObs _obs;
     private long _palavrasMostradas = -1;
     private bool _pausado;
 
@@ -17,6 +18,9 @@ public partial class TelaInicio : UserControl, ITela
     {
         (_contexto, _abrir) = (contexto, abrir);
         InitializeComponent();
+        LugarDoObs.Content = _obs = new PainelDoObs(contexto, abrir);
+        // Em uma janela estreita, o OBS fica só na tela dele.
+        SizeChanged += (_, e) => LugarDoObs.Visibility = e.NewSize.Width >= 1000 ? Visibility.Visible : Visibility.Collapsed;
         _contexto.PerfilMudou += () => _palavrasMostradas = -1;
     }
 
@@ -41,6 +45,7 @@ public partial class TelaInicio : UserControl, ITela
         if (p.Preenchidos == 0) MostrarVazio();
         else MostrarMedidas(p, ligada);
         MostrarPalavras(p);
+        if (LugarDoObs.IsVisible) _obs.Atualizar(p);
     }
 
     private void MostrarVazio()

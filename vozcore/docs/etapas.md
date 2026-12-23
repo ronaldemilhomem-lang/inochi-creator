@@ -236,7 +236,7 @@ Segue a referência aprovada: tema escuro, detalhes roxos e navegação lateral.
 | Treinamento | Grava, confere e exclui amostras de sons, sílabas e palavras |
 | Vocabulário | Cadastra, edita e exclui sílabas e palavras, mostrando como cada uma soa |
 | Perfis | Cria, renomeia, exclui, importa e exporta; autorização para guardar gravações |
-| Integração OBS | Entra na etapa 8 |
+| Integração OBS | Ver a etapa 8 |
 | Configurações | Microfone, sensibilidade, limpeza do som, rigor, confiança mínima e ritmo do desenho |
 | Diagnóstico | Captura, perdas, tempo de resposta e consumo, com relatório para copiar |
 
