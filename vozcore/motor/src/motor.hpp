@@ -7,6 +7,7 @@
 #include "reamostrador.hpp"
 #include "reconhecedor.hpp"
 #include "tratamento.hpp"
+#include "voz.hpp"
 #include "vozcore/vozcore.h"
 
 #include <atomic>

@@ -1,8 +1,10 @@
 // Toca uma frase real na saída de som do Windows e a ouve de volta pela captura
 // WASAPI. Precisa de um cabo de áudio virtual, com a saída ligada ao microfone. Uso:
-//   VozCore.ProvaDoMicrofone <frase.wav> <minutos> [--desligar]
+//   VozCore.ProvaDoMicrofone <frase.wav> <minutos> [--desligar] [--formatos] [--apertado]
 // Com --desligar, desativa o microfone no Windows, como faz o painel de Som, e também
 // reinicia o serviço de áudio. Pede administrador: use só em uma máquina de teste.
+// Com --formatos, troca a taxa e os canais do microfone no Windows, com a captura ligada.
+// Com --apertado, prende o programa a um núcleo só, disputado por três contas pesadas.
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
@@ -12,7 +14,7 @@ using VozCore.Nucleo;
 
 if (args.Length < 2 || !OperatingSystem.IsWindows())
 {
-    Console.Error.WriteLine("Uso, só no Windows: VozCore.ProvaDoMicrofone <frase.wav> <minutos> [--desligar]");
+    Console.Error.WriteLine("Uso, só no Windows: VozCore.ProvaDoMicrofone <frase.wav> <minutos> [--desligar] [--formatos] [--apertado]");
     return 2;
 }
 Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -126,6 +128,38 @@ if (args.Contains("--desligar"))
     Conferir("depois disso, ainda ouve as três palavras", Todas(), ouviu);
 }
 
+if (args.Contains("--formatos"))
+{
+    var id = microfones[0].Id;
+    var aceitos = 0;
+    foreach (var (taxa, canais, bits) in new[] { (8000, 1, 16), (16000, 1, 16), (44100, 1, 16), (44100, 2, 24), (48000, 1, 16), (48000, 2, 24), (96000, 2, 24), (192000, 2, 24), (48000, 2, 16) })
+    {
+        var nome = $"{taxa} Hz, {canais} canal(is), {bits} bits";
+        if (PainelDeSom.Formatar(id, taxa, canais, bits) is var recusa && recusa != 0)
+        {
+            Console.WriteLine($"este aparelho não aceita: {nome} (0x{recusa:X8})");
+            continue;
+        }
+        aceitos++;
+        var trocou = await Esperar(() => Estado() is { Estado: EstadoDaCaptura.Ativa } e && e.TaxaHz == taxa && e.Canais == canais, 10);
+        Conferir($"acompanha a troca para {nome}", trocou is not null, $"em {trocou:0.0} s, {Estado().TaxaHz} Hz, {Estado().Canais} canais");
+        ouviu = await Falar();
+        // Em 8 kHz, como em fones Bluetooth antigos, falta metade dos sons agudos: só informa.
+        if (taxa < 16000) Console.WriteLine($"em {nome}: {ouviu}");
+        else Conferir($"ouve as três palavras em {nome}", Todas(), ouviu);
+    }
+    Conferir("o aparelho aceitou formatos diferentes", aceitos >= 3, $"{aceitos}");
+}
+
+using var parar = new CancellationTokenSource();
+if (args.Contains("--apertado"))
+{
+    Process.GetCurrentProcess().ProcessorAffinity = 1;
+    for (var i = 0; i < 3; i++)
+        new Thread(() => { while (!parar.IsCancellationRequested) Thread.SpinWait(1000); }) { IsBackground = true }.Start();
+    Console.WriteLine("daqui em diante, um núcleo só, disputado por três contas pesadas");
+}
+
 // Uso contínuo, com fala e pausas.
 var antes = (Estado().Descontinuidades, sessao.Perdas, Total: painel.Total);
 lock (trava) latencias.Clear();
@@ -154,6 +188,7 @@ Conferir($"{minutos:0.#} min seguidos sem perder som", erro is null && sessao.Pe
 Conferir("reconhecimento contínuo", completas >= frases * 0.9, $"{completas} de {frases} frases com as três palavras");
 Conferir("a memória não cresce", cresceu < 15, $"{cresceu:+0;-0} MB");
 if (l2.Length > 0) Console.WriteLine($"Do som no Windows ao fim da análise: mediana {l2[l2.Length / 2]:0.0} ms, 99% {l2[(int)(l2.Length * 0.99)]:0.0} ms, maior {l2[^1]:0.0} ms");
+parar.Cancel();
 sessao.Encerrar();
 Conferir("encerrar", !sessao.Ligada && erro is null, erro?.Message ?? "");
 return falhas == 0 ? 0 : 1;
@@ -179,22 +214,58 @@ internal static partial class Som
 /// </summary>
 internal static class PainelDeSom
 {
-    public static void Ativar(string id, bool ativo)
+    public static void Ativar(string id, bool ativo) => Marshal.ThrowExceptionForHR(Usar(p => p.SetEndpointVisibility(id, ativo ? 1 : 0)));
+
+    /// <returns>Zero se o aparelho aceitou.</returns>
+    public static int Formatar(string id, int taxa, int canais, int bits)
+    {
+        var inteiro = Formato(taxa, canais, bits, "00000001-0000-0010-8000-00aa00389b71");
+        var real = Formato(taxa, canais, 32, "00000003-0000-0010-8000-00aa00389b71");
+        return Usar(p => p.SetDeviceFormat(id, inteiro, real));
+    }
+
+    /// <summary>Um WAVEFORMATEXTENSIBLE.</summary>
+    private static byte[] Formato(int taxa, int canais, int bits, string tipo)
+    {
+        using var m = new MemoryStream();
+        using var w = new BinaryWriter(m);
+        var bloco = canais * bits / 8;
+        w.Write((ushort)0xFFFE);
+        w.Write((ushort)canais);
+        w.Write(taxa);
+        w.Write(taxa * bloco);
+        w.Write((ushort)bloco);
+        w.Write((ushort)bits);
+        w.Write((ushort)22);
+        w.Write((ushort)bits);
+        w.Write(canais == 1 ? 4 : 3); // centro, ou esquerda e direita
+        w.Write(new Guid(tipo).ToByteArray());
+        return m.ToArray();
+    }
+
+    private static int Usar(Func<IPolicyConfig, int> acao)
     {
         var classe = Type.GetTypeFromCLSID(new Guid("870AF99C-171D-4F9E-AF0D-E63DF40C2BC9"), true)!;
         var politica = (IPolicyConfig)Activator.CreateInstance(classe)!;
-        Marshal.ThrowExceptionForHR(politica.SetEndpointVisibility(id, ativo ? 1 : 0));
-        Marshal.ReleaseComObject(politica);
+        try
+        {
+            return acao(politica);
+        }
+        finally
+        {
+            Marshal.ReleaseComObject(politica);
+        }
     }
 
     [ComImport, Guid("F8679F50-850A-41CF-9C72-430F290290C8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IPolicyConfig
     {
-        // Só a última função interessa; as outras guardam o lugar delas.
+        // Só duas funções interessam; as outras guardam o lugar delas.
         void GetMixFormat();
         void GetDeviceFormat();
         void ResetDeviceFormat();
-        void SetDeviceFormat();
+        [PreserveSig]
+        int SetDeviceFormat([MarshalAs(UnmanagedType.LPWStr)] string id, byte[] doAparelho, byte[] daMistura);
         void GetProcessingPeriod();
         void SetProcessingPeriod();
         void GetShareMode();

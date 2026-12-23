@@ -1,12 +1,12 @@
 <UserControl x:Class="VozCore.App.Telas.TelaInicio"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" MinHeight="560"
              xmlns:l="clr-namespace:VozCore.App">
     <DockPanel>
     <ContentControl x:Name="LugarDoObs" DockPanel.Dock="Right" Width="236" Margin="12,0,0,0" Focusable="False" />
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="1.1*" MinHeight="130" />
+            <RowDefinition Height="1.1*" MinHeight="142" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -55,7 +55,9 @@
                 <Border Background="{StaticResource Fosso}" CornerRadius="8" Padding="4">
                     <Grid>
                         <l:GraficoDaOnda x:Name="Onda" />
-                        <TextBlock x:Name="Convite" Style="{StaticResource Fraco}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,10" />
+                        <Border x:Name="FundoDoConvite" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="8" Padding="8,4" CornerRadius="6" Background="#C0160A26">
+                            <TextBlock x:Name="Convite" MaxWidth="560" TextAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                        </Border>
                     </Grid>
                 </Border>
             </DockPanel>

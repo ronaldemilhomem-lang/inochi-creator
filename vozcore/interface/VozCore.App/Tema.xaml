@@ -138,10 +138,14 @@
                             BorderBrush="Transparent" Padding="12,10">
                         <StackPanel Orientation="Horizontal">
                             <l:Icone Desenho="{TemplateBinding Tag}" />
-                            <TextBlock Text="{TemplateBinding Content}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock x:Name="Nome" Text="{TemplateBinding Content}" Margin="12,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=StackPanel, AncestorLevel=2}}" Value="Estreito">
+                            <Setter TargetName="Nome" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="Corpo" Property="Padding" Value="12,7" />
+                        </DataTrigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Corpo" Property="Background" Value="#2A1548" />
                         </Trigger>

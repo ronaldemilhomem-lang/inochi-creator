@@ -14,28 +14,13 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 find_package(Threads REQUIRED)
 
-# --- WebRTC VAD (ver terceiros/webrtc_vad/ORIGEM.md) ---
-file(GLOB fontes_vad CONFIGURE_DEPENDS
-  terceiros/webrtc_vad/webrtc/common_audio/vad/*.c
-  terceiros/webrtc_vad/webrtc/common_audio/signal_processing/*.c)
-add_library(webrtc_vad STATIC ${fontes_vad})
-target_include_directories(webrtc_vad SYSTEM PUBLIC terceiros/webrtc_vad)
-target_compile_options(webrtc_vad PRIVATE $<IF:$<C_COMPILER_ID:MSVC>,/w,-w>)
-if(NOT WIN32)
-  # O código original desloca números negativos e, com som muito alto, conta com a
-  # volta do inteiro de 32 bits, como faz o MSVC. -fwrapv garante isso aqui.
-  target_compile_options(webrtc_vad PRIVATE -fno-sanitize=shift -fwrapv)
-  target_compile_definitions(webrtc_vad PRIVATE WEBRTC_POSIX)
-endif()
-target_link_libraries(webrtc_vad PRIVATE Threads::Threads)
-
 # --- Processamento, compartilhado pela DLL e pelos testes ---
 add_library(processamento STATIC
-  src/analise.cpp src/captura.cpp src/fft.cpp src/fonemas.cpp src/gravacao.cpp src/mfcc.cpp src/motor.cpp src/nivel.cpp src/palavras.cpp src/reamostrador.cpp src/reconhecedor.cpp src/tratamento.cpp
+  src/analise.cpp src/captura.cpp src/fft.cpp src/fonemas.cpp src/gravacao.cpp src/mfcc.cpp src/motor.cpp src/nivel.cpp src/palavras.cpp src/reamostrador.cpp src/reconhecedor.cpp src/tratamento.cpp src/voz.cpp
   $<IF:$<BOOL:${WIN32}>,src/captura_wasapi.cpp,src/captura_ausente.cpp>)
 target_include_directories(processamento PUBLIC include src)
 target_compile_definitions(processamento PUBLIC VOZCORE_EXPORTAR)
-target_link_libraries(processamento PUBLIC webrtc_vad Threads::Threads)
+target_link_libraries(processamento PUBLIC Threads::Threads)
 if(WIN32)
   target_link_libraries(processamento PUBLIC ole32 avrt propsys ksuser)
 endif()
@@ -59,6 +44,10 @@ target_link_libraries(desempenho_wav PRIVATE vozcore)
 add_executable(dados_treino ferramentas/dados_treino.cpp)
 target_link_libraries(dados_treino PRIVATE processamento)
 
+# --- Extrai as medidas do detector de voz, para treiná-lo ---
+add_executable(dados_voz ferramentas/dados_voz.cpp)
+target_link_libraries(dados_voz PRIVATE processamento)
+
 # --- Reconhece fonemas em arquivos WAV, para validar o modelo ---
 add_executable(fonemas_wav ferramentas/fonemas_wav.cpp)
 target_link_libraries(fonemas_wav PRIVATE processamento)
@@ -68,6 +57,10 @@ add_executable(palavras_wav ferramentas/palavras_wav.cpp)
 target_link_libraries(palavras_wav PRIVATE processamento)
 add_executable(gravacoes_wav ferramentas/gravacoes_wav.cpp)
 target_link_libraries(gravacoes_wav PRIVATE processamento)
+
+# --- Mede como separar amostras certas de erradas ---
+add_executable(amostras_wav ferramentas/amostras_wav.cpp)
+target_link_libraries(amostras_wav PRIVATE processamento)
 
 # --- Testes ---
 enable_testing()
@@ -85,7 +78,7 @@ add_executable(abi_c testes/abi_c.c)
 target_link_libraries(abi_c PRIVATE vozcore)
 add_test(NAME abi_c COMMAND abi_c)
 
-foreach(alvo processamento vozcore quadros_wav desempenho_wav dados_treino fonemas_wav palavras_wav gravacoes_wav testes_motor testes_api abi_c)
+foreach(alvo processamento vozcore quadros_wav desempenho_wav dados_treino dados_voz fonemas_wav palavras_wav gravacoes_wav amostras_wav testes_motor testes_api abi_c)
   if(MSVC)
     # C4324 só avisa do preenchimento que a fila pede de propósito com alignas.
     target_compile_options(${alvo} PRIVATE /W4 /WX /wd4324 /permissive- /utf-8)

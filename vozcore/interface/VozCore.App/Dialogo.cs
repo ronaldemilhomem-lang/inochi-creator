@@ -36,7 +36,7 @@ public sealed class Dialogo : Window
 
     public static void Avisar(Window? dono, string titulo, string texto) => new Dialogo(dono, titulo, texto, null, "Entendi", null).ShowDialog();
 
-    public static bool Confirmar(Window dono, string titulo, string texto, string sim) =>
+    public static bool Confirmar(Window? dono, string titulo, string texto, string sim) =>
         new Dialogo(dono, titulo, texto, null, sim, "Cancelar").ShowDialog() == true;
 
     /// <returns>Nulo se a pessoa cancelou.</returns>

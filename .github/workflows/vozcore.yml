@@ -24,7 +24,7 @@ jobs:
       matrix:
         os: [windows-2022, windows-2025]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     defaults:
       run:
         shell: pwsh
@@ -83,7 +83,7 @@ jobs:
         shell: bash
         run: |
           frases=$(ls "$RUNNER_TEMP"/corpus/*/*.wav | awk 'NR % 14 == 0')
-          for opcoes in "--palavras 0" "--palavras 30" "--palavras 200" "--filtro 2"; do
+          for opcoes in "--palavras 0" "--palavras 30" "--palavras 200" "--palavras 200 --amostras 10" "--filtro 2"; do
             vozcore/motor/build/Release/desempenho_wav.exe vozcore/modelos/pt-br.vzf vozcore/validacao/palavras_frequentes.txt $opcoes $frases
           done
       - name: Abrir todas as telas e reconhecer palavras na frase
@@ -96,16 +96,37 @@ jobs:
           if (-not $p.WaitForExit(150000)) { $p.Kill(); throw 'A janela não respondeu em 150 s.' }
           Get-Content telas/*.txt -Encoding utf8
           if ($p.ExitCode -ne 0) { throw "A janela terminou com o código $($p.ExitCode)." }
-      - name: Conferir a integração em um OBS Studio de verdade
+      - name: Gravar e transmitir por OBS Studio de verdade, em duas versões
         run: |
-          $obs = "$env:RUNNER_TEMP\obs"
-          New-Item -ItemType Directory -Force "$obs\plugins\vozcore-obs" | Out-Null
-          Copy-Item vozcore/obs/build/Release/vozcore-obs.dll "$obs\plugins\vozcore-obs\"
-          vozcore/interface/VozCore.ProvaDoObs/bin/Release/net10.0/VozCore.ProvaDoObs.exe `
-            "$obs\bin\64bit\obs64.exe" "$obs\config\obs-studio" "$env:RUNNER_TEMP\corpus\LapsBM-M002\LapsBM_0036.wav" telas/obs --portable
-          $codigo = $LASTEXITCODE
-          if ($codigo) { Get-ChildItem "$obs\config\obs-studio\logs" | ForEach-Object { Get-Content $_.FullName -Encoding utf8 } }
-          exit $codigo
+          # O ffmpeg recebe a transmissão nesta mesma máquina: nada vai para a internet.
+          "imageio-ffmpeg==0.8.2 --hash=sha256:c5d528e1daa9c17c71d7a600c31e1a0983ca739a20dd014159b2b7431b0b1ea7" | Set-Content "$env:RUNNER_TEMP\ffmpeg.txt"
+          python -m pip install --quiet --require-hashes --only-binary :all: --no-deps --target "$env:RUNNER_TEMP\ffmpeg" -r "$env:RUNNER_TEMP\ffmpeg.txt"
+          if ($LASTEXITCODE) { exit 1 }
+          $ffmpeg = (Get-Item "$env:RUNNER_TEMP\ffmpeg\imageio_ffmpeg\binaries\ffmpeg*.exe").FullName
+          $zip = "$env:RUNNER_TEMP\obs31.zip"
+          curl.exe -sSfL --retry 3 -o $zip https://github.com/obsproject/obs-studio/releases/download/31.1.2/OBS-Studio-31.1.2-Windows-x64.zip
+          if ($LASTEXITCODE) { exit 1 }
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '9513cd402936593a6a5500da5d2bd49e6cd04dce05509c7b7f48dd25c391d2d8') { throw 'O arquivo do OBS 31 mudou.' }
+          Expand-Archive $zip "$env:RUNNER_TEMP\obs31"
+          function Provar($obs, $pasta, $saida, $minutos) {
+            New-Item -ItemType Directory -Force "$obs\$pasta" | Out-Null
+            Copy-Item vozcore/obs/build/Release/vozcore-obs.dll "$obs\$pasta\"
+            $flv = "$env:RUNNER_TEMP\recebido.flv"
+            $r = Start-Process $ffmpeg -ArgumentList '-hide_banner', '-loglevel', 'warning', '-listen', '1', '-i', 'rtmp://127.0.0.1:1940/live/prova', '-c', 'copy', '-y', $flv -PassThru -NoNewWindow
+            vozcore/interface/VozCore.ProvaDoObs/bin/Release/net10.0/VozCore.ProvaDoObs.exe `
+              "$obs\bin\64bit\obs64.exe" "$obs\config\obs-studio" "$env:RUNNER_TEMP\corpus\LapsBM-M002\LapsBM_0036.wav" $saida `
+              --minutos $minutos --transmitir rtmp://127.0.0.1:1940/live --portable
+            $codigo = $LASTEXITCODE
+            if (-not $r.WaitForExit(15000)) { $r.Kill() }
+            if ($codigo) {
+              Get-ChildItem "$obs\config\obs-studio\logs" | ForEach-Object { Get-Content $_.FullName -Encoding utf8 }
+              throw "$saida terminou com o código $codigo."
+            }
+            if (-not (Test-Path $flv) -or (Get-Item $flv).Length -lt 100KB) { throw 'A transmissão não chegou.' }
+            Remove-Item $flv
+          }
+          Provar "$env:RUNNER_TEMP\obs" 'plugins\vozcore-obs' telas/obs 5
+          Provar "$env:RUNNER_TEMP\obs31" 'obs-plugins\64bit' telas/obs31 1
       - name: Montar o instalador e a versão portátil
         working-directory: vozcore
         run: ./instalador/empacotar.ps1 -Destino "$env:GITHUB_WORKSPACE\pacotes"
@@ -173,6 +194,10 @@ jobs:
         run: |
           vozcore/interface/VozCore.ProvaDoMicrofone/bin/Release/net10.0/VozCore.ProvaDoMicrofone.exe `
             "$env:RUNNER_TEMP\corpus\LapsBM-M002\LapsBM_0036.wav" 3 --desligar
+      - name: Trocar o formato do microfone e apertar o processador
+        run: |
+          vozcore/interface/VozCore.ProvaDoMicrofone/bin/Release/net10.0/VozCore.ProvaDoMicrofone.exe `
+            "$env:RUNNER_TEMP\corpus\LapsBM-M002\LapsBM_0036.wav" 1 --formatos --apertado
       - name: Procurar vazamentos em 3 h de fala
         shell: bash
         run: |
@@ -185,6 +210,46 @@ jobs:
           path: |
             telas/
             vozcore/interface/VozCore.App/bin/Release/net10.0-windows/win-x64/
+          retention-days: 14
+
+  windows-11:
+    # O único Windows de mesa que o GitHub oferece. O processador é ARM: o programa x64
+    # roda traduzido pelo Windows, então o consumo daqui não vale para um PC comum.
+    name: Windows 11 (ARM, com tradução de x64)
+    needs: windows
+    runs-on: windows-11-arm
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: vozcore-pacotes
+          path: pacotes
+      - name: Instalar, usar e remover
+        run: |
+          (Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, OSArchitecture | Out-String).Trim()
+          git clone --quiet --depth 1 https://gitlab.com/fb-audio-corpora/lapsbm16k.git "$env:RUNNER_TEMP\corpus"
+          $frase = "$env:RUNNER_TEMP\corpus\LapsBM-M002\LapsBM_0036.wav"
+          function Msi($opcoes) {
+            $p = Start-Process msiexec -ArgumentList ($opcoes + '/qn', '/norestart', '/l*v', "$env:RUNNER_TEMP\msi.log") -Wait -PassThru
+            if ($p.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP\msi.log" -Tail 60; throw "msiexec terminou com o código $($p.ExitCode)." }
+          }
+          $msi = (Get-Item pacotes/*.msi).FullName
+          Msi @('/i', "`"$msi`"")
+          $p = Start-Process "$env:ProgramFiles\VozCore\VozCore.exe" -PassThru -ArgumentList '--verificar', "$PWD\telas",
+            '--gravacao', $frase, '--palavras', 'pagamento,militares,prefeitura', '--medir'
+          if (-not $p.WaitForExit(240000)) { $p.Kill(); throw 'A janela não respondeu em 240 s.' }
+          Get-Content telas/*.txt -Encoding utf8
+          if ($p.ExitCode -ne 0) { throw "A janela terminou com o código $($p.ExitCode)." }
+          Msi @('/x', "`"$msi`"")
+          if (Test-Path "$env:ProgramFiles\VozCore") { throw 'A remoção deixou arquivos.' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: vozcore-windows-11
+          path: telas/
           retention-days: 14
 
   motor-linux:
@@ -210,7 +275,7 @@ jobs:
   publicar:
     name: Publicar a versão
     if: startsWith(github.ref, 'refs/tags/vozcore-v')
-    needs: [windows, motor-linux]
+    needs: [windows, windows-11, motor-linux]
     runs-on: ubuntu-24.04
     permissions:
       contents: write

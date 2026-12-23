@@ -1,8 +1,11 @@
 // Abre um OBS Studio de verdade, passa uma frase gravada pelo motor e confere o
 // plugin, os comandos por palavra e as reconexões. Uso:
-//   VozCore.ProvaDoObs <obs> <pasta de configuração do OBS> <frase.wav> <saída> [opções do OBS]
+//   VozCore.ProvaDoObs <obs> <pasta de configuração do OBS> <frase.wav> <saída> [--minutos N] [--transmitir rtmp://...] [opções do OBS]
+// Com --minutos, grava com o x264 enquanto o VozCore ouve a frase sem parar, no ritmo real.
+// Com --transmitir, também transmite para esse endereço: use um servidor deste computador.
 // A pasta de configuração é alterada: use uma só para o teste, com o plugin já instalado.
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using VozCore.Nucleo;
@@ -12,6 +15,16 @@ if (args.Length < 4)
     Console.Error.WriteLine("Uso: VozCore.ProvaDoObs <obs> <configuração do OBS> <frase.wav> <saída> [opções do OBS]");
     return 2;
 }
+string? Opcao(string nome)
+{
+    var i = Array.IndexOf(args, nome);
+    if (i < 0) return null;
+    var valor = args[i + 1];
+    args = [.. args[..i], .. args[(i + 2)..]];
+    return valor;
+}
+var minutos = double.Parse(Opcao("--minutos") ?? "0", System.Globalization.CultureInfo.InvariantCulture);
+var endereco = Opcao("--transmitir");
 var (programa, configuracao, frase, saida) = (Path.GetFullPath(args[0]), Path.GetFullPath(args[1]), args[2], Path.GetFullPath(args[3]));
 const int Porta = 4466;
 const string Fonte = "Indicador", Legenda = "Legenda", CenaDaFala = "Conversa", CenaDaPalavra = "Prefeitura";
@@ -44,8 +57,12 @@ File.WriteAllText(Path.Combine(pastaDoWebSocket, "config.json"), new JsonObject
     ["alerts_enabled"] = false, ["auth_required"] = true, ["first_load"] = false,
     ["server_enabled"] = true, ["server_password"] = senha, ["server_port"] = Porta,
 }.ToJsonString());
+// Gravação e transmissão codificadas pelo processador, com o x264.
+var perfilDoObs = Directory.CreateDirectory(Path.Combine(configuracao, "basic", "profiles", "Prova")).FullName;
+File.WriteAllText(Path.Combine(perfilDoObs, "basic.ini"), "[General]\nName=Prova\n[Output]\nMode=Simple\n"
+    + $"[SimpleOutput]\nRecQuality=Small\nRecEncoder=x264\nStreamEncoder=x264\nFilePath={saida.Replace('\\', '/')}\n");
 foreach (var ini in new[] { "global.ini", "user.ini" })
-    File.WriteAllText(Path.Combine(configuracao, ini), "[General]\nFirstRun=true\nLastVersion=553648128\nEnableAutoUpdates=false\n"
+    File.WriteAllText(Path.Combine(configuracao, ini), "[General]\nFirstRun=true\nLastVersion=553648128\nEnableAutoUpdates=false\n[Basic]\nProfile=Prova\nProfileDir=Prova\n"
         // Até o OBS 30, o WebSocket guardava as opções aqui.
         + $"[OBSWebSocket]\nFirstLoad=false\nServerEnabled=true\nServerPort={Porta}\nAlertsEnabled=false\nAuthRequired=true\nServerPassword={senha}\n");
 
@@ -186,6 +203,9 @@ try
     Conferir("parar a gravação", await cliente.Fazer(new(0, TipoDeAcao.PararGravacao)), cliente.UltimoErro);
     Conferir("um comando impossível é explicado", !await cliente.Fazer(new(0, TipoDeAcao.TrocarCena, "Nenhuma")), cliente.UltimoErro);
 
+    if (minutos > 0) await GravarMuito();
+    await Congelar();
+
     servidor.Aplicar(opcoes with { EnviarDados = false });
     var (_, ateSumir, sumiu) = await EsperarImagem("vozcore-fechado", Vazia);
     Conferir("o plugin some com o VozCore fechado", sumiu, $"em {ateSumir:0.0} s");
@@ -214,12 +234,116 @@ finally
 }
 return falhas == 0 ? 0 : 1;
 
+// Vídeo codificado pelo processador, na mesma máquina e ao mesmo tempo que a análise.
+async Task GravarMuito()
+{
+    await cliente.Pedir("SetCurrentProgramScene", new() { ["sceneName"] = CenaDaFala });
+    if (endereco is not null)
+    {
+        await cliente.Pedir("SetStreamServiceSettings", new()
+        {
+            ["streamServiceType"] = "rtmp_custom", ["streamServiceSettings"] = new JsonObject { ["server"] = endereco, ["key"] = "prova" },
+        });
+        await cliente.Pedir("StartStream");
+    }
+    // As palavras da frase continuam dando comandos, como em uma transmissão de verdade.
+    cliente.Aplicar(opcoes with { Acoes = [.. opcoes.Acoes.Where(a => a.Tipo != TipoDeAcao.IniciarGravacao)] }, senha);
+    Conferir("uma gravação começa logo depois da outra", await cliente.Fazer(new(0, TipoDeAcao.IniciarGravacao)), cliente.UltimoErro);
+    var som = LerWav(frase);
+    var medidor = new Medidor();
+    var (perdas, feitas, frases, completas) = (sessao.Perdas, cliente.AcoesFeitas, 0, 0);
+    var relogio = Stopwatch.StartNew();
+    var quedas = 0;
+    var maiorAtraso = 0.0;
+    while (relogio.Elapsed.TotalMinutes < minutos)
+    {
+        lock (palavras) palavras.Clear();
+        var vez = Stopwatch.StartNew();
+        sessao.Reproduzir(som);
+        await Esperar(() => !sessao.Ligada, 60);
+        maiorAtraso = Math.Max(maiorAtraso, vez.Elapsed.TotalSeconds - som.Length / 16000.0);
+        frases++;
+        lock (palavras) completas += new[] { "pagamento", "militares", "prefeitura" }.All(palavras.Contains) ? 1 : 0;
+        if (cliente.Estado != EstadoDoObs.Conectado || servidor.Clientes != 1) quedas++;
+    }
+    medidor.Medir();
+    var gravacao = await cliente.Pedir("GetRecordStatus");
+    var contas = await cliente.Pedir("GetStats");
+    double Numero(JsonObject de, string nome) => (double)de[nome]!;
+    var gravados = Numero(gravacao, "outputDuration") / 60000;
+    Conferir("grava sem parar com o x264", (bool)gravacao["outputActive"]! && Math.Abs(gravados - relogio.Elapsed.TotalMinutes) < 0.05 * minutos + 0.1,
+        $"{gravados:0.0} min gravados em {relogio.Elapsed.TotalMinutes:0.0}, {Numero(gravacao, "outputBytes") / 1e6:0.0} MB");
+    Conferir("o VozCore ouve tudo durante a gravação", sessao.Perdas == perdas && completas == frases,
+        $"{completas} de {frases} frases completas, {sessao.Perdas - perdas} perdas, maior atraso de uma frase {maiorAtraso:0.0} s");
+    Conferir("as conexões não caem", quedas == 0, $"{quedas} quedas, {cliente.AcoesFeitas - feitas} comandos feitos");
+    if (endereco is not null)
+    {
+        var t = await cliente.Pedir("GetStreamStatus");
+        Conferir("a transmissão continua", (bool)t["outputActive"]! && !(bool)t["outputReconnecting"]!,
+            $"{Numero(t, "outputDuration") / 60000:0.0} min, {Numero(t, "outputSkippedFrames"):0} de {Numero(t, "outputTotalFrames"):0} quadros perdidos");
+        await cliente.Pedir("StopStream");
+    }
+    var parou = await cliente.Pedir("StopRecord");
+    await Task.Delay(1000);
+    var arquivo = new FileInfo((string)parou["outputPath"]!);
+    Conferir("o arquivo da gravação ficou inteiro", arquivo.Exists && arquivo.Length > 20_000, $"{arquivo.Length / 1e6:0.0} MB");
+    // Uma máquina sem placa de vídeo pode não dar conta do vídeo; isso é do OBS, e só é informado.
+    var linha = $"medido: VozCore {medidor.CpuPorCento * Environment.ProcessorCount:0.0}% de um núcleo; OBS {Numero(contas, "cpuUsage") * Environment.ProcessorCount:0}% de um núcleo, "
+        + $"{Numero(contas, "activeFps"):0} quadros por segundo, {Numero(contas, "renderSkippedFrames"):0} de {Numero(contas, "renderTotalFrames"):0} atrasados no desenho e "
+        + $"{Numero(contas, "outputSkippedFrames"):0} de {Numero(contas, "outputTotalFrames"):0} na codificação";
+    resultado.Add(linha);
+    Console.WriteLine(linha);
+}
+
+// Um OBS travado aceita as conexões, mas não responde a nada.
+async Task Congelar()
+{
+    var perdas = sessao.Perdas;
+    Processos.Congelar(obs, true);
+    var som = LerWav(frase);
+    var relogio = Stopwatch.StartNew();
+    var notou = 0.0;
+    while (relogio.Elapsed.TotalSeconds < 20)
+    {
+        lock (palavras) palavras.Clear();
+        sessao.Reproduzir(som);
+        await Esperar(() => !sessao.Ligada, 30);
+        if (notou == 0 && cliente.Estado != EstadoDoObs.Conectado) notou = relogio.Elapsed.TotalSeconds;
+    }
+    bool ouviu;
+    lock (palavras) ouviu = palavras.Contains("prefeitura");
+    Conferir("com o OBS travado, o motor continua", ouviu && sessao.Perdas == perdas, $"{sessao.Perdas - perdas} perdas em {relogio.Elapsed.TotalSeconds:0} s");
+    Conferir("percebe que o OBS travou", notou > 0, $"até {notou:0} s");
+    Processos.Congelar(obs, false);
+    Conferir("volta quando o OBS destrava", await Esperar(() => cliente.Estado == EstadoDoObs.Conectado && servidor.Clientes == 1, 30));
+    cliente.Aplicar(opcoes, senha);
+}
+
 static float[] LerWav(string arquivo)
 {
     var bytes = File.ReadAllBytes(arquivo);
     var x = new float[(bytes.Length - 44) / 2];
     for (var i = 0; i < x.Length; i++) x[i] = BitConverter.ToInt16(bytes, 44 + i * 2) / 32768f;
     return x;
+}
+
+internal static partial class Processos
+{
+    /// <summary>Para o processo inteiro, como faz um programa que travou.</summary>
+    public static void Congelar(Process p, bool sim)
+    {
+        if (OperatingSystem.IsWindows()) _ = sim ? NtSuspendProcess(p.Handle) : NtResumeProcess(p.Handle);
+        else _ = kill(p.Id, sim ? 19 : 18); // SIGSTOP e SIGCONT
+    }
+
+    [LibraryImport("ntdll.dll")]
+    private static partial int NtSuspendProcess(nint processo);
+
+    [LibraryImport("ntdll.dll")]
+    private static partial int NtResumeProcess(nint processo);
+
+    [LibraryImport("libc")]
+    private static partial int kill(int processo, int sinal);
 }
 
 /// <summary>O banco desta prova é descartável e não tem a voz de ninguém.</summary>

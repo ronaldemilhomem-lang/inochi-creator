@@ -30,6 +30,9 @@ public sealed class Painel
     public long TotalDePalavras { get; private set; }
     /// <summary>Da chegada do som ao fim da análise, média do último segundo; nulo sem microfone.</summary>
     public float? LatenciaMs { get; private set; }
+    /// <summary>Centro do espectro nos últimos segundos de voz vibrada; zero se ainda não houve.</summary>
+    public float CentroideDaVoz { get; private set; }
+    private int _quadrosDeVoz;
     private int _versao; // muda a cada Limpar
     public int Descontinuidades { get; private set; }
     public Captura Captura { get; internal set; }
@@ -49,6 +52,12 @@ public sealed class Painel
         F0Hz[i] = q.Analise.F0Hz;
         Voz[i] = q.Voz;
         for (var f = 0; f < Faixas; f++) Espectro[i * Faixas + f] = q.Analise.Espectro[f];
+        if (q.Voz && q.Analise.Som == Som.Vozeado)
+        {
+            // Média simples no começo; depois de 5 s de voz, os mais antigos perdem peso.
+            _quadrosDeVoz = Math.Min(_quadrosDeVoz + 1, 500);
+            CentroideDaVoz += (q.Analise.CentroideHz - CentroideDaVoz) / _quadrosDeVoz;
+        }
         if (q.LatenciaMs is { } l) LatenciaMs = LatenciaMs is { } m ? m + (l - m) / 100 : l;
         else LatenciaMs = null;
         if (q.Descontinuidade) Descontinuidades++;
@@ -73,6 +82,7 @@ public sealed class Painel
     {
         _versao++;
         Total = 0;
+        (CentroideDaVoz, _quadrosDeVoz) = (0, 0);
         Ultimo = default;
         LatenciaMs = null;
         Descontinuidades = 0;
@@ -97,6 +107,7 @@ public sealed class Painel
         (destino.Total, destino.Ultimo, destino.LatenciaMs) = (Total, Ultimo, LatenciaMs);
         (destino.Descontinuidades, destino.Captura) = (Descontinuidades, Captura);
         destino._versao = _versao;
+        destino.CentroideDaVoz = CentroideDaVoz;
         destino.Fonemas.Clear();
         destino.Fonemas.AddRange(Fonemas);
         if (destino.TotalDePalavras != TotalDePalavras || destino.Palavras.Count != Palavras.Count)

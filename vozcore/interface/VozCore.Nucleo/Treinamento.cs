@@ -2,9 +2,25 @@ using System.Security.Cryptography;
 
 namespace VozCore.Nucleo;
 
+/// <summary>Quanto dois treinos acertam um item, nas mesmas amostras. De 0 a 100.</summary>
+/// <param name="Geral">O modelo que veio com o programa, sem treino nenhum.</param>
+public sealed record ComparacaoDoItem(Item Item, int Amostras, float Geral, float Antes, float Depois);
+
 /// <summary>Liga os perfis guardados ao motor. Cada mudança refaz só o que é preciso.</summary>
-public sealed class Treinamento
+public sealed class Treinamento : IDisposable
 {
+    // Limites medidos com gravações de verdade em validacao/amostras_erradas.py.
+    private const float NotaMinima = -5f;
+    private const float NotaMinimaDoSom = -6f; // vogais e fonemas soltos
+    private const float DistanciaParecida = 1.5f; // duas iguais a esta: é o jeito da pessoa
+    private const float DistanciaMaxima = 2.25f;
+    private const float NotaZero = -6f; // vale 0 na escala de 0 a 100 da comparação
+    private const float QuedaMaxima = 0.3f;
+
+    // Faz as contas de conferência sem tocar no motor que está ouvindo o microfone.
+    private readonly MotorVocal _ensaio = new();
+    private long? _versaoDestaVez;
+
     private readonly MotorVocal _motor;
     private readonly BancoDeVoz _banco;
     private readonly string _modeloBase;
@@ -15,7 +31,18 @@ public sealed class Treinamento
     {
         (_motor, _banco) = (motor, banco);
         _modeloBase = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(arquivoDoModelo)));
+        try
+        {
+            _ensaio.CarregarModelo(arquivoDoModelo);
+        }
+        catch
+        {
+            _ensaio.Dispose();
+            throw;
+        }
     }
+
+    public void Dispose() => _ensaio.Dispose();
 
     public Perfil? Atual { get; private set; }
     private readonly SortedSet<string> _recusados = [];
@@ -35,6 +62,7 @@ public sealed class Treinamento
         _cadastradas.Clear();
         _recusados.Clear();
         _estragadas = 0;
+        _versaoDestaVez = null;
         Atual = perfil;
         if (perfil is null)
         {
@@ -47,12 +75,76 @@ public sealed class Treinamento
         foreach (var i in itens) Cadastrar(i, [.. amostras[i.Id]]);
     }
 
-    /// <summary>Confere uma gravação e, se ela servir, guarda a amostra. Depois use <see cref="Atualizar"/>.</summary>
+    /// <summary>
+    /// Confere uma gravação e, se ela servir, guarda a amostra. A que parece errada fica
+    /// separada, sem mudar o modelo, até a pessoa decidir. Depois use <see cref="Atualizar"/>.
+    /// </summary>
     public Avaliacao Adicionar(Item item, ReadOnlySpan<float> audio)
     {
         var avaliacao = _motor.Avaliar(audio, item.Tipo != TipoDeItem.Palavra);
-        if (avaliacao.Amostra is not null) _banco.GuardarAmostra(item, avaliacao, audio);
+        if (avaliacao.Amostra is null) return avaliacao;
+        avaliacao = avaliacao with { Separada = Duvidar(item, avaliacao.Amostra) };
+        _banco.GuardarAmostra(item, avaliacao, audio, avaliacao.Separada);
         return avaliacao;
+    }
+
+    /// <summary>O motivo para não confiar em uma amostra nova; vazio se ela parece certa.</summary>
+    private string Duvidar(Item item, float[] nova)
+    {
+        var guardadas = _banco.TodasAsAmostras(item.Perfil).Where(a => a.EmUso).ToList();
+        var exemplos = guardadas.ConvertAll(a => (a.Item.Pronuncia, a.Dados));
+        if (!Aceita(() => _ensaio.Adaptar(exemplos))) _ensaio.Adaptar([]);
+        var antes = _ensaio.LerAdaptacao();
+        // Vale a melhor das duas notas: quem está começando ainda não mudou o modelo.
+        if (_ensaio.Conferir(item.Pronuncia, nova, antes) is not { } nota) return $"Ficou curta demais para “{item.Texto}”.";
+        nota = Math.Max(nota, _ensaio.Conferir(item.Pronuncia, nova) ?? nota);
+        var solto = item.Tipo is TipoDeItem.Vogal or TipoDeItem.Fonema;
+        var iguais = guardadas.Where(a => a.Item.Id == item.Id).Select(a => _ensaio.Comparar(nova, a.Dados)).ToList();
+        // Quem repete do mesmo jeito tem razão, mesmo que o modelo não reconheça bem esse jeito.
+        if (nota < (solto ? NotaMinimaDoSom : NotaMinima) && !(iguais.Count >= 2 && iguais.Count(d => d < DistanciaParecida) >= 2))
+            return $"Não parece com “{item.Texto}”.";
+        if (iguais.Count >= 3 && iguais.Min() > DistanciaMaxima) return "Ficou muito diferente das outras amostras deste item.";
+        // O ensaio final: com a amostra nova, as aprovadas não podem piorar.
+        if (guardadas.Count == 0) return "";
+        exemplos.Add((item.Pronuncia, nova));
+        if (!Aceita(() => _ensaio.Adaptar(exemplos))) return "O modelo não conseguiu usar esta amostra.";
+        var depois = _ensaio.LerAdaptacao();
+        var queda = guardadas.Average(a => (_ensaio.Conferir(a.Item.Pronuncia, a.Dados, antes) ?? 0) - (_ensaio.Conferir(a.Item.Pronuncia, a.Dados, depois) ?? 0));
+        return queda > QuedaMaxima ? "Piorou o reconhecimento das amostras que já estavam boas." : "";
+    }
+
+    /// <summary>Passa a usar uma amostra separada, ou separa uma que estava em uso.</summary>
+    public void Separar(Item item, long amostra, bool separar) => _banco.SepararAmostra(item, amostra, separar ? "Separada por você." : "");
+
+    public IReadOnlyList<VersaoDoTreino> Versoes() => Atual is { } p ? _banco.Versoes(p.Id) : [];
+
+    /// <summary>Volta ao treino de uma versão guardada. O que veio depois fica separado, não apagado.</summary>
+    public void Restaurar(VersaoDoTreino versao)
+    {
+        if (Atual is not { } perfil || versao.Perfil != perfil.Id) return;
+        _banco.RestaurarVersao(versao, _modeloBase);
+        Usar(perfil);
+    }
+
+    /// <summary>
+    /// Compara uma versão com o treino em uso, item por item, em todas as amostras que ainda
+    /// existem. As que ajudaram a treinar puxam a própria nota para cima.
+    /// </summary>
+    public IReadOnlyList<ComparacaoDoItem> Comparar(VersaoDoTreino versao)
+    {
+        var todas = _banco.TodasAsAmostras(versao.Perfil);
+        float[] Treinar(IEnumerable<(long Amostra, Item Item, bool EmUso, float[] Dados)> usar)
+        {
+            _ensaio.Adaptar([.. usar.Select(a => (a.Item.Pronuncia, a.Dados))]);
+            return _ensaio.LerAdaptacao();
+        }
+        var antes = _banco.ModeloDaVersao(versao.Id, _modeloBase) ?? Treinar(todas.Where(a => versao.Amostras.Contains(a.Amostra)));
+        var depois = Treinar(todas.Where(a => a.EmUso));
+        return [.. todas.GroupBy(a => a.Item).Select(g =>
+        {
+            float Nota(float[]? modelo) => 100 * g.Average(a => Math.Clamp(1 + (_ensaio.Conferir(a.Item.Pronuncia, a.Dados, modelo) ?? NotaZero) / -NotaZero, 0, 1));
+            return new ComparacaoDoItem(g.Key, g.Count(), Nota(null), Nota(antes), Nota(depois));
+        }).OrderBy(c => c.Item.Texto, StringComparer.CurrentCulture)];
     }
 
     /// <summary>Leva ao motor o que mudou em um item do perfil em uso.</summary>
@@ -74,7 +166,11 @@ public sealed class Treinamento
             _motor.Adaptar([]);
             return;
         }
-        if (exemplos.Count > 0) _banco.GuardarModelo(perfil.Id, _modeloBase, _motor.LerAdaptacao());
+        if (exemplos.Count == 0) return;
+        var modelo = _motor.LerAdaptacao();
+        _banco.GuardarModelo(perfil.Id, _modeloBase, modelo);
+        // As mudanças feitas de uma vez só, com o programa aberto, formam uma versão.
+        _versaoDestaVez = _banco.GuardarVersao(perfil.Id, _modeloBase, modelo, _versaoDestaVez);
     }
 
     /// <summary>Vogais e fonemas soltos ajustam o modelo; só sílabas e palavras são procuradas na fala.</summary>

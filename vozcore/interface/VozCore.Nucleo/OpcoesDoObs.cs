@@ -3,10 +3,15 @@ namespace VozCore.Nucleo;
 public enum TipoDeAcao { TrocarCena, MostrarOuEsconder, SilenciarOuAtivar, IniciarGravacao, PararGravacao, SalvarReplay }
 
 /// <summary>O que fazer no OBS quando uma palavra é ouvida.</summary>
-/// <param name="Item">A palavra, pelo número dela no perfil.</param>
+/// <param name="Item">A palavra, pelo número dela no banco de perfis.</param>
+/// <param name="Palavra">O texto dela. Se o banco for trocado por uma cópia, o mesmo número pode virar outra
+/// palavra; nesse caso o comando não vale. Vazio nos comandos de versões antigas.</param>
 /// <param name="Cena">Para trocar de cena, ou a cena da fonte que aparece e some.</param>
 /// <param name="Fonte">A fonte que aparece e some, ou a entrada de áudio.</param>
-public sealed record AcaoPorPalavra(long Item, TipoDeAcao Tipo, string Cena = "", string Fonte = "");
+public sealed record AcaoPorPalavra(long Item, TipoDeAcao Tipo, string Cena = "", string Fonte = "", string Palavra = "")
+{
+    public bool Vale(Item item) => Item == item.Id && (Palavra.Length == 0 || Palavra == item.Texto);
+}
 
 /// <summary>Tudo começa desligado: nada sai do programa sem a pessoa pedir.</summary>
 public sealed record OpcoesDoObs

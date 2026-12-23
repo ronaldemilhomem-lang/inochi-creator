@@ -13,6 +13,7 @@ public sealed record Leitura(
 public sealed class SessaoDeVoz : IDisposable
 {
     private const int EsperaMs = 15;
+    private const int EsperaSemSomS = 4;
 
     private readonly MotorVocal _motor = new();
     private readonly Treinamento _treinamento;
@@ -55,6 +56,7 @@ public sealed class SessaoDeVoz : IDisposable
     public void Dispose()
     {
         Encerrar();
+        _treinamento.Dispose();
         _motor.Dispose();
     }
 
@@ -144,7 +146,32 @@ public sealed class SessaoDeVoz : IDisposable
         }
     }
 
-    public Avaliacao Adicionar(Item item, ReadOnlySpan<float> audio) => _treinamento.Adicionar(item, audio);
+    public Avaliacao Adicionar(Item item, ReadOnlySpan<float> audio)
+    {
+        lock (_controle) return _treinamento.Adicionar(item, audio);
+    }
+
+    /// <summary>Usa uma amostra que estava separada, ou o contrário. Depois use <see cref="Atualizar"/>.</summary>
+    public void Separar(Item item, long amostra, bool separar) => _treinamento.Separar(item, amostra, separar);
+
+    public IReadOnlyList<VersaoDoTreino> Versoes()
+    {
+        lock (_controle) return _treinamento.Versoes();
+    }
+
+    public IReadOnlyList<ComparacaoDoItem> Comparar(VersaoDoTreino versao)
+    {
+        lock (_controle) return _treinamento.Comparar(versao);
+    }
+
+    public void Restaurar(VersaoDoTreino versao)
+    {
+        lock (_controle)
+        {
+            _treinamento.Restaurar(versao);
+            AtualizarItens();
+        }
+    }
 
     private void AtualizarItens()
     {
@@ -161,6 +188,7 @@ public sealed class SessaoDeVoz : IDisposable
         lock (_trava)
         {
             if (!_rodando) throw new InvalidOperationException("Ligue o microfone antes de gravar.");
+            if (_motor.EstadoDaCaptura().Estado == EstadoDaCaptura.Pausada) throw new InvalidOperationException("O microfone está pausado. Continue a captura para gravar.");
             if (_gravacao is not null) throw new InvalidOperationException("Já há uma gravação em andamento.");
             _motor.Gravar(true);
             _gravacao = new Gravacao(cancelar);
@@ -172,18 +200,22 @@ public sealed class SessaoDeVoz : IDisposable
     {
         public readonly TaskCompletionSource<float[]> Fim = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly List<float> _audio = [];
+        private readonly Stopwatch _espera = Stopwatch.StartNew(); // desde o último som recebido
         private int _comVoz, _calado;
 
         /// <returns>Verdadeiro quando terminou.</returns>
         public bool Receber(float[] audio, List<Quadro> quadros)
         {
             _audio.AddRange(audio);
+            if (audio.Length > 0) _espera.Restart();
             foreach (var q in quadros)
             {
                 _comVoz += q.Voz ? 1 : 0;
                 _calado = q.Voz ? 0 : _calado + 1;
             }
             if (cancelar.IsCancellationRequested) return Fim.TrySetCanceled(cancelar) || true;
+            if (_espera.Elapsed.TotalSeconds > EsperaSemSomS)
+                return Fim.TrySetException(new InvalidOperationException("O microfone não está mandando som. Veja se ele está ligado e se o VozCore não está pausado.")) || true;
             if ((_comVoz < 5 || _calado < 60) && _audio.Count < 6 * 16000) return false;
             Fim.TrySetResult([.. _audio]);
             return true;

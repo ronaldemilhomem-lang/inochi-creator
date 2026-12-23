@@ -104,17 +104,22 @@ void Captura::capturar() {
         ja_abriu = true;
 
         std::uint32_t sem_audio = 0;
+        auto ultimo_som = std::chrono::steady_clock::now();
         while (!parar_ && !pausada_) {
             std::int64_t tempo = 0;
             bool falha = false;
             const auto leitura = abertura.fonte->ler(mono, tempo, falha, leitura_ms);
             if (leitura == Leitura::nada) sem_audio += leitura_ms;
-            if (leitura == Leitura::perdida || sem_audio >= mudo_ms) {
+            // Há drivers que avisam sem parar, mas não entregam nada.
+            const auto agora = std::chrono::steady_clock::now();
+            if (leitura == Leitura::audio && !mono.empty()) ultimo_som = agora;
+            const bool vazio = agora - ultimo_som >= std::chrono::milliseconds(mudo_ms);
+            if (leitura == Leitura::perdida || sem_audio >= mudo_ms || vazio) {
                 ++reconexoes_;
                 estado_ = VZ_CAPTURA_RECONECTANDO;
                 break;
             }
-            if (leitura != Leitura::audio) continue;
+            if (leitura != Leitura::audio || mono.empty()) continue;
             sem_audio = 0;
             espera = primeira_espera_ms;
             estado_ = VZ_CAPTURA_ATIVA;

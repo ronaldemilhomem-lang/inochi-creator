@@ -18,6 +18,17 @@ namespace vozcore {
 // Devolve infinito quando uma dura mais que o dobro da outra.
 float distancia_dtw(std::span<const float> a, std::span<const float> b, std::size_t dimensao);
 
+// Quanto um trecho já alinhado soa como os fonemas esperados. Zero é perfeito.
+struct NotaDosSons {
+    float media = 0; // média, por fonema, da chance de cada som ser o esperado (log)
+    float pior = 0;  // a menor dessas chances
+    float fonemas = 0;
+};
+NotaDosSons notar_sons(const Rede& rede, std::span<const std::uint16_t> caminho, std::span<const float> logs, std::size_t estados);
+
+// Confere se uma amostra soa como a pronúncia dada. Nada se for curta demais ou inválida.
+std::optional<NotaDosSons> conferir_amostra(const ModeloFonetico& modelo, const std::string& pronuncia, const Amostra& amostra);
+
 struct PalavraOuvida {
     std::uint32_t id = 0;
     std::uint64_t inicio = 0; // quadro
@@ -26,8 +37,8 @@ struct PalavraOuvida {
     std::uint32_t segunda = 0; // outra palavra parecida no mesmo trecho; 0 se não houve
     // Indicadores que formam a confiança, úteis para diagnóstico.
     float folga = 0;    // ganho sobre o laço de fonemas, somado no trecho
-    float media = 0;    // média, por fonema, da chance de cada som ser o esperado (log)
-    float pior = 0;     // a menor dessas chances
+    float media = 0;    // ver NotaDosSons
+    float pior = 0;
     float fonemas = 0;
     float dtw = 0;
     bool isolada = false; // dita sozinha, entre dois silêncios

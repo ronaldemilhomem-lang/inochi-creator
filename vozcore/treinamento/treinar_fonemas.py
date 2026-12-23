@@ -1,15 +1,16 @@
 """Treina o modelo fonético do VozCore: um HMM de três estados por fonema, com
 misturas de gaussianas. Não usa rede neural.
 
-Uso: python treinar_fonemas.py dados.bin dados.txt modelo.vzf [--relatorio r.json]
+Uso: python treinar_fonemas.py dados.bin dados.txt modelo.vzf [--mais a.bin a.txt]...
+     [--com-teste] [--rotulos rotulos.jsonl]
 
-Os dados vêm do programa `dados_treino`. As pessoas são separadas em três
-grupos sem repetição: treino, calibração da confiança e teste.
+Os dados vêm do programa `dados_treino`; os de --mais (outros corpora, variações)
+só entram no treino. As pessoas são separadas em três grupos sem repetição: treino,
+calibração da confiança e teste. Depois passe o modelo por refinar_fonemas.py.
 """
 
 import argparse
 import json
-import re
 import struct
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -22,8 +23,13 @@ INDICE = {f: i for i, f in enumerate(FONEMAS)}
 ESTADOS = 3 * len(FONEMAS)
 LADO = 4  # quadros de contexto de cada lado
 DIMENSAO = 36
-CALIBRACAO = ["F035", "M007", "M016", "M030"]
-TESTE = ["F006", "F014", "F026", "M002", "M009", "M018", "M024", "M033"]
+CALIBRACAO = [f"LapsBM-{p}" for p in ("F035", "M007", "M016", "M030")]
+TESTE = [f"LapsBM-{p}" for p in ("F006", "F014", "F026", "M002", "M009", "M018", "M024", "M033")]
+
+
+def reservadas(com_teste):
+    """As pessoas que o treino não pode ouvir."""
+    return set(CALIBRACAO if com_teste else CALIBRACAO + TESTE)
 
 
 def ler(bin_, txt):
@@ -34,7 +40,7 @@ def ler(bin_, txt):
         n = int(n)
         palavras = [[[[INDICE[s] for s in forma.split("+") if s] for forma in posicao.split("|")]
                      for posicao in palavra.split()] for palavra in texto.split("/")]
-        frases.append({"arquivo": arquivo, "pessoa": re.search(r"LapsBM-(\w+)", arquivo)[1],
+        frases.append({"arquivo": arquivo, "pessoa": Path(arquivo).parent.name,
                        "mfcc": dados[inicio:inicio + n, :13], "voz": dados[inicio:inicio + n, 13] > 0,
                        "palavras": palavras})
         inicio += n
@@ -270,12 +276,16 @@ def main():
     p.add_argument("modelo")
     p.add_argument("--misturas", type=int, default=16)
     p.add_argument("--rotulos", help="grava o alinhamento de cada frase, para avaliar")
+    p.add_argument("--mais", nargs=2, action="append", default=[], metavar=("BIN", "TXT"))
+    p.add_argument("--com-teste", action="store_true", help="aprende também com as pessoas do teste; meça depois em outro corpus")
     a = p.parse_args()
+    fora = reservadas(a.com_teste)
     frases = ler(a.bin, a.txt)
-    fora = set(CALIBRACAO + TESTE)
     treino = [f for f in frases if f["pessoa"] not in fora]
     prior = np.concatenate([f["mfcc"][f["voz"]] for f in treino]).mean(0)
-    for f in frases:
+    mais = [f for par in a.mais for f in ler(*par) if f["pessoa"] not in fora]
+    treino += mais
+    for f in frases + mais:
         x = normalizar(f, prior)
         f["emenda"] = emendar(x)
         d = np.gradient(x, axis=0)

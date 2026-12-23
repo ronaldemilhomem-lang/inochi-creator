@@ -18,7 +18,8 @@ struct Fundamental {
     float periodicidade = 0; // de 0 a 1
 };
 
-// YIN (de Cheveigné e Kawahara, 2002), com interpolação parabólica.
+// YIN (de Cheveigné e Kawahara, 2002), com interpolação parabólica. O som entra
+// já limitado à faixa de 100 a 1000 Hz, onde ficam os harmônicos mais fortes.
 class Yin {
 public:
     static constexpr std::size_t integracao = 400;                  // 25 ms
@@ -37,24 +38,27 @@ struct Formante {
     float largura_hz = 0;
 };
 
-// Formantes pelas raízes de um LPC de ordem 10 (método de Burg), sobre o sinal
-// convertido para 11 kHz, como no Praat com teto de 5500 Hz.
+// Formantes pelas raízes de um LPC de ordem 10 (método de Burg), que espera
+// cinco ressonâncias até a metade de `taxa`. Quem tem voz grave costuma ter a
+// garganta mais longa e pede 10 kHz; as outras vozes, 11 kHz. São os tetos de
+// 5000 e 5500 Hz que o Praat recomenda.
 class Formantes {
 public:
-    static constexpr std::uint32_t taxa = 11000;
     static constexpr int ordem = 10;
-    static constexpr std::size_t janela = 550; // 50 ms, com as pontas atenuadas
 
-    Formantes();
+    explicit Formantes(std::uint32_t taxa);
     void acumular(std::span<const float, amostras_por_quadro> quadro) noexcept;
     std::array<Formante, 3> estimar() noexcept;
     void reiniciar() noexcept;
 
 private:
-    Reamostrador reamostrador_{taxa_interna, taxa};
+    static constexpr std::size_t maior_janela = 550;
+    std::uint32_t taxa_;
+    std::size_t janela_; // 50 ms, com as pontas atenuadas
+    Reamostrador reamostrador_;
     std::array<float, 112> convertido_{};
-    std::array<float, janela> amostras_{};
-    std::array<double, janela> pesos_{};
+    std::array<float, maior_janela> amostras_{};
+    std::array<double, maior_janela> pesos_{};
 };
 
 // Junta todas as medidas acústicas de um quadro. Não usa rede neural.
@@ -73,16 +77,23 @@ private:
 
     void espectro(vz_quadro& q) noexcept;
     void harmonicos(vz_quadro& q) const noexcept;
+    float harmonicos_e_ruido(float hz) const noexcept;
     void entonacao(vz_quadro& q) noexcept;
     void duracao(vz_quadro& q) noexcept;
 
     std::array<float, guardadas> amostras_{};
+    std::array<float, guardadas> graves_{}; // o mesmo som, só de 100 a 1000 Hz
+    Filtro acima_{Filtro::Tipo::passa_altas, 100};
+    Filtro abaixo_{Filtro::Tipo::passa_baixas, 1000};
     Fft fft_{n_fft};
     std::array<float, n_fft> pesos_{};
     std::vector<std::complex<float>> espectro_ = std::vector<std::complex<float>>(n_fft);
     std::array<float, n_fft / 2 + 1> potencia_{};
     Yin yin_;
-    Formantes formantes_;
+    Formantes formantes_agudos_{11000};
+    Formantes formantes_graves_{10000};
+    float tom_medio_ = 0; // média do log2 do F0, para saber se a voz é grave
+    int tons_ouvidos_ = 0;
     static constexpr std::size_t n_tons = 30;
     std::array<float, n_tons> tons_{}; // semitons dos últimos 300 ms; NaN sem vozeamento
     std::size_t posicao_ = 0;

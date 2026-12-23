@@ -37,15 +37,23 @@ Fundamental Yin::estimar(std::span<const float, janela> x) noexcept {
         melhor = t;
         break;
     }
-    if (melhor == 0)
+    if (melhor == 0) {
         melhor = static_cast<std::size_t>(
             std::min_element(diferenca_.begin() + atraso_minimo, diferenca_.begin() + atraso_maximo + 1) -
             diferenca_.begin());
+        // Um vale quase tão fundo com atraso menor é o tom certo, uma oitava acima.
+        for (std::size_t t = atraso_minimo + 1; t < melhor; ++t)
+            if (diferenca_[t] < diferenca_[melhor] + 0.05F && diferenca_[t] <= diferenca_[t - 1] &&
+                diferenca_[t] <= diferenca_[t + 1]) {
+                melhor = t;
+                break;
+            }
+    }
 
     const float valor = diferenca_[melhor];
     Fundamental f;
     f.periodicidade = std::clamp(1 - valor, 0.0F, 1.0F);
-    if (valor > 0.3F) return f; // som sem vibração regular
+    if (valor > 0.35F) return f; // som sem vibração regular
     const float antes = diferenca_[melhor - 1];
     const float depois = diferenca_[melhor + 1];
     const float curva = antes + depois - 2 * valor;
@@ -54,11 +62,11 @@ Fundamental Yin::estimar(std::span<const float, janela> x) noexcept {
     return f;
 }
 
-Formantes::Formantes() {
+Formantes::Formantes(std::uint32_t taxa) : taxa_(taxa), janela_(taxa / 20), reamostrador_(taxa_interna, taxa) {
     // Janela gaussiana, igual à do Praat, que atenua as pontas quase a zero.
     const double borda = std::exp(-12.0);
-    for (std::size_t i = 0; i < janela; ++i) {
-        const double u = (static_cast<double>(i) - (janela - 1) / 2.0) / (janela + 1);
+    for (std::size_t i = 0; i < janela_; ++i) {
+        const double u = (static_cast<double>(i) - static_cast<double>(janela_ - 1) / 2) / static_cast<double>(janela_ + 1);
         pesos_[i] = (std::exp(-48.0 * u * u) - borda) / (1 - borda);
     }
 }
@@ -70,17 +78,18 @@ void Formantes::reiniciar() noexcept {
 
 void Formantes::acumular(std::span<const float, amostras_por_quadro> quadro) noexcept {
     const auto n = reamostrador_.processar(quadro, convertido_);
-    std::copy(amostras_.begin() + static_cast<std::ptrdiff_t>(n), amostras_.end(), amostras_.begin());
-    std::copy_n(convertido_.begin(), n, amostras_.end() - static_cast<std::ptrdiff_t>(n));
+    const auto fim = amostras_.begin() + static_cast<std::ptrdiff_t>(janela_);
+    std::copy(amostras_.begin() + static_cast<std::ptrdiff_t>(n), fim, amostras_.begin());
+    std::copy_n(convertido_.begin(), n, fim - static_cast<std::ptrdiff_t>(n));
 }
 
 std::array<Formante, 3> Formantes::estimar() noexcept {
     std::array<Formante, 3> saida{};
     // Pré-ênfase a partir de 50 Hz, para compensar a queda natural da voz.
-    const double enfase = std::exp(-2 * std::numbers::pi * 50 / taxa);
-    std::array<double, janela> f{};
+    const double enfase = std::exp(-2 * std::numbers::pi * 50 / taxa_);
+    std::array<double, maior_janela> f{};
     double energia = 0;
-    for (std::size_t i = 1; i < janela; ++i) {
+    for (std::size_t i = 1; i < janela_; ++i) {
         f[i] = (amostras_[i] - enfase * amostras_[i - 1]) * pesos_[i];
         energia += f[i] * f[i];
     }
@@ -92,7 +101,7 @@ std::array<Formante, 3> Formantes::estimar() noexcept {
     for (int m = 1; m <= ordem; ++m) {
         double numerador = 0;
         double denominador = 0;
-        for (std::size_t i = static_cast<std::size_t>(m); i < janela; ++i) {
+        for (std::size_t i = static_cast<std::size_t>(m); i < janela_; ++i) {
             numerador += f[i] * b[i - 1];
             denominador += f[i] * f[i] + b[i - 1] * b[i - 1];
         }
@@ -102,7 +111,7 @@ std::array<Formante, 3> Formantes::estimar() noexcept {
         for (int i = 1; i <= m; ++i)
             a[static_cast<std::size_t>(i)] = anterior[static_cast<std::size_t>(i)] +
                                              k * anterior[static_cast<std::size_t>(m - i)];
-        for (std::size_t i = janela - 1; i >= static_cast<std::size_t>(m); --i) {
+        for (std::size_t i = janela_ - 1; i >= static_cast<std::size_t>(m); --i) {
             const double fi = f[i];
             f[i] = fi + k * b[i - 1];
             b[i] = b[i - 1] + k * fi;
@@ -134,10 +143,10 @@ std::array<Formante, 3> Formantes::estimar() noexcept {
     std::size_t n = 0;
     for (const C& raiz : z) {
         if (raiz.imag() <= 0) continue;
-        const double hz = std::arg(raiz) * taxa / (2 * std::numbers::pi);
-        const double largura = -std::log(std::abs(raiz)) * taxa / std::numbers::pi;
+        const double hz = std::arg(raiz) * taxa_ / (2 * std::numbers::pi);
+        const double largura = -std::log(std::abs(raiz)) * taxa_ / std::numbers::pi;
         // Raízes muito largas moldam o espectro, mas não são ressonâncias.
-        if (hz < 90 || hz > taxa / 2.0 - 50 || largura > 700) continue;
+        if (hz < 90 || hz > taxa_ / 2.0 - 50 || largura > 700) continue;
         achados[n++] = {static_cast<float>(hz), static_cast<float>(largura)};
     }
     std::sort(achados.begin(), achados.begin() + static_cast<std::ptrdiff_t>(n),
@@ -155,7 +164,12 @@ Analisador::Analisador() {
 
 void Analisador::reiniciar() noexcept {
     amostras_.fill(0);
-    formantes_.reiniciar();
+    graves_.fill(0);
+    acima_.reiniciar();
+    abaixo_.reiniciar();
+    formantes_agudos_.reiniciar();
+    formantes_graves_.reiniciar();
+    tons_ouvidos_ = 0;
     tons_.fill(std::numeric_limits<float>::quiet_NaN());
     som_ = VZ_SOM_SILENCIO;
     quadros_do_som_ = ultima_pausa_ = 0;
@@ -165,21 +179,29 @@ void Analisador::reiniciar() noexcept {
 void Analisador::processar(std::span<const float, amostras_por_quadro> quadro, vz_quadro& q) noexcept {
     std::copy(amostras_.begin() + amostras_por_quadro, amostras_.end(), amostras_.begin());
     std::copy(quadro.begin(), quadro.end(), amostras_.end() - amostras_por_quadro);
+    Quadro faixa;
+    std::copy(quadro.begin(), quadro.end(), faixa.begin());
+    acima_.processar(faixa);
+    abaixo_.processar(faixa);
+    std::copy(graves_.begin() + amostras_por_quadro, graves_.end(), graves_.begin());
+    std::copy(faixa.begin(), faixa.end(), graves_.end() - amostras_por_quadro);
     const auto [menor, maior] = std::minmax_element(quadro.begin(), quadro.end());
     q.onda_min = *menor;
     q.onda_max = *maior;
 
     espectro(q);
-    formantes_.acumular(quadro);
+    formantes_agudos_.acumular(quadro);
+    formantes_graves_.acumular(quadro);
     if (q.voz != 0) {
-        const auto f0 = yin_.estimar(std::span(amostras_).last<Yin::janela>());
+        const auto f0 = yin_.estimar(std::span(graves_).last<Yin::janela>());
         q.periodicidade = f0.periodicidade;
         q.f0_hz = f0.hz;
         if (f0.hz > 0) {
-            // Relação harmônico-ruído: a parte periódica contra o que sobra dela.
-            const float r = std::clamp(1 - (1 - f0.periodicidade) / 2, 0.5F, 0.9999F);
-            q.hnr_db = 10 * std::log10(r / (1 - r));
-            const auto f = formantes_.estimar();
+            q.hnr_db = harmonicos_e_ruido(f0.hz);
+            // Média de cerca de 2 s de voz: o teto dos formantes é da pessoa, não do instante.
+            tons_ouvidos_ = std::min(tons_ouvidos_ + 1, 200);
+            tom_medio_ += (std::log2(f0.hz) - tom_medio_) / static_cast<float>(tons_ouvidos_);
+            const auto f = (tom_medio_ < 7.37F ? formantes_graves_ : formantes_agudos_).estimar(); // 165 Hz
             for (std::size_t i = 0; i < 3; ++i) {
                 q.formante_hz[i] = f[i].hz;
                 q.formante_largura_hz[i] = f[i].largura_hz;
@@ -219,6 +241,32 @@ void Analisador::espectro(vz_quadro& q) noexcept {
     for (std::size_t k = 1; k < potencia_.size(); ++k) logs += std::log(potencia_[k] + 1e-14);
     const double n = static_cast<double>(potencia_.size() - 1);
     q.planura = static_cast<float>(std::clamp(std::exp(logs / n) / (soma / n), 0.0, 1.0));
+}
+
+// Relação harmônico-ruído: quanto um trecho do som se parece com ele mesmo um
+// período depois. Usa o som inteiro, porque o sopro da voz está nos agudos.
+float Analisador::harmonicos_e_ruido(float hz) const noexcept {
+    const auto x = std::span(amostras_).last<Yin::janela>();
+    const auto centro = static_cast<std::size_t>(std::lround(static_cast<float>(taxa_interna) / hz));
+    std::array<float, 5> r_do_atraso{};
+    std::size_t melhor = 2;
+    for (std::size_t i = 0; i < r_do_atraso.size(); ++i) {
+        const std::size_t atraso = centro + i - 2;
+        if (atraso + Yin::integracao > x.size()) break;
+        const float* a = x.data();
+        const float* b = a + atraso;
+        const float energia = produto(a, a, Yin::integracao) * produto(b, b, Yin::integracao);
+        if (energia > 0) r_do_atraso[i] = produto(a, b, Yin::integracao) / std::sqrt(energia);
+        if (i > 0 && i < 4 && r_do_atraso[i] > r_do_atraso[melhor]) melhor = i;
+    }
+    // O período quase nunca é um número inteiro de amostras: o topo da parábola
+    // que passa pelos três pontos corrige a diferença.
+    const float antes = r_do_atraso[melhor - 1];
+    const float depois = r_do_atraso[melhor + 1];
+    const float curva = antes + depois - 2 * r_do_atraso[melhor];
+    const float topo = r_do_atraso[melhor] - (curva < 0 ? (antes - depois) * (antes - depois) / (8 * curva) : 0);
+    const float r = std::clamp(topo, 0.01F, 0.9999F);
+    return 10 * std::log10(r / (1 - r));
 }
 
 void Analisador::harmonicos(vz_quadro& q) const noexcept {

@@ -2,6 +2,8 @@
 // em validacao/analise_contra_praat.py.
 #include "analise.hpp"
 #include "conferir.hpp"
+#include "nivel.hpp"
+#include "voz.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -125,9 +127,88 @@ void duracao_e_pausa() {
     CONFERIR(q[95].ultima_pausa_ms == 300);
 }
 
+std::vector<float> chiado(std::size_t n, float desvio) {
+    std::mt19937 sorteio(9);
+    std::normal_distribution<float> d(0, desvio);
+    std::vector<float> x(n);
+    for (float& v : x) v = d(sorteio);
+    return x;
+}
+
+std::vector<bool> detectar(const std::vector<float>& x) {
+    DetectorDeVoz detector;
+    std::vector<bool> saida;
+    for (std::size_t i = 0; i + 160 <= x.size(); i += 160) {
+        const std::span<const float, 160> q(x.data() + i, 160);
+        saida.push_back(detector.processar(q, medir_nivel(q).rms_dbfs));
+    }
+    return saida;
+}
+
+std::ptrdiff_t com_voz(const std::vector<bool>& v, std::size_t de, std::size_t ate) {
+    return std::count(v.begin() + static_cast<std::ptrdiff_t>(de), v.begin() + static_cast<std::ptrdiff_t>(ate), true);
+}
+
+void voz_nao_depende_do_volume() {
+    // 1 s de fundo, 10 s de vogal sustentada e 1 s de fundo.
+    auto x = chiado(16000 * 12, 0.0005F);
+    const auto a = vogal(16000 * 10, [](double t) { return 150 + 4 * std::sin(30 * t); }, {{750, 80}, {1300, 90}, {2550, 120}});
+    std::transform(a.begin(), a.end(), x.begin() + 16000, x.begin() + 16000, std::plus<>());
+    for (const float ganho : {1.0F, 0.1F, 0.02F}) {
+        auto y = x;
+        for (float& v : y) v *= ganho;
+        const auto v = detectar(y);
+        CONFERIR(com_voz(v, 0, 100) == 0);
+        CONFERIR(com_voz(v, 105, 1100) == 995); // a nota longa não vira fundo
+        CONFERIR(com_voz(v, 1115, 1200) == 0);
+    }
+}
+
+void ruido_depois_do_botao_de_mudo_nao_eh_voz() {
+    auto x = chiado(16000 * 8, 0.003F);
+    std::fill_n(x.begin(), 16000 * 5, 0.0F);
+    CONFERIR(com_voz(detectar(x), 0, 800) == 0);
+    std::fill(x.begin() + 16000 * 6, x.begin() + 16000 * 7, 0.0F); // de novo, com o fundo já conhecido
+    CONFERIR(com_voz(detectar(x), 0, 800) == 0);
+}
+
+void o_tom_resiste_a_ruido_e_zumbido() {
+    auto x = vogal(16000, [](double) { return 180.0; }, {{700, 80}, {1300, 90}, {2500, 120}});
+    const auto r = chiado(x.size(), 0.02F);
+    const auto z = seno(x.size(), 60, 16000, 0.05);
+    for (std::size_t i = 0; i < x.size(); ++i) x[i] += r[i] + z[i];
+    const auto q = analisar(x);
+    for (std::size_t i = 10; i < q.size(); ++i) CONFERIR(perto(q[i].f0_hz, 180, 4));
+}
+
+void sopro_diminui_os_harmonicos() {
+    const auto limpa = vogal(16000, [](double) { return 150.0; }, {{700, 80}, {1300, 90}});
+    auto soprada = limpa;
+    const double potencia = std::pow(10, rms_db(limpa, 0) / 10);
+    const auto r = chiado(limpa.size(), static_cast<float>(std::sqrt(potencia / 10))); // 10 dB abaixo
+    std::transform(r.begin(), r.end(), soprada.begin(), soprada.begin(), std::plus<>());
+    CONFERIR(analisar(limpa).back().hnr_db > 20);
+    CONFERIR(perto(analisar(soprada).back().hnr_db, 10, 1.5));
+}
+
+void vozes_graves_e_agudas_usam_tetos_diferentes() {
+    // A mesma vogal em gargantas de tamanhos diferentes.
+    for (const auto& [hz, escala] : {std::pair{100.0, 0.95}, std::pair{220.0, 1.12}}) {
+        const std::vector<std::pair<double, double>> f{
+            {600 * escala, 80}, {1200 * escala, 90}, {2500 * escala, 120}, {3500 * escala, 160}, {4400 * escala, 200}};
+        const auto q = analisar(vogal(16000, [hz = hz](double) { return hz; }, f)).back();
+        for (std::size_t i = 0; i < 3; ++i) CONFERIR(perto(q.formante_hz[i], f[i].first, f[i].first * 0.08));
+    }
+}
+
 } // namespace
 
 void testes_analise() {
+    voz_nao_depende_do_volume();
+    ruido_depois_do_botao_de_mudo_nao_eh_voz();
+    o_tom_resiste_a_ruido_e_zumbido();
+    sopro_diminui_os_harmonicos();
+    vozes_graves_e_agudas_usam_tetos_diferentes();
     yin_acerta_a_frequencia();
     lpc_acha_os_formantes();
     espectro_harmonicos_e_timbre();

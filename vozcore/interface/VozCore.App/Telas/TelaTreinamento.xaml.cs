@@ -20,7 +20,12 @@ public partial class TelaTreinamento : UserControl, ITela
         public string Amostras => Textos.Amostras(Item.Amostras);
     }
 
-    private sealed record LinhaDaAmostra(long Id, string Resumo);
+    private sealed record LinhaDaAmostra(long Id, string Resumo, bool EmUso, string Motivo)
+    {
+        public Visibility MostrarMotivo => EmUso ? Visibility.Collapsed : Visibility.Visible;
+        public string Acao => EmUso ? "Separar" : "Usar";
+        public string Explicacao => EmUso ? "Deixar de usar no treino, sem apagar" : "Usar no treino mesmo assim";
+    }
 
     public TelaTreinamento(Contexto contexto, Action<string> abrir)
     {
@@ -48,6 +53,7 @@ public partial class TelaTreinamento : UserControl, ITela
         var perfil = _contexto.Sessao.Perfil;
         Explicacao.Text = perfil is null ? "" :
             $"Perfil: {perfil.Nome}. Grave cada item cerca de {Sugeridas} vezes, do jeito que você fala. O reconhecimento melhora a cada amostra.";
+        VerVersoes.Visibility = perfil is null ? Visibility.Collapsed : Visibility.Visible;
         var linhas = perfil is null ? [] : _contexto.Banco.Itens(perfil.Id).Select(i => new Linha(i)).ToList();
         Itens.ItemsSource = linhas;
         Itens.SelectedItem = linhas.FirstOrDefault(l => l.Item.Id == _item?.Id) ?? linhas.FirstOrDefault();
@@ -78,9 +84,10 @@ public partial class TelaTreinamento : UserControl, ITela
         Instrucao.Text = som ? $"Diga só este som, como em {Exemplo(item.Texto)}" : "Diga em voz normal";
         Alvo.Text = som ? $"/{item.Texto}/" : item.Texto;
         var amostras = _contexto.Banco.Amostras(item.Id);
-        TituloDasAmostras.Text = Textos.Amostras(amostras.Count);
+        var separadas = amostras.Count(a => !a.EmUso);
+        TituloDasAmostras.Text = Textos.Amostras(amostras.Count) + (separadas > 0 ? $", {separadas} fora do treino" : "");
         Amostras.ItemsSource = amostras.Reverse().Select(a => new LinhaDaAmostra(a.Id,
-            $"{a.DuracaoMs / 1000.0:0.00} s, voz {a.AcimaDoRuidoDb:0} dB acima do ruído{(a.TemAudio ? ", com a gravação" : "")}")).ToList();
+            $"{a.DuracaoMs / 1000.0:0.00} s, voz {a.AcimaDoRuidoDb:0} dB acima do ruído{(a.TemAudio ? ", com a gravação" : "")}", a.EmUso, a.Motivo)).ToList();
         SobreOAudio.Text = perfil.GuardaAudio
             ? "As gravações originais ficam guardadas e cifradas neste computador, como você autorizou em Perfis."
             : "A gravação é descartada depois de analisada. Ficam só as características do som.";
@@ -123,7 +130,8 @@ public partial class TelaTreinamento : UserControl, ITela
                 return;
             }
             await _contexto.Atualizar(item);
-            Dizer("Amostra guardada.", "Verde");
+            if (avaliacao.Separada.Length == 0) Dizer("Amostra guardada.", "Verde");
+            else Dizer($"{avaliacao.Separada} Ela ficou fora do treino. Grave de novo ou clique em Usar, se estiver certa.", "Amarelo");
         }
         catch (OperationCanceledException)
         {
@@ -160,12 +168,37 @@ public partial class TelaTreinamento : UserControl, ITela
         }
     }
 
+    private async void AoSeparar(object sender, RoutedEventArgs e)
+    {
+        var item = _item!;
+        var linha = (LinhaDaAmostra)((Button)sender).Tag;
+        try
+        {
+            _contexto.Sessao.Separar(item, linha.Id, linha.EmUso);
+            await _contexto.Atualizar(item);
+            Dizer(linha.EmUso ? "Amostra fora do treino." : "Amostra em uso no treino.");
+        }
+        catch (Exception erro) when (erro is ErroDoMotorException or ErroDoBancoException)
+        {
+            Dizer(erro.Message, "Vermelho");
+        }
+    }
+
+    private void AoVerVersoes(object sender, RoutedEventArgs e) => new JanelaDasVersoes(Window.GetWindow(this), _contexto).ShowDialog();
+
     private async void AoExcluirAmostra(object sender, RoutedEventArgs e)
     {
         var item = _item!;
-        _contexto.Banco.ExcluirAmostra(item, (long)((Button)sender).Tag);
-        await _contexto.Atualizar(item);
-        Dizer("Amostra excluída.");
+        try
+        {
+            _contexto.Banco.ExcluirAmostra(item, (long)((Button)sender).Tag);
+            await _contexto.Atualizar(item);
+            Dizer("Amostra excluída.");
+        }
+        catch (Exception erro) when (erro is ErroDoMotorException or ErroDoBancoException)
+        {
+            Dizer(erro.Message, "Vermelho");
+        }
     }
 
     private void AoAbrirPerfis(object sender, RoutedEventArgs e) => _abrir("Perfis");

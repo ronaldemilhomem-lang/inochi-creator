@@ -1,0 +1,70 @@
+<Window x:Class="VozCore.App.JanelaDasVersoes"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Versões do treino" Width="860" Height="560" MinWidth="640" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontFamily="Segoe UI" FontSize="14" Background="{StaticResource Fundo}">
+    <DockPanel Margin="20">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <TextBlock Text="Versões do treino" Style="{StaticResource TituloDoCartao}" />
+            <TextBlock Style="{StaticResource Fraco}" Margin="0,4,0,0"
+                       Text="Cada vez que você abre o programa e treina, ele guarda uma versão. Escolha uma para comparar com o treino de agora ou voltar a ela." />
+        </StackPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Fechar" IsCancel="True" MinWidth="90" Margin="0,0,8,0" />
+                <Button x:Name="Restaurar" Content="Voltar a esta versão" Style="{StaticResource BotaoPrincipal}" Click="AoRestaurar" />
+            </StackPanel>
+            <TextBlock x:Name="Aviso" Style="{StaticResource Fraco}" VerticalAlignment="Center" Margin="0,0,12,0" AutomationProperties.LiveSetting="Polite" />
+        </DockPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="285" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Quadro}">
+                <ListBox x:Name="Lista" SelectionChanged="AoEscolher" AutomationProperties.Name="Versões guardadas">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Detalhe}" Style="{StaticResource Fraco}" FontSize="12" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Quadro}">
+                <DockPanel>
+                    <TextBlock x:Name="Resumo" DockPanel.Dock="Top" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" />
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Fraco}" FontSize="12" Margin="0,4,0,10"
+                               Text="A nota vai de 0 a 100 e diz quanto suas amostras soam como o item para cada treino. Amostras que ajudaram a treinar puxam a nota para cima." />
+                    <Grid DockPanel.Dock="Top" Margin="10,0,34,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="80" /><ColumnDefinition Width="80" /><ColumnDefinition Width="80" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Item" Style="{StaticResource Fraco}" FontSize="12" />
+                        <TextBlock Grid.Column="1" Text="Sem treino" Style="{StaticResource Fraco}" FontSize="12" TextAlignment="Right" />
+                        <TextBlock Grid.Column="2" Text="Versão" Style="{StaticResource Fraco}" FontSize="12" TextAlignment="Right" />
+                        <TextBlock Grid.Column="3" Text="Agora" Style="{StaticResource Fraco}" FontSize="12" TextAlignment="Right" />
+                    </Grid>
+                    <ListBox x:Name="Itens" Focusable="False" AutomationProperties.Name="Comparação por item">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="80" /><ColumnDefinition Width="80" /><ColumnDefinition Width="80" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Item.Texto}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Geral, StringFormat=0}" TextAlignment="Right" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Antes, StringFormat=0}" TextAlignment="Right" />
+                                    <TextBlock Grid.Column="3" Text="{Binding Depois, StringFormat=0}" TextAlignment="Right" FontWeight="SemiBold" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

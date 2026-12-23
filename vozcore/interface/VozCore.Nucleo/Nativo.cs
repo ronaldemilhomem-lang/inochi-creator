@@ -102,6 +102,14 @@ internal struct CapturaNativa
     public ulong Descontinuidades;
 }
 
+[StructLayout(LayoutKind.Sequential)]
+internal struct ConferenciaNativa
+{
+    public float Nota;
+    public float Pior;
+    public uint Sons;
+}
+
 internal sealed class IdentificadorMotor : SafeHandleZeroOrMinusOneIsInvalid
 {
     public IdentificadorMotor() : base(ownsHandle: true) { }
@@ -116,7 +124,7 @@ internal sealed class IdentificadorMotor : SafeHandleZeroOrMinusOneIsInvalid
 /// <summary>Espelho exato de motor/include/vozcore/vozcore.h.</summary>
 internal static partial class Nativo
 {
-    public const uint VersaoAbi = 5;
+    public const uint VersaoAbi = 6;
     private const string Biblioteca = "vozcore_motor";
 
     [LibraryImport(Biblioteca)]
@@ -215,6 +223,15 @@ internal static partial class Nativo
     [LibraryImport(Biblioteca)]
     public static partial Status vz_usar_adaptacao(
         IdentificadorMotor motor, ReadOnlySpan<float> dados, uint quantidade);
+
+    [LibraryImport(Biblioteca, StringMarshalling = StringMarshalling.Utf8)]
+    public static partial Status vz_conferir_amostra(
+        IdentificadorMotor motor, ReadOnlySpan<float> medias, uint quantas, string pronuncia, ReadOnlySpan<float> amostra,
+        uint tamanho, out ConferenciaNativa saida);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vz_comparar_amostras(
+        IdentificadorMotor motor, ReadOnlySpan<float> a, uint tamanhoA, ReadOnlySpan<float> b, uint tamanhoB, out float distancia);
 
     [LibraryImport(Biblioteca)]
     public static partial uint vz_total_de_fonemas();

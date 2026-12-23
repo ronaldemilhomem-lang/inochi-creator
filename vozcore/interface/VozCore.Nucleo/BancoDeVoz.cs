@@ -14,9 +14,21 @@ public sealed record Perfil(long Id, string Nome, bool GuardaAudio);
 /// <param name="Pronuncia">Como em <see cref="MotorVocal.CadastrarPalavra"/>.</param>
 public sealed record Item(long Id, long Perfil, TipoDeItem Tipo, string Texto, string Pronuncia, int Amostras);
 
-public sealed record AmostraGuardada(long Id, long Item, int DuracaoMs, float VozDbfs, float AcimaDoRuidoDb, bool TemAudio);
+/// <param name="EmUso">Falso para uma amostra separada, que não entra no modelo nem na comparação.</param>
+/// <param name="Motivo">Por que foi separada; vazio se está em uso.</param>
+public sealed record AmostraGuardada(
+    long Id, long Item, int DuracaoMs, float VozDbfs, float AcimaDoRuidoDb, bool TemAudio, bool EmUso, string Motivo);
 
-public sealed class ErroDoBancoException(string mensagem, Exception? causa = null) : Exception(mensagem, causa);
+/// <summary>Uma fotografia do treino: quais amostras valiam e o modelo que saiu delas.</summary>
+/// <param name="Amostras">As que ainda existem.</param>
+/// <param name="Excluidas">Quantas a pessoa apagou depois; não voltam ao restaurar.</param>
+public sealed record VersaoDoTreino(long Id, long Perfil, DateTime Criada, IReadOnlySet<long> Amostras, int Excluidas, bool EmUso);
+
+public sealed class ErroDoBancoException(string mensagem, Exception? causa = null, bool danificado = false) : Exception(mensagem, causa)
+{
+    /// <summary>O arquivo inteiro está estragado; a saída é a cópia de segurança.</summary>
+    public bool Danificado { get; } = danificado;
+}
 
 /// <summary>
 /// Perfis de voz em um arquivo SQLite local. Amostras, áudio e modelos ficam cifrados;
@@ -24,7 +36,9 @@ public sealed class ErroDoBancoException(string mensagem, Exception? causa = nul
 /// </summary>
 public sealed class BancoDeVoz : IDisposable
 {
-    private const int Versao = 1;
+    private const int Versao = 2;
+    /// <summary>As mais antigas são apagadas.</summary>
+    public const int MaximoDeVersoes = 20;
     private const int MaximoDaImportacao = 256 << 20;
     private const int MaximoDaPronuncia = 200;
     private static ReadOnlySpan<byte> MarcaDoArquivo => "VZPERF1\n"u8;
@@ -32,6 +46,7 @@ public sealed class BancoDeVoz : IDisposable
     private readonly Lock _trava = new();
     private readonly SqliteConnection _conexao;
     private readonly byte[] _chave;
+    private readonly string _copia;
 
     /// <summary>%LOCALAPPDATA%\VozCore\perfis.db</summary>
     public static string LocalPadrao => Path.Combine(
@@ -40,23 +55,27 @@ public sealed class BancoDeVoz : IDisposable
     public BancoDeVoz(string arquivo, IProtecaoDaChave protecao)
     {
         if (Path.GetDirectoryName(Path.GetFullPath(arquivo)) is { } pasta) Directory.CreateDirectory(pasta);
+        _copia = LocalDaCopia(arquivo);
         _conexao = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = arquivo, Pooling = false }.ToString());
         try
         {
             _conexao.Open();
             // secure_delete: o que é apagado é sobrescrito com zeros no arquivo.
             Executar("PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON; PRAGMA journal_mode = TRUNCATE;");
+            if (Escalar<string>("PRAGMA quick_check(1)") != "ok") throw new ErroDoBancoException("O arquivo de perfis está danificado.", null, true);
             var versao = Escalar<long>("PRAGMA user_version");
             if (versao > Versao) throw new ErroDoBancoException("Os perfis foram criados por uma versão mais nova do VozCore.");
             if (versao == 0) Criar(protecao);
+            if (versao < 2) AcrescentarVersoes();
             _chave = protecao.Abrir(Escalar<byte[]>("SELECT valor FROM segredo"));
+            if (!File.Exists(_copia) || File.GetLastWriteTimeUtc(_copia) < DateTime.UtcNow.AddDays(-1)) Copiar();
         }
         catch (Exception erro) when (erro is SqliteException or CryptographicException or InvalidCastException)
         {
             _conexao.Dispose();
             throw new ErroDoBancoException(erro is CryptographicException
                 ? "Estes perfis pertencem a outra conta do Windows ou a outro computador."
-                : "O arquivo de perfis está danificado ou em uso por outro programa.", erro);
+                : "O arquivo de perfis está danificado ou em uso por outro programa.", erro, erro is SqliteException { SqliteErrorCode: 11 or 26 });
         }
         catch
         {
@@ -69,8 +88,58 @@ public sealed class BancoDeVoz : IDisposable
     {
         lock (_trava)
         {
+            if (!File.Exists(_copia)) Copiar();
             _conexao.Dispose();
             CryptographicOperations.ZeroMemory(_chave);
+        }
+    }
+
+    // --- Cópia de segurança ---
+
+    public static string LocalDaCopia(string arquivo) => Path.ChangeExtension(arquivo, ".copia.db");
+
+    /// <summary>Põe a cópia no lugar do arquivo danificado, que é guardado com outro nome.</summary>
+    public static void RestaurarCopia(string arquivo)
+    {
+        try
+        {
+            if (File.Exists(arquivo)) File.Move(arquivo, Path.ChangeExtension(arquivo, $".danificado-{DateTime.Now:yyyyMMdd-HHmmss}.db"));
+            File.Copy(LocalDaCopia(arquivo), arquivo);
+        }
+        catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
+        {
+            throw new ErroDoBancoException("Não foi possível usar a cópia de segurança.", erro);
+        }
+    }
+
+    /// <summary>
+    /// Uma por dia, cifrada como o original. Perder a cópia não impede o trabalho: sem disco
+    /// ou sem permissão, fica para a próxima vez.
+    /// </summary>
+    private void Copiar()
+    {
+        try
+        {
+            if (Perfis().Count == 0) return;
+            File.Delete(_copia + ".nova");
+            Executar("VACUUM INTO $0", _copia + ".nova");
+            File.Move(_copia + ".nova", _copia, true);
+        }
+        catch (Exception erro) when (erro is ErroDoBancoException or IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
+    /// <summary>O que a pessoa apaga não pode continuar na cópia. Outra é feita ao fechar.</summary>
+    private void ApagarCopia()
+    {
+        try
+        {
+            File.Delete(_copia);
+        }
+        catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
+        {
+            throw new ErroDoBancoException("Foi excluído, mas a cópia de segurança ainda guarda o que você apagou. Feche o programa que está usando a pasta dos perfis e exclua o arquivo perfis.copia.db.", erro);
         }
     }
 
@@ -91,16 +160,23 @@ public sealed class BancoDeVoz : IDisposable
         () => Executar("UPDATE perfil SET nome = $1 WHERE id = $0", perfil, Limpar(nome, "Dê um nome ao perfil.")));
 
     /// <summary>Apaga também as palavras, amostras, gravações e o modelo do perfil.</summary>
-    public void ExcluirPerfil(long perfil) => Executar("DELETE FROM perfil WHERE id = $0", perfil);
+    public void ExcluirPerfil(long perfil)
+    {
+        Executar("DELETE FROM perfil WHERE id = $0", perfil);
+        ApagarCopia();
+    }
 
     /// <summary>Retirar a autorização apaga na hora as gravações já guardadas.</summary>
-    public void AutorizarAudio(long perfil, bool guardar) => EmTransacao(() =>
+    public void AutorizarAudio(long perfil, bool guardar)
     {
-        Executar("UPDATE perfil SET guarda_audio = $1 WHERE id = $0", perfil, guardar);
-        if (!guardar)
-            Executar("UPDATE amostra SET audio = NULL WHERE item IN (SELECT id FROM item WHERE perfil = $0)", perfil);
-        return 0;
-    });
+        var apagou = EmTransacao(() =>
+        {
+            Executar("UPDATE perfil SET guarda_audio = $1 WHERE id = $0", perfil, guardar);
+            return guardar ? 0 : Executar(
+                "UPDATE amostra SET audio = NULL WHERE audio IS NOT NULL AND item IN (SELECT id FROM item WHERE perfil = $0)", perfil);
+        });
+        if (apagou > 0) ApagarCopia();
+    }
 
     // --- Vogais, fonemas, sílabas e palavras ---
 
@@ -131,20 +207,28 @@ public sealed class BancoDeVoz : IDisposable
         return item with { Texto = texto, Pronuncia = som };
     }
 
-    public void ExcluirItem(Item item) => EmTransacao(() =>
+    public void ExcluirItem(Item item) => Excluir(item, "DELETE FROM item WHERE id = $0");
+
+    private void Excluir(Item item, string sql, params object?[] outros)
     {
-        Executar("DELETE FROM item WHERE id = $0", item.Id);
-        return EsquecerModelo(item.Perfil);
-    });
+        EmTransacao(() =>
+        {
+            Executar(sql, [item.Id, .. outros]);
+            return EsquecerModelo(item.Perfil);
+        });
+        ApagarCopia();
+    }
 
     // --- Amostras ---
 
     public IReadOnlyList<AmostraGuardada> Amostras(long item) => Ler(
-        "SELECT id, item, duracao_ms, voz_dbfs, ruido_db, audio IS NOT NULL FROM amostra WHERE item = $0 ORDER BY id",
-        r => new AmostraGuardada(r.GetInt64(0), r.GetInt64(1), r.GetInt32(2), r.GetFloat(3), r.GetFloat(4), r.GetBoolean(5)), item);
+        "SELECT id, item, duracao_ms, voz_dbfs, ruido_db, audio IS NOT NULL, em_uso, motivo FROM amostra WHERE item = $0 ORDER BY id",
+        r => new AmostraGuardada(r.GetInt64(0), r.GetInt64(1), r.GetInt32(2), r.GetFloat(3), r.GetFloat(4), r.GetBoolean(5),
+            r.GetBoolean(6), r.GetString(7)), item);
 
     /// <param name="audio">Só é guardado se o perfil autorizou; senão é ignorado.</param>
-    public long GuardarAmostra(Item item, Avaliacao avaliacao, ReadOnlySpan<float> audio)
+    /// <param name="motivo">Se não for vazio, a amostra fica separada e não muda o modelo.</param>
+    public long GuardarAmostra(Item item, Avaliacao avaliacao, ReadOnlySpan<float> audio, string motivo = "")
     {
         if (avaliacao.Amostra is null) throw new ArgumentException("A gravação foi recusada.", nameof(avaliacao));
         var dados = Fechar<float>(avaliacao.Amostra);
@@ -153,25 +237,30 @@ public sealed class BancoDeVoz : IDisposable
         {
             var guarda = Escalar<long>("SELECT guarda_audio FROM perfil WHERE id = $0", item.Perfil) != 0;
             var id = Escalar<long>("""
-                INSERT INTO amostra (item, dados, audio, duracao_ms, voz_dbfs, ruido_db) VALUES ($0, $1, $2, $3, $4, $5) RETURNING id
-                """, item.Id, dados, guarda ? som : null, avaliacao.DuracaoMs, avaliacao.VozDbfs, avaliacao.AcimaDoRuidoDb);
-            EsquecerModelo(item.Perfil);
+                INSERT INTO amostra (item, dados, audio, duracao_ms, voz_dbfs, ruido_db, em_uso, motivo)
+                VALUES ($0, $1, $2, $3, $4, $5, $6, $7) RETURNING id
+                """, item.Id, dados, guarda ? som : null, avaliacao.DuracaoMs, avaliacao.VozDbfs, avaliacao.AcimaDoRuidoDb,
+                motivo.Length == 0, motivo);
+            if (motivo.Length == 0) EsquecerModelo(item.Perfil);
             return id;
         });
     }
 
-    public void ExcluirAmostra(Item item, long amostra) => EmTransacao(() =>
+    /// <param name="motivo">Vazio põe a amostra em uso; outro texto a separa e diz por quê.</param>
+    public void SepararAmostra(Item item, long amostra, string motivo) => EmTransacao(() =>
     {
-        Executar("DELETE FROM amostra WHERE id = $0 AND item = $1", amostra, item.Id);
+        Executar("UPDATE amostra SET em_uso = $2, motivo = $3 WHERE id = $0 AND item = $1", amostra, item.Id, motivo.Length == 0, motivo);
         return EsquecerModelo(item.Perfil);
     });
 
-    /// <summary>As características de cada amostra, por item.</summary>
+    public void ExcluirAmostra(Item item, long amostra) => Excluir(item, "DELETE FROM amostra WHERE item = $0 AND id = $1", amostra);
+
+    /// <summary>As características de cada amostra em uso, por item.</summary>
     /// <param name="estragadas">Quantas não abriram e ficaram de fora.</param>
     public ILookup<long, float[]> Caracteristicas(long perfil, out int estragadas)
     {
         var todas = Ler("""
-            SELECT a.item, a.dados FROM amostra a JOIN item i ON i.id = a.item WHERE i.perfil = $0 ORDER BY a.id
+            SELECT a.item, a.dados FROM amostra a JOIN item i ON i.id = a.item WHERE i.perfil = $0 AND a.em_uso ORDER BY a.id
             """, r => (Item: r.GetInt64(0), Dados: AbrirSeDer((byte[])r.GetValue(1))), perfil);
         estragadas = todas.Count(x => x.Dados is null);
         return todas.Where(x => x.Dados is not null).ToLookup(x => x.Item, x => x.Dados!);
@@ -192,6 +281,77 @@ public sealed class BancoDeVoz : IDisposable
     public void GuardarModelo(long perfil, string modeloBase, ReadOnlySpan<float> dados) => Executar(
         "INSERT OR REPLACE INTO modelo (perfil, base, dados) VALUES ($0, $1, $2)", perfil, modeloBase, Fechar(dados));
 
+    /// <summary>Todas as amostras do perfil, em uso ou separadas, com o item de cada uma.</summary>
+    public IReadOnlyList<(long Amostra, Item Item, bool EmUso, float[] Dados)> TodasAsAmostras(long perfil)
+    {
+        var itens = Itens(perfil).ToDictionary(i => i.Id);
+        return [.. Ler("SELECT a.id, a.item, a.em_uso, a.dados FROM amostra a JOIN item i ON i.id = a.item WHERE i.perfil = $0 ORDER BY a.id",
+                r => (Amostra: r.GetInt64(0), Item: itens.GetValueOrDefault(r.GetInt64(1)), EmUso: r.GetBoolean(2), Dados: AbrirSeDer((byte[])r.GetValue(3))), perfil)
+            .Where(a => a.Item is not null && a.Dados is not null).Select(a => (a.Amostra, a.Item!, a.EmUso, a.Dados!))];
+    }
+
+    // --- Versões do treino ---
+
+    public IReadOnlyList<VersaoDoTreino> Versoes(long perfil)
+    {
+        lock (_trava)
+        {
+            var emUso = AmostrasEmUso(perfil);
+            return Ler("SELECT id, criada, amostras FROM versao WHERE perfil = $0 ORDER BY id DESC",
+                r => (Id: r.GetInt64(0), Criada: r.GetInt64(1), Total: r.GetInt32(2)), perfil).ConvertAll(v =>
+            {
+                var tem = Ler("SELECT amostra FROM versao_amostra WHERE versao = $0", r => r.GetInt64(0), v.Id).ToHashSet();
+                return new VersaoDoTreino(v.Id, perfil, DateTimeOffset.FromUnixTimeSeconds(v.Criada).LocalDateTime, tem,
+                    v.Total - tem.Count, emUso.SetEquals(tem));
+            });
+        }
+    }
+
+    /// <summary>Fotografa as amostras em uso.</summary>
+    /// <param name="substitui">A versão que esta continua; ela é apagada.</param>
+    /// <returns>A versão guardada, ou nulo se não há amostras.</returns>
+    public long? GuardarVersao(long perfil, string modeloBase, ReadOnlySpan<float> dados, long? substitui = null)
+    {
+        var modelo = Fechar(dados);
+        return EmTransacao<long?>(() =>
+        {
+            var emUso = AmostrasEmUso(perfil);
+            if (substitui is not null) Executar("DELETE FROM versao WHERE id = $0 AND perfil = $1", substitui, perfil);
+            if (emUso.Count == 0) return null;
+            if (Versoes(perfil).Any(v => v.EmUso && v.Excluidas == 0)) return null; // já existe uma igual
+            var id = Escalar<long>("INSERT INTO versao (perfil, criada, amostras, base, dados) VALUES ($0, $1, $2, $3, $4) RETURNING id",
+                perfil, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), emUso.Count, modeloBase, modelo);
+            foreach (var a in emUso) Executar("INSERT INTO versao_amostra VALUES ($0, $1)", id, a);
+            Executar("""
+                DELETE FROM versao WHERE perfil = $0 AND id NOT IN (SELECT id FROM versao WHERE perfil = $0 ORDER BY id DESC LIMIT $1)
+                """, perfil, MaximoDeVersoes);
+            return id;
+        });
+    }
+
+    /// <summary>O modelo guardado na versão; nulo se é de outro arquivo de modelo ou se usava uma amostra já apagada.</summary>
+    public float[]? ModeloDaVersao(long versao, string modeloBase) => Ler(
+        "SELECT dados FROM versao WHERE id = $0 AND base = $1 AND dados IS NOT NULL", r => AbrirSeDer((byte[])r.GetValue(0)),
+        versao, modeloBase).FirstOrDefault();
+
+    /// <summary>Volta a usar as amostras daquela versão. As outras ficam separadas, sem serem apagadas.</summary>
+    public void RestaurarVersao(VersaoDoTreino versao, string modeloBase) => EmTransacao(() =>
+    {
+        if (versao.Amostras.Count == 0) throw new ErroDoBancoException("As amostras desta versão já foram excluídas.");
+        Executar("""
+            UPDATE amostra SET em_uso = id IN (SELECT amostra FROM versao_amostra WHERE versao = $1),
+                motivo = CASE WHEN id IN (SELECT amostra FROM versao_amostra WHERE versao = $1) THEN ''
+                    WHEN em_uso THEN 'Fora da versão restaurada.' ELSE motivo END
+            WHERE item IN (SELECT id FROM item WHERE perfil = $0)
+            """, versao.Perfil, versao.Id);
+        EsquecerModelo(versao.Perfil);
+        return Executar("INSERT INTO modelo (perfil, base, dados) SELECT perfil, base, dados FROM versao WHERE id = $0 AND base = $1 AND dados IS NOT NULL",
+            versao.Id, modeloBase);
+    });
+
+    private HashSet<long> AmostrasEmUso(long perfil) => [.. Ler(
+        "SELECT a.id FROM amostra a JOIN item i ON i.id = a.item WHERE i.perfil = $0 AND a.em_uso", r => r.GetInt64(0), perfil)];
+
     // --- Exportar e importar ---
 
     /// <summary>
@@ -205,9 +365,10 @@ public sealed class BancoDeVoz : IDisposable
         {
             var p = Perfis().Single(x => x.Id == perfil);
             var itens = Itens(perfil).Select(i => new ItemExportado(i.Tipo, i.Texto, i.Pronuncia, Ler(
-                "SELECT dados, audio, duracao_ms, voz_dbfs, ruido_db FROM amostra WHERE item = $0 ORDER BY id",
+                "SELECT dados, audio, duracao_ms, voz_dbfs, ruido_db, motivo FROM amostra WHERE item = $0 ORDER BY id",
                 r => new AmostraExportada(Decifrar((byte[])r.GetValue(0)),
-                    comAudio && !r.IsDBNull(1) ? Decifrar((byte[])r.GetValue(1)) : null, r.GetInt32(2), r.GetFloat(3), r.GetFloat(4)),
+                    comAudio && !r.IsDBNull(1) ? Decifrar((byte[])r.GetValue(1)) : null, r.GetInt32(2), r.GetFloat(3), r.GetFloat(4),
+                    r.GetString(5)),
                 i.Id).ToArray())).ToArray();
             using var memoria = new MemoryStream();
             using (var zip = new GZipStream(memoria, CompressionLevel.Optimal))
@@ -257,18 +418,19 @@ public sealed class BancoDeVoz : IDisposable
                 var item = CriarItem(novo.Id, i.Tipo, i.Texto, i.Pronuncia);
                 foreach (var a in i.Amostras)
                     GuardarAmostra(item, new Avaliacao(0, 0, a.DuracaoMs, a.VozDbfs, a.AcimaDoRuidoDb, EmNumeros(a.Dados)),
-                        a.Audio is null ? [] : EmNumeros(a.Audio));
+                        a.Audio is null ? [] : EmNumeros(a.Audio), a.Motivo?.Trim() ?? "");
             }
             return novo with { GuardaAudio = guardarAudio };
         });
     }
 
-    private sealed record AmostraExportada(byte[] Dados, byte[]? Audio, int DuracaoMs, float VozDbfs, float AcimaDoRuidoDb);
+    private sealed record AmostraExportada(byte[] Dados, byte[]? Audio, int DuracaoMs, float VozDbfs, float AcimaDoRuidoDb,
+        string? Motivo = null);
     private sealed record ItemExportado(TipoDeItem Tipo, string Texto, string Pronuncia, AmostraExportada[] Amostras);
     private sealed record PerfilExportado(string Nome, ItemExportado[] Itens);
 
     private static bool Valida(AmostraExportada? a) =>
-        a?.Dados is { Length: > 0 and < 400_000 } && a.Dados.Length % (4 * 13) == 0 && EmNumeros(a.Dados).All(float.IsFinite) &&
+        a?.Dados is { Length: > 0 and < 400_000 } && a.Motivo is null or { Length: <= 200 } && a.Dados.Length % (4 * 13) == 0 && EmNumeros(a.Dados).All(float.IsFinite) &&
         (a.Audio is null || (a.Audio.Length % 4 == 0 && a.Audio.Length <= 30 * 16000 * 4 && EmNumeros(a.Audio).All(float.IsFinite)));
 
     public static void ConferirSenha(string senha)
@@ -280,7 +442,7 @@ public sealed class BancoDeVoz : IDisposable
 
     private void Criar(IProtecaoDaChave protecao) => EmTransacao(() =>
     {
-        Executar($"""
+        Executar("""
             CREATE TABLE segredo (valor BLOB NOT NULL);
             CREATE TABLE perfil (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -300,11 +462,33 @@ public sealed class BancoDeVoz : IDisposable
             CREATE TABLE modelo (
                 perfil INTEGER PRIMARY KEY REFERENCES perfil(id) ON DELETE CASCADE,
                 base TEXT NOT NULL, dados BLOB NOT NULL);
-            PRAGMA user_version = {Versao};
+            PRAGMA user_version = 1;
             """);
         Executar("INSERT INTO segredo VALUES ($0)", protecao.Fechar(RandomNumberGenerator.GetBytes(32)));
         return 0;
     });
+
+    /// <summary>De 1 para 2. Bancos antigos passam por aqui e não perdem nada.</summary>
+    private void AcrescentarVersoes() => EmTransacao(() => Executar("""
+        ALTER TABLE amostra ADD COLUMN em_uso INTEGER NOT NULL DEFAULT 1;
+        ALTER TABLE amostra ADD COLUMN motivo TEXT NOT NULL DEFAULT '';
+        CREATE TABLE versao (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            perfil INTEGER NOT NULL REFERENCES perfil(id) ON DELETE CASCADE,
+            criada INTEGER NOT NULL, amostras INTEGER NOT NULL,
+            base TEXT NOT NULL, dados BLOB);
+        CREATE INDEX versao_perfil ON versao (perfil);
+        CREATE TABLE versao_amostra (
+            versao INTEGER NOT NULL REFERENCES versao(id) ON DELETE CASCADE,
+            amostra INTEGER NOT NULL REFERENCES amostra(id) ON DELETE CASCADE,
+            PRIMARY KEY (versao, amostra)) WITHOUT ROWID;
+        CREATE INDEX versao_amostra_amostra ON versao_amostra (amostra);
+        -- O que uma amostra apagada ensinou também some: o modelo é refeito se a versão voltar.
+        CREATE TRIGGER amostra_apagada BEFORE DELETE ON amostra BEGIN
+            UPDATE versao SET dados = NULL WHERE id IN (SELECT versao FROM versao_amostra WHERE amostra = OLD.id);
+        END;
+        PRAGMA user_version = 2;
+        """));
 
     private static (string Texto, string Pronuncia) Conferir(TipoDeItem tipo, string texto, string? pronuncia)
     {
@@ -421,7 +605,7 @@ public sealed class BancoDeVoz : IDisposable
                 19 => "Esse item não existe mais. Abra a tela de novo.",
                 10 => "O disco falhou ao ler ou gravar os perfis.",
                 _ => "O arquivo de perfis está danificado ou em uso por outro programa.",
-            }, erro);
+            }, erro, erro.SqliteErrorCode is 11 or 26);
         }
     }
 

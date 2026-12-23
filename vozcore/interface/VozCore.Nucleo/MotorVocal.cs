@@ -53,7 +53,11 @@ public enum ProblemaDaGravacao { Nenhum = 0, SemVoz = 1, Curta = 2, Longa = 4, C
 
 /// <param name="Amostra">Características acústicas, sem o áudio; nulo se a gravação foi recusada.</param>
 public sealed record Avaliacao(
-    ProblemaDaGravacao Problemas, int InicioMs, int DuracaoMs, float VozDbfs, float AcimaDoRuidoDb, float[]? Amostra);
+    ProblemaDaGravacao Problemas, int InicioMs, int DuracaoMs, float VozDbfs, float AcimaDoRuidoDb, float[]? Amostra)
+{
+    /// <summary>Por que a amostra foi guardada sem entrar no modelo; vazio se entrou.</summary>
+    public string Separada { get; init; } = "";
+}
 
 /// <summary>Medidas de 10 ms de áudio. Níveis em dBFS.</summary>
 /// <param name="LatenciaMs">Da chegada do som ao fim da análise; nulo sem relógio do microfone.</param>
@@ -273,6 +277,24 @@ public sealed class MotorVocal : IDisposable
     /// <summary>Só vale para o mesmo arquivo de modelo.</summary>
     public void UsarAdaptacao(ReadOnlySpan<float> dados) =>
         Conferir(Nativo.vz_usar_adaptacao(_motor, dados, (uint)dados.Length));
+
+    /// <summary>O quanto uma amostra soa como a pronúncia, de -8 a 0; nulo se ela não cabe na palavra.</summary>
+    /// <param name="adaptacao">Vinda de <see cref="LerAdaptacao"/>; nula usa o modelo original.</param>
+    public float? Conferir(string pronuncia, float[] amostra, float[]? adaptacao = null)
+    {
+        var status = Nativo.vz_conferir_amostra(_motor, adaptacao, (uint)(adaptacao?.Length ?? 0), pronuncia, amostra,
+            (uint)amostra.Length, out var c);
+        if (status == Status.SemDados) return null;
+        Conferir(status);
+        return c.Nota;
+    }
+
+    /// <summary>Perto de 1 para a mesma palavra dita pela mesma pessoa; infinito se as durações são muito diferentes.</summary>
+    public float Comparar(float[] a, float[] b)
+    {
+        Conferir(Nativo.vz_comparar_amostras(_motor, a, (uint)a.Length, b, (uint)b.Length, out var distancia));
+        return distancia;
+    }
 
     private static (float[] Dados, uint[] Tamanhos) Juntar(IReadOnlyCollection<float[]> amostras) =>
         ([.. amostras.SelectMany(a => a)], [.. amostras.Select(a => (uint)a.Length)]);

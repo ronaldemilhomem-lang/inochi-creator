@@ -1,6 +1,7 @@
 // Procura palavras em arquivos WAV (PCM de 16 bits, mono, 16 kHz) e escreve um
 // CSV com tudo o que foi achado, para medir acertos e alarmes falsos.
-// Uso: palavras_wav modelo.vzf palavras.txt [--folga X] arquivo.wav...
+// Uso: palavras_wav modelo.vzf palavras.txt [--folga X] [--continuo] arquivo.wav...
+// --continuo: arquivos seguidos da mesma pasta são uma captura só.
 // palavras.txt: uma por linha; o número da linha, a partir de 1, é o código. Uma
 // linha pode trazer amostras: texto<TAB>arquivo.wav<TAB>primeiro quadro<TAB>quadros...
 #include "palavras.hpp"
@@ -29,7 +30,10 @@ int main(int argc, char** argv) {
         if (!vocabulario.cadastrar(id, texto, amostras)) std::fprintf(stderr, "Sem som: %s\n", linha.c_str());
     }
     std::puts("arquivo,palavra,inicio,duracao,confianca,folga,media,pior,fonemas,dtw,segunda,isolada");
+    bool continuo = false;
+    std::string anterior;
     for (int a = 3; a < argc; ++a) {
+        if (std::strcmp(argv[a], "--continuo") == 0) { continuo = true; continue; }
         if (std::strcmp(argv[a], "--folga") == 0 && a + 1 < argc) { vocabulario.folga_minima = std::strtof(argv[++a], nullptr); continue; }
         vocabulario.reiniciar();
         const auto quadro = [&](const std::optional<FonemaOuvido>&) {
@@ -39,7 +43,9 @@ int main(int argc, char** argv) {
                             static_cast<unsigned long long>(p->inicio), p->duracao, p->confianca, p->folga, p->media, p->pior,
                             p->fonemas, p->dtw, p->segunda, p->isolada ? 1 : 0);
         };
-        if (!passar(argv[a], r, quadro)) return 1;
+        const bool continua = continuo && pasta(argv[a]) == anterior;
+        anterior = pasta(argv[a]);
+        if (!passar(argv[a], r, quadro, continua)) return 1;
     }
     return 0;
 }

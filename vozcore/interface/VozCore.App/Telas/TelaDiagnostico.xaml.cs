@@ -40,7 +40,8 @@ public partial class TelaDiagnostico : UserControl, ITela
         Linha("Tempo de resposta", "Espera para confirmar uma palavra", "240 ms");
         Linha("Consumo", "Processador", $"{_medidor.CpuPorCento:0.0}%");
         Linha("Consumo", "Memória", $"{_medidor.MemoriaMb:0} MB");
-        Linha("Consumo", "Desenhos da tela", $"{_contexto.Configuracao.AtualizacoesPorSegundo} por segundo{(_contexto.Configuracao.ModoLeve ? ", modo leve" : "")}");
+        Linha("Consumo", "Computador inteiro", $"{_medidor.ComputadorPorCento:0}%");
+        Linha("Consumo", "Desenhos da tela", $"{_contexto.Desenhos} por segundo{(_contexto.Leve ? ", modo leve" : "")}{(_contexto.Configuracao.ModoAutomatico ? ", automático" : "")}");
         Linha("OBS", "Programa", ObsInstalado.Achar() is { } obs ? $"versão {obs.Versao.ToString(3)}" : "não encontrado");
         Linha("OBS", "Conexão local", Textos.ConexaoLocal(_contexto));
         Linha("OBS", "Comandos", Textos.Comandos(_contexto.Obs));
@@ -52,6 +53,7 @@ public partial class TelaDiagnostico : UserControl, ITela
         Linha("Programa", "Windows", Environment.OSVersion.Version.ToString());
         Linha("Programa", ".NET", RuntimeInformation.FrameworkDescription);
         Linha("Programa", "Núcleos do processador", Environment.ProcessorCount.ToString());
+        Linha("Programa", "Memória do computador", $"{GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 1073741824.0:0.0} GB");
     }
 
     private void Linha(string grupo, string nome, string valor)

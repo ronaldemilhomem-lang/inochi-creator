@@ -316,6 +316,41 @@ vz_status vz_usar_adaptacao(vz_motor* motor, const float* dados, uint32_t quanti
     });
 }
 
+vz_status vz_conferir_amostra(vz_motor* motor, const float* medias, uint32_t quantas, const char* pronuncia,
+                              const float* amostra, uint32_t tamanho, vz_conferencia* saida) {
+    if (motor == nullptr || pronuncia == nullptr || amostra == nullptr || saida == nullptr || (medias == nullptr && quantas != 0))
+        return VZ_ARGUMENTO_INVALIDO;
+    return proteger([&] {
+        auto modelo = motor->motor.modelo();
+        if (!modelo) return VZ_SEM_DADOS;
+        if (medias != nullptr) {
+            if (quantas != modelo->media.size() || !std::all_of(medias, medias + quantas, [](float v) { return std::isfinite(v); }))
+                return VZ_ARGUMENTO_INVALIDO;
+            auto outro = std::make_shared<vozcore::ModeloFonetico>(*modelo);
+            outro->media.assign(medias, medias + quantas);
+            modelo = std::move(outro);
+        }
+        const auto nota = vozcore::conferir_amostra(*modelo, pronuncia, {amostra, amostra + tamanho});
+        if (!nota) return VZ_SEM_DADOS;
+        *saida = {nota->media, nota->pior, static_cast<uint32_t>(nota->fonemas)};
+        return VZ_OK;
+    });
+}
+
+vz_status vz_comparar_amostras(vz_motor* motor, const float* a, uint32_t tamanho_a, const float* b, uint32_t tamanho_b,
+                               float* distancia) {
+    if (motor == nullptr || a == nullptr || b == nullptr || distancia == nullptr) return VZ_ARGUMENTO_INVALIDO;
+    return proteger([&] {
+        const auto modelo = motor->motor.modelo();
+        if (!modelo) return VZ_SEM_DADOS;
+        const auto x = modelo->preparar({a, a + tamanho_a});
+        const auto y = modelo->preparar({b, b + tamanho_b});
+        if (x.empty() || y.empty()) return VZ_ARGUMENTO_INVALIDO;
+        *distancia = vozcore::distancia_dtw(x, y, modelo->dimensao);
+        return VZ_OK;
+    });
+}
+
 vz_status vz_ler_fonemas(vz_motor* motor, vz_fonema* saida, uint32_t maximo, uint32_t* lidos) {
     if (lidos != nullptr) *lidos = 0;
     if (motor == nullptr || lidos == nullptr || (saida == nullptr && maximo != 0)) return VZ_ARGUMENTO_INVALIDO;

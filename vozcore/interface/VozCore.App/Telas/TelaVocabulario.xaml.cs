@@ -54,6 +54,13 @@ public partial class TelaVocabulario : UserControl
             var item = _editando is null
                 ? _contexto.Banco.CriarItem(perfil.Id, Tipo.SelectedIndex == 0 ? TipoDeItem.Palavra : TipoDeItem.Silaba, Texto.Text, Pronuncia)
                 : _contexto.Banco.EditarItem(_editando, Texto.Text, Pronuncia);
+            // Os comandos do OBS continuam com a palavra que mudou de nome.
+            if (_editando is { } antiga)
+            {
+                var obs = _contexto.Configuracao.Obs;
+                if (obs.Acoes.Any(a => a.Vale(antiga)))
+                    _contexto.MudarObs(obs with { Acoes = [.. obs.Acoes.Select(a => a.Vale(antiga) ? a with { Palavra = item.Texto } : a)] });
+            }
             Editar(null);
             await _contexto.Atualizar(item);
             Texto.Focus();

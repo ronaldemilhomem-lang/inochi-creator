@@ -23,14 +23,14 @@ public partial class TelaInicio : UserControl, ITela
         LugarDoObs.Content = _obs = new PainelDoObs(contexto, abrir);
         // Em uma janela estreita, o OBS fica só na tela dele.
         SizeChanged += (_, e) => LugarDoObs.Visibility = e.NewSize.Width >= 1000 ? Visibility.Visible : Visibility.Collapsed;
-        _contexto.ConfiguracaoMudou += AjustarModo;
+        _contexto.RitmoMudou += AjustarModo;
         AjustarModo();
         _contexto.PerfilMudou += () => _palavrasMostradas = -1;
     }
 
     private void AjustarModo()
     {
-        var leve = _contexto.Configuracao.ModoLeve;
+        var leve = _contexto.Leve;
         Espectros.Visibility = leve ? Visibility.Collapsed : Visibility.Visible;
         AvisoDoModoLeve.Visibility = leve ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -39,7 +39,7 @@ public partial class TelaInicio : UserControl, ITela
     {
         Onda.Mostrar(p);
         LinhaDoTom.Mostrar(p);
-        if (!_contexto.Configuracao.ModoLeve)
+        if (!_contexto.Leve)
         {
             Espectrograma.Mostrar(p);
             Espectro.Mostrar(p);
@@ -52,13 +52,17 @@ public partial class TelaInicio : UserControl, ITela
         _pausado = ligada && estado == EstadoDaCaptura.Pausada;
         Estado.Text = Textos.Estado(_contexto.Sessao, p.Captura);
         Luz.Fill = (Brush)FindResource(!ligada ? "TextoFraco" : estado is EstadoDaCaptura.Ativa or EstadoDaCaptura.Parada ? "Verde" : "Amarelo");
-        Convite.Text = ligada || p.Preenchidos > 0 ? "" : "Clique no microfone para começar.";
+        // Silêncio digital: nem o chiado da sala chega. Com fala normal nunca acontece.
+        if (!ligada || p.Preenchidos == 0 || p.Ultimo.RmsDbfs > -95) _ultimoSom = Stopwatch.GetTimestamp();
+        var ajuda = Textos.Ajuda(_contexto.Sessao, p.Captura, Stopwatch.GetElapsedTime(_ultimoSom).TotalSeconds > 5);
+        Convite.Text = ajuda.Length > 0 ? ajuda : ligada || p.Preenchidos > 0 ? "" : "Clique no microfone para começar, ou aperte F5.";
+        FundoDoConvite.Visibility = Convite.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         Tempo.Text = Textos.Tempo(p.Total);
         Pausar.IsEnabled = ligada && estado != EstadoDaCaptura.Parada;
         Parar.IsEnabled = ligada;
-        Rotular(Pausar, _pausado ? "Continuar" : "Pausar");
+        Rotular(Pausar, _pausado ? "Continuar (F6)" : "Pausar (F6)");
         IconeDePausa.Desenho = FindResource(_pausado ? "IconeTocar" : "IconePausar");
-        Rotular(Ligar, ligada ? "Encerrar a captura" : "Ligar o microfone");
+        Rotular(Ligar, ligada ? "Encerrar a captura (F5)" : "Ligar o microfone (F5)");
         if (p.Preenchidos == 0) MostrarVazio();
         else MostrarMedidas(p, ligada);
         MostrarPalavras(p);
@@ -91,10 +95,9 @@ public partial class TelaInicio : UserControl, ITela
             _ => "–",
         };
         DetalheDaEntonacao.Text = a.Entonacao == Nucleo.Entonacao.Indefinida ? "" : $"{a.InclinacaoStS:+0.0;-0.0} semitons/s";
-        if (u.Voz && a.Som == Som.Vozeado) _centroide = _centroide == 0 ? a.CentroideHz : _centroide + (a.CentroideHz - _centroide) * 0.1f;
         // Limites: 10% e 90% das 35 pessoas do corpus LapsBM, na média de cada uma.
-        Timbre.Text = _centroide switch { 0 => "–", < 390 => "Voz escura", < 520 => "Voz média", _ => "Voz brilhante" };
-        DetalheDoTimbre.Text = _centroide == 0 ? "" : $"centro em {_centroide:0} Hz";
+        Timbre.Text = p.CentroideDaVoz switch { 0 => "–", < 390 => "Voz escura", < 520 => "Voz média", _ => "Voz brilhante" };
+        DetalheDoTimbre.Text = p.CentroideDaVoz == 0 ? "" : $"centro em {p.CentroideDaVoz:0} Hz";
         Atividade.Text = u.Voz ? "Falando" : "Silêncio";
         Atividade.Foreground = (Brush)FindResource(u.Voz ? "Verde" : "Texto");
         DetalheDaAtividade.Text = a.EmPausa ? "em pausa" : a.UltimaPausaMs > 0 ? $"última pausa: {a.UltimaPausaMs / 1000.0:0.0} s" : "";
@@ -107,7 +110,7 @@ public partial class TelaInicio : UserControl, ITela
         DetalheDaLatencia.Text = p.LatenciaMs is { } m && ligada ? $"motor: {m:0} ms" : "só com microfone";
     }
 
-    private float _centroide;
+    private long _ultimoSom = Stopwatch.GetTimestamp();
 
     private void MostrarPalavras(Painel p)
     {
@@ -139,14 +142,15 @@ public partial class TelaInicio : UserControl, ITela
         AutomationProperties.SetName(b, texto);
     }
 
-    private void AoLigar(object sender, RoutedEventArgs e)
+    private void AoLigar(object sender, RoutedEventArgs e) => LigarOuEncerrar();
+
+    public void LigarOuEncerrar()
     {
         if (_contexto.Sessao.Ligada)
         {
             _contexto.Sessao.Encerrar();
             return;
         }
-        _centroide = 0;
         try
         {
             _contexto.Iniciar();
@@ -157,7 +161,13 @@ public partial class TelaInicio : UserControl, ITela
         }
     }
 
-    private void AoPausar(object sender, RoutedEventArgs e) => _contexto.Sessao.Pausar(!_pausado);
+    private void AoPausar(object sender, RoutedEventArgs e) => PausarOuContinuar();
+
+    public void PausarOuContinuar()
+    {
+        if (_contexto.Sessao.Ligada) _contexto.Sessao.Pausar(!_pausado);
+    }
+
     private void AoParar(object sender, RoutedEventArgs e) => _contexto.Sessao.Encerrar();
     private void AoAjustar(object sender, RoutedEventArgs e) => _abrir("Configurações");
 }

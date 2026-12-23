@@ -149,7 +149,7 @@ public class TestesDoObs
                     var dados = tipo switch
                     {
                         "GetVersion" => """{"obsVersion":"99.0"}""", "GetSceneItemId" => """{"sceneItemId":7}""",
-                        "GetSceneItemEnabled" => """{"sceneItemEnabled":true}""", _ => "{}",
+                        "GetRecordStatus" => """{"outputActive":true}""", "GetSceneItemEnabled" => """{"sceneItemEnabled":true}""", _ => "{}",
                     };
                     await Enviar(c, $$$"""{"op":7,"d":{"requestType":"{{{tipo}}}","requestId":"{{{m["d"]!["requestId"]}}}","requestStatus":{"result":{{{(existe ? "true" : "false")}}},"code":{{{(existe ? 100 : pronto ? 600 : 207)}}}},"responseData":{{{dados}}}}}""");
                 }
@@ -211,5 +211,38 @@ public class TestesDoObs
         }
         cliente.Aplicar(new(), "");
         Assert.Equal(EstadoDoObs.Desligado, cliente.Estado);
+    }
+
+    [Fact]
+    public async Task RespostasEstranhasOrdemEPalavraTrocada()
+    {
+        var opcoes = new OpcoesDoObs
+        {
+            Comandos = true, Porta = ObsDeMentira.PortaLivre(),
+            Acoes =
+            [
+                new(1, TipoDeAcao.MostrarOuEsconder, "Jogo", "Câmera", "um"), new(1, TipoDeAcao.TrocarCena, "Jogo", "", "um"),
+                new(1, TipoDeAcao.IniciarGravacao), new(2, TipoDeAcao.SalvarReplay, "", "", "outra palavra"),
+            ],
+        };
+        using var obs = new ObsDeMentira(opcoes.Porta) { Abrindo = 0 };
+        using var cliente = new ClienteDoObs();
+        cliente.Aplicar(opcoes, "supersecretpassword");
+        await Ate(() => cliente.Estado == EstadoDoObs.Conectado);
+        // A resposta vem sem a lista de cenas.
+        Assert.Contains("não entende", (await Assert.ThrowsAsync<ErroDoObsException>(cliente.Cenas)).Message);
+        cliente.Publicar(Fala("um", "dois"));
+        await Ate(() => cliente.AcoesFeitas == 3);
+        string[] tipos;
+        lock (obs.Pedidos) tipos = [.. obs.Pedidos.Select(p => (string)p["requestType"]!)];
+        // Os comandos de uma palavra saem na ordem da lista, um depois do outro.
+        Assert.Equal(["GetSceneItemId", "GetSceneItemEnabled", "SetSceneItemEnabled", "SetCurrentProgramScene", "StartRecord", "GetRecordStatus", "GetRecordStatus"], tipos[^7..]);
+        Assert.DoesNotContain("SaveReplayBuffer", tipos); // o número 2 agora é de outra palavra
+        foreach (var lixo in new[] { "[1,2]", "{\"op\":\"sete\"}", "{\"op\":7,\"d\":{\"requestId\":5}}", "não é json" })
+        {
+            await obs.Conexao!.SendAsync(Encoding.UTF8.GetBytes(lixo), WebSocketMessageType.Text, true, default);
+            await Task.Delay(100);
+            await Ate(() => cliente.Estado == EstadoDoObs.Conectado); // cai e volta, sem parar de vez
+        }
     }
 }

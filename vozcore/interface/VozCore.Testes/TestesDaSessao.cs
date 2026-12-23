@@ -134,4 +134,26 @@ public sealed class TestesDaSessao : IDisposable
         File.WriteAllText(arquivo, "{");
         Assert.Equal(Json(new()), Json(Configuracao.Ler(arquivo)));
     }
+
+    [Fact]
+    public void ORitmoAutomaticoBaixaNoApertoENaoFicaIndoEVoltando()
+    {
+        var r = new RitmoAutomatico(4);
+        Assert.Equal((30, false), (r.Desenhos, r.Leve));
+        for (var i = 0; i < 3; i++) Assert.False(r.Medir(95, 20, 30)); // um pico curto não muda nada
+        Assert.False(r.Medir(50, 20, 30));
+        for (var i = 0; i < 8; i++) r.Medir(95, 20, r.Desenhos);
+        Assert.Equal((10, true), (r.Desenhos, r.Leve));
+        for (var i = 0; i < 100; i++) Assert.False(r.Medir(70, 20, 10)); // meio-termo: fica como está
+
+        // Folga só no modo leve: sobe, aperta, desce, e cada nova tentativa demora mais.
+        var mudancas = 0;
+        for (var i = 0; i < 3600; i++) mudancas += r.Medir(r.Leve ? 40 : 95, 20, r.Desenhos) ? 1 : 0;
+        Assert.InRange(mudancas, 2, 24);
+        for (var i = 0; i < 1300; i++) r.Medir(20, 10, r.Desenhos);
+        Assert.Equal(30, r.Desenhos);
+        for (var i = 0; i < 4; i++) r.Medir(20, 10, 5); // a janela não acompanha
+        Assert.Equal(15, r.Desenhos);
+        Assert.True(new RitmoAutomatico(2).Leve);
+    }
 }

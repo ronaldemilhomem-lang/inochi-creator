@@ -87,7 +87,8 @@ public sealed class ClienteDoObs : IDestino, IDisposable
             // A mesma palavra em seguida não repete o comando.
             if (_ultimaVez.TryGetValue(item.Id, out var antes) && Stopwatch.GetElapsedTime(antes, agora) < Descanso) continue;
             _ultimaVez[item.Id] = agora;
-            foreach (var acao in o.Acoes.Where(a => a.Item == item.Id)) _ = Fazer(acao);
+            var acoes = o.Acoes.Where(a => a.Vale(item)).ToList();
+            if (acoes.Count > 0) _ = FazerEmOrdem(acoes);
         }
         if (o.FonteDeTexto.Length == 0 || leitura.Quadros.Count == 0 || Stopwatch.GetElapsedTime(_ultimoTexto, agora) < EntreTextos) return;
         var texto = Preencher(o.ModeloDeTexto, leitura.Quadros[^1], Stopwatch.GetElapsedTime(_horaDaPalavra, agora).TotalSeconds < 2 ? _palavra : "");
@@ -117,6 +118,11 @@ public sealed class ClienteDoObs : IDestino, IDisposable
         .Replace("{tom}", q.Analise.F0Hz > 0 ? q.Analise.F0Hz.ToString("0", CultureInfo.InvariantCulture) + " Hz" : "")
         .Trim();
 
+    private async Task FazerEmOrdem(List<AcaoPorPalavra> acoes)
+    {
+        foreach (var a in acoes) await Fazer(a);
+    }
+
     /// <summary>Executa uma ação agora; serve também para a pessoa testar.</summary>
     public Task<bool> Fazer(AcaoPorPalavra a) => Tentar(async () =>
     {
@@ -134,7 +140,7 @@ public sealed class ClienteDoObs : IDestino, IDisposable
                 await Pedir("ToggleInputMute", new() { ["inputName"] = a.Fonte });
                 break;
             case TipoDeAcao.IniciarGravacao:
-                await Pedir("StartRecord");
+                await IniciarGravacao();
                 break;
             case TipoDeAcao.PararGravacao:
                 await Pedir("StopRecord");
@@ -146,6 +152,43 @@ public sealed class ClienteDoObs : IDestino, IDisposable
         AcoesFeitas++;
         UltimoErro = "";
     });
+
+    /// <summary>
+    /// Enquanto fecha o arquivo anterior, o OBS diz que já está gravando, ou responde
+    /// "certo" e não grava. Por isso o pedido só vale depois de conferido.
+    /// </summary>
+    private async Task IniciarGravacao()
+    {
+        ErroDoObsException? recusa = null;
+        async Task Comecar()
+        {
+            try
+            {
+                await Pedir("StartRecord");
+                recusa = null;
+            }
+            catch (ErroDoObsException erro)
+            {
+                recusa = erro;
+            }
+        }
+        await Comecar();
+        var gravando = 0;
+        for (var vez = 0; vez < 20; vez++)
+        {
+            await Task.Delay(200);
+            if (!(bool)(await Pedir("GetRecordStatus"))["outputActive"]!)
+            {
+                gravando = 0;
+                await Comecar();
+                continue;
+            }
+            gravando++;
+            if (recusa is null && gravando == 2) return;
+            if (gravando == 8) throw recusa!; // já gravava antes do pedido, e continua
+        }
+        throw recusa ?? new ErroDoObsException("O OBS não começou a gravar. Confira a pasta da gravação no OBS.");
+    }
 
     private async Task<bool> Tentar(Func<Task> acao)
     {
@@ -159,21 +202,42 @@ public sealed class ClienteDoObs : IDestino, IDisposable
             UltimoErro = erro.Message;
             return false;
         }
+        catch (Exception erro) when (Estranha(erro))
+        {
+            UltimoErro = "O OBS deu uma resposta que o VozCore não entende.";
+            return false;
+        }
     }
+
+    /// <summary>Uma resposta sem um campo esperado, ou com outro tipo de valor.</summary>
+    private static bool Estranha(Exception erro) =>
+        erro is NullReferenceException or InvalidOperationException or FormatException or ArgumentException or OverflowException or JsonException;
 
     // --- Consultas para as telas ---
 
-    public async Task<IReadOnlyList<string>> Cenas() =>
-        [.. (await Pedir("GetSceneList"))["scenes"]!.AsArray().Select(c => (string)c!["sceneName"]!).Reverse()];
+    public Task<IReadOnlyList<string>> Cenas() => Listar("GetSceneList", "scenes", c => (string)c["sceneName"]!, true);
 
-    public async Task<IReadOnlyList<string>> FontesDaCena(string cena) =>
-        [.. (await Pedir("GetSceneItemList", new() { ["sceneName"] = cena }))["sceneItems"]!.AsArray().Select(c => (string)c!["sourceName"]!).Reverse()];
+    public Task<IReadOnlyList<string>> FontesDaCena(string cena) =>
+        Listar("GetSceneItemList", "sceneItems", c => (string)c["sourceName"]!, true, new() { ["sceneName"] = cena });
 
     /// <param name="deTexto">Só as fontes de texto; senão, todas as entradas.</param>
-    public async Task<IReadOnlyList<string>> Entradas(bool deTexto) =>
-        [.. (await Pedir("GetInputList"))["inputs"]!.AsArray()
-            .Where(i => !deTexto || ((string)i!["unversionedInputKind"]!).StartsWith("text_", StringComparison.Ordinal))
-            .Select(i => (string)i!["inputName"]!)];
+    public Task<IReadOnlyList<string>> Entradas(bool deTexto) => Listar("GetInputList", "inputs",
+        i => !deTexto || ((string)i["unversionedInputKind"]!).StartsWith("text_", StringComparison.Ordinal) ? (string)i["inputName"]! : null, false);
+
+    /// <param name="aoContrario">O OBS manda as cenas e fontes de baixo para cima.</param>
+    private async Task<IReadOnlyList<string>> Listar(string pedido, string campo, Func<JsonNode, string?> nome, bool aoContrario, JsonObject? dados = null)
+    {
+        var resposta = await Pedir(pedido, dados);
+        try
+        {
+            var nomes = resposta[campo]!.AsArray().Select(c => nome(c!)).OfType<string>();
+            return [.. aoContrario ? nomes.Reverse() : nomes];
+        }
+        catch (Exception erro) when (Estranha(erro))
+        {
+            throw new ErroDoObsException("O OBS deu uma resposta que o VozCore não entende.");
+        }
+    }
 
     // --- Protocolo ---
 
@@ -250,6 +314,9 @@ public sealed class ClienteDoObs : IDestino, IDisposable
             {
                 conexao.Options.AddSubProtocol("obswebsocket.json");
                 conexao.Options.Proxy = null;
+                // Um OBS travado não fecha a conexão; sem resposta, ela é dada como perdida.
+                conexao.Options.KeepAliveInterval = TimeSpan.FromSeconds(5);
+                conexao.Options.KeepAliveTimeout = TimeSpan.FromSeconds(10);
                 using (var limite = CancellationTokenSource.CreateLinkedTokenSource(parar))
                 {
                     limite.CancelAfter(TimeSpan.FromSeconds(5));
@@ -265,10 +332,9 @@ public sealed class ClienteDoObs : IDestino, IDisposable
                         dono.TrySetResult(d);
                 }
             }
-            catch (Exception erro) when (erro is WebSocketException or IOException or OperationCanceledException or JsonException
-                or InvalidOperationException or NullReferenceException or FormatException)
+            catch (Exception erro) when (Estranha(erro) || erro is WebSocketException or IOException or OperationCanceledException or TimeoutException)
             {
-                // Fechado, reiniciando ou ainda não aberto: tenta de novo.
+                // Fechado, travado, reiniciando ou ainda não aberto: tenta de novo.
             }
             _conexao = null;
             _texto = "";

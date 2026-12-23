@@ -1,7 +1,8 @@
 // Reconhece os fonemas de arquivos WAV (PCM de 16 bits, mono, 16 kHz) e escreve
 // um CSV. Usa o mesmo caminho da captura ao vivo.
 // Uso: fonemas_wav modelo.vzf [--sequencia X] [--troca X] [--sem-voz X]
-//      [--adaptar exemplos.txt] arquivo.wav...
+//      [--adaptar exemplos.txt] [--continuo] arquivo.wav...
+// --continuo: arquivos seguidos da mesma pasta são uma captura só.
 // exemplos.txt: texto<TAB>arquivo.wav<TAB>primeiro quadro<TAB>quadros, por linha.
 #include "passar.hpp"
 
@@ -19,9 +20,15 @@ int main(int argc, char** argv) {
         return 1;
     }
     std::optional<Reconhecedor> r(modelo);
+    bool continuo = false;
+    std::string anterior;
     std::puts("arquivo,fonema,inicio,duracao,confianca,alternativa");
     for (int a = 2; a < argc; ++a) {
         const std::string opcao = argv[a];
+        if (opcao == "--continuo") {
+            continuo = true;
+            continue;
+        }
         if (opcao.starts_with("--") && a + 1 < argc) {
             const char* valor = argv[++a];
             if (opcao == "--sequencia") r->peso_da_sequencia = std::strtof(valor, nullptr);
@@ -48,11 +55,16 @@ int main(int argc, char** argv) {
             if (f) std::printf("%s,%s,%llu,%u,%.4f,%s\n", argv[a], fonemas[f->fonema].nome,
                                static_cast<unsigned long long>(f->inicio), f->duracao, f->confianca, fonemas[f->alternativa].nome);
         };
-        if (!passar(argv[a], *r, escrever)) {
+        const bool continua = continuo && pasta(opcao) == anterior;
+        anterior = pasta(opcao);
+        if (!passar(opcao, *r, escrever, continua)) {
             std::fprintf(stderr, "Não consegui usar %s\n", argv[a]);
             return 1;
         }
+        const auto media = r->media();
+        const auto vistos = r->vistos();
         escrever(r->encerrar());
+        r->usar_media(media, vistos);
     }
     return 0;
 }

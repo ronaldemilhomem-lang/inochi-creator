@@ -18,7 +18,7 @@ public:
 
 private:
     std::size_t tamanho_;
-    std::vector<std::complex<float>> giros_;
+    std::vector<std::complex<float>> giros_; // os de cada passo, um passo depois do outro
     std::vector<std::size_t> trocas_;
 };
 

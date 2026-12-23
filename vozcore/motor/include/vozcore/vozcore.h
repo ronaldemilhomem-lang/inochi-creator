@@ -20,7 +20,7 @@ extern "C" {
 #endif
 
 /* Aumenta sempre que uma função ou estrutura existente muda. */
-#define VZ_VERSAO_ABI 5
+#define VZ_VERSAO_ABI 6
 
 /* O motor trabalha com áudio mono a 16 kHz, em quadros de 10 ms. */
 #define VZ_TAXA_INTERNA 16000
@@ -130,6 +130,13 @@ typedef struct vz_qualidade {
     float voz_dbfs;
     float acima_do_ruido_db;
 } vz_qualidade;
+
+/* O quanto uma amostra soa como a pronúncia pedida. Zero é o melhor. */
+typedef struct vz_conferencia {
+    float nota;    /* média dos sons, de -8 a 0 */
+    float pior;    /* o som menos parecido, de -8 a 0 */
+    uint32_t sons; /* fonemas da forma escolhida */
+} vz_conferencia;
 
 typedef enum vz_filtro {
     VZ_FILTRO_DESLIGADO = 0,
@@ -241,6 +248,15 @@ VZ_API vz_status vz_adaptar(vz_motor* motor, const char* const* pronuncias, cons
  * mesmo arquivo de modelo. Com `saida` nula, só informa o tamanho em `total`. */
 VZ_API vz_status vz_ler_adaptacao(vz_motor* motor, float* saida, uint32_t maximo, uint32_t* total);
 VZ_API vz_status vz_usar_adaptacao(vz_motor* motor, const float* dados, uint32_t quantidade);
+/* Confere uma amostra com o modelo original (`medias` nula) ou com uma adaptação
+ * guardada, sem mexer no que está em uso. VZ_SEM_DADOS quando o som não cabe na
+ * pronúncia. */
+VZ_API vz_status vz_conferir_amostra(vz_motor* motor, const float* medias, uint32_t quantas, const char* pronuncia,
+                                     const float* amostra, uint32_t tamanho, vz_conferencia* saida);
+/* Diferença entre duas amostras. Repetições da mesma palavra pela mesma pessoa ficam
+ * perto de 1; infinito quando uma dura mais que o dobro da outra. */
+VZ_API vz_status vz_comparar_amostras(vz_motor* motor, const float* a, uint32_t tamanho_a, const float* b,
+                                      uint32_t tamanho_b, float* distancia);
 
 /* --- Resultados, sempre lidos por uma única thread --- */
 

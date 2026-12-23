@@ -4,6 +4,7 @@
 #include "mfcc.hpp"
 #include "nivel.hpp"
 #include "tratamento.hpp"
+#include "voz.hpp"
 
 #include <algorithm>
 #include <cmath>

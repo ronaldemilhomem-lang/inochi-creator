@@ -5,6 +5,7 @@
 #include "nivel.hpp"
 #include "reconhecedor.hpp"
 #include "tratamento.hpp"
+#include "voz.hpp"
 #include "wav.hpp"
 
 #include <algorithm>
@@ -14,9 +15,12 @@
 
 namespace vozcore {
 
+inline std::string pasta(const std::string& arquivo) { return arquivo.substr(0, arquivo.find_last_of("/\\") + 1); }
+
 // Passa um arquivo pelo mesmo caminho da captura e entrega cada quadro pontuado.
+// `continua` mantém o que já se sabe do microfone, como em uma captura sem pausa.
 template <typename F>
-bool passar(const std::string& arquivo, Reconhecedor& r, F quadro) {
+bool passar(const std::string& arquivo, Reconhecedor& r, F quadro, bool continua = false) {
     static const ExtratorMfcc mfcc;
     std::vector<float> x;
     std::uint32_t taxa = 0;
@@ -25,7 +29,10 @@ bool passar(const std::string& arquivo, Reconhecedor& r, F quadro) {
     FiltroDeGraves graves;
     DetectorDeVoz voz;
     Analisador analisador;
+    const auto media = r.media();
+    const auto vistos = r.vistos();
     r.reiniciar();
+    if (continua) r.usar_media(media, vistos);
     for (std::size_t i = 0; i + amostras_por_quadro <= x.size(); i += amostras_por_quadro) {
         Quadro q;
         std::copy_n(x.begin() + static_cast<std::ptrdiff_t>(i), q.size(), q.begin());

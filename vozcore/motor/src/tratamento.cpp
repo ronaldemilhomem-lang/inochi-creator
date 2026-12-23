@@ -2,26 +2,22 @@
 
 #include <algorithm>
 #include <cmath>
-#include <new>
 #include <numbers>
-
-extern "C" {
-#include "webrtc/common_audio/vad/include/webrtc_vad.h"
-}
 
 namespace vozcore {
 
-FiltroDeGraves::FiltroDeGraves() noexcept {
-    const double w = 2 * std::numbers::pi * 60.0 / taxa_interna;
+Filtro::Filtro(Tipo tipo, double corte_hz) noexcept {
+    const double w = 2 * std::numbers::pi * corte_hz / taxa_interna;
     const double alfa = std::sin(w) / std::numbers::sqrt2;
     const double a0 = 1 + alfa;
-    b0_ = b2_ = (1 + std::cos(w)) / 2 / a0;
-    b1_ = -2 * b0_;
+    const double sinal = tipo == Tipo::passa_altas ? 1 : -1;
+    b0_ = b2_ = (1 + sinal * std::cos(w)) / 2 / a0;
+    b1_ = -2 * sinal * b0_;
     a1_ = -2 * std::cos(w) / a0;
     a2_ = (1 - alfa) / a0;
 }
 
-void FiltroDeGraves::processar(std::span<float> amostras) noexcept {
+void Filtro::processar(std::span<float> amostras) noexcept {
     for (float& amostra : amostras) {
         const double x = amostra;
         const double y = b0_ * x + z1_;
@@ -29,46 +25,6 @@ void FiltroDeGraves::processar(std::span<float> amostras) noexcept {
         z2_ = b2_ * x - a2_ * y;
         amostra = static_cast<float>(y);
     }
-}
-
-void DetectorDeVoz::Apagar::operator()(WebRtcVadInst* v) const noexcept { WebRtcVad_Free(v); }
-
-DetectorDeVoz::DetectorDeVoz() {
-    VadInst* v = nullptr;
-    if (WebRtcVad_Create(&v) != 0) throw std::bad_alloc();
-    vad_.reset(v);
-    reiniciar();
-}
-
-void DetectorDeVoz::definir_rigor(int rigor) noexcept {
-    if (rigor == rigor_) return;
-    rigor_ = rigor;
-    WebRtcVad_set_mode(vad_.get(), rigor_);
-}
-
-void DetectorDeVoz::reiniciar() noexcept {
-    WebRtcVad_Init(vad_.get());
-    WebRtcVad_set_mode(vad_.get(), rigor_);
-    seguidos_ = espera_ = 0;
-    fundo_db_ = 0;
-}
-
-bool DetectorDeVoz::processar(std::span<const float, amostras_por_quadro> quadro,
-                              float rms_dbfs) noexcept {
-    std::array<std::int16_t, amostras_por_quadro> pcm;
-    for (std::size_t i = 0; i < pcm.size(); ++i)
-        pcm[i] = static_cast<std::int16_t>(std::lrint(std::clamp(quadro[i], -1.0F, 1.0F) * 32767));
-    // O fundo desce na hora e sobe 2 dB por segundo. O WebRTC VAD sozinho marcava
-    // como voz boa parte do ruído de sala em gravações reais.
-    fundo_db_ = std::max(-80.0F, std::min(rms_dbfs, fundo_db_ + 0.02F));
-    const bool parece_voz =
-        WebRtcVad_Process(vad_.get(), taxa_interna, pcm.data(), static_cast<int>(pcm.size())) == 1;
-    const bool agora = parece_voz && rms_dbfs > fundo_db_ + 6;
-    // Três quadros seguidos abrem (evita estalos); oito sem voz fecham.
-    seguidos_ = agora ? seguidos_ + 1 : 0;
-    if (seguidos_ >= 3) espera_ = 8;
-    else if (!agora && espera_ > 0) --espera_;
-    return espera_ > 0;
 }
 
 RedutorDeRuido::RedutorDeRuido() {

@@ -1,4 +1,5 @@
 // Captura pelo WASAPI em modo compartilhado, avisada por evento.
+#include "canais.hpp"
 #include "captura.hpp"
 
 #ifndef NOMINMAX
@@ -20,7 +21,9 @@
 #include <ks.h>
 #include <ksmedia.h>
 
+#include <array>
 #include <cstring>
+#include <optional>
 #include <utility>
 
 using Microsoft::WRL::ComPtr;
@@ -83,6 +86,8 @@ std::wstring id_padrao(IMMDeviceEnumerator* e) {
     return id;
 }
 
+constexpr std::size_t max_canais = 32;
+
 enum class Amostra { f32, i16, i24, i32 };
 
 bool descobrir_amostra(const WAVEFORMATEX& f, Amostra& tipo) {
@@ -141,14 +146,26 @@ public:
         hr = cliente_->GetMixFormat(&bruto);
         if (FAILED(hr)) return hr;
         const MemoriaCom<WAVEFORMATEX> f(bruto);
-        if (!descobrir_amostra(*f, tipo_) || f->nChannels == 0 || f->nSamplesPerSec < 8000 ||
-            f->nSamplesPerSec > 192000)
-            return AUDCLNT_E_UNSUPPORTED_FORMAT;
+        DWORD opcoes = AUDCLNT_STREAMFLAGS_EVENTCALLBACK;
+        if (!descobrir_amostra(*f, tipo_) || f->nChannels == 0 || f->nChannels > max_canais ||
+            f->nSamplesPerSec < 8000 || f->nSamplesPerSec > 192000) {
+            // Um aparelho fora do comum (384 kHz, por exemplo): o Windows converte.
+            f->wFormatTag = WAVE_FORMAT_IEEE_FLOAT;
+            f->nChannels = 1;
+            f->nSamplesPerSec = 48000;
+            f->wBitsPerSample = 32;
+            f->nBlockAlign = 4;
+            f->nAvgBytesPerSec = 48000 * 4;
+            f->cbSize = 0;
+            tipo_ = Amostra::f32;
+            opcoes |= AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM | AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY;
+        }
         canais_ = f->nChannels;
         passo_ = f->nBlockAlign;
         formato_ = {f->nSamplesPerSec, f->nChannels};
+        juntador_.emplace(canais_, f->nSamplesPerSec);
         // 100 ms de folga no Windows; os avisos chegam a cada período (10 ms, em geral).
-        hr = cliente_->Initialize(AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_EVENTCALLBACK,
+        hr = cliente_->Initialize(AUDCLNT_SHAREMODE_SHARED, opcoes,
                                   1'000'000, 0, f.get(), nullptr);
         if (FAILED(hr)) return hr;
         if (FAILED(hr = cliente_->SetEventHandle(evento_.h))) return hr;
@@ -170,7 +187,7 @@ public:
             hr = captura_->GetNextPacketSize(&quadros);
         }
         if (FAILED(hr)) return Leitura::perdida;
-        // Um aviso pode chegar sem pacote pronto. Devolver áudio vazio não conta como mudo.
+        // Um aviso pode chegar sem pacote pronto. Quem chama percebe se isso continuar.
         if (quadros == 0) return Leitura::audio;
 
         BYTE* dados = nullptr;
@@ -183,10 +200,10 @@ public:
         if ((avisos & AUDCLNT_BUFFERFLAGS_SILENT) == 0) {
             const std::size_t largura = passo_ / canais_;
             for (UINT32 i = 0; i < quadros; ++i) {
-                float soma = 0;
+                std::array<float, max_canais> quadro;
                 for (std::uint32_t c = 0; c < canais_; ++c)
-                    soma += ler_amostra(dados + static_cast<std::size_t>(i) * passo_ + c * largura, tipo_);
-                mono[i] = soma / static_cast<float>(canais_);
+                    quadro[c] = ler_amostra(dados + static_cast<std::size_t>(i) * passo_ + c * largura, tipo_);
+                mono[i] = juntador_->juntar(quadro.data());
             }
         }
         // O primeiro pacote sempre vem com o aviso de descontinuidade.
@@ -216,6 +233,7 @@ private:
     Amostra tipo_ = Amostra::f32;
     std::uint32_t canais_ = 0;
     std::uint32_t passo_ = 0;
+    std::optional<Canais> juntador_;
     ULONGLONG ultima_conferencia_ = 0;
     bool segue_padrao_ = false;
     bool primeiro_ = true;

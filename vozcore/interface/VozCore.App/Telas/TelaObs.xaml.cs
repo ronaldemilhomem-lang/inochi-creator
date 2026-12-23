@@ -88,9 +88,9 @@ public partial class TelaObs : UserControl, ITela
 
     private void MostrarAcoes()
     {
-        var palavras = _contexto.Sessao.Perfil is { } p ? _contexto.Banco.Itens(p.Id).ToDictionary(i => i.Id, i => i.Texto) : [];
-        Acoes.ItemsSource = _contexto.Configuracao.Obs.Acoes.Where(a => palavras.ContainsKey(a.Item))
-            .Select(a => new Linha(a, palavras[a.Item], Textos.Acao(a))).ToList();
+        var palavras = _contexto.Sessao.Perfil is { } p ? _contexto.Banco.Itens(p.Id).ToDictionary(i => i.Id) : [];
+        Acoes.ItemsSource = _contexto.Configuracao.Obs.Acoes.Where(a => palavras.TryGetValue(a.Item, out var i) && a.Vale(i))
+            .Select(a => new Linha(a, palavras[a.Item].Texto, Textos.Acao(a))).ToList();
     }
 
     private void ListarPalavras()
@@ -212,7 +212,7 @@ public partial class TelaObs : UserControl, ITela
     {
         if (Palavra.SelectedItem is not Item item) return;
         var nova = new AcaoPorPalavra(item.Id, Tipo,
-            CampoDaCena.Visibility == Visibility.Visible ? (string)Cena.SelectedItem : "", CampoDaFonte.Visibility == Visibility.Visible ? (string)Fonte.SelectedItem : "");
+            CampoDaCena.Visibility == Visibility.Visible ? (string)Cena.SelectedItem : "", CampoDaFonte.Visibility == Visibility.Visible ? (string)Fonte.SelectedItem : "", item.Texto);
         var o = _contexto.Configuracao.Obs;
         if (!o.Acoes.Contains(nova)) _contexto.MudarObs(o with { Acoes = [.. o.Acoes, nova] });
     }

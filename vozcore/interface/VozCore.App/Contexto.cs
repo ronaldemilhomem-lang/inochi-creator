@@ -18,12 +18,14 @@ public sealed class Contexto : IDisposable
     /// <summary>Onde ficam os perfis, as configurações e o registro de falhas.</summary>
     public static string PastaPadrao => Portatil ? Path.Combine(AppContext.BaseDirectory, "dados") : Path.GetDirectoryName(BancoDeVoz.LocalPadrao)!;
 
+    public static string ArquivoDosPerfis(string? pasta) => Path.Combine(pasta ?? PastaPadrao, "perfis.db");
+
     public Contexto(string? pasta)
     {
         pasta ??= PastaPadrao;
         _arquivoDaConfiguracao = Path.Combine(pasta, "configuracao.json");
         Configuracao = Configuracao.Ler(_arquivoDaConfiguracao);
-        Banco = new BancoDeVoz(Path.Combine(pasta, "perfis.db"), _protecao);
+        Banco = new BancoDeVoz(ArquivoDosPerfis(pasta), _protecao);
         try
         {
             Sessao = new SessaoDeVoz(Banco, Path.Combine(AppContext.BaseDirectory, "modelos", "pt-br.vzf"));
@@ -60,6 +62,17 @@ public sealed class Contexto : IDisposable
     public SessaoDeVoz Sessao { get; }
     public ServidorLocal Servidor { get; } = new();
     public ClienteDoObs Obs { get; } = new();
+    private readonly RitmoAutomatico _ritmo = new(Environment.ProcessorCount);
+    public int Desenhos => Configuracao.ModoAutomatico ? _ritmo.Desenhos : Configuracao.AtualizacoesPorSegundo;
+    public bool Leve => Configuracao.ModoAutomatico ? _ritmo.Leve : Configuracao.ModoLeve;
+
+    /// <summary>Uma vez por segundo, com a janela à vista. Ver <see cref="RitmoAutomatico.Medir"/>.</summary>
+    public void MedirFolga(Medidor medidor, int desenhados)
+    {
+        if (Configuracao.ModoAutomatico && _ritmo.Medir(medidor.ComputadorPorCento, medidor.CpuPorCento * Environment.ProcessorCount, desenhados))
+            RitmoMudou?.Invoke();
+    }
+
     /// <summary>Um erro que desligou o envio ao OBS até o programa ser aberto de novo.</summary>
     public string? FalhaDoEnvio { get; private set; }
 
@@ -72,6 +85,8 @@ public sealed class Contexto : IDisposable
     /// <summary>O perfil em uso, seus itens ou suas amostras mudaram.</summary>
     public event Action? PerfilMudou;
     public event Action? ConfiguracaoMudou;
+    /// <summary>O quanto desenhar mudou, pela pessoa ou pelo ajuste automático.</summary>
+    public event Action? RitmoMudou;
 
     public void Mudar(Configuracao nova)
     {
@@ -81,6 +96,7 @@ public sealed class Contexto : IDisposable
         Sessao.Aplicar(nova);
         if (obsMudou) AplicarObs();
         ConfiguracaoMudou?.Invoke();
+        RitmoMudou?.Invoke();
         try
         {
             nova.Guardar(_arquivoDaConfiguracao);
@@ -132,6 +148,13 @@ public sealed class Contexto : IDisposable
         PerfilMudou?.Invoke();
     }
 
+    /// <summary>Volta o perfil em uso a um treino anterior.</summary>
+    public async Task Restaurar(VersaoDoTreino versao)
+    {
+        await Task.Run(() => Sessao.Restaurar(versao));
+        PerfilMudou?.Invoke();
+    }
+
     /// <summary>Liga o microfone escolhido.</summary>
     public void Iniciar() => Sessao.Iniciar(Configuracao.Microfone);
 
@@ -161,6 +184,25 @@ internal static class Textos
         EstadoDaCaptura.Reconectando => "Procurando o microfone",
         _ => "Analisando uma gravação",
     };
+
+    /// <summary>Por que não há som e o que a pessoa pode fazer; vazio se está tudo certo.</summary>
+    /// <param name="calado">Há segundos o microfone só entrega silêncio total.</param>
+    public static string Ajuda(SessaoDeVoz sessao, Captura c, bool calado)
+    {
+        if (!sessao.Ligada) return "";
+        if (c.Estado == EstadoDaCaptura.Ativa && calado)
+            return "O microfone está ligado, mas não chega nenhum som. Veja se ele tem um botão de mudo e se o volume dele está aberto nas configurações de som do Windows.";
+        if (c.Estado != EstadoDaCaptura.Reconectando) return "";
+        return (uint)c.UltimoErro switch
+        {
+            0x80070005 => "O Windows está bloqueando o microfone. Abra Configurações, Privacidade, Microfone e permita o acesso dos aplicativos da área de trabalho.",
+            0x8889000A => "Outro programa pegou o microfone só para ele. Feche esse programa, ou desligue o modo exclusivo nas propriedades do microfone.",
+            0x80070490 => "Nenhum microfone encontrado. Conecte um; o VozCore continua sozinho quando ele aparecer.",
+            0x88890008 => "Este microfone usa um formato que o Windows não consegue converter. Escolha outro formato nas propriedades dele, na aba Avançado.",
+            0x88890010 => "O serviço de áudio do Windows parou. Se não voltar em um minuto, reinicie o computador.",
+            _ => "O microfone foi desconectado ou parou de responder. Confira o cabo; o VozCore continua sozinho quando ele voltar.",
+        };
+    }
 
     public static string ConexaoLocal(Contexto c) => c.FalhaDoEnvio ?? c.Servidor.Erro ?? (!c.Servidor.Ligado ? "Desligada"
         : c.Servidor.Clientes switch { 0 => "Esperando o OBS", 1 => "1 programa recebendo", var n => $"{n} programas recebendo" });

@@ -1,9 +1,11 @@
 // Falhas de microfone SIMULADAS por uma fonte controlada. Conferem a lógica de
 // reconexão; não substituem o teste com um microfone de verdade.
+#include "canais.hpp"
 #include "captura.hpp"
 #include "conferir.hpp"
 
 #include <chrono>
+#include <cmath>
 #include <memory>
 #include <thread>
 
@@ -17,6 +19,7 @@ struct Roteiro {
     std::atomic<int> abertas{0};
     std::atomic<bool> ausente{false};
     std::atomic<bool> cair{false};
+    std::atomic<bool> vazio{false}; // avisa que há som, mas não entrega nada
     std::atomic<std::uint64_t> entregues{0}; // em amostras a 16 kHz
 };
 
@@ -30,6 +33,8 @@ public:
         std::this_thread::sleep_until(proximo_);
         proximo_ += 10ms;
         if (r_.cair.exchange(false)) return Leitura::perdida;
+        mono.clear();
+        if (r_.vazio) return Leitura::audio;
         mono.assign(taxa_ / 100, 0.1F);
         tempo = agora_ns() - 10'000'000;
         r_.entregues += 160;
@@ -132,9 +137,56 @@ void para_na_hora_mesmo_sem_microfone() {
     CONFERIR(std::chrono::steady_clock::now() - inicio < 1s);
 }
 
+void driver_que_avisa_sem_entregar_som_eh_reaberto() {
+    Roteiro r;
+    r.vazio = true;
+    Motor motor;
+    Captura captura(motor, [&r]() -> Abertura { return {std::make_unique<Falsa>(r, 48000), 0}; });
+    CONFERIR(esperar([&] { return captura.estado().reconexoes == 1; }));
+    CONFERIR(captura.estado().taxa_hz == 48000);
+    r.vazio = false;
+    CONFERIR(esperar([&] { return captura.estado().estado == VZ_CAPTURA_ATIVA; }));
+}
+
+// O volume de um tom de 200 Hz depois de juntar os canais, no último meio segundo.
+double juntar(unsigned taxa, std::vector<float> ganhos) {
+    Canais canais(ganhos.size(), taxa);
+    std::vector<float> quadro(ganhos.size());
+    double soma = 0;
+    float antes = 0;
+    float maior_salto = 0;
+    for (unsigned i = 0; i < 2 * taxa; ++i) {
+        const auto x = static_cast<float>(0.1 * std::sin(2 * 3.14159265358979 * 200 * i / taxa));
+        for (std::size_t c = 0; c < quadro.size(); ++c) quadro[c] = ganhos[c] * x;
+        const float y = canais.juntar(quadro.data());
+        maior_salto = std::max(maior_salto, std::abs(y - antes));
+        antes = y;
+        if (i >= 3 * taxa / 2) soma += y * y;
+    }
+    CONFERIR(maior_salto < 0.1 * 2 * 3.15 * 200 / taxa * 1.5); // sem estalo na troca
+    return std::sqrt(2 * soma / (0.5 * taxa)) / 0.1;
+}
+
+void canais_mudos_ou_invertidos_nao_tiram_volume() {
+    for (const unsigned taxa : {8000U, 16000U, 44100U, 48000U, 96000U, 192000U}) {
+        CONFERIR(perto(juntar(taxa, {1}), 1, 0.01));
+        CONFERIR(perto(juntar(taxa, {1, 1}), 1, 0.01));
+        CONFERIR(perto(juntar(taxa, {1, 0}), 1, 0.01)); // microfone só na entrada 1 da placa
+        CONFERIR(perto(juntar(taxa, {0, 1}), 1, 0.01));
+        CONFERIR(perto(juntar(taxa, {1, -1}), 1, 0.01)); // um canal é o outro invertido
+        CONFERIR(perto(juntar(taxa, {0, 0, 0, 0, 0, 1, 0, 0}), 1, 0.01));
+        CONFERIR(perto(juntar(taxa, {1, 0.8F}), 0.9, 0.01)); // parecidos: a média de sempre
+    }
+    Canais canais(2, 48000);
+    const float ruim[2] = {NAN, INFINITY};
+    CONFERIR(canais.juntar(ruim) == 0);
+}
+
 } // namespace
 
 void testes_captura() {
+    driver_que_avisa_sem_entregar_som_eh_reaberto();
+    canais_mudos_ou_invertidos_nao_tiram_volume();
     reconecta_pausa_e_para();
     ligar_de_novo_mede_o_tempo_certo();
     para_na_hora_mesmo_sem_microfone();

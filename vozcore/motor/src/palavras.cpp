@@ -40,6 +40,56 @@ float distancia_dtw(std::span<const float> a, std::span<const float> b, std::siz
     return antes[m] / static_cast<float>(n + m);
 }
 
+NotaDosSons notar_sons(const Rede& rede, std::span<const std::uint16_t> caminho, std::span<const float> logs, std::size_t estados) {
+    NotaDosSons saida;
+    float total = 0;
+    float soma = 0;
+    int quadros = 0;
+    int sons = 0;
+    for (std::size_t t = caminho.size(); t-- > 0;) {
+        const float* l = logs.data() + t * estados;
+        const auto s = caminho[t];
+        // Chance do fonema esperado neste quadro, contra todos os outros. O piso
+        // impede que um único quadro estranho decida tudo.
+        const float maior = *std::max_element(l, l + estados);
+        float todos = 0;
+        float este = 0;
+        const std::size_t f = rede.estado[s] / 3U;
+        for (std::size_t e = 0; e < estados; ++e) {
+            const float v = l[e] > maior - 20 ? std::exp(l[e] - maior) : 0.0F;
+            todos += v;
+            if (e / 3 == f) este += v;
+        }
+        soma += std::max(-8.0F, std::log(este / todos + 1e-9F));
+        ++quadros;
+        if (rede.estado[s] % 3 == 0 && (t == 0 || caminho[t - 1] != s)) { // começo de um fonema
+            const float nota = soma / static_cast<float>(quadros);
+            total += nota;
+            saida.pior = std::min(saida.pior, nota);
+            ++sons;
+            soma = 0;
+            quadros = 0;
+        }
+    }
+    saida.fonemas = static_cast<float>(sons);
+    saida.media = total / saida.fonemas;
+    return saida;
+}
+
+std::optional<NotaDosSons> conferir_amostra(const ModeloFonetico& modelo, const std::string& pronuncia, const Amostra& amostra) {
+    const auto x = modelo.preparar(amostra);
+    const std::size_t D = modelo.dimensao;
+    const std::size_t E = modelo.estados;
+    const std::size_t T = x.size() / D;
+    std::vector<float> logs(T * E);
+    for (std::size_t t = 0; t < T; ++t)
+        modelo.pontuar(std::span(x).subspan(t * D, D), std::span(logs).subspan(t * E, E));
+    const auto rede = Rede::criar(pronuncia);
+    const auto caminho = alinhar(rede, logs, E);
+    if (caminho.empty()) return std::nullopt;
+    return notar_sons(rede, caminho, logs, E);
+}
+
 Vocabulario::Vocabulario(std::shared_ptr<const ModeloFonetico> modelo)
     : modelo_(std::move(modelo)), logs_(historico * modelo_->estados), x_(historico * modelo_->dimensao) {}
 
@@ -167,37 +217,10 @@ void Vocabulario::medir(const Palavra& p, PalavraOuvida& o) const {
                     trecho.begin() + static_cast<std::ptrdiff_t>(t * E));
     const auto caminho = alinhar(p.rede, trecho, E);
     if (caminho.empty()) return;
-    float total = 0;
-    float soma = 0;
-    int quadros = 0;
-    int sons = 0;
-    for (std::size_t t = T; t-- > 0;) {
-        const float* l = trecho.data() + t * E;
-        const auto s = caminho[t];
-        // Chance do fonema esperado neste quadro, contra todos os outros. O piso
-        // impede que um único quadro estranho decida tudo.
-        const float maior = *std::max_element(l, l + E);
-        float todos = 0;
-        float este = 0;
-        const std::size_t f = p.rede.estado[s] / 3U;
-        for (std::size_t e = 0; e < E; ++e) {
-            const float v = l[e] > maior - 20 ? std::exp(l[e] - maior) : 0.0F;
-            todos += v;
-            if (e / 3 == f) este += v;
-        }
-        soma += std::max(-8.0F, std::log(este / todos + 1e-9F));
-        ++quadros;
-        if (p.rede.estado[s] % 3 == 0 && (t == 0 || caminho[t - 1] != s)) { // começo de um fonema
-            const float nota = soma / static_cast<float>(quadros);
-            total += nota;
-            o.pior = std::min(o.pior, nota);
-            ++sons;
-            soma = 0;
-            quadros = 0;
-        }
-    }
-    o.fonemas = static_cast<float>(sons);
-    o.media = total / o.fonemas;
+    const auto nota = notar_sons(p.rede, caminho, trecho, E);
+    o.media = nota.media;
+    o.pior = nota.pior;
+    o.fonemas = nota.fonemas;
     if (!p.amostras.empty()) {
         const std::size_t D = modelo_->dimensao;
         trecho.resize(T * D);

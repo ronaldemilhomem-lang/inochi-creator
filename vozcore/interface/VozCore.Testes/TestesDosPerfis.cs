@@ -41,7 +41,7 @@ public sealed class TestesDosPerfis : IDisposable
         Perfil perfil;
         using (var banco = Abrir())
         {
-            var treino = new Treinamento(motor, banco, Modelo);
+            using var treino = new Treinamento(motor, banco, Modelo);
             perfil = banco.CriarPerfil(" Ana ");
             Assert.Equal("Ana", perfil.Nome);
             Assert.False(perfil.GuardaAudio);
@@ -63,7 +63,7 @@ public sealed class TestesDosPerfis : IDisposable
         }
         using (var banco = Abrir())
         {
-            var treino = new Treinamento(motor, banco, Modelo);
+            using var treino = new Treinamento(motor, banco, Modelo);
             treino.Usar(null);
             Assert.Equal(original, motor.LerAdaptacao());
             treino.Usar(perfil);
@@ -85,7 +85,7 @@ public sealed class TestesDosPerfis : IDisposable
         using var motor = new MotorVocal();
         motor.CarregarModelo(Modelo);
         using var banco = Abrir();
-        var treino = new Treinamento(motor, banco, Modelo);
+        using var treino = new Treinamento(motor, banco, Modelo);
         var perfil = banco.CriarPerfil("Ana");
         var item = banco.CriarItem(perfil.Id, TipoDeItem.Silaba, "ba");
         banco.AutorizarAudio(perfil.Id, true);
@@ -185,9 +185,10 @@ public sealed class TestesDosPerfis : IDisposable
             motor.CarregarModelo(Modelo);
             var perfil = banco.CriarPerfil("Ana");
             var item = banco.CriarItem(perfil.Id, TipoDeItem.Palavra, "gato");
-            new Treinamento(motor, banco, Modelo).Adicionar(item, Som(140));
+            using var treino = new Treinamento(motor, banco, Modelo);
+            treino.Adicionar(item, Som(140));
             var dados = System.Runtime.InteropServices.MemoryMarshal.AsBytes(
-                banco.Caracteristicas(perfil.Id)[item.Id].Single().AsSpan(100, 8)).ToArray();
+                banco.TodasAsAmostras(perfil.Id).Single().Dados.AsSpan(100, 8)).ToArray();
             using var arquivo = new FileStream(Arquivo, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             var bytes = new byte[arquivo.Length];
             arquivo.ReadExactly(bytes);
@@ -206,5 +207,142 @@ public sealed class TestesDosPerfis : IDisposable
         byte[] chave = [1, 2, 3];
         Assert.NotEqual(chave, p.Fechar(chave));
         Assert.Equal(chave, p.Abrir(p.Fechar(chave)));
+    }
+
+    private static Item Guardar(BancoDeVoz banco, Item item, float valor, string motivo = "")
+    {
+        banco.GuardarAmostra(item, new Avaliacao(0, 0, 500, -30, 20, [.. Enumerable.Repeat(valor, 13 * 50)]), [], motivo);
+        return item;
+    }
+
+    [Fact]
+    public void VersoesGuardamRestauramERespeitamOQueFoiApagado()
+    {
+        using var banco = Abrir();
+        var ana = banco.CriarPerfil("Ana");
+        var gato = Guardar(banco, banco.CriarItem(ana.Id, TipoDeItem.Palavra, "gato"), 1);
+        var primeira = banco.GuardarVersao(ana.Id, "base", [1, 2, 3])!.Value;
+        Assert.Null(banco.GuardarVersao(ana.Id, "base", [1, 2, 3])); // nada mudou
+        Guardar(banco, gato, 2);
+        Guardar(banco, gato, 3, "Não parece.");
+        Assert.NotNull(banco.GuardarVersao(ana.Id, "base", [4, 5, 6]));
+        Assert.Equal([true, false], banco.Versoes(ana.Id).Select(v => v.EmUso));
+
+        banco.RestaurarVersao(banco.Versoes(ana.Id)[1], "base");
+        Assert.Equal([1f, 2f, 3f], banco.Modelo(ana.Id, "base")!);
+        Assert.Equal([true, false, false], banco.Amostras(gato.Id).Select(a => a.EmUso));
+        Assert.Equal(["", "Fora da versão restaurada.", "Não parece."], banco.Amostras(gato.Id).Select(a => a.Motivo));
+        Assert.Single(banco.Caracteristicas(ana.Id)[gato.Id]);
+        Assert.Null(banco.ModeloDaVersao(primeira, "outra base"));
+
+        // Pôr de volta à mão recompõe o conjunto da segunda.
+        banco.SepararAmostra(gato, banco.Amostras(gato.Id)[1].Id, "");
+        Assert.Equal([true, false], banco.Versoes(ana.Id).Select(v => v.EmUso));
+
+        // Apagada a amostra, o modelo que aprendeu com ela some e a versão não volta vazia.
+        banco.ExcluirAmostra(gato, banco.Amostras(gato.Id)[0].Id);
+        Assert.Null(banco.ModeloDaVersao(primeira, "base"));
+        var vazia = banco.Versoes(ana.Id)[1];
+        Assert.Equal((0, 1), (vazia.Amostras.Count, vazia.Excluidas));
+        Assert.Throws<ErroDoBancoException>(() => banco.RestaurarVersao(vazia, "base"));
+        Assert.Single(banco.Caracteristicas(ana.Id)[gato.Id]);
+
+        for (var i = 0; i < BancoDeVoz.MaximoDeVersoes + 5; i++)
+        {
+            Guardar(banco, gato, i);
+            banco.GuardarVersao(ana.Id, "base", [i]);
+        }
+        Assert.Equal(BancoDeVoz.MaximoDeVersoes, banco.Versoes(ana.Id).Count);
+        banco.ExcluirPerfil(ana.Id);
+        Assert.Empty(banco.Versoes(ana.Id));
+    }
+
+    [Fact]
+    public void AmostraSeparadaNaoMudaOTreinoAtePessoaDecidir()
+    {
+        using var motor = new MotorVocal();
+        motor.CarregarModelo(Modelo);
+        using var banco = Abrir();
+        using var treino = new Treinamento(motor, banco, Modelo);
+        var ana = banco.CriarPerfil("Ana");
+        treino.Usar(ana);
+        var original = motor.LerAdaptacao();
+        // Um tom de meio segundo não é a palavra "computador".
+        var item = banco.CriarItem(ana.Id, TipoDeItem.Palavra, "computador");
+        Assert.NotEmpty(treino.Adicionar(item, Som(140)).Separada);
+        treino.Atualizar(item);
+        Assert.Equal(original, motor.LerAdaptacao());
+        Assert.Empty(treino.Versoes());
+        var amostra = Assert.Single(banco.Amostras(item.Id));
+        Assert.False(amostra.EmUso);
+        Assert.Contains("computador", amostra.Motivo);
+
+        treino.Separar(item, amostra.Id, false);
+        treino.Atualizar(item);
+        Assert.NotEqual(original, motor.LerAdaptacao());
+        var versao = Assert.Single(treino.Versoes());
+        Assert.True(versao.EmUso);
+        var comparada = Assert.Single(treino.Comparar(versao));
+        Assert.Equal(comparada.Antes, comparada.Depois, 3);
+        Assert.InRange(comparada.Depois, 0, 100);
+    }
+
+    [Fact]
+    public void BancoDaVersaoAnteriorAbreSemPerderNada()
+    {
+        long perfil;
+        using (var banco = Abrir())
+        {
+            perfil = banco.CriarPerfil("Ana").Id;
+            Guardar(banco, banco.CriarItem(perfil, TipoDeItem.Palavra, "gato"), 1);
+        }
+        Rodar(Arquivo, """
+            DROP TRIGGER amostra_apagada; DROP TABLE versao_amostra; DROP TABLE versao;
+            ALTER TABLE amostra DROP COLUMN em_uso; ALTER TABLE amostra DROP COLUMN motivo;
+            PRAGMA user_version = 1;
+            """);
+        using var aberto = Abrir();
+        var item = Assert.Single(aberto.Itens(perfil));
+        Assert.True(Assert.Single(aberto.Amostras(item.Id)).EmUso);
+        Assert.Equal(1f, Assert.Single(aberto.Caracteristicas(perfil)[item.Id])[0]);
+        Assert.NotNull(aberto.GuardarVersao(perfil, "base", [1]));
+    }
+
+    private static void Rodar(string arquivo, string sql)
+    {
+        using var conexao = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={arquivo};Pooling=False");
+        conexao.Open();
+        using var comando = conexao.CreateCommand();
+        comando.CommandText = sql;
+        comando.ExecuteNonQuery();
+    }
+
+    [Fact]
+    public void ACopiaSalvaUmBancoDanificadoENaoGuardaOQueFoiApagado()
+    {
+        var copia = BancoDeVoz.LocalDaCopia(Arquivo);
+        using (var banco = Abrir())
+        {
+            var perfil = banco.CriarPerfil("Ana");
+            for (var i = 0; i < 50; i++) Guardar(banco, banco.CriarItem(perfil.Id, TipoDeItem.Palavra, "gato" + new string('o', i)), i);
+        }
+        Assert.True(File.Exists(copia));
+        var bytes = File.ReadAllBytes(Arquivo);
+        Array.Fill(bytes, (byte)0xA5, 4096, bytes.Length - 4096); // o disco estragou tudo depois do começo
+        File.WriteAllBytes(Arquivo, bytes);
+        Assert.True(Assert.Throws<ErroDoBancoException>(() => Abrir()).Danificado);
+        Assert.False(Assert.Throws<ErroDoBancoException>(() => { File.WriteAllBytes(Arquivo, File.ReadAllBytes(copia)); Abrir(9); }).Danificado);
+        BancoDeVoz.RestaurarCopia(Arquivo);
+        using (var banco = Abrir())
+        {
+            var itens = banco.Itens(Assert.Single(banco.Perfis()).Id);
+            Assert.Equal(50, itens.Count);
+            banco.ExcluirItem(itens[0]);
+            Assert.False(File.Exists(copia));
+        }
+        Assert.True(File.Exists(copia)); // refeita ao fechar, já sem o item
+        File.Copy(copia, Arquivo, true);
+        using var final = Abrir();
+        Assert.Equal(49, final.Itens(final.Perfis()[0].Id).Count);
     }
 }

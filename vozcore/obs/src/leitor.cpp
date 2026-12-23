@@ -3,6 +3,7 @@
 #include <obs-module.h>
 
 #include <algorithm>
+#include <exception>
 
 #if defined(_WIN32)
 #include <windows.h>
@@ -87,7 +88,11 @@ Leitor::~Leitor() {
 
 void Leitor::rodar() {
     while (!parar_) {
-        ler_conexao();
+        try {
+            ler_conexao();
+        } catch (const std::exception&) { // falta de memória não pode derrubar o OBS
+            blog(LOG_WARNING, "[vozcore] a leitura falhou e vai recomeçar");
+        }
         {
             const std::lock_guard guarda(trava_);
             estado_ = {};
@@ -146,7 +151,11 @@ Leitor::~Leitor() {
 
 void Leitor::rodar() {
     while (!parar_) {
-        ler_conexao();
+        try {
+            ler_conexao();
+        } catch (const std::exception&) { // falta de memória não pode derrubar o OBS
+            blog(LOG_WARNING, "[vozcore] a leitura falhou e vai recomeçar");
+        }
         {
             const std::lock_guard guarda(trava_);
             estado_ = {};

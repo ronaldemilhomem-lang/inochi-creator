@@ -10,6 +10,7 @@
 #include "mfcc.hpp"
 #include "nivel.hpp"
 #include "tratamento.hpp"
+#include "voz.hpp"
 #include "wav.hpp"
 
 #include <algorithm>

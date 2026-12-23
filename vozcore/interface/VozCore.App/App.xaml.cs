@@ -57,7 +57,14 @@ public partial class Aplicativo : Application
         }
         try
         {
-            _contexto = new Contexto(Opcao("--dados"));
+            try
+            {
+                _contexto = new Contexto(Opcao("--dados"));
+            }
+            catch (ErroDoBancoException erro) when (verificar is null && erro.Danificado && OferecerCopia(Contexto.ArquivoDosPerfis(Opcao("--dados"))))
+            {
+                _contexto = new Contexto(Opcao("--dados"));
+            }
         }
         catch (Exception erro) when (verificar is null)
         {
@@ -72,6 +79,17 @@ public partial class Aplicativo : Application
         janela.Show();
         if (verificar is not null) _ = Verificar(janela, _contexto, verificar, Opcao("--gravacao"), Opcao("--palavras"), e.Args.Contains("--medir"));
         else if (Opcao("--gravacao") is { } gravacao) _contexto.Sessao.Reproduzir(LerWav(gravacao));
+    }
+
+    /// <returns>Verdadeiro se a cópia já está no lugar.</returns>
+    private static bool OferecerCopia(string arquivo)
+    {
+        var copia = BancoDeVoz.LocalDaCopia(arquivo);
+        if (!File.Exists(copia) || !Dialogo.Confirmar(null, "Os perfis estão danificados",
+            $"O arquivo dos perfis não abre, mas há uma cópia de segurança de {File.GetLastWriteTime(copia):dd/MM/yyyy 'às' HH:mm}. "
+            + "O que foi gravado depois dela não volta. O arquivo danificado fica guardado na mesma pasta.", "Usar a cópia")) return false;
+        BancoDeVoz.RestaurarCopia(arquivo);
+        return true;
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -119,12 +137,26 @@ public partial class Aplicativo : Application
             ]);
             if (palavras is not null && painel.Palavras.Count == 0) throw new InvalidOperationException("Nenhuma palavra foi reconhecida.");
             if (gravacao is not null && medir) File.WriteAllLines(Path.Combine(pasta, "consumo.txt"), await Medir(janela, contexto, LerWav(gravacao)));
-            foreach (var tela in janela.Telas)
+            // A tela inteira de um notebook de 1366 por 768, com o Windows em 100%, 125% e 150%.
+            var problemas = new SortedSet<string>();
+            foreach (var (nome, largura, altura) in new[] { ("", 1280, 728), ("125%, ", 1093, 566), ("150%, ", 910, 464) })
             {
-                janela.Abrir(tela);
-                await Task.Delay(300);
-                await Dispatcher.InvokeAsync(() => janela.SalvarImagem(Path.Combine(pasta, tela + ".png")), DispatcherPriority.ApplicationIdle);
+                (janela.Width, janela.Height) = (largura, altura);
+                foreach (var tela in janela.Telas)
+                {
+                    janela.Abrir(tela);
+                    await Task.Delay(250);
+                    await Dispatcher.InvokeAsync(() => janela.SalvarImagem(Path.Combine(pasta, nome + tela + ".png")), DispatcherPriority.ApplicationIdle);
+                    problemas.UnionWith(Conferencia.Problemas(janela).Select(p => $"{nome}{tela}: {p}"));
+                }
             }
+            File.WriteAllLines(Path.Combine(pasta, "tela.txt"), problemas.DefaultIfEmpty("Tela: nenhum texto cortado e nenhum controle sem nome."));
+            if (problemas.Count > 0) throw new InvalidOperationException("Há texto cortado ou controle sem nome; veja tela.txt.");
+            var versoes = new JanelaDasVersoes(janela, contexto);
+            versoes.Show();
+            await Task.Delay(500);
+            JanelaPrincipal.SalvarImagem(versoes, Path.Combine(pasta, "Versões.png"));
+            versoes.Close();
             Shutdown(0);
         }
         catch (Exception erro)
@@ -150,7 +182,7 @@ public partial class Aplicativo : Application
         {
             if (nome.EndsWith("Windows")) RenderOptions.ProcessRenderMode = RenderMode.Default;
             janela.WindowState = janelaAberta ? WindowState.Normal : WindowState.Minimized;
-            contexto.Mudar(antes with { ModoLeve = leve, AtualizacoesPorSegundo = ritmo });
+            contexto.Mudar(antes with { ModoAutomatico = false, ModoLeve = leve, AtualizacoesPorSegundo = ritmo });
             contexto.Sessao.Reproduzir(fala3);
             await Task.Delay(1500);
             medidor.Medir();
