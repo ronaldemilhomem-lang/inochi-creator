@@ -109,11 +109,15 @@ def audit_build(log, out):
     links = {}
     for prog in profile["Programs"]:
         lines = [line for line in log.splitlines()
-                 if re.search(rf" -o\s*{prog}_g\.exe\b", line) and ".a" in line]
+                 if re.search(rf" -o\s*{prog}_g\.exe\b", line)]
         if len(lines) != 1:
-            print([l[:1500] for l in log.splitlines() if prog + "_g.exe" in l][-3:])
             raise ValueError(f"Ligação ausente ou ambígua: {prog}")
-        libs = sorted(set(re.findall(r"lib(\w+)/lib\1\.a\b", lines[0])))
+        args = lines[0].split()
+        system = {"m", "atomic", "ws2_32", "z", "ole32", "user32", "bcrypt", "psapi", "shell32"}
+        libs = sorted({arg[2:] for arg in args if arg.startswith("-l")} - system)
+        if any(f"-Llib{lib}" not in args for lib in libs) or any(
+                arg.endswith(".a") for arg in args):
+            raise ValueError(f"Caminhos de ligação divergentes: {prog}")
         if libs != profile["Libraries"]:
             raise ValueError(f"Bibliotecas divergentes: {prog} {libs}")
         links[prog] = libs
@@ -139,6 +143,14 @@ def main():
     out = BUILD / "p20-media"
     log = (work.parent / "compilacao.log").read_text(encoding="utf-8", errors="replace")
     report.update(audit_build(log, out))
+    report["arquivos_estaticos"] = {}
+    for lib in report["perfil"]["Libraries"]:
+        archive = work / ("lib" + lib) / f"lib{lib}.a"
+        with archive.open("rb") as stream:
+            header = stream.read(8)
+        if header != b"!<arch>\n":
+            raise ValueError(f"Arquivo estático inválido: {archive.name}")
+        report["arquivos_estaticos"][archive.name] = digest(archive)
     for name in ("config.h", "config_components.h", "ffbuild/config.mak"):
         shutil.copyfile(work / name, out / Path(name).name)
     package = BUILD / "Mídia local"

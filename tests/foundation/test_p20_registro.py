@@ -249,13 +249,14 @@ class PerfilFFmpeg(unittest.TestCase):
         import tempfile
         f = p.p20_ffmpeg
         log = "".join(f"{key}:\n{value}\n\n" for key, value in f.PROFILE.items())
-        libs = " ".join(f"lib{x}/lib{x}.a" for x in f.PROFILE["Libraries"].split())
+        libs = " ".join(f"-Llib{x} -l{x}" for x in f.PROFILE["Libraries"].split())
         log += f"gcc -o ffmpeg_g.exe {libs}\ngcc -o ffprobe_g.exe {libs}\n"
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             result = f.audit_build(log, out)
             self.assertEqual(len(result["ligacao"]["ffprobe"]), 7)
-            for bad in [log.replace("libavutil/libavutil.a", "", 1),
+            for bad in [log.replace("-lavutil", "", 1), log.replace("-Llibavutil", "", 1),
+                        log.replace("-lavutil", "-lavutil -lextra", 1),
                         log.replace("ffprobe_g.exe", "outro.exe"), log + "gcc -o ffmpeg_g.exe a.a"]:
                 with self.assertRaises(ValueError):
                     f.audit_build(bad, out)
