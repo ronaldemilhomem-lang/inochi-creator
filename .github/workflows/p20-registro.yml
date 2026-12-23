@@ -8,6 +8,7 @@ on:
       - 'tools/p20_registro.py'
       - 'tools/p20_ffmpeg.py'
       - 'tools/p20_dlls.sh'
+      - 'tools/p20_reconstruir.sh'
       - 'tools/p20_pose.py'
       - 'tools/p20_psd.py'
       - 'tools/p20_export/**'
@@ -135,7 +136,7 @@ jobs:
         with:
           msystem: UCRT64
           update: true
-          install: make curl tar xz mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-nasm mingw-w64-ucrt-x86_64-zlib
+          install: make diffutils curl tar xz mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-nasm mingw-w64-ucrt-x86_64-zlib
       - shell: msys2 {0}
         run: |
           set -euo pipefail
@@ -143,8 +144,13 @@ jobs:
           bash ../tools/p20_dlls.sh
           curl -fL --retry 3 https://ffmpeg.org/releases/ffmpeg-7.1.5.tar.xz -o ffmpeg-7.1.5.tar.xz
           echo 'de668509caf9e35e3cd162473441fdb29538c6d96ed080292b3cf9e6fc5d558f  ffmpeg-7.1.5.tar.xz' | sha256sum -c -
-          tar -xf ffmpeg-7.1.5.tar.xz
-          bash p18/tools/p18/build_ffmpeg.sh ffmpeg-7.1.5 ffmpeg-build
+          mkdir p20-fontes
+          cp ffmpeg-7.1.5.tar.xz p18/tools/p18/build_ffmpeg.sh ../tools/p20_reconstruir.sh ../docs/p20/RECONSTRUIR.md p20-fontes/
+          cd p20-fontes
+          sed -i 's/\r$//' *.sh
+          pacman -Q > pacotes.txt
+          sha256sum ffmpeg-7.1.5.tar.xz build_ffmpeg.sh p20_reconstruir.sh > entradas.sha256
+          bash p20_reconstruir.sh
       - shell: pwsh
         run: |
           $bin = Join-Path '${{ steps.msys2.outputs.msys2-location }}' 'ucrt64/bin'
@@ -155,5 +161,21 @@ jobs:
         with:
           name: p20-ffmpeg-avisos-windows
           path: build/p20-media/
+          if-no-files-found: error
+          retention-days: 14
+      - shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          cd build
+          mkdir fontes-ffmpeg
+          cp p20-fontes/*.{sh,xz,sha256,md,txt} p20-media/* fontes-ffmpeg/
+          cd fontes-ffmpeg
+          sha256sum -c entradas.sha256
+          sha256sum * > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: p20-ffmpeg-7.1.5-fontes-windows
+          path: build/fontes-ffmpeg/
           if-no-files-found: error
           retention-days: 14

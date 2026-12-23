@@ -74,21 +74,73 @@ def stage_runtime(rows, source, package, out):
     return result
 
 
+PROFILE = {
+    "External libraries": "zlib",
+    "External libraries providing hardware acceleration": "",
+    "Libraries": "avcodec avdevice avfilter avformat avutil swresample swscale",
+    "Programs": "ffmpeg ffprobe",
+    "Enabled decoders": "aac gif h263 mpeg4 pcm_s16le png rawvideo",
+    "Enabled encoders": "aac gif h263 mpeg4 png rawvideo wrapped_avframe",
+    "Enabled hwaccels": "",
+    "Enabled parsers": "aac ac3 gif h263 mpeg4video",
+    "Enabled demuxers": "gif image2 mov rawvideo wav",
+    "Enabled muxers": "gif image2 mov mp4 null rawvideo",
+    "Enabled protocols": "file pipe",
+    "Enabled filters": ("aformat anull aresample atrim crop format hflip null "
+                        "palettegen paletteuse rotate scale transpose trim vflip"),
+    "Enabled bsfs": "aac_adtstoasc vp9_superframe",
+    "Enabled indevs": "",
+    "Enabled outdevs": "",
+}
+
+
+def components(log):
+    profile = {}
+    for title, expected in PROFILE.items():
+        blocks = re.findall(r"^" + re.escape(title) + r":\n((?:[ \t\w]+\n)*)", log, re.M)
+        if len(blocks) != 1 or sorted(blocks[0].split()) != sorted(expected.split()):
+            raise ValueError(f"Perfil divergente: {title} {blocks}")
+        profile[title] = sorted(blocks[0].split())
+    return profile
+
+
+def audit_build(log, out):
+    profile = components(log)
+    links = {}
+    for prog in profile["Programs"]:
+        lines = [line for line in log.splitlines()
+                 if re.search(rf" -o\s*{prog}_g\.exe\b", line) and ".a" in line]
+        if len(lines) != 1:
+            print([l[:1500] for l in log.splitlines() if prog + "_g.exe" in l][-3:])
+            raise ValueError(f"Ligação ausente ou ambígua: {prog}")
+        libs = sorted(set(re.findall(r"lib(\w+)/lib\1\.a\b", lines[0])))
+        if libs != profile["Libraries"]:
+            raise ValueError(f"Bibliotecas divergentes: {prog} {libs}")
+        links[prog] = libs
+        (out / f"{prog}-link.txt").write_text(lines[0] + "\n", encoding="utf-8")
+        print("P20 ligação", prog, libs, flush=True)
+    return {"perfil": profile, "ligacao": links}
+
+
 def main():
     pilot = BUILD / "p18/tools/p18"
     sys.path.insert(0, str(pilot))
     import pilot as media
     from pilot import Clip, encode, write_audio
 
-    recipe = pilot / "build_ffmpeg.sh"
+    recipe = BUILD / "p20-fontes/build_ffmpeg.sh"
     check_recipe(recipe)
-    if digest(BUILD / SOURCE) != SHA:
+    if digest(recipe.parent / SOURCE) != SHA:
         raise ValueError("Fonte diferente da referência")
-    work = BUILD / "ffmpeg-build"
+    work = BUILD / "p20-fontes/reconstruido/ffmpeg-build"
     verify_config("\n".join((work / name).read_text(encoding="utf-8")
                             for name in ("config.h", "config_components.h")))
     report = {"commit_p18": REVISION, "fonte": SHA, "receita": RECIPE, "programas": {}}
     out = BUILD / "p20-media"
+    log = (work.parent / "compilacao.log").read_text(encoding="utf-8", errors="replace")
+    report.update(audit_build(log, out))
+    for name in ("config.h", "config_components.h", "ffbuild/config.mak"):
+        shutil.copyfile(work / name, out / Path(name).name)
     package = BUILD / "Mídia local"
     package.mkdir()
     source = Path(os.environ["P20_BIN"])
@@ -105,7 +157,7 @@ def main():
     os.chdir(package)
     os.environ["PATH"] = ""
     for name in ("COPYING.LGPLv2.1", "LICENSE.md"):
-        shutil.copyfile(BUILD / "ffmpeg-7.1.5" / name, out / name)
+        shutil.copyfile(work.parent / "ffmpeg-7.1.5" / name, out / name)
     shutil.copyfile(recipe, out / recipe.name)
     for name in ("ffmpeg", "ffprobe"):
         exe = package / (name + ".exe")

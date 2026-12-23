@@ -246,12 +246,24 @@ com apenas as duas DLLs ao lado deles e PATH vazio. O Windows ainda fornece
 as bibliotecas do sistema. As versões vêm do ambiente da execução e podem
 mudar entre compilações. A revisão deve ser repetida para a versão distribuída.
 
+### Fontes e componentes internos
+
+A CI usa o [roteiro de reconstrução](RECONSTRUIR.md) do pacote de fontes.
+O artefato p20-ffmpeg-7.1.5-fontes-windows reúne o arquivo original,
+scripts, versões dos pacotes, avisos, configurações, comandos de ligação
+e hashes durante 14 dias. Não contém executáveis do piloto.
+
+A auditoria compara as 15 categorias do resumo de configuração com o perfil
+revisado. Entre os componentes adicionais estão H.263, o parser AC-3 e o
+multiplexador MOV. A presença do parser não implica um codificador AC-3.
+Os comandos de ligação devem listar avcodec, avdevice, avfilter, avformat,
+avutil, swresample e swscale. A lista indica os arquivos estáticos oferecidos
+ao vinculador e não identifica cada objeto incorporado ao executável.
+
 ### Pendências para distribuição
 
-- Conferir os componentes vinculados internamente e incluir os avisos
-  correspondentes no pacote final.
-- Preparar as fontes exatas, alterações, ferramentas e instruções de
-  reconstrução. Conferir as condições da forma de ligação escolhida usando
+- Preservar as fontes e os avisos da versão final além da retenção da CI.
+  Conferir as condições da forma de ligação escolhida usando
   a [orientação do FFmpeg](https://ffmpeg.org/legal.html) e o
   [texto da LGPL 2.1](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html).
 - Avaliar os codecs na E02. H.264 fica fora desta receita. A P18 e a decisão

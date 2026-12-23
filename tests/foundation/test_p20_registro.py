@@ -236,6 +236,31 @@ class Candidatas(unittest.TestCase):
 
 
 class PerfilFFmpeg(unittest.TestCase):
+    def test_perfil_efetivo_da_receita(self):
+        f = p.p20_ffmpeg
+        log = "".join(f"{key}:\n{value}\n\n" for key, value in f.PROFILE.items())
+        self.assertEqual(f.components(log)["Enabled protocols"], ["file", "pipe"])
+        for bad in [log.replace("file pipe", "file pipe http"), log.replace(" h263 ", " "),
+                    log.replace("Enabled indevs:", "Ausente:"), log + log]:
+            with self.assertRaises(ValueError):
+                f.components(bad)
+
+    def test_bibliotecas_na_ligacao_de_cada_programa(self):
+        import tempfile
+        f = p.p20_ffmpeg
+        log = "".join(f"{key}:\n{value}\n\n" for key, value in f.PROFILE.items())
+        libs = " ".join(f"lib{x}/lib{x}.a" for x in f.PROFILE["Libraries"].split())
+        log += f"gcc -o ffmpeg_g.exe {libs}\ngcc -o ffprobe_g.exe {libs}\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            result = f.audit_build(log, out)
+            self.assertEqual(len(result["ligacao"]["ffprobe"]), 7)
+            for bad in [log.replace("libavutil/libavutil.a", "", 1),
+                        log.replace("ffprobe_g.exe", "outro.exe"), log + "gcc -o ffmpeg_g.exe a.a"]:
+                with self.assertRaises(ValueError):
+                    f.audit_build(bad, out)
+
+
     def test_importacoes_diretas_e_transitivas(self):
         f = p.p20_ffmpeg
         base = "DLL Name: KERNEL32.dll"
