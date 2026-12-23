@@ -148,6 +148,56 @@ vz_status vz_estado_da_captura(const vz_motor* motor, vz_captura* saida) {
     });
 }
 
+vz_status vz_carregar_modelo(vz_motor* motor, const char* caminho) {
+    if (motor == nullptr || caminho == nullptr) return VZ_ARGUMENTO_INVALIDO;
+    return proteger([&] {
+        const std::lock_guard guarda(motor->trava);
+        if (motor->captura) return VZ_OCUPADO;
+        auto modelo = vozcore::ModeloFonetico::carregar(caminho);
+        if (!modelo) return VZ_ARQUIVO_INVALIDO;
+        motor->motor.usar_modelo(std::move(modelo));
+        return VZ_OK;
+    });
+}
+
+vz_status vz_definir_confianca_minima(vz_motor* motor, float minima) {
+    if (motor == nullptr || !(minima >= 0 && minima <= 1)) return VZ_ARGUMENTO_INVALIDO;
+    motor->motor.confianca_minima = minima;
+    return VZ_OK;
+}
+
+uint32_t vz_total_de_fonemas(void) { return static_cast<uint32_t>(vozcore::fonemas.size()); }
+
+const char* vz_simbolo_do_fonema(uint32_t codigo) {
+    return codigo < vozcore::fonemas.size() ? vozcore::fonemas[codigo].simbolo : nullptr;
+}
+
+const char* vz_classe_do_fonema(uint32_t codigo) {
+    if (codigo >= vozcore::fonemas.size()) return nullptr;
+    return vozcore::nomes_das_classes[static_cast<std::size_t>(vozcore::fonemas[codigo].classe)];
+}
+
+vz_status vz_pronunciar(const char* palavra, char* saida, uint32_t tamanho) {
+    if (palavra == nullptr || saida == nullptr || tamanho == 0) return VZ_ARGUMENTO_INVALIDO;
+    saida[0] = '\0';
+    return proteger([&] {
+        std::string texto;
+        for (const auto& posicao : vozcore::fonemas_da_palavra(palavra))
+            for (const auto f : posicao.front()) texto += (texto.empty() ? "" : " ") + std::string(vozcore::fonemas[f].simbolo);
+        if (texto.empty()) return VZ_SEM_DADOS;
+        if (texto.size() >= tamanho) return VZ_ARGUMENTO_INVALIDO;
+        std::copy_n(texto.c_str(), texto.size() + 1, saida);
+        return VZ_OK;
+    });
+}
+
+vz_status vz_ler_fonemas(vz_motor* motor, vz_fonema* saida, uint32_t maximo, uint32_t* lidos) {
+    if (lidos != nullptr) *lidos = 0;
+    if (motor == nullptr || lidos == nullptr || (saida == nullptr && maximo != 0)) return VZ_ARGUMENTO_INVALIDO;
+    *lidos = static_cast<uint32_t>(motor->motor.sons.ler_ate({saida, maximo}));
+    return *lidos == 0 ? VZ_SEM_DADOS : VZ_OK;
+}
+
 vz_status vz_ler_quadros(vz_motor* motor, vz_quadro* saida, uint32_t maximo, uint32_t* lidos) {
     if (lidos != nullptr) *lidos = 0;
     if (motor == nullptr || lidos == nullptr || (saida == nullptr && maximo != 0)) return VZ_ARGUMENTO_INVALIDO;

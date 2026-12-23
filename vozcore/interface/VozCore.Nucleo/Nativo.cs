@@ -13,6 +13,7 @@ internal enum Status
     Ocupado = 5,
     NaoDisponivel = 6,
     ErroDoSistema = 7,
+    ArquivoInvalido = 8,
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -44,8 +45,21 @@ internal unsafe struct QuadroNativo
     public uint EmPausa;
     public uint UltimaPausaMs;
     public fixed float EspectroDb[Faixas];
+    public uint Fonema;
 
     public const int Faixas = 128;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct FonemaNativo
+{
+    public ulong Inicio;
+    public uint DuracaoMs;
+    public uint Codigo;
+    public uint Anterior;
+    public uint Alternativa;
+    public float Confianca;
+    public uint Rejeitado;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -82,7 +96,7 @@ internal sealed class IdentificadorMotor : SafeHandleZeroOrMinusOneIsInvalid
 /// <summary>Espelho exato de motor/include/vozcore/vozcore.h.</summary>
 internal static partial class Nativo
 {
-    public const uint VersaoAbi = 3;
+    public const uint VersaoAbi = 4;
     private const string Biblioteca = "vozcore_motor";
 
     [LibraryImport(Biblioteca)]
@@ -132,6 +146,28 @@ internal static partial class Nativo
     [LibraryImport(Biblioteca)]
     public static partial Status vz_ler_quadros(
         IdentificadorMotor motor, Span<QuadroNativo> saida, uint maximo, out uint lidos);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vz_ler_fonemas(
+        IdentificadorMotor motor, Span<FonemaNativo> saida, uint maximo, out uint lidos);
+
+    [LibraryImport(Biblioteca, StringMarshalling = StringMarshalling.Utf8)]
+    public static partial Status vz_carregar_modelo(IdentificadorMotor motor, string caminho);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vz_definir_confianca_minima(IdentificadorMotor motor, float minima);
+
+    [LibraryImport(Biblioteca)]
+    public static partial uint vz_total_de_fonemas();
+
+    [LibraryImport(Biblioteca)]
+    public static partial nint vz_simbolo_do_fonema(uint codigo);
+
+    [LibraryImport(Biblioteca)]
+    public static partial nint vz_classe_do_fonema(uint codigo);
+
+    [LibraryImport(Biblioteca, StringMarshalling = StringMarshalling.Utf8)]
+    public static partial Status vz_pronunciar(string palavra, Span<byte> saida, uint tamanho);
 
     [LibraryImport(Biblioteca)]
     public static partial ulong vz_amostras_descartadas(IdentificadorMotor motor);

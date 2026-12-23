@@ -14,6 +14,7 @@
 
 void testes_analise();
 void testes_captura();
+void testes_fonemas();
 
 namespace {
 
@@ -251,6 +252,7 @@ int main() {
     silencio_nao_eh_voz();
     testes_analise();
     testes_captura();
+    testes_fonemas();
     std::printf(falhas == 0 ? "Todos os testes passaram\n" : "%d falhas\n", falhas);
     return falhas == 0 ? 0 : 1;
 }

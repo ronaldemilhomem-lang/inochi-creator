@@ -20,7 +20,7 @@ extern "C" {
 #endif
 
 /* Aumenta sempre que uma função ou estrutura existente muda. */
-#define VZ_VERSAO_ABI 3
+#define VZ_VERSAO_ABI 4
 
 /* O motor trabalha com áudio mono a 16 kHz, em quadros de 10 ms. */
 #define VZ_TAXA_INTERNA 16000
@@ -38,7 +38,8 @@ typedef enum vz_status {
     VZ_FILA_CHEIA = 4,      /* parte do áudio foi descartada e contada */
     VZ_OCUPADO = 5,         /* a operação não combina com a captura ligada */
     VZ_NAO_DISPONIVEL = 6,  /* captura não existe neste sistema */
-    VZ_ERRO_DO_SISTEMA = 7
+    VZ_ERRO_DO_SISTEMA = 7,
+    VZ_ARQUIVO_INVALIDO = 8
 } vz_status;
 
 typedef enum vz_saturacao {
@@ -90,7 +91,19 @@ typedef struct vz_quadro {
     uint32_t em_pausa;        /* 1 depois de 200 ms de silêncio após a fala */
     uint32_t ultima_pausa_ms;
     float espectro_db[VZ_FAIXAS]; /* 0 dB equivale a um seno de amplitude 1 */
+    uint32_t fonema;          /* som de 160 ms atrás; 0 em silêncio ou sem modelo */
 } vz_quadro;
+
+/* Um fonema que terminou. É um som, não uma letra: veja vz_pronunciar. */
+typedef struct vz_fonema {
+    uint64_t inicio;          /* número do quadro em que começou */
+    uint32_t duracao_ms;
+    uint32_t codigo;          /* de 1 a vz_total_de_fonemas() - 1 */
+    uint32_t anterior;        /* de qual som veio a transição; 0 é silêncio */
+    uint32_t alternativa;     /* segundo som mais provável */
+    float confianca;          /* chance estimada de estar certo, de 0 a 1 */
+    uint32_t rejeitado;       /* 1 quando a confiança ficou abaixo do mínimo */
+} vz_fonema;
 
 typedef enum vz_filtro {
     VZ_FILTRO_DESLIGADO = 0,
@@ -154,11 +167,25 @@ VZ_API vz_status vz_pausar_captura(vz_motor* motor, uint32_t pausar); /* solta o
 VZ_API vz_status vz_parar_captura(vz_motor* motor);
 VZ_API vz_status vz_estado_da_captura(const vz_motor* motor, vz_captura* saida);
 
+/* --- Reconhecimento de fonemas --- */
+
+/* Caminho em UTF-8. Só com a captura desligada. Sem modelo, o resto funciona. */
+VZ_API vz_status vz_carregar_modelo(vz_motor* motor, const char* caminho);
+/* Abaixo dela o som sai marcado como rejeitado. O padrão é 0,5. */
+VZ_API vz_status vz_definir_confianca_minima(vz_motor* motor, float minima);
+VZ_API uint32_t vz_total_de_fonemas(void);
+VZ_API const char* vz_simbolo_do_fonema(uint32_t codigo); /* alfabeto fonético, UTF-8 */
+VZ_API const char* vz_classe_do_fonema(uint32_t codigo);  /* em português, UTF-8 */
+/* Escreve como uma palavra em português costuma soar: "chá" vira "ʃ a". */
+VZ_API vz_status vz_pronunciar(const char* palavra, char* saida, uint32_t tamanho);
+
 /* --- Resultados, sempre lidos por uma única thread --- */
 
 /* Retira os quadros prontos, do mais antigo ao mais novo. A fila guarda cerca
  * de 10 s; quando enche, os quadros novos são descartados e contados. */
 VZ_API vz_status vz_ler_quadros(vz_motor* motor, vz_quadro* saida, uint32_t maximo,
+                                uint32_t* lidos);
+VZ_API vz_status vz_ler_fonemas(vz_motor* motor, vz_fonema* saida, uint32_t maximo,
                                 uint32_t* lidos);
 VZ_API uint64_t vz_amostras_descartadas(const vz_motor* motor); /* a 16 kHz */
 VZ_API uint64_t vz_quadros_descartados(const vz_motor* motor);

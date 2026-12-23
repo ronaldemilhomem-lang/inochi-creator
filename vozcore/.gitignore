@@ -5,3 +5,4 @@ obj/
 TestResults/
 # Gravações de voz nunca entram no repositório.
 *.wav
+__pycache__/

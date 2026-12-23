@@ -58,6 +58,10 @@ void Motor::tratar(vz_quadro& q) noexcept {
     if (q.descontinuidade != 0) {
         voz_.reiniciar();
         analisador_.reiniciar();
+        if (reconhecedor_) {
+            entregar(reconhecedor_->encerrar());
+            inicio_do_reconhecedor_ = q.numero;
+        }
     }
 
     const float ganho = std::pow(10.0F, ganho_db.load(std::memory_order_relaxed) / 20);
@@ -76,6 +80,31 @@ void Motor::tratar(vz_quadro& q) noexcept {
     q.voz = ha_voz ? 1 : 0;
     if (filtro_atual_ == VZ_FILTRO_RUIDO) redutor_.processar(tratado_, ha_voz);
     analisador_.processar(tratado_, q);
+    if (!reconhecedor_) return;
+    entregar(reconhecedor_->processar(mfcc_.extrair(analisador_.potencia()), ha_voz));
+    q.fonema = reconhecedor_->atual();
+}
+
+void Motor::usar_modelo(std::shared_ptr<const ModeloFonetico> modelo) {
+    reconhecedor_.emplace(std::move(modelo));
+    inicio_do_reconhecedor_ = numero_;
+    som_anterior_ = 0;
+}
+
+void Motor::entregar(const std::optional<FonemaOuvido>& ouvido) noexcept {
+    if (!ouvido) return;
+    if (ouvido->fonema != 0) {
+        vz_fonema f{};
+        f.inicio = inicio_do_reconhecedor_ + ouvido->inicio;
+        f.duracao_ms = ouvido->duracao * 10;
+        f.codigo = ouvido->fonema;
+        f.anterior = som_anterior_;
+        f.alternativa = ouvido->alternativa;
+        f.confianca = ouvido->confianca;
+        f.rejeitado = f.confianca < confianca_minima.load(std::memory_order_relaxed) ? 1 : 0;
+        sons.escrever({&f, 1});
+    }
+    som_anterior_ = ouvido->fonema;
 }
 
 Entrada::Entrada(Motor& motor, std::uint32_t taxa_hz)

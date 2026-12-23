@@ -64,6 +64,8 @@ public:
     // Preenche os campos de análise de `q`, que já traz nível e atividade vocal.
     void processar(std::span<const float, amostras_por_quadro> quadro, vz_quadro& q) noexcept;
     void reiniciar() noexcept;
+    // Espectro de potência do último quadro (257 pontos, até 8 kHz).
+    std::span<const float, 257> potencia() const noexcept { return potencia_; }
 
 private:
     static constexpr std::size_t n_fft = 512;

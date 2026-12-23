@@ -2,12 +2,16 @@
 
 #include "analise.hpp"
 #include "fila.hpp"
+#include "mfcc.hpp"
 #include "reamostrador.hpp"
+#include "reconhecedor.hpp"
 #include "tratamento.hpp"
 #include "vozcore/vozcore.h"
 
 #include <atomic>
 #include <cstdint>
+#include <memory>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -34,9 +38,14 @@ public:
     // Consumidor: trata e mede os quadros completos.
     std::uint32_t processar();
 
+    // Só com o processamento parado.
+    void usar_modelo(std::shared_ptr<const ModeloFonetico> modelo);
+
     Fila<float> audio{2 * taxa_interna};
     Fila<Marca> marcas{8192};
     Fila<vz_quadro> quadros{1024};
+    Fila<vz_fonema> sons{1024};
+    std::atomic<float> confianca_minima{0.5F};
     std::atomic<std::uint64_t> amostras_descartadas{0};
     std::atomic<std::uint64_t> quadros_descartados{0};
     std::atomic<float> ganho_db{0};
@@ -46,6 +55,7 @@ public:
 
 private:
     void tratar(vz_quadro& q) noexcept;
+    void entregar(const std::optional<FonemaOuvido>& ouvido) noexcept;
 
     Quadro bruto_{};
     Quadro tratado_{};
@@ -53,6 +63,10 @@ private:
     DetectorDeVoz voz_;
     RedutorDeRuido redutor_;
     Analisador analisador_;
+    ExtratorMfcc mfcc_;
+    std::optional<Reconhecedor> reconhecedor_;
+    std::uint64_t inicio_do_reconhecedor_ = 0;
+    std::uint32_t som_anterior_ = 0;
     std::uint32_t filtro_atual_ = VZ_FILTRO_GRAVES;
     std::uint64_t consumidas_ = 0;
     std::uint64_t numero_ = 0;

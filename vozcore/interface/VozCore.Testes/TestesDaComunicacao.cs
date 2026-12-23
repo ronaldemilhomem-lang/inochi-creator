@@ -101,6 +101,21 @@ public class TestesDaComunicacao
     }
 
     [Fact]
+    public void FonemasEPronunciaChegamAoCSharp()
+    {
+        Assert.Equal(36, Fonema.Todos.Count);
+        Assert.Equal("fricativa", Fonema.Todos.Single(f => f.Simbolo == "ʃ").Classe);
+        Assert.Equal("ʃ a", MotorVocal.Pronunciar("chá"));
+        Assert.Equal("", MotorVocal.Pronunciar("123"));
+        using var motor = new MotorVocal();
+        Assert.Throws<ErroDoMotorException>(() => motor.CarregarModelo("não existe.vzf"));
+        motor.CarregarModelo(Path.Combine(AppContext.BaseDirectory, "modelos", "pt-br.vzf"));
+        motor.Alimentar(new float[16000]);
+        motor.Processar();
+        Assert.Empty(motor.LerFonemas());
+    }
+
+    [Fact]
     public void DestinoComErroNaoParaOsOutros()
     {
         var bom = new Destino(false);

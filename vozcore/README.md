@@ -27,4 +27,5 @@ O motor precisa ser compilado antes da interface. No Linux, use o preset `linux`
 
 - [Arquitetura](docs/arquitetura.md)
 - [Etapas, resultados e pendências](docs/etapas.md)
+- [Modelo fonético](modelos/LEIA-ME.md)
 - [Dependências e licenças](docs/dependencias.md)

@@ -30,13 +30,13 @@ target_link_libraries(webrtc_vad PRIVATE Threads::Threads)
 
 # --- Processamento, compartilhado pela DLL e pelos testes ---
 add_library(processamento STATIC
-  src/analise.cpp src/captura.cpp src/fft.cpp src/motor.cpp src/nivel.cpp src/reamostrador.cpp src/tratamento.cpp
+  src/analise.cpp src/captura.cpp src/fft.cpp src/fonemas.cpp src/mfcc.cpp src/motor.cpp src/nivel.cpp src/reamostrador.cpp src/reconhecedor.cpp src/tratamento.cpp
   $<IF:$<BOOL:${WIN32}>,src/captura_wasapi.cpp,src/captura_ausente.cpp>)
 target_include_directories(processamento PUBLIC include src)
 target_compile_definitions(processamento PUBLIC VOZCORE_EXPORTAR)
 target_link_libraries(processamento PUBLIC webrtc_vad Threads::Threads)
 if(WIN32)
-  target_link_libraries(processamento PUBLIC ole32 avrt propsys)
+  target_link_libraries(processamento PUBLIC ole32 avrt propsys ksuser)
 endif()
 
 add_library(vozcore SHARED src/api.cpp)
@@ -50,9 +50,19 @@ target_link_libraries(vozcore PRIVATE processamento)
 add_executable(quadros_wav ferramentas/quadros_wav.cpp)
 target_link_libraries(quadros_wav PRIVATE vozcore)
 
+# --- Extrai características e fonemas de um corpus, para treinar o modelo ---
+add_executable(dados_treino ferramentas/dados_treino.cpp)
+target_link_libraries(dados_treino PRIVATE processamento)
+
+# --- Reconhece fonemas em arquivos WAV, para validar o modelo ---
+add_executable(fonemas_wav ferramentas/fonemas_wav.cpp)
+target_link_libraries(fonemas_wav PRIVATE processamento)
+
 # --- Testes ---
 enable_testing()
-add_executable(testes_motor testes/testes_motor.cpp testes/testes_captura.cpp testes/testes_analise.cpp)
+add_executable(testes_motor testes/testes_motor.cpp testes/testes_captura.cpp testes/testes_analise.cpp
+  testes/testes_fonemas.cpp)
+target_compile_definitions(testes_motor PRIVATE MODELO="${CMAKE_CURRENT_SOURCE_DIR}/../modelos/pt-br.vzf")
 target_link_libraries(testes_motor PRIVATE processamento)
 add_test(NAME motor COMMAND testes_motor)
 
@@ -64,7 +74,7 @@ add_executable(abi_c testes/abi_c.c)
 target_link_libraries(abi_c PRIVATE vozcore)
 add_test(NAME abi_c COMMAND abi_c)
 
-foreach(alvo processamento vozcore quadros_wav testes_motor testes_api abi_c)
+foreach(alvo processamento vozcore quadros_wav dados_treino fonemas_wav testes_motor testes_api abi_c)
   if(MSVC)
     # C4324 só avisa do preenchimento que a fila pede de propósito com alignas.
     target_compile_options(${alvo} PRIVATE /W4 /WX /wd4324 /permissive- /utf-8)
