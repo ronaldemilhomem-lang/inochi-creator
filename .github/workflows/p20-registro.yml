@@ -7,6 +7,7 @@ on:
     paths:
       - 'tools/p20_registro.py'
       - 'tools/p20_ffmpeg.py'
+      - 'tools/p20_dlls.sh'
       - 'tools/p20_pose.py'
       - 'tools/p20_psd.py'
       - 'tools/p20_export/**'
@@ -139,6 +140,7 @@ jobs:
         run: |
           set -euo pipefail
           cd build
+          bash ../tools/p20_dlls.sh
           curl -fL --retry 3 https://ffmpeg.org/releases/ffmpeg-7.1.5.tar.xz -o ffmpeg-7.1.5.tar.xz
           echo 'de668509caf9e35e3cd162473441fdb29538c6d96ed080292b3cf9e6fc5d558f  ffmpeg-7.1.5.tar.xz' | sha256sum -c -
           tar -xf ffmpeg-7.1.5.tar.xz
@@ -146,7 +148,7 @@ jobs:
       - shell: pwsh
         run: |
           $bin = Join-Path '${{ steps.msys2.outputs.msys2-location }}' 'ucrt64/bin'
-          $bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "P20_BIN=$bin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - run: python -m pip install numpy==2.3.5 Pillow==13.0.0
       - run: python tools/p20_ffmpeg.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

@@ -229,10 +229,27 @@ MPEG-4 Part 2 com áudio AAC. O artefato de revisão guarda inventário, hashes,
 receita, licença e avisos por 14 dias. Ele não inclui os executáveis nem
 substitui a entrega das fontes correspondentes.
 
+### DLLs auxiliares no Windows
+
+A CI consulta o pacman para confirmar o pacote UCRT64 de cada DLL e de seu
+aviso original. O artefato guarda a ficha do pacote, o aviso, a versão e
+os hashes SHA-256 da DLL e do aviso em cada execução.
+
+| DLL | Pacote UCRT64 | Aviso |
+| --- | --- | --- |
+| libwinpthread-1.dll | mingw-w64-ucrt-x86_64-libwinpthread | libwinpthread/COPYING |
+| libz-1.dll | mingw-w64-ucrt-x86_64-zlib | zlib/LICENSE |
+
+O teste confere as importações dos quatro arquivos com objdump, recusa
+dependências desconhecidas e executa os dois programas em uma pasta nova
+com apenas as duas DLLs ao lado deles e PATH vazio. O Windows ainda fornece
+as bibliotecas do sistema. As versões vêm do ambiente da execução e podem
+mudar entre compilações. A revisão deve ser repetida para a versão distribuída.
+
 ### Pendências para distribuição
 
-- Conferir os componentes vinculados internamente e a origem, versões e
-  avisos das DLLs de terceiros, incluindo libwinpthread-1.dll e libz-1.dll.
+- Conferir os componentes vinculados internamente e incluir os avisos
+  correspondentes no pacote final.
 - Preparar as fontes exatas, alterações, ferramentas e instruções de
   reconstrução. Conferir as condições da forma de ligação escolhida usando
   a [orientação do FFmpeg](https://ffmpeg.org/legal.html) e o

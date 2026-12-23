@@ -236,6 +236,42 @@ class Candidatas(unittest.TestCase):
 
 
 class PerfilFFmpeg(unittest.TestCase):
+    def test_importacoes_diretas_e_transitivas(self):
+        f = p.p20_ffmpeg
+        base = "DLL Name: KERNEL32.dll"
+        full = base + "\nDLL Name: libz-1.dll\nDLL Name: libwinpthread-1.dll"
+        self.assertEqual(len(f.imports(full, program=True)), 3)
+        self.assertEqual(f.imports(base), ["kernel32.dll"])
+        for text, program in [(base, True), ("", False), (full + "\nDLL Name: extra.dll", False)]:
+            with self.assertRaises(ValueError):
+                f.imports(text, program)
+
+    def test_origem_integridade_e_avisos_das_dlls(self):
+        import tempfile
+        f = p.p20_ffmpeg
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dest = root / "Mídia local"
+            dest.mkdir()
+            rows = []
+            for dll, (pkg, filename) in f.RUNTIME.items():
+                notice = root / f"{pkg}-{filename}.txt"
+                notice.write_bytes(b"aviso")
+                (root / dll).write_bytes(dll.encode())
+                rows.append(f"{dll}\tmingw-w64-ucrt-x86_64-{pkg} 1-1\t"
+                            f"{f.digest(root / dll)}\t{f.digest(notice)}")
+            self.assertEqual(set(f.stage_runtime(rows, root, dest, root)), set(f.RUNTIME))
+            for bad in [rows[:1], rows + rows, [rows[0].replace("ucrt", "outro"), rows[1]]]:
+                with self.assertRaises(ValueError):
+                    f.stage_runtime(bad, root, dest, root)
+            for file in (notice, root / dll):
+                old = file.read_bytes()
+                file.write_bytes(b"alterado")
+                with self.assertRaises(ValueError):
+                    f.stage_runtime(rows, root, dest, root)
+                file.write_bytes(old)
+
+
     def test_perfil_da_compilacao(self):
         flags = {"CONFIG_GPL": 0, "CONFIG_NONFREE": 0, "CONFIG_VERSION3": 0,
                  "CONFIG_ZLIB": 1, "HAVE_X86ASM": 1, "CONFIG_GIF_PARSER": 1}
