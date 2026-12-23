@@ -66,6 +66,7 @@ std::shared_ptr<const ModeloFonetico> ModeloFonetico::carregar(const std::string
 Rede Rede::criar(const std::string& pronuncia) {
     Rede r;
     r.minimo_de_fonemas = std::numeric_limits<std::uint32_t>::max();
+    if (pronuncia.size() > 1000) return r; // os estados são contados em 16 bits
     const auto fonema = [&r](std::uint8_t f, const std::vector<std::uint16_t>& entradas) {
         for (std::uint8_t k = 0; k < 3; ++k) {
             const auto i = static_cast<std::uint16_t>(r.estado.size());

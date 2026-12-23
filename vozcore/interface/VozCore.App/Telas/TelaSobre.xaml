@@ -9,7 +9,7 @@
             <StackPanel>
                 <TextBlock x:Name="Versao" Style="{StaticResource TituloDoCartao}" />
                 <TextBlock Margin="0,10,0,0" Text="Análise de voz em tempo real, em português do Brasil. Funciona sem internet e não envia nada para fora deste computador." />
-                <TextBlock Margin="0,10,0,0" Style="{StaticResource Fraco}" Text="Código aberto, licença BSD de 2 cláusulas. O modelo de fonemas foi treinado com o corpus LapsBM, do grupo FalaBrasil da UFPA. As licenças dos componentes estão em LICENCAS-DE-TERCEIROS.txt, na pasta do programa." />
+                <TextBlock Margin="0,10,0,0" Style="{StaticResource Fraco}" Text="Código aberto, licença BSD de 2 cláusulas. O modelo de fonemas foi treinado com gravações públicas do grupo FalaBrasil, da UFPA. As licenças dos componentes estão em LICENCAS-DE-TERCEIROS.txt, na pasta do programa." />
             </StackPanel>
         </Border>
         <Border Style="{StaticResource Quadro}" Padding="20,16" Margin="0,12,0,0">

@@ -15,6 +15,15 @@ Uma etapa só é marcada como **concluída** quando todos os seus requisitos for
 | 9. Desempenho | Implementada, com pendências |
 | 10. Beta 0.9.0 | Implementada e testada no Windows Server; ainda não publicada |
 | 11. Auditoria técnica | Concluída; o que ficou para as próximas etapas está em [auditoria.md](auditoria.md) |
+| 12. Revisão da análise acústica | Concluída, com limites em ruído forte |
+| 13. Revisão do reconhecimento | Melhorou em tudo o que foi medido; o acerto de palavras ainda é baixo |
+| 14. Revisão do treinamento | Implementada; falta gente treinando com o próprio microfone |
+| 15. Compatibilidade | Implementada; falta um notebook comum |
+| 16. Revisão do OBS | Implementada, com pendências |
+| 17. Revisão da interface | Implementada; falta um leitor de tela de verdade |
+| 18. Segurança | Concluída; veja [seguranca.md](seguranca.md) |
+
+Os números das etapas 2 a 10 são das versões 0.9.0 e 0.9.1. Os da 0.9.2 estão nas etapas 12 a 18.
 
 ## Etapa 1: infraestrutura
 
@@ -40,7 +49,7 @@ Pendências:
 | Conversão de amostragem | De 8 a 192 kHz para 16 kHz, com fase linear |
 | Ruído | Corte abaixo de 60 Hz; redução opcional, limitada a 12 dB por faixa |
 | Saturação | Separa som já cortado na entrada de excesso de sensibilidade |
-| Atividade vocal | WebRTC VAD confirmado pela distância até o ruído de fundo |
+| Atividade vocal | WebRTC VAD confirmado pela distância até o ruído de fundo (trocado na etapa 12) |
 | Reconexão | Nova tentativa a cada 0,25 s a 2 s; pausa solta o microfone |
 
 ### Resultados com voz real
@@ -378,3 +387,130 @@ A versão só é publicada se toda a compilação automática passar. Cada pacot
 - Usar com um microfone físico e tirar o cabo durante o uso.
 - O reconhecimento de palavras sem treinamento ainda erra bastante (etapa 5).
 - Os arquivos não têm assinatura digital, e o Windows pode avisar ao abrir.
+
+## Etapa 12: revisão da análise acústica
+
+O WebRTC VAD deu lugar a um detector próprio, treinado com as vozes do corpus. Justificativa: o antigo perdia mais da metade da fala de quem fala baixo ou longe do microfone, e tomava ruído por voz depois de um silêncio digital. A mudança também baixou o custo do motor de 1,07% para 0,75% de um núcleo.
+
+Oito pessoas, 80 gravações reais; o volume e o ruído são acrescentados por conta (`validacao/analise_em_condicoes.py`). "Pausa" é a parte das pausas marcada como voz: quanto menor, melhor. As oito pessoas não treinaram o detector.
+
+| Condição | Fala achada, antes | Agora | Pausa, antes | Agora |
+|---|---|---|---|---|
+| Gravação original | 96,1% | 96,7% | 8,3% | 8,9% |
+| 35 dB mais baixa | 45,1% | 96,6% | | 8,3% |
+| Ruído branco, 20 dB | 81,2% | 92,2% | | 4,9% |
+| Ruído branco, 10 dB | 36,0% | 84,2% | | 1,6% |
+| Ruído branco, 5 dB | 16,1% | 66,5% | | 0,5% |
+| Ventilador, 10 dB | 88,5% | 75,2% | 26,2% | 12,3% |
+| Outras pessoas falando, 10 dB | | 98,2% | 19,0% | 23,1% |
+| Depois de 5 s em silêncio digital | | 96,7% | 25,5% | 8,9% |
+
+- **Tom:** a mais de 20% do Praat em 1,0% dos quadros (era 1,3%); com ventilador a 10 dB, 11,8% (era 22,8%).
+- **Formantes em vogais** a menos de 10% do Praat: F1 76%, F2 88% e F3 81% (eram 73%, 85% e 77%). Nas vozes graves, de 60%, 70% e 58% para 76%, 86% e 82%.
+- **Vozes agudas e trechos fracos** continuam mais difíceis: F1 certo em 68% e 41%.
+- **Som cortado por excesso** estraga os formantes (56%). O programa avisa da saturação.
+- **Volume:** 0,10 dB de diferença para o Praat, na mediana. **Entonação:** mesma direção em 89,9% dos trechos, em 140 frases.
+
+**Pioraram:** o ventilador forte esconde mais fala, em troca de metade dos falsos avisos; e outras pessoas falando ao fundo passam um pouco mais por voz.
+
+## Etapa 13: revisão do reconhecimento
+
+Modelo novo, com mais vozes, cópias com ruído e velocidades diferentes, e um ajuste final que corrige as confusões entre sons parecidos. Continua sendo HMM com gaussianas.
+
+**A prova usa gente e gravações novas:** 71 pessoas do corpus CETUC, 994 frases e 46.232 fonemas, que não entraram no treino, na calibração nem na escolha dos limites. A versão 0.9.1 inteira foi medida nas mesmas gravações. A referência é o alinhamento automático entre a frase e o áudio, que não foi conferido por foneticistas.
+
+| Fala contínua | 0.9.1 | 0.9.2 |
+|---|---|---|
+| Erro de fonemas | 55,5% | 47,6% |
+| Vogais certas | 60,8% | 65,5% |
+| Vogais nasais | 35,9% | 46,8% |
+| Fricativas | 59,0% | 67,5% |
+| Nasais | 44,1% | 53,5% |
+| Certos, com confiança de 0,7 ou mais | 67,5% | 76,2% |
+
+| Condição (213 frases, 3 por pessoa) | Erro na 0.9.1 | Na 0.9.2 |
+|---|---|---|
+| Normal | 54,5% | 46,3% |
+| 25% mais rápida e aguda | 67,1% | 60,2% |
+| 20% mais lenta e grave | 76,4% | 60,1% |
+| 20 dB mais baixa | 58,4% | 46,3% |
+| Ruído, 20 dB | 66,0% | 56,4% |
+| Ruído, 10 dB | 78,3% | 69,9% |
+
+**Palavras no meio da fala**, só com a escrita: vocabulário de 50 palavras, 251 ocorrências em 5,7 h de busca.
+
+| Confiança mínima | Achadas, 0.9.1 | 0.9.2 | Alarmes falsos por hora, 0.9.1 | 0.9.2 |
+|---|---|---|---|---|
+| 0,5 | 23,9% | 30,3% | 137,7 | 31,7 |
+| 0,7 (padrão) | 14,3% | 19,9% | 67,2 | 11,0 |
+| 0,8 | 10,4% | 14,7% | 43,7 | 5,1 |
+
+**Palavras recortadas e ditas sozinhas**, só com a escrita: vocabulário de até 30 palavras por pessoa, 7.188 cadastradas e 5.048 desconhecidas.
+
+| Confiança mínima | Certas, 0.9.1 | 0.9.2 | Trocadas, 0.9.1 | 0.9.2 | Desconhecidas aceitas, 0.9.1 | 0.9.2 |
+|---|---|---|---|---|---|---|
+| 0,5 | 21,0% | 26,9% | 1,2% | 0,4% | 1,0% | 1,1% |
+| 0,7 (padrão) | 13,7% | 19,0% | 0,7% | 0,2% | 0,4% | 0,4% |
+
+Os números da 0.9.1 aqui são piores que os da etapa 5 porque o corpus é outro. É a medida mais justa para quem nunca foi ouvido pelo programa.
+
+**Pendências:** o acerto de palavras ainda é baixo; não sabemos o sotaque de cada pessoa, então não há resultado por região; falta gente dizendo palavras soltas de propósito.
+
+## Etapa 14: revisão do treinamento
+
+- **Conferência:** uma amostra que não parece com o que está escrito, ou que piora as já aprovadas, fica separada e não muda nada. A tela diz o motivo e a pessoa pode usá-la mesmo assim.
+- **Versões:** até 20 por perfil. Dá para comparar uma antiga com a de agora, item por item, e voltar a ela.
+- **Cópia de segurança:** uma por dia, cifrada. Se o arquivo de perfis se estragar, o programa oferece a cópia.
+
+`VozCore.ProvaDoTreino` treina com palavras recortadas de gravações reais, pelo mesmo caminho do aplicativo. São 14 pessoas do CETUC que ficaram fora da prova da etapa 13. Os limites vieram principalmente das 4 pessoas de calibração do LapsBM, mas algumas escolhas também foram feitas olhando para estas 14; por isso o resultado pode ser um pouco otimista.
+
+| Medida | Resultado |
+|---|---|
+| Amostras certas aceitas | 156 de 168 (92,9%) |
+| As mesmas, 9 dB mais baixas | 49 de 54 (90,7%) |
+| As mesmas, 20% mais rápidas | 34 de 35 (97,1%) |
+| Amostras trocadas aceitas por engano | 3 de 84 (3,6%) |
+| Palavra certa em primeiro lugar, sem treino | 85,9% |
+| Depois de treinar com outras palavras | 90,0% (melhorou em 4 pessoas e piorou em 2) |
+| Com amostras trocadas no meio, com e sem a conferência | 90,5% e 90,7% |
+
+Nesse último teste a conferência **não fez diferença mensurável**: seis amostras trocadas em um perfil quase não estragam o modelo. O ganho dela é não deixar a amostra errada na comparação da própria palavra.
+
+**Pendência:** nota mínima para fonemas isolados, que nenhum corpus permitiu medir.
+
+## Etapa 15: compatibilidade
+
+- **Ajuste automático:** o programa olha o uso do computador e desenha 30, 15 ou 10 vezes por segundo. Com até dois núcleos, já começa leve. O reconhecimento não muda.
+- **Microfones:** formatos incomuns são convertidos pelo Windows. Com vários canais, um canal mudo ou invertido não apaga a voz. Um microfone que avisa e não entrega som é reaberto depois de 2 s.
+- **Vocabulário grande:** com 200 palavras e 10 amostras cada, o motor gasta 1,3% de um núcleo; o pior quadro de 10 ms levou 1,9 ms na máquina de desenvolvimento.
+
+Os requisitos comprovados estão no [guia](guia.md).
+
+**Pendência:** notebook comum de 8 GB, com microfone USB de verdade.
+
+## Etapa 16: revisão do OBS
+
+- Os comandos de uma palavra são feitos na ordem. "Começar a gravar" só conta quando o OBS está mesmo gravando: ao fechar um arquivo, ele responde que sim e não grava.
+- Um OBS travado é percebido em até 16 s, sem perder som no VozCore.
+- Uma palavra renomeada leva os comandos junto, e um comando não passa para outra palavra se o banco for trocado.
+
+| OBS | Resultado |
+|---|---|
+| 30.0.2 no Linux, 0,5 min gravando e transmitindo com x264 | 28 de 28; 0 de 968 quadros perdidos; VozCore em 4,0% de um núcleo |
+
+As versões 31.1.2 e 33.0.1 são testadas no Windows a cada compilação, com gravação e transmissão para um servidor na própria máquina.
+
+**Pendência:** transmissão de horas, para um serviço real.
+
+## Etapa 17: revisão da interface
+
+- A janela cabe em uma tela de 1366 por 768 com o Windows em 100%, 125% e 150%. Estreita, o menu mostra só os desenhos, com o nome ao passar o mouse.
+- Atalhos: F5 liga e encerra, F6 pausa, Ctrl+1 a Ctrl+9 trocam de tela, F1 abre Sobre.
+- Problemas do microfone são explicados em português, com o que fazer.
+- A cada compilação, todas as telas são desenhadas nas três escalas, e texto cortado, botão cortado ou controle sem nome reprova a versão.
+
+**Pendência:** uso com o Narrador do Windows por uma pessoa. O teste só confere que todo controle tem nome.
+
+## Etapa 18: segurança
+
+Relatório, provas e limitações em [seguranca.md](seguranca.md).

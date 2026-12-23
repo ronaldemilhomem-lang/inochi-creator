@@ -18,7 +18,7 @@ float confianca(const std::array<float, 8>& w, const PalavraOuvida& o, bool com_
 }
 }
 
-float distancia_dtw(std::span<const float> a, std::span<const float> b, std::size_t dimensao) {
+float distancia_dtw(std::span<const float> a, std::span<const float> b, std::size_t dimensao, float limite) {
     const std::size_t n = a.size() / dimensao;
     const std::size_t m = b.size() / dimensao;
     constexpr float infinito = std::numeric_limits<float>::infinity();
@@ -27,40 +27,45 @@ float distancia_dtw(std::span<const float> a, std::span<const float> b, std::siz
     std::vector<float> antes(m + 1, infinito);
     std::vector<float> agora(m + 1, infinito);
     antes[0] = 0;
+    const float maior = limite * static_cast<float>(n + m);
     for (std::size_t i = 1; i <= n; ++i) {
         agora[0] = infinito;
+        float menor = infinito;
         const float* x = a.data() + (i - 1) * dimensao;
         for (std::size_t j = 1; j <= m; ++j) {
             const float* y = b.data() + (j - 1) * dimensao;
             const float d = std::sqrt(distancia2(x, y, dimensao) / static_cast<float>(dimensao));
             agora[j] = std::min({antes[j - 1] + 2 * d, antes[j] + d, agora[j - 1] + d});
+            menor = std::min(menor, agora[j]);
         }
+        if (menor > maior) return infinito; // a soma só cresce: já passou do limite
         std::swap(antes, agora);
     }
     return antes[m] / static_cast<float>(n + m);
 }
 
-NotaDosSons notar_sons(const Rede& rede, std::span<const std::uint16_t> caminho, std::span<const float> logs, std::size_t estados) {
+void chance_dos_sons(std::span<const float> logs, std::span<float> chance) {
+    // O piso impede que um único quadro estranho decida tudo.
+    const float maior = *std::max_element(logs.begin(), logs.end());
+    float todos = 0;
+    for (std::size_t f = 0; f < chance.size(); ++f) {
+        chance[f] = 0;
+        for (std::size_t e = 3 * f; e < 3 * f + 3; ++e)
+            if (logs[e] > maior - 20) chance[f] += std::exp(logs[e] - maior);
+        todos += chance[f];
+    }
+    for (float& c : chance) c = std::max(-8.0F, std::log(c / todos + 1e-9F));
+}
+
+NotaDosSons notar_sons(const Rede& rede, std::span<const std::uint16_t> caminho, std::span<const float> chances, std::size_t sons_por_quadro) {
     NotaDosSons saida;
     float total = 0;
     float soma = 0;
     int quadros = 0;
     int sons = 0;
     for (std::size_t t = caminho.size(); t-- > 0;) {
-        const float* l = logs.data() + t * estados;
         const auto s = caminho[t];
-        // Chance do fonema esperado neste quadro, contra todos os outros. O piso
-        // impede que um único quadro estranho decida tudo.
-        const float maior = *std::max_element(l, l + estados);
-        float todos = 0;
-        float este = 0;
-        const std::size_t f = rede.estado[s] / 3U;
-        for (std::size_t e = 0; e < estados; ++e) {
-            const float v = l[e] > maior - 20 ? std::exp(l[e] - maior) : 0.0F;
-            todos += v;
-            if (e / 3 == f) este += v;
-        }
-        soma += std::max(-8.0F, std::log(este / todos + 1e-9F));
+        soma += chances[t * sons_por_quadro + rede.estado[s] / 3U];
         ++quadros;
         if (rede.estado[s] % 3 == 0 && (t == 0 || caminho[t - 1] != s)) { // começo de um fonema
             const float nota = soma / static_cast<float>(quadros);
@@ -87,11 +92,14 @@ std::optional<NotaDosSons> conferir_amostra(const ModeloFonetico& modelo, const 
     const auto rede = Rede::criar(pronuncia);
     const auto caminho = alinhar(rede, logs, E);
     if (caminho.empty()) return std::nullopt;
-    return notar_sons(rede, caminho, logs, E);
+    std::vector<float> chances(T * E / 3);
+    for (std::size_t t = 0; t < T; ++t)
+        chance_dos_sons(std::span(logs).subspan(t * E, E), std::span(chances).subspan(t * E / 3, E / 3));
+    return notar_sons(rede, caminho, chances, E / 3);
 }
 
 Vocabulario::Vocabulario(std::shared_ptr<const ModeloFonetico> modelo)
-    : modelo_(std::move(modelo)), logs_(historico * modelo_->estados), x_(historico * modelo_->dimensao) {}
+    : modelo_(std::move(modelo)), logs_(historico * modelo_->estados), chances_(historico * modelo_->estados / 3), x_(historico * modelo_->dimensao) {}
 
 bool Vocabulario::cadastrar(std::uint32_t id, const std::string& pronuncia, const std::vector<Amostra>& amostras) {
     Palavra p;
@@ -127,7 +135,10 @@ std::optional<PalavraOuvida> Vocabulario::processar(std::span<const float> logs,
     std::copy(logs.begin(), logs.end(), logs_.begin() + static_cast<std::ptrdiff_t>((t % historico) * logs.size()));
     std::copy(x.begin(), x.end(), x_.begin() + static_cast<std::ptrdiff_t>((t % historico) * x.size()));
     silencio_[t % historico] = silencio;
+    if (!palavras_.empty())
+        chance_dos_sons(logs, std::span(chances_).subspan((t % historico) * (logs.size() / 3), logs.size() / 3));
 
+    novas_.clear();
     for (auto& p : palavras_) {
         for (std::size_t s = 0; s < p.rede.estado.size(); ++s) {
             const auto e = p.rede.estado[s];
@@ -158,9 +169,24 @@ std::optional<PalavraOuvida> Vocabulario::processar(std::span<const float> logs,
             o.inicio = p.inicio[s];
             o.duracao = static_cast<std::uint32_t>(duracao);
             o.folga = p.nota[s];
-            medir(p, o);
-            disputar(o);
+            novas_.emplace_back(o, &p);
         }
+    }
+    // Com muitas palavras parecidas, só as de melhor nota são conferidas som por som: o
+    // tempo de um quadro não pode crescer com o vocabulário.
+    if (novas_.size() > maximo_por_quadro) {
+        const auto nota = [](const auto& n) { return n.first.folga / static_cast<float>(n.first.duracao); };
+        std::nth_element(novas_.begin(), novas_.begin() + maximo_por_quadro, novas_.end(),
+                         [&](const auto& a, const auto& b) { return nota(a) > nota(b); });
+        novas_.resize(maximo_por_quadro);
+    }
+    for (auto& [o, p] : novas_) medir(*p, o);
+    // Todas terminam agora, então só uma pode vencer. Começando pela mais promissora, a
+    // comparação com as amostras, que é a parte cara, quase sempre para na primeira.
+    std::stable_sort(novas_.begin(), novas_.end(), [](const auto& a, const auto& b) { return a.first.confianca > b.first.confianca; });
+    for (auto& [o, p] : novas_) {
+        if (!p->amostras.empty() && o.confianca > 0) comparar(*p, o);
+        disputar(o);
     }
     const auto pronta = std::find_if(candidatas_.begin(), candidatas_.end(), [&](const PalavraOuvida& c) {
         return t + 1 >= c.inicio + c.duracao + espera;
@@ -217,20 +243,35 @@ void Vocabulario::medir(const Palavra& p, PalavraOuvida& o) const {
                     trecho.begin() + static_cast<std::ptrdiff_t>(t * E));
     const auto caminho = alinhar(p.rede, trecho, E);
     if (caminho.empty()) return;
-    const auto nota = notar_sons(p.rede, caminho, trecho, E);
+    const std::size_t F = E / 3;
+    trecho.resize(T * F);
+    for (std::size_t t = 0; t < T; ++t)
+        std::copy_n(chances_.begin() + static_cast<std::ptrdiff_t>(((o.inicio + t) % historico) * F), F,
+                    trecho.begin() + static_cast<std::ptrdiff_t>(t * F));
+    const auto nota = notar_sons(p.rede, caminho, trecho, F);
     o.media = nota.media;
     o.pior = nota.pior;
     o.fonemas = nota.fonemas;
-    if (!p.amostras.empty()) {
-        const std::size_t D = modelo_->dimensao;
-        trecho.resize(T * D);
-        for (std::size_t t = 0; t < T; ++t)
-            std::copy_n(x_.begin() + static_cast<std::ptrdiff_t>(((o.inicio + t) % historico) * D), D,
-                        trecho.begin() + static_cast<std::ptrdiff_t>(t * D));
-        o.dtw = 3;
-        for (const auto& a : p.amostras) o.dtw = std::min(o.dtw, distancia_dtw(trecho, a, D));
-    }
+    // Até a comparação, vale o máximo a que as amostras ainda podem levar.
     o.confianca = confianca(modelo_->palavra, o, !p.amostras.empty());
+}
+
+void Vocabulario::comparar(const Palavra& p, PalavraOuvida& o) const {
+    // Se nem amostras idênticas fariam este trecho vencer o que já disputa o mesmo lugar, não adianta comparar.
+    if (std::any_of(candidatas_.begin(), candidatas_.end(), [&](const PalavraOuvida& c) {
+            return c.confianca >= o.confianca && o.inicio < c.inicio + c.duracao && c.inicio < o.inicio + o.duracao;
+        })) {
+        o.confianca = 0;
+        return;
+    }
+    const std::size_t D = modelo_->dimensao;
+    std::vector<float> trecho(o.duracao * D);
+    for (std::size_t t = 0; t < o.duracao; ++t)
+        std::copy_n(x_.begin() + static_cast<std::ptrdiff_t>(((o.inicio + t) % historico) * D), D,
+                    trecho.begin() + static_cast<std::ptrdiff_t>(t * D));
+    o.dtw = 3;
+    for (const auto& a : p.amostras) o.dtw = std::min(o.dtw, distancia_dtw(trecho, a, D, o.dtw));
+    o.confianca = confianca(modelo_->palavra, o, true);
 }
 
 } // namespace vozcore

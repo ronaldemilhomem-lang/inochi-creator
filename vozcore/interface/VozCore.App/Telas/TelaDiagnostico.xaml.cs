@@ -41,7 +41,8 @@ public partial class TelaDiagnostico : UserControl, ITela
         Linha("Consumo", "Processador", $"{_medidor.CpuPorCento:0.0}%");
         Linha("Consumo", "Memória", $"{_medidor.MemoriaMb:0} MB");
         Linha("Consumo", "Computador inteiro", $"{_medidor.ComputadorPorCento:0}%");
-        Linha("Consumo", "Desenhos da tela", $"{_contexto.Desenhos} por segundo{(_contexto.Leve ? ", modo leve" : "")}{(_contexto.Configuracao.ModoAutomatico ? ", automático" : "")}");
+        Linha("Consumo", "Desenhos da tela", $"{_contexto.Desenhos} por segundo");
+        Linha("Consumo", "Modo", $"{(_contexto.Leve ? "leve" : "completo")}{(_contexto.Configuracao.ModoAutomatico ? ", automático" : "")}");
         Linha("OBS", "Programa", ObsInstalado.Achar() is { } obs ? $"versão {obs.Versao.ToString(3)}" : "não encontrado");
         Linha("OBS", "Conexão local", Textos.ConexaoLocal(_contexto));
         Linha("OBS", "Comandos", Textos.Comandos(_contexto.Obs));

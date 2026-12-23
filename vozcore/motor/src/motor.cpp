@@ -202,7 +202,8 @@ bool Entrada::escrever(std::span<const float> amostras, std::int64_t tempo_ns) n
         const auto parte = amostras.subspan(inicio, std::min(pedaco_, total - inicio));
         for (std::size_t i = 0; i < parte.size(); ++i) {
             const float a = parte[i];
-            const bool valida = std::isfinite(a);
+            // O máximo é 1. Um valor absurdo de um driver com defeito ficaria preso nos filtros.
+            const bool valida = std::abs(a) <= 100.0F; // falso também para NaN
             limpo_[i] = valida ? a : 0.0F;
             if (!valida) ++invalidas_;
             // PCM de 16 bits no máximo positivo vale 0,99997.

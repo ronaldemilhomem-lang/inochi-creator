@@ -36,13 +36,17 @@
                 <ListBox x:Name="Itens" SelectionChanged="AoEscolher" AutomationProperties.Name="Itens do perfil">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <DockPanel>
-                                <TextBlock DockPanel.Dock="Right" Text="{Binding Amostras}" Style="{StaticResource Fraco}" VerticalAlignment="Center" />
-                                <StackPanel>
-                                    <TextBlock Text="{Binding Texto}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
-                                    <TextBlock Text="{Binding Tipo}" Style="{StaticResource Fraco}" FontSize="12" />
-                                </StackPanel>
-                            </DockPanel>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Texto}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                <TextBlock Style="{StaticResource Fraco}" FontSize="12">
+                                    <TextBlock.Text>
+                                        <MultiBinding StringFormat="{}{0}, {1}">
+                                            <Binding Path="Tipo" Mode="OneWay" />
+                                            <Binding Path="Amostras" Mode="OneWay" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                            </StackPanel>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>

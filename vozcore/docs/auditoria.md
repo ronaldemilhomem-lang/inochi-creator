@@ -21,6 +21,8 @@ Como foi feita: leitura de todo o código próprio (motor, núcleo C#, janela, p
 | Baixa | A tela do OBS lia o plugin inteiro duas vezes por segundo | Gasto à toa | Uma vez por segundo |
 | Baixa | Código sem uso: `Distribuidor.Ativos`, `Contexto.AvisarMudanca` e um ramo repetido em `fonemas.cpp` | Manutenção | Removido |
 
+**Depois da auditoria:** os itens abaixo marcados para Análise acústica, Treinamento, Compatibilidade, OBS e Interface foram tratados na 0.9.2. O resultado de cada um está em [etapas.md](etapas.md), etapas 12 a 17.
+
 ## Funções incompletas
 
 | Gravidade | O que falta | Onde entra |

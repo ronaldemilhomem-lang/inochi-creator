@@ -55,7 +55,10 @@ public sealed record Configuracao
         Obs = (Obs ?? new()) with
         {
             Porta = Obs?.Porta is > 0 and < 65536 and var porta ? porta : 4455,
-            Acoes = [.. (Obs?.Acoes ?? []).Where(a => a is not null && Enum.IsDefined(a.Tipo))],
+            FonteDeTexto = Obs?.FonteDeTexto ?? "",
+            ModeloDeTexto = Obs?.ModeloDeTexto ?? "",
+            Acoes = [.. (Obs?.Acoes ?? []).Where(a => a is not null && Enum.IsDefined(a.Tipo))
+                .Select(a => a with { Cena = a.Cena ?? "", Fonte = a.Fonte ?? "", Palavra = a.Palavra ?? "" })],
         },
         AtualizacoesPorSegundo = Math.Clamp(AtualizacoesPorSegundo, 5, 60),
     };

@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <limits>
 #include <span>
 #include <string>
 #include <utility>
@@ -15,8 +16,9 @@ namespace vozcore {
 
 // Distância DTW entre duas sequências, por quadro alinhado. As características
 // têm variância 1 dentro de cada som, então a distância é comparável.
-// Devolve infinito quando uma dura mais que o dobro da outra.
-float distancia_dtw(std::span<const float> a, std::span<const float> b, std::size_t dimensao);
+// Devolve infinito quando uma dura mais que o dobro da outra, ou quando passa do limite.
+float distancia_dtw(std::span<const float> a, std::span<const float> b, std::size_t dimensao,
+                    float limite = std::numeric_limits<float>::infinity());
 
 // Quanto um trecho já alinhado soa como os fonemas esperados. Zero é perfeito.
 struct NotaDosSons {
@@ -24,7 +26,10 @@ struct NotaDosSons {
     float pior = 0;  // a menor dessas chances
     float fonemas = 0;
 };
-NotaDosSons notar_sons(const Rede& rede, std::span<const std::uint16_t> caminho, std::span<const float> logs, std::size_t estados);
+NotaDosSons notar_sons(const Rede& rede, std::span<const std::uint16_t> caminho, std::span<const float> chances, std::size_t sons_por_quadro);
+
+// A chance (log) de cada fonema em um quadro, contra todos os outros, a partir das notas dos estados.
+void chance_dos_sons(std::span<const float> logs, std::span<float> chance);
 
 // Confere se uma amostra soa como a pronúncia dada. Nada se for curta demais ou inválida.
 std::optional<NotaDosSons> conferir_amostra(const ModeloFonetico& modelo, const std::string& pronuncia, const Amostra& amostra);
@@ -64,11 +69,13 @@ public:
     std::optional<PalavraOuvida> processar(std::span<const float> logs, float ganho, bool silencio,
                                            std::span<const float> x);
 
-    float folga_minima = -1.2F; // por quadro, em relação ao laço
+    float folga_minima = -0.9F; // por quadro, em relação ao laço
 
 private:
     static constexpr std::size_t historico = 512; // potência de 2; ~5 s
     static constexpr std::uint32_t espera = 20;   // quadros até confirmar
+
+    static constexpr std::size_t maximo_por_quadro = 24;
 
     struct Palavra {
         std::uint32_t id = 0;
@@ -79,14 +86,16 @@ private:
     };
 
     void medir(const Palavra& p, PalavraOuvida& o) const;
+    void comparar(const Palavra& p, PalavraOuvida& o) const;
     void disputar(const PalavraOuvida& nova);
     bool aceitar(PalavraOuvida& o) const noexcept;
 
     std::shared_ptr<const ModeloFonetico> modelo_;
     std::vector<Palavra> palavras_;
-    std::vector<float> logs_, x_; // anéis de `historico` quadros
+    std::vector<float> logs_, chances_, x_; // anéis de `historico` quadros
     std::array<bool, historico> silencio_{};
     std::vector<PalavraOuvida> candidatas_; // trechos que ainda esperam confirmação
+    std::vector<std::pair<PalavraOuvida, const Palavra*>> novas_; // as que terminam neste quadro
     std::uint64_t tempo_ = 0;
 };
 

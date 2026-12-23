@@ -66,7 +66,7 @@ typedef struct vz_quadro {
     float rms_dbfs;           /* depois da sensibilidade e do corte de graves */
     float pico_dbfs;
     uint32_t saturacao;       /* soma de valores de vz_saturacao */
-    uint32_t invalidas;       /* amostras NaN ou infinitas, trocadas por zero */
+    uint32_t invalidas;       /* amostras NaN, infinitas ou acima de 100, trocadas por zero */
     uint32_t voz;             /* 1 quando há atividade vocal */
     uint32_t descontinuidade; /* 1 quando faltou áudio antes deste quadro */
     float latencia_ms;        /* da chegada do som ao fim da análise; -1 sem relógio */

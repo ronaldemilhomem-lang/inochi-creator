@@ -53,6 +53,8 @@ public sealed class TestesDosPerfis : IDisposable
             Assert.Empty(banco.Amostras(vogal.Id));
             Assert.Equal(ProblemaDaGravacao.Nenhum, treino.Adicionar(vogal, Som(140)).Problemas);
             Assert.Equal(ProblemaDaGravacao.Nenhum, treino.Adicionar(palavra, Som(200)).Problemas);
+            // Harmônicos não soam como a palavra e podem ficar separados; aqui a pessoa manda usar.
+            foreach (var i in new[] { vogal, palavra }) banco.SepararAmostra(i, Assert.Single(banco.Amostras(i.Id)).Id, "");
             treino.Atualizar(palavra);
             adaptado = motor.LerAdaptacao();
             Assert.NotEqual(original, adaptado);

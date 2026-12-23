@@ -16,6 +16,7 @@ public partial class Aplicativo : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        RelatoDoWindows.Desligar();
         // Os números seguem o português, como os textos, em qualquer Windows.
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("pt-BR");
         if (!PlacaDeVideo.Existe()) RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
@@ -134,7 +135,9 @@ public partial class Aplicativo : Application
                 $"Palavras: {string.Join(", ", painel.Palavras.Select(p => $"{p.Texto} ({p.Confianca:P0})"))}",
                 $"Perdas: {contexto.Sessao.Perdas}",
                 consumo,
+                $"Relato de falhas à Microsoft: {(RelatoDoWindows.Desligado ? "desligado" : "LIGADO")}",
             ]);
+            if (!RelatoDoWindows.Desligado) throw new InvalidOperationException("O relato de falhas do Windows continua ligado.");
             if (palavras is not null && painel.Palavras.Count == 0) throw new InvalidOperationException("Nenhuma palavra foi reconhecida.");
             if (gravacao is not null && medir) File.WriteAllLines(Path.Combine(pasta, "consumo.txt"), await Medir(janela, contexto, LerWav(gravacao)));
             // A tela inteira de um notebook de 1366 por 768, com o Windows em 100%, 125% e 150%.

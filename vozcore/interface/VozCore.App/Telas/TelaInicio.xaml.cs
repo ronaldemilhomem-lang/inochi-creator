@@ -102,7 +102,7 @@ public partial class TelaInicio : UserControl, ITela
         Atividade.Foreground = (Brush)FindResource(u.Voz ? "Verde" : "Texto");
         DetalheDaAtividade.Text = a.EmPausa ? "em pausa" : a.UltimaPausaMs > 0 ? $"última pausa: {a.UltimaPausaMs / 1000.0:0.0} s" : "";
         FonemaAtual.Text = ligada && u.FonemaAtual is { } f ? $"/{f.Simbolo}/" : "–";
-        Sequencia.Text = string.Join("  ", p.Fonemas.TakeLast(8).Select(x => x.Fonema.Simbolo));
+        Sequencia.Text = string.Join("  ", p.Fonemas.TakeLast(Math.Clamp((int)(((FrameworkElement)Sequencia.Parent).ActualWidth / 28), 2, 8)).Select(x => x.Fonema.Simbolo));
         var ultimo = p.Fonemas.Count > 0 ? p.Fonemas[^1].Confianca : 0;
         Confianca.Text = p.Fonemas.Count > 0 ? $"{ultimo:P0}" : "–";
         BarraDaConfianca.Mostrar(ultimo);

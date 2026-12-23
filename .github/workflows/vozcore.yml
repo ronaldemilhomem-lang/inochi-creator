@@ -57,6 +57,18 @@ jobs:
           cmake -B build -A x64 "-DOBS_CABECALHOS=$env:RUNNER_TEMP\obs-sdk\fonte\libobs" "-DOBS_BIBLIOTECA=$env:RUNNER_TEMP\obs-sdk\obs.lib"
           if ($LASTEXITCODE) { exit 1 }
           cmake --build build --config Release
+      - name: Conferir as proteções das DLLs
+        run: |
+          $dumpbin = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -find 'VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe' | Select-Object -Last 1
+          foreach ($dll in 'vozcore/motor/build/Release/vozcore_motor.dll', 'vozcore/obs/build/Release/vozcore-obs.dll') {
+            $cabecalho = (& $dumpbin /nologo /headers $dll) -join "`n"
+            foreach ($protecao in 'Dynamic base', 'High Entropy Virtual Addresses', 'NX compatible', 'Control Flow Guard', 'CET compatible') {
+              if ($cabecalho -notmatch $protecao) { throw "$dll está sem a proteção $protecao" }
+            }
+            $usadas = (& $dumpbin /nologo /dependents $dll) -match '^\s+\S+\.dll$' | ForEach-Object { $_.Trim() }
+            "$dll usa: $($usadas -join ', ')"
+            if ($usadas -match '^(ws2_32|wsock32|winhttp|wininet|urlmon|dnsapi|iphlpapi)\.dll$') { throw "$dll usa a rede" }
+          }
       - name: Compilar a interface
         working-directory: vozcore/interface
         run: |
@@ -93,8 +105,18 @@ jobs:
             '--gravacao', "$env:RUNNER_TEMP\corpus\LapsBM-M002\LapsBM_0036.wav",
             '--palavras', 'dinheiro,pagamento,policiais,militares,prefeitura,computador,tartaruga', '--medir')
           $p = Start-Process "$pasta/VozCore.exe" -ArgumentList $opcoes -PassThru
-          if (-not $p.WaitForExit(150000)) { $p.Kill(); throw 'A janela não respondeu em 150 s.' }
+          # O Windows diz, várias vezes por segundo, com quem o programa está falando.
+          $rede = @(); $olhadas = 0; $relogio = [Diagnostics.Stopwatch]::StartNew()
+          while (-not $p.WaitForExit(200)) {
+            if ($relogio.Elapsed.TotalSeconds -gt 180) { $p.Kill(); throw 'A janela não respondeu em 180 s.' }
+            $rede += Get-NetTCPConnection -OwningProcess $p.Id -ErrorAction SilentlyContinue | ForEach-Object { "TCP $($_.LocalAddress):$($_.LocalPort) $($_.RemoteAddress):$($_.RemotePort) $($_.State)" }
+            $rede += Get-NetUDPEndpoint -OwningProcess $p.Id -ErrorAction SilentlyContinue | ForEach-Object { "UDP $($_.LocalAddress):$($_.LocalPort)" }
+            $olhadas++
+          }
           Get-Content telas/*.txt -Encoding utf8
+          "Rede: $olhadas consultas, $(@($rede).Count) conexões ou portas abertas"
+          if ($olhadas -lt 20) { throw 'A rede quase não foi observada.' }
+          if ($rede) { $rede | Sort-Object -Unique; throw 'O VozCore usou a rede.' }
           if ($p.ExitCode -ne 0) { throw "A janela terminou com o código $($p.ExitCode)." }
       - name: Gravar e transmitir por OBS Studio de verdade, em duas versões
         run: |
@@ -266,11 +288,12 @@ jobs:
           persist-credentials: false
       - working-directory: vozcore/motor
         env:
-          OPCOES: -fsanitize=${{ matrix.verificador }} -fno-sanitize-recover=all
+          OPCOES: -fsanitize=${{ matrix.verificador }} -fno-sanitize-recover=all -D_GLIBCXX_ASSERTIONS
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_C_FLAGS=$OPCOES" "-DCMAKE_CXX_FLAGS=$OPCOES"
           cmake --build build --parallel
           ctest --test-dir build --output-on-failure
+          for semente in 2 3 4; do build/testes_invasao 1500 $semente; done
 
   publicar:
     name: Publicar a versão

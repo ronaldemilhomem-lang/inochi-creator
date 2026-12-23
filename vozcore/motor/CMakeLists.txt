@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(vozcore VERSION 0.9.1 LANGUAGES C CXX)
+project(vozcore VERSION 0.9.2 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -11,6 +11,12 @@ set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 # Runtime estático: o aplicativo não exige o Visual C++ Redistributable.
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
+if(MSVC)
+  # Desvios só para lugares previstos (CFG) e pilha de retorno protegida pelo processador (CET).
+  add_compile_options(/guard:cf)
+  add_link_options(/guard:cf /CETCOMPAT)
+endif()
 
 find_package(Threads REQUIRED)
 
@@ -74,11 +80,17 @@ add_executable(testes_api testes/testes_api.cpp)
 target_link_libraries(testes_api PRIVATE vozcore Threads::Threads)
 add_test(NAME api COMMAND testes_api)
 
+add_executable(testes_invasao testes/testes_invasao.cpp)
+target_compile_definitions(testes_invasao PRIVATE MODELO="${CMAKE_CURRENT_SOURCE_DIR}/../modelos/pt-br.vzf")
+target_link_libraries(testes_invasao PRIVATE vozcore Threads::Threads)
+target_include_directories(testes_invasao PRIVATE include)
+add_test(NAME invasao COMMAND testes_invasao)
+
 add_executable(abi_c testes/abi_c.c)
 target_link_libraries(abi_c PRIVATE vozcore)
 add_test(NAME abi_c COMMAND abi_c)
 
-foreach(alvo processamento vozcore quadros_wav desempenho_wav dados_treino dados_voz fonemas_wav palavras_wav gravacoes_wav amostras_wav testes_motor testes_api abi_c)
+foreach(alvo processamento vozcore quadros_wav desempenho_wav dados_treino dados_voz fonemas_wav palavras_wav gravacoes_wav amostras_wav testes_motor testes_api testes_invasao abi_c)
   if(MSVC)
     # C4324 só avisa do preenchimento que a fila pede de propósito com alignas.
     target_compile_options(${alvo} PRIVATE /W4 /WX /wd4324 /permissive- /utf-8)

@@ -261,7 +261,7 @@ vz_status vz_avaliar_gravacao(vz_motor* motor, const float* audio, uint32_t quan
     // Mais de 30 s não é uma amostra de palavra.
     if (motor == nullptr || audio == nullptr || qualidade == nullptr || total == nullptr ||
         (amostra == nullptr && maximo != 0) || quantidade > 30 * VZ_TAXA_INTERNA ||
-        !std::all_of(audio, audio + quantidade, [](float v) { return std::isfinite(v); }))
+        !std::all_of(audio, audio + quantidade, [](float v) { return std::abs(v) <= 1e5F; })) // o maior som aceito, com a maior sensibilidade
         return VZ_ARGUMENTO_INVALIDO;
     return proteger([&] {
         const auto modelo = motor->motor.modelo();

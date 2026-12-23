@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -39,8 +40,13 @@ public sealed class BancoDeVoz : IDisposable
     private const int Versao = 2;
     /// <summary>As mais antigas são apagadas.</summary>
     public const int MaximoDeVersoes = 20;
-    private const int MaximoDaImportacao = 256 << 20;
+    /// <summary>Em bytes, no arquivo e depois de aberto.</summary>
+    public const int MaximoDaImportacao = 256 << 20;
     private const int MaximoDaPronuncia = 200;
+    /// <summary>Por perfil. Bem acima do uso normal; impede que um arquivo de má-fé trave o reconhecimento.</summary>
+    public const int MaximoDeItens = 1000;
+    /// <summary>Por item.</summary>
+    public const int MaximoDeAmostras = 100;
     private static ReadOnlySpan<byte> MarcaDoArquivo => "VZPERF1\n"u8;
 
     private readonly Lock _trava = new();
@@ -143,6 +149,21 @@ public sealed class BancoDeVoz : IDisposable
         }
     }
 
+    /// <summary>O arquivo que se danificou um dia também tem a voz de quem agora pediu para apagar.</summary>
+    private void ApagarDanificados()
+    {
+        try
+        {
+            foreach (var a in Directory.EnumerateFiles(Path.GetDirectoryName(Path.GetFullPath(_copia))!, Danificado("*"))) File.Delete(a);
+        }
+        catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
+        {
+            throw new ErroDoBancoException("Foi excluído, mas um arquivo antigo e danificado ainda guarda o que você apagou. Exclua os arquivos perfis.danificado da pasta dos perfis.", erro);
+        }
+    }
+
+    private string Danificado(string quando) => Path.GetFileName(_copia).Replace(".copia.db", $".danificado-{quando}.db");
+
     // --- Perfis ---
 
     public IReadOnlyList<Perfil> Perfis() => Ler("SELECT id, nome, guarda_audio FROM perfil ORDER BY nome",
@@ -164,6 +185,7 @@ public sealed class BancoDeVoz : IDisposable
     {
         Executar("DELETE FROM perfil WHERE id = $0", perfil);
         ApagarCopia();
+        ApagarDanificados();
     }
 
     /// <summary>Retirar a autorização apaga na hora as gravações já guardadas.</summary>
@@ -176,6 +198,7 @@ public sealed class BancoDeVoz : IDisposable
                 "UPDATE amostra SET audio = NULL WHERE audio IS NOT NULL AND item IN (SELECT id FROM item WHERE perfil = $0)", perfil);
         });
         if (apagou > 0) ApagarCopia();
+        if (!guardar) ApagarDanificados();
     }
 
     // --- Vogais, fonemas, sílabas e palavras ---
@@ -190,6 +213,8 @@ public sealed class BancoDeVoz : IDisposable
     public Item CriarItem(long perfil, TipoDeItem tipo, string texto, string? pronuncia = null)
     {
         (texto, var som) = Conferir(tipo, texto, pronuncia);
+        if (Escalar<long>("SELECT count(*) FROM item WHERE perfil = $0", perfil) >= MaximoDeItens)
+            throw new ErroDoBancoException($"Um perfil tem no máximo {MaximoDeItens} itens. Exclua algum que não usa.");
         var id = Tentar("Esse item já está no perfil.", () => Escalar<long>(
             "INSERT INTO item (perfil, tipo, texto, pronuncia) VALUES ($0, $1, $2, $3) RETURNING id", perfil, (int)tipo, texto, som));
         return new Item(id, perfil, tipo, texto, som, 0);
@@ -235,6 +260,8 @@ public sealed class BancoDeVoz : IDisposable
         var som = audio.IsEmpty ? null : Fechar(audio);
         return EmTransacao(() =>
         {
+            if (Escalar<long>("SELECT count(*) FROM amostra WHERE item = $0", item.Id) >= MaximoDeAmostras)
+                throw new ErroDoBancoException($"Este item já tem {MaximoDeAmostras} amostras. Exclua as piores antes de gravar outra.");
             var guarda = Escalar<long>("SELECT guarda_audio FROM perfil WHERE id = $0", item.Perfil) != 0;
             var id = Escalar<long>("""
                 INSERT INTO amostra (item, dados, audio, duracao_ms, voz_dbfs, ruido_db, em_uso, motivo)
@@ -393,7 +420,7 @@ public sealed class BancoDeVoz : IDisposable
             var lote = new byte[81920];
             for (int n; (n = zip.Read(lote)) > 0; aberto.Write(lote, 0, n))
                 if (aberto.Length > MaximoDaImportacao) throw new InvalidDataException();
-            p = JsonSerializer.Deserialize<PerfilExportado>(aberto.ToArray())!;
+            p = JsonSerializer.Deserialize<PerfilExportado>(aberto.GetBuffer().AsSpan(0, (int)aberto.Length))!;
             // Quem fez o arquivo pode ter errado ou agido de má-fé: tudo é conferido de novo.
             if (p?.Itens is null || p.Itens.Any(i => i?.Amostras is null || !Enum.IsDefined(i.Tipo) || i.Amostras.Any(a => !Valida(a))))
                 throw new InvalidDataException();
@@ -512,6 +539,9 @@ public sealed class BancoDeVoz : IDisposable
     {
         texto = texto?.Trim().Normalize() ?? ""; // "é" sempre como uma letra só
         if (texto.Length is 0 or > 100) throw new ErroDoBancoException(texto.Length == 0 ? seVazio : "Use no máximo 100 letras.");
+        // Sem caracteres invisíveis, que quebram a linha ou invertem o texto na tela e no OBS.
+        if (texto.Any(c => char.IsControl(c) || char.GetUnicodeCategory(c) is UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator))
+            throw new ErroDoBancoException("O texto tem caracteres invisíveis. Digite de novo, sem colar.");
         return texto;
     }
 

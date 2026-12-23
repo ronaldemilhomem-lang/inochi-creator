@@ -4,6 +4,11 @@ project(vozcore_obs LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+if(MSVC)
+  # Desvios só para lugares previstos (CFG) e pilha de retorno protegida pelo processador (CET).
+  add_compile_options(/guard:cf)
+  add_link_options(/guard:cf /CETCOMPAT)
+endif()
 find_package(Threads REQUIRED)
 
 add_library(vozcore-obs MODULE src/plugin.cpp src/leitor.cpp src/desenho.cpp)

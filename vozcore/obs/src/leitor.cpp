@@ -63,7 +63,7 @@ void Leitor::receber(std::string_view linha) {
         if (tipo == "voz") {
             estado_.falando = obs_data_get_bool(d, "falando");
             // Campo desligado no VozCore não vem na mensagem.
-            estado_.volume = obs_data_has_user_value(d, "volume") ? static_cast<float>(obs_data_get_double(d, "volume")) : -100.0F;
+            estado_.volume = obs_data_has_user_value(d, "volume") ? static_cast<float>(std::clamp(obs_data_get_double(d, "volume"), -100.0, 0.0)) : -100.0F;
             estado_.fonema = obs_data_get_string(d, "fonema");
             estado_.entonacao = obs_data_get_string(d, "entonacao");
             estado_.ultima_voz = Relogio::now();

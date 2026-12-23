@@ -129,6 +129,7 @@ public partial class TelaPerfis : UserControl
         if (Dialogo.PedirSenha(Janela, "Senha do arquivo", "A senha escolhida quando o perfil foi exportado.", false) is not { } senha) return;
         await Tentar("Não deu para importar", async () =>
         {
+            if (new FileInfo(abrir.FileName).Length > BancoDeVoz.MaximoDaImportacao) throw new ErroDoBancoException("O arquivo é grande demais para ser um perfil do VozCore.");
             var dados = await File.ReadAllBytesAsync(abrir.FileName);
             await _contexto.UsarPerfil(await Task.Run(() => _contexto.Banco.Importar(dados, senha, false)));
         });

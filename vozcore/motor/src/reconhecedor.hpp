@@ -102,9 +102,9 @@ public:
     bool em_silencio() const noexcept { return em_silencio_; }
 
     // Peso das probabilidades de sequência e custo de trocar de fonema.
-    float peso_da_sequencia = 3;
-    float custo_de_troca = 0;
-    float custo_sem_voz = 8;
+    float peso_da_sequencia = 4;
+    float custo_de_troca = 2;
+    float custo_sem_voz = 12;
 
 private:
     static constexpr std::size_t historico = 32; // potência de 2, maior que atraso
