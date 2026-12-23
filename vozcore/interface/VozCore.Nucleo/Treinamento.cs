@@ -18,12 +18,23 @@ public sealed class Treinamento
     }
 
     public Perfil? Atual { get; private set; }
+    private readonly SortedSet<string> _recusados = [];
+    private int _estragadas;
+
+    /// <summary>O que não pôde ser usado do perfil; vazio se está tudo bem.</summary>
+    public string Aviso => string.Join(" ", new[]
+    {
+        _recusados.Count > 0 ? $"Grave de novo as amostras de: {string.Join(", ", _recusados)}." : "",
+        _estragadas > 0 ? $"{(_estragadas == 1 ? "Uma amostra estragada ficou" : $"{_estragadas} amostras estragadas ficaram")} de fora." : "",
+    }.Where(t => t.Length > 0));
 
     /// <summary>Troca o vocabulário e o modelo do motor pelos do perfil. Nulo volta ao modelo geral.</summary>
     public void Usar(Perfil? perfil)
     {
         foreach (var id in _cadastradas) _motor.RemoverPalavra(id);
         _cadastradas.Clear();
+        _recusados.Clear();
+        _estragadas = 0;
         Atual = perfil;
         if (perfil is null)
         {
@@ -31,9 +42,8 @@ public sealed class Treinamento
             return;
         }
         var itens = _banco.Itens(perfil.Id);
-        var amostras = _banco.Caracteristicas(perfil.Id);
-        if (_banco.Modelo(perfil.Id, _modeloBase) is { } pronto) _motor.UsarAdaptacao(pronto);
-        else Adaptar(perfil, itens, amostras);
+        var amostras = _banco.Caracteristicas(perfil.Id, out _estragadas);
+        if (_banco.Modelo(perfil.Id, _modeloBase) is not { } pronto || !Aceita(() => _motor.UsarAdaptacao(pronto))) Adaptar(perfil, itens, amostras);
         foreach (var i in itens) Cadastrar(i, [.. amostras[i.Id]]);
     }
 
@@ -50,7 +60,7 @@ public sealed class Treinamento
     {
         if (Atual is null || item.Perfil != Atual.Id) return;
         var itens = _banco.Itens(item.Perfil);
-        var amostras = _banco.Caracteristicas(item.Perfil);
+        var amostras = _banco.Caracteristicas(item.Perfil, out _estragadas);
         Adaptar(Atual, itens, amostras);
         if (itens.FirstOrDefault(i => i.Id == item.Id) is { } vivo) Cadastrar(vivo, [.. amostras[vivo.Id]]);
         else if (_cadastradas.Remove((uint)item.Id)) _motor.RemoverPalavra((uint)item.Id);
@@ -59,7 +69,11 @@ public sealed class Treinamento
     private void Adaptar(Perfil perfil, IReadOnlyList<Item> itens, ILookup<long, float[]> amostras)
     {
         var exemplos = itens.SelectMany(i => amostras[i.Id].Select(a => (i.Pronuncia, a))).ToList();
-        _motor.Adaptar(exemplos);
+        if (!Aceita(() => _motor.Adaptar(exemplos)))
+        {
+            _motor.Adaptar([]);
+            return;
+        }
         if (exemplos.Count > 0) _banco.GuardarModelo(perfil.Id, _modeloBase, _motor.LerAdaptacao());
     }
 
@@ -67,7 +81,26 @@ public sealed class Treinamento
     private void Cadastrar(Item item, float[][] amostras)
     {
         if (item.Tipo is not (TipoDeItem.Silaba or TipoDeItem.Palavra)) return;
-        _motor.CadastrarPalavra((uint)item.Id, item.Pronuncia, amostras);
+        _recusados.Remove(item.Texto);
+        if (!Aceita(() => _motor.CadastrarPalavra((uint)item.Id, item.Pronuncia, amostras)))
+        {
+            // Um item estragado não pode impedir o perfil de abrir: vale a escrita.
+            _recusados.Add(item.Texto);
+            if (!Aceita(() => _motor.CadastrarPalavra((uint)item.Id, item.Pronuncia))) return;
+        }
         _cadastradas.Add((uint)item.Id);
+    }
+
+    private static bool Aceita(Action acao)
+    {
+        try
+        {
+            acao();
+            return true;
+        }
+        catch (ErroDoMotorException)
+        {
+            return false;
+        }
     }
 }

@@ -13,8 +13,6 @@ public sealed class Distribuidor(IEnumerable<IDestino> destinos)
 {
     private readonly List<IDestino> _ativos = [.. destinos];
 
-    public IReadOnlyList<IDestino> Ativos => _ativos;
-
     /// <summary>
     /// Um destino com erro é desligado e devolvido em <paramref name="falhas"/>.
     /// Os outros continuam recebendo, assim um problema no OBS não para a análise.

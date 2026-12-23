@@ -52,6 +52,38 @@ public sealed class TestesDaSessao : IDisposable
     }
 
     [Fact]
+    public async Task DepoisDeUmErroDaParaLigarDeNovo()
+    {
+        var falhou = new TaskCompletionSource<Exception>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _sessao.Falhou += falhou.SetResult;
+        var quebrar = true;
+        _sessao.Leu += _ => { if (quebrar) throw new InvalidDataException("erro de propósito"); };
+        _sessao.Reproduzir(new float[160000]);
+        Assert.IsType<InvalidDataException>(await falhou.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+        Assert.False(_sessao.Ligada);
+        quebrar = false;
+        _sessao.Reproduzir(new float[8000]);
+        Assert.True(_sessao.Ligada);
+    }
+
+    [Theory]
+    [InlineData(1)] // curta demais para o modelo
+    [InlineData(40)]
+    public void UmItemEstragadoNaoImpedeOPerfilDeAbrir(int quadros)
+    {
+        var perfil = _banco.CriarPerfil("Ana");
+        var bom = _banco.CriarItem(perfil.Id, TipoDeItem.Palavra, "computador");
+        var ruim = _banco.CriarItem(perfil.Id, TipoDeItem.Palavra, "tartaruga");
+        // O que um arquivo importado ou danificado pode trazer.
+        _banco.GuardarAmostra(ruim, new Avaliacao(0, 0, 100, -20, 30, [.. Enumerable.Repeat(1e30f, quadros * 13)]), []);
+        _sessao.UsarPerfil(perfil);
+        Assert.Equal(perfil.Id, _sessao.Perfil?.Id);
+        _sessao.UsarPerfil(perfil); // o que ficou guardado também precisa abrir
+        _sessao.Atualizar(bom);
+        Assert.Contains("tartaruga", _sessao.Aviso);
+    }
+
+    [Fact]
     public async Task EncerrarCancelaAGravacao()
     {
         _sessao.Reproduzir(new float[160000]);

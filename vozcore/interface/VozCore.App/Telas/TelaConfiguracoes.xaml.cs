@@ -99,7 +99,7 @@ public partial class TelaConfiguracoes : UserControl, ITela
         {
             SensibilidadeDb = (float)Math.Round(Sensibilidade.Value),
             Filtro = (Filtro)Limpeza.SelectedIndex,
-            RigorDaVoz = (int)Rigor.Value,
+            RigorDaVoz = (int)Math.Round(Rigor.Value),
             ConfiancaDosFonemas = (float)Math.Round(Fonemas.Value, 2),
             ConfiancaDasPalavras = (float)Math.Round(Palavras.Value, 2),
             ModoLeve = Ritmo.SelectedIndex == 0,

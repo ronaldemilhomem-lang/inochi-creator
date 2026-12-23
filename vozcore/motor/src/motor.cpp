@@ -27,6 +27,7 @@ std::uint32_t Motor::processar() {
         q.numero = numero_++;
         q.latencia_ms = -1;
         std::int64_t chegada = 0;
+        bool recomecou = false;
         // Junta as marcas dos pedaços que tocam este quadro. A que termina depois
         // dele continua na fila, porque também pertence ao próximo.
         Marca m;
@@ -37,10 +38,11 @@ std::uint32_t Motor::processar() {
             if (m.fim > consumidas_) break;
             q.invalidas += m.invalidas;
             if (m.descontinuidade != 0) q.descontinuidade = 1;
+            recomecou = recomecou || m.recomeco != 0;
             marcas.ler({&m, 1});
             if (m.fim == consumidas_) break;
         }
-        tratar(q);
+        tratar(q, recomecou || q.descontinuidade != 0);
         if (chegada != 0) q.latencia_ms = static_cast<float>(agora_ns() - chegada) * 1e-6F;
         if (quadros.escrever({&q, 1}) == 0) quadros_descartados.fetch_add(1, std::memory_order_relaxed);
         ++feitos;
@@ -48,14 +50,14 @@ std::uint32_t Motor::processar() {
     return feitos;
 }
 
-void Motor::tratar(vz_quadro& q) noexcept {
+void Motor::tratar(vz_quadro& q, bool recomecar) noexcept {
     const auto filtro_pedido = filtro.load(std::memory_order_relaxed);
-    if (q.descontinuidade != 0 || filtro_pedido != filtro_atual_) {
+    if (recomecar || filtro_pedido != filtro_atual_) {
         graves_.reiniciar();
         redutor_.reiniciar();
         filtro_atual_ = filtro_pedido;
     }
-    if (q.descontinuidade != 0) {
+    if (recomecar) {
         voz_.reiniciar();
         analisador_.reiniciar();
         const std::lock_guard guarda(trava_);
@@ -109,7 +111,8 @@ void Motor::usar_modelo(std::shared_ptr<const ModeloFonetico> modelo) {
 bool Motor::adaptar(std::span<const Exemplo> exemplos) {
     const auto base = modelo();
     if (!base) return false;
-    return trocar(base, exemplos.empty() ? base : base->adaptar(exemplos)); // a parte demorada, sem a trava
+    auto novo = exemplos.empty() ? base : base->adaptar(exemplos); // a parte demorada, sem a trava
+    return novo && trocar(base, std::move(novo));
 }
 
 std::vector<float> Motor::adaptacao() const {
@@ -208,7 +211,7 @@ bool Entrada::escrever(std::span<const float> amostras, std::int64_t tempo_ns) n
         const auto n = reamostrador_.processar({limpo_.data(), parte.size()}, convertido_);
         if (n == 0) continue;
         Marca m;
-        m.fim = escritas_ + n;
+        m.fim = motor_.escritas + n;
         // tempo_ns é o da primeira amostra recebida; aqui interessa o fim do pedaço.
         if (tempo_ns != 0)
             m.tempo_ns = tempo_ns + static_cast<std::int64_t>(1e9 * static_cast<double>(inicio + parte.size()) / taxa_hz_) -
@@ -216,6 +219,7 @@ bool Entrada::escrever(std::span<const float> amostras, std::int64_t tempo_ns) n
         m.invalidas = invalidas_;
         m.saturou = saturou_ ? 1 : 0;
         m.descontinuidade = descontinuidade_ ? 1 : 0;
+        m.recomeco = recomeco_ ? 1 : 0;
         // O pedaço entra inteiro ou é contado como perda; nunca pela metade.
         if (motor_.audio.livre() < n || motor_.marcas.livre() == 0) {
             motor_.amostras_descartadas.fetch_add(n, std::memory_order_relaxed);
@@ -225,9 +229,9 @@ bool Entrada::escrever(std::span<const float> amostras, std::int64_t tempo_ns) n
         }
         motor_.marcas.escrever({&m, 1});
         motor_.audio.escrever({convertido_.data(), n});
-        escritas_ = m.fim;
+        motor_.escritas = m.fim;
         invalidas_ = 0;
-        saturou_ = descontinuidade_ = false;
+        saturou_ = descontinuidade_ = recomeco_ = false;
     }
     motor_.aviso.fetch_add(1, std::memory_order_release);
     motor_.aviso.notify_one();

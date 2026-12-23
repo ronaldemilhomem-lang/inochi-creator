@@ -14,6 +14,7 @@ Uma etapa só é marcada como **concluída** quando todos os seus requisitos for
 | 8. Integração com o OBS | Implementada, com pendências |
 | 9. Desempenho | Implementada, com pendências |
 | 10. Beta 0.9.0 | Implementada e testada no Windows Server; ainda não publicada |
+| 11. Auditoria técnica | Concluída; o que ficou para as próximas etapas está em [auditoria.md](auditoria.md) |
 
 ## Etapa 1: infraestrutura
 

@@ -51,7 +51,8 @@ struct ModeloFonetico {
     // Projeta uma amostra: [quadros sem a margem][dimensao].
     std::vector<float> preparar(const Amostra& amostra) const;
     // Cópia com as médias puxadas para a voz da pessoa (MAP). Quem não aparece
-    // nos exemplos fica como estava, então poucos exemplos já servem.
+    // nos exemplos fica como estava, então poucos exemplos já servem. Nulo se a conta
+    // não deu números válidos.
     std::shared_ptr<const ModeloFonetico> adaptar(std::span<const Exemplo> exemplos) const;
 
     std::size_t estados = 0;

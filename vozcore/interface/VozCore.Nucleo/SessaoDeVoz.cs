@@ -49,6 +49,8 @@ public sealed class SessaoDeVoz : IDisposable
     /// <summary>Amostras e quadros que se perderam por falta de tempo, desde o começo.</summary>
     public ulong Perdas => _motor.AmostrasDescartadas + _motor.QuadrosDescartados;
     public Perfil? Perfil => _treinamento.Atual;
+    /// <summary>O que não pôde ser usado do perfil atual; vazio se está tudo bem.</summary>
+    public string Aviso => _treinamento.Aviso;
 
     public void Dispose()
     {
@@ -224,7 +226,16 @@ public sealed class SessaoDeVoz : IDisposable
         Gravacao? aberta;
         lock (_trava) (aberta, _gravacao) = (_gravacao, null);
         aberta?.Fim.TrySetCanceled();
-        if (erro is not null) Falhou?.Invoke(erro);
+        if (erro is null) return;
+        try
+        {
+            _motor.PararCaptura(); // solta o microfone, para dar para ligar de novo
+        }
+        catch (ErroDoMotorException)
+        {
+            // O erro que importa é o primeiro.
+        }
+        Falhou?.Invoke(erro);
     }
 
     private void Ler(List<Quadro> quadros)

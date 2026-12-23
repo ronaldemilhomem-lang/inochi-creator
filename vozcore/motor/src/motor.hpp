@@ -32,6 +32,7 @@ struct Marca {
     std::uint32_t invalidas = 0;
     std::uint8_t saturou = 0;
     std::uint8_t descontinuidade = 0;
+    std::uint8_t recomeco = 0; // outra captura: nada continua do som anterior
 };
 
 class Motor {
@@ -66,9 +67,10 @@ public:
     std::atomic<std::uint32_t> filtro{VZ_FILTRO_GRAVES};
     std::atomic<std::uint32_t> rigor{2};
     std::atomic<std::uint32_t> aviso{0}; // muda quando há áudio novo
+    std::uint64_t escritas = 0; // só de quem entrega áudio; continua de uma captura para outra
 
 private:
-    void tratar(vz_quadro& q) noexcept;
+    void tratar(vz_quadro& q, bool recomecar) noexcept;
     bool trocar(const std::shared_ptr<const ModeloFonetico>& base, std::shared_ptr<const ModeloFonetico> novo);
     void entregar(const std::optional<FonemaOuvido>& ouvido) noexcept;
 
@@ -99,6 +101,7 @@ public:
     // Devolve false se a fila encheu e parte do áudio se perdeu.
     bool escrever(std::span<const float> amostras, std::int64_t tempo_ns) noexcept;
     void marcar_descontinuidade() noexcept { descontinuidade_ = true; }
+    void marcar_recomeco() noexcept { recomeco_ = true; }
     void trocar_taxa(std::uint32_t taxa_hz);
 
 private:
@@ -107,11 +110,11 @@ private:
     std::vector<float> limpo_;
     std::vector<float> convertido_;
     std::size_t pedaco_;
-    std::uint64_t escritas_ = 0;
     std::uint32_t taxa_hz_;
     std::uint32_t invalidas_ = 0;
     bool saturou_ = false;
     bool descontinuidade_ = false;
+    bool recomeco_ = false;
 };
 
 } // namespace vozcore

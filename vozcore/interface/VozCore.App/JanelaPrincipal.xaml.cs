@@ -55,10 +55,25 @@ public partial class JanelaPrincipal : Window
             _tela.Stop();
             _segundo.Stop();
         };
+        _contexto.PerfilMudou += AvisarDoPerfil;
+        ContentRendered += (_, _) =>
+        {
+            if (_contexto.AvisoInicial.Length > 0) Dialogo.Avisar(this, "Abri sem o seu perfil", _contexto.AvisoInicial);
+            AvisarDoPerfil();
+        };
         Abrir("Início");
         MedirConsumo();
         _segundo.Start();
         _tela.Start();
+    }
+
+    private string _avisado = "";
+
+    private void AvisarDoPerfil()
+    {
+        var aviso = _contexto.Sessao.Aviso;
+        if (aviso.Length > 0 && aviso != _avisado) Dialogo.Avisar(this, "Parte do perfil não pôde ser usada", aviso);
+        _avisado = aviso;
     }
 
     public IEnumerable<string> Telas => _telas.Keys;

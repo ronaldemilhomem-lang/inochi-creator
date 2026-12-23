@@ -99,6 +99,29 @@ void reconecta_pausa_e_para() {
     CONFERIR(pior > 0 && pior < 500);
 }
 
+// Cada vez que a pessoa liga o microfone é uma captura nova no mesmo motor.
+void ligar_de_novo_mede_o_tempo_certo() {
+    Roteiro r;
+    Motor motor;
+    std::vector<vz_quadro> q(1024);
+    for (int vez = 0; vez < 3; ++vez) {
+        r.entregues = 0;
+        {
+            Captura captura(motor, [&r]() -> Abertura { return {std::make_unique<Falsa>(r, 48000), 0}; });
+            CONFERIR(esperar([&] { return r.entregues > 160 * 40; }));
+        }
+        q.resize(1024);
+        q.resize(motor.quadros.ler_ate(q));
+        CONFERIR(q.size() > 30);
+        for (const auto& x : q) {
+            CONFERIR(x.latencia_ms >= 0 && x.latencia_ms < 500);
+            CONFERIR(x.descontinuidade == 0); // recomeçar não é uma perda
+        }
+        // O som da vez anterior não continua nesta.
+        if (!q.empty()) CONFERIR(q.front().duracao_ms == 10);
+    }
+}
+
 void para_na_hora_mesmo_sem_microfone() {
     Motor motor;
     const auto inicio = std::chrono::steady_clock::now();
@@ -113,5 +136,6 @@ void para_na_hora_mesmo_sem_microfone() {
 
 void testes_captura() {
     reconecta_pausa_e_para();
+    ligar_de_novo_mede_o_tempo_certo();
     para_na_hora_mesmo_sem_microfone();
 }

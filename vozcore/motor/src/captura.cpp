@@ -100,6 +100,7 @@ void Captura::capturar() {
         taxa_ = formato.taxa_hz;
         canais_ = formato.canais;
         if (ja_abriu) entrada.marcar_descontinuidade();
+        else entrada.marcar_recomeco();
         ja_abriu = true;
 
         std::uint32_t sem_audio = 0;

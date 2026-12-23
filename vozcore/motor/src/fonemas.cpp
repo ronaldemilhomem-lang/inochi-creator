@@ -113,8 +113,7 @@ std::vector<Posicao> fonemas_da_palavra(std::string_view palavra) {
         const bool antes_de_ei = em(d, "eiy");
         if (vogal(i)) {
             if (u_mudo(i)) {
-                if (b(i - 1) == 'q') por(em(d, "ei") ? "|w" : "w");
-                else por(em(d, "ei") ? "|w" : "w");
+                por(em(d, "ei") ? "|w" : "w");
                 continue;
             }
             if (semivogal(i)) {

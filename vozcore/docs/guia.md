@@ -1,4 +1,4 @@
-# Guia do VozCore 0.9.0 Beta
+# Guia do VozCore 0.9.1 Beta
 
 O VozCore ouve o microfone e mostra, na hora, o volume, o tom, a entonação, os sons do português (fonemas) e as palavras que você cadastrou. Funciona sem internet e não envia nada para fora do computador.
 
@@ -12,7 +12,7 @@ O VozCore ouve o microfone e mostra, na hora, o volume, o tom, a entonação, os
 
 ## Instalar
 
-**Instalador:** abra `VozCore-0.9.0-beta-x64.msi`. Ele pede permissão de administrador e cria o atalho no menu Iniciar.
+**Instalador:** abra `VozCore-0.9.1-beta-x64.msi`. Ele pede permissão de administrador e cria o atalho no menu Iniciar.
 
 **Portátil:** extraia o ZIP em uma pasta sua e abra `VozCore.exe`. Os perfis ficam na pasta `dados`, ao lado do programa.
 
@@ -41,9 +41,14 @@ Em um computador mais fraco, escolha o **modo leve** em Configurações.
 - As gravações originais só são guardadas se você autorizar em **Perfis**.
 - As amostras e o áudio guardado ficam cifrados com uma chave presa à sua conta do Windows. Por isso a pasta `dados` da versão portátil **não abre em outro computador**. Para levar um perfil, use **Exportar**, que pede uma senha.
 
+## Se algo der errado
+
+- **Diagnóstico, Copiar relatório** junta as medidas do computador. Não leva sua voz, suas palavras nem o nome do perfil.
+- Falhas inesperadas ficam anotadas em `falhas.txt`, na pasta `%LOCALAPPDATA%\VozCore` (ou em `dados`, na versão portátil). O arquivo só sai do computador se você o enviar.
+
 ## Problemas conhecidos
 
-- **O reconhecimento de palavras ainda erra bastante.** Nos testes com pessoas que o programa não conhecia, sem treino, ele achou 28 de cada 100 palavras ditas no meio de frases, com 9 enganos por hora. Veja os números em [etapas.md](https://github.com/ronaldemilhomem-lang/inochi-creator/blob/vozcore-v0.9.0-beta/vozcore/docs/etapas.md).
+- **O reconhecimento de palavras ainda erra bastante.** Nos testes com pessoas que o programa não conhecia, sem treino, ele achou 28 de cada 100 palavras ditas no meio de frases, com 9 enganos por hora. Veja os números em [etapas.md](https://github.com/ronaldemilhomem-lang/inochi-creator/blob/vozcore-v0.9.1-beta/vozcore/docs/etapas.md).
 - Sílabas e palavras curtas só são aceitas quando ditas sozinhas, e poucas passam.
 - Sotaques fora das gravações de treino, crianças, canto e ambientes barulhentos não foram avaliados.
 - O programa ainda não foi testado com leitor de tela.

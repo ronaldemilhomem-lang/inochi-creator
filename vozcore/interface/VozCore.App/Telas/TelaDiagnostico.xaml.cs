@@ -24,7 +24,7 @@ public partial class TelaDiagnostico : UserControl, ITela
 
     public void Atualizar(Painel p)
     {
-        if (DateTime.Now - _ultima < TimeSpan.FromSeconds(0.5)) return;
+        if (DateTime.Now - _ultima < TimeSpan.FromSeconds(1)) return;
         _ultima = DateTime.Now;
         var (s, c) = (_contexto.Sessao, p.Captura);
         Linha("Captura", "Estado", Textos.Estado(s, c));

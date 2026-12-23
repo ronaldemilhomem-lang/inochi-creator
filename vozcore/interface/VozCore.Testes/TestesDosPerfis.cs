@@ -149,6 +149,33 @@ public sealed class TestesDosPerfis : IDisposable
         Assert.Equal("Beatriz", Assert.Single(banco.Perfis()).Nome);
     }
 
+    [Theory]
+    [InlineData("computador ")]
+    [InlineData("axa")] // o x tem as formas mais compridas
+    [InlineData("ás,")]
+    [InlineData("rs")]
+    public void AMaiorPronunciaAceitaPeloBancoCabeNoMotor(string pedaco)
+    {
+        using var motor = new MotorVocal();
+        motor.CarregarModelo(Modelo);
+        using var banco = Abrir();
+        var ana = banco.CriarPerfil("Ana");
+        string Repetir(int n) => string.Concat(Enumerable.Repeat(pedaco, 300))[..n].Trim(' ', ',');
+        Assert.Throws<ErroDoBancoException>(() => banco.CriarItem(ana.Id, TipoDeItem.Palavra, "x", Repetir(230)));
+        var item = banco.CriarItem(ana.Id, TipoDeItem.Palavra, "x", Repetir(200));
+        motor.CadastrarPalavra(1, item.Pronuncia);
+    }
+
+    [Fact]
+    public void LetraComAcentoSeparadoEhAMesmaLetra()
+    {
+        using var banco = Abrir();
+        var ana = banco.CriarPerfil("Ana");
+        Assert.Equal(MotorVocal.Pronunciar("café"), MotorVocal.Pronunciar("cafe\u0301"));
+        banco.CriarItem(ana.Id, TipoDeItem.Palavra, "café");
+        Assert.Throws<ErroDoBancoException>(() => banco.CriarItem(ana.Id, TipoDeItem.Palavra, "cafe\u0301"));
+    }
+
     [Fact]
     public void OutraContaNaoAbreEOsDadosNaoFicamLegiveis()
     {

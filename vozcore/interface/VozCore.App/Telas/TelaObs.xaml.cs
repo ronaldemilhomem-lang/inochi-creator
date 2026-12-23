@@ -33,7 +33,7 @@ public partial class TelaObs : UserControl, ITela
 
     public void Atualizar(Painel painel)
     {
-        if (DateTime.Now - _ultima < TimeSpan.FromSeconds(0.5)) return;
+        if (DateTime.Now - _ultima < TimeSpan.FromSeconds(1)) return;
         _ultima = DateTime.Now;
         var obs = ObsInstalado.Achar();
         Programa.Text = obs is null ? "Não encontrei o OBS Studio instalado neste computador." : $"OBS Studio {obs.Versao.ToString(3)} instalado.";

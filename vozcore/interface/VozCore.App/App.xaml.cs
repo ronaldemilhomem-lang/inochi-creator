@@ -27,11 +27,25 @@ public partial class Aplicativo : Application
         //   --verificar pasta    salva a imagem de cada tela e termina com 0 se tudo abriu
         string? Opcao(string nome) => Array.IndexOf(e.Args, nome) is >= 0 and var i && i + 1 < e.Args.Length ? e.Args[i + 1] : null;
         var verificar = Opcao("--verificar");
+        var registro = new RegistroDeFalhas(Opcao("--dados") ?? Contexto.PastaPadrao);
+        AppDomain.CurrentDomain.UnhandledException += (_, erro) => registro.Anotar(erro.ExceptionObject);
+        var avisando = false;
         DispatcherUnhandledException += (_, erro) =>
         {
+            registro.Anotar(erro.Exception);
             if (verificar is not null) return;
             erro.Handled = true;
-            Dialogo.Avisar(MainWindow, "Algo deu errado", erro.Exception.Message);
+            // Um erro que se repete a cada desenho abriria uma janela por cima da outra.
+            if (avisando) return;
+            avisando = true;
+            try
+            {
+                Dialogo.Avisar(MainWindow, "Algo deu errado", erro.Exception.Message);
+            }
+            finally
+            {
+                avisando = false;
+            }
         };
         // Duas cópias disputariam o microfone, os perfis e a conexão com o OBS.
         _unico = new Mutex(true, @"Local\VozCore", out var primeiro);

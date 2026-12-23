@@ -281,7 +281,7 @@ public sealed class MotorVocal : IDisposable
     public static string Pronunciar(string palavra)
     {
         Span<byte> saida = stackalloc byte[1024];
-        var status = Nativo.vz_pronunciar(palavra, saida, (uint)saida.Length);
+        var status = Nativo.vz_pronunciar(palavra.Normalize(), saida, (uint)saida.Length);
         if (status == Status.SemDados) return "";
         Conferir(status);
         return System.Text.Encoding.UTF8.GetString(saida[..saida.IndexOf((byte)0)]);

@@ -26,6 +26,7 @@ public sealed class BancoDeVoz : IDisposable
 {
     private const int Versao = 1;
     private const int MaximoDaImportacao = 256 << 20;
+    private const int MaximoDaPronuncia = 200;
     private static ReadOnlySpan<byte> MarcaDoArquivo => "VZPERF1\n"u8;
 
     private readonly Lock _trava = new();
@@ -166,9 +167,17 @@ public sealed class BancoDeVoz : IDisposable
     });
 
     /// <summary>As características de cada amostra, por item.</summary>
-    public ILookup<long, float[]> Caracteristicas(long perfil) => Ler("""
-        SELECT a.item, a.dados FROM amostra a JOIN item i ON i.id = a.item WHERE i.perfil = $0 ORDER BY a.id
-        """, r => (Item: r.GetInt64(0), Dados: Abrir((byte[])r.GetValue(1))), perfil).ToLookup(x => x.Item, x => x.Dados);
+    /// <param name="estragadas">Quantas não abriram e ficaram de fora.</param>
+    public ILookup<long, float[]> Caracteristicas(long perfil, out int estragadas)
+    {
+        var todas = Ler("""
+            SELECT a.item, a.dados FROM amostra a JOIN item i ON i.id = a.item WHERE i.perfil = $0 ORDER BY a.id
+            """, r => (Item: r.GetInt64(0), Dados: AbrirSeDer((byte[])r.GetValue(1))), perfil);
+        estragadas = todas.Count(x => x.Dados is null);
+        return todas.Where(x => x.Dados is not null).ToLookup(x => x.Item, x => x.Dados!);
+    }
+
+    public ILookup<long, float[]> Caracteristicas(long perfil) => Caracteristicas(perfil, out _);
 
     /// <summary>Nulo se a gravação original não foi guardada.</summary>
     public float[]? Audio(long amostra) => Ler("SELECT audio FROM amostra WHERE id = $0 AND audio IS NOT NULL",
@@ -178,7 +187,7 @@ public sealed class BancoDeVoz : IDisposable
 
     /// <param name="modeloBase">Identifica o arquivo de modelo; outro arquivo invalida o que foi guardado.</param>
     public float[]? Modelo(long perfil, string modeloBase) => Ler("SELECT dados FROM modelo WHERE perfil = $0 AND base = $1",
-        r => Abrir((byte[])r.GetValue(0)), perfil, modeloBase).FirstOrDefault();
+        r => AbrirSeDer((byte[])r.GetValue(0)), perfil, modeloBase).FirstOrDefault();
 
     public void GuardarModelo(long perfil, string modeloBase, ReadOnlySpan<float> dados) => Executar(
         "INSERT OR REPLACE INTO modelo (perfil, base, dados) VALUES ($0, $1, $2)", perfil, modeloBase, Fechar(dados));
@@ -300,7 +309,8 @@ public sealed class BancoDeVoz : IDisposable
     private static (string Texto, string Pronuncia) Conferir(TipoDeItem tipo, string texto, string? pronuncia)
     {
         texto = Limpar(texto, "Escreva o que será falado.");
-        var som = string.IsNullOrWhiteSpace(pronuncia) ? texto : pronuncia.Trim();
+        var som = string.IsNullOrWhiteSpace(pronuncia) ? texto : pronuncia.Trim().Normalize();
+        if (som.Length > MaximoDaPronuncia) throw new ErroDoBancoException($"As formas de dizer, somadas, passam de {MaximoDaPronuncia} letras.");
         // Vogais e fonemas são escolhidos em uma lista: o texto já é o símbolo do som.
         if (tipo is TipoDeItem.Vogal or TipoDeItem.Fonema)
         {
@@ -316,7 +326,7 @@ public sealed class BancoDeVoz : IDisposable
 
     private static string Limpar(string? texto, string seVazio)
     {
-        texto = texto?.Trim() ?? "";
+        texto = texto?.Trim().Normalize() ?? ""; // "é" sempre como uma letra só
         if (texto.Length is 0 or > 100) throw new ErroDoBancoException(texto.Length == 0 ? seVazio : "Use no máximo 100 letras.");
         return texto;
     }
@@ -326,6 +336,18 @@ public sealed class BancoDeVoz : IDisposable
     private byte[] Fechar<T>(ReadOnlySpan<T> dados) where T : unmanaged => Cifra.Fechar(_chave, MemoryMarshal.AsBytes(dados));
 
     private float[] Abrir(byte[] fechado) => EmNumeros(Decifrar(fechado));
+
+    private float[]? AbrirSeDer(byte[] fechado)
+    {
+        try
+        {
+            return Abrir(fechado);
+        }
+        catch (ErroDoBancoException)
+        {
+            return null;
+        }
+    }
 
     private byte[] Decifrar(byte[] fechado)
     {
@@ -354,7 +376,7 @@ public sealed class BancoDeVoz : IDisposable
         lock (_trava)
         {
             using var c = Comando(sql, valores);
-            return c.ExecuteNonQuery();
+            return Explicar(c.ExecuteNonQuery);
         }
     }
 
@@ -363,7 +385,7 @@ public sealed class BancoDeVoz : IDisposable
         lock (_trava)
         {
             using var c = Comando(sql, valores);
-            return (T)c.ExecuteScalar()!;
+            return (T)Explicar(c.ExecuteScalar)!;
         }
     }
 
@@ -372,10 +394,34 @@ public sealed class BancoDeVoz : IDisposable
         lock (_trava)
         {
             using var c = Comando(sql, valores);
-            using var r = c.ExecuteReader();
-            var saida = new List<T>();
-            while (r.Read()) saida.Add(converter(r));
-            return saida;
+            return Explicar(() =>
+            {
+                using var r = c.ExecuteReader();
+                var saida = new List<T>();
+                while (r.Read()) saida.Add(converter(r));
+                return saida;
+            });
+        }
+    }
+
+    /// <summary>Troca o erro do SQLite por um texto que diz o que fazer. Repetições são tratadas em <see cref="Tentar"/>.</summary>
+    private static T Explicar<T>(Func<T> acao)
+    {
+        try
+        {
+            return acao();
+        }
+        catch (SqliteException erro) when (erro.SqliteExtendedErrorCode is not (2067 or 1555))
+        {
+            throw new ErroDoBancoException(erro.SqliteErrorCode switch
+            {
+                13 => "O disco está cheio. Libere espaço e tente de novo.",
+                5 or 6 => "Outro programa está usando o arquivo de perfis. Feche-o e tente de novo.",
+                8 or 14 => "O VozCore não tem permissão para gravar na pasta dos perfis.",
+                19 => "Esse item não existe mais. Abra a tela de novo.",
+                10 => "O disco falhou ao ler ou gravar os perfis.",
+                _ => "O arquivo de perfis está danificado ou em uso por outro programa.",
+            }, erro);
         }
     }
 
@@ -397,7 +443,14 @@ public sealed class BancoDeVoz : IDisposable
             }
             catch
             {
-                Executar("ROLLBACK");
+                try
+                {
+                    Executar("ROLLBACK");
+                }
+                catch (ErroDoBancoException)
+                {
+                    // Com o disco cheio o SQLite já desfez tudo sozinho; vale o primeiro erro.
+                }
                 throw;
             }
             finally

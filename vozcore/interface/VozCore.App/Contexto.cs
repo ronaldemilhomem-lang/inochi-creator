@@ -15,9 +15,12 @@ public sealed class Contexto : IDisposable
     /// <summary>A versão portátil guarda tudo na própria pasta.</summary>
     public static bool Portatil => File.Exists(Path.Combine(AppContext.BaseDirectory, "portatil.txt"));
 
+    /// <summary>Onde ficam os perfis, as configurações e o registro de falhas.</summary>
+    public static string PastaPadrao => Portatil ? Path.Combine(AppContext.BaseDirectory, "dados") : Path.GetDirectoryName(BancoDeVoz.LocalPadrao)!;
+
     public Contexto(string? pasta)
     {
-        pasta ??= Portatil ? Path.Combine(AppContext.BaseDirectory, "dados") : Path.GetDirectoryName(BancoDeVoz.LocalPadrao)!;
+        pasta ??= PastaPadrao;
         _arquivoDaConfiguracao = Path.Combine(pasta, "configuracao.json");
         Configuracao = Configuracao.Ler(_arquivoDaConfiguracao);
         Banco = new BancoDeVoz(Path.Combine(pasta, "perfis.db"), _protecao);
@@ -25,7 +28,19 @@ public sealed class Contexto : IDisposable
         {
             Sessao = new SessaoDeVoz(Banco, Path.Combine(AppContext.BaseDirectory, "modelos", "pt-br.vzf"));
             Sessao.Aplicar(Configuracao);
-            if (Banco.Perfis().FirstOrDefault(p => p.Id == Configuracao.Perfil) is { } perfil) Sessao.UsarPerfil(perfil);
+            if (Banco.Perfis().FirstOrDefault(p => p.Id == Configuracao.Perfil) is { } perfil)
+            {
+                try
+                {
+                    Sessao.UsarPerfil(perfil);
+                }
+                catch (Exception erro) when (erro is ErroDoMotorException or ErroDoBancoException)
+                {
+                    // O programa abre mesmo assim, para a pessoa poder consertar ou trocar o perfil.
+                    AvisoInicial = $"O perfil “{perfil.Nome}” não abriu: {erro.Message}";
+                    Sessao.UsarPerfil(null);
+                }
+            }
             _destinos = new Distribuidor([Servidor, Obs]);
             Sessao.Leu += Publicar;
             AplicarObs();
@@ -48,6 +63,9 @@ public sealed class Contexto : IDisposable
     /// <summary>Um erro que desligou o envio ao OBS até o programa ser aberto de novo.</summary>
     public string? FalhaDoEnvio { get; private set; }
 
+    /// <summary>O que deu errado ao abrir o último perfil; vazio se nada.</summary>
+    public string AvisoInicial { get; } = "";
+
     /// <summary>O item que outra tela pediu para abrir no treinamento.</summary>
     public Item? ParaTreinar { get; set; }
 
@@ -62,8 +80,15 @@ public sealed class Contexto : IDisposable
         Configuracao = nova;
         Sessao.Aplicar(nova);
         if (obsMudou) AplicarObs();
-        nova.Guardar(_arquivoDaConfiguracao);
         ConfiguracaoMudou?.Invoke();
+        try
+        {
+            nova.Guardar(_arquivoDaConfiguracao);
+        }
+        catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
+        {
+            throw new ErroDoBancoException("A mudança vale agora, mas não foi guardada: a pasta do VozCore está cheia ou sem permissão para gravar.", erro);
+        }
     }
 
     public void MudarObs(OpcoesDoObs opcoes) => Mudar(Configuracao with { Obs = opcoes });
@@ -106,8 +131,6 @@ public sealed class Contexto : IDisposable
         await Task.Run(() => Sessao.Atualizar(item));
         PerfilMudou?.Invoke();
     }
-
-    public void AvisarMudanca() => PerfilMudou?.Invoke();
 
     /// <summary>Liga o microfone escolhido.</summary>
     public void Iniciar() => Sessao.Iniciar(Configuracao.Microfone);

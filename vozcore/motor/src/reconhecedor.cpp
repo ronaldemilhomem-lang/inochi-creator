@@ -154,7 +154,7 @@ std::vector<std::uint16_t> alinhar(const Rede& rede, std::span<const float> logs
 std::vector<float> ModeloFonetico::preparar(const Amostra& amostra) const {
     const std::size_t T = amostra.size() / n_mfcc;
     if (amostra.size() % n_mfcc != 0 || T <= 2 * lado) return {};
-    if (!std::all_of(amostra.begin(), amostra.end(), [](float v) { return std::isfinite(v); })) return {};
+    if (!std::all_of(amostra.begin(), amostra.end(), [](float v) { return std::abs(v) < 1e4F; })) return {}; // MFCC de verdade ficam bem abaixo
     std::vector<float> x((T - 2 * lado) * dimensao);
     for (std::size_t t = 0; t < T - 2 * lado; ++t)
         projetar(std::span(amostra).subspan(t * n_mfcc, (2 * lado + 1) * n_mfcc), std::span(x).subspan(t * dimensao, dimensao));
@@ -258,6 +258,7 @@ std::shared_ptr<const ModeloFonetico> ModeloFonetico::adaptar(std::span<const Ex
             auto& u = novo->media[k * dimensao + i];
             u = static_cast<float>((tau * u + soma[k * dimensao + i]) / (tau + n[k]));
         }
+    if (!std::all_of(novo->media.begin(), novo->media.end(), [](float v) { return std::isfinite(v); })) return nullptr;
     return novo;
 }
 
