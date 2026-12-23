@@ -10,6 +10,8 @@ on:
       - 'tools/p20_preservar.py'
       - 'tools/p20_dlls.sh'
       - 'tools/p20_reconstruir.sh'
+      - 'tools/p20_religar.sh'
+      - 'tools/p20_mapas.py'
       - 'tools/p20_pose.py'
       - 'tools/p20_psd.py'
       - 'tools/p20_export/**'
@@ -179,4 +181,16 @@ jobs:
           name: p20-ffmpeg-7.1.5-fontes-windows
           path: build/fontes-ffmpeg/
           if-no-files-found: error
+          retention-days: 14
+
+      - name: Recompilar libavutil modificada e testar os utilitários
+        shell: msys2 {0}
+        run: bash tools/p20_religar.sh
+      - run: python tools/p20_mapas.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: p20-mapas-religacao-windows
+          path: build/p20-religacao/
+          if-no-files-found: warn
           retention-days: 14

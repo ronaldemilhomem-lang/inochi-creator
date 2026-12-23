@@ -54,3 +54,23 @@ LGPL 2.1 ou posterior. Reavaliar se o editor passar a vincular essas bibliotecas
 - [ ] Revisar também os componentes de suporte do compilador, incluindo
   a ligação com libatomic. Validar codecs e territórios em E02 antes da
   decisão de distribuição. Registrar evidências e responsável pela aprovação.
+
+## Evidência de nova ligação e suporte do GCC
+
+A CI gera mapas GNU ld dos dois programas originais. O artefato
+`p20-mapas-religacao-windows` guarda os mapas, dados de origem do GCC,
+hashes antes e depois e a lista de membros selecionados por arquivo.
+Uma lista vazia em objetos.json indica que o mapa registrou a biblioteca
+sem selecionar membros no cabeçalho. A seleção de um membro não comprova
+que todas as suas seções permaneceram após a otimização.
+
+Depois de guardar o pacote original, a CI insere uma mensagem em
+`avutil_version()` na árvore temporária, recompila e exige que a mensagem
+apareça nos dois programas. Confere a mudança dos três hashes, recodifica
+o vídeo e verifica os dez quadros. O artefato de fontes não inclui essa
+modificação nem os executáveis experimentais.
+
+Para a distribuição, conferir a licença de cada arquivo efetivamente usado
+e, quando aplicável, a [exceção de runtime do GCC](https://spdx.org/licenses/GCC-exception-3.1.html).
+Verificar a cobertura de cada componente e a elegibilidade do processo de
+compilação. O mapa sozinho não estabelece essas condições.

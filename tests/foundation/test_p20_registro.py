@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+import p20_mapas as maps  # noqa: E402
 import p20_preservar as backup  # noqa: E402
 import p20_registro as p  # noqa: E402
 
@@ -234,6 +235,28 @@ class Candidatas(unittest.TestCase):
             e["estado"] = "concluida"
         reg["gate_g0"] = {"estado": "aprovado", "aprovado_por": "dono", "data": "2026-12-16"}
         self.assertTrue(any("G0 aprovado com candidatas" in e for e in self.erros(reg)))
+
+
+class MapasFFmpeg(unittest.TestCase):
+    def test_separa_busca_de_biblioteca_e_selecao_de_objeto(self):
+        text = ("Archive member included to satisfy reference by file (symbol)\n"
+                "libavutil/libavutil.a(version.o)\n"
+                "C:/gcc/libgcc.a(foo.o)\nDiscarded input sections\n"
+                "C:/gcc/libatomic.a(bar.o)\nLOAD C:/gcc/libatomic.a\n")
+        self.assertEqual(maps.analyze(text), {"libgcc.a": ["foo.o"], "libatomic.a": []})
+        for bad in ("", text.replace("version.o", "outro.o"), text.replace("LOAD", "X")):
+            with self.assertRaises(ValueError):
+                maps.analyze(bad)
+
+    def test_exige_mudanca_na_biblioteca_e_nos_dois_programas(self):
+        before = {n: "a" * 64 for n in ("libavutil/libavutil.a", "ffmpeg.exe", "ffprobe.exe")}
+        after = {n: "b" * 64 for n in before}
+        maps.check_changes(before, after)
+        for name in before:
+            with self.assertRaises(ValueError):
+                maps.check_changes(before, {**after, name: before[name]})
+        with self.assertRaises(ValueError):
+            maps.check_changes(before, {})
 
 
 class PreservacaoFFmpeg(unittest.TestCase):
