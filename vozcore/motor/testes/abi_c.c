@@ -13,6 +13,8 @@ FIXAR(quadro_f0, offsetof(vz_quadro, f0_hz) == 44);
 FIXAR(quadro_espectro, offsetof(vz_quadro, espectro_db) == 148);
 FIXAR(quadro_fonema, offsetof(vz_quadro, fonema) == 660);
 FIXAR(fonema_tamanho, sizeof(vz_fonema) == 32);
+FIXAR(palavra_tamanho, sizeof(vz_palavra) == 24);
+FIXAR(qualidade_tamanho, sizeof(vz_qualidade) == 20);
 FIXAR(microfone_tamanho, sizeof(vz_microfone) == 516);
 FIXAR(captura_tamanho, sizeof(vz_captura) == 32);
 FIXAR(captura_descontinuidades, offsetof(vz_captura, descontinuidades) == 24);

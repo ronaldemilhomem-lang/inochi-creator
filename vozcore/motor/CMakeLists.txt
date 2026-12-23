@@ -22,15 +22,16 @@ add_library(webrtc_vad STATIC ${fontes_vad})
 target_include_directories(webrtc_vad SYSTEM PUBLIC terceiros/webrtc_vad)
 target_compile_options(webrtc_vad PRIVATE $<IF:$<C_COMPILER_ID:MSVC>,/w,-w>)
 if(NOT WIN32)
-  # O código original desloca números negativos; aqui só o UBSan se importa.
-  target_compile_options(webrtc_vad PRIVATE -fno-sanitize=shift)
+  # O código original desloca números negativos e, com som muito alto, conta com a
+  # volta do inteiro de 32 bits, como faz o MSVC. -fwrapv garante isso aqui.
+  target_compile_options(webrtc_vad PRIVATE -fno-sanitize=shift -fwrapv)
   target_compile_definitions(webrtc_vad PRIVATE WEBRTC_POSIX)
 endif()
 target_link_libraries(webrtc_vad PRIVATE Threads::Threads)
 
 # --- Processamento, compartilhado pela DLL e pelos testes ---
 add_library(processamento STATIC
-  src/analise.cpp src/captura.cpp src/fft.cpp src/fonemas.cpp src/mfcc.cpp src/motor.cpp src/nivel.cpp src/reamostrador.cpp src/reconhecedor.cpp src/tratamento.cpp
+  src/analise.cpp src/captura.cpp src/fft.cpp src/fonemas.cpp src/gravacao.cpp src/mfcc.cpp src/motor.cpp src/nivel.cpp src/palavras.cpp src/reamostrador.cpp src/reconhecedor.cpp src/tratamento.cpp
   $<IF:$<BOOL:${WIN32}>,src/captura_wasapi.cpp,src/captura_ausente.cpp>)
 target_include_directories(processamento PUBLIC include src)
 target_compile_definitions(processamento PUBLIC VOZCORE_EXPORTAR)
@@ -58,10 +59,14 @@ target_link_libraries(dados_treino PRIVATE processamento)
 add_executable(fonemas_wav ferramentas/fonemas_wav.cpp)
 target_link_libraries(fonemas_wav PRIVATE processamento)
 
+# --- Procura palavras cadastradas em arquivos WAV, para validar ---
+add_executable(palavras_wav ferramentas/palavras_wav.cpp)
+target_link_libraries(palavras_wav PRIVATE processamento)
+
 # --- Testes ---
 enable_testing()
 add_executable(testes_motor testes/testes_motor.cpp testes/testes_captura.cpp testes/testes_analise.cpp
-  testes/testes_fonemas.cpp)
+  testes/testes_fonemas.cpp testes/testes_palavras.cpp)
 target_compile_definitions(testes_motor PRIVATE MODELO="${CMAKE_CURRENT_SOURCE_DIR}/../modelos/pt-br.vzf")
 target_link_libraries(testes_motor PRIVATE processamento)
 add_test(NAME motor COMMAND testes_motor)
@@ -74,7 +79,7 @@ add_executable(abi_c testes/abi_c.c)
 target_link_libraries(abi_c PRIVATE vozcore)
 add_test(NAME abi_c COMMAND abi_c)
 
-foreach(alvo processamento vozcore quadros_wav dados_treino fonemas_wav testes_motor testes_api abi_c)
+foreach(alvo processamento vozcore quadros_wav dados_treino fonemas_wav palavras_wav testes_motor testes_api abi_c)
   if(MSVC)
     # C4324 só avisa do preenchimento que a fila pede de propósito com alignas.
     target_compile_options(${alvo} PRIVATE /W4 /WX /wd4324 /permissive- /utf-8)

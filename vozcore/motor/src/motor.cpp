@@ -58,14 +58,17 @@ void Motor::tratar(vz_quadro& q) noexcept {
     if (q.descontinuidade != 0) {
         voz_.reiniciar();
         analisador_.reiniciar();
+        const std::lock_guard guarda(trava_);
         if (reconhecedor_) {
             entregar(reconhecedor_->encerrar());
+            vocabulario_->reiniciar();
             inicio_do_reconhecedor_ = q.numero;
         }
     }
 
     const float ganho = std::pow(10.0F, ganho_db.load(std::memory_order_relaxed) / 20);
     for (float& a : bruto_) a *= ganho;
+    if (gravando.load(std::memory_order_relaxed)) gravacao.escrever(bruto_);
     if (medir_nivel(bruto_).saturou && (q.saturacao & VZ_SATUROU_NA_ENTRADA) == 0)
         q.saturacao |= VZ_SATUROU_NA_SENSIBILIDADE;
     // O nível vem depois do corte de graves: muitos microfones têm um desvio
@@ -80,15 +83,60 @@ void Motor::tratar(vz_quadro& q) noexcept {
     q.voz = ha_voz ? 1 : 0;
     if (filtro_atual_ == VZ_FILTRO_RUIDO) redutor_.processar(tratado_, ha_voz);
     analisador_.processar(tratado_, q);
+    const std::lock_guard guarda(trava_);
     if (!reconhecedor_) return;
     entregar(reconhecedor_->processar(mfcc_.extrair(analisador_.potencia()), ha_voz));
     q.fonema = reconhecedor_->atual();
+    if (!reconhecedor_->pontuou()) return;
+    const auto p = vocabulario_->processar(reconhecedor_->logs(), reconhecedor_->ganho(), reconhecedor_->em_silencio(),
+                                           reconhecedor_->projetado());
+    if (!p || p->confianca < confianca_das_palavras.load(std::memory_order_relaxed)) return;
+    const vz_palavra v{inicio_do_reconhecedor_ + p->inicio, p->id, p->duracao * 10, p->confianca, p->segunda};
+    palavras.escrever({&v, 1});
 }
 
 void Motor::usar_modelo(std::shared_ptr<const ModeloFonetico> modelo) {
-    reconhecedor_.emplace(std::move(modelo));
+    Reconhecedor r(modelo);
+    Vocabulario v(modelo);
+    const std::lock_guard guarda(trava_);
+    original_ = std::move(modelo);
+    reconhecedor_.emplace(std::move(r));
+    vocabulario_.emplace(std::move(v));
     inicio_do_reconhecedor_ = numero_;
     som_anterior_ = 0;
+}
+
+bool Motor::adaptar(std::span<const Exemplo> exemplos) {
+    const auto base = modelo();
+    if (!base) return false;
+    const auto novo = exemplos.empty() ? base : base->adaptar(exemplos); // a parte demorada, sem a trava
+    const std::lock_guard guarda(trava_);
+    if (original_ != base) return false;
+    reconhecedor_->trocar_modelo(novo);
+    vocabulario_->trocar_modelo(novo);
+    return true;
+}
+
+std::shared_ptr<const ModeloFonetico> Motor::modelo() const {
+    const std::lock_guard guarda(trava_);
+    return original_;
+}
+
+bool Motor::cadastrar(std::uint32_t id, const std::string& pronuncia, const std::vector<Amostra>& amostras) {
+    const std::lock_guard guarda(trava_);
+    return vocabulario_ && vocabulario_->cadastrar(id, pronuncia, amostras);
+}
+
+void Motor::remover(std::uint32_t id) {
+    const std::lock_guard guarda(trava_);
+    if (vocabulario_) vocabulario_->remover(id);
+}
+
+void Motor::media_atual(std::vector<float>& media, std::uint32_t& vistos) const {
+    const std::lock_guard guarda(trava_);
+    if (!reconhecedor_) return;
+    media = reconhecedor_->media();
+    vistos = reconhecedor_->vistos();
 }
 
 void Motor::entregar(const std::optional<FonemaOuvido>& ouvido) noexcept {

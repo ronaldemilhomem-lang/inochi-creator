@@ -42,6 +42,19 @@ public sealed record FonemaOuvido(
     Fonema Fonema, ulong QuadroInicial, int DuracaoMs, Fonema? Anterior, Fonema? Alternativa, float Confianca,
     bool Rejeitado);
 
+/// <summary>Uma palavra ou sílaba cadastrada que foi ouvida.</summary>
+/// <param name="Id">O número dado no cadastro.</param>
+/// <param name="Segunda">Outra palavra parecida que disputou o mesmo trecho.</param>
+public readonly record struct PalavraOuvida(
+    uint Id, ulong QuadroInicial, int DuracaoMs, float Confianca, uint? Segunda);
+
+[Flags]
+public enum ProblemaDaGravacao { Nenhum = 0, SemVoz = 1, Curta = 2, Longa = 4, ComRuido = 8, Saturada = 16, Cortada = 32 }
+
+/// <param name="Amostra">Características acústicas, sem o áudio; nulo se a gravação foi recusada.</param>
+public sealed record Avaliacao(
+    ProblemaDaGravacao Problemas, int InicioMs, int DuracaoMs, float VozDbfs, float AcimaDoRuidoDb, float[]? Amostra);
+
 /// <summary>Medidas de 10 ms de áudio. Níveis em dBFS.</summary>
 /// <param name="LatenciaMs">Da chegada do som ao fim da análise; nulo sem relógio do microfone.</param>
 public readonly record struct Quadro(
@@ -187,6 +200,70 @@ public sealed class MotorVocal : IDisposable
         return saida;
     }
 
+    /// <summary>Passa a procurar uma palavra, ou troca a que tinha o mesmo número.</summary>
+    /// <param name="id">Diferente de zero.</param>
+    /// <param name="pronuncia">Português comum, com variações separadas por vírgula; "/ʃ/" é um fonema direto.</param>
+    /// <param name="amostras">Vindas de <see cref="Avaliar"/>; pode ser vazia.</param>
+    public void CadastrarPalavra(uint id, string pronuncia, params IReadOnlyCollection<float[]> amostras)
+    {
+        var (dados, tamanhos) = Juntar(amostras);
+        Conferir(Nativo.vz_cadastrar_palavra(_motor, id, pronuncia, dados, tamanhos, (uint)tamanhos.Length));
+    }
+
+    public void RemoverPalavra(uint id) => Conferir(Nativo.vz_remover_palavra(_motor, id));
+
+    public void DefinirConfiancaDasPalavras(float minima) =>
+        Conferir(Nativo.vz_definir_confianca_das_palavras(_motor, minima));
+
+    public IReadOnlyList<PalavraOuvida> LerPalavras()
+    {
+        var saida = new List<PalavraOuvida>();
+        Span<PalavraNativa> lote = stackalloc PalavraNativa[32];
+        while (Nativo.vz_ler_palavras(_motor, lote, (uint)lote.Length, out var lidos) == Status.Ok)
+        {
+            foreach (var p in lote[..(int)lidos])
+                saida.Add(new PalavraOuvida(p.Id, p.Inicio, (int)p.DuracaoMs, p.Confianca, p.Segunda == 0 ? null : p.Segunda));
+        }
+        return saida;
+    }
+
+    /// <summary>Copia o áudio de 16 kHz para a memória, até ser lido. Nada vai para o disco.</summary>
+    public void Gravar(bool ligar) => Conferir(Nativo.vz_gravar(_motor, ligar ? 1u : 0u));
+
+    /// <summary>Retira o que foi gravado. Chame ao menos uma vez por segundo durante a gravação.</summary>
+    public float[] LerGravacao()
+    {
+        var saida = new List<float>();
+        var lote = new float[4096];
+        while (Nativo.vz_ler_gravacao(_motor, lote, (uint)lote.Length, out var lidos) == Status.Ok)
+            saida.AddRange(lote.AsSpan(0, (int)lidos));
+        return [.. saida];
+    }
+
+    /// <summary>Confere uma gravação de até 30 s e extrai a amostra.</summary>
+    /// <param name="curta">Para um som ou uma sílaba, que duram menos que uma palavra.</param>
+    public Avaliacao Avaliar(ReadOnlySpan<float> audio, bool curta)
+    {
+        var amostra = new float[(audio.Length / 160 + 16) * 13];
+        Conferir(Nativo.vz_avaliar_gravacao(_motor, audio, (uint)audio.Length, curta ? 1u : 0u, out var q, amostra,
+            (uint)amostra.Length, out var total));
+        return new Avaliacao((ProblemaDaGravacao)q.Problemas, (int)q.InicioMs, (int)q.DuracaoMs, q.VozDbfs,
+            q.AcimaDoRuidoDb, total == 0 ? null : amostra[..(int)total]);
+    }
+
+    /// <summary>
+    /// Ajusta o modelo à voz dos exemplos, em uma fração de segundo. Parte sempre do modelo
+    /// original; sem exemplos, volta a ele.
+    /// </summary>
+    public void Adaptar(IReadOnlyCollection<(string Pronuncia, float[] Amostra)> exemplos)
+    {
+        var (dados, tamanhos) = Juntar([.. exemplos.Select(e => e.Amostra)]);
+        Conferir(Nativo.vz_adaptar(_motor, [.. exemplos.Select(e => e.Pronuncia)], dados, tamanhos, (uint)tamanhos.Length));
+    }
+
+    private static (float[] Dados, uint[] Tamanhos) Juntar(IReadOnlyCollection<float[]> amostras) =>
+        ([.. amostras.SelectMany(a => a)], [.. amostras.Select(a => (uint)a.Length)]);
+
     /// <summary>Como uma palavra escrita costuma soar, em alfabeto fonético; vazio se não houver letras.</summary>
     public static string Pronunciar(string palavra)
     {
@@ -214,7 +291,7 @@ public sealed class MotorVocal : IDisposable
         {
             Status.ArgumentoInvalido => "O motor recusou um valor inválido.",
             Status.SemMemoria => "Faltou memória para iniciar o motor.",
-            Status.SemDados => "A captura não está ligada.",
+            Status.SemDados => "Falta ligar a captura ou carregar o modelo de voz.",
             Status.Ocupado => "Encerre a captura antes de fazer isso.",
             Status.NaoDisponivel => "A captura de áudio só funciona no Windows.",
             Status.ErroDoSistema => "O Windows não liberou o serviço de áudio.",

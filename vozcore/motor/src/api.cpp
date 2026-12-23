@@ -1,4 +1,5 @@
 #include "captura.hpp"
+#include "gravacao.hpp"
 #include "motor.hpp"
 #include "vozcore/vozcore.h"
 
@@ -36,6 +37,23 @@ vz_status proteger(F&& f) noexcept {
 bool capturando(const vz_motor* m) {
     const std::lock_guard guarda(m->trava);
     return m->captura != nullptr;
+}
+
+// Separa o vetor único da ABI em uma amostra para cada tamanho.
+bool separar(const float* dados, const uint32_t* tamanhos, uint32_t quantidade, std::vector<vozcore::Amostra>& saida) {
+    if (quantidade != 0 && (dados == nullptr || tamanhos == nullptr)) return false;
+    for (uint32_t i = 0; i < quantidade; ++i) {
+        if (tamanhos[i] == 0 || tamanhos[i] > 100'000) return false;
+        saida.emplace_back(dados, dados + tamanhos[i]);
+        dados += tamanhos[i];
+    }
+    return true;
+}
+
+template <typename T>
+vz_status ler_fila(vozcore::Fila<T>& fila, T* saida, uint32_t maximo, uint32_t* lidos) noexcept {
+    *lidos = static_cast<uint32_t>(fila.ler_ate({saida, maximo}));
+    return *lidos == 0 ? VZ_SEM_DADOS : VZ_OK;
 }
 
 } // namespace
@@ -188,6 +206,90 @@ vz_status vz_pronunciar(const char* palavra, char* saida, uint32_t tamanho) {
         if (texto.size() >= tamanho) return VZ_ARGUMENTO_INVALIDO;
         std::copy_n(texto.c_str(), texto.size() + 1, saida);
         return VZ_OK;
+    });
+}
+
+vz_status vz_cadastrar_palavra(vz_motor* motor, uint32_t id, const char* pronuncia, const float* amostras,
+                               const uint32_t* tamanhos, uint32_t quantidade) {
+    if (motor == nullptr || id == 0 || pronuncia == nullptr) return VZ_ARGUMENTO_INVALIDO;
+    return proteger([&] {
+        std::vector<vozcore::Amostra> lista;
+        if (!motor->motor.modelo()) return VZ_SEM_DADOS;
+        if (!separar(amostras, tamanhos, quantidade, lista)) return VZ_ARGUMENTO_INVALIDO;
+        return motor->motor.cadastrar(id, pronuncia, lista) ? VZ_OK : VZ_ARGUMENTO_INVALIDO;
+    });
+}
+
+vz_status vz_remover_palavra(vz_motor* motor, uint32_t id) {
+    if (motor == nullptr) return VZ_ARGUMENTO_INVALIDO;
+    return proteger([&] {
+        motor->motor.remover(id);
+        return VZ_OK;
+    });
+}
+
+vz_status vz_definir_confianca_das_palavras(vz_motor* motor, float minima) {
+    if (motor == nullptr || !(minima >= 0 && minima <= 1)) return VZ_ARGUMENTO_INVALIDO;
+    motor->motor.confianca_das_palavras = minima;
+    return VZ_OK;
+}
+
+vz_status vz_ler_palavras(vz_motor* motor, vz_palavra* saida, uint32_t maximo, uint32_t* lidos) {
+    if (motor == nullptr || lidos == nullptr || (saida == nullptr && maximo != 0)) return VZ_ARGUMENTO_INVALIDO;
+    return ler_fila(motor->motor.palavras, saida, maximo, lidos);
+}
+
+vz_status vz_gravar(vz_motor* motor, uint32_t ligar) {
+    if (motor == nullptr) return VZ_ARGUMENTO_INVALIDO;
+    motor->motor.gravando = false;
+    if (ligar != 0) {
+        float resto[256];
+        while (motor->motor.gravacao.ler_ate(resto) != 0) {}
+        motor->motor.gravando = true;
+    }
+    return VZ_OK;
+}
+
+vz_status vz_ler_gravacao(vz_motor* motor, float* saida, uint32_t maximo, uint32_t* lidos) {
+    if (motor == nullptr || lidos == nullptr || (saida == nullptr && maximo != 0)) return VZ_ARGUMENTO_INVALIDO;
+    return ler_fila(motor->motor.gravacao, saida, maximo, lidos);
+}
+
+vz_status vz_avaliar_gravacao(vz_motor* motor, const float* audio, uint32_t quantidade, uint32_t curta,
+                              vz_qualidade* qualidade, float* amostra, uint32_t maximo, uint32_t* total) {
+    if (total != nullptr) *total = 0;
+    // Mais de 30 s não é uma amostra de palavra.
+    if (motor == nullptr || audio == nullptr || qualidade == nullptr || total == nullptr ||
+        (amostra == nullptr && maximo != 0) || quantidade > 30 * VZ_TAXA_INTERNA ||
+        !std::all_of(audio, audio + quantidade, [](float v) { return std::isfinite(v); }))
+        return VZ_ARGUMENTO_INVALIDO;
+    return proteger([&] {
+        const auto modelo = motor->motor.modelo();
+        if (!modelo) return VZ_SEM_DADOS;
+        std::vector<float> media;
+        std::uint32_t vistos = 0;
+        motor->motor.media_atual(media, vistos);
+        vozcore::Amostra a;
+        *qualidade = vozcore::avaliar_gravacao(modelo, {audio, quantidade}, curta != 0, media, vistos, a);
+        if (a.size() > maximo) return VZ_ARGUMENTO_INVALIDO;
+        std::copy(a.begin(), a.end(), amostra);
+        *total = static_cast<uint32_t>(a.size());
+        return VZ_OK;
+    });
+}
+
+vz_status vz_adaptar(vz_motor* motor, const char* const* pronuncias, const float* amostras, const uint32_t* tamanhos,
+                     uint32_t quantidade) {
+    if (motor == nullptr || (quantidade != 0 && pronuncias == nullptr)) return VZ_ARGUMENTO_INVALIDO;
+    return proteger([&] {
+        std::vector<vozcore::Amostra> lista;
+        if (!separar(amostras, tamanhos, quantidade, lista)) return VZ_ARGUMENTO_INVALIDO;
+        std::vector<vozcore::Exemplo> exemplos;
+        for (uint32_t i = 0; i < quantidade; ++i) {
+            if (pronuncias[i] == nullptr) return VZ_ARGUMENTO_INVALIDO;
+            exemplos.push_back({pronuncias[i], std::move(lista[i])});
+        }
+        return motor->motor.adaptar(exemplos) ? VZ_OK : VZ_SEM_DADOS;
     });
 }
 

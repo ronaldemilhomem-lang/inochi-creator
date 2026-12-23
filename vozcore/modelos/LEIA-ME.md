@@ -11,5 +11,8 @@ pip install numpy numba
 motor/build/dados_treino dados.bin dados.txt lapsbm16k/*/*.wav
 python treinamento/treinar_fonemas.py dados.bin dados.txt modelos/pt-br.vzf --rotulos rotulos.jsonl
 python validacao/fonemas.py motor/build/fonemas_wav modelos/pt-br.vzf rotulos.jsonl --calibrar
-python validacao/fonemas.py motor/build/fonemas_wav modelos/pt-br.vzf rotulos.jsonl
+python validacao/palavras.py motor/build/palavras_wav modelos/pt-br.vzf rotulos.jsonl --calibrar
+python validacao/isoladas.py motor/build/palavras_wav modelos/pt-br.vzf rotulos.jsonl --calibrar
 ```
+
+Sem `--calibrar`, os mesmos programas medem o resultado nas pessoas do teste.

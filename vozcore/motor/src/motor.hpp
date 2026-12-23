@@ -3,6 +3,7 @@
 #include "analise.hpp"
 #include "fila.hpp"
 #include "mfcc.hpp"
+#include "palavras.hpp"
 #include "reamostrador.hpp"
 #include "reconhecedor.hpp"
 #include "tratamento.hpp"
@@ -11,8 +12,10 @@
 #include <atomic>
 #include <cstdint>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <span>
+#include <string>
 #include <vector>
 
 namespace vozcore {
@@ -38,14 +41,23 @@ public:
     // Consumidor: trata e mede os quadros completos.
     std::uint32_t processar();
 
-    // Só com o processamento parado.
+    // Estas podem ser chamadas com o processamento em andamento.
     void usar_modelo(std::shared_ptr<const ModeloFonetico> modelo);
+    bool adaptar(std::span<const Exemplo> exemplos); // false sem modelo
+    std::shared_ptr<const ModeloFonetico> modelo() const;
+    bool cadastrar(std::uint32_t id, const std::string& pronuncia, const std::vector<Amostra>& amostras);
+    void remover(std::uint32_t id);
+    void media_atual(std::vector<float>& media, std::uint32_t& vistos) const;
 
     Fila<float> audio{2 * taxa_interna};
     Fila<Marca> marcas{8192};
     Fila<vz_quadro> quadros{1024};
     Fila<vz_fonema> sons{1024};
+    Fila<vz_palavra> palavras{256};
+    Fila<float> gravacao{4 * taxa_interna};
+    std::atomic<bool> gravando{false};
     std::atomic<float> confianca_minima{0.5F};
+    std::atomic<float> confianca_das_palavras{0.7F};
     std::atomic<std::uint64_t> amostras_descartadas{0};
     std::atomic<std::uint64_t> quadros_descartados{0};
     std::atomic<float> ganho_db{0};
@@ -64,7 +76,12 @@ private:
     RedutorDeRuido redutor_;
     Analisador analisador_;
     ExtratorMfcc mfcc_;
+    // Protege o reconhecimento contra trocas de modelo e de vocabulário. A thread
+    // de captura nunca passa por aqui.
+    mutable std::mutex trava_;
+    std::shared_ptr<const ModeloFonetico> original_;
     std::optional<Reconhecedor> reconhecedor_;
+    std::optional<Vocabulario> vocabulario_;
     std::uint64_t inicio_do_reconhecedor_ = 0;
     std::uint32_t som_anterior_ = 0;
     std::uint32_t filtro_atual_ = VZ_FILTRO_GRAVES;

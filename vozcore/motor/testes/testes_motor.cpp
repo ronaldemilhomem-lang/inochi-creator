@@ -15,6 +15,7 @@
 void testes_analise();
 void testes_captura();
 void testes_fonemas();
+void testes_palavras();
 
 namespace {
 
@@ -253,6 +254,7 @@ int main() {
     testes_analise();
     testes_captura();
     testes_fonemas();
+    testes_palavras();
     std::printf(falhas == 0 ? "Todos os testes passaram\n" : "%d falhas\n", falhas);
     return falhas == 0 ? 0 : 1;
 }

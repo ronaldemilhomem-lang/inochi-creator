@@ -100,9 +100,9 @@ def avaliar(rotulos, ouvidos):
 
 
 def calibrar(caminho, conf):
-    """Ajusta por regressão logística a confiança gravada no fim do modelo."""
+    """Ajusta por regressão logística a confiança gravada no modelo."""
     with open(caminho, "r+b") as f:
-        f.seek(-8, 2)
+        f.seek(-72, 2)  # seguido pelos oito números das palavras
         a, b = struct.unpack("<2f", f.read(8))
         p = np.clip(conf[:, 0], 1e-4, 1 - 1e-4)
         folga = (np.log(p / (1 - p)) - b) / a
@@ -111,7 +111,7 @@ def calibrar(caminho, conf):
         for _ in range(50):
             q = 1 / (1 + np.exp(-X @ w))
             w += np.linalg.solve((X * (q * (1 - q))[:, None]).T @ X + 1e-6 * np.eye(2), X.T @ (conf[:, 1] - q))
-        f.seek(-8, 2)
+        f.seek(-72, 2)  # seguido pelos oito números das palavras
         f.write(struct.pack("<2f", *w))
     print(f"Confiança calibrada com {len(conf)} fonemas: escala {w[0]:.3f}, base {w[1]:.3f}")
 

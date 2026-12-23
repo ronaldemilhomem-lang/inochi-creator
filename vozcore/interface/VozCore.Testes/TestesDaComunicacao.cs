@@ -116,6 +116,39 @@ public class TestesDaComunicacao
     }
 
     [Fact]
+    public void PalavrasEAmostrasAtravessamAFronteira()
+    {
+        using var motor = new MotorVocal();
+        Assert.Throws<ErroDoMotorException>(() => motor.CadastrarPalavra(1, "casa"));
+        motor.CarregarModelo(Path.Combine(AppContext.BaseDirectory, "modelos", "pt-br.vzf"));
+        motor.CadastrarPalavra(1, "casa, caza");
+        Assert.Throws<ErroDoMotorException>(() => motor.CadastrarPalavra(2, "123"));
+        Assert.Throws<ErroDoMotorException>(() => motor.CadastrarPalavra(2, "gato", new float[7]));
+
+        // Harmônicos de 140 Hz com silêncio em volta: o detector aceita como voz.
+        var audio = new float[24000];
+        for (var i = 8000; i < 16000; i++)
+            for (var h = 1; h < 20; h++) audio[i] += (float)(0.1 * Math.Sin(2 * Math.PI * 140 * h * i / 16000) / h);
+        motor.Gravar(true);
+        motor.Alimentar(audio);
+        motor.Processar();
+        motor.Gravar(false);
+        var gravado = motor.LerGravacao();
+        Assert.InRange(gravado.Length, 23000, 24000);
+
+        var avaliacao = motor.Avaliar(gravado, false);
+        Assert.Equal(ProblemaDaGravacao.Nenhum, avaliacao.Problemas);
+        Assert.InRange(avaliacao.DuracaoMs, 450, 600);
+        motor.CadastrarPalavra(2, "gato", avaliacao.Amostra!, avaliacao.Amostra!);
+        motor.Adaptar([("a", avaliacao.Amostra!)]);
+        motor.Adaptar([]);
+        motor.RemoverPalavra(2);
+        Assert.Empty(motor.LerPalavras());
+        Assert.Null(motor.Avaliar(new float[16000], true).Amostra);
+        Assert.Equal(ProblemaDaGravacao.SemVoz, motor.Avaliar(new float[16000], true).Problemas);
+    }
+
+    [Fact]
     public void DestinoComErroNaoParaOsOutros()
     {
         var bom = new Destino(false);

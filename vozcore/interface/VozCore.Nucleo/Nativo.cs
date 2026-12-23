@@ -63,6 +63,26 @@ internal struct FonemaNativo
 }
 
 [StructLayout(LayoutKind.Sequential)]
+internal struct PalavraNativa
+{
+    public ulong Inicio;
+    public uint Id;
+    public uint DuracaoMs;
+    public float Confianca;
+    public uint Segunda;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct QualidadeNativa
+{
+    public uint Problemas;
+    public uint InicioMs;
+    public uint DuracaoMs;
+    public float VozDbfs;
+    public float AcimaDoRuidoDb;
+}
+
+[StructLayout(LayoutKind.Sequential)]
 internal unsafe struct MicrofoneNativo
 {
     public fixed byte Id[256];
@@ -96,7 +116,7 @@ internal sealed class IdentificadorMotor : SafeHandleZeroOrMinusOneIsInvalid
 /// <summary>Espelho exato de motor/include/vozcore/vozcore.h.</summary>
 internal static partial class Nativo
 {
-    public const uint VersaoAbi = 4;
+    public const uint VersaoAbi = 5;
     private const string Biblioteca = "vozcore_motor";
 
     [LibraryImport(Biblioteca)]
@@ -156,6 +176,37 @@ internal static partial class Nativo
 
     [LibraryImport(Biblioteca)]
     public static partial Status vz_definir_confianca_minima(IdentificadorMotor motor, float minima);
+
+    [LibraryImport(Biblioteca, StringMarshalling = StringMarshalling.Utf8)]
+    public static partial Status vz_cadastrar_palavra(
+        IdentificadorMotor motor, uint id, string pronuncia, ReadOnlySpan<float> amostras, ReadOnlySpan<uint> tamanhos,
+        uint quantidade);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vz_remover_palavra(IdentificadorMotor motor, uint id);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vz_definir_confianca_das_palavras(IdentificadorMotor motor, float minima);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vz_ler_palavras(
+        IdentificadorMotor motor, Span<PalavraNativa> saida, uint maximo, out uint lidos);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vz_gravar(IdentificadorMotor motor, uint ligar);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vz_ler_gravacao(IdentificadorMotor motor, Span<float> saida, uint maximo, out uint lidos);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vz_avaliar_gravacao(
+        IdentificadorMotor motor, ReadOnlySpan<float> audio, uint quantidade, uint curta, out QualidadeNativa qualidade,
+        Span<float> amostra, uint maximo, out uint total);
+
+    [LibraryImport(Biblioteca, StringMarshalling = StringMarshalling.Utf8)]
+    public static partial Status vz_adaptar(
+        IdentificadorMotor motor, string[] pronuncias, ReadOnlySpan<float> amostras, ReadOnlySpan<uint> tamanhos,
+        uint quantidade);
 
     [LibraryImport(Biblioteca)]
     public static partial uint vz_total_de_fonemas();

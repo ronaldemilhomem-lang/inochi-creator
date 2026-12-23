@@ -20,7 +20,7 @@ extern "C" {
 #endif
 
 /* Aumenta sempre que uma função ou estrutura existente muda. */
-#define VZ_VERSAO_ABI 4
+#define VZ_VERSAO_ABI 5
 
 /* O motor trabalha com áudio mono a 16 kHz, em quadros de 10 ms. */
 #define VZ_TAXA_INTERNA 16000
@@ -105,6 +105,32 @@ typedef struct vz_fonema {
     uint32_t rejeitado;       /* 1 quando a confiança ficou abaixo do mínimo */
 } vz_fonema;
 
+/* Uma palavra ou sílaba cadastrada que foi ouvida. */
+typedef struct vz_palavra {
+    uint64_t inicio;     /* número do quadro */
+    uint32_t id;         /* o que foi dado em vz_cadastrar_palavra */
+    uint32_t duracao_ms;
+    float confianca;     /* de 0 a 1 */
+    uint32_t segunda;    /* outra palavra parecida que disputou o trecho; 0 se não houve */
+} vz_palavra;
+
+typedef enum vz_problema {
+    VZ_GRAVACAO_SEM_VOZ = 1,
+    VZ_GRAVACAO_CURTA = 2,
+    VZ_GRAVACAO_LONGA = 4,
+    VZ_GRAVACAO_COM_RUIDO = 8,   /* voz a menos de 15 dB do fundo */
+    VZ_GRAVACAO_SATURADA = 16,
+    VZ_GRAVACAO_CORTADA = 32     /* a voz encosta no começo ou no fim */
+} vz_problema;
+
+typedef struct vz_qualidade {
+    uint32_t problemas;    /* soma de valores de vz_problema; 0 quando serve */
+    uint32_t inicio_ms;    /* trecho com voz */
+    uint32_t duracao_ms;
+    float voz_dbfs;
+    float acima_do_ruido_db;
+} vz_qualidade;
+
 typedef enum vz_filtro {
     VZ_FILTRO_DESLIGADO = 0,
     VZ_FILTRO_GRAVES = 1, /* corta abaixo de 60 Hz; não muda a voz */
@@ -179,6 +205,39 @@ VZ_API const char* vz_classe_do_fonema(uint32_t codigo);  /* em português, UTF-
 /* Escreve como uma palavra em português costuma soar: "chá" vira "ʃ a". */
 VZ_API vz_status vz_pronunciar(const char* palavra, char* saida, uint32_t tamanho);
 
+/* --- Palavras e sílabas cadastradas ---
+ *
+ * Uma pronúncia é escrita em português comum; formas diferentes são separadas
+ * por vírgula ("você, ocê"). Um fonema direto vai entre barras ("/ʃ/").
+ *
+ * Uma amostra é o resultado de vz_avaliar_gravacao: números que descrevem o som,
+ * de tamanho variável, dos quais não dá para reconstruir a voz com fidelidade. */
+
+/* `amostras` traz todas em sequência; `tamanhos`, quantos números há em cada. Pode ser
+ * chamada com a captura ligada. Repetir o id substitui a palavra. */
+VZ_API vz_status vz_cadastrar_palavra(vz_motor* motor, uint32_t id, const char* pronuncia,
+                                      const float* amostras, const uint32_t* tamanhos,
+                                      uint32_t quantidade);
+VZ_API vz_status vz_remover_palavra(vz_motor* motor, uint32_t id);
+/* Abaixo dela a palavra não é informada. O padrão é 0,7. */
+VZ_API vz_status vz_definir_confianca_das_palavras(vz_motor* motor, float minima);
+
+/* --- Treinamento com a voz da pessoa --- */
+
+/* Liga ou desliga uma cópia do áudio a 16 kHz, só em memória, para gravar uma
+ * amostra. Começa desligada; ligar de novo descarta o que sobrou. */
+VZ_API vz_status vz_gravar(vz_motor* motor, uint32_t ligar);
+VZ_API vz_status vz_ler_gravacao(vz_motor* motor, float* saida, uint32_t maximo, uint32_t* lidos);
+/* Confere uma gravação a 16 kHz e extrai a amostra. `curta` é 1 para um som ou uma
+ * sílaba. Quando há problema, devolve VZ_OK e `total` igual a 0. */
+VZ_API vz_status vz_avaliar_gravacao(vz_motor* motor, const float* audio, uint32_t quantidade,
+                                     uint32_t curta, vz_qualidade* qualidade, float* amostra,
+                                     uint32_t maximo, uint32_t* total);
+/* Refaz a adaptação do modelo com todos os exemplos dados, sempre a partir do
+ * modelo original. Leva frações de segundo. Quantidade 0 volta ao original. */
+VZ_API vz_status vz_adaptar(vz_motor* motor, const char* const* pronuncias, const float* amostras,
+                            const uint32_t* tamanhos, uint32_t quantidade);
+
 /* --- Resultados, sempre lidos por uma única thread --- */
 
 /* Retira os quadros prontos, do mais antigo ao mais novo. A fila guarda cerca
@@ -187,6 +246,8 @@ VZ_API vz_status vz_ler_quadros(vz_motor* motor, vz_quadro* saida, uint32_t maxi
                                 uint32_t* lidos);
 VZ_API vz_status vz_ler_fonemas(vz_motor* motor, vz_fonema* saida, uint32_t maximo,
                                 uint32_t* lidos);
+VZ_API vz_status vz_ler_palavras(vz_motor* motor, vz_palavra* saida, uint32_t maximo,
+                                 uint32_t* lidos);
 VZ_API uint64_t vz_amostras_descartadas(const vz_motor* motor); /* a 16 kHz */
 VZ_API uint64_t vz_quadros_descartados(const vz_motor* motor);
 

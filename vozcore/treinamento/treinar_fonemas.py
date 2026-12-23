@@ -60,9 +60,10 @@ def emendar(x):
 
 def grafo(palavras):
     """Rede de estados com todas as formas de dizer a frase e silêncio opcional."""
-    estado, antes = [], []
+    estado, antes, dono = [], [], []
 
-    def fonema(f, entradas):
+    def fonema(f, entradas, palavra=-1):
+        dono.extend([palavra] * 3)
         for k in range(3):
             i = len(estado)
             estado.append(3 * f + k)
@@ -70,19 +71,19 @@ def grafo(palavras):
         return i
 
     saidas = [fonema(0, [-1]), -1]  # -1 é o começo da frase
-    for palavra in palavras:
+    for indice, palavra in enumerate(palavras):
         for posicao in palavra:
             novas = []
             for forma in posicao:
                 e = list(saidas)
                 for f in forma:
-                    e = [fonema(f, e)]
+                    e = [fonema(f, e, indice)]
                 novas += e
             saidas = sorted(set(novas))
         saidas = saidas + [fonema(0, list(saidas))]
     largura = max(map(len, antes))
     matriz = np.array([a + [a[0]] * (largura - len(a)) for a in antes])
-    return np.array(estado), matriz, saidas
+    return np.array(estado), matriz, saidas, np.array(dono)
 
 
 @numba.njit(nogil=True, cache=True)
@@ -118,7 +119,7 @@ def _viterbi(obs, antes, finais):
 
 
 def alinhar(logs, rede):
-    estado, antes, saidas = rede
+    estado, antes, saidas, _ = rede
     caminho = _viterbi(logs[:, estado].astype(np.float64), antes, np.array(saidas))
     return None if caminho[0] < 0 else caminho
 
@@ -287,16 +288,26 @@ def main():
         # Alinhamento de referência das pessoas que o treino não viu.
         for f in frases:
             f["final"] = f["emenda"] @ A.T - b
-        list(fila.map(lambda f: f.update(rotulo=(lambda c: None if c is None else f["rede"][0][c])(
-            alinhar(modelo.logs(f["final"]), f["rede"]))), frases))
-    salvar(a.modelo, modelo, A, b, prior, transicao, fica, np.array([1.0, 0.0]))
+
+        def rotular(f):
+            c = alinhar(modelo.logs(f["final"]), f["rede"])
+            f["rotulo"] = None if c is None else f["rede"][0][c]
+            f["dono"] = None if c is None else f["rede"][3][c]
+        list(fila.map(rotular, frases))
+    # Confiança: dois números dos fonemas e seis das palavras, ajustados depois pelos
+    # programas de validação, e dois da comparação com amostras (DTW). Estes vieram
+    # de 222 pares da mesma palavra dita pela mesma pessoa contra 10.878 diferentes.
+    # Os oito seguintes repetem os das palavras, para quando são ditas sozinhas.
+    salvar(a.modelo, modelo, A, b, prior, transicao, fica,
+           np.array([1.0, 0.0, 0.0, 0.05, 1.0, 0.0, 0.0, 0.0, 8.87, -7.01] + [0.0, 0.05, 1.0, 0.0, 0.0, 0.0, 8.87, -7.01]))
     if a.rotulos:
         with open(a.rotulos, "w", encoding="utf-8") as s:
             for f in frases:
                 if f["rotulo"] is None:
                     continue
                 grupo = "teste" if f["pessoa"] in TESTE else "calibracao" if f["pessoa"] in CALIBRACAO else "treino"
-                s.write(json.dumps({"arquivo": f["arquivo"], "grupo": grupo, "estados": f["rotulo"].tolist()}) + "\n")
+                s.write(json.dumps({"arquivo": f["arquivo"], "grupo": grupo, "estados": f["rotulo"].tolist(),
+                                    "palavra": f["dono"].tolist()}) + "\n")
     certos = [np.mean(modelo.logs(f["final"]).argmax(1) // 3 == f["rotulo"] // 3) for f in frases
               if f["pessoa"] in TESTE and f["rotulo"] is not None]
     # Sons recortados: os limites já são conhecidos, só falta dizer qual é o som.
