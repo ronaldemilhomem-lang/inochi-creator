@@ -8,6 +8,8 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using VozCore.Nucleo;
 
+[assembly: System.Runtime.Versioning.SupportedOSPlatform("windows")]
+
 if (args.Length < 2 || !OperatingSystem.IsWindows())
 {
     Console.Error.WriteLine("Uso, só no Windows: VozCore.ProvaDoMicrofone <frase.wav> <minutos> [--desligar]");
