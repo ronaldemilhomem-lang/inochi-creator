@@ -63,6 +63,10 @@ static immutable MenuItem[] INC_MENU_ITEMS = [
     MenuItem("editar.selecionar_tudo", N_("Select All"), "Ctrl+A"),
     MenuItem("editar.limpar_selecao", N_("Clear Selection"), "Escape"),
 
+    MenuItem("ver.espaco_modelagem", N_("Modeling"), "Ctrl+1"),
+    MenuItem("ver.espaco_rig", N_("Rigging"), "Ctrl+2"),
+    MenuItem("ver.espaco_animacao", N_("Animation"), "Ctrl+3"),
+    MenuItem("ver.espaco_ao_vivo", N_("Live"), "Ctrl+4"),
     MenuItem("ver.paineis", N_("Panels")),
     MenuItem("ver.resetar_layout", N_("Reset Layout")),
     MenuItem("ver.enquadrar", N_("Frame Model"), "F"),

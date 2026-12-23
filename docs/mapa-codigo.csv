@@ -1,8 +1,8 @@
 funcao,etapa,arquivo,simbolo,linha,sha256,decisao
 Entrada e laço principal,A01,source/app.d,main,52,f25086b7388b4bb4dea42ed6f12dcaec6c6eedb1c29e1ad58199cdb84d71a4fe,preservar e avaliar extensao
 Atualização de animação e física,A01,source/app.d,incUpdate,136,f25086b7388b4bb4dea42ed6f12dcaec6c6eedb1c29e1ad58199cdb84d71a4fe,preservar e avaliar extensao
-Janela SDL2 e contexto OpenGL,B04,source/creator/core/package.d,incOpenWindow,197,75e86a5c05ed4127588c6433f0523fa7c07a0977b6dc60117f1e355f882d21ae,preservar e avaliar extensao
-Docking e layout original,B03,source/creator/core/package.d,incSetDefaultLayout,661,75e86a5c05ed4127588c6433f0523fa7c07a0977b6dc60117f1e355f882d21ae,preservar e avaliar extensao
+Janela SDL2 e contexto OpenGL,B04,source/creator/core/package.d,incOpenWindow,197,c90445db103d54c858a057a15329f77d104a590d441043f8a22591af6da9f5d2,preservar e avaliar extensao
+Docking e layout original,B03,source/creator/core/package.d,incSetDefaultLayout,661,c90445db103d54c858a057a15329f77d104a590d441043f8a22591af6da9f5d2,preservar e avaliar extensao
 Desfazer/refazer,B05,source/creator/core/actionstack.d,incActionPush,39,0046faf9726442e9e40d2e53eff34b6d9d051c52ea7325f45fecb3dacb934d6f,preservar e avaliar extensao
 Desfazer/refazer,B05,source/creator/core/actionstack.d,incActionUndo,66,0046faf9726442e9e40d2e53eff34b6d9d051c52ea7325f45fecb3dacb934d6f,preservar e avaliar extensao
 Projeto e estado editor,B06,source/creator/package.d,Project,39,ec21c8df19cbcc2d82656cc1088bb6838766ad4e9c0d1517ccff9dfe34eb2e09,preservar e avaliar extensao

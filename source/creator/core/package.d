@@ -608,6 +608,9 @@ void incFinishFileDrag() {
 }
 
 void incBeginLoopNoEv() {
+    import creator.core.workspace : incWorkspaceBeforeFrame, incWorkspaceBuildLayout;
+    incWorkspaceBeforeFrame();
+
     // Start the Dear ImGui frame
     incGLBackendNewFrame();
     ImGui_ImplSDL2_NewFrame();
@@ -638,10 +641,7 @@ void incBeginLoopNoEv() {
 
     // Add docking space
     viewportDock = igDockSpaceOverViewport(null, ImGuiDockNodeFlags.NoDockingInCentralNode, null);
-    if (!incSettingsCanGet("firstrun_complete")) {
-        incSetDefaultLayout();
-        incSettingsSet("firstrun_complete", true);
-    }
+    incWorkspaceBuildLayout(viewportDock);
 
     // HACK: ImGui Crashes if a popup is rendered on the first frame, let's avoid that.
     if (firstFrame) firstFrame = false;
@@ -659,35 +659,8 @@ void incBeginLoopNoEv() {
 }
 
 void incSetDefaultLayout() {
-    import creator.panels;
-    
-    igDockBuilderRemoveNodeChildNodes(viewportDock);
-    ImGuiID 
-        dockMainID, dockIDNodes, dockIDInspector, dockIDHistory, dockIDParams,
-        dockIDToolSettings, dockIDLoggerAndTextureSlots, dockIDTimeline, dockIDAnimList;
-
-    dockMainID = viewportDock;
-    dockIDAnimList = igDockBuilderSplitNode(dockMainID, ImGuiDir.Left, 0.10f, null, &dockMainID);
-    dockIDNodes = igDockBuilderSplitNode(dockMainID, ImGuiDir.Left, 0.10f, null, &dockMainID);
-    dockIDInspector = igDockBuilderSplitNode(dockIDNodes, ImGuiDir.Down, 0.60f, null, &dockIDNodes);
-    dockIDToolSettings = igDockBuilderSplitNode(dockMainID, ImGuiDir.Right, 0.10f, null, &dockMainID);
-    dockIDHistory = igDockBuilderSplitNode(dockIDToolSettings, ImGuiDir.Down, 0.50f, null, &dockIDToolSettings);
-    dockIDTimeline = igDockBuilderSplitNode(dockMainID, ImGuiDir.Down, 0.15f, null, &dockMainID);
-    dockIDParams = igDockBuilderSplitNode(dockMainID, ImGuiDir.Left, 0.15f, null, &dockMainID);
-
-    igDockBuilderDockWindow("###Nodes", dockIDNodes);
-    igDockBuilderDockWindow("###Inspector", dockIDInspector);
-    igDockBuilderDockWindow("###Tool Settings", dockIDToolSettings);
-    igDockBuilderDockWindow("###History", dockIDHistory);
-    igDockBuilderDockWindow("###Scene", dockIDHistory);
-    debug(InExperimental) igDockBuilderDockWindow("###Tracking", dockIDHistory);
-    igDockBuilderDockWindow("###Timeline", dockIDTimeline);
-    igDockBuilderDockWindow("###Animation List", dockIDAnimList);
-    igDockBuilderDockWindow("###Logger", dockIDTimeline);
-    igDockBuilderDockWindow("###Parameters", dockIDParams);
-    igDockBuilderDockWindow("###Texture Slots", dockIDLoggerAndTextureSlots);
-
-    igDockBuilderFinish(viewportDock);
+    import creator.core.workspace : incWorkspaceReset;
+    incWorkspaceReset();
 }
 
 /**

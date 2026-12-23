@@ -3036,3 +3036,27 @@ msgstr ""
 #: source/creator/widgets/menuitems.d
 msgid "Right Arrow"
 msgstr ""
+
+#: source/creator/widgets/mainmenu.d
+msgid "Workspace"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Modeling"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Rigging"
+msgstr ""
+
+#: source/creator/widgets/menuitems.d
+msgid "Live"
+msgstr ""
+
+#: source/creator/panels/scene.d
+msgid "Scene Light Color"
+msgstr ""
+
+#: source/creator/panels/scene.d
+msgid "Light Direction"
+msgstr ""

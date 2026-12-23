@@ -3053,3 +3053,27 @@ msgstr "Seta para a Esquerda"
 #: source/creator/widgets/menuitems.d
 msgid "Right Arrow"
 msgstr "Seta para a Direita"
+
+#: source/creator/widgets/mainmenu.d
+msgid "Workspace"
+msgstr "Área de Trabalho"
+
+#: source/creator/widgets/menuitems.d
+msgid "Modeling"
+msgstr "Modelagem"
+
+#: source/creator/widgets/menuitems.d
+msgid "Rigging"
+msgstr "Rig"
+
+#: source/creator/widgets/menuitems.d
+msgid "Live"
+msgstr "Ao Vivo"
+
+#: source/creator/panels/scene.d
+msgid "Scene Light Color"
+msgstr "Cor da Luz da Cena"
+
+#: source/creator/panels/scene.d
+msgid "Light Direction"
+msgstr "Direção da Luz"

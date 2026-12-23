@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""B03/B04 (rascunho): confere os layouts dos quatro espaços de trabalho (docs/ui/layouts.json) e desenha a prévia.
+"""B03/B04: confere os layouts dos quatro espaços de trabalho (docs/ui/layouts.json) e desenha a prévia.
 
 Regras:
 - os quatro espaços da U04: Modelagem, Rig, Animação, Ao vivo;
@@ -11,12 +11,15 @@ Regras:
 - "Restaurar layout" é determinístico: o retângulo de cada painel é função só do JSON e do tamanho
   da janela (`retangulos`), que é o que a implementação vai seguir e o teste da automação comparar.
 
+- o editor (INC_WORKSPACES em source/creator/core/workspace.d) tem os mesmos espaços e árvores.
+
 Uso: python tools/b03_layouts.py check | previa <saida.png>
 SPDX-License-Identifier: BSD-2-Clause
 """
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 from pathlib import Path
 import re
@@ -25,6 +28,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 LAYOUTS = ROOT / "docs/ui/layouts.json"
 ESPACOS = ["modelagem", "rig", "animacao", "ao_vivo"]
+EDITOR = "source/creator/core/workspace.d"
+LADOS = {"Left": "esquerda", "Right": "direita", "Down": "baixo"}
 EDICAO = ["modelagem", "rig", "animacao"]
 
 
@@ -33,6 +38,24 @@ def paineis_do_editor(raiz: Path = ROOT) -> set[str]:
     for f in (raiz / "source/creator/panels").glob("*.d"):
         ids |= set(re.findall(r'super\("([^"]+)",\s*_\(', f.read_text(encoding="utf-8")))
     return ids
+
+
+def arvores_do_editor(raiz: Path = ROOT) -> dict[str, dict]:
+    """INC_WORKSPACES no formato do JSON; split(...) e tabs(...) também são expressões válidas em Python."""
+    texto = (raiz / EDITOR).read_text(encoding="utf-8")
+    tabela = texto.split("INC_WORKSPACES = [", 1)[1].split("\n];", 1)[0]
+
+    def ler(no: ast.expr) -> dict:
+        if no.func.id == "tabs":
+            return {"paineis": [a.value for a in no.args]}
+        lado, fracao, a, resto = no.args
+        return {"divide": LADOS[lado.id], "fracao": fracao.value, "a": ler(a), "resto": ler(resto)}
+
+    out = {}
+    for item in tabela.split("immutable(WorkspaceInfo)")[1:]:
+        nome, _, arvore = ast.parse(item.strip().rstrip(","), mode="eval").body.elts
+        out[nome.value] = ler(arvore)
+    return out
 
 
 def retangulos(arv: dict, x=0.0, y=0.0, w=1.0, h=1.0, out=None) -> dict[str, tuple]:
@@ -73,8 +96,13 @@ def conferir(doc: dict, raiz: Path = ROOT) -> list[str]:
     registrados = paineis_do_editor(raiz)
     if sorted(doc.get("espacos", {})) != sorted(ESPACOS):
         return [f"espaços têm de ser {ESPACOS}"]
+    editor = arvores_do_editor(raiz)
+    if list(editor) != ESPACOS:
+        erros.append(f"{EDITOR} tem os espaços {list(editor)}")
     for nome in ESPACOS:
         e = doc["espacos"][nome]
+        if editor.get(nome) != e["arvore"]:
+            erros.append(f"{nome}: a árvore do editor é diferente da do mapa")
         erros += _arvore_ok(e["arvore"], nome)
         lista = _encaixados(e["arvore"]) + list(e.get("ocultos", []))
         repetidos = sorted({p for p in lista if lista.count(p) > 1})
