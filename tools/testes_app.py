@@ -664,6 +664,7 @@ def janela(ensaio: bool, oficiais: list[Path]) -> int:
                     self.editor.wait(timeout=20)
                 proximo()
             if os.name == "nt":
+                os.environ["GALLIUM_DRIVER"] = "llvmpipe"   # sem isso o Mesa do runner tenta a placa que não existe
                 self.ir("editor")
                 self.abrir_editor()
                 self.after(25000, fechar_editor)
@@ -703,6 +704,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ensaio", action="store_true", help="só no CI")
     ap.add_argument("--modelo-oficial", type=Path, action="append", default=[], help="só no CI: Aka/Midori locais")
     a = ap.parse_args(argv)
+    if not str(AQUI).isascii():
+        # o MediaPipe da P19 não abre arquivo em pasta com acento ("Área de Trabalho" do OneDrive, por exemplo)
+        texto = "O caminho desta pasta tem acento, e um dos testes não funciona assim. Mova a pasta inteira para C:\\testes e abra de novo."
+        if a.ensaio:
+            print(texto)
+        else:
+            aviso(texto)
+        return 3
     try:
         import tkinter  # noqa: F401
     except ImportError:

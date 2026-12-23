@@ -1,0 +1,52 @@
+name: InochiVTuber - programa de testes do dono
+# Remonta o pacote de testes com os programas ja compilados e validados por um run da fundacao
+# (docs/testes-dono/build.json), sem compilar de novo: serve quando so muda a janela ou o roteiro.
+on:
+  push:
+    branches: [claude/teste-pr33-pr34]
+    paths: [docs/testes-dono/**, tools/testes_*, .github/workflows/testes-dono.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: testes-dono-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pacote:
+    name: Pacote de testes do dono (Windows)
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1,
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+      - name: Baixar os programas do run da fundacao
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $b = Get-Content docs/testes-dono/build.json | ConvertFrom-Json
+          foreach ($k in 'teste', 'p19', 'q13') {
+            gh run download $b.run -R $env:GITHUB_REPOSITORY -n "InochiVTuber-$k-$($b.commit)" -D "artifacts/$k"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Montar e ensaiar
+        shell: pwsh
+        run: |
+          $b = Get-Content docs/testes-dono/build.json | ConvertFrom-Json
+          $t = 'artifacts/testes-dono/InochiVTuber-testes'
+          python tools/testes_dono.py montar --editor artifacts/teste/InochiVTuber-referencia --p19 artifacts/p19/InochiVTuber-p19 `
+            --q13 artifacts/q13/InochiVTuber-q13 --commit $b.commit --saida $t
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./tools/testes_ensaio.ps1 $t
+          exit $LASTEXITCODE
+      - name: Pacote unico (artefato de 7 dias, uso interno)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2,
+        with:
+          name: InochiVTuber-testes-${{ github.sha }}
+          path: artifacts/testes-dono
+          retention-days: 7
+          if-no-files-found: error

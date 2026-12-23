@@ -8,7 +8,7 @@ Este pacote é só para os seus testes. Não passe para outras pessoas.
 
 ## Como abrir
 
-1. Clique no arquivo baixado com o botão direito e escolha **Extrair Tudo**. Use uma pasta nova e curta, como `C:\testes`. Não rode nada de dentro do zip.
+1. Clique no arquivo baixado com o botão direito e escolha **Extrair Tudo**. Use uma pasta nova e curta, como `C:\testes`. O caminho não pode ter acento, então não use a Área de Trabalho. Não rode nada de dentro do zip.
 2. Ligue o notebook na tomada.
 3. Dê dois cliques em `ABRIR-TESTES.cmd`.
 4. Se o Windows avisar que não conhece o programa, clique em **Mais informações** e depois em **Executar assim mesmo**.
