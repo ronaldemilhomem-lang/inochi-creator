@@ -2,7 +2,7 @@ name: VozCore
 
 on:
   push:
-    branches: [v0_8, 'claude/**']
+    branches: [v0_8]
     paths: ['vozcore/**', '.github/workflows/vozcore.yml']
   pull_request:
     branches: [v0_8]

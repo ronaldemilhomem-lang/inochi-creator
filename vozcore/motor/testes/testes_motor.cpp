@@ -12,10 +12,6 @@
 #include <thread>
 #include <vector>
 
-#if defined(_MSC_VER)
-#pragma warning(disable : 4324)
-#endif
-
 namespace {
 
 int falhas = 0;

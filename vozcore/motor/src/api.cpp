@@ -7,10 +7,6 @@
 #include <new>
 #include <vector>
 
-#if defined(_MSC_VER)
-#pragma warning(disable : 4324) // preenchimento pedido por alignas na fila
-#endif
-
 struct vz_motor {
     explicit vz_motor(std::uint32_t taxa)
         : fila(taxa), bloco(taxa / 100) {} // fila de pelo menos 1 s; bloco de 10 ms

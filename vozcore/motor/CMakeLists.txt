@@ -30,7 +30,8 @@ add_test(NAME abi_c COMMAND abi_c)
 
 foreach(alvo vozcore testes_motor abi_c)
   if(MSVC)
-    target_compile_options(${alvo} PRIVATE /W4 /WX /permissive- /utf-8)
+    # C4324 só avisa do preenchimento que a fila pede de propósito com alignas.
+    target_compile_options(${alvo} PRIVATE /W4 /WX /wd4324 /permissive- /utf-8)
   else()
     target_compile_options(${alvo} PRIVATE -Wall -Wextra -Wpedantic -Werror)
   endif()
