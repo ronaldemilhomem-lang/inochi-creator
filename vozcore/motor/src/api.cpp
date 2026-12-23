@@ -293,6 +293,29 @@ vz_status vz_adaptar(vz_motor* motor, const char* const* pronuncias, const float
     });
 }
 
+vz_status vz_ler_adaptacao(vz_motor* motor, float* saida, uint32_t maximo, uint32_t* total) {
+    if (motor == nullptr || total == nullptr) return VZ_ARGUMENTO_INVALIDO;
+    return proteger([&] {
+        const auto medias = motor->motor.adaptacao();
+        *total = static_cast<uint32_t>(medias.size());
+        if (medias.empty()) return VZ_SEM_DADOS;
+        if (saida == nullptr) return VZ_OK;
+        if (maximo < medias.size()) return VZ_ARGUMENTO_INVALIDO;
+        std::copy(medias.begin(), medias.end(), saida);
+        return VZ_OK;
+    });
+}
+
+vz_status vz_usar_adaptacao(vz_motor* motor, const float* dados, uint32_t quantidade) {
+    if (motor == nullptr || dados == nullptr ||
+        !std::all_of(dados, dados + quantidade, [](float v) { return std::isfinite(v); }))
+        return VZ_ARGUMENTO_INVALIDO;
+    return proteger([&] {
+        if (!motor->motor.modelo()) return VZ_SEM_DADOS;
+        return motor->motor.usar_adaptacao({dados, quantidade}) ? VZ_OK : VZ_ARGUMENTO_INVALIDO;
+    });
+}
+
 vz_status vz_ler_fonemas(vz_motor* motor, vz_fonema* saida, uint32_t maximo, uint32_t* lidos) {
     if (lidos != nullptr) *lidos = 0;
     if (motor == nullptr || lidos == nullptr || (saida == nullptr && maximo != 0)) return VZ_ARGUMENTO_INVALIDO;

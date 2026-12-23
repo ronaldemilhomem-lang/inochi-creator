@@ -62,6 +62,8 @@ target_link_libraries(fonemas_wav PRIVATE processamento)
 # --- Procura palavras cadastradas em arquivos WAV, para validar ---
 add_executable(palavras_wav ferramentas/palavras_wav.cpp)
 target_link_libraries(palavras_wav PRIVATE processamento)
+add_executable(gravacoes_wav ferramentas/gravacoes_wav.cpp)
+target_link_libraries(gravacoes_wav PRIVATE processamento)
 
 # --- Testes ---
 enable_testing()
@@ -79,7 +81,7 @@ add_executable(abi_c testes/abi_c.c)
 target_link_libraries(abi_c PRIVATE vozcore)
 add_test(NAME abi_c COMMAND abi_c)
 
-foreach(alvo processamento vozcore quadros_wav dados_treino fonemas_wav palavras_wav testes_motor testes_api abi_c)
+foreach(alvo processamento vozcore quadros_wav dados_treino fonemas_wav palavras_wav gravacoes_wav testes_motor testes_api abi_c)
   if(MSVC)
     # C4324 só avisa do preenchimento que a fila pede de propósito com alignas.
     target_compile_options(${alvo} PRIVATE /W4 /WX /wd4324 /permissive- /utf-8)

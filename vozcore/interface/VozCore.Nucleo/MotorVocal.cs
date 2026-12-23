@@ -261,6 +261,19 @@ public sealed class MotorVocal : IDisposable
         Conferir(Nativo.vz_adaptar(_motor, [.. exemplos.Select(e => e.Pronuncia)], dados, tamanhos, (uint)tamanhos.Length));
     }
 
+    /// <summary>O modelo como está agora, para guardar e devolver com <see cref="UsarAdaptacao"/>.</summary>
+    public float[] LerAdaptacao()
+    {
+        Conferir(Nativo.vz_ler_adaptacao(_motor, [], 0, out var total));
+        var saida = new float[total];
+        Conferir(Nativo.vz_ler_adaptacao(_motor, saida, total, out _));
+        return saida;
+    }
+
+    /// <summary>Só vale para o mesmo arquivo de modelo.</summary>
+    public void UsarAdaptacao(ReadOnlySpan<float> dados) =>
+        Conferir(Nativo.vz_usar_adaptacao(_motor, dados, (uint)dados.Length));
+
     private static (float[] Dados, uint[] Tamanhos) Juntar(IReadOnlyCollection<float[]> amostras) =>
         ([.. amostras.SelectMany(a => a)], [.. amostras.Select(a => (uint)a.Length)]);
 

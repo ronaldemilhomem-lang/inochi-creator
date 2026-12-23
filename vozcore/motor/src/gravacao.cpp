@@ -82,22 +82,30 @@ vz_qualidade avaliar_gravacao(std::shared_ptr<const ModeloFonetico> modelo, std:
     niveis.resize(total);
     falas.resize(total);
 
-    const auto primeira = std::find(falas.begin(), falas.end(), true);
-    if (primeira == falas.end()) {
+    // O trecho é o que cerca o quadro de voz mais alto. Um estalo longe dele fica de fora.
+    std::size_t inicio = total;
+    for (std::size_t t = 0; t < total; ++t)
+        if (falas[t] && (inicio == total || niveis[t] > niveis[inicio])) inicio = t;
+    if (inicio == total) {
         q.problemas |= VZ_GRAVACAO_SEM_VOZ;
         return q;
     }
-    auto inicio = static_cast<std::size_t>(primeira - falas.begin());
-    auto fim = total - static_cast<std::size_t>(std::find(falas.rbegin(), falas.rend(), true) - falas.rbegin());
+    constexpr std::size_t pausa = 15; // quadros sem voz que ainda são da mesma palavra
+    std::size_t fim = inicio + 1;
+    for (std::size_t t = fim; t < total && t < fim + pausa; ++t)
+        if (falas[t]) fim = t + 1;
+    for (std::size_t t = inicio; t > 0 && t + pausa > inicio; --t)
+        if (falas[t - 1]) inicio = t - 1;
     std::vector<float> com;
     std::vector<float> sem;
     for (std::size_t t = 0; t < total; ++t) (t >= inicio && t < fim ? com : sem).push_back(niveis[t]);
     q.voz_dbfs = percentil(com, 0.8);
     // O detector demora 30 ms para abrir e 80 ms para fechar; aqui o trecho é
-    // ajustado pelo nível, em até 20 dB abaixo da voz.
-    while (inicio > 0 && niveis[inicio - 1] > q.voz_dbfs - 20) --inicio;
-    while (fim > inicio + 1 && niveis[fim - 1] < q.voz_dbfs - 25) --fim;
-    q.acima_do_ruido_db = sem.empty() ? 0 : q.voz_dbfs - percentil(sem, 0.5);
+    // ajustado pelo nível, até perto do fundo.
+    const float fundo = sem.empty() ? q.voz_dbfs : percentil(sem, 0.5);
+    while (inicio > 0 && niveis[inicio - 1] > std::max(q.voz_dbfs - 20, fundo + 6)) --inicio;
+    while (fim > inicio + 1 && niveis[fim - 1] < std::max(q.voz_dbfs - 25, fundo + 3)) --fim;
+    q.acima_do_ruido_db = q.voz_dbfs - fundo;
     q.inicio_ms = static_cast<std::uint32_t>(inicio * 10);
     q.duracao_ms = static_cast<std::uint32_t>((fim - inicio) * 10);
 

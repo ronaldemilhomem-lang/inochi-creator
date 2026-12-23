@@ -237,6 +237,10 @@ VZ_API vz_status vz_avaliar_gravacao(vz_motor* motor, const float* audio, uint32
  * modelo original. Leva frações de segundo. Quantidade 0 volta ao original. */
 VZ_API vz_status vz_adaptar(vz_motor* motor, const char* const* pronuncias, const float* amostras,
                             const uint32_t* tamanhos, uint32_t quantidade);
+/* O modelo adaptado, para guardar e usar de novo sem repetir a conta. Só vale com o
+ * mesmo arquivo de modelo. Com `saida` nula, só informa o tamanho em `total`. */
+VZ_API vz_status vz_ler_adaptacao(vz_motor* motor, float* saida, uint32_t maximo, uint32_t* total);
+VZ_API vz_status vz_usar_adaptacao(vz_motor* motor, const float* dados, uint32_t quantidade);
 
 /* --- Resultados, sempre lidos por uma única thread --- */
 

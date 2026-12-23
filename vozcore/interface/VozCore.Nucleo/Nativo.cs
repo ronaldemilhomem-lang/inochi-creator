@@ -209,6 +209,14 @@ internal static partial class Nativo
         uint quantidade);
 
     [LibraryImport(Biblioteca)]
+    public static partial Status vz_ler_adaptacao(
+        IdentificadorMotor motor, Span<float> saida, uint maximo, out uint total);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vz_usar_adaptacao(
+        IdentificadorMotor motor, ReadOnlySpan<float> dados, uint quantidade);
+
+    [LibraryImport(Biblioteca)]
     public static partial uint vz_total_de_fonemas();
 
     [LibraryImport(Biblioteca)]

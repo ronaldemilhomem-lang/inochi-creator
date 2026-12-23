@@ -99,7 +99,7 @@ void Motor::usar_modelo(std::shared_ptr<const ModeloFonetico> modelo) {
     Reconhecedor r(modelo);
     Vocabulario v(modelo);
     const std::lock_guard guarda(trava_);
-    original_ = std::move(modelo);
+    original_ = em_uso_ = std::move(modelo);
     reconhecedor_.emplace(std::move(r));
     vocabulario_.emplace(std::move(v));
     inicio_do_reconhecedor_ = numero_;
@@ -109,11 +109,28 @@ void Motor::usar_modelo(std::shared_ptr<const ModeloFonetico> modelo) {
 bool Motor::adaptar(std::span<const Exemplo> exemplos) {
     const auto base = modelo();
     if (!base) return false;
-    const auto novo = exemplos.empty() ? base : base->adaptar(exemplos); // a parte demorada, sem a trava
+    return trocar(base, exemplos.empty() ? base : base->adaptar(exemplos)); // a parte demorada, sem a trava
+}
+
+std::vector<float> Motor::adaptacao() const {
+    const std::lock_guard guarda(trava_);
+    return em_uso_ ? em_uso_->media : std::vector<float>{};
+}
+
+bool Motor::usar_adaptacao(std::span<const float> medias) {
+    const auto base = modelo();
+    if (!base || medias.size() != base->media.size()) return false;
+    auto novo = std::make_shared<ModeloFonetico>(*base);
+    novo->media.assign(medias.begin(), medias.end());
+    return trocar(base, std::move(novo));
+}
+
+bool Motor::trocar(const std::shared_ptr<const ModeloFonetico>& base, std::shared_ptr<const ModeloFonetico> novo) {
     const std::lock_guard guarda(trava_);
     if (original_ != base) return false;
+    em_uso_ = novo;
     reconhecedor_->trocar_modelo(novo);
-    vocabulario_->trocar_modelo(novo);
+    vocabulario_->trocar_modelo(std::move(novo));
     return true;
 }
 

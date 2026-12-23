@@ -44,7 +44,9 @@ public:
     // Estas podem ser chamadas com o processamento em andamento.
     void usar_modelo(std::shared_ptr<const ModeloFonetico> modelo);
     bool adaptar(std::span<const Exemplo> exemplos); // false sem modelo
-    std::shared_ptr<const ModeloFonetico> modelo() const;
+    std::vector<float> adaptacao() const; // as médias em uso; vazio sem modelo
+    bool usar_adaptacao(std::span<const float> medias);
+    std::shared_ptr<const ModeloFonetico> modelo() const; // o original
     bool cadastrar(std::uint32_t id, const std::string& pronuncia, const std::vector<Amostra>& amostras);
     void remover(std::uint32_t id);
     void media_atual(std::vector<float>& media, std::uint32_t& vistos) const;
@@ -67,6 +69,7 @@ public:
 
 private:
     void tratar(vz_quadro& q) noexcept;
+    bool trocar(const std::shared_ptr<const ModeloFonetico>& base, std::shared_ptr<const ModeloFonetico> novo);
     void entregar(const std::optional<FonemaOuvido>& ouvido) noexcept;
 
     Quadro bruto_{};
@@ -79,7 +82,7 @@ private:
     // Protege o reconhecimento contra trocas de modelo e de vocabulário. A thread
     // de captura nunca passa por aqui.
     mutable std::mutex trava_;
-    std::shared_ptr<const ModeloFonetico> original_;
+    std::shared_ptr<const ModeloFonetico> original_, em_uso_;
     std::optional<Reconhecedor> reconhecedor_;
     std::optional<Vocabulario> vocabulario_;
     std::uint64_t inicio_do_reconhecedor_ = 0;
