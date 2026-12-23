@@ -40,7 +40,9 @@ if (falhas > 0) return 1;
 var dados = Directory.CreateTempSubdirectory("vozcore-prova");
 using var banco = new BancoDeVoz(Path.Combine(dados.FullName, "perfis.db"), new ProtecaoDoWindows());
 using var sessao = new SessaoDeVoz(banco, Path.Combine(AppContext.BaseDirectory, "modelos", "pt-br.vzf"));
-sessao.Aplicar(new Configuracao());
+// Esta prova é da captura, não do reconhecedor: "pagamento" fica entre 0,65 e 0,84 nesta
+// frase, mesmo lida do arquivo, então o limite padrão de 0,7 a mostraria só às vezes.
+sessao.Aplicar(new Configuracao { ConfiancaDasPalavras = 0.5f });
 var perfil = banco.CriarPerfil("Prova");
 string[] esperadas = ["pagamento", "militares", "prefeitura"];
 foreach (var p in esperadas.Append("computador")) banco.CriarItem(perfil.Id, TipoDeItem.Palavra, p);

@@ -171,9 +171,9 @@ jobs:
           Get-PnpDevice -Class MEDIA, AudioEndpoint | Format-Table Status, Class, FriendlyName, InstanceId -AutoSize | Out-String -Width 200
       - name: Capturar pelo WASAPI, desligar o microfone e ligar de novo
         run: |
-          # Desliga só a entrada do cabo, como quem tira o microfone da tomada.
-          $id = (Get-PnpDevice -Class AudioEndpoint | Where-Object FriendlyName -like 'CABLE Output*').InstanceId
-          if (-not $id) { throw 'Não encontrei a entrada do cabo virtual.' }
+          # Desativa o aparelho inteiro, como quem tira um microfone USB da tomada.
+          $id = (Get-PnpDevice -Class MEDIA | Where-Object FriendlyName -like 'VB-Audio*').InstanceId
+          if (-not $id) { throw 'Não encontrei o cabo virtual.' }
           Set-Content "$env:RUNNER_TEMP\desligar.ps1" "Disable-PnpDevice -InstanceId '$id' -Confirm:`$false"
           Set-Content "$env:RUNNER_TEMP\ligar.ps1" "Enable-PnpDevice -InstanceId '$id' -Confirm:`$false"
           vozcore/interface/VozCore.ProvaDoMicrofone/bin/Release/net10.0/VozCore.ProvaDoMicrofone.exe `
