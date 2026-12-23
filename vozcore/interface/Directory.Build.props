@@ -7,7 +7,7 @@
     <NeutralLanguage>pt-BR</NeutralLanguage>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-    <ArquivoMotor Condition="'$(OS)' == 'Windows_NT'">$(MSBuildThisFileDirectory)../motor/build/Release/vozcore.dll</ArquivoMotor>
-    <ArquivoMotor Condition="'$(OS)' != 'Windows_NT'">$(MSBuildThisFileDirectory)../motor/build/libvozcore.so</ArquivoMotor>
+    <ArquivoMotor Condition="'$(OS)' == 'Windows_NT'">$(MSBuildThisFileDirectory)../motor/build/Release/vozcore_motor.dll</ArquivoMotor>
+    <ArquivoMotor Condition="'$(OS)' != 'Windows_NT'">$(MSBuildThisFileDirectory)../motor/build/libvozcore_motor.so</ArquivoMotor>
   </PropertyGroup>
 </Project>

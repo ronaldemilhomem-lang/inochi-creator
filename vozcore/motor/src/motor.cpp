@@ -1,0 +1,139 @@
+#include "motor.hpp"
+
+#include "nivel.hpp"
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <utility>
+
+namespace vozcore {
+
+std::int64_t agora_ns() noexcept {
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(
+               std::chrono::steady_clock::now().time_since_epoch())
+        .count();
+}
+
+Motor::Motor() = default;
+
+std::uint32_t Motor::processar() {
+    // O limite impede que um produtor rápido prenda esta chamada para sempre.
+    const auto limite = audio.capacidade() / amostras_por_quadro;
+    std::uint32_t feitos = 0;
+    while (feitos < limite && audio.ler(bruto_)) {
+        consumidas_ += amostras_por_quadro;
+        vz_quadro q{};
+        q.numero = numero_++;
+        q.latencia_ms = -1;
+        std::int64_t chegada = 0;
+        // Junta as marcas dos pedaços que tocam este quadro. A que termina depois
+        // dele continua na fila, porque também pertence ao próximo.
+        Marca m;
+        while (marcas.espiar(m)) {
+            if (m.tempo_ns != 0) // horário do fim deste quadro, não do fim do pedaço
+                chegada = m.tempo_ns - (static_cast<std::int64_t>(m.fim) - static_cast<std::int64_t>(consumidas_)) * 62'500;
+            if (m.saturou != 0) q.saturacao |= VZ_SATUROU_NA_ENTRADA;
+            if (m.fim > consumidas_) break;
+            q.invalidas += m.invalidas;
+            if (m.descontinuidade != 0) q.descontinuidade = 1;
+            marcas.ler({&m, 1});
+            if (m.fim == consumidas_) break;
+        }
+        tratar(q);
+        if (chegada != 0) q.latencia_ms = static_cast<float>(agora_ns() - chegada) * 1e-6F;
+        if (quadros.escrever({&q, 1}) == 0) quadros_descartados.fetch_add(1, std::memory_order_relaxed);
+        ++feitos;
+    }
+    return feitos;
+}
+
+void Motor::tratar(vz_quadro& q) noexcept {
+    const auto filtro_pedido = filtro.load(std::memory_order_relaxed);
+    if (q.descontinuidade != 0 || filtro_pedido != filtro_atual_) {
+        graves_.reiniciar();
+        redutor_.reiniciar();
+        filtro_atual_ = filtro_pedido;
+    }
+    if (q.descontinuidade != 0) voz_.reiniciar();
+
+    const float ganho = std::pow(10.0F, ganho_db.load(std::memory_order_relaxed) / 20);
+    for (float& a : bruto_) a *= ganho;
+    if (medir_nivel(bruto_).saturou && (q.saturacao & VZ_SATUROU_NA_ENTRADA) == 0)
+        q.saturacao |= VZ_SATUROU_NA_SENSIBILIDADE;
+    // O nível vem depois do corte de graves: muitos microfones têm um desvio
+    // constante que, sem isso, esconde a voz (visto em gravações reais).
+    tratado_ = bruto_;
+    if (filtro_atual_ != VZ_FILTRO_DESLIGADO) graves_.processar(tratado_);
+    const auto nivel = medir_nivel(tratado_);
+    q.rms_dbfs = nivel.rms_dbfs;
+    q.pico_dbfs = nivel.pico_dbfs;
+    voz_.definir_rigor(static_cast<int>(rigor.load(std::memory_order_relaxed)));
+    const bool ha_voz = voz_.processar(tratado_, nivel.rms_dbfs);
+    q.voz = ha_voz ? 1 : 0;
+    if (filtro_atual_ == VZ_FILTRO_RUIDO) redutor_.processar(tratado_, ha_voz);
+}
+
+Entrada::Entrada(Motor& motor, std::uint32_t taxa_hz)
+    : motor_(motor), reamostrador_(taxa_hz, taxa_interna), taxa_hz_(taxa_hz) {
+    pedaco_ = std::max<std::size_t>(1, taxa_hz / 100);
+    limpo_.resize(pedaco_);
+    convertido_.resize(reamostrador_.maximo_de_saida(pedaco_));
+}
+
+void Entrada::trocar_taxa(std::uint32_t taxa_hz) {
+    if (taxa_hz == taxa_hz_) {
+        reamostrador_.reiniciar();
+        return;
+    }
+    Entrada nova(motor_, taxa_hz);
+    reamostrador_ = std::move(nova.reamostrador_);
+    limpo_ = std::move(nova.limpo_);
+    convertido_ = std::move(nova.convertido_);
+    pedaco_ = nova.pedaco_;
+    taxa_hz_ = taxa_hz;
+}
+
+bool Entrada::escrever(std::span<const float> amostras, std::int64_t tempo_ns) noexcept {
+    bool coube = true;
+    const std::size_t total = amostras.size();
+    for (std::size_t inicio = 0; inicio < total; inicio += pedaco_) {
+        const auto parte = amostras.subspan(inicio, std::min(pedaco_, total - inicio));
+        for (std::size_t i = 0; i < parte.size(); ++i) {
+            const float a = parte[i];
+            const bool valida = std::isfinite(a);
+            limpo_[i] = valida ? a : 0.0F;
+            if (!valida) ++invalidas_;
+            // PCM de 16 bits no máximo positivo vale 0,99997.
+            else if (std::abs(a) >= 0.9999F) saturou_ = true;
+        }
+        const auto n = reamostrador_.processar({limpo_.data(), parte.size()}, convertido_);
+        if (n == 0) continue;
+        Marca m;
+        m.fim = escritas_ + n;
+        // tempo_ns é o da primeira amostra recebida; aqui interessa o fim do pedaço.
+        if (tempo_ns != 0)
+            m.tempo_ns = tempo_ns + static_cast<std::int64_t>(1e9 * static_cast<double>(inicio + parte.size()) / taxa_hz_) -
+                         static_cast<std::int64_t>(reamostrador_.atraso_ms() * 1e6);
+        m.invalidas = invalidas_;
+        m.saturou = saturou_ ? 1 : 0;
+        m.descontinuidade = descontinuidade_ ? 1 : 0;
+        // O pedaço entra inteiro ou é contado como perda; nunca pela metade.
+        if (motor_.audio.livre() < n || motor_.marcas.livre() == 0) {
+            motor_.amostras_descartadas.fetch_add(n, std::memory_order_relaxed);
+            descontinuidade_ = true;
+            coube = false;
+            continue;
+        }
+        motor_.marcas.escrever({&m, 1});
+        motor_.audio.escrever({convertido_.data(), n});
+        escritas_ = m.fim;
+        invalidas_ = 0;
+        saturou_ = descontinuidade_ = false;
+    }
+    motor_.aviso.fetch_add(1, std::memory_order_release);
+    motor_.aviso.notify_one();
+    return coube;
+}
+
+} // namespace vozcore

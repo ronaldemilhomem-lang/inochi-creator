@@ -19,7 +19,7 @@ public partial class JanelaPrincipal : Window
         {
             EstadoDoMotor.Text = erro is ErroDoMotorException
                 ? erro.Message
-                : "Não foi possível carregar o motor (vozcore.dll). Reinstale o VozCore.";
+                : "Não foi possível carregar o motor (vozcore_motor.dll). Reinstale o VozCore.";
         }
     }
 

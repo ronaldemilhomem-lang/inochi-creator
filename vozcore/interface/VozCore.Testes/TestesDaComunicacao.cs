@@ -18,41 +18,65 @@ public class TestesDaComunicacao
         Assert.Equal(typeof(MotorVocal).Assembly.GetName().Version!.ToString(3), MotorVocal.Versao);
 
     [Fact]
-    public void MedidaAtravessaAFronteiraSemMudar()
+    public void MedidasAtravessamAFronteiraSemMudar()
     {
         using var motor = new MotorVocal(48000);
-        Assert.Null(motor.LerNivel());
-        Assert.Equal(960, motor.Alimentar(Seno(960, 0.5)));
-        Assert.Equal(2, motor.Processar());
-        var nivel = Assert.NotNull(motor.LerNivel());
-        Assert.Equal(1UL, nivel.Bloco);
-        Assert.Equal(-6.02f, nivel.PicoDbfs, 0.01f);
-        Assert.Equal(-9.03f, nivel.RmsDbfs, 0.01f);
-        Assert.False(nivel.Saturou);
-        Assert.Equal(0u, nivel.AmostrasInvalidas);
+        motor.DefinirFiltro(Filtro.Desligado);
+        var quadros = new List<Quadro>();
+        Assert.Equal(0, motor.LerQuadros(quadros));
+        Assert.True(motor.Alimentar(Seno(4800, 0.5)));
+        Assert.Equal(10, motor.Processar());
+        Assert.Equal(10, motor.LerQuadros(quadros));
+        var ultimo = quadros[^1];
+        Assert.Equal(9UL, ultimo.Numero);
+        Assert.Equal(-6.02f, ultimo.PicoDbfs, 0.05f);
+        Assert.Equal(-9.03f, ultimo.RmsDbfs, 0.05f);
+        Assert.Equal(Saturacao.Nenhuma, ultimo.Saturacao);
+        Assert.Null(ultimo.LatenciaMs);
     }
 
     [Fact]
     public void SaturacaoEAmostrasInvalidasChegamAoCSharp()
     {
-        using var motor = new MotorVocal(48000);
-        var amostras = new float[480];
+        using var motor = new MotorVocal(16000);
+        var amostras = new float[160];
         amostras[0] = 1f;
         amostras[1] = float.NaN;
         amostras[2] = float.PositiveInfinity;
         motor.Alimentar(amostras);
         motor.Processar();
-        var nivel = Assert.NotNull(motor.LerNivel());
-        Assert.True(nivel.Saturou);
-        Assert.Equal(2u, nivel.AmostrasInvalidas);
+        var quadros = new List<Quadro>();
+        motor.LerQuadros(quadros);
+        var quadro = Assert.Single(quadros);
+        Assert.Equal(Saturacao.NaEntrada, quadro.Saturacao);
+        Assert.Equal(2u, quadro.AmostrasInvalidas);
     }
 
     [Fact]
     public void FilaCheiaInformaAPerda()
     {
-        using var motor = new MotorVocal(48000);
-        Assert.Equal(65536, motor.Alimentar(new float[70000]));
-        Assert.Equal(4464UL, motor.AmostrasDescartadas);
+        using var motor = new MotorVocal(16000);
+        Assert.False(motor.Alimentar(new float[70000]));
+        Assert.True(motor.AmostrasDescartadas > 0);
+    }
+
+    [Fact]
+    public void CapturaLigaPausaEDesliga()
+    {
+        using var motor = new MotorVocal();
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Throws<ErroDoMotorException>(() => motor.IniciarCaptura());
+            return;
+        }
+        foreach (var m in MotorVocal.ListarMicrofones()) Assert.NotEmpty(m.Nome);
+        motor.IniciarCaptura();
+        Assert.Throws<ErroDoMotorException>(() => motor.IniciarCaptura());
+        motor.PausarCaptura(true);
+        Assert.True(SpinWait.SpinUntil(
+            () => motor.EstadoDaCaptura().Estado == EstadoDaCaptura.Pausada, TimeSpan.FromSeconds(5)));
+        motor.PararCaptura();
+        Assert.Equal(EstadoDaCaptura.Parada, motor.EstadoDaCaptura().Estado);
     }
 
     [Fact]
@@ -88,7 +112,7 @@ public class TestesDaComunicacao
         public int Recebidas { get; private set; }
         public string Nome => falha ? "ruim" : "bom";
 
-        public void Publicar(Nivel nivel)
+        public void Publicar(Quadro quadro)
         {
             if (falha) throw new IOException();
             Recebidas++;

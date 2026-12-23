@@ -1,16 +1,16 @@
 namespace VozCore.Nucleo;
 
 /// <summary>
-/// Programa ou arquivo que recebe as medidas do motor. A futura integração
+/// Programa ou arquivo que recebe os quadros do motor. A futura integração
 /// com o OBS Studio entra aqui, sem alterar o motor nem a interface.
 /// </summary>
 public interface IDestino
 {
     string Nome { get; }
-    void Publicar(Nivel nivel);
+    void Publicar(Quadro quadro);
 }
 
-/// <summary>Entrega cada medida a todos os destinos ativos.</summary>
+/// <summary>Entrega cada quadro a todos os destinos ativos.</summary>
 public sealed class Distribuidor(IEnumerable<IDestino> destinos)
 {
     private readonly List<IDestino> _ativos = [.. destinos];
@@ -21,14 +21,14 @@ public sealed class Distribuidor(IEnumerable<IDestino> destinos)
     /// Um destino com erro é desligado e devolvido em <paramref name="falhas"/>.
     /// Os outros continuam recebendo, assim o OBS fechado não para a análise.
     /// </summary>
-    public void Publicar(Nivel nivel, out IReadOnlyList<(string Destino, Exception Erro)> falhas)
+    public void Publicar(Quadro quadro, out IReadOnlyList<(string Destino, Exception Erro)> falhas)
     {
         var erros = new List<(string, Exception)>();
         foreach (var destino in _ativos.ToArray())
         {
             try
             {
-                destino.Publicar(nivel);
+                destino.Publicar(quadro);
             }
             catch (Exception erro)
             {

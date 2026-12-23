@@ -1,22 +1,44 @@
+#include "captura.hpp"
+#include "motor.hpp"
 #include "vozcore/vozcore.h"
 
-#include "fila.hpp"
-#include "nivel.hpp"
-
-#include <atomic>
+#include <algorithm>
+#include <cmath>
+#include <memory>
+#include <mutex>
 #include <new>
+#include <string>
+#include <system_error>
 #include <vector>
 
 struct vz_motor {
-    explicit vz_motor(std::uint32_t taxa)
-        : fila(taxa), bloco(taxa / 100) {} // fila de pelo menos 1 s; bloco de 10 ms
+    explicit vz_motor(std::uint32_t taxa) : entrada(motor, taxa) {}
 
-    vozcore::Fila fila;
-    std::vector<float> bloco;
-    std::atomic<std::uint64_t> descartadas{0};
-    std::uint64_t medidos = 0;
-    vz_nivel ultimo{};
+    vozcore::Motor motor;
+    vozcore::Entrada entrada;
+    mutable std::mutex trava; // protege só a troca do objeto de captura
+    std::unique_ptr<vozcore::Captura> captura;
 };
+
+namespace {
+
+template <typename F>
+vz_status proteger(F&& f) noexcept {
+    try {
+        return f();
+    } catch (const std::bad_alloc&) {
+        return VZ_SEM_MEMORIA;
+    } catch (...) {
+        return VZ_ERRO_DO_SISTEMA;
+    }
+}
+
+bool capturando(const vz_motor* m) {
+    const std::lock_guard guarda(m->trava);
+    return m->captura != nullptr;
+}
+
+} // namespace
 
 extern "C" {
 
@@ -28,52 +50,117 @@ vz_status vz_criar(uint32_t taxa_hz, vz_motor** saida) {
     if (saida == nullptr) return VZ_ARGUMENTO_INVALIDO;
     *saida = nullptr;
     if (taxa_hz < 8000 || taxa_hz > 192000) return VZ_ARGUMENTO_INVALIDO;
-    try {
+    return proteger([&] {
         *saida = new vz_motor(taxa_hz);
-    } catch (const std::bad_alloc&) {
-        return VZ_SEM_MEMORIA;
-    }
-    return VZ_OK;
+        return VZ_OK;
+    });
 }
 
 void vz_destruir(vz_motor* motor) { delete motor; }
 
-vz_status vz_alimentar(vz_motor* motor, const float* amostras, uint32_t quantidade,
-                       uint32_t* aceitas) {
-    if (aceitas != nullptr) *aceitas = 0;
+vz_status vz_definir_sensibilidade(vz_motor* motor, float ganho_db) {
+    if (motor == nullptr || !(ganho_db >= -20 && ganho_db <= 40)) return VZ_ARGUMENTO_INVALIDO;
+    motor->motor.ganho_db = ganho_db;
+    return VZ_OK;
+}
+
+vz_status vz_definir_filtro(vz_motor* motor, uint32_t filtro) {
+    if (motor == nullptr || filtro > VZ_FILTRO_RUIDO) return VZ_ARGUMENTO_INVALIDO;
+    motor->motor.filtro = filtro;
+    return VZ_OK;
+}
+
+vz_status vz_definir_rigor_da_voz(vz_motor* motor, uint32_t rigor) {
+    if (motor == nullptr || rigor > 3) return VZ_ARGUMENTO_INVALIDO;
+    motor->motor.rigor = rigor;
+    return VZ_OK;
+}
+
+vz_status vz_alimentar(vz_motor* motor, const float* amostras, uint32_t quantidade) {
     if (motor == nullptr || (amostras == nullptr && quantidade != 0)) return VZ_ARGUMENTO_INVALIDO;
-    if (quantidade == 0) return VZ_OK;
-    const auto n = static_cast<uint32_t>(motor->fila.escrever({amostras, quantidade}));
-    motor->descartadas.fetch_add(quantidade - n, std::memory_order_relaxed);
-    if (aceitas != nullptr) *aceitas = n;
-    return VZ_OK;
+    return proteger([&] {
+        if (capturando(motor)) return VZ_OCUPADO;
+        if (quantidade == 0) return VZ_OK;
+        return motor->entrada.escrever({amostras, quantidade}, 0) ? VZ_OK : VZ_FILA_CHEIA;
+    });
 }
 
-vz_status vz_processar(vz_motor* motor, uint32_t* blocos) {
-    if (blocos != nullptr) *blocos = 0;
+vz_status vz_processar(vz_motor* motor, uint32_t* quadros) {
+    if (quadros != nullptr) *quadros = 0;
     if (motor == nullptr) return VZ_ARGUMENTO_INVALIDO;
-    // O limite impede que um produtor rápido prenda esta chamada para sempre.
-    const auto limite = motor->fila.capacidade() / motor->bloco.size();
-    uint32_t feitos = 0;
-    while (feitos < limite && motor->fila.ler(motor->bloco)) {
-        const auto nivel = vozcore::medir_nivel(motor->bloco);
-        motor->ultimo = {motor->medidos++, nivel.rms_dbfs, nivel.pico_dbfs,
-                         nivel.saturou ? 1U : 0U, nivel.invalidas};
-        ++feitos;
-    }
-    if (blocos != nullptr) *blocos = feitos;
-    return VZ_OK;
+    return proteger([&] {
+        if (capturando(motor)) return VZ_OCUPADO;
+        const auto n = motor->motor.processar();
+        if (quadros != nullptr) *quadros = n;
+        return VZ_OK;
+    });
 }
 
-vz_status vz_ler_nivel(const vz_motor* motor, vz_nivel* saida) {
+vz_status vz_listar_microfones(vz_microfone* saida, uint32_t maximo, uint32_t* total) {
+    if (total == nullptr || (saida == nullptr && maximo != 0)) return VZ_ARGUMENTO_INVALIDO;
+    *total = 0;
+    return proteger([&] {
+        std::vector<vz_microfone> lista;
+        const auto status = vozcore::listar_microfones(lista);
+        *total = static_cast<uint32_t>(lista.size());
+        std::copy_n(lista.begin(), std::min<std::size_t>(lista.size(), maximo), saida);
+        return status;
+    });
+}
+
+vz_status vz_iniciar_captura(vz_motor* motor, const char* id) {
+    if (motor == nullptr) return VZ_ARGUMENTO_INVALIDO;
+    if (!vozcore::captura_disponivel()) return VZ_NAO_DISPONIVEL;
+    return proteger([&] {
+        const std::lock_guard guarda(motor->trava);
+        if (motor->captura) return VZ_OCUPADO;
+        motor->captura = std::make_unique<vozcore::Captura>(
+            motor->motor, vozcore::abrir_microfone(id == nullptr ? "" : id));
+        return VZ_OK;
+    });
+}
+
+vz_status vz_pausar_captura(vz_motor* motor, uint32_t pausar) {
+    if (motor == nullptr) return VZ_ARGUMENTO_INVALIDO;
+    return proteger([&] {
+        const std::lock_guard guarda(motor->trava);
+        if (!motor->captura) return VZ_SEM_DADOS;
+        motor->captura->pausar(pausar != 0);
+        return VZ_OK;
+    });
+}
+
+vz_status vz_parar_captura(vz_motor* motor) {
+    if (motor == nullptr) return VZ_ARGUMENTO_INVALIDO;
+    return proteger([&] {
+        const std::lock_guard guarda(motor->trava);
+        motor->captura.reset();
+        return VZ_OK;
+    });
+}
+
+vz_status vz_estado_da_captura(const vz_motor* motor, vz_captura* saida) {
     if (motor == nullptr || saida == nullptr) return VZ_ARGUMENTO_INVALIDO;
-    if (motor->medidos == 0) return VZ_SEM_DADOS;
-    *saida = motor->ultimo;
-    return VZ_OK;
+    return proteger([&] {
+        const std::lock_guard guarda(motor->trava);
+        *saida = motor->captura ? motor->captura->estado() : vz_captura{};
+        return VZ_OK;
+    });
 }
 
-uint64_t vz_descartadas(const vz_motor* motor) {
-    return motor == nullptr ? 0 : motor->descartadas.load(std::memory_order_relaxed);
+vz_status vz_ler_quadros(vz_motor* motor, vz_quadro* saida, uint32_t maximo, uint32_t* lidos) {
+    if (lidos != nullptr) *lidos = 0;
+    if (motor == nullptr || lidos == nullptr || (saida == nullptr && maximo != 0)) return VZ_ARGUMENTO_INVALIDO;
+    *lidos = static_cast<uint32_t>(motor->motor.quadros.ler_ate({saida, maximo}));
+    return *lidos == 0 ? VZ_SEM_DADOS : VZ_OK;
+}
+
+uint64_t vz_amostras_descartadas(const vz_motor* motor) {
+    return motor == nullptr ? 0 : motor->motor.amostras_descartadas.load();
+}
+
+uint64_t vz_quadros_descartados(const vz_motor* motor) {
+    return motor == nullptr ? 0 : motor->motor.quadros_descartados.load();
 }
 
 } // extern "C"

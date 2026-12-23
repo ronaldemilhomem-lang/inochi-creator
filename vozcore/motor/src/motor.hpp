@@ -1,0 +1,81 @@
+#pragma once
+
+#include "fila.hpp"
+#include "reamostrador.hpp"
+#include "tratamento.hpp"
+#include "vozcore/vozcore.h"
+
+#include <atomic>
+#include <cstdint>
+#include <span>
+#include <vector>
+
+namespace vozcore {
+
+std::int64_t agora_ns() noexcept; // mesmo relógio dos horários do WASAPI
+
+// Lado de quem entrega áudio: converte para 16 kHz e põe na fila. Cada pedaço
+// leva uma marca com horário e saturação, lida depois junto com as amostras.
+class Entrada;
+
+struct Marca {
+    std::uint64_t fim = 0;      // total de amostras a 16 kHz até o fim do pedaço
+    std::int64_t tempo_ns = 0;  // quando o som chegou ao microfone; 0 = sem relógio
+    std::uint32_t invalidas = 0;
+    std::uint8_t saturou = 0;
+    std::uint8_t descontinuidade = 0;
+};
+
+class Motor {
+public:
+    Motor();
+
+    // Consumidor: trata e mede os quadros completos.
+    std::uint32_t processar();
+
+    Fila<float> audio{2 * taxa_interna};
+    Fila<Marca> marcas{8192};
+    Fila<vz_quadro> quadros{1024};
+    std::atomic<std::uint64_t> amostras_descartadas{0};
+    std::atomic<std::uint64_t> quadros_descartados{0};
+    std::atomic<float> ganho_db{0};
+    std::atomic<std::uint32_t> filtro{VZ_FILTRO_GRAVES};
+    std::atomic<std::uint32_t> rigor{2};
+    std::atomic<std::uint32_t> aviso{0}; // muda quando há áudio novo
+
+private:
+    void tratar(vz_quadro& q) noexcept;
+
+    Quadro bruto_{};
+    Quadro tratado_{};
+    FiltroDeGraves graves_;
+    DetectorDeVoz voz_;
+    RedutorDeRuido redutor_;
+    std::uint32_t filtro_atual_ = VZ_FILTRO_GRAVES;
+    std::uint64_t consumidas_ = 0;
+    std::uint64_t numero_ = 0;
+};
+
+class Entrada {
+public:
+    Entrada(Motor& motor, std::uint32_t taxa_hz);
+
+    // Devolve false se a fila encheu e parte do áudio se perdeu.
+    bool escrever(std::span<const float> amostras, std::int64_t tempo_ns) noexcept;
+    void marcar_descontinuidade() noexcept { descontinuidade_ = true; }
+    void trocar_taxa(std::uint32_t taxa_hz);
+
+private:
+    Motor& motor_;
+    Reamostrador reamostrador_;
+    std::vector<float> limpo_;
+    std::vector<float> convertido_;
+    std::size_t pedaco_;
+    std::uint64_t escritas_ = 0;
+    std::uint32_t taxa_hz_;
+    std::uint32_t invalidas_ = 0;
+    bool saturou_ = false;
+    bool descontinuidade_ = false;
+};
+
+} // namespace vozcore

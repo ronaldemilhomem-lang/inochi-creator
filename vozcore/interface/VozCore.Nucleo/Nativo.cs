@@ -9,16 +9,44 @@ internal enum Status
     ArgumentoInvalido = 1,
     SemMemoria = 2,
     SemDados = 3,
+    FilaCheia = 4,
+    Ocupado = 5,
+    NaoDisponivel = 6,
+    ErroDoSistema = 7,
 }
 
 [StructLayout(LayoutKind.Sequential)]
-internal struct NivelNativo
+internal struct QuadroNativo
 {
-    public ulong Bloco;
+    public ulong Numero;
     public float RmsDbfs;
     public float PicoDbfs;
-    public uint Saturou;
+    public uint Saturacao;
     public uint Invalidas;
+    public uint Voz;
+    public uint Descontinuidade;
+    public float LatenciaMs;
+    public uint Reservado;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct MicrofoneNativo
+{
+    public fixed byte Id[256];
+    public fixed byte Nome[256];
+    public uint Padrao;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct CapturaNativa
+{
+    public uint Estado;
+    public uint TaxaHz;
+    public uint Canais;
+    public uint Reconexoes;
+    public int UltimoErro;
+    public uint Reservado;
+    public ulong Descontinuidades;
 }
 
 internal sealed class IdentificadorMotor : SafeHandleZeroOrMinusOneIsInvalid
@@ -35,8 +63,8 @@ internal sealed class IdentificadorMotor : SafeHandleZeroOrMinusOneIsInvalid
 /// <summary>Espelho exato de motor/include/vozcore/vozcore.h.</summary>
 internal static partial class Nativo
 {
-    public const uint VersaoAbi = 1;
-    private const string Biblioteca = "vozcore";
+    public const uint VersaoAbi = 2;
+    private const string Biblioteca = "vozcore_motor";
 
     [LibraryImport(Biblioteca)]
     public static partial uint vz_versao_abi();
@@ -51,15 +79,44 @@ internal static partial class Nativo
     public static partial void vz_destruir(nint motor);
 
     [LibraryImport(Biblioteca)]
+    public static partial Status vz_definir_sensibilidade(IdentificadorMotor motor, float ganhoDb);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vz_definir_filtro(IdentificadorMotor motor, uint filtro);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vz_definir_rigor_da_voz(IdentificadorMotor motor, uint rigor);
+
+    [LibraryImport(Biblioteca)]
     public static partial Status vz_alimentar(
-        IdentificadorMotor motor, ReadOnlySpan<float> amostras, uint quantidade, out uint aceitas);
+        IdentificadorMotor motor, ReadOnlySpan<float> amostras, uint quantidade);
 
     [LibraryImport(Biblioteca)]
-    public static partial Status vz_processar(IdentificadorMotor motor, out uint blocos);
+    public static partial Status vz_processar(IdentificadorMotor motor, out uint quadros);
 
     [LibraryImport(Biblioteca)]
-    public static partial Status vz_ler_nivel(IdentificadorMotor motor, out NivelNativo nivel);
+    public static partial Status vz_listar_microfones(
+        Span<MicrofoneNativo> saida, uint maximo, out uint total);
+
+    [LibraryImport(Biblioteca, StringMarshalling = StringMarshalling.Utf8)]
+    public static partial Status vz_iniciar_captura(IdentificadorMotor motor, string? id);
 
     [LibraryImport(Biblioteca)]
-    public static partial ulong vz_descartadas(IdentificadorMotor motor);
+    public static partial Status vz_pausar_captura(IdentificadorMotor motor, uint pausar);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vz_parar_captura(IdentificadorMotor motor);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vz_estado_da_captura(IdentificadorMotor motor, out CapturaNativa saida);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vz_ler_quadros(
+        IdentificadorMotor motor, Span<QuadroNativo> saida, uint maximo, out uint lidos);
+
+    [LibraryImport(Biblioteca)]
+    public static partial ulong vz_amostras_descartadas(IdentificadorMotor motor);
+
+    [LibraryImport(Biblioteca)]
+    public static partial ulong vz_quadros_descartados(IdentificadorMotor motor);
 }
