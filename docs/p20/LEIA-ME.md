@@ -260,6 +260,10 @@ Os comandos de ligação devem listar avcodec, avdevice, avfilter, avformat,
 avutil, swresample e swscale. A lista indica os arquivos estáticos oferecidos
 ao vinculador e não identifica cada objeto incorporado ao executável.
 
+A [revisão da distribuição e recuperação do ZIP](DISTRIBUICAO-FFMPEG.md)
+identifica a cópia preservada do piloto, os comandos de verificação e as
+condições a conferir para a versão que chegar aos usuários.
+
 ### Pendências para distribuição
 
 - Preservar as fontes e os avisos da versão final além da retenção da CI.

@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+import p20_preservar as backup  # noqa: E402
 import p20_registro as p  # noqa: E402
 
 
@@ -233,6 +234,39 @@ class Candidatas(unittest.TestCase):
             e["estado"] = "concluida"
         reg["gate_g0"] = {"estado": "aprovado", "aprovado_por": "dono", "data": "2026-12-16"}
         self.assertTrue(any("G0 aprovado com candidatas" in e for e in self.erros(reg)))
+
+
+class PreservacaoFFmpeg(unittest.TestCase):
+    def test_manifesto_rejeita_colisoes_e_caminhos(self):
+        entry = "a" * 64 + " *config.h"
+        self.assertEqual(backup.manifest(entry), {"config.h": "a" * 64})
+        for bad in [entry + "\n" + entry.replace("config.h", "CONFIG.H"),
+                    entry.replace("config.h", "../config.h"), entry[1:]]:
+            with self.assertRaises(ValueError):
+                backup.manifest(bad)
+
+    def test_rejeita_zip_diferente_antes_da_leitura(self):
+        with self.assertRaisesRegex(ValueError, "ZIP diferente"):
+            backup.verify(Path(__file__))
+
+    def test_compara_quatro_binarios_sem_executar(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            inv = {"programas": {}, "dependencias": {}}
+            for group, keys in [("programas", ["ffmpeg", "ffprobe"]),
+                                ("dependencias", backup.ff.RUNTIME)]:
+                for name in keys:
+                    file = folder / (name + ".exe" if group == "programas" else name)
+                    file.write_bytes(name.encode())
+                    inv[group][name] = {"sha256": backup.ff.digest(file)}
+            backup.check_binaries(folder, inv)
+            for file in folder.iterdir():
+                data = file.read_bytes()
+                file.write_bytes(b"alterado")
+                with self.assertRaises(ValueError):
+                    backup.check_binaries(folder, inv)
+                file.write_bytes(data)
 
 
 class PerfilFFmpeg(unittest.TestCase):

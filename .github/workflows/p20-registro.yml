@@ -7,6 +7,7 @@ on:
     paths:
       - 'tools/p20_registro.py'
       - 'tools/p20_ffmpeg.py'
+      - 'tools/p20_preservar.py'
       - 'tools/p20_dlls.sh'
       - 'tools/p20_reconstruir.sh'
       - 'tools/p20_pose.py'
