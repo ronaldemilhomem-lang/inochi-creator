@@ -2,11 +2,16 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <UseWPF>true</UseWPF>
     <AssemblyName>VozCore</AssemblyName>
     <!-- Leva o .NET junto: funciona sem internet e sem instalar mais nada. -->
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
+    <ApplicationIcon>VozCore.ico</ApplicationIcon>
+    <Product>VozCore</Product>
+    <Company>VozCore</Company>
+    <Copyright>Licença BSD de 2 cláusulas</Copyright>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>

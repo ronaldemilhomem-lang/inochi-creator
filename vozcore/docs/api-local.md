@@ -20,7 +20,7 @@ Um objeto JSON por linha, em UTF-8, terminada por `\n`. Um campo desligado pela 
 | `vivo` | Depois de 1 s sem outra mensagem | nenhum |
 
 ```json
-{"tipo":"ola","formato":1,"programa":"0.1.0"}
+{"tipo":"ola","formato":1,"programa":"0.9.0"}
 {"tipo":"voz","quadro":1532,"falando":true,"volume":-21.4,"frequencia":118.2,"entonacao":"descendo","fonema":"a"}
 {"tipo":"palavra","palavra":"começar","duracao":540,"confianca":0.86}
 ```

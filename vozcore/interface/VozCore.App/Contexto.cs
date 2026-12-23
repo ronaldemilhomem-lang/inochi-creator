@@ -12,9 +12,12 @@ public sealed class Contexto : IDisposable
     private readonly ProtecaoDoWindows _protecao = new();
     private readonly Distribuidor _destinos;
 
+    /// <summary>A versão portátil guarda tudo na própria pasta.</summary>
+    public static bool Portatil => File.Exists(Path.Combine(AppContext.BaseDirectory, "portatil.txt"));
+
     public Contexto(string? pasta)
     {
-        pasta ??= Path.GetDirectoryName(BancoDeVoz.LocalPadrao)!;
+        pasta ??= Portatil ? Path.Combine(AppContext.BaseDirectory, "dados") : Path.GetDirectoryName(BancoDeVoz.LocalPadrao)!;
         _arquivoDaConfiguracao = Path.Combine(pasta, "configuracao.json");
         Configuracao = Configuracao.Ler(_arquivoDaConfiguracao);
         Banco = new BancoDeVoz(Path.Combine(pasta, "perfis.db"), _protecao);

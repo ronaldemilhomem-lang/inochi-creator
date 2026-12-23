@@ -1,0 +1,27 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <!-- O UpgradeCode nunca muda: é por ele que uma versão nova substitui a antiga. -->
+  <Package Name="VozCore" Manufacturer="VozCore" Version="$(Versao)" UpgradeCode="7E0B6C52-3B0D-4C52-9C0A-6E1D9D0B7F41"
+           Language="1046" Codepage="1252" Scope="perMachine" Compressed="yes">
+    <SummaryInformation Description="Análise de voz em tempo real" />
+    <MajorUpgrade DowngradeErrorMessage="Uma versão mais nova do VozCore já está instalada." />
+    <Launch Condition="Installed OR (VersionNT64 &gt;= 603)" Message="O VozCore precisa do Windows 10 ou 11 de 64 bits." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Icon Id="Icone" SourceFile="$(Icone)" />
+    <Property Id="ARPPRODUCTICON" Value="Icone" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/ronaldemilhomem-lang/inochi-creator" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="VozCore" />
+    </StandardDirectory>
+    <Feature Id="Programa" Title="VozCore">
+      <Files Include="$(Arquivos)\**" Directory="INSTALLFOLDER" />
+      <Component Id="Atalho" Directory="ProgramMenuFolder">
+        <Shortcut Id="AtalhoDoMenu" Name="VozCore" Target="[INSTALLFOLDER]VozCore.exe" WorkingDirectory="INSTALLFOLDER" Icon="Icone"
+                  Description="Análise de voz em tempo real" />
+        <RegistryValue Root="HKLM" Key="SOFTWARE\VozCore" Name="Pasta" Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+      </Component>
+    </Feature>
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(Licenca)" />
+  </Package>
+</Wix>

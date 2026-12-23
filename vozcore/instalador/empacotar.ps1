@@ -1,0 +1,43 @@
+# Monta o instalador MSI e a versão portátil em $Destino. Antes, compile o motor e o
+# plugin do OBS em Release. Uso, na pasta vozcore: ./instalador/empacotar.ps1 -Destino saida
+param([Parameter(Mandatory)][string]$Destino)
+$ErrorActionPreference = 'Stop'
+function Conferir($o) { if ($LASTEXITCODE) { throw "Falhou: $o" } }
+$raiz = Split-Path $PSScriptRoot
+$versao = ([xml](Get-Content "$raiz/interface/Directory.Build.props")).Project.PropertyGroup.Version
+foreach ($f in "$raiz/motor/build/Release/vozcore_motor.dll", "$raiz/obs/build/Release/vozcore-obs.dll") {
+  if (-not (Test-Path $f)) { throw "Compile antes: não encontrei $f" }
+}
+New-Item -ItemType Directory -Force $Destino | Out-Null
+$Destino = (Resolve-Path $Destino).Path
+$pasta = "$Destino/trabalho/VozCore"
+Remove-Item -Recurse -Force "$Destino/trabalho" -ErrorAction Ignore
+
+dotnet publish "$raiz/interface/VozCore.App" -c Release -o $pasta -p:DebugType=none; Conferir 'dotnet publish'
+Copy-Item "$raiz/docs/guia.md" "$pasta/LEIA-ME.txt"
+
+# A licença do instalador precisa ser RTF.
+$rtf = (Get-Content "$raiz/LICENSE" -Raw -Encoding utf8) -replace '([\\{}])', '\$1' -replace "`r?`n", "\par`n"
+Set-Content "$Destino/trabalho/licenca.rtf" "{\rtf1\ansi\deff0{\fonttbl{\f0 Segoe UI;}}\fs18 $rtf}" -Encoding ascii
+
+# WiX 5: a versão 6 em diante cobra uma taxa de manutenção em alguns usos.
+dotnet tool install wix --version 5.0.2 --tool-path "$Destino/trabalho/wix"; Conferir 'WiX'
+$wix = "$Destino/trabalho/wix/wix.exe"
+Push-Location "$Destino/trabalho"
+try {
+  & $wix extension add WixToolset.UI.wixext/5.0.2; Conferir 'WixUI'
+  & $wix build "$PSScriptRoot/VozCore.wxs" -arch x64 -culture pt-BR -ext WixToolset.UI.wixext -pdbtype none `
+    -d "Versao=$versao" -d "Arquivos=$pasta" -d "Icone=$raiz/interface/VozCore.App/VozCore.ico" -d "Licenca=$Destino/trabalho/licenca.rtf" `
+    -o "$Destino/VozCore-$versao-beta-x64.msi"; Conferir 'instalador'
+} finally { Pop-Location }
+
+Set-Content "$pasta/portatil.txt" 'Enquanto este arquivo existir, os perfis e as configurações ficam na pasta "dados", ao lado do programa.' -Encoding utf8
+$zip = "$Destino/VozCore-$versao-beta-x64-portatil.zip"
+Remove-Item $zip -ErrorAction Ignore
+Compress-Archive $pasta $zip -CompressionLevel Optimal
+Remove-Item -Recurse -Force "$Destino/trabalho"
+Get-ChildItem $Destino -File | Where-Object Extension -in '.msi', '.zip' | ForEach-Object {
+  "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower()) *$($_.Name)"
+} | Set-Content "$Destino/SHA256SUMS.txt" -Encoding ascii
+Get-Content "$Destino/SHA256SUMS.txt"
+Get-ChildItem $Destino | Format-Table Name, Length

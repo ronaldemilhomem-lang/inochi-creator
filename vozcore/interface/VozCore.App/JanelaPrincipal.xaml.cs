@@ -24,7 +24,7 @@ public partial class JanelaPrincipal : Window
     {
         _contexto = contexto;
         InitializeComponent();
-        Versao.Text = "versão " + MotorVocal.Versao;
+        Versao.Text = $"versão {MotorVocal.Versao} Beta";
         Tela("Início", "IconeInicio", () => new TelaInicio(_contexto, Abrir));
         Tela("Análise de voz", "IconeAnalise", () => new TelaAnalise());
         Tela("Treinamento", "IconeTreinamento", () => new TelaTreinamento(_contexto, Abrir));

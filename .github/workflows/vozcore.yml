@@ -3,6 +3,7 @@ name: VozCore
 on:
   push:
     branches: [v0_8]
+    tags: ['vozcore-v*'] # publica a versão
     paths: ['vozcore/**', '.github/workflows/vozcore.yml']
   pull_request:
     branches: [v0_8]
@@ -13,7 +14,7 @@ permissions:
 
 concurrency:
   group: vozcore-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   windows:
@@ -105,8 +106,49 @@ jobs:
           $codigo = $LASTEXITCODE
           if ($codigo) { Get-ChildItem "$obs\config\obs-studio\logs" | ForEach-Object { Get-Content $_.FullName -Encoding utf8 } }
           exit $codigo
+      - name: Montar o instalador e a versão portátil
+        working-directory: vozcore
+        run: ./instalador/empacotar.ps1 -Destino "$env:GITHUB_WORKSPACE\pacotes"
+      - name: Instalar, usar e remover
+        run: |
+          function Msi($opcoes) {
+            $p = Start-Process msiexec -ArgumentList ($opcoes + '/qn', '/norestart', '/l*v', "$env:RUNNER_TEMP\msi.log") -Wait -PassThru
+            if ($p.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP\msi.log" -Tail 60; throw "msiexec terminou com o código $($p.ExitCode)." }
+          }
+          function Usar($programa, $pasta, $dados) {
+            $opcoes = @('--verificar', $pasta, '--gravacao', "$env:RUNNER_TEMP\corpus\LapsBM-M002\LapsBM_0036.wav", '--palavras', 'pagamento,militares,prefeitura') + $dados
+            $p = Start-Process $programa -ArgumentList $opcoes -PassThru
+            if (-not $p.WaitForExit(90000)) { $p.Kill(); throw "$programa não respondeu em 90 s." }
+            Get-Content "$pasta/*.txt" -Encoding utf8
+            if ($p.ExitCode -ne 0) { throw "$programa terminou com o código $($p.ExitCode)." }
+          }
+          $msi = (Get-Item pacotes/*.msi).FullName
+          $lugar = "$env:ProgramFiles\VozCore"
+          Msi @('/i', "`"$msi`"")
+          foreach ($f in 'VozCore.exe', 'vozcore_motor.dll', 'modelos\pt-br.vzf', 'obs\vozcore-obs.dll', 'LICENSE.txt', 'LICENCAS-DE-TERCEIROS.txt') {
+            if (-not (Test-Path "$lugar\$f")) { throw "Faltou instalar $f" }
+          }
+          if (-not (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\VozCore.lnk")) { throw 'Faltou o atalho.' }
+          Usar "$lugar\VozCore.exe" "$PWD\telas\instalado" @()
+          if (-not (Test-Path "$env:LOCALAPPDATA\VozCore\perfis.db")) { throw 'Os perfis não foram para a pasta do usuário.' }
+          Msi @('/fa', "`"$msi`"") # reparar
+          Msi @('/x', "`"$msi`"")
+          if (Test-Path $lugar) { Get-ChildItem -Recurse $lugar; throw 'A remoção deixou arquivos.' }
+          if (-not (Test-Path "$env:LOCALAPPDATA\VozCore\perfis.db")) { throw 'A remoção apagou os perfis.' }
+          Expand-Archive (Get-Item pacotes/*.zip) "$env:RUNNER_TEMP\portátil com espaço"
+          $portatil = "$env:RUNNER_TEMP\portátil com espaço\VozCore"
+          Remove-Item -Recurse "$env:LOCALAPPDATA\VozCore"
+          Usar "$portatil\VozCore.exe" "$PWD\telas\portatil" @()
+          if (-not (Test-Path "$portatil\dados\perfis.db")) { throw 'A versão portátil não guardou os dados na própria pasta.' }
+          if (Test-Path "$env:LOCALAPPDATA\VozCore") { throw 'A versão portátil gravou fora da própria pasta.' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.os == 'windows-2022'
+        with:
+          name: vozcore-pacotes
+          path: pacotes/
+          retention-days: 14
       - name: Instalar um microfone virtual
-        if: matrix.os == 'windows-2025'
+        if: matrix.os == 'windows-2022'
         run: |
           # VB-CABLE, só nesta máquina de teste: o que toca na saída de som chega ao microfone.
           $zip = "$env:RUNNER_TEMP\cabo.zip"
@@ -118,6 +160,7 @@ jobs:
           if ($assinatura.Status -ne 'Valid') { throw "Assinatura do cabo virtual: $($assinatura.Status)" }
           $loja = [Security.Cryptography.X509Certificates.X509Store]::new('TrustedPublisher', 'LocalMachine')
           $loja.Open('ReadWrite'); $loja.Add($assinatura.SignerCertificate); $loja.Close()
+          Get-Service *audio* | Format-Table Name, Status, StartType
           Set-Service audiosrc -StartupType Automatic
           Start-Service audiosrc
           $p = Start-Process "$env:RUNNER_TEMP\cabo\VBCABLE_Setup_x64.exe" -ArgumentList '-i', '-h' -PassThru
@@ -128,7 +171,7 @@ jobs:
           Start-Sleep 5
           Get-PnpDevice -Class MEDIA, AudioEndpoint | Format-Table Status, Class, FriendlyName, InstanceId -AutoSize | Out-String -Width 200
       - name: Capturar pelo WASAPI, desligar o microfone e ligar de novo
-        if: matrix.os == 'windows-2025'
+        if: matrix.os == 'windows-2022'
         run: |
           # Desliga só a entrada do cabo, como quem tira o microfone da tomada.
           $id = (Get-PnpDevice -Class AudioEndpoint | Where-Object FriendlyName -like 'CABLE Output*').InstanceId
@@ -171,3 +214,23 @@ jobs:
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_C_FLAGS=$OPCOES" "-DCMAKE_CXX_FLAGS=$OPCOES"
           cmake --build build --parallel
           ctest --test-dir build --output-on-failure
+
+  publicar:
+    name: Publicar a versão
+    if: startsWith(github.ref, 'refs/tags/vozcore-v')
+    needs: [windows, motor-linux]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Criar a página da versão com os arquivos já conferidos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name vozcore-pacotes --dir pacotes
+          (cd pacotes && sha256sum -c SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" pacotes/* --prerelease --latest=false --verify-tag \
+            --title "VozCore ${GITHUB_REF_NAME#vozcore-v}" --notes-file vozcore/docs/notas-da-versao.md

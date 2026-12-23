@@ -12,8 +12,8 @@ Uma etapa só é marcada como **concluída** quando todos os seus requisitos for
 | 6. Treinamento com a voz da pessoa | Implementada, com pendências |
 | 7. Interface | Implementada, com pendências |
 | 8. Integração com o OBS | Implementada, com pendências |
-| 9. Desempenho | A fazer |
-| 10. Beta 0.9.0 | A fazer |
+| 9. Desempenho | Implementada, com pendências |
+| 10. Beta 0.9.0 | Em conferência |
 
 ## Etapa 1: infraestrutura
 
@@ -281,9 +281,72 @@ A compilação automática abre o programa no Windows, cadastra sete palavras, p
 | OBS | Resultado |
 |---|---|
 | 30.0.2 no Linux | 19 de 19 |
-| 33.0.1 no Windows Server (compilação automática) | Em conferência |
+| 33.0.1 no Windows Server 2022 e 2025 | 19 de 19 |
 
 ### Pendências
 
 - Instalar o plugin pelo botão do VozCore em um OBS instalado (o teste usa o OBS portátil).
 - Usar durante uma gravação ou transmissão real, com microfone.
+
+## Etapa 9: desempenho
+
+Medido na compilação automática, em máquinas virtuais de 4 núcleos (Xeon 8370C, 2,8 GHz) sem placa de vídeo, com 50 frases reais do LapsBM.
+
+### Motor
+
+Tempo médio de processador para cada 10 ms de som, no Windows Server 2022:
+
+| Situação | Antes | Depois |
+|---|---|---|
+| Sem palavras cadastradas | 184 µs | 69 µs |
+| 30 palavras | 191 µs | 78 µs |
+| 200 palavras | 243 µs | 131 µs |
+| 30 palavras e redução de ruído | 204 µs | 91 µs |
+
+- 62% do tempo ia para dois laços: a busca do tom (YIN) e a pontuação dos fonemas. O compilador não os acelerava, porque isso muda a ordem das somas. `lote.hpp` faz as contas de quatro em quatro, com instruções que todo processador de 64 bits tem.
+- Os resultados são os mesmos: em 23.358 quadros, 9 mudaram, sempre no último algarismo mostrado. As palavras e os fonemas reconhecidos foram os mesmos.
+- Com 30 palavras, o motor usa menos de 1% de um núcleo. Dividir o trabalho em mais threads só gastaria mais, então o motor continua com uma thread para a captura e uma para a análise.
+
+### Interface
+
+Quase todo o consumo do programa é o desenho da tela inicial, no Windows Server 2025 sem placa de vídeo:
+
+| Modo | Processador | Memória |
+|---|---|---|
+| Minimizada, com a análise ligada | 1,8% de um núcleo | 148 MB |
+| Leve | 22,6% de um núcleo | 156 MB |
+| Completo | 65,8% de um núcleo | 155 MB |
+| Completo, 60 desenhos por segundo | 97,4% de um núcleo | 156 MB |
+
+- O **modo leve** desenha 10 vezes por segundo e desliga o espectro da tela inicial. O reconhecimento e o OBS não mudam.
+- Os números da tela passaram a mudar 10 vezes por segundo, e o espectrograma é copiado em blocos. Isso reduziu a memória pedida por segundo de 2,5 para 2,1 MB, mas **não baixou o processador de forma clara**: de 9,0% para 8,1% em uma máquina e de 20,7% para 22,7% na outra.
+- Em um computador com vídeo integrado, o desenho fica com ele e o processador deve gastar menos. Isso ainda não foi medido.
+
+### Estabilidade
+
+`VozCore.ProvaLonga` passa fala real pelo motor, pelo painel e pela conexão local, mais rápido que o tempo real, trocando uma palavra do vocabulário a cada frase.
+
+@LONGA@
+
+### Pendências
+
+- Medir em um notebook comum de 8 GB, com Windows 10 e 11.
+
+## Etapa 10: Beta 0.9.0
+
+| Requisito | Como é conferido |
+|---|---|
+| Compilação para Windows x64 | Compilação automática no Windows Server 2022 e 2025 |
+| Instalador MSI | Instala, abre, reconhece uma frase, repara e remove; os perfis da pessoa ficam |
+| Versão portátil | Abre de uma pasta com espaço e acento e guarda tudo nela |
+| Captura real | `VozCore.ProvaDoMicrofone`: a frase toca na saída de som e volta pelo WASAPI, por um cabo de áudio virtual |
+| Falhas de dispositivo | O Windows desativa e reativa o microfone três vezes durante o uso; o motor também tem testes com microfone mudo, ocupado e com erro |
+| Documentação | [Guia](guia.md), com requisitos, instalação e problemas conhecidos |
+
+### Resultado da captura
+
+@MIC@
+
+### Critérios para publicar
+
+A versão só é publicada se toda a compilação automática passar. Cada pacote publicado é o mesmo que passou nos testes.

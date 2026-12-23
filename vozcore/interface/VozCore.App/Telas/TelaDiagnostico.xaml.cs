@@ -2,6 +2,8 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
 using VozCore.Nucleo;
 
 namespace VozCore.App.Telas;
@@ -45,6 +47,7 @@ public partial class TelaDiagnostico : UserControl, ITela
         Linha("OBS", "Comandos feitos", _contexto.Obs.AcoesFeitas.ToString());
         // O texto do erro pode ter o nome de uma cena; o relatório não leva nomes.
         Linha("OBS", "Último comando", _contexto.Obs.UltimoErro.Length > 0 ? "recusado" : "sem erro");
+        Linha("Consumo", "Quem desenha", RenderOptions.ProcessRenderMode == RenderMode.SoftwareOnly ? "processador" : "placa de vídeo");
         Linha("Programa", "Versão", MotorVocal.Versao);
         Linha("Programa", "Windows", Environment.OSVersion.Version.ToString());
         Linha("Programa", ".NET", RuntimeInformation.FrameworkDescription);
