@@ -168,7 +168,7 @@ jobs:
           set -euo pipefail
           cd build
           mkdir fontes-ffmpeg
-          cp p20-fontes/*.{sh,xz,sha256,md,txt} p20-media/* fontes-ffmpeg/
+          cp p20-fontes/p20_reconstruir.sh p20-fontes/*.{xz,sha256,md,txt} p20-media/* fontes-ffmpeg/
           cd fontes-ffmpeg
           sha256sum -c entradas.sha256
           sha256sum * > SHA256SUMS
