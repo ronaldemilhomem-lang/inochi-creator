@@ -52,3 +52,12 @@ fechado e aberto: o arranjo ficou. "Resetar Layout" voltou ao padrão. Configura
 `imgui.ini` com lixo: abre no arranjo novo. Animação criada e salva a partir da Modelagem.
 
 Não testado: as três resoluções da U08 e o Windows com placa de vídeo real.
+
+### Testes de imagem (23/12/2026)
+
+A Q04 e a Q05 comparavam a janela no arranjo padrão, e por isso reprovaram no CI 51188772487: a visão
+ficou com 595 pixels de largura em vez de 687. As referências e as tolerâncias não mudaram. O fork agora
+abre nesses testes com o arranjo de painéis do upstream (`docs/q04/visual.json`), e a Q04 ignora só o
+pedaço da barra de cima onde ficam os quatro botões (1,4% da janela, vazio no upstream). O relatório da
+Q04 traz também o número sem a máscara. No container, a cena da Aka saiu igual, byte a byte, antes e
+depois das áreas de trabalho.

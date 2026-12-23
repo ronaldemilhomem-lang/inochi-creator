@@ -1,0 +1,22 @@
+{
+ "schema_version": 1,
+ "arranjo": {
+  "arquivo": "docs/q04/arranjo-upstream.ini",
+  "ajustes": {
+   "Workspace": "modelagem",
+   "Parameters.visible.modelagem": true,
+   "Tool Settings.visible.modelagem": false
+  },
+  "motivo": "As áreas de trabalho da B03/B04 abrem com outros painéis e outras larguras, de propósito. Para comparar o desenho com o do upstream, a Q04 e a Q05 abrem o fork com o arranjo de painéis do upstream em 960x720.",
+  "origem": "imgui.ini gravado pelo editor de 8b1cd83 (B02), que ainda usa incSetDefaultLayout do upstream, com a Aka aberta",
+  "data": "2026-12-23"
+ },
+ "mascaras": [
+  {
+   "retangulo": [655, 22, 305, 31],
+   "motivo": "Botões Modelagem, Rig, Animação e Ao Vivo na barra de cima. No upstream esse pedaço é vazio.",
+   "origem": "B03/B04",
+   "data": "2026-12-23"
+  }
+ ]
+}
