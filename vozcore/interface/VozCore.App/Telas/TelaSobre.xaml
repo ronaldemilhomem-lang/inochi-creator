@@ -1,0 +1,15 @@
+<UserControl x:Class="VozCore.App.Telas.TelaSobre"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:VozCore.App">
+    <StackPanel MaxWidth="640" HorizontalAlignment="Left">
+        <TextBlock Text="Sobre" Style="{StaticResource TituloDaTela}" Margin="0,0,0,12" />
+        <Border Style="{StaticResource Quadro}" Padding="20,16">
+            <StackPanel>
+                <TextBlock x:Name="Versao" Style="{StaticResource TituloDoCartao}" />
+                <TextBlock Margin="0,10,0,0" Text="Análise de voz em tempo real, em português do Brasil. Funciona sem internet e não envia nada para fora deste computador." />
+                <TextBlock Margin="0,10,0,0" Style="{StaticResource Fraco}" Text="Código aberto, licença BSD de 2 cláusulas. O modelo de fonemas foi treinado com o corpus LapsBM, do grupo FalaBrasil da UFPA. As licenças dos componentes estão em LICENCAS-DE-TERCEIROS.txt, na pasta do programa." />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,44 @@
+<UserControl x:Class="VozCore.App.Telas.TelaAnalise"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:VozCore.App">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="1.3*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="280" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="Análise de voz" Style="{StaticResource TituloDaTela}" Margin="0,0,0,12" />
+        <Border Grid.Row="1" Style="{StaticResource Quadro}" Margin="0,0,10,10">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Volume, em dBFS (últimos 10 segundos)" Style="{StaticResource Fraco}" Margin="0,0,0,8" />
+                <l:GraficoDeLinha x:Name="Volume" Medida="Volume" />
+            </DockPanel>
+        </Border>
+        <Border Grid.Row="2" Style="{StaticResource Quadro}" Margin="0,0,10,10">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Tom, em hertz" Style="{StaticResource Fraco}" Margin="0,0,0,8" />
+                <l:GraficoDeLinha x:Name="Tom" Medida="Tom" />
+            </DockPanel>
+        </Border>
+        <Border Grid.Row="3" Style="{StaticResource Quadro}" Margin="0,0,10,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Espectrograma" Style="{StaticResource Fraco}" Margin="0,0,0,8" />
+                <l:Espectrograma x:Name="Espectrograma" />
+            </DockPanel>
+        </Border>
+        <Border Grid.Column="1" Grid.Row="1" Grid.RowSpan="3" Style="{StaticResource Quadro}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Agora" Style="{StaticResource TituloDoCartao}" Margin="0,0,0,10" />
+                    <StackPanel x:Name="Medidas" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

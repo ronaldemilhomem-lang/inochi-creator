@@ -7,7 +7,7 @@ namespace VozCore.Testes;
 public sealed class TestesDosPerfis : IDisposable
 {
     /// <summary>No lugar da DPAPI, para rodar também fora do Windows.</summary>
-    private sealed class ProtecaoDeTeste(byte segredo) : IProtecaoDaChave
+    internal sealed class ProtecaoDeTeste(byte segredo) : IProtecaoDaChave
     {
         public byte[] Fechar(byte[] chave) => [segredo, .. chave.Select(b => (byte)(b ^ segredo))];
         public byte[] Abrir(byte[] fechada) => fechada[0] == segredo
@@ -23,7 +23,7 @@ public sealed class TestesDosPerfis : IDisposable
     public void Dispose() => Directory.Delete(_pasta, true);
 
     /// <summary>Harmônicos com silêncio em volta: conferem o caminho dos dados, não o reconhecimento.</summary>
-    private static float[] Som(double hz, double amplitude = 0.1)
+    internal static float[] Som(double hz, double amplitude = 0.1)
     {
         var x = new float[24000];
         for (var i = 8000; i < 16000; i++)

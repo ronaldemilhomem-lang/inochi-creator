@@ -10,6 +10,10 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../../LICENCAS-DE-TERCEIROS.txt" Link="LICENCAS-DE-TERCEIROS.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../VozCore.Nucleo/VozCore.Nucleo.csproj" />
   </ItemGroup>
 </Project>

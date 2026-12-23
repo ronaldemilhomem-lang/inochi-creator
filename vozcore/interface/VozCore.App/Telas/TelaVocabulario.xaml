@@ -1,0 +1,76 @@
+<UserControl x:Class="VozCore.App.Telas.TelaVocabulario"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:VozCore.App">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,12">
+            <TextBlock Text="Vocabulário" Style="{StaticResource TituloDaTela}" />
+            <TextBlock Style="{StaticResource Fraco}" Margin="0,4,0,0"
+                       Text="O VozCore só reconhece o que está nesta lista. Palavras longas e diferentes entre si funcionam melhor. Sílabas e palavras muito curtas só valem ditas sozinhas." />
+        </StackPanel>
+        <Border x:Name="Formulario" Grid.Row="1" Style="{StaticResource Quadro}" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="130" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="1.3*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="Tipo" Style="{StaticResource Fraco}" Margin="0,0,0,4" />
+                <TextBlock Grid.Column="1" Text="O que será dito" Style="{StaticResource Fraco}" Margin="10,0,0,4" />
+                <TextBlock Grid.Column="2" Text="Outras formas de dizer, separadas por vírgula" Style="{StaticResource Fraco}" Margin="10,0,0,4" />
+                <ComboBox x:Name="Tipo" Grid.Row="1" AutomationProperties.Name="Tipo" SelectedIndex="0">
+                    <ComboBoxItem Content="Palavra" />
+                    <ComboBoxItem Content="Sílaba" />
+                </ComboBox>
+                <TextBox x:Name="Texto" Grid.Row="1" Grid.Column="1" Margin="10,0,0,0" MaxLength="60" TextChanged="AoDigitar" AutomationProperties.Name="O que será dito" />
+                <TextBox x:Name="Formas" Grid.Row="1" Grid.Column="2" Margin="10,0,0,0" MaxLength="100" TextChanged="AoDigitar" AutomationProperties.Name="Outras formas de dizer" />
+                <StackPanel Grid.Row="1" Grid.Column="3" Orientation="Horizontal" Margin="10,0,0,0">
+                    <Button x:Name="Desistir" Content="Cancelar" Click="AoDesistir" Visibility="Collapsed" Margin="0,0,6,0" />
+                    <Button x:Name="Guardar" Content="Cadastrar" Style="{StaticResource BotaoPrincipal}" Click="AoGuardar" IsDefault="True" />
+                </StackPanel>
+                <TextBlock x:Name="Som" Grid.Row="2" Grid.ColumnSpan="4" Style="{StaticResource Fraco}" Margin="0,8,0,0" />
+            </Grid>
+        </Border>
+        <Border Grid.Row="2" Style="{StaticResource Quadro}">
+            <Grid>
+                <ListBox x:Name="Itens" Focusable="False">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Amostras}" Style="{StaticResource Fraco}" VerticalAlignment="Center" Margin="0,0,14,0" />
+                                    <Button Content="Treinar" Click="AoTreinar" Margin="0,0,6,0" />
+                                    <Button Style="{StaticResource BotaoDeIcone}" Click="AoEditar" ToolTip="Editar" AutomationProperties.Name="Editar" Margin="0,0,6,0">
+                                        <l:Icone Width="16" Height="16" Desenho="{StaticResource IconeEditar}" />
+                                    </Button>
+                                    <Button Style="{StaticResource BotaoDeIcone}" Click="AoExcluir" ToolTip="Excluir" AutomationProperties.Name="Excluir">
+                                        <l:Icone Width="16" Height="16" Desenho="{StaticResource IconeExcluir}" />
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Item.Texto}" FontWeight="SemiBold" FontSize="16" />
+                                    <TextBlock Text="{Binding Detalhe}" Style="{StaticResource Fraco}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock x:Name="Vazio" Style="{StaticResource Fraco}" FontSize="15" TextAlignment="Center" MaxWidth="400" />
+                    <Button x:Name="IrParaPerfis" Content="Ir para Perfis" Style="{StaticResource BotaoPrincipal}" Click="AoAbrirPerfis" HorizontalAlignment="Center" Margin="0,16,0,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

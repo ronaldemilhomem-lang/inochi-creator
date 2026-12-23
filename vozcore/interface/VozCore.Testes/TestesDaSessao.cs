@@ -1,0 +1,103 @@
+using VozCore.Nucleo;
+using Xunit;
+
+namespace VozCore.Testes;
+
+/// <summary>Sons gerados por fórmula passam pelo motor de verdade, no lugar do microfone.</summary>
+public sealed class TestesDaSessao : IDisposable
+{
+    private readonly string _pasta = Directory.CreateTempSubdirectory("vozcore").FullName;
+    private readonly BancoDeVoz _banco;
+    private readonly SessaoDeVoz _sessao;
+
+    public TestesDaSessao()
+    {
+        _banco = new(Path.Combine(_pasta, "perfis.db"), new TestesDosPerfis.ProtecaoDeTeste(3));
+        _sessao = new(_banco, Path.Combine(AppContext.BaseDirectory, "modelos", "pt-br.vzf"));
+    }
+
+    public void Dispose()
+    {
+        _sessao.Dispose();
+        _banco.Dispose();
+        Directory.Delete(_pasta, true);
+    }
+
+    [Fact]
+    public async Task GravaUmaAmostraEParaQuandoAPessoaSeCala()
+    {
+        var lidos = 0;
+        _sessao.Leu += l => lidos += l.Quadros.Count;
+        Assert.Throws<InvalidOperationException>(() => { _ = _sessao.Gravar(default); });
+        var perfil = _banco.CriarPerfil("Ana");
+        _sessao.UsarPerfil(perfil);
+        var item = _banco.CriarItem(perfil.Id, TipoDeItem.Vogal, "a");
+        _sessao.Reproduzir([.. TestesDosPerfis.Som(140), .. new float[16000]]);
+        var audio = await _sessao.Gravar(default).WaitAsync(TimeSpan.FromSeconds(10));
+        // 0,5 s de silêncio, 0,5 s de som, a folga do detector e 0,6 s calado.
+        Assert.InRange(audio.Length, 1.5 * 16000, 2.1 * 16000);
+        Assert.Equal(ProblemaDaGravacao.Nenhum, _sessao.Adicionar(item, audio).Problemas);
+        _sessao.Atualizar(item);
+        Assert.Single(_banco.Amostras(item.Id));
+
+        var painel = new Painel();
+        _sessao.Copiar(painel);
+        Assert.InRange(painel.Total, 100, 250);
+        Assert.True(painel.Voz[90] && !painel.Voz[20]);
+        Assert.Equal(140f, painel.F0Hz[80], 3f);
+        Assert.Null(painel.LatenciaMs);
+        _sessao.Encerrar();
+        Assert.False(_sessao.Ligada);
+        Assert.InRange(lidos, 100, 250);
+    }
+
+    [Fact]
+    public async Task EncerrarCancelaAGravacao()
+    {
+        _sessao.Reproduzir(new float[160000]);
+        var gravacao = _sessao.Gravar(default);
+        Assert.Throws<InvalidOperationException>(() => { _ = _sessao.Gravar(default); });
+        _sessao.Encerrar();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => gravacao);
+        _sessao.Encerrar();
+    }
+
+    [Fact]
+    public void PainelCopiaSoONovoSemPerderNada()
+    {
+        var (origem, copia) = (new Painel(), new Painel());
+        var espectro = new float[128];
+        for (var i = 0; i < 2500; i++)
+        {
+            espectro[0] = i;
+            origem.Acrescentar(new Quadro((ulong)i, i, 0, 0, 0, true, false, null, new Analise(-i, i, i, 0, 0, [], [], 0, 0, 0, 0,
+                0, 0, 0, false, 0, espectro), null));
+            if (i % 7 == 0 || i is > 1000 and < 1100) origem.CopiarPara(copia);
+        }
+        origem.CopiarPara(copia);
+        Assert.Equal(origem.Total, copia.Total);
+        Assert.Equal(origem.OndaMax, copia.OndaMax);
+        Assert.Equal(origem.Espectro, copia.Espectro);
+        Assert.Equal(2499f, copia.RmsDbfs[copia.Posicao(0)]);
+        Assert.Equal(1500f, copia.RmsDbfs[copia.Posicao(999)]);
+        origem.Limpar();
+        origem.CopiarPara(copia);
+        Assert.Equal(0, copia.Preenchidos);
+    }
+
+    [Fact]
+    public void ConfiguracaoEstragadaVoltaAoPadrao()
+    {
+        var arquivo = Path.Combine(_pasta, "config", "configuracao.json");
+        Assert.Equal(new Configuracao(), Configuracao.Ler(arquivo));
+        var c = new Configuracao { Microfone = "x", SensibilidadeDb = 6, Perfil = 3 };
+        c.Guardar(arquivo);
+        c.Guardar(arquivo);
+        Assert.Equal(c, Configuracao.Ler(arquivo));
+        File.WriteAllText(arquivo, """{"SensibilidadeDb": 900, "AtualizacoesPorSegundo": 0, "Filtro": 77}""");
+        Assert.Equal((40f, 5, Filtro.Graves), (Configuracao.Ler(arquivo).SensibilidadeDb,
+            Configuracao.Ler(arquivo).AtualizacoesPorSegundo, Configuracao.Ler(arquivo).Filtro));
+        File.WriteAllText(arquivo, "{");
+        Assert.Equal(new Configuracao(), Configuracao.Ler(arquivo));
+    }
+}

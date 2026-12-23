@@ -10,7 +10,8 @@ Uma etapa só é marcada como **concluída** quando todos os seus requisitos for
 | 4. Reconhecedor fonético | Implementada, com pendências |
 | 5. Sílabas e palavras | Implementada, com pendências |
 | 6. Treinamento com a voz da pessoa | Implementada, com pendências |
-| 7. Interface | A fazer |
+| 7. Interface | Implementada, com pendências |
+| 8. Integração com o OBS | A fazer |
 
 ## Etapa 1: infraestrutura
 
@@ -223,3 +224,33 @@ O ganho é pequeno, e uma das oito pessoas piorou (de 37% para 39%). O ganho das
 
 - Gravar amostras pelo microfone, com uma pessoa cadastrando a própria voz do começo ao fim.
 - Medir o ganho com vogais e sons soltos; o corpus não tem essas gravações.
+
+## Etapa 7: interface
+
+Segue a referência aprovada: tema escuro, detalhes roxos e navegação lateral. O mascote ficou de fora, porque as diretrizes desta versão não permitem personagens.
+
+| Tela | O que faz |
+|---|---|
+| Início | Liga, pausa e encerra a captura; volume, tom, entonação, timbre, atividade, fonemas, sílabas, palavras, histórico, latência, espectrograma e espectro |
+| Análise de voz | Dez segundos de volume, tom e espectrograma, e todas as medidas do quadro atual |
+| Treinamento | Grava, confere e exclui amostras de sons, sílabas e palavras |
+| Vocabulário | Cadastra, edita e exclui sílabas e palavras, mostrando como cada uma soa |
+| Perfis | Cria, renomeia, exclui, importa e exporta; autorização para guardar gravações |
+| Integração OBS | Entra na etapa 8 |
+| Configurações | Microfone, sensibilidade, limpeza do som, rigor, confiança mínima e ritmo do desenho |
+| Diagnóstico | Captura, perdas, tempo de resposta e consumo, com relatório para copiar |
+
+- Todo número vem do motor ou do sistema. O que não existe aparece como "–", nunca como zero ou exemplo.
+- "Transcrição", na referência, virou **Histórico**: só entram as palavras cadastradas.
+- A latência mostrada soma a medição do motor e os 160 ms que o reconhecedor espera para decidir um fonema.
+- "Voz escura" e "voz brilhante" são os 10% de cada ponta entre as 35 pessoas do LapsBM.
+- O desenho roda de 10 a 60 vezes por segundo e para quando a janela é minimizada. A leitura do motor tem thread própria e não depende dele.
+
+### Como é conferida
+
+A compilação automática abre o programa no Windows, cadastra sete palavras, passa uma frase real do LapsBM pelo caminho do microfone, exige que alguma palavra seja reconhecida e guarda a imagem de cada tela.
+
+### Pendências
+
+- Usar com microfone em um Windows 10 e um Windows 11 de verdade, com telas em 100%, 125% e 150%.
+- Leitor de tela: os controles têm nome, mas falta testar com o Narrador.

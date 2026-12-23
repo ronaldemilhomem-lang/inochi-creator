@@ -1,0 +1,17 @@
+<UserControl x:Class="VozCore.App.Telas.TelaDiagnostico"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:VozCore.App">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <Button DockPanel.Dock="Right" x:Name="Copiar" Content="Copiar relatório" Click="AoCopiar" VerticalAlignment="Top" />
+            <StackPanel>
+                <TextBlock Text="Diagnóstico" Style="{StaticResource TituloDaTela}" />
+                <TextBlock Style="{StaticResource Fraco}" Margin="0,4,0,0" Text="Medições deste computador, agora. O relatório não leva sua voz, suas palavras nem o nome do perfil." />
+            </StackPanel>
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <WrapPanel x:Name="Grupos" />
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>
