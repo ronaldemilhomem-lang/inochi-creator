@@ -1,0 +1,30 @@
+# VozCore
+
+Aplicativo de análise vocal em tempo real para Windows 10 e 11 x64. Funciona sem internet e usa só a CPU. O código é aberto, sob a licença [BSD de 2 cláusulas](LICENSE).
+
+O VozCore é independente do Inochi Creator. Ele fica nesta pasta do repositório e não usa nem altera o código do editor.
+
+O estado de cada etapa está em [docs/etapas.md](docs/etapas.md).
+
+## Compilar no Windows
+
+Você precisa do Visual Studio 2022 ou mais novo com "Desenvolvimento para desktop com C++" e do SDK do .NET 10. Na pasta `vozcore`:
+
+```powershell
+cd motor
+cmake --preset windows
+cmake --build --preset windows
+ctest --preset windows
+cd ..\interface
+dotnet build VozCore.slnx -c Release
+dotnet test VozCore.Testes -c Release --no-build
+.\VozCore.App\bin\Release\net10.0-windows\win-x64\VozCore.exe
+```
+
+O motor precisa ser compilado antes da interface. No Linux, use o preset `linux`: o motor e os testes de comunicação rodam, e a janela apenas compila.
+
+## Documentação
+
+- [Arquitetura](docs/arquitetura.md)
+- [Etapas, resultados e pendências](docs/etapas.md)
+- [Dependências e licenças](docs/dependencias.md)

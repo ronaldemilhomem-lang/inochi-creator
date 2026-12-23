@@ -1,0 +1,16 @@
+<Window x:Class="VozCore.App.JanelaPrincipal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="VozCore" Width="640" Height="360" MinWidth="480" MinHeight="300"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="15">
+    <Grid Background="#F6F7F9">
+        <StackPanel Margin="32" VerticalAlignment="Center">
+            <TextBlock Text="VozCore" FontSize="32" FontWeight="SemiBold" Foreground="#1B2430" />
+            <TextBlock Text="Análise vocal em tempo real" Margin="0,4,0,24" Foreground="#4A5563" />
+            <TextBlock x:Name="EstadoDoMotor" TextWrapping="Wrap" Foreground="#1B2430"
+                       AutomationProperties.LiveSetting="Polite" />
+            <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="#4A5563"
+                       Text="Esta versão ainda não usa o microfone." />
+        </StackPanel>
+    </Grid>
+</Window>

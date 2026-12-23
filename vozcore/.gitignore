@@ -1,0 +1,7 @@
+build/
+bin/
+obj/
+*.user
+TestResults/
+# Gravações de voz nunca entram no repositório.
+*.wav

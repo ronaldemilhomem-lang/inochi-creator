@@ -1,0 +1,85 @@
+name: VozCore
+
+on:
+  push:
+    branches: [v0_8, 'claude/**']
+    paths: ['vozcore/**', '.github/workflows/vozcore.yml']
+  pull_request:
+    branches: [v0_8]
+    paths: ['vozcore/**', '.github/workflows/vozcore.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vozcore-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compilar o motor (MSVC)
+        working-directory: vozcore/motor
+        run: |
+          cmake --preset windows
+          if ($LASTEXITCODE) { exit 1 }
+          cmake --build --preset windows
+      - name: Testar o motor
+        working-directory: vozcore/motor
+        run: ctest --preset windows
+      - name: Compilar a interface
+        working-directory: vozcore/interface
+        run: |
+          dotnet restore VozCore.slnx --locked-mode
+          if ($LASTEXITCODE) { exit 1 }
+          dotnet build VozCore.slnx -c Release --no-restore
+      - name: Testar a comunicação entre C# e C++
+        working-directory: vozcore/interface
+        run: dotnet test VozCore.Testes -c Release --no-build
+      - name: Abrir a janela e conferir se o motor responde
+        run: |
+          $pasta = "vozcore/interface/VozCore.App/bin/Release/net10.0-windows/win-x64"
+          $p = Start-Process "$pasta/VozCore.exe" -ArgumentList '--verificar', "$PWD/janela.png" -PassThru
+          if (-not $p.WaitForExit(60000)) { $p.Kill(); throw 'A janela não respondeu em 60 s.' }
+          if ($p.ExitCode -ne 0) { throw "A janela terminou com o código $($p.ExitCode)." }
+          if (-not (Test-Path janela.png)) { throw 'A imagem da janela não foi criada.' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vozcore-${{ matrix.os }}
+          path: |
+            janela.png
+            vozcore/interface/VozCore.App/bin/Release/net10.0-windows/win-x64/
+          retention-days: 14
+
+  motor-linux:
+    name: Motor com verificação de memória e threads (${{ matrix.verificador }})
+    strategy:
+      fail-fast: false
+      matrix:
+        verificador: ['address,undefined', thread]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - working-directory: vozcore/motor
+        env:
+          OPCOES: -fsanitize=${{ matrix.verificador }} -fno-sanitize-recover=all
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_C_FLAGS=$OPCOES" "-DCMAKE_CXX_FLAGS=$OPCOES"
+          cmake --build build --parallel
+          ctest --test-dir build --output-on-failure
