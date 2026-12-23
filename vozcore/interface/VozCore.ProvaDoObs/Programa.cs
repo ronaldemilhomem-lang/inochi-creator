@@ -113,7 +113,8 @@ async Task<(byte[] Png, double Segundos, bool Certo)> EsperarImagem(string nome,
     while (true)
     {
         var png = await Imagem(nome);
-        if (como(png) || relogio.Elapsed.TotalSeconds > 10) return (png, relogio.Elapsed.TotalSeconds, como(png));
+        if (como(png)) return (png, relogio.Elapsed.TotalSeconds, true);
+        if (relogio.Elapsed.TotalSeconds > 10) return (png, relogio.Elapsed.TotalSeconds, false);
         await Task.Delay(100);
     }
 }
@@ -151,7 +152,14 @@ try
     Conferir("a tela acha cenas e fontes", (await cliente.Cenas()).Contains(CenaDaPalavra)
         && (await cliente.FontesDaCena(CenaDaFala)).Contains(Fonte) && (await cliente.Entradas(true)).SequenceEqual([Legenda]));
     Conferir("o plugin se conecta", await Esperar(() => servidor.Clientes == 1, 10));
-    var (silencio, ateAparecer, apareceu) = await EsperarImagem("silencio", png => !Vazia(png));
+    // O texto pode entrar um desenho depois do resto: vale quando a imagem se repete.
+    byte[] anterior = [];
+    var (silencio, ateAparecer, apareceu) = await EsperarImagem("silencio", png =>
+    {
+        var parada = !Vazia(png) && png.AsSpan().SequenceEqual(anterior);
+        anterior = png;
+        return parada;
+    });
     Conferir("o plugin aparece", apareceu, $"em {ateAparecer:0.0} s");
 
     sessao.Reproduzir(LerWav(frase));
@@ -183,8 +191,8 @@ try
     Conferir("o plugin some com o VozCore fechado", sumiu, $"em {ateSumir:0.0} s");
     servidor.Aplicar(opcoes);
     Conferir("o plugin volta sozinho", await Esperar(() => servidor.Clientes == 1, 5));
-    var (_, ateVoltar, voltou) = await EsperarImagem("vozcore-de-volta", png => png.AsSpan().SequenceEqual(silencio));
-    Conferir("e mostra o mesmo de antes", voltou, $"em {ateVoltar:0.0} s");
+    var (volta, ateVoltar, voltou) = await EsperarImagem("vozcore-de-volta", png => png.AsSpan().SequenceEqual(silencio));
+    Conferir("e mostra o mesmo de antes", voltou, $"em {ateVoltar:0.0} s, {silencio.Length} e {volta.Length} bytes");
 
     await Task.Delay(1000); // tempo para o OBS guardar a gravação
     obs.Kill(true);

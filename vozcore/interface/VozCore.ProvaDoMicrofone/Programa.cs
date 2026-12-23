@@ -1,6 +1,8 @@
 // Toca uma frase real na saída de som do Windows e a ouve de volta pela captura
 // WASAPI. Precisa de um cabo de áudio virtual, com a saída ligada ao microfone. Uso:
-//   VozCore.ProvaDoMicrofone <frase.wav> <minutos> [<comando que desliga o microfone> <comando que liga>]
+//   VozCore.ProvaDoMicrofone <frase.wav> <minutos> [--desligar]
+// Com --desligar, desativa o microfone no Windows, como faz o painel de Som, e também
+// reinicia o serviço de áudio. Pede administrador: use só em uma máquina de teste.
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
@@ -8,7 +10,7 @@ using VozCore.Nucleo;
 
 if (args.Length < 2 || !OperatingSystem.IsWindows())
 {
-    Console.Error.WriteLine("Uso, só no Windows: VozCore.ProvaDoMicrofone <frase.wav> <minutos> [<desligar> <ligar>]");
+    Console.Error.WriteLine("Uso, só no Windows: VozCore.ProvaDoMicrofone <frase.wav> <minutos> [--desligar]");
     return 2;
 }
 Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -98,15 +100,22 @@ sessao.Pausar(false);
 var voltou = await Esperar(() => Estado().Estado == EstadoDaCaptura.Ativa, 5);
 Conferir("continuar", voltou is not null, $"em {voltou:0.00} s");
 
-if (args.Length >= 4)
+if (args.Contains("--desligar"))
 {
-    for (var vez = 1; vez <= 3; vez++)
+    var id = microfones[0].Id;
+    foreach (var (nome, desligar, ligar) in new (string, Action, Action)[]
     {
-        Rodar(args[2]);
+        ("microfone desativado", () => PainelDeSom.Ativar(id, false), () => PainelDeSom.Ativar(id, true)),
+        ("microfone desativado de novo", () => PainelDeSom.Ativar(id, false), () => PainelDeSom.Ativar(id, true)),
+        ("serviço de áudio parado", () => Rodar("net stop audiosrv /y"), () => Rodar("net start audiosrv")),
+    })
+    {
+        desligar();
         var caiu = await Esperar(() => Estado().Estado == EstadoDaCaptura.Reconectando, 10);
-        Conferir($"percebe o microfone desligado, {vez}ª vez", caiu is not null, $"em {caiu:0.0} s");
+        Conferir($"percebe: {nome}", caiu is not null, $"em {caiu:0.0} s, erro 0x{Estado().UltimoErro:X8}");
         await Task.Delay(1500);
-        Rodar(args[3]);
+        Conferir("continua tentando", Estado().Estado == EstadoDaCaptura.Reconectando && erro is null);
+        ligar();
         var tornou = await Esperar(() => Estado().Estado == EstadoDaCaptura.Ativa, 15);
         Conferir("volta sozinho", tornou is not null, $"em {tornou:0.0} s");
     }
@@ -160,4 +169,38 @@ internal static partial class Som
     [LibraryImport("winmm.dll", StringMarshalling = StringMarshalling.Utf16)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool PlaySoundW(string arquivo, nint modulo, uint opcoes);
+}
+
+/// <summary>
+/// O que o painel de Som do Windows usa para desativar um aparelho. Não é documentado
+/// pela Microsoft, e por isso só aparece nesta prova.
+/// </summary>
+internal static class PainelDeSom
+{
+    public static void Ativar(string id, bool ativo)
+    {
+        var classe = Type.GetTypeFromCLSID(new Guid("870AF99C-171D-4F9E-AF0D-E63DF40C2BC9"), true)!;
+        var politica = (IPolicyConfig)Activator.CreateInstance(classe)!;
+        Marshal.ThrowExceptionForHR(politica.SetEndpointVisibility(id, ativo ? 1 : 0));
+        Marshal.ReleaseComObject(politica);
+    }
+
+    [ComImport, Guid("F8679F50-850A-41CF-9C72-430F290290C8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IPolicyConfig
+    {
+        // Só a última função interessa; as outras guardam o lugar delas.
+        void GetMixFormat();
+        void GetDeviceFormat();
+        void ResetDeviceFormat();
+        void SetDeviceFormat();
+        void GetProcessingPeriod();
+        void SetProcessingPeriod();
+        void GetShareMode();
+        void SetShareMode();
+        void GetPropertyValue();
+        void SetPropertyValue();
+        void SetDefaultEndpoint();
+        [PreserveSig]
+        int SetEndpointVisibility([MarshalAs(UnmanagedType.LPWStr)] string id, int visivel);
+    }
 }
