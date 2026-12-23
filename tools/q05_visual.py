@@ -3,8 +3,8 @@
 
 Cada cena é um modelo numa pose (neutra, os 2 primeiros parâmetros no mínimo e no máximo, e os
 dois no máximo juntos), desenhada pelo editor do fork no build de automação (`capturar` =
-`inDumpViewport`, só a cena do Inochi2D, com alfa, sem a interface) com o Mesa, janela 960x720
-e as mesmas configurações. As referências ficam em docs/q05/referencias/<cena>.png, listadas em
+`inDumpViewport`, só a cena do Inochi2D, com alfa, sem a interface) com o Mesa, janela 960x720,
+as mesmas configurações e o arranjo de painéis do upstream (docs/q04/visual.json). As referências ficam em docs/q05/referencias/<cena>.png, listadas em
 docs/q05/referencias.json com o SHA-256 dos pixels.
 
 Subcomandos:
@@ -340,12 +340,14 @@ def passos(modelo: Path, cenas: list[dict], pasta: Path) -> list[dict]:
 
 def configuracoes() -> dict:
     import a06_open_models as opener
-    return dict(opener.SETTINGS, WinW=LARGURA, WinH=ALTURA, WinMax=False)
+    import q04_regressao as q04
+    return dict(opener.SETTINGS, WinW=LARGURA, WinH=ALTURA, WinMax=False, **q04.arranjo()[0])
 
 
 def rodar(a: argparse.Namespace) -> dict:
     import a06_open_models as opener
     import a06_roundtrip as rt
+    import q04_regressao as q04
     tol = carregar(TOLERANCIAS, {})
     manifesto = carregar(REFERENCIAS, {"cenas": {}})
     work = Path(tempfile.mkdtemp(prefix="ivt-q05-"))
@@ -364,7 +366,7 @@ def rodar(a: argparse.Namespace) -> dict:
             pasta = work / f"{modelo.stem}-r{n}"
             pasta.mkdir()
             run = rt.run_script(app, a.exe, work / f"proc-{modelo.stem}-r{n}", passos(modelo.resolve(), cenas, pasta),
-                                a.timeout, False, settings=configuracoes())
+                                a.timeout, False, settings=configuracoes(), layout=q04.arranjo()[1])
             ruins = [s.get("nome") for s in run["passos"] if s["acao"] == "parametro" and not s.get("ok")]
             if run["timeout"] or run["exit_code"] != 0 or not run["concluido"] or run["crashdumps"] or ruins:
                 rel["problemas"].append(f"{modelo.name} rodada {n}: saída {run['exit_code']}, timeout {run['timeout']}, "

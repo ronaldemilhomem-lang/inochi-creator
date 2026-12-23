@@ -16,6 +16,8 @@ Subcomandos:
             que acontece (abriu, erro, queda, memória) e a imagem da janela pela M13 (>= 99% dos
             pixels com diferença <= 4/255 e SSIM >= 0,98). Antes, mede o ruído de cada build
             contra ele mesmo (duas capturas), para separar regressão de variação natural.
+            docs/q04/visual.json diz com que arranjo de painéis o fork abre e que pedaço da janela
+            muda de propósito (máscara, sempre com motivo, origem e data).
 
 `resumo`    Junta os dois relatórios.
 
@@ -38,6 +40,8 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 DIVERGENCIAS = ROOT / "docs" / "q04" / "divergencias.json"
+VISUAL = ROOT / "docs" / "q04" / "visual.json"
+MASCARA_MAXIMA = 0.02   # da janela: máscara é para um pedaço que mudou, não para a tela
 CAMINHOS = ["source", "res", "dub.sdl", "dub.selections.json"]
 LARGURA, ALTURA = 960, 720   # mínimo do editor; cabe na tela 1024x768 do runner
 AUTOMACAO = re.compile(r"^\s*version\s*\(\s*InAutomation\s*\)")
@@ -236,6 +240,33 @@ def capturar(hwnd: int) -> tuple[bytes, int, int, str]:
     return bytes(px), w, h, metodo
 
 
+def arranjo() -> tuple[dict, Path]:
+    """Configurações e imgui.ini para o fork abrir com os painéis no lugar em que o upstream abre."""
+    a = json.loads(VISUAL.read_text(encoding="utf-8"))["arranjo"]
+    return a["ajustes"], ROOT / a["arquivo"]
+
+
+def mascaras() -> list[list[int]]:
+    return [m["retangulo"] for m in json.loads(VISUAL.read_text(encoding="utf-8"))["mascaras"]]
+
+
+def validar_visual(doc: dict) -> list[str]:
+    problemas = []
+    for i, x in enumerate([doc["arranjo"], *doc["mascaras"]]):
+        problemas += [f"visual.json, item {i}: falta '{c}'" for c in ("motivo", "origem", "data") if not x.get(c)]
+    if not (ROOT / doc["arranjo"]["arquivo"]).is_file():
+        problemas.append("visual.json: o arquivo do arranjo não existe")
+    area = 0
+    for m in doc["mascaras"]:
+        x, y, l, h = m["retangulo"]
+        if min(x, y) < 0 or min(l, h) <= 0 or x + l > LARGURA or y + h > ALTURA:
+            problemas.append(f"visual.json: máscara fora da janela {m['retangulo']}")
+        area += l * h
+    if area > MASCARA_MAXIMA * LARGURA * ALTURA:
+        problemas.append("visual.json: máscaras cobrem mais de 2% da janela")
+    return problemas
+
+
 def janela(pid: int, titulos: tuple[str, ...]) -> int | None:
     import ctypes
     from ctypes import wintypes
@@ -269,12 +300,17 @@ def reacao_invalido(estados, quedas):
     return {"mesma_reacao": mesma, "achados_do_upstream": achados if mesma else [], "aprovado": mesma}
 
 
-def abrir_e_capturar(app: Path, modelo: Path, work: Path, espera: float, timeout: float = 180) -> dict:
+def abrir_e_capturar(app: Path, modelo: Path, work: Path, espera: float, timeout: float = 180,
+                      como_upstream: bool = False) -> dict:
     import a06_open_models as ao
     work.mkdir(parents=True)
     config = work / "config"
     config.mkdir()
-    (config / "settings.json").write_text(json.dumps(dict(ao.SETTINGS, WinW=LARGURA, WinH=ALTURA, WinMax=False)),
+    ajustes: dict = {}
+    if como_upstream:
+        ajustes, ini = arranjo()
+        shutil.copyfile(ini, config / "imgui.ini")
+    (config / "settings.json").write_text(json.dumps(dict(ao.SETTINGS, WinW=LARGURA, WinH=ALTURA, WinMax=False, **ajustes)),
                                           encoding="utf-8")
     copia = work / "modelo" / modelo.name
     copia.parent.mkdir()
@@ -336,7 +372,8 @@ def diferenca(a: bytes, b: bytes) -> bytes:
 def visual(a) -> dict:
     import a06_open_models as ao
     from a06_roundtrip import compare_rgba
-    rel: dict = {"etapa": "Q04", "largura_janela": LARGURA, "altura_janela": ALTURA, "espera_s": a.espera, "modelos": {}}
+    from q05_visual import aplicar_mascaras
+    rel: dict = {"etapa": "Q04", "largura_janela": LARGURA, "altura_janela": ALTURA, "espera_s": a.espera, "mascaras": mascaras(), "modelos": {}}
     imgs = Path(a.imagens) if a.imagens else None
     if imgs:
         imgs.mkdir(parents=True, exist_ok=True)
@@ -352,7 +389,8 @@ def visual(a) -> dict:
             linha: dict = {}
             caps = {}
             for nome, app in apps.items():
-                r = abrir_e_capturar(app, modelo, work / "runs" / f"{modelo.stem}-{nome}", a.espera)
+                r = abrir_e_capturar(app, modelo, work / "runs" / f"{modelo.stem}-{nome}", a.espera,
+                                     como_upstream=nome == "fork")
                 caps[nome] = r
                 linha[nome] = {k: v for k, v in r.items() if not k.startswith("imagem")}
                 if r.get("imagem") and r.get("imagem_2"):
@@ -362,7 +400,10 @@ def visual(a) -> dict:
             linha["mesmo_resultado"] = u["estado"] == f["estado"] and not u["crashdumps"] and not f["crashdumps"]
             if u.get("imagem") and f.get("imagem"):
                 if (u["largura"], u["altura"]) == (f["largura"], f["altura"]):
-                    linha["m13"] = compare_rgba(u["imagem"], f["imagem"], u["largura"], u["altura"])
+                    fork = aplicar_mascaras(u["imagem"], f["imagem"], u["largura"], u["altura"], mascaras())
+                    linha["m13"] = compare_rgba(u["imagem"], fork, u["largura"], u["altura"])
+                    linha["sem_mascara"] = {k: v for k, v in compare_rgba(u["imagem"], f["imagem"], u["largura"], u["altura"]).items()
+                                            if k in ("pixels_dentro_4", "ssim_blocos_8")}
                     if imgs:
                         for nome, c in (("upstream", u), ("fork", f)):
                             png(imgs / f"q04-{modelo.stem}-{nome}.png", c["imagem"], c["largura"], c["altura"])
