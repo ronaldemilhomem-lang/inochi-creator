@@ -242,6 +242,8 @@ class PerfilFFmpeg(unittest.TestCase):
         full = base + "\nDLL Name: libz-1.dll\nDLL Name: libwinpthread-1.dll"
         self.assertEqual(len(f.imports(full, program=True)), 3)
         self.assertEqual(f.imports(base), ["kernel32.dll"])
+        sync = "api-ms-win-core-synch-l1-2-0.dll"
+        self.assertEqual(f.imports("DLL Name: " + sync), [sync])
         for text, program in [(base, True), ("", False), (full + "\nDLL Name: extra.dll", False)]:
             with self.assertRaises(ValueError):
                 f.imports(text, program)

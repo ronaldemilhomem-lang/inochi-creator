@@ -40,7 +40,7 @@ def run(*args):
 RUNTIME = {"libwinpthread-1.dll": ("libwinpthread", "COPYING"),
            "libz-1.dll": ("zlib", "LICENSE")}
 SYSTEM = {"kernel32.dll", "shell32.dll", "ws2_32.dll", "bcrypt.dll",
-          "advapi32.dll", "user32.dll", "msvcrt.dll", "ntdll.dll", "ucrtbase.dll"}
+          "api-ms-win-core-synch-l1-2-0.dll"}
 
 
 def imports(text, program=False):
