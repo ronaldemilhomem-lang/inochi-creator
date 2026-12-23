@@ -121,5 +121,32 @@ class Invalidos(unittest.TestCase):
         self.assertFalse(q.reacao_invalido({"upstream": "saiu_1", "fork": "aberto"}, {})["aprovado"])
 
 
+class Visual(unittest.TestCase):
+    def setUp(self):
+        self.doc = json.loads((ROOT / "docs/q04/visual.json").read_text(encoding="utf-8"))
+
+    def test_registro_valido(self):
+        self.assertEqual(q.validar_visual(self.doc), [])
+
+    def test_mascara_sem_motivo_fora_da_janela_ou_grande_reprova(self):
+        for troca in ({"motivo": ""}, {"retangulo": [900, 0, 100, 10]}, {"retangulo": [0, 0, 960, 720]}):
+            self.doc["mascaras"] = [{**self.doc["mascaras"][0], **troca}]
+            self.assertTrue(q.validar_visual(self.doc), troca)
+
+    def test_mascara_nao_esconde_mudanca_no_resto_da_janela(self):
+        from q05_visual import aplicar_mascaras
+        a, b = bytes(960 * 720 * 4), bytearray(960 * 720 * 4)
+        x, y, _, _ = q.mascaras()[0]
+        dentro, fora = (y * 960 + x) * 4, (300 * 960 + 400) * 4
+        b[dentro] = b[fora] = 255
+        c = aplicar_mascaras(a, bytes(b), 960, 720, q.mascaras())
+        self.assertEqual((c[dentro], c[fora]), (0, 255))
+
+    def test_o_fork_abre_com_os_paineis_do_upstream(self):
+        ajustes, ini = q.arranjo()
+        self.assertEqual(ajustes["Workspace"], "modelagem")
+        self.assertIn("Size=687,645", ini.read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()
