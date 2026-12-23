@@ -1,16 +1,24 @@
 // Captura pelo WASAPI em modo compartilhado, avisada por evento.
 #include "captura.hpp"
 
+#ifndef NOMINMAX
 #define NOMINMAX
-#define WIN32_LEAN_AND_MEAN
+#endif
 #include <windows.h>
 
+// A ordem importa: initguid.h faz os cabeçalhos seguintes criarem as chaves.
 #include <audioclient.h>
 #include <avrt.h>
-#include <functiondiscoverykeys_devpkey.h>
-#include <ksmedia.h>
 #include <mmdeviceapi.h>
 #include <wrl/client.h>
+
+#include <initguid.h>
+#include <propkeydef.h>
+
+#include <functiondiscoverykeys_devpkey.h>
+#include <mmreg.h>
+#include <ks.h>
+#include <ksmedia.h>
 
 #include <cstring>
 #include <utility>

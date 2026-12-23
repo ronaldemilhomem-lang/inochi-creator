@@ -9,11 +9,24 @@ public enum Filtro { Desligado = 0, Graves = 1, Ruido = 2 }
 
 public enum EstadoDaCaptura { Parada = 0, Abrindo = 1, Ativa = 2, Pausada = 3, Reconectando = 4 }
 
+public enum Som { Silencio = 0, Vozeado = 1, NaoVozeado = 2 }
+
+public enum Entonacao { Indefinida = 0, Descendo = 1, Estavel = 2, Subindo = 3 }
+
+/// <summary>Análise acústica de um quadro. Frequências em hertz; zero quando não se aplica.</summary>
+/// <param name="Harmonicos">Nível dos oito primeiros harmônicos, em dB.</param>
+/// <param name="Espectro">128 faixas de 62,5 Hz, em dB.</param>
+/// <param name="InclinacaoStS">Variação do tom nos últimos 300 ms, em semitons por segundo.</param>
+public sealed record Analise(
+    float OndaMin, float OndaMax, float F0Hz, float Periodicidade, float HnrDb, IReadOnlyList<float> Formantes,
+    IReadOnlyList<float> Harmonicos, float CentroideHz, float Corte85Hz, float Planura, float InclinacaoStS,
+    Entonacao Entonacao, Som Som, int DuracaoMs, bool EmPausa, int UltimaPausaMs, IReadOnlyList<float> Espectro);
+
 /// <summary>Medidas de 10 ms de áudio. Níveis em dBFS.</summary>
 /// <param name="LatenciaMs">Da chegada do som ao fim da análise; nulo sem relógio do microfone.</param>
 public readonly record struct Quadro(
     ulong Numero, float RmsDbfs, float PicoDbfs, Saturacao Saturacao, uint AmostrasInvalidas,
-    bool Voz, bool Descontinuidade, float? LatenciaMs);
+    bool Voz, bool Descontinuidade, float? LatenciaMs, Analise Analise);
 
 public sealed record Microfone(string Id, string Nome, bool Padrao);
 
@@ -106,7 +119,7 @@ public sealed class MotorVocal : IDisposable
     }
 
     /// <summary>Retira os quadros prontos e os acrescenta a <paramref name="destino"/>.</summary>
-    public int LerQuadros(ICollection<Quadro> destino)
+    public unsafe int LerQuadros(ICollection<Quadro> destino)
     {
         var total = 0;
         while (true)
@@ -114,14 +127,24 @@ public sealed class MotorVocal : IDisposable
             var status = Nativo.vz_ler_quadros(_motor, _lote, (uint)_lote.Length, out var lidos);
             if (status == Status.SemDados) return total;
             Conferir(status);
-            foreach (ref readonly var q in _lote.AsSpan(0, (int)lidos))
+            fixed (QuadroNativo* inicio = _lote)
             {
-                destino.Add(new Quadro(q.Numero, q.RmsDbfs, q.PicoDbfs, (Saturacao)q.Saturacao, q.Invalidas,
-                    q.Voz != 0, q.Descontinuidade != 0, q.LatenciaMs < 0 ? null : q.LatenciaMs));
+                for (var q = inicio; q < inicio + lidos; q++) destino.Add(Converter(q));
             }
             total += (int)lidos;
         }
     }
+
+    private static unsafe Quadro Converter(QuadroNativo* q) => new(
+        q->Numero, q->RmsDbfs, q->PicoDbfs, (Saturacao)q->Saturacao, q->Invalidas, q->Voz != 0,
+        q->Descontinuidade != 0, q->LatenciaMs < 0 ? null : q->LatenciaMs,
+        new Analise(
+            q->OndaMin, q->OndaMax, q->F0Hz, q->Periodicidade, q->HnrDb,
+            new ReadOnlySpan<float>(q->FormanteHz, 3).ToArray(),
+            new ReadOnlySpan<float>(q->HarmonicoDb, 8).ToArray(),
+            q->CentroideHz, q->Corte85Hz, q->Planura, q->InclinacaoStS, (Entonacao)q->Entonacao, (Som)q->Som,
+            (int)q->DuracaoMs, q->EmPausa != 0, (int)q->UltimaPausaMs,
+            new ReadOnlySpan<float>(q->EspectroDb, QuadroNativo.Faixas).ToArray()));
 
     public void Dispose() => _motor.Dispose();
 

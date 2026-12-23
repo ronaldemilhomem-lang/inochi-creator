@@ -5,10 +5,12 @@
 #include <stddef.h>
 
 #define FIXAR(nome, condicao) typedef char nome[(condicao) ? 1 : -1]
-FIXAR(quadro_tamanho, sizeof(vz_quadro) == 40);
+FIXAR(quadro_tamanho, sizeof(vz_quadro) == 664);
 FIXAR(quadro_rms, offsetof(vz_quadro, rms_dbfs) == 8);
 FIXAR(quadro_voz, offsetof(vz_quadro, voz) == 24);
 FIXAR(quadro_latencia, offsetof(vz_quadro, latencia_ms) == 32);
+FIXAR(quadro_f0, offsetof(vz_quadro, f0_hz) == 44);
+FIXAR(quadro_espectro, offsetof(vz_quadro, espectro_db) == 148);
 FIXAR(microfone_tamanho, sizeof(vz_microfone) == 516);
 FIXAR(captura_tamanho, sizeof(vz_captura) == 32);
 FIXAR(captura_descontinuidades, offsetof(vz_captura, descontinuidades) == 24);

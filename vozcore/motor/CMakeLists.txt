@@ -30,7 +30,7 @@ target_link_libraries(webrtc_vad PRIVATE Threads::Threads)
 
 # --- Processamento, compartilhado pela DLL e pelos testes ---
 add_library(processamento STATIC
-  src/captura.cpp src/fft.cpp src/motor.cpp src/nivel.cpp src/reamostrador.cpp src/tratamento.cpp
+  src/analise.cpp src/captura.cpp src/fft.cpp src/motor.cpp src/nivel.cpp src/reamostrador.cpp src/tratamento.cpp
   $<IF:$<BOOL:${WIN32}>,src/captura_wasapi.cpp,src/captura_ausente.cpp>)
 target_include_directories(processamento PUBLIC include src)
 target_compile_definitions(processamento PUBLIC VOZCORE_EXPORTAR)
@@ -52,7 +52,7 @@ target_link_libraries(quadros_wav PRIVATE vozcore)
 
 # --- Testes ---
 enable_testing()
-add_executable(testes_motor testes/testes_motor.cpp testes/testes_captura.cpp)
+add_executable(testes_motor testes/testes_motor.cpp testes/testes_captura.cpp testes/testes_analise.cpp)
 target_link_libraries(testes_motor PRIVATE processamento)
 add_test(NAME motor COMMAND testes_motor)
 

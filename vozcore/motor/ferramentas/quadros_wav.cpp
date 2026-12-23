@@ -59,7 +59,7 @@ int main(int argc, char** argv) {
         else if (std::strcmp(argv[i], "--rigor") == 0 && i + 1 < argc) rigor = static_cast<std::uint32_t>(std::atoi(argv[++i]));
         else arquivos.push_back(argv[i]);
     }
-    std::puts("arquivo,quadro,rms,pico,saturacao,voz");
+    std::puts("arquivo,quadro,rms,pico,saturacao,voz,f0,periodicidade,hnr,f1,f2,f3,centroide,entonacao,inclinacao,som,duracao");
     for (const char* arquivo : arquivos) {
         std::vector<float> x;
         std::uint32_t taxa = 0;
@@ -78,8 +78,11 @@ int main(int argc, char** argv) {
             std::uint32_t lidos = 0;
             vz_ler_quadros(motor, q.data(), 256, &lidos);
             for (std::uint32_t k = 0; k < lidos; ++k)
-                std::printf("%s,%llu,%.2f,%.2f,%u,%u\n", arquivo, static_cast<unsigned long long>(q[k].numero),
-                            q[k].rms_dbfs, q[k].pico_dbfs, q[k].saturacao, q[k].voz);
+                std::printf("%s,%llu,%.2f,%.2f,%u,%u,%.2f,%.3f,%.1f,%.0f,%.0f,%.0f,%.0f,%u,%.1f,%u,%u\n", arquivo, static_cast<unsigned long long>(q[k].numero),
+                            q[k].rms_dbfs, q[k].pico_dbfs, q[k].saturacao, q[k].voz,
+                            q[k].f0_hz, q[k].periodicidade, q[k].hnr_db, q[k].formante_hz[0], q[k].formante_hz[1],
+                            q[k].formante_hz[2], q[k].centroide_hz, q[k].entonacao, q[k].inclinacao_st_s, q[k].som,
+                            q[k].duracao_ms);
         }
         vz_destruir(motor);
     }

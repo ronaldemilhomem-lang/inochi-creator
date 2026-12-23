@@ -12,6 +12,7 @@
 #include <random>
 #include <thread>
 
+void testes_analise();
 void testes_captura();
 
 namespace {
@@ -248,6 +249,7 @@ int main() {
     desvio_constante_nao_infla_o_nivel();
     fila_cheia_vira_descontinuidade_visivel();
     silencio_nao_eh_voz();
+    testes_analise();
     testes_captura();
     std::printf(falhas == 0 ? "Todos os testes passaram\n" : "%d falhas\n", falhas);
     return falhas == 0 ? 0 : 1;

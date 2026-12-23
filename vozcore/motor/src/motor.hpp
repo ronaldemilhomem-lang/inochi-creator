@@ -1,5 +1,6 @@
 #pragma once
 
+#include "analise.hpp"
 #include "fila.hpp"
 #include "reamostrador.hpp"
 #include "tratamento.hpp"
@@ -51,6 +52,7 @@ private:
     FiltroDeGraves graves_;
     DetectorDeVoz voz_;
     RedutorDeRuido redutor_;
+    Analisador analisador_;
     std::uint32_t filtro_atual_ = VZ_FILTRO_GRAVES;
     std::uint64_t consumidas_ = 0;
     std::uint64_t numero_ = 0;

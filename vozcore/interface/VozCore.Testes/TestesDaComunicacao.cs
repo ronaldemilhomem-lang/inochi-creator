@@ -33,6 +33,11 @@ public class TestesDaComunicacao
         Assert.Equal(-9.03f, ultimo.RmsDbfs, 0.05f);
         Assert.Equal(Saturacao.Nenhuma, ultimo.Saturacao);
         Assert.Null(ultimo.LatenciaMs);
+        // O último campo da estrutura só bate se todos os anteriores baterem.
+        Assert.Equal(128, ultimo.Analise.Espectro.Count);
+        Assert.Equal(16, ultimo.Analise.Espectro.ToList().IndexOf(ultimo.Analise.Espectro.Max()));
+        Assert.Equal(1000f, ultimo.Analise.CentroideHz, 10f);
+        Assert.Equal(0.5f, ultimo.Analise.OndaMax, 0.01f);
     }
 
     [Fact]

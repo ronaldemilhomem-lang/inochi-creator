@@ -55,7 +55,10 @@ void Motor::tratar(vz_quadro& q) noexcept {
         redutor_.reiniciar();
         filtro_atual_ = filtro_pedido;
     }
-    if (q.descontinuidade != 0) voz_.reiniciar();
+    if (q.descontinuidade != 0) {
+        voz_.reiniciar();
+        analisador_.reiniciar();
+    }
 
     const float ganho = std::pow(10.0F, ganho_db.load(std::memory_order_relaxed) / 20);
     for (float& a : bruto_) a *= ganho;
@@ -72,6 +75,7 @@ void Motor::tratar(vz_quadro& q) noexcept {
     const bool ha_voz = voz_.processar(tratado_, nivel.rms_dbfs);
     q.voz = ha_voz ? 1 : 0;
     if (filtro_atual_ == VZ_FILTRO_RUIDO) redutor_.processar(tratado_, ha_voz);
+    analisador_.processar(tratado_, q);
 }
 
 Entrada::Entrada(Motor& motor, std::uint32_t taxa_hz)

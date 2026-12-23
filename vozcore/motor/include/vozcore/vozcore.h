@@ -20,11 +20,13 @@ extern "C" {
 #endif
 
 /* Aumenta sempre que uma função ou estrutura existente muda. */
-#define VZ_VERSAO_ABI 2
+#define VZ_VERSAO_ABI 3
 
 /* O motor trabalha com áudio mono a 16 kHz, em quadros de 10 ms. */
 #define VZ_TAXA_INTERNA 16000
 #define VZ_AMOSTRAS_POR_QUADRO 160
+#define VZ_FAIXAS 128      /* faixas do espectro, de 62,5 Hz cada */
+#define VZ_HARMONICOS 8
 
 typedef struct vz_motor vz_motor;
 
@@ -44,6 +46,19 @@ typedef enum vz_saturacao {
     VZ_SATUROU_NA_SENSIBILIDADE = 2 /* o ganho escolhido passou de 0 dBFS */
 } vz_saturacao;
 
+typedef enum vz_som {
+    VZ_SOM_SILENCIO = 0,
+    VZ_SOM_VOZEADO = 1,    /* com vibração das pregas vocais: vogais, m, z, b... */
+    VZ_SOM_NAO_VOZEADO = 2 /* s, f, x, p, t, k... */
+} vz_som;
+
+typedef enum vz_entonacao {
+    VZ_ENTONACAO_INDEFINIDA = 0, /* menos de 150 ms de som vozeado */
+    VZ_ENTONACAO_DESCENDO = 1,
+    VZ_ENTONACAO_ESTAVEL = 2,
+    VZ_ENTONACAO_SUBINDO = 3
+} vz_entonacao;
+
 /* Um quadro de 10 ms. Níveis em dBFS, com piso de -120. */
 typedef struct vz_quadro {
     uint64_t numero;          /* a partir de 0 */
@@ -54,7 +69,27 @@ typedef struct vz_quadro {
     uint32_t voz;             /* 1 quando há atividade vocal */
     uint32_t descontinuidade; /* 1 quando faltou áudio antes deste quadro */
     float latencia_ms;        /* da chegada do som ao fim da análise; -1 sem relógio */
-    uint32_t reservado;
+
+    /* Análise acústica. A frequência usa os últimos 42 ms e os formantes, os
+     * últimos 50 ms; os dois valem 0 fora de sons vozeados. */
+    float onda_min;           /* menor e maior amostra, para desenhar a onda */
+    float onda_max;
+    float f0_hz;              /* frequência fundamental, de 60 a 600 Hz */
+    float periodicidade;      /* de 0 a 1 */
+    float hnr_db;             /* harmônicos em relação ao ruído da voz */
+    float formante_hz[3];
+    float formante_largura_hz[3];
+    float harmonico_db[VZ_HARMONICOS];
+    float centroide_hz;       /* timbre: centro de gravidade do espectro */
+    float corte_85_hz;        /* timbre: abaixo daqui estão 85% da energia */
+    float planura;            /* timbre: perto de 0 é tom, perto de 1 é chiado */
+    float inclinacao_st_s;    /* semitons por segundo nos últimos 300 ms */
+    uint32_t entonacao;       /* vz_entonacao */
+    uint32_t som;             /* vz_som */
+    uint32_t duracao_ms;      /* há quanto tempo o som atual dura */
+    uint32_t em_pausa;        /* 1 depois de 200 ms de silêncio após a fala */
+    uint32_t ultima_pausa_ms;
+    float espectro_db[VZ_FAIXAS]; /* 0 dB equivale a um seno de amplitude 1 */
 } vz_quadro;
 
 typedef enum vz_filtro {
