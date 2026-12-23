@@ -336,3 +336,13 @@ https://huggingface.co/datasets/falabrasil/lapsbm
 ==============================================================================
 
 Publicado com licença MIT. O áudio não acompanha o VozCore.
+
+==============================================================================
+Plugin do OBS (obs/vozcore-obs.dll)
+https://github.com/obsproject/obs-studio
+==============================================================================
+
+A DLL do plugin se liga ao OBS Studio (Copyright (C) Lain Bailey e
+colaboradores) e é distribuída sob a GNU GPL, versão 2 ou posterior. O texto
+está em obs/LICENCA-GPL-2.0.txt. O código-fonte fica em
+https://github.com/ronaldemilhomem-lang/inochi-creator, na pasta vozcore/obs.

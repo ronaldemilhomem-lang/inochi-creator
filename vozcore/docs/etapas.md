@@ -11,7 +11,9 @@ Uma etapa só é marcada como **concluída** quando todos os seus requisitos for
 | 5. Sílabas e palavras | Implementada, com pendências |
 | 6. Treinamento com a voz da pessoa | Implementada, com pendências |
 | 7. Interface | Implementada, com pendências |
-| 8. Integração com o OBS | A fazer |
+| 8. Integração com o OBS | Implementada, com pendências |
+| 9. Desempenho | A fazer |
+| 10. Beta 0.9.0 | A fazer |
 
 ## Etapa 1: infraestrutura
 
@@ -254,3 +256,34 @@ A compilação automática abre o programa no Windows, cadastra sete palavras, p
 
 - Usar com microfone em um Windows 10 e um Windows 11 de verdade, com telas em 100%, 125% e 150%.
 - Leitor de tela: os controles têm nome, mas falta testar com o Narrador.
+
+## Etapa 8: integração com o OBS
+
+| Requisito | Como ficou |
+|---|---|
+| API local | Named Pipe só de leitura, com atividade, volume, tom, entonação, fonemas e palavras ([formato](api-local.md)) |
+| Plugin nativo | Fonte "Indicador do VozCore": microfone, falando ou silêncio, volume, som atual e última palavra |
+| Comandos | OBS WebSocket: trocar de cena, mostrar ou esconder uma fonte, silenciar, começar e parar de gravar, salvar o replay |
+| Informações transmitidas | Cada dado liga e desliga; tudo começa desligado |
+| Fontes do OBS | O plugin, ou uma fonte de texto comum com um modelo |
+| Reconexão | O plugin tenta a cada 1 s; os comandos, de 1 a 10 s |
+| Diagnóstico | Estado das conexões, versão do OBS, comandos feitos e o último recusado, com o motivo |
+| Proteção | Só a mesma conta do Windows, sem rede; senha do OBS cifrada pelo Windows |
+| Sem GPU dedicada | O plugin desenha no processador; nos testes o OBS roda com vídeo por software |
+
+- **Começar ou encerrar uma transmissão não é um comando disponível.** O reconhecedor ainda confunde palavras, e um engano colocaria a pessoa no ar.
+- A mesma palavra só repete o comando depois de 1,5 s.
+
+### Conferência em um OBS de verdade
+
+`VozCore.ProvaDoObs` abre o OBS, passa uma frase real do LapsBM pelo motor e confere 18 pontos: conexão com senha, imagem do plugin mudando com a fala, três comandos disparados por palavras da frase, fechamento e volta dos dois programas e senha errada.
+
+| OBS | Resultado |
+|---|---|
+| 30.0.2 no Linux | 18 de 18 |
+| 33.0.1 no Windows Server (compilação automática) | Em conferência |
+
+### Pendências
+
+- Instalar o plugin pelo botão do VozCore em um OBS instalado (o teste usa o OBS portátil).
+- Usar durante uma gravação ou transmissão real, com microfone.

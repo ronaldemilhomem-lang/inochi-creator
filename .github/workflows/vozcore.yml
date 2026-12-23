@@ -66,29 +66,36 @@ jobs:
         working-directory: vozcore/interface
         run: dotnet test VozCore.Testes -c Release --no-build
       - name: Baixar uma frase real para o teste da janela
-        id: frase
-        continue-on-error: true
         shell: bash
         run: |
           # Corpus LapsBM, do FalaBrasil, licença MIT. Só passa pela máquina de teste.
-          git clone --quiet --filter=blob:none --no-checkout https://gitlab.com/fb-audio-corpora/lapsbm16k.git "$RUNNER_TEMP/corpus"
+          # Sem a frase, a janela e o OBS não seriam conferidos: por isso a falha aqui
+          # reprova a compilação.
+          for vez in 1 2 3; do
+            rm -rf "$RUNNER_TEMP/corpus"
+            git clone --quiet --depth 1 https://gitlab.com/fb-audio-corpora/lapsbm16k.git "$RUNNER_TEMP/corpus" && break
+            sleep 10
+          done
           cd "$RUNNER_TEMP/corpus"
-          git checkout --quiet 09f160f589a20b937d1c213d822ae9b748f4601f -- LapsBM-M002/LapsBM_0036.wav
           echo "e443da4b3af500b6ee9981fb1867d5681ada0115d96c8dd9636d0c37a05fe3e7 *LapsBM-M002/LapsBM_0036.wav" | sha256sum -c
+      - name: Medir o motor com 50 frases reais
+        shell: bash
+        run: |
+          frases=$(ls "$RUNNER_TEMP"/corpus/*/*.wav | awk 'NR % 14 == 0')
+          for opcoes in "--palavras 0" "--palavras 30" "--palavras 200" "--filtro 2"; do
+            vozcore/motor/build/Release/desempenho_wav.exe vozcore/modelos/pt-br.vzf vozcore/validacao/palavras_frequentes.txt $opcoes $frases
+          done
       - name: Abrir todas as telas e reconhecer palavras na frase
         run: |
           $pasta = "vozcore/interface/VozCore.App/bin/Release/net10.0-windows/win-x64"
-          $opcoes = @('--dados', "$env:RUNNER_TEMP\dados", '--verificar', "$PWD\telas")
-          if ('${{ steps.frase.outcome }}' -eq 'success') {
-            $opcoes += '--gravacao', "$env:RUNNER_TEMP\corpus\LapsBM-M002\LapsBM_0036.wav"
-            $opcoes += '--palavras', 'dinheiro,pagamento,policiais,militares,prefeitura,computador,tartaruga'
-          } else { Write-Output '::warning::A frase não pôde ser baixada; as telas serão abertas sem som.' }
+          $opcoes = @('--dados', "$env:RUNNER_TEMP\dados", '--verificar', "$PWD\telas",
+            '--gravacao', "$env:RUNNER_TEMP\corpus\LapsBM-M002\LapsBM_0036.wav",
+            '--palavras', 'dinheiro,pagamento,policiais,militares,prefeitura,computador,tartaruga')
           $p = Start-Process "$pasta/VozCore.exe" -ArgumentList $opcoes -PassThru
           if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'A janela não respondeu em 90 s.' }
           Get-Content telas/*.txt -Encoding utf8
           if ($p.ExitCode -ne 0) { throw "A janela terminou com o código $($p.ExitCode)." }
       - name: Conferir a integração em um OBS Studio de verdade
-        if: steps.frase.outcome == 'success'
         run: |
           $obs = "$env:RUNNER_TEMP\obs"
           New-Item -ItemType Directory -Force "$obs\plugins\vozcore-obs" | Out-Null

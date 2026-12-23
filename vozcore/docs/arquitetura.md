@@ -39,7 +39,10 @@ Um quadro com voz vira 13 MFCC, junta-se aos vizinhos e recebe uma nota para cad
 
 ## OBS Studio
 
-Há dois caminhos preparados, e nenhum deles está implementado:
+Três peças, cada uma independente das outras. O `Distribuidor` entrega as leituras às duas primeiras e desliga só a que falhar, sem parar a análise.
 
-1. **Pelo aplicativo.** Cada integração implementa `IDestino`. O `Distribuidor` entrega os quadros e desliga só o destino que falhar, sem parar a análise.
-2. **Por um plugin nativo.** O OBS carrega plugins em C, e o cabeçalho do motor já é testado em C puro.
+1. **`ServidorLocal.cs`** publica os resultados no Named Pipe. O formato está em [api-local.md](api-local.md).
+2. **`ClienteDoObs.cs`** manda comandos ao OBS pelo OBS WebSocket 5, que já vem no OBS. Só fala com `127.0.0.1` e se reconecta sozinho. A senha é guardada com a proteção da conta do Windows.
+3. **`obs/`** é o plugin em C++, com a fonte "Indicador do VozCore". Lê o Named Pipe em uma thread própria e desenha no processador, só quando algo muda. Não usa o motor nem a rede.
+
+O plugin é compilado com os cabeçalhos do OBS 30.0.2 e serve do OBS 30 em diante. `PluginDoObs.cs` o copia para o lugar que cada versão espera: a partir do OBS 33, `ProgramData\obs-studio\plugins\vozcore-obs`; antes, `bin\64bit` dentro dessa pasta.

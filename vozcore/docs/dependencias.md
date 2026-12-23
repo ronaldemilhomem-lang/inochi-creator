@@ -10,6 +10,7 @@
 | SQLitePCLRaw | Acesso ao SQLite | Apache-2.0 | Sim |
 | SQLite | Banco dos perfis | Domínio público | Sim |
 | System.Security.Cryptography.ProtectedData | Proteção da chave | MIT | Sim |
+| OBS Studio (libobs) | Plugin do OBS | GPL-2.0 ou posterior | Só os cabeçalhos, no plugin |
 | Corpus LapsBM | Treino do modelo fonético | MIT | Só o modelo treinado |
 | NumPy, Numba e praat-parselmouth | Treino e validação em Python | BSD, BSD e GPL-3.0 | Não |
 | Microsoft.NET.Test.Sdk | Testes | MIT | Não |
@@ -17,4 +18,5 @@
 
 - Os textos das licenças estão em [LICENCAS-DE-TERCEIROS.txt](../LICENCAS-DE-TERCEIROS.txt), que acompanha o aplicativo.
 - As versões do NuGet ficam só em `interface/Directory.Packages.props`. Os arquivos `packages.lock.json` fixam também as dependências indiretas, e a compilação automática recusa qualquer diferença.
+- O código de `obs/` é BSD de 2 cláusulas, como o resto, mas `vozcore-obs.dll` se liga ao OBS e por isso é distribuída sob a GPL-2.0. O texto vai junto, em `obs/LICENCA-GPL-2.0.txt`. O aplicativo não se liga ao plugin: os dois só conversam pelo Named Pipe.
 - O código do WebRTC VAD fica em `motor/terceiros/webrtc_vad`, com a origem e a licença. Uma dependência nova só entra com versão fixa, licença compatível com a BSD de 2 cláusulas e uma linha nesta tabela.

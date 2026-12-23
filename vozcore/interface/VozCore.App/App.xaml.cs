@@ -58,6 +58,7 @@ public partial class Aplicativo : Application
         try
         {
             Directory.CreateDirectory(pasta);
+            var consumo = "Consumo: não medido";
             if (contexto.Banco.Perfis().Count == 0)
             {
                 var perfil = contexto.Banco.CriarPerfil("Verificação");
@@ -67,8 +68,13 @@ public partial class Aplicativo : Application
             }
             if (gravacao is not null)
             {
+                var medidor = new Medidor();
+                var (coletas, alocado) = (GC.CollectionCount(0), GC.GetTotalAllocatedBytes());
                 contexto.Sessao.Reproduzir(LerWav(gravacao));
                 await Task.Delay(3500); // no meio da fala
+                medidor.Medir();
+                consumo = $"Consumo na tela inicial: {medidor.CpuPorCento:0.0}% do processador ({Environment.ProcessorCount} núcleos), "
+                    + $"{medidor.MemoriaMb:0} MB, {(GC.GetTotalAllocatedBytes() - alocado) / 3.5 / 1e6:0.0} MB/s alocados, {GC.CollectionCount(0) - coletas} coletas";
                 janela.SalvarImagem(Path.Combine(pasta, "Início, durante a fala.png"));
                 while (contexto.Sessao.Ligada) await Task.Delay(100);
             }
@@ -80,6 +86,7 @@ public partial class Aplicativo : Application
                 $"Fonemas: {string.Join(" ", painel.Fonemas.Select(f => f.Fonema.Simbolo))}",
                 $"Palavras: {string.Join(", ", painel.Palavras.Select(p => $"{p.Texto} ({p.Confianca:P0})"))}",
                 $"Perdas: {contexto.Sessao.Perdas}",
+                consumo,
             ]);
             if (palavras is not null && painel.Palavras.Count == 0) throw new InvalidOperationException("Nenhuma palavra foi reconhecida.");
             foreach (var tela in janela.Telas)

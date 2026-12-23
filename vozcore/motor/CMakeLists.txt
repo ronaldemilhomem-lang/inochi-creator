@@ -51,6 +51,10 @@ target_link_libraries(vozcore PRIVATE processamento)
 add_executable(quadros_wav ferramentas/quadros_wav.cpp)
 target_link_libraries(quadros_wav PRIVATE vozcore)
 
+# --- Mede o tempo de processador com gravações de verdade ---
+add_executable(desempenho_wav ferramentas/desempenho_wav.cpp)
+target_link_libraries(desempenho_wav PRIVATE vozcore)
+
 # --- Extrai características e fonemas de um corpus, para treinar o modelo ---
 add_executable(dados_treino ferramentas/dados_treino.cpp)
 target_link_libraries(dados_treino PRIVATE processamento)
@@ -81,7 +85,7 @@ add_executable(abi_c testes/abi_c.c)
 target_link_libraries(abi_c PRIVATE vozcore)
 add_test(NAME abi_c COMMAND abi_c)
 
-foreach(alvo processamento vozcore quadros_wav dados_treino fonemas_wav palavras_wav gravacoes_wav testes_motor testes_api abi_c)
+foreach(alvo processamento vozcore quadros_wav desempenho_wav dados_treino fonemas_wav palavras_wav gravacoes_wav testes_motor testes_api abi_c)
   if(MSVC)
     # C4324 só avisa do preenchimento que a fila pede de propósito com alignas.
     target_compile_options(${alvo} PRIVATE /W4 /WX /wd4324 /permissive- /utf-8)
