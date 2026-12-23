@@ -151,7 +151,7 @@ jobs:
           Provar "$env:RUNNER_TEMP\obs31" 'obs-plugins\64bit' telas/obs31 1
       - name: Montar o instalador e a versão portátil
         working-directory: vozcore
-        run: ./instalador/empacotar.ps1 -Destino "$env:GITHUB_WORKSPACE\pacotes"
+        run: ./instalador/empacotar.ps1 -Destino "$env:GITHUB_WORKSPACE\pacotes" -Antigo $env:RUNNER_TEMP
       - name: Instalar, usar e remover
         run: |
           function Msi($opcoes) {
@@ -167,7 +167,17 @@ jobs:
           }
           $msi = (Get-Item pacotes/*.msi).FullName
           $lugar = "$env:ProgramFiles\VozCore"
+          function Entradas { @(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction Ignore | Where-Object DisplayName -eq 'VozCore') }
+          # Atualização: uma versão antiga, com um perfil já criado, dá lugar à nova.
+          Msi @('/i', "`"$env:RUNNER_TEMP\VozCore-0.0.1.msi`"")
+          Usar "$lugar\VozCore.exe" "$PWD\telas\antigo" @()
+          Set-Content "$lugar\sobra.txt" 'x' # de outro programa, não pode atrapalhar
           Msi @('/i', "`"$msi`"")
+          $e = Entradas
+          if ($e.Count -ne 1 -or $e[0].DisplayVersion -eq '0.0.1') { $e | Format-List; throw 'A atualização não trocou a versão antiga.' }
+          "Atualizou de 0.0.1 para $($e[0].DisplayVersion)"
+          Remove-Item "$lugar\sobra.txt"
+          if (-not (Test-Path "$env:LOCALAPPDATA\VozCore\perfis.db")) { throw 'A atualização apagou os perfis.' }
           foreach ($f in 'VozCore.exe', 'vozcore_motor.dll', 'modelos\pt-br.vzf', 'obs\vozcore-obs.dll', 'LICENSE.txt', 'LICENCAS-DE-TERCEIROS.txt') {
             if (-not (Test-Path "$lugar\$f")) { throw "Faltou instalar $f" }
           }
@@ -312,5 +322,6 @@ jobs:
         run: |
           gh run download "$GITHUB_RUN_ID" --name vozcore-pacotes --dir pacotes
           (cd pacotes && sha256sum -c SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" pacotes/* --prerelease --latest=false --verify-tag \
+          case "$GITHUB_REF_NAME" in *beta*) tipo=--prerelease ;; *) tipo= ;; esac
+          gh release create "$GITHUB_REF_NAME" pacotes/* $tipo --latest=false --verify-tag \
             --title "VozCore ${GITHUB_REF_NAME#vozcore-v}" --notes-file vozcore/docs/notas-da-versao.md

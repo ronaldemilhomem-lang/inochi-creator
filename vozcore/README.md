@@ -26,6 +26,10 @@ O motor precisa ser compilado antes da interface. No Linux, use o preset `linux`
 ## Documentação
 
 - [Guia de uso](docs/guia.md)
+- [Guia de treinamento vocal](docs/treinamento.md)
+- [Guia de integração com o OBS](docs/obs.md)
+- [Conexão local, para outros programas](docs/api-local.md)
+- [Segurança](docs/seguranca.md)
 - [Arquitetura](docs/arquitetura.md)
 - [Etapas, resultados e pendências](docs/etapas.md)
 - [Modelo fonético](modelos/LEIA-ME.md)

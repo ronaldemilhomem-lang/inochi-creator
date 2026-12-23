@@ -7,7 +7,8 @@ namespace VozCore.Nucleo;
 public sealed partial class Medidor
 {
     private readonly Process _processo = Process.GetCurrentProcess();
-    private TimeSpan _uso;
+    private static readonly double CiclosPorSegundo = OperatingSystem.IsWindows() ? ContarCiclos() : 0;
+    private double _uso;
     private long _quando, _ocioso, _total;
 
     public Medidor() => Medir();
@@ -22,9 +23,9 @@ public sealed partial class Medidor
     public void Medir()
     {
         _processo.Refresh();
-        var (uso, agora) = (_processo.TotalProcessorTime, Stopwatch.GetTimestamp());
+        var (uso, agora) = (Uso(), Stopwatch.GetTimestamp());
         if (_quando != 0)
-            CpuPorCento = 100 * (uso - _uso) / Stopwatch.GetElapsedTime(_quando, agora) / Environment.ProcessorCount;
+            CpuPorCento = 100 * (uso - _uso) / Stopwatch.GetElapsedTime(_quando, agora).TotalSeconds / Environment.ProcessorCount;
         (_uso, _quando) = (uso, agora);
         if (OperatingSystem.IsWindows() && GetSystemTimes(out var ocioso, out var nucleo, out var usuario))
         {
@@ -34,6 +35,36 @@ public sealed partial class Medidor
         }
         MemoriaMb = _processo.WorkingSet64 / 1048576.0;
     }
+
+    /// <summary>
+    /// Segundos de processador usados até agora. O Windows cobra o tempo de quem está rodando a cada
+    /// batida do relógio, perto de 16 ms, e não vê o trabalho curto entre duas batidas. Os ciclos contam tudo.
+    /// </summary>
+    private double Uso() => CiclosPorSegundo > 0 && QueryProcessCycleTime(-1, out var ciclos)
+        ? ciclos / CiclosPorSegundo : _processo.TotalProcessorTime.TotalSeconds;
+
+    /// <summary>Conta os ciclos de esperas curtas. Uma interrupção só diminui a conta, então vale a maior.</summary>
+    private static double ContarCiclos()
+    {
+        var maior = 0.0;
+        for (var i = 0; i < 4; i++)
+        {
+            if (!QueryThreadCycleTime(-2, out var antes)) return 0;
+            var inicio = Stopwatch.GetTimestamp();
+            while (Stopwatch.GetElapsedTime(inicio).TotalMilliseconds < 2) { }
+            QueryThreadCycleTime(-2, out var depois);
+            maior = Math.Max(maior, (depois - antes) / Stopwatch.GetElapsedTime(inicio).TotalSeconds);
+        }
+        return maior;
+    }
+
+    [LibraryImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool QueryProcessCycleTime(nint processo, out ulong ciclos);
+
+    [LibraryImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool QueryThreadCycleTime(nint thread, out ulong ciclos);
 
     [LibraryImport("kernel32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

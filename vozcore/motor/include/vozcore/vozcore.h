@@ -269,6 +269,7 @@ VZ_API vz_status vz_ler_fonemas(vz_motor* motor, vz_fonema* saida, uint32_t maxi
 VZ_API vz_status vz_ler_palavras(vz_motor* motor, vz_palavra* saida, uint32_t maximo,
                                  uint32_t* lidos);
 VZ_API uint64_t vz_amostras_descartadas(const vz_motor* motor); /* a 16 kHz */
+/* Quadros, fonemas e palavras que não couberam porque ninguém os retirou a tempo. */
 VZ_API uint64_t vz_quadros_descartados(const vz_motor* motor);
 
 #ifdef __cplusplus

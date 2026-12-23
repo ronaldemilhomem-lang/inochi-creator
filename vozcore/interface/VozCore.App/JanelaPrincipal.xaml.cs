@@ -33,7 +33,7 @@ public partial class JanelaPrincipal : Window
         SizeChanged += (_, e) => Ajustar(e.NewSize.Width);
         Rolagem.SizeChanged += (_, _) => AjustarAltura();
         PreviewKeyDown += AoTeclar;
-        Versao.Text = $"versão {MotorVocal.Versao} Beta";
+        Versao.Text = $"versão {MotorVocal.Versao}{(MotorVocal.Versao.StartsWith("0.", StringComparison.Ordinal) ? " Beta" : "")}";
         Tela("Início", "IconeInicio", () => new TelaInicio(_contexto, Abrir));
         Tela("Análise de voz", "IconeAnalise", () => new TelaAnalise());
         Tela("Treinamento", "IconeTreinamento", () => new TelaTreinamento(_contexto, Abrir));

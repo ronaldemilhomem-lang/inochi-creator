@@ -1,6 +1,6 @@
 <UserControl x:Class="VozCore.App.Telas.TelaTreinamento"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" MinHeight="500"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" MinHeight="600"
              xmlns:l="clr-namespace:VozCore.App">
     <Grid>
         <Grid.RowDefinitions>

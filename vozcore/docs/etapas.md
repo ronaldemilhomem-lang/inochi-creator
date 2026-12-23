@@ -321,6 +321,8 @@ Tempo médio de processador para cada 10 ms de som, no Windows Server 2022:
 
 Quase todo o consumo do programa é o desenho da tela inicial, no Windows Server 2025 sem placa de vídeo:
 
+> **Números a refazer.** Esta tabela usou o tempo que o Windows cobra a cada batida do relógio, que não vê trabalho curto e chegou a marcar 0,0% com a tela desenhando. Desde a 0.9.2 o VozCore mede por ciclos do processador.
+
 | Modo | Processador | Memória |
 |---|---|---|
 | Minimizada, com a análise ligada | 1,0% de um núcleo | 135 MB |

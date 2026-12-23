@@ -94,7 +94,7 @@ void Motor::tratar(vz_quadro& q, bool recomecar) noexcept {
                                            reconhecedor_->projetado());
     if (!p || p->confianca < confianca_das_palavras.load(std::memory_order_relaxed)) return;
     const vz_palavra v{inicio_do_reconhecedor_ + p->inicio, p->id, p->duracao * 10, p->confianca, p->segunda};
-    palavras.escrever({&v, 1});
+    if (palavras.escrever({&v, 1}) == 0) quadros_descartados.fetch_add(1, std::memory_order_relaxed);
 }
 
 void Motor::usar_modelo(std::shared_ptr<const ModeloFonetico> modelo) {
@@ -170,7 +170,7 @@ void Motor::entregar(const std::optional<FonemaOuvido>& ouvido) noexcept {
         f.alternativa = ouvido->alternativa;
         f.confianca = ouvido->confianca;
         f.rejeitado = f.confianca < confianca_minima.load(std::memory_order_relaxed) ? 1 : 0;
-        sons.escrever({&f, 1});
+        if (sons.escrever({&f, 1}) == 0) quadros_descartados.fetch_add(1, std::memory_order_relaxed);
     }
     som_anterior_ = ouvido->fonema;
 }
