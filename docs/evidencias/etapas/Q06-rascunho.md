@@ -50,9 +50,18 @@ Cada caso abre num editor de automação novo (OpenGL por software), com limite 
 4. **O que deu certo**: aninhamento de 20 mil níveis, 200 mil nós, TGA de 65535×65535 (bomba de
    descompressão), NaN e infinito e todos os cortes foram recusados em ~3 s, sem passar de 762 MiB.
 
+## Correção dos dois travamentos (22/12/2026, PR separado, a pedido do dono)
+
+O editor não travava de verdade: no primeiro quadro, uma deformação com tamanho diferente do da malha
+lançava "Mismatched lengths" e encerrava o editor; no Windows sobrava a janela de erro esperando o OK,
+que o teste viu como travamento. Agora `incCheckLoadedPuppet` confere a malha ao abrir e importar:
+
+- `verts-texto`: recusa, com mensagem que diz a camada;
+- `malha-vazia`: abre, zera as deformações que sobraram e avisa quais camadas.
+
+O fuzz passa a exigir esses dois resultados (`corrigidos`, em `docs/q06/conhecidos.json`).
+
 ## Falta (para a etapa real)
 
 - PSD e KRA (os leitores da P17 e do importador), imagens soltas (PNG/TGA/JPG) e `settings.json`.
 - Fuzz guiado por cobertura (libFuzzer/AFL) no leitor D do SDK, em Linux, por horas.
-- Rodar de novo quando o editor validar ao abrir (H03) e a malha vazia for corrigida: os dois
-  casos saem de `docs/q06/conhecidos.json`.

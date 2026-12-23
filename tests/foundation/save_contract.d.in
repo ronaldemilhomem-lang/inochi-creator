@@ -19,7 +19,8 @@ string[] previousProjects;
 string[] previousAutosaves;
 void function(Puppet)[] saveCallbacks;
 int errors, writerCalls, releases, driverResets;
-bool partialWriteFailure;
+bool partialWriteFailure, incompleteModel;
+string lastStatus;
 enum TrackingMode { None, VMC, VTS, OSF, Dummy }
 string[string] settings, options, trackingStartedWith;
 T incSettingsGet(T)(string key, T fallback) {
@@ -42,13 +43,23 @@ string incShowSaveDialog(const(TFD_Filter)[] filters, string path, string title)
 void incAddPrevProject(string path) { previousProjects ~= path; }
 void incAddPrevAutosave(string path) { previousAutosaves ~= path; }
 void incReleaseLockfile() { ++releases; }
-void incSetStatus(string message) { }
+void incSetStatus(string message) { lastStatus = message; }
 void incSetWindowTitle(string title) { }
 void incDialog(string title, string message) { ++errors; }
-void inWriteINPPuppet(Puppet model, string path) {
+ubyte[] inWriteINPPuppetMemory(Puppet model) {
     ++writerCalls;
-    write(path, partialWriteFailure ? "partial" : "fixture-model");
-    if (partialWriteFailure) throw new Exception("Injected serializer failure after partial write");
+    return cast(ubyte[])"fixture-model".dup;
+}
+void incCheckModelData(const(ubyte)[] data) {
+    if (incompleteModel) throw new Exception("Injected incomplete model");
+}
+void incWriteFileSwapped(string path, string swapPath, const(ubyte)[] data, bool keepPrevious) {
+    static import safe = creator.io.safewrite;
+    if (partialWriteFailure) {
+        write(swapPath, "partial");
+        throw new Exception("Injected failure after partial write");
+    }
+    safe.incWriteFileSwapped(path, swapPath, data, keepPrevious);
 }
 void failingCallback(Puppet model) { throw new Exception("Injected callback failure"); }
 
@@ -82,7 +93,8 @@ void fixture(scope void delegate(string) test) {
     previousProjects = previousAutosaves = null;
     saveCallbacks = null;
     errors = writerCalls = releases = driverResets = 0;
-    partialWriteFailure = false;
+    partialWriteFailure = incompleteModel = false;
+    lastStatus = null;
     settings = options = trackingStartedWith = null;
     test(root);
 }
@@ -186,6 +198,7 @@ unittest {
         handler.onClickYes();
         assert(handler.closed == 0, "Failed final rename must not close the project");
         assert(readText(marker) == "original" && errors == 1);
+        assert(!exists(currProjectPath ~ ".swp"), "Q10: a failed save must not leave the swap file");
         assert(previousProjects.length == 0);
     });
 }
@@ -208,6 +221,93 @@ unittest {
         assert(currProjectPath == dialogPath ~ ".inx", "Remember the actual saved filename");
         assert(readText(currProjectPath) == "fixture-model");
     });
+}
+
+unittest {
+    // B06: the version before the last save stays as .bak, only for the project itself.
+    fixture((root) {
+        auto project = buildPath(root, "projeto-ç.inx");
+        assert(incSaveProject(project));
+        assert(!exists(project ~ ".bak"), "there was nothing to keep on the first save");
+        foreach (content; ["antes", "um pouco antes"]) {
+            write(project, content);
+            assert(incSaveProject(project));
+            assert(readText(project) == "fixture-model" && readText(project ~ ".bak") == content);
+        }
+        assert(incSaveProject(buildPath(root, "copia"), "1") && incSaveProject(buildPath(root, "copia"), "1"));
+        assert(!exists(buildPath(root, "copia_1.inx.bak")));
+        foreach (entry; dirEntries(root, SpanMode.shallow)) assert(entry.name.extension != ".swp");
+    });
+}
+
+unittest {
+    // B06: not being able to keep the version before is no reason to refuse the save.
+    fixture((root) {
+        auto project = buildPath(root, "projeto.inx");
+        write(project, "original");
+        mkdirRecurse(buildPath(project ~ ".bak", "pasta"));
+        assert(incSaveProject(project) && errors == 0);
+        assert(readText(project) == "fixture-model");
+        assert(!exists(project ~ ".bak.swp"));
+    });
+}
+
+unittest {
+    // B06: a model which can't be opened again never replaces the good file.
+    fixture((root) {
+        auto project = buildPath(root, "projeto.inx");
+        write(project, "original");
+        incompleteModel = true;
+        assert(!incSaveProject(project) && errors == 1);
+        assert(readText(project) == "original" && !exists(project ~ ".bak") && !exists(project ~ ".swp"));
+    });
+}
+
+unittest {
+    // B06: the backup has its own messages and never opens a dialog.
+    fixture((root) {
+        currProjectPath = buildPath(root, "projeto.inx");
+        assert(incSaveProject(buildPath(root, "copia"), "1"));
+        assert(lastStatus == "Backup copy of the project saved.");
+        assert(!incSaveProject(buildPath(root, "missing", "copia"), "2"));
+        assert(errors == 0 && lastStatus.startsWith("Autosave failed: "));
+    });
+}
+
+unittest {
+    static import model = creator.io.modeldata;
+    import std.bitmanip : nativeToBigEndian;
+    ubyte[] number(uint value) { return nativeToBigEndian(value).dup; }
+    ubyte[] text(string value) { return cast(ubyte[])value.dup; }
+    bool complete(ubyte[] data) {
+        try model.incCheckModelData(data);
+        catch (Exception ex) return false;
+        return true;
+    }
+
+    auto start = text("TRNSRTS\0") ~ number(7) ~ text(`{"a":1}`);
+    auto textures = text("TEX_SECT") ~ number(1) ~ number(3) ~ text("\1") ~ text("tga");
+    auto extended = text("EXT_SECT") ~ number(1) ~ number(1) ~ text("n") ~ number(2) ~ text("ab");
+    assert(complete(start ~ textures) && complete(start ~ textures ~ extended));
+    foreach (size; 0..(start ~ textures).length) assert(!complete((start ~ textures)[0..size]));
+    foreach (size; 1..extended.length) assert(!complete(start ~ textures ~ extended[0..size]));
+    assert(!complete(start ~ textures ~ extended ~ text("x")));
+    assert(!complete(text("TRNSRTS\0") ~ number(7) ~ text(`{"a":n}`) ~ textures));
+}
+
+version(linux) unittest {
+    // Q10: a short write (full disk) fails, closes the file and keeps the original.
+    import creator.io.safewrite : incWriteFile;
+    import std.algorithm.searching : count;
+    size_t openFiles() { return dirEntries("/proc/self/fd", SpanMode.shallow).count!"true"; }
+    auto before = openFiles();
+    foreach (i; 0..8) {
+        bool failed;
+        try incWriteFile("/dev/full", new ubyte[1 << 20]);
+        catch (Exception ex) failed = true;
+        assert(failed, "writing to a full disk must fail");
+    }
+    assert(openFiles() == before, "failed writes must not leak open files");
 }
 
 unittest {

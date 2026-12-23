@@ -11,6 +11,8 @@
     principal do editor, entre quadros, chamando as mesmas funções que o menu usa:
       {"acao": "abrir", "arquivo": "..."}        incOpenProject
       {"acao": "salvar_como", "arquivo": "..."}  incSaveProject
+      {"acao": "copia_automatica"}               incAutosaveProject do projeto aberto
+      {"acao": "restaurar_copia", "arquivo": "..."}  incRestoreAutosave (botão Restaurar)
       {"acao": "capturar", "arquivo": "..."}     inDumpViewport (RGBA cru da cena do Inochi2D)
       {"acao": "estado"}                         projeto ativo, nós, parâmetros e texturas
       {"acao": "esperar", "quadros": N}
@@ -155,6 +157,7 @@ import creator.io.inpexport : IncINPExportSettings, IncINPPreviewInfo, incINPExp
 import creator.viewport.common.automesh : AutoMeshProcessor, ContourAutoMeshProcessor, GridAutoMeshProcessor;
 import creator.viewport.common.mesh : IncMesh;
 import creator.viewport.common.spline : CatmullSpline, SplinePoint;
+import creator.io.autosave : incAutosaveProject, incRestoreAutosave;
 import creator.widgets.dialog : incDialogTextosAutomacao;
 import inochi2d;
 import inochi2d.core.animation.player : AnimationPlayer;
@@ -1150,6 +1153,15 @@ void incAutomacaoPasso() {
             case "salvar_como":
                 r["arquivo"] = passo["arquivo"].str;
                 r["ok"] = incSaveProject(passo["arquivo"].str);
+                break;
+            case "copia_automatica":
+                // Mesmo caminho do relógio da cópia automática (incCheckAutosave), sem esperar
+                r["ok"] = incAutosaveProject(incProjectPath());
+                break;
+            case "restaurar_copia":
+                // Botão "Restaurar" da janela de recuperação
+                r["arquivo"] = passo["arquivo"].str;
+                r["ok"] = incRestoreAutosave(passo["arquivo"].str);
                 break;
             case "capturar":
                 int largura, altura;

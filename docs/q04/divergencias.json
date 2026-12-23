@@ -40,10 +40,10 @@
    "origem": "A02 SAVE-01; commit ceec86f"
   },
   "source/creator/package.d": {
-   "sha256": "10c025783d2f068aa86d6b53fb922faee5a9564f8b9ed0c9498ff71ba764b2d5",
-   "linhas": 108,
-   "motivo": "incSaveProject devolve bool e só troca o caminho ativo e a lista de recentes depois de gravar de fato. B02: ações da animação em funções, para o menu usar; K e Shift+K criam e removem keyframe.",
-   "origem": "A02 SAVE-01; commit ceec86f; B02"
+   "sha256": "2e57b4dccb504a5df034280666709dbe10b6a587fa794106f01d6b451300fd3f",
+   "linhas": 136,
+   "motivo": "incSaveProject devolve bool e só troca o caminho ativo e a lista de recentes depois de gravar de fato. B02: ações da animação em funções, para o menu usar; K e Shift+K criam e removem keyframe. Abrir e importar conferem o modelo (modelcheck); salvar usa incWriteFileSwapped. B06: confere o modelo antes de salvar; a cópia automática tem mensagens próprias.",
+   "origem": "A02 SAVE-01; commit ceec86f; B02; A02 SAVE-01; commit ceec86f; Pedido do dono em 22/12/2026; achados Q06 e Q10; B06"
   },
   "source/creator/panels/tracking.d": {
    "sha256": "a5b479f4d808b735431dc1ffdf0de493ae7854ec8f7e9f0fe9cf9f6ef1bf1fa4",
@@ -94,10 +94,10 @@
    "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
   },
   "source/creator/windows/autosave.d": {
-   "sha256": "2c3b4a9088f60799cafa3cec0cf7dc81078d70d71bdaffd2d15626044157d2fd",
-   "linhas": 3,
-   "motivo": "Texto de recuperação com o nome InochiVTuber.",
-   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026)"
+   "sha256": "1e993893b76f356562f37e3976339f48d87bb16bfaa6f1b8b7a400e4070a354b",
+   "linhas": 8,
+   "motivo": "Texto de recuperação com o nome InochiVTuber. Botão Restaurar usa incRestoreAutosave.",
+   "origem": "B01 (marca própria; ADR-004 item 5; autorização do dono em 22/12/2026); Pedido do dono em 22/12/2026; achados Q06 e Q10"
   },
   "source/creator/windows/settings.d": {
    "sha256": "7d24b0d5c755a1a22c320d08c822c6fe8e3bf9e754476410b20c79912f900339",
@@ -188,6 +188,36 @@
    "linhas": 45,
    "motivo": "Os botões de modo viram os quatro botões de área de trabalho.",
    "origem": "B03/B04 (plano, fase B)"
+  },
+  "source/creator/io/safewrite.d": {
+   "motivo": "Módulo novo: gravação que sempre fecha o arquivo e troca .swp -> projeto só quando deu certo. B06: grava no disco antes da troca, relê o temporário e guarda a versão anterior como .bak.",
+   "origem": "Pedido do dono em 22/12/2026; achados Q06 e Q10; B06",
+   "sha256": "24ec135b49a007b3cdd1a5ee273fb00919e13774f4c66848599f9ab01b5fc4be",
+   "linhas": 101
+  },
+  "source/creator/io/modelcheck.d": {
+   "motivo": "Módulo novo: confere malhas e deformações ao abrir; recusa arquivo danificado e zera deformação de malha vazia.",
+   "origem": "Pedido do dono em 22/12/2026; achados Q06 e Q10",
+   "sha256": "05d40b7f4825964b2ea093c5bc962b26800b2ae07785c0b12455732ce620e0ed",
+   "linhas": 47
+  },
+  "source/creator/io/autosave.d": {
+   "motivo": "Cópias separadas pelo caminho completo, antiga apagada só depois da nova, restaurar a mais nova e sem cair quando não há cópia.",
+   "origem": "Pedido do dono em 22/12/2026; achados Q06 e Q10",
+   "sha256": "286198d0fd43ee80409ab2972e3642b816cfc06961b03b712cd33330e723d8c8",
+   "linhas": 91
+  },
+  "source/creator/io/inpexport.d": {
+   "motivo": "Exportação .inp grava por incWriteFileSwapped.",
+   "origem": "Pedido do dono em 22/12/2026; achados Q06 e Q10",
+   "sha256": "3afc79afbcba3ff1bca1f92c34e6a85e967205db5e4879e761d8855611787ed0",
+   "linhas": 5
+  },
+  "source/creator/io/modeldata.d": {
+   "sha256": "e3514da25b20a7e6f545c4341f87fc5fc502893a5eaf60605c6528655df5203d",
+   "linhas": 36,
+   "motivo": "Módulo novo: confere se os bytes de um modelo estão completos antes de trocar o arquivo salvo.",
+   "origem": "B06 (plano, fase B)"
   }
  }
 }

@@ -50,6 +50,10 @@ class Corpus(unittest.TestCase):
             self.assertIn(cid, self.casos)
             self.assertIn(v["resultado"], ("caiu", "travou", "memoria"))
             self.assertTrue(v.get("proposta"))
+        for cid, v in doc["corrigidos"].items():
+            self.assertIn(cid, self.casos)
+            self.assertNotIn(cid, doc["casos"])
+            self.assertIn(v["resultado"], ("recusou", "abriu"))
 
 
 if __name__ == "__main__":
