@@ -13,7 +13,7 @@ Uma etapa só é marcada como **concluída** quando todos os seus requisitos for
 | 7. Interface | Implementada, com pendências |
 | 8. Integração com o OBS | Implementada, com pendências |
 | 9. Desempenho | Implementada, com pendências |
-| 10. Beta 0.9.0 | Em conferência |
+| 10. Beta 0.9.0 | Implementada e testada no Windows Server; ainda não publicada |
 
 ## Etapa 1: infraestrutura
 
@@ -67,7 +67,7 @@ Uma fonte controlada provoca microfone ausente, queda, troca de taxa e pausa. O 
 
 ### Pendências
 
-- Captura contínua, latência e estabilidade com um microfone de verdade no Windows 10 e no 11. A máquina da compilação automática não tem microfone; nela só se confere que o motor avisa e continua tentando.
+- Captura contínua, latência e estabilidade com um microfone de verdade no Windows 10 e no 11. A captura pelo WASAPI só foi conferida no Windows Server, com um microfone virtual (veja a etapa 10).
 - Desconectar e reconectar um microfone USB de verdade.
 
 ## Etapa 3: análise acústica
@@ -347,13 +347,33 @@ O maior tempo para 100 ms de som foi de 17 ms.
 | Instalador MSI | Instala, abre, reconhece uma frase, repara e remove; os perfis da pessoa ficam |
 | Versão portátil | Abre de uma pasta com espaço e acento e guarda tudo nela |
 | Captura real | `VozCore.ProvaDoMicrofone`: a frase toca na saída de som e volta pelo WASAPI, por um cabo de áudio virtual |
-| Falhas de dispositivo | O Windows desativa e reativa o microfone três vezes durante o uso; o motor também tem testes com microfone mudo, ocupado e com erro |
+| Falhas de dispositivo | Durante o uso, o microfone é desativado e reativado duas vezes, e o serviço de áudio do Windows é parado e religado uma vez; o motor também tem testes com microfone mudo, ocupado e com erro |
 | Documentação | [Guia](guia.md), com requisitos, instalação e problemas conhecidos |
 
 ### Resultado da captura
 
-@MIC@
+Medido em 23/12/2026, com a mesma frase do LapsBM tocada sem parar por três minutos, confiança mínima de 0,5 e três palavras cadastradas. O cabo virtual passa pelo WASAPI de verdade, mas não tem o ruído, a distância e o driver de um microfone físico.
+
+| | Windows Server 2022 | Windows Server 2025 |
+|---|---:|---:|
+| Tempo para abrir o microfone | 0,29 s | 0,30 s |
+| Frases com as três palavras | 29 de 29 | 29 de 29 |
+| Som perdido em 3 min | 0 | 0 |
+| Do som no Windows ao fim da análise, mediana | 12,1 ms | 2,5 ms |
+| O mesmo, em 99% das vezes | 12,3 ms | 12,4 ms |
+| O mesmo, no pior caso | 13,3 ms | 13,4 ms |
+| Volta depois de reativar o microfone | 0,5 s | 0,5 s |
+| Volta depois de religar o serviço de áudio | menos de 0,1 s | 0,1 s |
+
+A mediana muda entre execuções, conforme o alinhamento dos blocos de som: no Windows Server 2022, outra execução deu 2,4 ms. A frase é sempre a mesma, então o acerto dela não representa o reconhecimento em geral, que está na etapa 5.
 
 ### Critérios para publicar
 
 A versão só é publicada se toda a compilação automática passar. Cada pacote publicado é o mesmo que passou nos testes.
+
+### Pendências
+
+- Instalar e usar em um Windows 10 e um Windows 11 comuns, em um notebook de 8 GB. A compilação automática só oferece o Windows Server.
+- Usar com um microfone físico e tirar o cabo durante o uso.
+- O reconhecimento de palavras sem treinamento ainda erra bastante (etapa 5).
+- Os arquivos não têm assinatura digital, e o Windows pode avisar ao abrir.
