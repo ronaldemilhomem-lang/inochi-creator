@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -12,6 +13,7 @@ public partial class TelaInicio : UserControl, ITela
     private readonly Action<string> _abrir;
     private readonly PainelDoObs _obs;
     private long _palavrasMostradas = -1;
+    private long _ultimosTextos;
     private bool _pausado;
 
     public TelaInicio(Contexto contexto, Action<string> abrir)
@@ -21,11 +23,30 @@ public partial class TelaInicio : UserControl, ITela
         LugarDoObs.Content = _obs = new PainelDoObs(contexto, abrir);
         // Em uma janela estreita, o OBS fica só na tela dele.
         SizeChanged += (_, e) => LugarDoObs.Visibility = e.NewSize.Width >= 1000 ? Visibility.Visible : Visibility.Collapsed;
+        _contexto.ConfiguracaoMudou += AjustarModo;
+        AjustarModo();
         _contexto.PerfilMudou += () => _palavrasMostradas = -1;
+    }
+
+    private void AjustarModo()
+    {
+        var leve = _contexto.Configuracao.ModoLeve;
+        Espectros.Visibility = leve ? Visibility.Collapsed : Visibility.Visible;
+        AvisoDoModoLeve.Visibility = leve ? Visibility.Visible : Visibility.Collapsed;
     }
 
     public void Atualizar(Painel p)
     {
+        Onda.Mostrar(p);
+        LinhaDoTom.Mostrar(p);
+        if (!_contexto.Configuracao.ModoLeve)
+        {
+            Espectrograma.Mostrar(p);
+            Espectro.Mostrar(p);
+        }
+        // Ninguém lê um número que muda 30 vezes por segundo, e cada troca de texto refaz a tela.
+        if (_ultimosTextos != 0 && Stopwatch.GetElapsedTime(_ultimosTextos).TotalMilliseconds < 95) return;
+        _ultimosTextos = Stopwatch.GetTimestamp();
         var ligada = _contexto.Sessao.Ligada;
         var estado = p.Captura.Estado;
         _pausado = ligada && estado == EstadoDaCaptura.Pausada;
@@ -38,10 +59,6 @@ public partial class TelaInicio : UserControl, ITela
         Rotular(Pausar, _pausado ? "Continuar" : "Pausar");
         IconeDePausa.Desenho = FindResource(_pausado ? "IconeTocar" : "IconePausar");
         Rotular(Ligar, ligada ? "Encerrar a captura" : "Ligar o microfone");
-        Onda.Mostrar(p);
-        LinhaDoTom.Mostrar(p);
-        Espectrograma.Mostrar(p);
-        Espectro.Mostrar(p);
         if (p.Preenchidos == 0) MostrarVazio();
         else MostrarMedidas(p, ligada);
         MostrarPalavras(p);

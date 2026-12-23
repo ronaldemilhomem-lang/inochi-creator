@@ -209,7 +209,7 @@ public sealed class Espectrograma : Grafico
     private static readonly int[] Cores = CriarCores();
     // Duas cópias lado a lado: qualquer janela de 1000 colunas é um pedaço contínuo.
     private readonly WriteableBitmap _imagem = new(Painel.Quadros * 2, Painel.Faixas, 96, 96, PixelFormats.Bgr32, null);
-    private readonly int[] _coluna = new int[Painel.Faixas];
+    private int[] _colunas = [];
     private long _pintados;
 
     public Espectrograma() => Limpar();
@@ -228,13 +228,19 @@ public sealed class Espectrograma : Grafico
             Limpar();
             _pintados = 0;
         }
-        for (var idade = (int)Math.Min(d.Total - _pintados, d.Preenchidos) - 1; idade >= 0; idade--)
+        // Cada cópia para a imagem tem um custo fixo, então as colunas vizinhas vão juntas.
+        for (var faltam = (int)Math.Min(d.Total - _pintados, d.Preenchidos); faltam > 0;)
         {
-            var x = d.Posicao(idade);
-            for (var f = 0; f < Painel.Faixas; f++)
-                _coluna[Painel.Faixas - 1 - f] = Cores[(int)Math.Clamp((d.Espectro[x * Painel.Faixas + f] + 90) * (255 / 75.0), 0, 255)];
-            _imagem.WritePixels(new Int32Rect(x, 0, 1, Painel.Faixas), _coluna, 4, 0);
-            _imagem.WritePixels(new Int32Rect(x + Painel.Quadros, 0, 1, Painel.Faixas), _coluna, 4, 0);
+            var x = d.Posicao(faltam - 1);
+            var n = Math.Min(faltam, Painel.Quadros - x);
+            if (_colunas.Length < n * Painel.Faixas) _colunas = new int[n * Painel.Faixas];
+            for (var c = 0; c < n; c++)
+                for (var f = 0; f < Painel.Faixas; f++)
+                    _colunas[(Painel.Faixas - 1 - f) * n + c] =
+                        Cores[(int)Math.Clamp((d.Espectro[(x + c) * Painel.Faixas + f] + 90) * (255 / 75f), 0, 255)];
+            _imagem.WritePixels(new Int32Rect(x, 0, n, Painel.Faixas), _colunas, n * 4, 0);
+            _imagem.WritePixels(new Int32Rect(x + Painel.Quadros, 0, n, Painel.Faixas), _colunas, n * 4, 0);
+            faltam -= n;
         }
         _pintados = d.Total;
     }

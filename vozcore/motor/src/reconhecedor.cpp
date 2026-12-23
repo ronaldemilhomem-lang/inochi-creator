@@ -1,5 +1,7 @@
 #include "reconhecedor.hpp"
 
+#include "lote.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -234,12 +236,7 @@ std::shared_ptr<const ModeloFonetico> ModeloFonetico::adaptar(std::span<const Ex
             float maior = -std::numeric_limits<float>::infinity();
             for (std::size_t m = 0; m < misturas; ++m) {
                 const std::size_t k = estado * misturas + m;
-                float s = 0;
-                for (std::size_t i = 0; i < dimensao; ++i) {
-                    const float d = v[i] - media[k * dimensao + i];
-                    s += d * d * precisao[k * dimensao + i];
-                }
-                c[m] = constante[k] - 0.5F * s;
+                c[m] = constante[k] - 0.5F * distancia2(v, media.data() + k * dimensao, precisao.data() + k * dimensao, dimensao);
                 maior = std::max(maior, c[m]);
             }
             float total = 0;
@@ -265,12 +262,8 @@ std::shared_ptr<const ModeloFonetico> ModeloFonetico::adaptar(std::span<const Ex
 }
 
 void ModeloFonetico::projetar(std::span<const float> emenda, std::span<float> x) const noexcept {
-    for (std::size_t i = 0; i < dimensao; ++i) {
-        float soma = -desvio[i];
-        const float* linha = projecao.data() + i * emenda.size();
-        for (std::size_t j = 0; j < emenda.size(); ++j) soma += linha[j] * emenda[j];
-        x[i] = soma;
-    }
+    for (std::size_t i = 0; i < dimensao; ++i)
+        x[i] = produto(projecao.data() + i * emenda.size(), emenda.data(), emenda.size()) - desvio[i];
 }
 
 void ModeloFonetico::pontuar(std::span<const float> x, std::span<float> logs) const noexcept {
@@ -279,14 +272,7 @@ void ModeloFonetico::pontuar(std::span<const float> x, std::span<float> logs) co
         float maior = -std::numeric_limits<float>::infinity();
         for (std::size_t m = 0; m < misturas; ++m) {
             const std::size_t k = e * misturas + m;
-            const float* u = media.data() + k * dimensao;
-            const float* p = precisao.data() + k * dimensao;
-            float soma = 0;
-            for (std::size_t i = 0; i < dimensao; ++i) {
-                const float d = x[i] - u[i];
-                soma += d * d * p[i];
-            }
-            c[m] = constante[k] - 0.5F * soma;
+            c[m] = constante[k] - 0.5F * distancia2(x.data(), media.data() + k * dimensao, precisao.data() + k * dimensao, dimensao);
             maior = std::max(maior, c[m]);
         }
         float total = 0;

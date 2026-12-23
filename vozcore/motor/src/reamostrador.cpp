@@ -1,5 +1,7 @@
 #include "reamostrador.hpp"
 
+#include "lote.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -81,11 +83,7 @@ std::size_t Reamostrador::processar(std::span<const float> entrada,
         historico_[posicao_ + toques_] = amostra;
         posicao_ = (posicao_ + 1) % toques_;
         while (fase_ < cima_) {
-            const float* h = historico_.data() + posicao_;
-            const float* c = coeficientes_.data() + static_cast<std::size_t>(fase_) * toques_;
-            float soma = 0;
-            for (std::size_t i = 0; i < toques_; ++i) soma += h[i] * c[i];
-            saida[n++] = soma;
+            saida[n++] = produto(historico_.data() + posicao_, coeficientes_.data() + static_cast<std::size_t>(fase_) * toques_, toques_);
             fase_ += baixo_;
         }
         fase_ -= cima_;

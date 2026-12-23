@@ -1,5 +1,7 @@
 #include "palavras.hpp"
 
+#include "lote.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -30,9 +32,7 @@ float distancia_dtw(std::span<const float> a, std::span<const float> b, std::siz
         const float* x = a.data() + (i - 1) * dimensao;
         for (std::size_t j = 1; j <= m; ++j) {
             const float* y = b.data() + (j - 1) * dimensao;
-            float soma = 0;
-            for (std::size_t k = 0; k < dimensao; ++k) soma += (x[k] - y[k]) * (x[k] - y[k]);
-            const float d = std::sqrt(soma / static_cast<float>(dimensao));
+            const float d = std::sqrt(distancia2(x, y, dimensao) / static_cast<float>(dimensao));
             agora[j] = std::min({antes[j - 1] + 2 * d, antes[j] + d, agora[j - 1] + d});
         }
         std::swap(antes, agora);

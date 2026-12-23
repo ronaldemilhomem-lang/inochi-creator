@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO;
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Threading;
 using VozCore.Nucleo;
 
@@ -19,6 +20,7 @@ public partial class Aplicativo : Application
         //   --dados pasta        guarda perfis e configuração em outro lugar
         //   --gravacao a.wav     analisa um WAV de 16 kHz no ritmo real, no lugar do microfone
         //   --palavras a,b       cadastra estas palavras; alguma precisa ser reconhecida
+        //   --medir              com --verificar e --gravacao, compara o consumo em cada modo
         //   --verificar pasta    salva a imagem de cada tela e termina com 0 se tudo abriu
         string? Opcao(string nome) => Array.IndexOf(e.Args, nome) is >= 0 and var i && i + 1 < e.Args.Length ? e.Args[i + 1] : null;
         var verificar = Opcao("--verificar");
@@ -43,7 +45,7 @@ public partial class Aplicativo : Application
         var janela = new JanelaPrincipal(_contexto);
         MainWindow = janela;
         janela.Show();
-        if (verificar is not null) _ = Verificar(janela, _contexto, verificar, Opcao("--gravacao"), Opcao("--palavras"));
+        if (verificar is not null) _ = Verificar(janela, _contexto, verificar, Opcao("--gravacao"), Opcao("--palavras"), e.Args.Contains("--medir"));
         else if (Opcao("--gravacao") is { } gravacao) _contexto.Sessao.Reproduzir(LerWav(gravacao));
     }
 
@@ -53,7 +55,7 @@ public partial class Aplicativo : Application
         base.OnExit(e);
     }
 
-    private async Task Verificar(JanelaPrincipal janela, Contexto contexto, string pasta, string? gravacao, string? palavras)
+    private async Task Verificar(JanelaPrincipal janela, Contexto contexto, string pasta, string? gravacao, string? palavras, bool medir)
     {
         try
         {
@@ -89,6 +91,7 @@ public partial class Aplicativo : Application
                 consumo,
             ]);
             if (palavras is not null && painel.Palavras.Count == 0) throw new InvalidOperationException("Nenhuma palavra foi reconhecida.");
+            if (gravacao is not null && medir) File.WriteAllLines(Path.Combine(pasta, "consumo.txt"), await Medir(janela, contexto, LerWav(gravacao)));
             foreach (var tela in janela.Telas)
             {
                 janela.Abrir(tela);
@@ -102,6 +105,34 @@ public partial class Aplicativo : Application
             File.WriteAllText(Path.Combine(pasta, "erro.txt"), erro.ToString());
             Shutdown(1);
         }
+    }
+
+    /// <summary>O consumo da tela inicial em cada modo, com a mesma fala repetida.</summary>
+    private static async Task<List<string>> Medir(JanelaPrincipal janela, Contexto contexto, float[] fala)
+    {
+        const int Segundos = 6;
+        float[] fala3 = [.. fala, .. fala, .. fala];
+        var antes = contexto.Configuracao;
+        var medidor = new Medidor();
+        var linhas = new List<string> { $"{Environment.ProcessorCount} núcleos, aceleração gráfica nível {RenderCapability.Tier >> 16}" };
+        foreach (var (nome, leve, ritmo, janelaAberta) in new[]
+            { ("minimizada", false, 30, false), ("leve", true, 10, true), ("completo", false, 30, true), ("completo, 60 desenhos", false, 60, true) })
+        {
+            janela.WindowState = janelaAberta ? WindowState.Normal : WindowState.Minimized;
+            contexto.Mudar(antes with { ModoLeve = leve, AtualizacoesPorSegundo = ritmo });
+            contexto.Sessao.Reproduzir(fala3);
+            await Task.Delay(1500);
+            medidor.Medir();
+            var alocado = GC.GetTotalAllocatedBytes();
+            await Task.Delay(Segundos * 1000);
+            medidor.Medir();
+            linhas.Add($"{nome}: {medidor.CpuPorCento * Environment.ProcessorCount:0.0}% de um núcleo, {medidor.MemoriaMb:0} MB, "
+                + $"{(GC.GetTotalAllocatedBytes() - alocado) / 1e6 / Segundos:0.0} MB/s alocados");
+            contexto.Sessao.Encerrar();
+        }
+        janela.WindowState = WindowState.Normal;
+        contexto.Mudar(antes);
+        return linhas;
     }
 
     /// <summary>Só o formato mais simples: PCM de 16 bits, um canal, 16 kHz.</summary>

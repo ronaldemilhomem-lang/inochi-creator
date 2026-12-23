@@ -276,11 +276,11 @@ A compilação automática abre o programa no Windows, cadastra sete palavras, p
 
 ### Conferência em um OBS de verdade
 
-`VozCore.ProvaDoObs` abre o OBS, passa uma frase real do LapsBM pelo motor e confere 18 pontos: conexão com senha, imagem do plugin mudando com a fala, três comandos disparados por palavras da frase, fechamento e volta dos dois programas e senha errada.
+`VozCore.ProvaDoObs` abre o OBS, passa uma frase real do LapsBM pelo motor e confere 19 pontos: conexão com senha, imagem do plugin mudando com a fala, três comandos disparados por palavras da frase, fechamento e volta dos dois programas e senha errada.
 
 | OBS | Resultado |
 |---|---|
-| 30.0.2 no Linux | 18 de 18 |
+| 30.0.2 no Linux | 19 de 19 |
 | 33.0.1 no Windows Server (compilação automática) | Em conferência |
 
 ### Pendências

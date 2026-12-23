@@ -175,7 +175,11 @@
             </Border>
         </Grid>
 
-        <Grid Grid.Row="4" Margin="0,10,0,0">
+        <Border x:Name="AvisoDoModoLeve" Grid.Row="4" Margin="0,10,0,0" Style="{StaticResource Quadro}" Visibility="Collapsed">
+            <TextBlock Style="{StaticResource Fraco}" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                       Text="O espectro fica desligado no modo leve. Ele continua em Análise de voz." />
+        </Border>
+        <Grid x:Name="Espectros" Grid.Row="4" Margin="0,10,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="1.6*" />
                 <ColumnDefinition Width="10" />

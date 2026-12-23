@@ -47,12 +47,12 @@
                 </Border>
                 <Border Style="{StaticResource Quadro}" Padding="20,16" Margin="0,12,0,0">
                     <StackPanel>
-                        <TextBlock Text="Desenho da tela" Style="{StaticResource TituloDoCartao}" />
-                        <TextBlock Style="{StaticResource Fraco}" Margin="0,4,0,8" Text="Em um computador mais fraco, desenhar menos vezes gasta menos processador. A análise continua igual." />
-                        <ComboBox x:Name="Ritmo" SelectionChanged="AoMudar" AutomationProperties.Name="Atualizações por segundo">
-                            <ComboBoxItem Content="Leve: 10 vezes por segundo" Tag="10" />
-                            <ComboBoxItem Content="Equilibrada: 30 vezes por segundo" Tag="30" />
-                            <ComboBoxItem Content="Suave: 60 vezes por segundo" Tag="60" />
+                        <TextBlock Text="Modo de uso" Style="{StaticResource TituloDoCartao}" />
+                        <TextBlock Style="{StaticResource Fraco}" Margin="0,4,0,8" Text="O modo leve gasta menos processador em um computador mais fraco. O reconhecimento e o OBS continuam iguais." />
+                        <ComboBox x:Name="Ritmo" SelectionChanged="AoMudar" AutomationProperties.Name="Modo de uso">
+                            <ComboBoxItem Content="Leve: 10 desenhos por segundo, sem espectro na tela inicial" Tag="10" />
+                            <ComboBoxItem Content="Completo: 30 desenhos por segundo" Tag="30" />
+                            <ComboBoxItem Content="Completo e mais suave: 60 desenhos por segundo" Tag="60" />
                         </ComboBox>
                     </StackPanel>
                 </Border>

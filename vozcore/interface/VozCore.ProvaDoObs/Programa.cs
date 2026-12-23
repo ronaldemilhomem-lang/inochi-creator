@@ -103,6 +103,21 @@ async Task<byte[]> Imagem(string nome)
     return png;
 }
 
+// Sem nada desenhado, o PNG de 520 x 120 fica com menos de 2 KB; com o indicador, passa de 8 KB.
+static bool Vazia(byte[] png) => png.Length < 4000;
+
+// Repete a foto até ficar como se espera e devolve em quantos segundos ficou.
+async Task<(byte[] Png, double Segundos, bool Certo)> EsperarImagem(string nome, Func<byte[], bool> como)
+{
+    var relogio = Stopwatch.StartNew();
+    while (true)
+    {
+        var png = await Imagem(nome);
+        if (como(png) || relogio.Elapsed.TotalSeconds > 10) return (png, relogio.Elapsed.TotalSeconds, como(png));
+        await Task.Delay(100);
+    }
+}
+
 var obs = AbrirObs();
 try
 {
@@ -116,8 +131,10 @@ try
             await cliente.Pedir("CreateScene", new() { ["sceneName"] = CenaDaFala });
             break;
         }
-        catch (ErroDoObsException) when (i < 30)
+        catch (ErroDoObsException erro) when (i < 30)
         {
+            // Um pedido sem resposta pode ter sido feito mesmo assim.
+            if (erro.Message.Contains("601")) break;
             await Task.Delay(500);
         }
     }
@@ -131,8 +148,8 @@ try
     Conferir("a tela acha cenas e fontes", (await cliente.Cenas()).Contains(CenaDaPalavra)
         && (await cliente.FontesDaCena(CenaDaFala)).Contains(Fonte) && (await cliente.Entradas(true)).SequenceEqual([Legenda]));
     Conferir("o plugin se conecta", await Esperar(() => servidor.Clientes == 1, 10));
-    await Task.Delay(300);
-    var silencio = await Imagem("silencio");
+    var (silencio, ateAparecer, apareceu) = await EsperarImagem("silencio", png => !Vazia(png));
+    Conferir("o plugin aparece", apareceu, $"em {ateAparecer:0.0} s");
 
     sessao.Reproduzir(LerWav(frase));
     var imagens = new HashSet<string>();
@@ -141,7 +158,7 @@ try
         imagens.Add(Convert.ToHexString(SHA256.HashData(await Imagem($"fala-{i:00}"))));
         await Task.Delay(200);
     }
-    Conferir("a imagem do plugin acompanha a fala", imagens.Count >= 5 && !imagens.Contains(Convert.ToHexString(SHA256.HashData(silencio))) | imagens.Count >= 6,
+    Conferir("a imagem do plugin acompanha a fala", imagens.Count >= 6,
         $"{imagens.Count} imagens diferentes");
     string ouvidas;
     lock (palavras) ouvidas = string.Join(", ", palavras);
@@ -159,13 +176,12 @@ try
     Conferir("um comando impossível é explicado", !await cliente.Fazer(new(0, TipoDeAcao.TrocarCena, "Nenhuma")), cliente.UltimoErro);
 
     servidor.Aplicar(opcoes with { EnviarDados = false });
-    await Task.Delay(500);
-    var fechado = await Imagem("vozcore-fechado");
-    Conferir("o plugin some com o VozCore fechado", !fechado.AsSpan().SequenceEqual(silencio));
+    var (_, ateSumir, sumiu) = await EsperarImagem("vozcore-fechado", Vazia);
+    Conferir("o plugin some com o VozCore fechado", sumiu, $"em {ateSumir:0.0} s");
     servidor.Aplicar(opcoes);
     Conferir("o plugin volta sozinho", await Esperar(() => servidor.Clientes == 1, 5));
-    await Task.Delay(300);
-    Conferir("e mostra o mesmo de antes", (await Imagem("vozcore-de-volta")).AsSpan().SequenceEqual(silencio));
+    var (_, ateVoltar, voltou) = await EsperarImagem("vozcore-de-volta", png => png.AsSpan().SequenceEqual(silencio));
+    Conferir("e mostra o mesmo de antes", voltou, $"em {ateVoltar:0.0} s");
 
     await Task.Delay(1000); // tempo para o OBS guardar a gravação
     obs.Kill(true);

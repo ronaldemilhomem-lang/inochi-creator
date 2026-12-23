@@ -14,6 +14,8 @@ public sealed record Configuracao
     public float ConfiancaDasPalavras { get; init; } = 0.7f;
     public int AtualizacoesPorSegundo { get; init; } = 30;
     public long? Perfil { get; init; }
+    /// <summary>Sem os gráficos de espectro da tela inicial. Não muda o reconhecimento.</summary>
+    public bool ModoLeve { get; init; }
     public OpcoesDoObs Obs { get; init; } = new();
 
     public static string LocalPadrao => Path.Combine(Path.GetDirectoryName(BancoDeVoz.LocalPadrao)!, "configuracao.json");

@@ -1,5 +1,6 @@
 #include "analise.hpp"
 
+#include "lote.hpp"
 #include "nivel.hpp"
 
 #include <algorithm>
@@ -21,15 +22,8 @@ Fundamental Yin::estimar(std::span<const float, janela> x) noexcept {
     diferenca_[0] = 1;
     float acumulada = 0;
     for (std::size_t atraso = 1; atraso < diferenca_.size(); ++atraso) {
-        float soma = 0;
-        const float* a = x.data();
-        const float* b = x.data() + atraso;
         const std::size_t n = std::min(integracao, janela - atraso);
-        for (std::size_t i = 0; i < n; ++i) {
-            const float d = a[i] - b[i];
-            soma += d * d;
-        }
-        soma *= static_cast<float>(integracao) / static_cast<float>(n);
+        const float soma = distancia2(x.data(), x.data() + atraso, n) * static_cast<float>(integracao) / static_cast<float>(n);
         acumulada += soma;
         diferenca_[atraso] = acumulada > 0 ? soma * static_cast<float>(atraso) / acumulada : 1;
     }

@@ -90,9 +90,9 @@ jobs:
           $pasta = "vozcore/interface/VozCore.App/bin/Release/net10.0-windows/win-x64"
           $opcoes = @('--dados', "$env:RUNNER_TEMP\dados", '--verificar', "$PWD\telas",
             '--gravacao', "$env:RUNNER_TEMP\corpus\LapsBM-M002\LapsBM_0036.wav",
-            '--palavras', 'dinheiro,pagamento,policiais,militares,prefeitura,computador,tartaruga')
+            '--palavras', 'dinheiro,pagamento,policiais,militares,prefeitura,computador,tartaruga', '--medir')
           $p = Start-Process "$pasta/VozCore.exe" -ArgumentList $opcoes -PassThru
-          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'A janela não respondeu em 90 s.' }
+          if (-not $p.WaitForExit(150000)) { $p.Kill(); throw 'A janela não respondeu em 150 s.' }
           Get-Content telas/*.txt -Encoding utf8
           if ($p.ExitCode -ne 0) { throw "A janela terminou com o código $($p.ExitCode)." }
       - name: Conferir a integração em um OBS Studio de verdade

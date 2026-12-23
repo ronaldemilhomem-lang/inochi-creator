@@ -24,7 +24,7 @@ public partial class TelaConfiguracoes : UserControl, ITela
         Rigor.Value = c.RigorDaVoz;
         Fonemas.Value = c.ConfiancaDosFonemas;
         Palavras.Value = c.ConfiancaDasPalavras;
-        Ritmo.SelectedIndex = c.AtualizacoesPorSegundo switch { < 20 => 0, < 45 => 1, _ => 2 };
+        Ritmo.SelectedIndex = c.ModoLeve ? 0 : c.AtualizacoesPorSegundo < 45 ? 1 : 2;
         Listar();
         _pronta = true;
         Legendar();
@@ -102,6 +102,7 @@ public partial class TelaConfiguracoes : UserControl, ITela
             RigorDaVoz = (int)Rigor.Value,
             ConfiancaDosFonemas = (float)Math.Round(Fonemas.Value, 2),
             ConfiancaDasPalavras = (float)Math.Round(Palavras.Value, 2),
+            ModoLeve = Ritmo.SelectedIndex == 0,
             AtualizacoesPorSegundo = int.Parse((string)((ComboBoxItem)Ritmo.SelectedItem).Tag),
         });
     }
