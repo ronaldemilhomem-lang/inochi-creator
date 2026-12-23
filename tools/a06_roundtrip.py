@@ -346,12 +346,14 @@ def split_dumps(names: set[str]) -> tuple[list[str], list[str]]:
 
 
 def run_script(app: Path, exe: str, work: Path, steps: list[dict], timeout: float, xvfb: bool,
-               settings: dict | None = None) -> dict:
+               settings: dict | None = None, layout: Path | None = None) -> dict:
     config = work / "config"
     state = work / "state"
     config.mkdir(parents=True)
     state.mkdir()
     (config / "settings.json").write_text(json.dumps(settings or opener.SETTINGS), encoding="utf-8")
+    if layout:
+        shutil.copyfile(layout, config / "imgui.ini")
     report = work / "automacao.json"
     script = work / "roteiro.json"
     script.write_text(json.dumps({"saida": str(report), "passos": steps}, ensure_ascii=False), encoding="utf-8")
