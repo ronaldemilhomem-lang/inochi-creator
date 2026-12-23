@@ -1,0 +1,18 @@
+# Dependências e licenças
+
+| Componente | Uso | Licença | Vai no aplicativo? |
+|---|---|---|---|
+| .NET 10 e WPF | Interface | MIT | Sim |
+| Runtime do Visual C++ (estático) | Motor | Termos do Visual Studio | Sim, dentro da DLL |
+| WebRTC VAD | Atividade vocal | BSD-3-Clause | Sim, dentro da DLL |
+| Microsoft.Data.Sqlite | Banco dos perfis | MIT | Sim |
+| SQLitePCLRaw | Acesso ao SQLite | Apache-2.0 | Sim |
+| SQLite | Banco dos perfis | Domínio público | Sim |
+| System.Security.Cryptography.ProtectedData | Proteção da chave | MIT | Sim |
+| Corpus LapsBM | Treino do modelo fonético | MIT | Só o modelo treinado |
+| NumPy, Numba e praat-parselmouth | Treino e validação em Python | BSD, BSD e GPL-3.0 | Não |
+| Microsoft.NET.Test.Sdk | Testes | MIT | Não |
+| xunit e xunit.runner.visualstudio | Testes | Apache-2.0 | Não |
+
+- As versões do NuGet ficam só em `interface/Directory.Packages.props`. Os arquivos `packages.lock.json` fixam também as dependências indiretas, e a compilação automática recusa qualquer diferença.
+- O código do WebRTC VAD fica em `motor/terceiros/webrtc_vad`, com a origem e a licença. Uma dependência nova só entra com versão fixa, licença compatível com a BSD de 2 cláusulas e uma linha nesta tabela.
