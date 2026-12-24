@@ -47,18 +47,45 @@ inline std::uint32_t sobre(__m128i de, std::uint32_t para) {
 
 enum class Modo2 { sobre, somar };
 
+// Junta um trecho de linha à tela, quatro pontos por vez.
+template <Modo2 modo>
+void juntar_linha(const std::uint32_t* de, std::uint32_t* para, std::int64_t n, int forca) {
+    const __m128i zero = _mm_setzero_si128(), tudo = _mm_set1_epi16(256), k = _mm_set1_epi16(static_cast<short>(forca));
+    const __m128i opaco = _mm_set1_epi32(static_cast<int>(0xFF000000U));
+    const auto metade = [&](__m128i s, __m128i d) {
+        if (forca < 256) s = _mm_srli_epi16(_mm_mullo_epi16(s, k), 8);
+        if constexpr (modo == Modo2::somar) return _mm_add_epi16(s, d);
+        __m128i a = _mm_shufflehi_epi16(_mm_shufflelo_epi16(s, 0xFF), 0xFF);
+        a = _mm_add_epi16(a, _mm_srli_epi16(a, 7));
+        return _mm_add_epi16(s, _mm_srli_epi16(_mm_mullo_epi16(d, _mm_sub_epi16(tudo, a)), 8));
+    };
+    for (; n >= 4; n -= 4, de += 4, para += 4) {
+        const __m128i s = _mm_loadu_si128(reinterpret_cast<const __m128i*>(de));
+        if (_mm_movemask_epi8(_mm_cmpeq_epi32(s, zero)) == 0xFFFF) continue;
+        auto* onde = reinterpret_cast<__m128i*>(para);
+        if (modo == Modo2::sobre && forca == 256 && _mm_movemask_epi8(_mm_cmpeq_epi32(_mm_and_si128(s, opaco), opaco)) == 0xFFFF) {
+            _mm_storeu_si128(onde, s);
+            continue;
+        }
+        const __m128i d = _mm_loadu_si128(onde);
+        _mm_storeu_si128(onde, _mm_packus_epi16(metade(_mm_unpacklo_epi8(s, zero), _mm_unpacklo_epi8(d, zero)),
+                                                metade(_mm_unpackhi_epi8(s, zero), _mm_unpackhi_epi8(d, zero))));
+    }
+    for (; n > 0; --n, ++de, ++para)
+        if (*de != 0) *para = fechar(metade(abrir(*de), abrir(*para)));
+}
+
 // Passa por cada ponto da tela e busca a cor na imagem, misturando os quatro vizinhos.
 template <Modo2 modo>
-void pintar(const Figura& f, const Matriz& m, int forca, Pontos& tela, const Area& area) {
+void pintar(const Figura& f, const Matriz& m, int forca, Pontos& tela, const Area& area, std::vector<std::uint32_t>& linha) {
     if (forca <= 0 || std::abs(m.determinante()) < 1e-9F) return;
     const Matriz i = m.inversa();
     // Posições em 16.16, com o meio do ponto da tela no meio do ponto da imagem.
     const auto fixo = [](float v) { return static_cast<std::int64_t>(std::llround(static_cast<double>(v) * 65536)); };
     const std::int64_t du = fixo(i.a), dv = fixo(i.b);
     const std::int64_t fim_u = static_cast<std::int64_t>(f.largura - 1) << 16U, fim_v = static_cast<std::int64_t>(f.altura - 1) << 16U;
-    const bool reta = dv == 0;
     const std::uint32_t* pontos = f.pontos.p.data();
-    const __m128i meio = _mm_set1_epi16(128);
+    const __m128i meio = _mm_set1_epi16(128), zero = _mm_setzero_si128();
     for (int y = area.y0; y < area.y1; ++y) {
         const Ponto c = i(static_cast<float>(area.x0) + 0.5F, static_cast<float>(y) + 0.5F);
         std::int64_t u = fixo(c.x - 0.5F), v = fixo(c.y - 0.5F);
@@ -76,41 +103,48 @@ void pintar(const Figura& f, const Matriz& m, int forca, Pontos& tela, const Are
         };
         limitar(v, dv, 0, fim_v);
         if (n0 >= n1) continue;
-        if (reta) {
-            // Sem giro, a linha inteira vem de duas linhas da imagem: pula o que é vazio.
-            const auto& t0 = f.trechos[static_cast<std::size_t>(v >> 16)];
-            const auto& t1 = f.trechos[static_cast<std::size_t>(v >> 16) + 1];
-            const bool v0 = t0.first >= t0.second, v1 = t1.first >= t1.second;
-            if (v0 && v1) continue;
-            const int a = v0 ? t1.first : v1 ? t0.first : std::min(t0.first, t1.first);
-            const int b = v0 ? t1.second : v1 ? t0.second : std::max(t0.second, t1.second);
-            limitar(u, du, static_cast<std::int64_t>(a - 1) << 16U, std::min(fim_u, static_cast<std::int64_t>(b) << 16U));
-        } else {
-            limitar(u, du, 0, fim_u);
+        // Pula o que é vazio em todas as linhas da imagem por onde esta linha da tela passa.
+        // Muito girada, ela passa por linhas demais para valer a pena.
+        const auto linha_a = static_cast<std::size_t>((v + n0 * dv) >> 16), linha_b = static_cast<std::size_t>((v + (n1 - 1) * dv) >> 16);
+        const auto [primeira, ultima] = std::minmax(linha_a, linha_b);
+        std::int64_t de = 0, ate = fim_u;
+        if (ultima - primeira < 128) {
+            int cheio0 = f.largura, cheio1 = 0;
+            for (std::size_t k = primeira; k <= ultima + 1; ++k) {
+                const auto& t = f.trechos[k];
+                if (t.first >= t.second) continue;
+                cheio0 = std::min(cheio0, static_cast<int>(t.first));
+                cheio1 = std::max(cheio1, static_cast<int>(t.second));
+            }
+            if (cheio0 >= cheio1) continue;
+            de = std::max<std::int64_t>(0, static_cast<std::int64_t>(cheio0 - 1) << 16U);
+            ate = std::min(fim_u, static_cast<std::int64_t>(cheio1) << 16U);
         }
+        limitar(u, du, de, ate);
         if (n0 >= n1) continue;
         u += n0 * du;
         v += n0 * dv;
-        std::uint32_t* d = tela.linha(y) + area.x0 + n0;
+        linha.resize(static_cast<std::size_t>(n1 - n0));
+        std::uint32_t* d = linha.data();
         for (std::int64_t n = n0; n < n1; ++n, ++d, u += du, v += dv) {
             const std::uint32_t* p = pontos + (v >> 16) * f.largura + (u >> 16);
-            const std::uint32_t p00 = p[0], p10 = p[1], p01 = p[f.largura], p11 = p[f.largura + 1];
-            __m128i cor;
-            if (p00 == p10 && p00 == p01 && p00 == p11) { // o miolo das áreas lisas
-                if (p00 == 0) continue;
-                cor = abrir(p00);
-            } else {
-                const int fu = static_cast<int>(u >> 8 & 255), fv = static_cast<int>(v >> 8 & 255);
-                const __m128i pu = _mm_set1_epi16(static_cast<short>(fu)), qu = _mm_set1_epi16(static_cast<short>(256 - fu));
-                const __m128i c0 = _mm_srli_epi16(_mm_add_epi16(_mm_add_epi16(_mm_mullo_epi16(abrir(p00), qu), _mm_mullo_epi16(abrir(p10), pu)), meio), 8);
-                const __m128i c1 = _mm_srli_epi16(_mm_add_epi16(_mm_add_epi16(_mm_mullo_epi16(abrir(p01), qu), _mm_mullo_epi16(abrir(p11), pu)), meio), 8);
-                cor = _mm_srli_epi16(_mm_add_epi16(_mm_add_epi16(_mm_mullo_epi16(c0, _mm_set1_epi16(static_cast<short>(256 - fv))),
-                                                                 _mm_mullo_epi16(c1, _mm_set1_epi16(static_cast<short>(fv)))), meio), 8);
+            const __m128i cima = _mm_loadl_epi64(reinterpret_cast<const __m128i*>(p));
+            const __m128i baixo = _mm_loadl_epi64(reinterpret_cast<const __m128i*>(p + f.largura));
+            // O miolo das áreas lisas: os quatro vizinhos são iguais.
+            if (p[0] == p[1] && _mm_movemask_epi8(_mm_cmpeq_epi8(cima, baixo)) == 0xFFFF) {
+                *d = p[0];
+                continue;
             }
-            if (forca < 256) cor = vezes(cor, forca);
-            if constexpr (modo == Modo2::sobre) *d = sobre(cor, *d);
-            else *d = fechar(_mm_add_epi16(cor, abrir(*d)));
+            // Primeiro entre as duas linhas, com os dois vizinhos de uma vez; depois entre eles.
+            const auto fu = static_cast<short>(u >> 8 & 255), fv = static_cast<short>(v >> 8 & 255);
+            const __m128i dois = _mm_srli_epi16(_mm_add_epi16(_mm_add_epi16(
+                _mm_mullo_epi16(_mm_unpacklo_epi8(cima, zero), _mm_set1_epi16(static_cast<short>(256 - fv))),
+                _mm_mullo_epi16(_mm_unpacklo_epi8(baixo, zero), _mm_set1_epi16(fv))), meio), 8);
+            const __m128i pesos = _mm_unpacklo_epi64(_mm_set1_epi16(static_cast<short>(256 - fu)), _mm_set1_epi16(fu));
+            const __m128i partes = _mm_mullo_epi16(dois, pesos);
+            *d = fechar(_mm_srli_epi16(_mm_add_epi16(_mm_add_epi16(partes, _mm_unpackhi_epi64(partes, partes)), meio), 8));
         }
+        juntar_linha<modo>(linha.data(), tela.linha(y) + area.x0 + n0, n1 - n0, forca);
     }
 }
 
@@ -137,20 +171,20 @@ public:
             if (area.vazia()) continue;
             suja_ = juntar(suja_, area);
             if (simples) {
-                pintar<Modo2::sobre>(*a, ma, forca(item.a.forca * item.opacidade), tela_, area);
+                pintar<Modo2::sobre>(*a, ma, forca(item.a.forca * item.opacidade), tela_, area, linha_);
                 continue;
             }
             // A mistura é feita à parte: some a imagem velha na medida em que surge a nova.
             preparar_tela(rascunho_);
-            if (a != nullptr) pintar<Modo2::somar>(*a, ma, forca(item.a.forca * item.opacidade), rascunho_, ra);
-            if (b != nullptr) pintar<Modo2::somar>(*b, mb, forca(item.b.forca * item.opacidade), rascunho_, rb);
+            if (a != nullptr) pintar<Modo2::somar>(*a, ma, forca(item.a.forca * item.opacidade), rascunho_, ra, linha_);
+            if (b != nullptr) pintar<Modo2::somar>(*b, mb, forca(item.b.forca * item.opacidade), rascunho_, rb, linha_);
             const bool com_mascara = item.mascara_ate > item.mascara_de;
             if (com_mascara) {
                 preparar_tela(mascara_);
                 for (int k = item.mascara_de; k < item.mascara_ate; ++k) {
                     const auto& parte = quadro.mascaras[static_cast<std::size_t>(k)];
                     if (Figura* f = achar(figuras, parte.imagem); f != nullptr)
-                        pintar<Modo2::somar>(*f, f->ajuste.depois(parte.lugar).depois(tela), forca(parte.forca), mascara_, area);
+                        pintar<Modo2::somar>(*f, f->ajuste.depois(parte.lugar).depois(tela), forca(parte.forca), mascara_, area, linha_);
                 }
             }
             for (int y = area.y0; y < area.y1; ++y) {
@@ -224,6 +258,7 @@ private:
     }
 
     Pontos tela_, rascunho_, mascara_;
+    std::vector<std::uint32_t> linha_;
     Area suja_;
     std::size_t bytes_ = 0;
     std::string nome_ = "Processador";

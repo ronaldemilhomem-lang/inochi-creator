@@ -249,7 +249,7 @@ public sealed partial record Personagem : IComId
             Silencio = A(c.Silencio), Fala = A(c.Fala), Piscada = A(c.Piscada), PiscadaFalando = A(c.PiscadaFalando),
             PiscadaDeMs = N(c.PiscadaDeMs, 200, 600000, 2500), PiscadaAteMs = Math.Max(N(c.PiscadaDeMs, 200, 600000, 2500), N(c.PiscadaAteMs, 200, 600000, 6000)),
             Boca = (c.Boca ?? ImmutableSortedDictionary<Visema, string>.Empty).Where(p => Enum.IsDefined(p.Key) && A(p.Value) is not null).ToImmutableSortedDictionary(),
-            Movimentos = [.. Lista(c.Movimentos).Select(M)],
+            Movimentos = [.. Lista(c.Movimentos).Select(Limitado)],
         }).ToList();
         SoltarCirculos(camadas);
         if (camadas.Count == 0) camadas.Add(new Camada { Id = NovoId(), Nome = "Personagem" });
@@ -259,7 +259,7 @@ public sealed partial record Personagem : IComId
             Nome = Texto(e.Nome), Prioridade = Math.Clamp(e.Prioridade, -100, 100), DuracaoMs = N(e.DuracaoMs, 0, 3600000, 3000), Entrada = E(e.Entrada), Saida = E(e.Saida),
             EntradaMs = N(e.EntradaMs, 0, 10000, 200), SaidaMs = N(e.SaidaMs, 0, 10000, 200), Cor = Cor(e.Cor), ForcaDaCor = N(e.ForcaDaCor, 0, 1, 0.3f),
             Trocas = [.. Lista(e.Trocas).Where(t => t.Camada is not null && daCamada.Contains(t.Camada)).DistinctBy(t => t.Camada).Select(t => t with { Silencio = A(t.Silencio), Fala = A(t.Fala) })],
-            Movimentos = [.. Lista(e.Movimentos).Where(m => m.Camada is not null && daCamada.Contains(m.Camada)).Select(m => m with { Movimento = M(m.Movimento ?? new()) })],
+            Movimentos = [.. Lista(e.Movimentos).Where(m => m.Camada is not null && daCamada.Contains(m.Camada)).Select(m => m with { Movimento = Limitado(m.Movimento ?? new()) })],
         }).ToImmutableArray();
         var daExpressao = expressoes.Select(e => e.Id).ToHashSet();
         var comandos = Unicos(Comandos).Select(c => c with
@@ -284,7 +284,7 @@ public sealed partial record Personagem : IComId
         };
     }
 
-    private static Movimento M(Movimento m) => m with
+    internal static Movimento Limitado(Movimento m) => m with
     {
         Gesto = E(m.Gesto), Quando = E(m.Quando), Amplitude = N(m.Amplitude, -2000, 2000), PeriodoMs = N(m.PeriodoMs, 30, 600000, 3000),
         VozNaAmplitude = N(m.VozNaAmplitude, 0, 1), VozNaVelocidade = N(m.VozNaVelocidade, 0, 1), Curva = E(m.Curva),

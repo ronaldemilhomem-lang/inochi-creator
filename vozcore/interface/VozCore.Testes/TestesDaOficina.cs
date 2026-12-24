@@ -35,6 +35,32 @@ public sealed class TestesDaOficina : IDisposable
     }
 
     [Fact]
+    public void OsModelosDeMovimentoValemParaTodosOsPersonagens()
+    {
+        using (var o = Nova())
+        {
+            o.Modelos.Guardar(" Susto ", [new() { Gesto = Gesto.Tremor }, new() { Gesto = Gesto.Salto, Amplitude = 12 }]);
+            o.Modelos.Guardar("susto", [new() { Gesto = Gesto.Salto, Amplitude = 40 }]);
+            o.Modelos.Guardar("Calmo", [new() { Gesto = Gesto.Respiracao }]);
+            o.Modelos.Guardar("", [new()]);
+            o.Modelos.Guardar("Nada", []);
+        }
+        using (var o = Nova())
+        {
+            Assert.Equal(["susto", "Calmo"], o.Modelos.Lista.Select(m => m.Nome));
+            Assert.Equal(40, Assert.Single(o.Modelos.Lista[0].Movimentos).Amplitude);
+            o.Modelos.Excluir("Calmo");
+            Assert.Empty(o.Estante.Listar());
+        }
+        var arquivo = Path.Combine(_pasta, "personagens", "movimentos.json");
+        foreach (var ruim in new[] { "", "{", "null", "[null]", """[{"nome":null}]""", """[{"nome":"x","movimentos":[null]}]""", """[{"nome":"x","movimentos":[{"gesto":999,"periodoMs":-1}]}]""" })
+        {
+            File.WriteAllText(arquivo, ruim);
+            Assert.All(new ModelosDeMovimento(arquivo).Lista, m => Assert.All(m.Movimentos, x => Assert.True(x.PeriodoMs >= 30)));
+        }
+    }
+
+    [Fact]
     public void DesfazerERefazerVoltamCadaMudanca()
     {
         using var o = Nova();

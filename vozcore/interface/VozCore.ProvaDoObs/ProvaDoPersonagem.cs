@@ -29,7 +29,8 @@ internal sealed class ProvaDoPersonagem : IDisposable
         string Imagem(string nome, uint cor)
         {
             var arquivo = Path.Combine(_pasta, nome + ".png");
-            File.WriteAllBytes(arquivo, Png(cor));
+            // O canto de cima fica transparente.
+            File.WriteAllBytes(arquivo, PngDeProva.Criar(Lado, Lado, (x, y) => x < 40 && y < 40 ? 0 : cor));
             var imagem = _estante.Importar(p.Id, [arquivo]).Novas[0];
             var a = new Animacao { Id = Personagem.NovoId(), Nome = nome, Imagens = [imagem.Id] };
             p = p with { Imagens = p.Imagens.Add(imagem), Animacoes = p.Animacoes.Add(a) };
@@ -132,41 +133,6 @@ internal sealed class ProvaDoPersonagem : IDisposable
             if (como(p) || relogio.Elapsed.TotalSeconds > 10) return (p, relogio.Elapsed.TotalSeconds);
             await Task.Delay(50);
         }
-    }
-
-    // --- PNG, só com o que esta prova usa ---
-
-    private static byte[] Png(uint argb)
-    {
-        var cru = new byte[(Lado * 4 + 1) * Lado];
-        for (var y = 0; y < Lado; y++)
-            for (var x = y < 40 ? 40 : 0; x < Lado; x++) // o canto de cima fica transparente
-                BinaryPrimitives.WriteUInt32BigEndian(cru.AsSpan(y * (Lado * 4 + 1) + 1 + x * 4), argb << 8 | argb >> 24);
-        var z = new MemoryStream();
-        using (var c = new ZLibStream(z, CompressionLevel.Fastest, true)) c.Write(cru);
-        var s = new MemoryStream();
-        s.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
-        var ihdr = new byte[13];
-        BinaryPrimitives.WriteInt32BigEndian(ihdr, Lado);
-        BinaryPrimitives.WriteInt32BigEndian(ihdr.AsSpan(4), Lado);
-        (ihdr[8], ihdr[9]) = (8, 6);
-        foreach (var (tipo, dados) in new[] { ("IHDR", ihdr), ("IDAT", z.ToArray()), ("IEND", Array.Empty<byte>()) })
-        {
-            byte[] corpo = [.. Encoding.ASCII.GetBytes(tipo), .. dados];
-            var n = new byte[4];
-            BinaryPrimitives.WriteInt32BigEndian(n, dados.Length);
-            s.Write(n);
-            s.Write(corpo);
-            var crc = 0xFFFFFFFFu;
-            foreach (var b in corpo)
-            {
-                crc ^= b;
-                for (var k = 0; k < 8; k++) crc = (crc & 1) != 0 ? 0xEDB88320u ^ (crc >> 1) : crc >> 1;
-            }
-            BinaryPrimitives.WriteUInt32BigEndian(n, ~crc);
-            s.Write(n);
-        }
-        return s.ToArray();
     }
 
     /// <summary>O ponto do meio e o do canto, em ARGB.</summary>

@@ -7,4 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="../VozCore.Nucleo/VozCore.Nucleo.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Comum/SemProtecao.cs" />
+  </ItemGroup>
 </Project>

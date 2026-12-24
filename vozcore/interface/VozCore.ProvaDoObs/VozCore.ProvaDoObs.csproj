@@ -9,4 +9,8 @@
     <ProjectReference Include="../VozCore.Nucleo/VozCore.Nucleo.csproj" />
     <ProjectReference Include="../VozCore.PngTube/VozCore.PngTube.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Comum/PngDeProva.cs" />
+    <Compile Include="../Comum/SemProtecao.cs" />
+  </ItemGroup>
 </Project>

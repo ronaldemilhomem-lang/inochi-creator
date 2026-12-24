@@ -226,7 +226,7 @@ internal sealed class AbaCamadas : EditorDeLista<Camada>
             .Escolha("Acompanha", p => Outras(p, "Nenhuma"), p => C(p).Vinculo, (p, v) => Mudar(p, id, x => x with { Vinculo = v }))
             .Numero("Força", -200, 200, "%", p => C(p).ForcaDoVinculo, (p, v) => Mudar(p, id, x => x with { ForcaDoVinculo = v }), 100, dica: "Quanto do movimento da outra camada esta repete. Negativo vai ao contrário.")
             .Numero("Atraso", 0, 1000, "ms", p => C(p).AtrasoDoVinculoMs, (p, v) => Mudar(p, id, x => x with { AtrasoDoVinculoMs = v }), passo: 10)
-            .ComMovimentos(p => C(p).Movimentos, (p, v) => Mudar(p, id, x => x with { Movimentos = v }), B.Oficina);
+            .ComMovimentos(p => C(p).Movimentos, (p, v) => Mudar(p, id, x => x with { Movimentos = v }), B);
     }
 }
 
@@ -275,7 +275,7 @@ internal sealed class AbaExpressoes : EditorDeLista<Expressao>
         {
             if (atual.EmCamadas) c.Titulo(camada.Nome);
             c.ComMovimentos(p => [.. E(p).Movimentos.Where(m => m.Camada == camada.Id).Select(m => m.Movimento)],
-                (p, v) => Mudar(p, id, e => e with { Movimentos = [.. e.Movimentos.Where(m => m.Camada != camada.Id), .. v.Select(m => new MovimentoDaCamada(camada.Id, m))] }), B.Oficina);
+                (p, v) => Mudar(p, id, e => e with { Movimentos = [.. e.Movimentos.Where(m => m.Camada != camada.Id), .. v.Select(m => new MovimentoDaCamada(camada.Id, m))] }), B);
         }
     }
 

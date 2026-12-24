@@ -358,8 +358,3 @@ internal static partial class Processos
 }
 
 /// <summary>O banco desta prova é descartável e não tem a voz de ninguém.</summary>
-internal sealed class SemProtecao : IProtecaoDaChave
-{
-    public byte[] Fechar(byte[] chave) => chave;
-    public byte[] Abrir(byte[] fechada) => fechada;
-}

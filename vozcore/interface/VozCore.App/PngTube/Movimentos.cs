@@ -24,12 +24,39 @@ internal static class Movimentos
     /// <summary>Muda quando os campos precisam ser montados de novo.</summary>
     public static string Forma(IEnumerable<Movimento> v) => string.Join(',', v.Select(m => (int)m.Gesto));
 
-    public static Campos<Personagem> ComMovimentos(this Campos<Personagem> c, Func<Personagem, ImmutableArray<Movimento>> ler, Func<Personagem, ImmutableArray<Movimento>, Personagem> mudar, Oficina oficina)
+    public static Campos<Personagem> ComMovimentos(this Campos<Personagem> c, Func<Personagem, ImmutableArray<Movimento>> ler, Func<Personagem, ImmutableArray<Movimento>, Personagem> mudar, Bancada b)
     {
+        var oficina = b.Oficina;
         c.Titulo("Movimentos").Nota("Toque em um modelo para acrescentar. Movimentos diferentes se somam.");
         c.Botoes([.. Modelos.Select(m => (m.Nome, (Action)(() => oficina.Mudar(p => mudar(p, ler(p).Add(m.Movimento))))))]);
+        var meus = new WrapPanel();
+        c.Junto(meus, () =>
+        {
+            var guardados = oficina.Modelos.Lista;
+            if (meus.Tag is ImmutableArray<ModeloDeMovimento> antes && antes == guardados) return;
+            meus.Tag = guardados;
+            meus.Children.Clear();
+            foreach (var m in guardados)
+            {
+                var usar = new Button { Content = m.Nome, Margin = new(0, 0, 2, 6), ToolTip = "Seu modelo" };
+                usar.Click += (_, _) => oficina.Mudar(p => mudar(p, ler(p).AddRange(m.Movimentos)));
+                meus.Children.Add(usar);
+                meus.Children.Add(Campos.Com(Bancada.BotaoDeIcone("IconeFechar", $"Apagar o modelo {m.Nome}", () => b.Tentar(() =>
+                {
+                    oficina.Modelos.Excluir(m.Nome);
+                    c.Atualizar();
+                })), new(0, 0, 8, 6)));
+            }
+        });
         var movimentos = ler(oficina.Atual!);
         for (var i = 0; i < movimentos.Length; i++) Um(i, movimentos[i].Gesto);
+        if (movimentos.Length > 0)
+            c.Botoes(("Guardar estes movimentos como modelo", () =>
+            {
+                if (Dialogo.Perguntar(b.Janela, "Guardar como modelo", "Os movimentos desta lista ficam juntos em um botão, em todos os personagens.") is { } nome)
+                    b.Tentar(() => oficina.Modelos.Guardar(nome, ler(oficina.Atual!)));
+                c.Atualizar();
+            }));
         return c;
 
         void Um(int i, Gesto gesto)

@@ -143,6 +143,11 @@ jobs:
           Copy-Item -Recurse $pasta "$env:RUNNER_TEMP\sem-pngtube"
           Remove-Item "$env:RUNNER_TEMP\sem-pngtube\VozCore.PngTube.*", "$env:RUNNER_TEMP\sem-pngtube\vozcore_pngtube.dll"
           Usar "$env:RUNNER_TEMP\sem-pngtube\VozCore.exe" 'sem-pngtube' @()
+      - name: Medir o que o personagem gasta em cada modo
+        shell: bash
+        run: |
+          frases=$(ls "$RUNNER_TEMP"/corpus/*/*.wav | awk 'NR % 14 == 0' | head -5)
+          vozcore/interface/VozCore.ProvaDoConsumo/bin/Release/net10.0/VozCore.ProvaDoConsumo.exe 8 $frases
       - name: Gravar e transmitir por OBS Studio de verdade, em duas versões
         run: |
           # O ffmpeg recebe a transmissão nesta mesma máquina: nada vai para a internet.

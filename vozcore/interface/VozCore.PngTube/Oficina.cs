@@ -29,6 +29,7 @@ public sealed class Oficina : IDestino, IDisposable
     public Oficina(string pasta, OpcoesDoPersonagem opcoes)
     {
         Estante = new Estante(pasta);
+        Modelos = new ModelosDeMovimento(Path.Combine(Estante.Pasta, "movimentos.json"));
         Modulo = new ModuloVisual(opcoes.Valores.PorSegundo);
         _salvador = new Timer(_ => SalvarJa());
         Aplicar(opcoes);
@@ -47,6 +48,7 @@ public sealed class Oficina : IDestino, IDisposable
 
     public ModuloVisual Modulo { get; }
     public Estante Estante { get; }
+    public ModelosDeMovimento Modelos { get; }
     public Personagem? Atual { get; private set; }
     public bool PodeDesfazer => _antes.Count > 0;
     public bool PodeRefazer => _depois.Count > 0;

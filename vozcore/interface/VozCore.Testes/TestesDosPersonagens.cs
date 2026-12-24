@@ -19,42 +19,8 @@ public sealed class TestesDosPersonagens : IDisposable
     public void Dispose() => Directory.Delete(_pasta, true);
 
     /// <summary>Um PNG de uma cor só, com uma borda transparente.</summary>
-    internal static byte[] Png(int largura, int altura, uint argb, int borda = 0)
-    {
-        var cru = new byte[(largura * 4 + 1) * altura];
-        for (var y = borda; y < altura - borda; y++)
-            for (var x = borda; x < largura - borda; x++)
-                BinaryPrimitives.WriteUInt32BigEndian(cru.AsSpan(y * (largura * 4 + 1) + 1 + x * 4), argb << 8 | argb >> 24);
-        var z = new MemoryStream();
-        using (var c = new ZLibStream(z, CompressionLevel.Fastest, true)) c.Write(cru);
-        var s = new MemoryStream();
-        s.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
-        var ihdr = new byte[13];
-        BinaryPrimitives.WriteInt32BigEndian(ihdr, largura);
-        BinaryPrimitives.WriteInt32BigEndian(ihdr.AsSpan(4), altura);
-        (ihdr[8], ihdr[9]) = (8, 6);
-        Bloco("IHDR", ihdr);
-        Bloco("IDAT", z.ToArray());
-        Bloco("IEND", []);
-        return s.ToArray();
-
-        void Bloco(string tipo, byte[] dados)
-        {
-            Span<byte> n = stackalloc byte[4];
-            BinaryPrimitives.WriteInt32BigEndian(n, dados.Length);
-            s.Write(n);
-            byte[] corpo = [.. Encoding.ASCII.GetBytes(tipo), .. dados];
-            s.Write(corpo);
-            var crc = 0xFFFFFFFFu;
-            foreach (var b in corpo)
-            {
-                crc ^= b;
-                for (var k = 0; k < 8; k++) crc = (crc & 1) != 0 ? 0xEDB88320u ^ (crc >> 1) : crc >> 1;
-            }
-            BinaryPrimitives.WriteUInt32BigEndian(n, ~crc);
-            s.Write(n);
-        }
-    }
+    internal static byte[] Png(int largura, int altura, uint argb, int borda = 0) =>
+        PngDeProva.Criar(largura, altura, (x, y) => x >= borda && y >= borda && x < largura - borda && y < altura - borda ? argb : 0);
 
     private string Arquivo(string nome, byte[] dados)
     {

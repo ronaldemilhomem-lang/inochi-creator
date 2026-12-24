@@ -7,6 +7,7 @@
   <Project Path="VozCore.ProvaLonga/VozCore.ProvaLonga.csproj" />
   <Project Path="VozCore.ProvaDaBoca/VozCore.ProvaDaBoca.csproj" />
   <Project Path="VozCore.ProvaDosComandos/VozCore.ProvaDosComandos.csproj" />
+  <Project Path="VozCore.ProvaDoConsumo/VozCore.ProvaDoConsumo.csproj" />
   <Project Path="VozCore.ProvaDoTreino/VozCore.ProvaDoTreino.csproj" />
   <Project Path="VozCore.Testes/VozCore.Testes.csproj" />
 </Solution>
