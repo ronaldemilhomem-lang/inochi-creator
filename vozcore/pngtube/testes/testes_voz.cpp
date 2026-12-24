@@ -1,14 +1,18 @@
 #include "conferir.hpp"
 #include "modulo.hpp"
 
+#include <algorithm>
 #include <cstring>
 #include <limits>
 #include <string>
+#include <string_view>
 #include <thread>
 
 using namespace pngtube;
 
 namespace {
+
+void escrever(vp_evento& e, std::string_view som) { *std::copy(som.begin(), som.end(), e.som) = 0; }
 
 vp_evento quadro(bool voz, float volume, const char* som = "") {
     vp_evento e{};
@@ -17,7 +21,7 @@ vp_evento quadro(bool voz, float volume, const char* som = "") {
     e.volume_dbfs = volume;
     e.frequencia_hz = voz ? 140.0F : 0.0F;
     e.entonacao = voz ? VP_ENTONACAO_SUBINDO : 0;
-    std::strncpy(e.som, som, sizeof e.som - 1);
+    escrever(e, som);
     return e;
 }
 
@@ -37,10 +41,10 @@ void o_estado_segue_os_eventos() {
 
     vp_evento f{};
     f.tipo = VP_FONEMA;
-    std::strcpy(f.som, "a");
+    escrever(f, "a");
     f.confianca = 0.8F;
     m.publicar({&f, 1});
-    std::strcpy(f.som, "ʃ");
+    escrever(f, "ʃ");
     f.rejeitado = 1; // conta, mas não toma o lugar do que era confiável
     m.publicar({&f, 1});
     vp_evento p{};
