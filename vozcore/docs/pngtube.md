@@ -163,6 +163,19 @@ Seis curvas, cinco efeitos de entrada e saída, sete movimentos que se somam, e 
 
 O ganho veio de misturar quatro pontos por vez e de pular as partes vazias também nas camadas giradas.
 
+No Windows Server 2022, em outra máquina virtual de 4 núcleos e também só pelo processador (depois):
+
+| Modo | Processador | Memória | Da voz ao desenho |
+|---|---|---|---|
+| Só a voz | 1,5% | 75 MB | |
+| Econômico | +2,6% | +8 MB | 30 ms |
+| Equilibrado | +10,1% | +24 MB | 15 ms |
+| Qualidade máxima | +37,0% | +36 MB | 9 ms |
+
+Nenhum desenho atrasou. Da voz ao desenho é só o tempo do desenho; a boca inteira leva cerca de 0,1 s.
+
+**VozCore, PNGTube e OBS juntos**, na mesma máquina, com o OBS 33.0.1 gravando e transmitindo a 30 quadros por segundo com x264 por 5,1 minutos: VozCore 6,3% de um núcleo, OBS 94%. Foram 9.290 imagens do personagem, sem falhas e sem atraso, 57 de 57 frases ouvidas e nenhum som perdido. O personagem desse teste é pequeno (400 pontos).
+
 ### Etapas 11 e 19: auditoria e segurança
 
 | Gravidade | Problema achado | Correção |

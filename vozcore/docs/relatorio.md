@@ -49,7 +49,9 @@ As duas últimas linhas usam confiança mínima de 0,7.
 
 - **Boca:** a forma certa em 66,9% do tempo de fala e os lábios fechados em 76,3% dos p, b e m, com pessoas que o programa não conhecia. Atraso de cerca de 0,1 s.
 - **Comandos:** 6,5 disparos errados por hora com 60 palavras cadastradas; nenhum em 18,5 minutos com **Só quando dita sozinha**.
-- **Consumo e detalhes:** [pngtube.md](pngtube.md).
+- **Consumo no Windows, sem placa de vídeo:** de 2,6% (Econômico) a 37% (Qualidade máxima) de um núcleo a mais, com um personagem pesado.
+- **Com o OBS:** 5 minutos gravando e transmitindo com o personagem na cena, sem perder som nem imagem.
+- **Detalhes:** [pngtube.md](pngtube.md).
 
 ## Limitações conhecidas
 
