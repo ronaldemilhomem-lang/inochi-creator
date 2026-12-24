@@ -47,7 +47,7 @@
       "vozcore.pngtube": {
         "type": "Project",
         "dependencies": {
-          "VozCore.Nucleo": "[0.9.2, )"
+          "VozCore.Nucleo": "[0.10.0, )"
         }
       },
       "Microsoft.Data.Sqlite": {

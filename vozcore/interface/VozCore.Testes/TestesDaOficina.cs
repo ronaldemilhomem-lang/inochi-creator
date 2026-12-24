@@ -61,6 +61,30 @@ public sealed class TestesDaOficina : IDisposable
     }
 
     [Fact]
+    public void OsComandosProntosFuncionamEmQualquerPersonagem()
+    {
+        using var o = Nova();
+        var p = ComImagem(o);
+        p = p with { Camadas = [p.Camadas[0] with { Piscada = p.Animacoes[0].Id }] };
+        var pronto = ComandosProntos.Acrescentar(p);
+        Assert.Equal((5, 5), (pronto.Comandos.Length, pronto.Expressoes.Length));
+        Assert.Same(pronto, ComandosProntos.Acrescentar(pronto)); // de novo, não repete
+        var corrigido = pronto.Corrigido();
+        Assert.All(corrigido.Expressoes, e => Assert.NotEmpty(e.Movimentos));
+        Assert.Equal(p.Animacoes[0].Id, Assert.Single(corrigido.Expressoes.Single(e => e.Nome == "Dormindo").Trocas).Silencio);
+        using var m = new ModuloVisual(0);
+        m.Carregar(corrigido, o.Estante.PastaDasImagens(p.Id));
+        foreach (var c in corrigido.Comandos)
+        {
+            m.Publicar(new Leitura([], [], [(new PalavraOuvida(1, 0, 400, 0.9f, null), new Item(1, 1, TipoDeItem.Palavra, c.Palavras[0], "", 0))]));
+            m.Avancar(10);
+            Assert.Equal(c.Expressoes[0], m.Desenho().Expressao);
+            m.Cancelar();
+            m.Avancar(10);
+        }
+    }
+
+    [Fact]
     public void DesfazerERefazerVoltamCadaMudanca()
     {
         using var o = Nova();

@@ -191,7 +191,7 @@ jobs:
           function Usar($programa, $pasta, $dados) {
             $opcoes = @('--verificar', $pasta, '--gravacao', "$env:RUNNER_TEMP\corpus\LapsBM-M002\LapsBM_0036.wav", '--palavras', 'pagamento,militares,prefeitura') + $dados
             $p = Start-Process $programa -ArgumentList $opcoes -PassThru
-            if (-not $p.WaitForExit(90000)) { $p.Kill(); throw "$programa não respondeu em 90 s." }
+            if (-not $p.WaitForExit(240000)) { $p.Kill(); throw "$programa não respondeu em 240 s." }
             Get-Content "$pasta/*.txt" -Encoding utf8
             if ($p.ExitCode -ne 0) { throw "$programa terminou com o código $($p.ExitCode)." }
           }
@@ -208,11 +208,11 @@ jobs:
           "Atualizou de 0.0.1 para $($e[0].DisplayVersion)"
           Remove-Item "$lugar\sobra.txt"
           if (-not (Test-Path "$env:LOCALAPPDATA\VozCore\perfis.db")) { throw 'A atualização apagou os perfis.' }
-          foreach ($f in 'VozCore.exe', 'vozcore_motor.dll', 'modelos\pt-br.vzf', 'obs\vozcore-obs.dll', 'LICENSE.txt', 'LICENCAS-DE-TERCEIROS.txt') {
+          foreach ($f in 'VozCore.exe', 'vozcore_motor.dll', 'vozcore_pngtube.dll', 'VozCore.PngTube.dll', 'guias\pngtube.txt', 'modelos\pt-br.vzf', 'obs\vozcore-obs.dll', 'LICENSE.txt', 'LICENCAS-DE-TERCEIROS.txt') {
             if (-not (Test-Path "$lugar\$f")) { throw "Faltou instalar $f" }
           }
           if (-not (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\VozCore.lnk")) { throw 'Faltou o atalho.' }
-          Usar "$lugar\VozCore.exe" "$PWD\telas\instalado" @()
+          Usar "$lugar\VozCore.exe" "$PWD\telas\instalado" @('--pngtube')
           if (-not (Test-Path "$env:LOCALAPPDATA\VozCore\perfis.db")) { throw 'Os perfis não foram para a pasta do usuário.' }
           Msi @('/fa', "`"$msi`"") # reparar
           Msi @('/x', "`"$msi`"")
@@ -221,7 +221,7 @@ jobs:
           Expand-Archive (Get-Item pacotes/*.zip) "$env:RUNNER_TEMP\portátil com espaço"
           $portatil = "$env:RUNNER_TEMP\portátil com espaço\VozCore"
           Remove-Item -Recurse "$env:LOCALAPPDATA\VozCore"
-          Usar "$portatil\VozCore.exe" "$PWD\telas\portatil" @()
+          Usar "$portatil\VozCore.exe" "$PWD\telas\portatil" @('--pngtube')
           if (-not (Test-Path "$portatil\dados\perfis.db")) { throw 'A versão portátil não guardou os dados na própria pasta.' }
           if (Test-Path "$env:LOCALAPPDATA\VozCore") { throw 'A versão portátil gravou fora da própria pasta.' }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -301,8 +301,8 @@ jobs:
           $msi = (Get-Item pacotes/*.msi).FullName
           Msi @('/i', "`"$msi`"")
           $p = Start-Process "$env:ProgramFiles\VozCore\VozCore.exe" -PassThru -ArgumentList '--verificar', "$PWD\telas",
-            '--gravacao', $frase, '--palavras', 'pagamento,militares,prefeitura', '--medir'
-          if (-not $p.WaitForExit(240000)) { $p.Kill(); throw 'A janela não respondeu em 240 s.' }
+            '--gravacao', $frase, '--palavras', 'pagamento,militares,prefeitura', '--medir', '--pngtube'
+          if (-not $p.WaitForExit(400000)) { $p.Kill(); throw 'A janela não respondeu em 400 s.' }
           Get-Content telas/*.txt -Encoding utf8
           if ($p.ExitCode -ne 0) { throw "A janela terminou com o código $($p.ExitCode)." }
           Msi @('/x', "`"$msi`"")

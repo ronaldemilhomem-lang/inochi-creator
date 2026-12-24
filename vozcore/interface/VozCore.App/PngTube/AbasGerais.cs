@@ -397,6 +397,7 @@ internal sealed class AbaSaida : AbaDeCampos, IAba
             .Titulo("OBS")
             .Chave("Enviar o personagem ao OBS", o => o.NoObs, (o, v) => o with { NoObs = v })
             .Por(_obs)
+            .Nota("A boca aparece cerca de 0,1 s depois da voz. Para acertar no OBS, abra Editar, Propriedades de áudio avançadas, e ponha 100 ms de atraso no microfone.")
             .Botoes(("Abrir a Integração OBS", () => _abrirTela("Integração OBS")))
             .Titulo("Áudio")
             .Nota("O personagem ouve o mesmo microfone do VozCore.")

@@ -37,14 +37,18 @@ microfone → motor vocal (C++) → SessaoDeVoz → Distribuidor ─┬→ conex
 
 | Etapa | Estado |
 |---|---|
-| 1. Infraestrutura e eventos | Implementada |
-| 2. Importar e gerenciar PNG | Motor e formato prontos; a tela vem na etapa 8 |
-| 3. Animação por imagens completas | Motor pronto |
-| 4. Motor gráfico | Pronto; falta medir em uma placa integrada de verdade |
+| 1. Infraestrutura e eventos | Pronta |
+| 2. Importar e gerenciar PNG | Pronta |
+| 3. Animação por imagens completas | Pronta |
+| 4. Motor gráfico | Pronto; **falta medir em uma placa integrada de verdade** |
 | 5. Sincronização labial | Pronta e medida com vozes reais |
-| 6. Expressões por palavras | Motor pronto |
-| 7. Camadas | Motor pronto |
-| 8 a 20 | A fazer |
+| 6. Expressões por palavras | Pronta e medida em fala contínua |
+| 7. Camadas | Pronta |
+| 8. Interface | Pronta; falta uma pessoa usando em um notebook comum |
+| 9. OBS | Pronta e provada com o OBS de verdade |
+| 10. Beta | Pacote pronto; não publicado |
+| 11 a 19 | Feitas junto com as anteriores; ver abaixo |
+| 20. Versão 1.0 | **Não publicada:** falta o teste em Windows 10 ou 11 comum, com microfone e placa integrada |
 
 ### Etapa 1: infraestrutura
 
@@ -92,3 +96,89 @@ O motor já calculava, a cada 10 ms, a chance de cada som. A função nova só l
 - A referência é o alinhamento automático da frase com o áudio, que nenhum foneticista conferiu.
 - **Em dúvida**, a boca mostra a forma comum em vez de chutar. **Sem os sons**, ela segue o volume, que fecha nas quedas entre as sílabas.
 - Repetir: `VozCore.ProvaDaBoca` e `validacao/boca.py`.
+
+### Etapas 6 e 13: expressões e comandos
+
+- **Gatilhos:** palavra do Vocabulário, até oito palavras em ordem, volume, tom ou entonação. Volume e tom são medidas; o programa nunca diz que a pessoa está com raiva ou triste.
+- **Conflitos:** quando duas expressões mexem na mesma camada, vale a de maior prioridade e, no empate, a mais nova. A outra continua por baixo e volta se ainda tiver tempo.
+- **Só quando dita sozinha:** o motor já sabia se a palavra veio entre dois silêncios, e agora diz isso (ABI 8). O comando pode exigir.
+- **Palavras parecidas:** o editor compara os sons das palavras dos comandos e avisa, como "gato" e "pato".
+- **Comandos prontos:** socorro, vitória, dormir, obrigado e triste, criados com um clique.
+
+**Medido em conversa de verdade** (`VozCore.ProvaDosComandos`): 213 frases de 25 pessoas do CETUC que o motor nunca ouviu, emendadas, 18,5 minutos. Sessenta comandos de uma palavra, só pela escrita, sem treino. Em 100 vezes uma dessas palavras foi dita.
+
+| Certeza mínima | Achadas | Disparos errados por hora, com os 60 comandos |
+|---|---|---|
+| 50% | 26 | 25,9 |
+| 60% | 21 | 9,7 |
+| 70% (padrão) | 13 | 6,5 |
+| 80% | 8 | 3,2 |
+| 90% | 4 | 0 |
+| 50% ou 70%, só quando dita sozinha | não se aplica: nenhuma foi dita sozinha | 0 |
+
+Com seis comandos, a conta cai para menos de um engano por hora. O acerto é baixo sem treino; quem treina as palavras tem resultado melhor, como mostra a [etapa 5 do motor](etapas.md). **Falta** medir pessoas dizendo comandos de propósito.
+
+### Etapas 7 e 15: camadas
+
+Grupos (uma camada dentro de outra), ordem, máscara, ligação de movimento com força e atraso, ponto de giro, e troca de imagens por camada em cada expressão. Um personagem de imagem inteira é só um personagem de uma camada: não há dois caminhos no código. As bordas vazias de cada imagem são cortadas antes de ir para a memória.
+
+### Etapa 8: interface
+
+Nove abas com prévia ao vivo. Cada mudança é salva em um segundo e pode ser desfeita, até 200 vezes. A cada compilação, o Windows abre todas as abas com o exemplo simples e com o de camadas, em 1280 x 728, 1093 x 566 (escala de 125%) e 910 x 464 (150%), e reprova se houver texto cortado, controle sem nome ou personagem parado.
+
+### Etapa 9: OBS
+
+```
+módulo visual → 3 texturas divididas na placa ──┐
+              → ou 3 imagens na memória ────────┴→ fonte "Personagem do VozCore"
+```
+
+| Opção avaliada | Decisão |
+|---|---|
+| Plugin próprio com texturas Direct3D divididas | **Escolhida:** a imagem não passa pelo processador |
+| Plugin próprio com memória dividida | **Escolhida como reserva:** quando não há placa ou ela não divide |
+| Spout2 | Faz o mesmo que as texturas, com mais um plugin para instalar |
+| Página no navegador do OBS | Abre um navegador inteiro para mostrar uma imagem |
+
+- O protocolo está em `pngtube/include/vozcore/saida.hpp`, usado pelos dois lados. O nome só abre para a mesma conta do Windows, e o plugin confere cada número antes de usar.
+- Se a placa do OBS não consegue abrir as texturas, ele pede a memória e tudo continua.
+- Sem nenhuma cena mostrando o personagem, nada é desenhado.
+- Fechar o VozCore, travar ou fechar o OBS, trocar a qualidade: tudo volta sozinho. O motor vocal nunca espera pelo OBS.
+- Provado com `VozCore.ProvaDoObs`: OBS 30.0.2 no Linux, pela memória; OBS 33.0.1 e 31.1.2 no Windows, pelas texturas.
+
+### Etapa 14: animação
+
+Seis curvas, cinco efeitos de entrada e saída, sete movimentos que se somam, e modelos próprios guardados para todos os personagens.
+
+### Etapa 16: desempenho
+
+`VozCore.ProvaDoConsumo` usa o motor vocal com fala real, no ritmo real, e um personagem pesado: oito camadas de até 1080 pontos, seis bocas e movimento sem parar. Só pelo processador, em uma máquina virtual de 4 núcleos (Linux). As porcentagens são de **um** núcleo.
+
+| Modo | Antes | Depois | Memória |
+|---|---|---|---|
+| Só a voz | 2,2% | 2,5% | 91 MB |
+| Econômico, 480 pontos, 15 por segundo | +3,1% | +2,3% | +18 MB |
+| Equilibrado, 720 pontos, 30 por segundo | +16,7% | +13,3% | +33 MB |
+| Qualidade máxima, 1080 pontos, 60 por segundo | +64,1% | +47,6% | +44 MB |
+
+O ganho veio de misturar quatro pontos por vez e de pular as partes vazias também nas camadas giradas.
+
+### Etapas 11 e 19: auditoria e segurança
+
+| Gravidade | Problema achado | Correção |
+|---|---|---|
+| Alta | Uma camada desenhada atrás do próprio grupo nunca carregava a imagem | A escala é calculada do grupo para dentro; teste novo |
+| Média | O processador gastava tempo com partes vazias de camadas giradas | Ver etapa 16 |
+| Baixa | Um teste dependia da velocidade da máquina | Reescrito |
+
+- **Entradas hostis:** 20.000 personagens e 40.000 imagens sorteados e estragados, com ASan, UBSan e conferência de números que não cabem. Nenhuma queda. Uma amostra menor roda a cada compilação (`testes_invasao_pngtube`).
+- **Arquivos `.vozpng`:** nomes, tamanhos e resumos conferidos; nada do arquivo escolhe onde gravar. Há testes com arquivo gigante comprimido, nome que sai da pasta e imagem trocada.
+- **Memória dividida com o OBS:** o leitor recebe cabeçalhos sorteados nos testes e recusa os impossíveis.
+- **Horas de uso:** `VozCore.ProvaLonga` passa fala real pelo motor com o personagem ligado e editado a cada frase, e reprova se a memória crescer.
+- **Análise estática:** clang-tidy sem falhas, só avisos de estilo.
+
+### Etapa 17: compatibilidade
+
+- **Placa:** na falha, o desenho recomeça e, depois de três seguidas, passa para o processador. Isso é testado derrubando a placa de propósito.
+- **Sem Direct3D 11:** vai direto para o processador.
+- **O que falta:** nenhuma placa de vídeo de verdade foi usada. As máquinas do GitHub só têm a que o Windows imita.

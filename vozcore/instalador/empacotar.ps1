@@ -7,7 +7,7 @@ function Conferir($o) { if ($LASTEXITCODE) { throw "Falhou: $o" } }
 $raiz = Split-Path $PSScriptRoot
 $versao = ([xml](Get-Content "$raiz/interface/Directory.Build.props")).Project.PropertyGroup.Version
 $nome = "VozCore-$versao$(if ($versao -like '0.*') { '-beta' })"
-foreach ($f in "$raiz/motor/build/Release/vozcore_motor.dll", "$raiz/obs/build/Release/vozcore-obs.dll") {
+foreach ($f in "$raiz/motor/build/Release/vozcore_motor.dll", "$raiz/pngtube/build/Release/vozcore_pngtube.dll", "$raiz/obs/build/Release/vozcore-obs.dll") {
   if (-not (Test-Path $f)) { throw "Compile antes: não encontrei $f" }
 }
 New-Item -ItemType Directory -Force $Destino | Out-Null
@@ -18,6 +18,7 @@ Remove-Item -Recurse -Force "$Destino/trabalho" -ErrorAction Ignore
 dotnet publish "$raiz/interface/VozCore.App" -c Release -o $pasta -p:DebugType=none; Conferir 'dotnet publish'
 Copy-Item "$raiz/docs/guia.md" "$pasta/LEIA-ME.txt"
 New-Item -ItemType Directory "$pasta/guias" | Out-Null
+Copy-Item "$raiz/docs/guia-pngtube.md" "$pasta/guias/pngtube.txt"
 foreach ($g in 'treinamento', 'obs', 'seguranca', 'api-local') { Copy-Item "$raiz/docs/$g.md" "$pasta/guias/$g.txt" }
 & "$PSScriptRoot/inventario.ps1" -Saida "$Destino/$nome-inventario.cdx.json"
 

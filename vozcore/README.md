@@ -32,6 +32,7 @@ O motor e o módulo PNGTube precisam ser compilados antes da interface. No Linux
 - [Guia de uso](docs/guia.md)
 - [Guia de treinamento vocal](docs/treinamento.md)
 - [Guia de integração com o OBS](docs/obs.md)
+- [Guia do PNGTube, o personagem animado](docs/guia-pngtube.md)
 - [Conexão local, para outros programas](docs/api-local.md)
 - [Segurança](docs/seguranca.md)
 - [Relatório para a versão 1.0](docs/relatorio.md)

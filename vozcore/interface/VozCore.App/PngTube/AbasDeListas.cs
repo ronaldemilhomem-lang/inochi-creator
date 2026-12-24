@@ -307,7 +307,8 @@ internal sealed class AbaComandos : EditorDeLista<Comando>
     private readonly Action<string> _abrir;
     private HashSet<string> _treinadas = [], _todas = [];
 
-    public AbaComandos(Bancada b, Action<string> abrir) : base(b, "Comandos", "Um comando liga uma expressão quando você diz uma palavra, grita ou muda o tom.")
+    public AbaComandos(Bancada b, Action<string> abrir) : base(b, "Comandos", "Um comando liga uma expressão quando você diz uma palavra, grita ou muda o tom. O balão acrescenta cinco já prontos.",
+        Bancada.BotaoDeIcone("IconeFala", "Acrescentar comandos prontos: socorro, vitória, dormir, obrigado e triste", () => b.Oficina.Mudar(ComandosProntos.Acrescentar)))
     {
         _abrir = abrir;
         var nova = Bancada.BotaoDeIcone("IconeMais", "Novo comando", () => Acrescentar(new Comando

@@ -204,6 +204,8 @@ public partial class Aplicativo : Application
             tela.Exemplo(camadas);
             await tela.Oficina.Carregado;
             if (tela.Oficina.Aviso is { } aviso) throw new InvalidOperationException(aviso);
+            if (camadas) tela.Oficina.Mudar(VozCore.PngTube.ComandosProntos.Acrescentar);
+            await tela.Oficina.Carregado;
             var antes = tela.Oficina.Modulo.Desenho();
             tela.Oficina.Simular(true);
             foreach (var aba in tela.Abas)
