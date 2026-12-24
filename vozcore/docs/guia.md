@@ -1,5 +1,7 @@
 # Guia do VozCore 0.9.2 Beta
 
+Veja também o guia de treinamento vocal (`treinamento`) e o do OBS (`obs`), na pasta `guias` do programa.
+
 O VozCore ouve o microfone e mostra, na hora, o volume, o tom, a entonação, os sons do português (fonemas) e as palavras que você cadastrou. Funciona sem internet e não envia nada para fora do computador.
 
 ## O que você precisa

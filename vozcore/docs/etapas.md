@@ -22,8 +22,10 @@ Uma etapa só é marcada como **concluída** quando todos os seus requisitos for
 | 16. Revisão do OBS | Implementada, com pendências |
 | 17. Revisão da interface | Implementada; falta um leitor de tela de verdade |
 | 18. Segurança | Concluída; veja [seguranca.md](seguranca.md) |
+| 19. Bateria final | Passou em máquinas virtuais; **não aprovada** para PC comum e microfone físico, que faltam |
+| 20. Versão 1.0 | Preparada, **não publicada**; veja o [relatório](relatorio.md) |
 
-Os números das etapas 2 a 10 são das versões 0.9.0 e 0.9.1. Os da 0.9.2 estão nas etapas 12 a 18.
+Os números das etapas 2 a 10 são das versões 0.9.0 e 0.9.1. Os da 0.9.2 estão nas etapas 12 a 20.
 
 ## Etapa 1: infraestrutura
 
@@ -319,19 +321,18 @@ Tempo médio de processador para cada 10 ms de som, no Windows Server 2022:
 
 ### Interface
 
-Quase todo o consumo do programa é o desenho da tela inicial, no Windows Server 2025 sem placa de vídeo:
+Quase todo o consumo do programa é o desenho da tela inicial. Medido na 0.9.2, em máquinas virtuais de 4 núcleos, sem placa de vídeo:
 
-> **Números a refazer.** Esta tabela usou o tempo que o Windows cobra a cada batida do relógio, que não vê trabalho curto e chegou a marcar 0,0% com a tela desenhando. Desde a 0.9.2 o VozCore mede por ciclos do processador.
+| Modo | Windows Server 2022 | Windows Server 2025 | Memória |
+|---|---|---|---|
+| Minimizada, com a análise ligada | 1,5% de um núcleo | 1,4% de um núcleo | 124 a 133 MB |
+| Leve | 11,4% | 12,8% | 136 a 142 MB |
+| Completo | 19,2% | 20,9% | 131 a 146 MB |
+| Completo, 60 desenhos por segundo | 27,9% | 32,4% | 125 a 131 MB |
+| Completo, com a placa imitada pelo Windows | 53,3% | 53,1% | 145 a 151 MB |
 
-| Modo | Processador | Memória |
-|---|---|---|
-| Minimizada, com a análise ligada | 1,0% de um núcleo | 135 MB |
-| Leve | 5,5% de um núcleo | 142 MB |
-| Completo | 16,9% de um núcleo | 132 MB |
-| Completo, 60 desenhos por segundo | 28,1% de um núcleo | 131 MB |
-| Completo, como era antes | 35,9% de um núcleo | 145 MB |
-
-- Sem placa de vídeo, o Windows imita uma no processador, e isso gastava mais do que o desenho por software do WPF. O programa agora reconhece esse caso e escolhe o desenho por software. Em outra execução, a diferença foi maior: de 55,6% para 19,5%.
+- As medidas da 0.9.0 e da 0.9.1 eram menores e **estavam erradas**. Usavam o tempo que o Windows cobra a cada batida do relógio, que não vê trabalho curto e chegou a marcar 0,0% com a tela desenhando. Agora o VozCore conta ciclos do processador, e um teste confere a conta.
+- Sem placa de vídeo, o Windows imita uma no processador, e isso gasta mais do que o dobro do desenho por software do WPF. O programa reconhece esse caso e escolhe o desenho por software.
 - O **modo leve** desenha 10 vezes por segundo e desliga o espectro da tela inicial. O reconhecimento e o OBS não mudam.
 - Os números da tela passaram a mudar 10 vezes por segundo, e o espectrograma é copiado em blocos. Isso reduziu a memória pedida por segundo de 2,5 para 2,1 MB, mas, sozinho, **não baixou o processador de forma clara**.
 - Em um computador com vídeo integrado, o desenho fica com ele e o processador deve gastar menos. Isso ainda não foi medido.
@@ -484,6 +485,7 @@ Nesse último teste a conferência **não fez diferença mensurável**: seis amo
 
 - **Ajuste automático:** o programa olha o uso do computador e desenha 30, 15 ou 10 vezes por segundo. Com até dois núcleos, já começa leve. O reconhecimento não muda.
 - **Microfones:** formatos incomuns são convertidos pelo Windows. Com vários canais, um canal mudo ou invertido não apaga a voz. Um microfone que avisa e não entrega som é reaberto depois de 2 s.
+- **Formatos provados:** com o microfone virtual no Windows Server 2025, o programa acompanhou em 0,3 s a troca entre nove formatos, de 8 a 192 kHz, com um e dois canais, em 16 e 24 bits. Ouviu as três palavras em todos.
 - **Vocabulário grande:** com 200 palavras e 10 amostras cada, o motor gasta 1,3% de um núcleo; o pior quadro de 10 ms levou 1,9 ms na máquina de desenvolvimento.
 
 Os requisitos comprovados estão no [guia](guia.md).
@@ -493,14 +495,16 @@ Os requisitos comprovados estão no [guia](guia.md).
 ## Etapa 16: revisão do OBS
 
 - Os comandos de uma palavra são feitos na ordem. "Começar a gravar" só conta quando o OBS está mesmo gravando: ao fechar um arquivo, ele responde que sim e não grava.
-- Um OBS travado é percebido em até 16 s, sem perder som no VozCore.
+- Um OBS travado é percebido em até 21 s, sem perder som no VozCore.
 - Uma palavra renomeada leva os comandos junto, e um comando não passa para outra palavra se o banco for trocado.
 
 | OBS | Resultado |
 |---|---|
-| 30.0.2 no Linux, 0,5 min gravando e transmitindo com x264 | 28 de 28; 0 de 968 quadros perdidos; VozCore em 4,0% de um núcleo |
+| 30.0.2 no Linux, 30 min gravando e transmitindo com x264 | 28 de 28; 0 de 54.084 quadros perdidos; 339 de 339 frases ouvidas |
+| 31.1.2 no Windows Server 2022 e 2025, 1 min | Passou; 0 quadros perdidos; 12 de 12 frases |
+| 33.0.1 no Windows Server 2022 e 2025, 5 min | Passou; 0 quadros perdidos; 57 de 57 frases |
 
-As versões 31.1.2 e 33.0.1 são testadas no Windows a cada compilação, com gravação e transmissão para um servidor na própria máquina.
+Com o OBS codificando pela CPU, o VozCore gastou de 2,4% a 3,2% de um núcleo, e o OBS, de 86% a 92%. A transmissão foi para um servidor na própria máquina. As duas versões no Windows são testadas de novo a cada compilação.
 
 **Pendência:** transmissão de horas, para um serviço real.
 
@@ -516,3 +520,36 @@ As versões 31.1.2 e 33.0.1 são testadas no Windows a cada compilação, com gr
 ## Etapa 18: segurança
 
 Relatório, provas e limitações em [seguranca.md](seguranca.md).
+
+## Etapa 19: bateria final
+
+As diretrizes não deram metas em números. A comparação é com o que elas pedem.
+
+| O que as diretrizes pedem | Medido | Aprovado? |
+|---|---|---|
+| Tempo real | 99% das vezes, até 13,2 ms entre o som chegar ao Windows e a análise ficar pronta; pior caso, 13,6 ms | Sim, com microfone virtual |
+| Só CPU | De 0,8% a 2,1% de um núcleo para o motor; cerca de 20% com a tela inicial aberta | Sim, em máquina virtual |
+| Notebook de 8 GB | Até 151 MB no programa inteiro | **Não: nenhum notebook foi testado** |
+| Windows 10 e 11 x64 | Windows Server 2022 e 2025 | **Não: falta um PC comum** |
+| Sem internet | 208 e 175 consultas ao Windows durante o uso, nenhuma conexão | Sim |
+| Sem perder som | 48 h de fala acelerada: 17.280.214 de 17.280.214 quadros | Sim |
+| Sem vazar memória | Na mesma prova, de 558 para 566 MB, com as frases de teste carregadas; parada em 566 MB nas últimas 18 h | Sim |
+| Funcionar com o OBS | 30 min gravando e transmitindo, sem perdas (etapa 16) | Sim |
+| Recuperar de falhas | Microfone desativado, serviço de áudio parado, OBS travado e OBS fechado: volta sozinho em todos | Sim, sem um cabo USB de verdade |
+| Processador disputado | Um núcleo só, dividido com três contas pesadas, 1 min: nenhuma perda | Sim, em máquina virtual |
+
+Em 15 min seguidos com o microfone virtual, ele ouviu 143 de 143 frases no Windows Server 2022 e 142 de 142 no 2025, sem perder som. No 2022 a memória subiu 48 MB, porque o .NET só limpa quando precisa. Repetido no Linux por 8 min, com a limpeza forçada no fim, o que estava em uso foi de 36,1 para 36,2 MB. A prova agora força essa limpeza antes de medir.
+
+Regressões achadas e corrigidas: o medidor de consumo marcava zero (etapa 9); fonemas e palavras que não cabiam na fila sumiam sem entrar na conta de perdas; o título das amostras ficava cortado em 125% e 150%.
+
+A fala das provas é gravação real de um corpus. As 48 h rodaram mais rápido que o relógio, em 20 minutos, sem microfone.
+
+A precisão com pessoas desconhecidas está na etapa 13. **O acerto de palavras em fala contínua é baixo**: com confiança mínima de 0,7, acha 2 em cada 10 palavras cadastradas, com 11 alarmes falsos por hora.
+
+## Etapa 20: versão 1.0
+
+- **Guias:** [uso](guia.md), [treinamento vocal](treinamento.md) e [OBS](obs.md), também copiados para a pasta do programa.
+- **Pacotes:** instalador MSI, versão portátil, `SHA256SUMS.txt` e inventário de dependências no formato CycloneDX.
+- **Instalação, atualização, reparo e remoção** são testados a cada compilação. Na atualização, uma versão antiga dá lugar à nova, e os perfis ficam.
+
+A 1.0 não foi publicada. O que falta está no [relatório](relatorio.md).

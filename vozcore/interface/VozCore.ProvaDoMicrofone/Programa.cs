@@ -164,7 +164,7 @@ if (args.Contains("--apertado"))
 var antes = (Estado().Descontinuidades, sessao.Perdas, Total: painel.Total);
 lock (trava) latencias.Clear();
 using var processo = Process.GetCurrentProcess();
-GC.Collect();
+Limpar();
 processo.Refresh();
 var memoria = processo.WorkingSet64 / 1048576.0;
 var relogio = Stopwatch.StartNew();
@@ -178,7 +178,7 @@ while (relogio.Elapsed.TotalMinutes < minutos && erro is null)
 var fim = Estado();
 var segundos = relogio.Elapsed.TotalSeconds;
 var recebidos = painel.Total - antes.Total;
-GC.Collect();
+Limpar();
 processo.Refresh();
 var cresceu = processo.WorkingSet64 / 1048576.0 - memoria;
 float[] l2;
@@ -192,6 +192,10 @@ parar.Cancel();
 sessao.Encerrar();
 Conferir("encerrar", !sessao.Ligada && erro is null, erro?.Message ?? "");
 return falhas == 0 ? 0 : 1;
+
+// O .NET só limpa quando precisa e guarda para si o que limpou. Devolvendo tudo ao Windows,
+// o que sobra a mais é vazamento.
+static void Limpar() => GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
 
 static void Rodar(string comando)
 {
