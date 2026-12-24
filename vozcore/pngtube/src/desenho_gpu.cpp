@@ -99,41 +99,47 @@ public:
         return certo && SUCCEEDED(placa_->GetDeviceRemovedReason());
     }
 
-    bool copiar(int largura, int altura, bool esperar, Pontos& saida, bool& pronta) override {
+    bool copiar(Destino destino, int largura, int altura, bool esperar, Pontos& saida, bool& pronta) override {
         pronta = false;
         if (principal_.largura == 0) return true;
-        if (!criar(previa_, largura, altura)) return false;
-        if (leitura_largura_ != largura || leitura_altura_ != altura) {
+        auto& k = copias_[static_cast<std::size_t>(destino)];
+        const bool igual = largura == principal_.largura && altura == principal_.altura;
+        if (k.largura != largura || k.altura != altura) {
             D3D11_TEXTURE2D_DESC d{};
-            previa_.textura->GetDesc(&d);
+            principal_.textura->GetDesc(&d);
+            d.Width = static_cast<UINT>(largura);
+            d.Height = static_cast<UINT>(altura);
             d.Usage = D3D11_USAGE_STAGING;
             d.BindFlags = d.MiscFlags = 0;
             d.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
-            for (auto& l : leituras_)
+            k = {};
+            for (auto& l : k.leituras)
                 if (FAILED(placa_->CreateTexture2D(&d, nullptr, l.receber()))) return false;
-            leitura_largura_ = largura;
-            leitura_altura_ = altura;
-            escritas_ = 0;
+            k.largura = largura;
+            k.altura = altura;
         }
-        // A placa reduz; só os pontos da prévia passam para a memória.
-        contexto_->SetTarget(previa_.imagem.get());
-        contexto_->BeginDraw();
-        contexto_->SetTransform(D2D1::Matrix3x2F::Identity());
-        contexto_->Clear(D2D1::ColorF(0, 0, 0, 0));
-        const D2D1_RECT_F alvo = D2D1::RectF(0, 0, static_cast<float>(largura), static_cast<float>(altura));
-        const bool igual = largura == principal_.largura && altura == principal_.altura;
-        contexto_->DrawBitmap(principal_.imagem.get(), &alvo, 1, igual ? D2D1_INTERPOLATION_MODE_NEAREST_NEIGHBOR : D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC, nullptr, nullptr);
-        const bool certo = SUCCEEDED(contexto_->EndDraw());
-        contexto_->SetTarget(nullptr);
-        if (!certo) return false;
-        dispositivo_->CopyResource(leituras_[escritas_ % 2].get(), previa_.textura.get());
-        ++escritas_;
+        ID3D11Texture2D* origem = principal_.textura.get();
+        if (!igual) {
+            // A placa reduz; só os pontos pedidos passam para a memória.
+            if (!criar(k.reduzida, largura, altura)) return false;
+            contexto_->SetTarget(k.reduzida.imagem.get());
+            contexto_->BeginDraw();
+            contexto_->SetTransform(D2D1::Matrix3x2F::Identity());
+            contexto_->Clear(D2D1::ColorF(0, 0, 0, 0));
+            const D2D1_RECT_F alvo = D2D1::RectF(0, 0, static_cast<float>(largura), static_cast<float>(altura));
+            contexto_->DrawBitmap(principal_.imagem.get(), &alvo, 1, D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC, nullptr, nullptr);
+            const bool certo = SUCCEEDED(contexto_->EndDraw());
+            contexto_->SetTarget(nullptr);
+            if (!certo) return false;
+            origem = k.reduzida.textura.get();
+        }
+        dispositivo_->CopyResource(k.leituras[k.escritas % 2].get(), origem);
+        ++k.escritas;
         // Lê a cópia do quadro anterior, que a placa já terminou.
-        if (!esperar && escritas_ < 2) return true;
-        ID3D11Texture2D* de = leituras_[(esperar ? escritas_ - 1 : escritas_) % 2].get();
+        if (!esperar && k.escritas < 2) return true;
+        ID3D11Texture2D* de = k.leituras[(esperar ? k.escritas - 1 : k.escritas) % 2].get();
         D3D11_MAPPED_SUBRESOURCE m{};
-        const HRESULT r = dispositivo_->Map(de, 0, D3D11_MAP_READ, 0, &m);
-        if (FAILED(r)) return false;
+        if (FAILED(dispositivo_->Map(de, 0, D3D11_MAP_READ, 0, &m))) return false;
         saida.largura = largura;
         saida.altura = altura;
         saida.p.resize(static_cast<std::size_t>(largura) * static_cast<std::size_t>(altura));
@@ -144,13 +150,54 @@ public:
         return true;
     }
 
+    bool compartilhar(int largura, int altura, Texturas& t) override {
+        t.nova = divididas_largura_ != largura || divididas_altura_ != altura;
+        if (t.nova) {
+            divididas_ = {};
+            divididas_largura_ = divididas_altura_ = 0;
+            D3D11_TEXTURE2D_DESC d{};
+            d.Width = static_cast<UINT>(largura);
+            d.Height = static_cast<UINT>(altura);
+            d.MipLevels = d.ArraySize = d.SampleDesc.Count = 1;
+            d.Format = formato.format;
+            d.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
+            d.MiscFlags = D3D11_RESOURCE_MISC_SHARED_KEYEDMUTEX;
+            for (auto& x : divididas_) {
+                if (FAILED(placa_->CreateTexture2D(&d, nullptr, x.textura.receber()))) return false;
+                x.vez = x.textura.template como<IDXGIKeyedMutex>();
+                const auto recurso = x.textura.template como<IDXGIResource>();
+                HANDLE alca = nullptr;
+                if (!x.vez || !recurso || FAILED(recurso->GetSharedHandle(&alca)) || alca == nullptr) return false;
+                x.alca = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(alca)); // o Windows garante que cabe
+            }
+            divididas_largura_ = largura;
+            divididas_altura_ = altura;
+        }
+        for (std::size_t i = 0; i < divididas_.size(); ++i) t.alcas[i] = divididas_[i].alca;
+        return true;
+    }
+
+    bool mandar(int lugar, bool& ocupada) override {
+        auto& x = divididas_[static_cast<std::size_t>(lugar)];
+        const HRESULT r = x.vez->AcquireSync(0, 0);
+        ocupada = r == static_cast<HRESULT>(WAIT_TIMEOUT);
+        if (ocupada) return true;
+        // Abandonada é a de um OBS que fechou no meio; a textura continua boa.
+        if (r != S_OK && r != static_cast<HRESULT>(WAIT_ABANDONED)) return false;
+        dispositivo_->CopyResource(x.textura.get(), principal_.textura.get());
+        const HRESULT s = x.vez->ReleaseSync(0);
+        dispositivo_->Flush(); // o outro programa só vê o que já foi para a placa
+        return SUCCEEDED(s) && SUCCEEDED(placa_->GetDeviceRemovedReason());
+    }
+
     bool usa_gpu() const noexcept override { return true; }
     const std::string& nome() const noexcept override { return nome_; }
     std::size_t bytes() const noexcept override {
         std::size_t s = 0;
         for (const auto& [f, t] : texturas_) s += t.bytes;
-        for (const auto* t : {&principal_, &rascunho_, &mascara_, &previa_}) s += static_cast<std::size_t>(t->largura) * static_cast<std::size_t>(t->altura) * 4;
-        return s;
+        for (const auto* t : {&principal_, &rascunho_, &mascara_, &copias_[0].reduzida, &copias_[1].reduzida}) s += static_cast<std::size_t>(t->largura) * static_cast<std::size_t>(t->altura) * 4;
+        for (const auto& k : copias_) s += k.leituras.size() * static_cast<std::size_t>(k.largura) * static_cast<std::size_t>(k.altura) * 4;
+        return s + divididas_.size() * static_cast<std::size_t>(divididas_largura_) * static_cast<std::size_t>(divididas_altura_) * 4;
     }
 
 private:
@@ -158,6 +205,20 @@ private:
         std::weak_ptr<Figura> dona;
         Com<ID2D1Bitmap1> imagem;
         std::size_t bytes = 0;
+    };
+
+    // O caminho da placa até a memória: duas cópias, uma sendo escrita e outra lida.
+    struct Copia {
+        Tela reduzida;
+        std::array<Com<ID3D11Texture2D>, 2> leituras;
+        int largura = 0, altura = 0;
+        std::uint64_t escritas = 0;
+    };
+
+    struct Dividida {
+        Com<ID3D11Texture2D> textura;
+        Com<IDXGIKeyedMutex> vez;
+        std::uint32_t alca = 0;
     };
 
     bool abrir_em(IDXGIAdapter1* adaptador) {
@@ -237,10 +298,10 @@ private:
     Com<ID2D1Factory1> fabrica_;
     Com<ID2D1Device> d2d_;
     Com<ID2D1DeviceContext> contexto_;
-    Tela principal_, rascunho_, mascara_, previa_;
-    std::array<Com<ID3D11Texture2D>, 2> leituras_;
-    int leitura_largura_ = 0, leitura_altura_ = 0;
-    std::uint64_t escritas_ = 0;
+    Tela principal_, rascunho_, mascara_;
+    std::array<Copia, 2> copias_;
+    std::array<Dividida, 3> divididas_;
+    int divididas_largura_ = 0, divididas_altura_ = 0;
     std::unordered_map<const Figura*, Guardada> texturas_;
     std::string nome_;
 };

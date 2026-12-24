@@ -12,7 +12,7 @@ public sealed class TestesDaOficina : IDisposable
 
     public void Dispose() => Directory.Delete(_pasta, true);
 
-    private Oficina Nova(OpcoesDoPersonagem? opcoes = null) => new(Path.Combine(_pasta, "personagens"), opcoes ?? new() { UsarPlaca = false });
+    private Oficina Nova(OpcoesDoPersonagem? opcoes = null) => new(Path.Combine(_pasta, "personagens"), opcoes ?? new() { UsarPlaca = false, NoObs = false });
 
     private Personagem ComImagem(Oficina o, uint cor = 0xFFFF0000)
     {
@@ -85,7 +85,7 @@ public sealed class TestesDaOficina : IDisposable
             Assert.Equal("Salvo sozinho", o.Estante.Abrir(id, out _).Nome);
             o.Mudar(p => p with { Nome = "Salvo ao fechar" });
         }
-        using var outra = Nova(new() { UsarPlaca = false, Id = id });
+        using var outra = Nova(new() { UsarPlaca = false, NoObs = false, Id = id });
         Assert.Equal("Salvo ao fechar", outra.Atual!.Nome);
         Assert.Null(outra.Aviso);
         await outra.Carregado;

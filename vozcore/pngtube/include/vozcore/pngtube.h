@@ -196,6 +196,23 @@ typedef struct vp_estado {
 
 VP_API vp_status vp_ler_estado(vp_modulo* modulo, vp_estado* saida);
 
+/* --- Saída para o OBS --- */
+
+typedef struct vp_saida {
+    uint32_t ligada;       /* 0 quando não foi pedida ou o Windows não deixou criar */
+    uint32_t ocupada;      /* 1 quando outro VozCore já está enviando */
+    uint32_t recebendo;    /* 1 com alguma fonte mostrando o personagem */
+    uint32_t meio;         /* 0 nenhum, 1 pela memória, 2 direto pela placa de vídeo */
+    uint32_t largura, altura;
+    uint64_t enviados;
+} vp_saida;
+
+/* Entrega o personagem ao plugin do OBS por uma memória com este nome, de até 60 letras
+ * sem acento, números ou hífens. Nulo desliga. O protocolo está em vozcore/saida.hpp.
+ * Sem ninguém mostrando o personagem e sem prévia, nada é desenhado. */
+VP_API vp_status vp_definir_saida(vp_modulo* modulo, const char* nome);
+VP_API vp_status vp_ler_saida(vp_modulo* modulo, vp_saida* saida);
+
 #ifdef __cplusplus
 }
 #endif

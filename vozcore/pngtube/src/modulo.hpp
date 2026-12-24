@@ -5,6 +5,7 @@
 #include "desenho.hpp"
 #include "fila.hpp" // a mesma fila sem travas do motor
 #include "ritmo.hpp"
+#include "saida.hpp"
 #include "voz.hpp"
 
 #include <atomic>
@@ -42,6 +43,8 @@ public:
     void ativar(std::uint32_t expressao);
     void cancelar(std::int32_t expressao);
     void pedir_previa(std::uint32_t largura, std::uint32_t altura);
+    void definir_saida(std::string nome); // vazio desliga
+    vp_saida saida() const;
     vp_status ler_previa(std::span<std::uint8_t> pontos, std::uint32_t& largura, std::uint32_t& altura, std::uint64_t& numero) const;
 
 private:
@@ -88,12 +91,16 @@ private:
     std::uint32_t previa_largura_ = 0, previa_altura_ = 0;
     Pontos copia_da_previa_;
     vp_estado e_{};
+    std::unique_ptr<Saida> saida_;
+    vp_saida s_{};
     std::uint64_t segundo_ = 0;
     std::uint32_t passos_no_segundo_ = 0;
     float espera_ = 0, maior_espera_ = 0;
     mutable std::mutex trava_; // protege só a cópia que é lida de fora
     vp_voz copia_;
     vp_estado copia_do_estado_{};
+    vp_saida copia_da_saida_{};
+    std::optional<std::string> nova_saida_;
     std::optional<Palco> novo_palco_;
     vp_desenho desenho_{0, 0, 30, VP_MODO_AUTOMATICO, 128};
     bool novo_desenho_ = true;

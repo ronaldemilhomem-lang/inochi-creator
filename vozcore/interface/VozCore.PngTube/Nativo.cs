@@ -96,6 +96,13 @@ internal sealed class IdentificadorDoModulo : SafeHandleZeroOrMinusOneIsInvalid
     }
 }
 
+[StructLayout(LayoutKind.Sequential)]
+internal struct SaidaNativa
+{
+    public uint Ligada, Ocupada, Recebendo, Meio, Largura, Altura;
+    public ulong Enviados;
+}
+
 /// <summary>Espelho exato de pngtube/include/vozcore/pngtube.h.</summary>
 internal static partial class Nativo
 {
@@ -152,4 +159,10 @@ internal static partial class Nativo
 
     [LibraryImport(Biblioteca)]
     public static partial Status vp_ler_estado(IdentificadorDoModulo modulo, out EstadoNativo saida);
+
+    [LibraryImport(Biblioteca, StringMarshalling = StringMarshalling.Utf8)]
+    public static partial Status vp_definir_saida(IdentificadorDoModulo modulo, string? nome);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vp_ler_saida(IdentificadorDoModulo modulo, out SaidaNativa saida);
 }

@@ -46,6 +46,13 @@ public sealed record EstadoDoDesenho(
     long Desenhados, long Repetidos, long Atrasados, long Bytes, float PorSegundo, float DesenhoMs, float MaiorDesenhoMs, bool UsaPlaca, string Placa,
     int Recuperacoes, Visema Boca, long TrocasDaBoca, string? Expressao, string? UltimoComando, long Comandos, long SemConfianca, long CedoDemais);
 
+public enum MeioDaSaida { Nenhum, Memoria, Placa }
+
+/// <summary>O caminho até o OBS.</summary>
+/// <param name="OutroVozCore">Outro VozCore já está enviando, então este espera.</param>
+/// <param name="Recebendo">Alguma fonte do OBS está mostrando o personagem.</param>
+public sealed record EstadoDaSaida(bool Ligada, bool OutroVozCore, bool Recebendo, MeioDaSaida Meio, int Largura, int Altura, long Enviados);
+
 /// <summary>
 /// Liga o motor vocal ao módulo visual em C++. Recebe as mesmas leituras que vão para o
 /// OBS: não abre o microfone e não reconhece nada. Cada leitura vira uma cópia para uma
@@ -240,6 +247,19 @@ public sealed class ModuloVisual : IDestino, IDisposable
         if (status is Status.SemDados or Status.ArgumentoInvalido) return false;
         Conferir(status);
         return true;
+    }
+
+    /// <summary>O nome que o plugin do OBS procura.</summary>
+    public const string NomeDaSaida = "VozCorePersonagem";
+
+    /// <summary>Entrega o personagem ao plugin do OBS. Enquanto nenhuma cena o mostra, nada é desenhado para ele.</summary>
+    /// <param name="nome">Nulo desliga.</param>
+    public void DefinirSaida(string? nome = NomeDaSaida) => Conferir(Nativo.vp_definir_saida(_modulo, nome));
+
+    public EstadoDaSaida Saida()
+    {
+        Conferir(Nativo.vp_ler_saida(_modulo, out var s));
+        return new(s.Ligada != 0, s.Ocupada != 0, s.Recebendo != 0, (MeioDaSaida)s.Meio, (int)s.Largura, (int)s.Altura, (long)s.Enviados);
     }
 
     public unsafe EstadoDoDesenho Desenho()

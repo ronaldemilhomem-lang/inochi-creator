@@ -2,6 +2,7 @@
 // o som atual e a última palavra reconhecida.
 #include "desenho.hpp"
 #include "leitor.hpp"
+#include "personagem.hpp"
 
 #include <obs-module.h>
 
@@ -192,5 +193,7 @@ bool obs_module_load(void) {
     i.video_tick = [](void* n, float s) { static_cast<Indicador*>(n)->passar(s); };
     i.video_render = [](void* n, gs_effect_t*) { static_cast<Indicador*>(n)->mostrar(); };
     obs_register_source(&i);
+    const auto personagem = fonte_do_personagem();
+    obs_register_source(&personagem);
     return true;
 }

@@ -16,6 +16,7 @@ public sealed class Oficina : IDestino, IDisposable
     private bool _falhouAoSalvar;
     private OpcoesDoPersonagem _opcoes = new();
     private OpcoesDeDesenho? _desenho;
+    private bool _noObs;
     private readonly Timer _salvador;
     private Personagem? _porSalvar;
     private string? _junto;
@@ -69,6 +70,11 @@ public sealed class Oficina : IDestino, IDisposable
     public void Aplicar(OpcoesDoPersonagem o)
     {
         _opcoes = o;
+        if (o.NoObs != _noObs)
+        {
+            _noObs = o.NoObs;
+            Modulo.DefinirSaida(_noObs ? ModuloVisual.NomeDaSaida : null);
+        }
         var (lado, porSegundo, memoria) = o.Valores;
         var (largura, altura) = Tamanho(Atual, lado);
         var desenho = new OpcoesDeDesenho(largura, altura, porSegundo, o.UsarPlaca ? ModoDeDesenho.Automatico : ModoDeDesenho.Processador, memoria);

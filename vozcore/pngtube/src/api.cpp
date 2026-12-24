@@ -115,4 +115,23 @@ vp_status vp_ler_estado(vp_modulo* modulo, vp_estado* saida) {
     });
 }
 
+vp_status vp_definir_saida(vp_modulo* modulo, const char* nome) {
+    std::string n;
+    for (const char* p = nome; p != nullptr && *p != '\0'; ++p) {
+        const char c = *p;
+        if (n.size() == 60 || !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-')) return VP_ARGUMENTO_INVALIDO;
+        n += c;
+    }
+    if (nome != nullptr && n.empty()) return VP_ARGUMENTO_INVALIDO;
+    FAZER(definir_saida(n));
+}
+
+vp_status vp_ler_saida(vp_modulo* modulo, vp_saida* saida) {
+    if (modulo == nullptr || saida == nullptr) return VP_ARGUMENTO_INVALIDO;
+    return proteger([&] {
+        *saida = modulo->modulo.saida();
+        return VP_OK;
+    });
+}
+
 } // extern "C"

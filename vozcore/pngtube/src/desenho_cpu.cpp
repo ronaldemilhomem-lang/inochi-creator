@@ -176,7 +176,7 @@ public:
         return true;
     }
 
-    bool copiar(int largura, int altura, bool, Pontos& saida, bool& pronta) override {
+    bool copiar(Destino, int largura, int altura, bool, Pontos& saida, bool& pronta) override {
         redimensionar(tela_, largura, altura, saida);
         pronta = true;
         return true;

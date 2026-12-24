@@ -111,6 +111,8 @@ sessao.Leu += leitura =>
 };
 servidor.Aplicar(opcoes);
 cliente.Aplicar(opcoes, senha);
+using var personagem = new ProvaDoPersonagem(cliente, (o_que, certo, detalhe) => Conferir(o_que, certo, detalhe));
+sessao.Leu += personagem.Publicar;
 
 async Task<byte[]> Imagem(string nome)
 {
@@ -178,6 +180,14 @@ try
         return parada;
     });
     Conferir("o plugin aparece", apareceu, $"em {ateAparecer:0.0} s");
+
+    // Antes da frase com comandos, porque eles trocam de cena.
+    cliente.Aplicar(opcoes with { Comandos = true, Acoes = [] }, senha);
+    await Esperar(() => cliente.Estado == EstadoDoObs.Conectado, 10);
+    await personagem.Rodar(sessao, LerWav(frase), CenaDaFala, saida);
+    cliente.Aplicar(opcoes, senha);
+    await Esperar(() => cliente.Estado == EstadoDoObs.Conectado, 10);
+    lock (palavras) palavras.Clear();
 
     sessao.Reproduzir(LerWav(frase));
     var imagens = new HashSet<string>();
@@ -283,6 +293,7 @@ async Task GravarMuito()
             $"{Numero(t, "outputDuration") / 60000:0.0} min, {Numero(t, "outputSkippedFrames"):0} de {Numero(t, "outputTotalFrames"):0} quadros perdidos");
         await cliente.Pedir("StopStream");
     }
+    Conferir("o personagem fica no ar durante toda a gravação", personagem.NoAr, personagem.Andamento());
     var parou = await cliente.Pedir("StopRecord");
     await Task.Delay(1000);
     var arquivo = new FileInfo((string)parou["outputPath"]!);

@@ -348,7 +348,7 @@ internal sealed class AbaSaida : AbaDeCampos, IAba
 {
     private readonly Bancada _b;
     private readonly Action<string> _abrirTela;
-    private readonly TextBlock _detalhe = new() { Style = Campos.Estilo("Fraco"), Margin = new(0, 0, 0, 6) };
+    private readonly TextBlock _detalhe = new() { Style = Campos.Estilo("Fraco"), Margin = new(0, 0, 0, 6) }, _obs = new() { Margin = new(0, 0, 0, 6) };
     private Campos<OpcoesDoPersonagem>? _campos;
     private Qualidade? _forma;
 
@@ -370,12 +370,23 @@ internal sealed class AbaSaida : AbaDeCampos, IAba
         _campos!.Atualizar();
         var (l, a) = Oficina.Tamanho(_b.Oficina.Atual, Opcoes.Valores.Lado);
         _detalhe.Text = l == 0 ? $"Até {Opcoes.Valores.PorSegundo} desenhos por segundo." : $"{l} × {a} pontos, até {Opcoes.Valores.PorSegundo} desenhos por segundo.";
+        Passar();
+    }
+
+    public void Passar()
+    {
+        var s = _b.Oficina.Modulo.Saida();
+        _obs.Text = !Opcoes.NoObs ? "Desligado."
+            : s.OutroVozCore ? "Outro VozCore aberto já está enviando o personagem dele."
+            : !s.Ligada ? "O Windows não deixou criar o envio. Vou tentar de novo."
+            : s.Recebendo ? $"O OBS está mostrando o personagem, {(s.Meio == MeioDaSaida.Placa ? "direto pela placa de vídeo" : "pela memória")}."
+            : "Pronto. No OBS, adicione a fonte “Personagem do VozCore” a uma cena.";
     }
 
     private Campos<OpcoesDoPersonagem> Montar()
     {
         var c = new Campos<OpcoesDoPersonagem>(() => Opcoes, (f, _) => _b.Tentar(() => _b.Contexto.Mudar(_b.Contexto.Configuracao with { Personagem = f(Opcoes) })));
-        (_detalhe.Parent as Panel)?.Children.Remove(_detalhe);
+        foreach (var t in (TextBlock[])[_detalhe, _obs]) (t.Parent as Panel)?.Children.Remove(t);
         c.Titulo("Qualidade").Escolha("Modo", o => o.Qualidade, (o, v) => o with { Qualidade = v }, "Econômico", "Equilibrado", "Qualidade máxima", "Personalizado").Por(_detalhe)
             .Nota("O Equilibrado é o indicado para notebooks. Se o vídeo engasgar com o OBS aberto, use o Econômico.");
         if (_forma == Qualidade.Personalizada)
@@ -385,6 +396,7 @@ internal sealed class AbaSaida : AbaDeCampos, IAba
             .Nota("Se a placa falhar, o VozCore passa sozinho para o processador.")
             .Titulo("OBS")
             .Chave("Enviar o personagem ao OBS", o => o.NoObs, (o, v) => o with { NoObs = v })
+            .Por(_obs)
             .Botoes(("Abrir a Integração OBS", () => _abrirTela("Integração OBS")))
             .Titulo("Áudio")
             .Nota("O personagem ouve o mesmo microfone do VozCore.")

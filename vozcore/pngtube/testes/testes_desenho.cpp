@@ -37,7 +37,7 @@ Pontos desenhar(Desenhista& d, const Quadro& q, const Figuras& f, const Matriz& 
     Pontos p;
     bool pronta = false;
     CONFERIR(d.desenhar(q, f, tela, w, h));
-    CONFERIR(d.copiar(w, h, true, p, pronta) && pronta);
+    CONFERIR(d.copiar(Destino::previa, w, h, true, p, pronta) && pronta);
     return p;
 }
 
@@ -168,7 +168,7 @@ int abertas = 0;
 class PlacaRuim final : public Desenhista {
 public:
     bool desenhar(const Quadro& q, const Figuras& f, const Matriz& t, int w, int h) override { return ++vezes_ < falhar_a_cada && cpu_->desenhar(q, f, t, w, h); }
-    bool copiar(int w, int h, bool e, Pontos& s, bool& p) override { return cpu_->copiar(w, h, e, s, p); }
+    bool copiar(Destino d, int w, int h, bool e, Pontos& s, bool& p) override { return cpu_->copiar(d, w, h, e, s, p); }
     bool usa_gpu() const noexcept override { return true; }
     const std::string& nome() const noexcept override { return nome_; }
     std::size_t bytes() const noexcept override { return cpu_->bytes(); }

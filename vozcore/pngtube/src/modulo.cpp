@@ -145,6 +145,16 @@ void Modulo::pedir_previa(std::uint32_t largura, std::uint32_t altura) {
     pedida_altura_ = altura;
 }
 
+void Modulo::definir_saida(std::string nome) {
+    const std::lock_guard guarda(trava_);
+    nova_saida_ = std::move(nome);
+}
+
+vp_saida Modulo::saida() const {
+    const std::lock_guard guarda(trava_);
+    return copia_da_saida_;
+}
+
 vp_status Modulo::ler_previa(std::span<std::uint8_t> pontos, std::uint32_t& largura, std::uint32_t& altura, std::uint64_t& numero) const {
     const std::lock_guard guarda(trava_);
     if (numero == numero_da_previa_ || previa_.p.empty()) return VP_SEM_DADOS;
@@ -171,16 +181,19 @@ void Modulo::rodar() {
             refazer_ = true;
         }
     }
+    saida_.reset();
     desenhista_.reset(); // na mesma thread em que nasceu
 }
 
 void Modulo::atender(std::uint64_t agora) {
     std::optional<Palco> palco;
     std::vector<Pedido> pedidos;
+    std::optional<std::string> saida;
     {
         const std::lock_guard guarda(trava_);
         palco.swap(novo_palco_);
         pedidos.swap(pedidos_);
+        saida.swap(nova_saida_);
         if (novo_desenho_) {
             if (desenho_.modo != usando_.modo) {
                 desenhista_.reset();
@@ -195,6 +208,10 @@ void Modulo::atender(std::uint64_t agora) {
             previa_altura_ = pedida_altura_;
             refazer_ = true;
         }
+    }
+    if (saida) {
+        saida_.reset(); // antes, para o nome ficar livre
+        if (!saida->empty()) saida_ = std::make_unique<Saida>(std::move(*saida));
     }
     if (palco) {
         palco_ = std::move(*palco);
@@ -247,9 +264,12 @@ void Modulo::passo(std::uint64_t agora_ms) {
     e_.comandos = x.execucoes;
     e_.sem_confianca = x.sem_confianca;
     e_.cedo_demais = x.cedo_demais;
+    s_ = {};
+    if (saida_) saida_->contar(s_);
     const std::lock_guard guarda(trava_);
     copia_ = v;
     copia_do_estado_ = e_;
+    copia_da_saida_ = s_;
 }
 
 bool Modulo::garantir_desenhista() {
@@ -266,9 +286,14 @@ bool Modulo::garantir_desenhista() {
 
 void Modulo::desenhar() {
     // Sem ninguém olhando, só a animação anda.
-    if (previa_largura_ == 0 || previa_altura_ == 0) return;
+    const bool previa = previa_largura_ != 0 && previa_altura_ != 0;
+    const bool vigiada = saida_ && saida_->vigiada() && palco_.cena;
+    if (saida_ && !palco_.cena) saida_->esvaziar();
+    if (!previa && !vigiada) return;
     const bool igual = !refazer_ && animador_.quadro() == ultimo_;
-    if (igual && faltam_copias_ == 0) {
+    const bool reenviar = vigiada && (saida_->recomecar() || !igual);
+    const bool mandar = reenviar || (vigiada && saida_->falta());
+    if (igual && faltam_copias_ == 0 && !mandar) {
         ++e_.repetidos;
         return;
     }
@@ -284,7 +309,8 @@ void Modulo::desenhar() {
     }
     bool certo = igual || desenhista_->desenhar(animador_.quadro(), palco_.figuras, tela, largura, altura);
     bool pronta = false;
-    certo = certo && desenhista_->copiar(static_cast<int>(previa_largura_), static_cast<int>(previa_altura_), manual_, copia_da_previa_, pronta);
+    if (previa && (!igual || faltam_copias_ > 0)) certo = certo && desenhista_->copiar(Destino::previa, static_cast<int>(previa_largura_), static_cast<int>(previa_altura_), manual_, copia_da_previa_, pronta);
+    if (mandar) certo = certo && saida_->mandar(*desenhista_, reenviar, largura, altura, palco_.cena->largura, palco_.cena->altura, static_cast<int>(usando_.por_segundo));
     if (!certo) {
         ++e_.recuperacoes;
         ++falhas_seguidas_;
@@ -296,9 +322,9 @@ void Modulo::desenhar() {
         ++e_.desenhados;
         ultimo_ = animador_.quadro();
         refazer_ = false;
-        faltam_copias_ = desenhista_->usa_gpu() && !manual_ ? 1 : 0;
+        faltam_copias_ = previa && desenhista_->usa_gpu() && !manual_ ? 1 : 0;
         if (e_.desenhados % 1000 == 0) falhas_seguidas_ = 0;
-    } else {
+    } else if (faltam_copias_ > 0) {
         --faltam_copias_;
     }
     e_.bytes = desenhista_->bytes();
