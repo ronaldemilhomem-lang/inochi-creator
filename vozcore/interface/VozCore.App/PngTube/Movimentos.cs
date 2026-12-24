@@ -68,12 +68,12 @@ internal static class Movimentos
             var unidade = Nomes.Unidade(gesto);
             var maximo = unidade switch { "%" => 40, "°" => 45, _ => 200 };
             dentro.Titulo($"{i + 1}. {Nomes.Gestos[(int)gesto]}")
-                .Escolha("Quando", p => Ler(p).Quando, (p, v) => Com(p, m => m with { Quando = v }), Nomes.Quando)
-                .Numero("Força", 0, maximo, unidade, p => Ler(p).Amplitude, (p, v) => Com(p, m => m with { Amplitude = v }), passo: 0.5)
+                .Escolha("Quando", p => Ler(p).Quando, (p, v) => Com(p, m => m with { Quando = v }), Nomes.Quando).Dica("Em que momento ele acontece.")
+                .Numero("Força", 0, maximo, unidade, p => Ler(p).Amplitude, (p, v) => Com(p, m => m with { Amplitude = v }), passo: 0.5).Dica("O tamanho do movimento.")
                 .Numero("Duração", 30, 10000, "ms", p => Ler(p).PeriodoMs, (p, v) => Com(p, m => m with { PeriodoMs = v }), passo: 10, dica: "Quanto dura cada ida e volta.")
                 .Numero("Voz na força", 0, 100, "%", p => Ler(p).VozNaAmplitude, (p, v) => Com(p, m => m with { VozNaAmplitude = v }), 100, dica: "Quanto a voz mais alta aumenta o movimento.")
-                .Numero("Voz na rapidez", 0, 100, "%", p => Ler(p).VozNaVelocidade, (p, v) => Com(p, m => m with { VozNaVelocidade = v }), 100)
-                .Escolha("Curva", p => Ler(p).Curva, (p, v) => Com(p, m => m with { Curva = v }), Nomes.Curvas)
+                .Numero("Voz na rapidez", 0, 100, "%", p => Ler(p).VozNaVelocidade, (p, v) => Com(p, m => m with { VozNaVelocidade = v }), 100).Dica("Quanto a voz mais alta acelera o movimento.")
+                .Escolha("Curva", p => Ler(p).Curva, (p, v) => Com(p, m => m with { Curva = v }), Nomes.Curvas).Dica("O jeito de ir e voltar.")
                 .Botoes(("Tirar este movimento", () => oficina.Mudar(p => i < ler(p).Length ? mudar(p, ler(p).RemoveAt(i)) : p)));
             c.Junto(new Border { Background = (Brush)Bancada.Recurso("Fosso"), CornerRadius = new(8), Padding = new(12, 10, 12, 6), Margin = new(0, 8, 0, 0), Child = dentro }, dentro.Atualizar);
         }

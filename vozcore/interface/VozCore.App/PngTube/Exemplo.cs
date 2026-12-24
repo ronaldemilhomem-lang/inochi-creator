@@ -33,6 +33,7 @@ internal static class Exemplo
                 ["Boca fechada"] = Traco("M372,430 Q400,446 428,430"), ["Boca A"] = Aberta(36, 34), ["Boca E"] = Aberta(42, 20, dentes: true), ["Boca I"] = Aberta(44, 12, dentes: true),
                 ["Boca O"] = Aberta(24, 28), ["Boca U"] = Aberta(14, 15), ["Boca nasal"] = Aberta(26, 9), ["Boca F e V"] = Aberta(30, 9, dentes: true),
                 ["Boca sorrindo"] = Sorriso(), ["Boca triste"] = Traco("M370,444 Q400,416 430,444"),
+                ["Boca triste meio aberta"] = Triste(8), ["Boca triste aberta"] = Triste(22), ["Boca sorrindo fechada"] = Traco("M352,424 Q400,462 448,424"),
             };
             Drawing Junto(string olhos, string sobrancelhas, string boca)
             {
@@ -47,6 +48,7 @@ internal static class Exemplo
                     ["Falando A"] = Junto("Olhos abertos", "Sobrancelhas", "Boca A"), ["Falando E"] = Junto("Olhos abertos", "Sobrancelhas", "Boca E"),
                     ["Falando O"] = Junto("Olhos abertos", "Sobrancelhas", "Boca O"), ["Feliz"] = Junto("Olhos felizes", "Sobrancelhas no alto", "Boca sorrindo"),
                     ["Assustado"] = Junto("Olhos arregalados", "Sobrancelhas no alto", "Boca O"), ["Triste"] = Junto("Olhos abertos", "Sobrancelhas tristes", "Boca triste"),
+                    ["Triste falando"] = Junto("Olhos abertos", "Sobrancelhas tristes", "Boca triste aberta"), ["Feliz falando"] = Junto("Olhos felizes", "Sobrancelhas no alto", "Boca sorrindo fechada"),
                 };
             var imagens = new Dictionary<string, ImagemPng>();
             foreach (var (parte, desenho) in partes)
@@ -64,6 +66,18 @@ internal static class Exemplo
             }
             var animacoes = partes.Keys.ToDictionary(k => k, k => new Animacao { Id = Personagem.NovoId(), Nome = k, Imagens = [imagens[k].Id] });
             string A(string parte) => animacoes[parte].Id;
+            // As expressões falam com a boca delas, para o rosto não voltar ao normal a cada palavra.
+            void Falando(string nome, params string[] quais) => animacoes[nome] = new Animacao { Id = Personagem.NovoId(), Nome = nome, Imagens = [.. quais.Select(q => imagens[q].Id)], PorSegundo = 7 };
+            if (camadas)
+            {
+                Falando("Fala triste", "Boca triste meio aberta", "Boca triste aberta", "Boca triste", "Boca triste aberta");
+                Falando("Fala feliz", "Boca sorrindo", "Boca sorrindo fechada");
+            }
+            else
+            {
+                Falando("Fala triste", "Triste falando", "Triste");
+                Falando("Fala feliz", "Feliz", "Feliz falando");
+            }
             p = p with { Imagens = [.. imagens.Values], Animacoes = [.. animacoes.Values] };
             p = camadas ? EmCamadas(p, A) : Completo(p, A);
             var susto = p.Expressoes.First(e => e.Nome == "Susto").Id;
@@ -78,9 +92,9 @@ internal static class Exemplo
     private static Personagem Completo(Personagem p, Func<string, string> a)
     {
         var unica = p.Camadas[0].Id;
-        Expressao Humor(string nome, string imagem, Movimento? movimento) => new()
+        Expressao Humor(string nome, string imagem, string? fala, Movimento? movimento) => new()
         {
-            Id = Personagem.NovoId(), Nome = nome, Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver, Trocas = [new Troca(unica, a(imagem))],
+            Id = Personagem.NovoId(), Nome = nome, Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver, Trocas = [new Troca(unica, a(imagem), fala is null ? null : a(fala))],
             Movimentos = movimento is null ? [] : [new MovimentoDaCamada(unica, movimento)],
         };
         return p with
@@ -94,7 +108,7 @@ internal static class Exemplo
                     Movimentos = [new Movimento { Gesto = Gesto.Respiracao, Amplitude = 1.5f, PeriodoMs = 3600 }, new Movimento { Gesto = Gesto.Salto, Quando = Quando.AoComecarAFalar, Amplitude = 10, PeriodoMs = 260 }],
                 },
             ],
-            Expressoes = [Humor("Feliz", "Feliz", Pulos), Humor("Susto", "Assustado", Susto), Humor("Tristeza", "Triste", null)],
+            Expressoes = [Humor("Feliz", "Feliz", "Fala feliz", Pulos), Humor("Susto", "Assustado", null, Susto), Humor("Tristeza", "Triste", "Fala triste", null)],
         };
     }
 
@@ -116,10 +130,10 @@ internal static class Exemplo
         var olhos = C("Olhos", TipoDeCamada.Olhos, "Olhos abertos", cabeca.Id) with { Piscada = a("Olhos fechados") };
         var franja = C("Franja", TipoDeCamada.Cabelo, "Franja", cabeca.Id);
         var sobrancelhas = C("Sobrancelhas", TipoDeCamada.Sobrancelhas, "Sobrancelhas", cabeca.Id);
-        Expressao Humor(string nome, string o, string s, string b, bool fala, Movimento? m) => new()
+        Expressao Humor(string nome, string o, string s, string b, string? fala, Movimento? m) => new()
         {
             Id = Personagem.NovoId(), Nome = nome, Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver, EntradaMs = 120,
-            Trocas = [new Troca(olhos.Id, a(o)), new Troca(sobrancelhas.Id, a(s)), new Troca(boca.Id, a(b), null, fala)],
+            Trocas = [new Troca(olhos.Id, a(o)), new Troca(sobrancelhas.Id, a(s)), new Troca(boca.Id, a(b), fala is null ? null : a(fala))],
             Movimentos = m is null ? [] : [new MovimentoDaCamada(corpo.Id, m)],
         };
         return p with
@@ -128,8 +142,8 @@ internal static class Exemplo
             Camadas = [atras, corpo, cabeca, boca, olhos, franja, sobrancelhas],
             Expressoes =
             [
-                Humor("Feliz", "Olhos felizes", "Sobrancelhas no alto", "Boca sorrindo", true, Pulos), Humor("Susto", "Olhos arregalados", "Sobrancelhas no alto", "Boca O", false, Susto),
-                Humor("Tristeza", "Olhos abertos", "Sobrancelhas tristes", "Boca triste", true, null),
+                Humor("Feliz", "Olhos felizes", "Sobrancelhas no alto", "Boca sorrindo", "Fala feliz", Pulos), Humor("Susto", "Olhos arregalados", "Sobrancelhas no alto", "Boca O", null, Susto),
+                Humor("Tristeza", "Olhos abertos", "Sobrancelhas tristes", "Boca triste", "Fala triste", null),
             ],
         };
     }
@@ -201,6 +215,9 @@ internal static class Exemplo
         if (dentes) dentro.Children.Add(new GeometryDrawing(Branco, null, new RectangleGeometry(new Rect(400 - rx, 438 - ry, 2 * rx, ry * 0.8))));
         return Grupo(dentro, new GeometryDrawing(null, Caneta(Escuro, 5), fora));
     }
+
+    private static DrawingGroup Triste(double altura) => Grupo(new GeometryDrawing(Escuro, Caneta(Escuro, 6),
+        Geometry.Parse(FormattableString.Invariant($"M368,448 Q400,{426 - altura} 432,448 Q400,{440 + altura / 2} 368,448 Z"))));
 
     private static DrawingGroup Sorriso() => Grupo(new GeometryDrawing(Escuro, Caneta(Escuro, 6), Geometry.Parse("M352,418 Q400,430 448,418 Q440,476 400,476 Q360,476 352,418 Z")), Oval(Lingua, 400, 462, 24, 11));
 

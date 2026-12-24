@@ -5,9 +5,11 @@
 namespace pngtube {
 
 void Expressoes::trocar_cena(std::shared_ptr<const Cena> cena) {
-    // As posições das listas mudaram de sentido; nada do que valia continua.
+    // Com outro tamanho, as posições das listas mudaram de sentido: nada do que valia continua.
+    const bool parecida = cena_ && cena && cena_->expressoes.size() == cena->expressoes.size() && cena_->camadas.size() == cena->camadas.size();
     cena_ = std::move(cena);
-    ativas_.clear();
+    if (!parecida) ativas_.clear();
+    for (auto& a : ativas_) a.movimentos.resize(cena_->expressoes[static_cast<std::size_t>(a.expressao)].movimentos.size());
     vigias_.assign(cena_ ? cena_->comandos.size() : 0, {});
     ultimo_comando = -1;
 }
@@ -103,12 +105,27 @@ void Expressoes::ativar(int expressao, std::uint64_t agora) {
     const std::uint64_t ate = e.duracao_ms > 0 ? agora + static_cast<std::uint64_t>(e.duracao_ms) : 0;
     for (auto& a : ativas_) {
         if (a.expressao != expressao || a.saindo != 0) continue;
+        if (a.segurada) return;
         a.ate = ate; // repetir renova o tempo, sem recomeçar a entrada
         a.ordem = ++ordem_;
         return;
     }
     if (ativas_.size() >= 32) ativas_.erase(ativas_.begin());
-    ativas_.push_back({expressao, agora, ate, 0, ++ordem_, std::vector<Andamento>(e.movimentos.size())});
+    ativas_.push_back({expressao, agora, ate, 0, ++ordem_, false, std::vector<Andamento>(e.movimentos.size())});
+}
+
+void Expressoes::segurar(int expressao, std::uint64_t agora) {
+    for (auto& a : ativas_) {
+        if (!a.segurada || a.expressao == expressao) continue;
+        a.segurada = false;
+        if (a.saindo == 0) a.saindo = std::max<std::uint64_t>(agora, 1);
+    }
+    ativar(expressao, agora);
+    for (auto& a : ativas_) {
+        if (a.expressao != expressao || a.saindo != 0) continue;
+        a.segurada = true;
+        a.ate = 0;
+    }
 }
 
 void Expressoes::cancelar(int expressao, std::uint64_t agora) {
@@ -130,32 +147,28 @@ void Expressoes::avancar(std::uint64_t agora) {
     });
 }
 
+bool Expressoes::na_frente(const Ativa& a, const Ativa& b) const noexcept {
+    if (a.segurada != b.segurada) return a.segurada;
+    const int p = cena_->expressoes[static_cast<std::size_t>(a.expressao)].prioridade;
+    const int outra = cena_->expressoes[static_cast<std::size_t>(b.expressao)].prioridade;
+    return p != outra ? p > outra : a.ordem > b.ordem;
+}
+
 int Expressoes::dona(int camada) const noexcept {
     const Ativa* melhor = nullptr;
     for (const auto& a : ativas_) {
         if (a.saindo != 0) continue;
-        const auto& e = cena_->expressoes[static_cast<std::size_t>(a.expressao)];
-        if (std::none_of(e.trocas.begin(), e.trocas.end(), [&](const Troca& t) { return t.camada == camada; })) continue;
-        if (melhor != nullptr) {
-            const int outra = cena_->expressoes[static_cast<std::size_t>(melhor->expressao)].prioridade;
-            if (e.prioridade < outra || (e.prioridade == outra && a.ordem < melhor->ordem)) continue;
-        }
-        melhor = &a;
+        const auto& trocas = cena_->expressoes[static_cast<std::size_t>(a.expressao)].trocas;
+        if (std::none_of(trocas.begin(), trocas.end(), [&](const Troca& t) { return t.camada == camada; })) continue;
+        if (melhor == nullptr || na_frente(a, *melhor)) melhor = &a;
     }
     return melhor != nullptr ? melhor->expressao : -1;
 }
 
 int Expressoes::principal() const noexcept {
     const Ativa* melhor = nullptr;
-    for (const auto& a : ativas_) {
-        if (a.saindo != 0) continue;
-        if (melhor != nullptr) {
-            const int p = cena_->expressoes[static_cast<std::size_t>(a.expressao)].prioridade;
-            const int outra = cena_->expressoes[static_cast<std::size_t>(melhor->expressao)].prioridade;
-            if (p < outra || (p == outra && a.ordem < melhor->ordem)) continue;
-        }
-        melhor = &a;
-    }
+    for (const auto& a : ativas_)
+        if (a.saindo == 0 && (melhor == nullptr || na_frente(a, *melhor))) melhor = &a;
     return melhor != nullptr ? melhor->expressao : -1;
 }
 

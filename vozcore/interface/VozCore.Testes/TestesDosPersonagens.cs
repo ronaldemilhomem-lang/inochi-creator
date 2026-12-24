@@ -235,6 +235,23 @@ public sealed class TestesDosPersonagens : IDisposable
         m.Avancar(10);
     }
 
+    /// <summary>O que a 0.10.0 gravou continua valendo, e o que é novo começa no padrão.</summary>
+    [Fact]
+    public void OsDadosDa0_10_0ContinuamValendo()
+    {
+        var arquivo = Path.Combine(_pasta, "configuracao.json");
+        File.WriteAllText(arquivo, """{"Microfone":"m","ConfiancaDasPalavras":0.7,"Perfil":4,"PngTube":true,"Personagem":{"Id":"abc","Qualidade":2,"Lado":720,"PorSegundo":30,"UsarPlaca":false,"NoObs":true}}""");
+        var c = Nucleo.Configuracao.Ler(arquivo);
+        Assert.Equal((4L, true, "abc", Nucleo.Qualidade.Maxima, false), (c.Perfil!.Value, c.PngTube, c.Personagem.Id, c.Personagem.Qualidade, c.Personagem.UsarPlaca));
+        Assert.True(c.Personagem.LigarMicrofone);
+        Assert.False(c.Personagem.Avancado);
+        var p = System.Text.Json.JsonSerializer.Deserialize<Personagem>("""
+            {"formato":1,"id":"abc","nome":"Meu","camadas":[{"id":"c"}],"expressoes":[{"id":"e","nome":"Tristeza","cor":"#3060FF"}],
+             "comandos":[{"id":"k","nome":"Triste","palavras":["triste"],"confianca":0.7,"expressoes":["e"]}]}
+            """, Estante.Opcoes)!.Corrigido();
+        Assert.Equal((0.7f, "triste", "e"), (p.Comandos[0].Confianca, p.Comandos[0].Palavras[0], p.Comandos[0].Expressoes[0]));
+    }
+
     [Fact]
     public void ExportarETrazerDevolvemOMesmoPersonagem()
     {

@@ -125,6 +125,7 @@ void personagens_estragados(int rodadas, const teste::Pasta& pasta) {
             }
             CONFERIR(vp_publicar(m, e, static_cast<std::uint32_t>(ate(9))) != VP_ERRO_DO_SISTEMA);
             vp_executar_comando(m, static_cast<std::uint32_t>(ate(6)));
+            vp_segurar_expressao(m, static_cast<std::int32_t>(ate(8)) - 2);
             vp_ativar_expressao(m, static_cast<std::uint32_t>(ate(6)));
             if (ate(4) == 0) vp_cancelar_expressao(m, static_cast<std::int32_t>(ate(6)) - 1);
             CONFERIR(vp_avancar(m, static_cast<std::uint32_t>(ate(20) == 0 ? sorte() : ate(120))) == VP_OK);

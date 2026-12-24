@@ -201,8 +201,33 @@ public sealed class TestesDaOficina : IDisposable
             new Analise(0, 0, 0, 0, 0, [], [], 0, 0, 0, 0, Entonacao.Indefinida, Som.Silencio, 0, true, 0, []), null);
         o.Publicar(new Leitura([silencio], [], []));
         Assert.True(o.Simulando);
-        o.Publicar(new Leitura([silencio with { Voz = true }], [], []));
+        var voz = silencio with { Voz = true };
+        o.Publicar(new Leitura([voz], [], [])); // um estalo não é voz
+        o.Publicar(new Leitura([silencio, .. Enumerable.Repeat(voz, 14)], [], []));
+        Assert.True(o.Simulando);
+        o.Publicar(new Leitura([voz], [], []));
         Assert.False(o.Simulando);
+    }
+
+    [Fact]
+    public async Task ORostoEmTesteFicaDuranteAFalaEAsMudancas()
+    {
+        using var o = Nova();
+        var p = ComImagem(o);
+        var triste = new Expressao { Id = Personagem.NovoId(), Nome = "Tristeza", DuracaoMs = 100, Trocas = [new(p.Camadas[0].Id, p.Animacoes[0].Id)] };
+        o.Criar(p with { Expressoes = [triste] });
+        await o.Carregado;
+        o.Testar(triste.Id);
+        await Esperar(() => o.Modulo.Desenho().Expressao == triste.Id, "a expressão em teste");
+        o.Simular(true);
+        await Task.Delay(500); // bem mais que a duração dela
+        Assert.Equal(triste.Id, o.Modulo.Desenho().Expressao);
+        o.Mudar(q => q with { Nome = "Outro nome", Expressoes = [new Expressao { Id = Personagem.NovoId(), Nome = "Nova" }, .. q.Expressoes] });
+        await o.Carregado;
+        await Task.Delay(300);
+        Assert.Equal(triste.Id, o.Modulo.Desenho().Expressao);
+        o.Testar(null);
+        await Esperar(() => o.Modulo.Desenho().Expressao is null, "o rosto normal");
     }
 
     [Theory]

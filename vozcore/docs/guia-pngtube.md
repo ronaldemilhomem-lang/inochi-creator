@@ -10,7 +10,9 @@ Você só precisa de duas imagens com fundo transparente: uma de boca fechada e 
 
 1. Na aba **Personagem**, clique em **Usar minhas imagens**.
 2. Arraste a de boca fechada para **Calado** e a de boca aberta para **Falando**. Se tiver uma de olhos fechados, ponha em **Piscando**.
-3. Clique em **Simular fala**, embaixo da prévia, para ver funcionando sem o microfone.
+3. Fale. Com um personagem aberto, o microfone liga sozinho nesta tela; o botão embaixo da prévia liga e desliga. **Simular fala** mostra o personagem falando sem o microfone.
+
+O personagem aparece sempre à direita, em todas as abas. No começo só aparecem **Personagem**, **Palavras** e **Saída**, que bastam para a maioria. **Opções avançadas** mostra o resto: Imagens, Animações, Boca, Expressões, Comandos, Camadas e Desempenho.
 
 Pronto. Tudo é salvo sozinho, e Ctrl+Z desfaz. As imagens são copiadas para o VozCore: você pode mover ou apagar as originais.
 
@@ -21,7 +23,7 @@ Pronto. Tudo é salvo sozinho, e Ctrl+Z desfaz. As imagens são copiadas para o 
 
 ## Uma boca para cada som
 
-Na aba **Boca**, ponha uma imagem para cada forma que você tiver. As que mais fazem diferença são **A**, **O**, **E**, **Lábios juntos** (p, b, m) e **Fechada**. Um som sem imagem usa a mais parecida.
+Na aba **Personagem**, arraste as imagens para **Som A**, **Som E**, **Som I**, **Som O** e **Som U**. Preencha só as que tiver. A boca troca sozinha enquanto você fala. **Mais formas de boca** abre a aba **Boca**, com as outras: **Lábios juntos** (p, b, m) e **Fechada** são as que mais ajudam. Um som sem imagem usa a mais parecida.
 
 | Se a boca... | Mude |
 |---|---|
@@ -36,11 +38,30 @@ Nos testes com pessoas que o programa não conhecia, a forma certa apareceu em 6
 
 Cada camada pode respirar, balançar, flutuar, pular, tremer, levar um impacto ou crescer com o volume. Os movimentos se somam. Ajustou de um jeito bom? **Guardar estes movimentos como modelo** cria um botão que vale para todos os personagens.
 
+## Fale uma palavra e o rosto muda
+
+Tudo na aba **Palavras**:
+
+1. Em **Quando eu disser**, escreva a palavra ou frase.
+2. Em **O personagem mostra**, escolha uma imagem PNG ou uma expressão que já existe, e toque em **Criar**.
+3. Toque em **Gravar a minha voz** e diga a palavra. Repita umas cinco vezes. Sem gravar, o programa perde a maioria.
+4. Diga a palavra sozinha, com uma pausa antes e depois. A linha **Ouvi** mostra o que o programa entendeu.
+
+Se ainda não há um perfil de voz, ele é criado aqui. As palavras são guardadas no perfil em uso: ao trocar de perfil, o botão **Cadastrar** traz as que faltam, e é preciso gravá-las de novo.
+
+Um aviso amarelo diz o que falta: gravar a voz, pôr a imagem ou escolher o rosto. Palavras feitas antes da 0.10.1 pedem 70% de certeza; **Aceitar mais fácil** muda para 50%.
+
+**Testar** mostra o rosto sem precisar falar. Se o rosto trocado precisa mexer a boca, ponha também a imagem dele falando.
+
 ## Expressões e comandos de voz
+
+Para ajustar mais, abra **Opções avançadas**.
 
 Uma **expressão** troca imagens, movimentos ou a cor por um tempo. Um **comando** diz quando ela aparece: ao ouvir uma palavra, ao gritar, ou quando o tom muda.
 
-O jeito mais rápido: na aba **Comandos**, clique no balão. Ele cria Socorro (pânico), Vitória (comemoração), Dormir (olhos fechados), Obrigado (sorriso) e Triste, já com movimento e cor. Depois, ponha suas imagens em cada expressão.
+Na aba **Expressões**, **Testar** deixa o rosto na tela até você tocar em **Parar**, mesmo falando ou simulando. Saindo da tela do PNGTube, o teste acaba sozinho.
+
+**Acrescentar palavras prontas**, na aba **Palavras**, cria Socorro (pânico), Vitória (comemoração), Dormir (olhos fechados), Obrigado (sorriso) e Triste, já com movimento e cor. Depois, ponha suas imagens em cada expressão.
 
 **As palavras vêm do Vocabulário do VozCore.** Cadastre cada uma em **Vocabulário** e grave algumas amostras em **Treinamento**. Sem amostras, o programa perde a maioria.
 
@@ -69,7 +90,7 @@ Para ver tudo montado, clique em **Ver um exemplo em camadas**.
 
 ## Levar para o OBS
 
-1. Em **Integração OBS**, com o OBS fechado, clique em **Instalar o plugin**.
+1. Na aba **Saída**, com o OBS fechado, clique em **Instalar o plugin do OBS**. Quando o VozCore é atualizado, o plugin também precisa ser: aparece um aviso e o botão **Atualizar o plugin do OBS**.
 2. No OBS, adicione a fonte **Personagem do VozCore**. O fundo já é transparente.
 3. A boca aparece cerca de 0,1 s depois da voz. Para acertar, no OBS abra **Editar, Propriedades de áudio avançadas** e ponha **100 ms** em **Atraso na sincronização** do microfone.
 
@@ -85,7 +106,7 @@ Na aba **Saída**, escolha o modo. Medido com um personagem pesado (oito camadas
 | Equilibrado | até 720 | 30 | 13% |
 | Qualidade máxima | o do personagem (1080) | 60 | 48% |
 
-Com a placa de vídeo, mesmo integrada, o processador deve trabalhar menos. **Ainda não medimos em um notebook de verdade.** A aba **Desempenho** mostra o consumo no seu computador.
+Com a placa de vídeo, mesmo integrada, o processador deve trabalhar menos. **Ainda não temos números de um notebook de verdade.** A aba **Desempenho** mostra o consumo no seu computador.
 
 ## Guardar e dividir
 
@@ -95,7 +116,9 @@ Na aba **Personagem**, **Exportar para um arquivo** junta tudo em um `.vozpng`. 
 
 | Problema | Solução |
 |---|---|
-| O personagem não se mexe | Ligue o microfone na tela **Início**, ou use **Simular fala** |
+| O personagem não se mexe | Toque em **Ligar o microfone**, embaixo da prévia, ou use **Simular fala** |
+| No OBS só há "Indicador do VozCore" | O plugin é de uma versão antiga. Feche o OBS e toque em **Atualizar o plugin do OBS** |
+| Digo a palavra e nada muda | Veja a linha **Ouvi** na aba **Palavras**. Se ela não aparece, grave a palavra mais vezes; confira também se o perfil em uso é o seu |
 | Não aparece no OBS | Na aba **Saída**, veja o que está escrito em **OBS**. Confira se o plugin está instalado e abra o OBS de novo |
 | "Outro VozCore aberto já está enviando" | Feche a outra janela do VozCore |
 | Uma imagem foi recusada | A mensagem diz o motivo. Abra e salve de novo como PNG no seu programa de desenho |

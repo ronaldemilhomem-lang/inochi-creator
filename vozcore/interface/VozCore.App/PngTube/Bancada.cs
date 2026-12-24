@@ -16,6 +16,8 @@ internal sealed class Bancada(Contexto contexto, Oficina oficina, FrameworkEleme
 {
     public Contexto Contexto { get; } = contexto;
     public Oficina Oficina { get; } = oficina;
+    /// <summary>A última cópia do que o motor ouviu.</summary>
+    public Painel? Painel { get; set; }
     public Miniaturas Miniaturas { get; } = new(oficina);
     public Window Janela => Window.GetWindow(tela)!;
 

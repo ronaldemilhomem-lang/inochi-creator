@@ -110,7 +110,7 @@ public sealed class ModuloVisual : IDestino, IDisposable
     /// <summary>Chamado na thread de leitura do motor.</summary>
     public void Publicar(Leitura leitura)
     {
-        var total = leitura.Quadros.Count + leitura.Fonemas.Count + leitura.Palavras.Count;
+        var total = leitura.Quadros.Count + leitura.Fonemas.Count + leitura.Palavras.Count + leitura.Quase.Count;
         if (total == 0) return;
         // A fila aceita um de cada vez: o motor ou a fala simulada do editor.
         lock (_publicando) Publicar(leitura, total);
@@ -140,7 +140,7 @@ public sealed class ModuloVisual : IDestino, IDisposable
             e.DuracaoMs = (uint)f.DuracaoMs;
             Escrever(ref e, f.Fonema.Simbolo);
         }
-        foreach (var (p, item) in leitura.Palavras)
+        foreach (var (p, item) in leitura.Palavras.Concat(leitura.Quase))
         {
             ref var e = ref Novo(n++, TipoDeEvento.Palavra);
             e.Palavra = Numero(item.Texto);
@@ -227,6 +227,9 @@ public sealed class ModuloVisual : IDestino, IDisposable
     {
         if (Posicao(idDaExpressao) is >= 0 and var i) Conferir(Nativo.vp_ativar_expressao(_modulo, (uint)i));
     }
+
+    /// <summary>Mostra a expressão sem contar a duração, na frente das outras; nulo solta.</summary>
+    public void Segurar(string? idDaExpressao) => Conferir(Nativo.vp_segurar_expressao(_modulo, idDaExpressao is null ? -1 : Posicao(idDaExpressao)));
 
     /// <summary>Nulo cancela todas.</summary>
     public void Cancelar(string? idDaExpressao = null)

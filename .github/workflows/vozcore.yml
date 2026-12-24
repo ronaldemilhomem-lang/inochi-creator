@@ -224,6 +224,21 @@ jobs:
           Usar "$portatil\VozCore.exe" "$PWD\telas\portatil" @('--pngtube')
           if (-not (Test-Path "$portatil\dados\perfis.db")) { throw 'A versão portátil não guardou os dados na própria pasta.' }
           if (Test-Path "$env:LOCALAPPDATA\VozCore") { throw 'A versão portátil gravou fora da própria pasta.' }
+      # As telas também vão no artefato; aqui dá para vê-las só com o registro da execução.
+      - name: Mostrar as telas do programa instalado
+        if: matrix.os == 'windows-2022'
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $jpeg = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
+          $opcoes = New-Object Drawing.Imaging.EncoderParameters 1
+          $opcoes.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), 80L
+          foreach ($tela in 'PNGTube, Personagem', 'PNGTube, Palavras', 'PNGTube, Saída', 'PNGTube, Expressões', 'PNGTube, Boca') {
+            $imagem = [Drawing.Image]::FromFile("$PWD\telas\instalado\$tela.png")
+            $dados = New-Object IO.MemoryStream
+            $imagem.Save($dados, $jpeg, $opcoes)
+            $texto = [Convert]::ToBase64String($dados.ToArray())
+            for ($i = 0; $i -lt $texto.Length; $i += 4000) { "TELA $tela|" + $texto.Substring($i, [Math]::Min(4000, $texto.Length - $i)) }
+          }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: matrix.os == 'windows-2022'
         with:

@@ -1,6 +1,6 @@
 # Relatório para a versão 1.0
 
-**A 1.0 ainda não pode ser publicada.** Falta um critério obrigatório: ninguém usou o VozCore em um computador comum com Windows 10 ou 11, com um microfone e uma placa de vídeo de verdade. A versão pronta para esse teste é a 0.10.0 Beta, que já traz o PNGTube.
+**A 1.0 ainda não pode ser publicada.** Falta um critério obrigatório: o teste em um notebook comum, com microfone e placa de vídeo de verdade, começou mas não terminou. A versão para continuar o teste é a 0.10.1 Beta.
 
 ## Critérios
 
@@ -9,13 +9,33 @@
 | Análise acústica | Aprovado, com limites em ruído forte |
 | Fonemas, sílabas e palavras | Funciona; o acerto em fala contínua é baixo |
 | Treinamento e perfis | Aprovado com gravações; falta alguém treinando com o próprio microfone |
-| Captura do microfone | Aprovado com microfone virtual; **falta um físico** |
-| OBS | Aprovado nas versões 30.0.2, 31.1.2 e 33.0.1 |
-| PNGTube: personagem, boca, expressões e camadas | Aprovado com fala real gravada; **falta uma placa integrada de verdade** |
+| Captura do microfone | Aprovado com microfone virtual e 10 minutos com um físico; falta tirar e recolocar um físico |
+| OBS | Aprovado nas versões 30.0.2, 31.1.2 e 33.0.1; a 33.0.3 funcionou no teste da pessoa |
+| PNGTube: personagem, boca, expressões e camadas | Aprovado com fala real gravada; o desenho pela placa funcionou no computador da pessoa, **sem medidas ainda** |
 | Interface | Aprovada; falta uma pessoa usando o Narrador |
 | Segurança | Aprovada, com as limitações de [seguranca.md](seguranca.md) |
 | Instalador e versão portátil | Aprovados no Windows Server 2022 e 2025; o instalador também no Windows 11 para ARM |
-| Windows 10 e 11 x64 em notebook de 8 GB | **Não testado** |
+| Windows 10 e 11 x64 em notebook de 8 GB | **Em teste**: 10 minutos sem perder som; falta medir o consumo |
+
+## Primeiro teste em um notebook comum (24/12/2026, com a 0.10.0)
+
+Uma pessoa usou o programa no próprio computador, com o próprio microfone: Windows 11 (10.0.26200), 6 núcleos, 7,7 GB e OBS 33.0.3.
+
+- **Relato dela:** o personagem apareceu no OBS e mexeu a boca com a voz, sem travar nem fechar enquanto ela falava.
+- **Tela Diagnóstico, no fim:** 10 min 1 s analisados, sem interrupções, descartes, falhas ou reconexões. A análise do som levou 4,6 ms. O desenho foi pela placa de vídeo.
+- **Consumo no momento da foto:** VozCore com 1,4% do processador e 501 MB; o computador inteiro com 19%. O microfone já estava desligado, então isso não mede o uso falando.
+- **A investigar:** 501 MB é bem mais que os 174 MB das máquinas virtuais. Ainda não sabemos quanto disso é da placa de vídeo e quanto é do editor.
+- **Falta:** o consumo falando em cada um dos três modos, uma gravação no OBS de 10 minutos confirmada, e tirar e recolocar o microfone.
+
+| Achado | Correção na 0.10.1 |
+|---|---|
+| A expressão em teste sumia ao simular a fala | Ela fica até tocar em Parar |
+| O personagem só reagia depois de abrir Início e iniciar | O microfone liga sozinho na tela do PNGTube |
+| A palavra do perfil novo não trocava o rosto | A aba Palavras faz tudo em um lugar e diz o que falta; palavra dita sozinha é aceita com 50% de certeza |
+| O plugin antigo do OBS não tinha a fonte do personagem, e nada avisava na tela do PNGTube | Aviso e botão Atualizar na própria tela |
+| Interface complicada | Três abas à vista; o resto em Opções avançadas. Bocas A, E, I, O e U na primeira aba. Cada ajuste tem uma explicação |
+
+Falta ela confirmar as correções. Os perfis, personagens e ajustes gravados pela 0.10.0 abriram iguais na 0.10.1, com dados criados pelo próprio programa.
 
 ## O que o programa faz
 

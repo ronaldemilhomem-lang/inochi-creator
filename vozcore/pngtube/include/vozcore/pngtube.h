@@ -23,7 +23,7 @@ extern "C" {
 #endif
 
 /* Aumenta sempre que uma função ou estrutura existente muda. */
-#define VP_VERSAO_ABI 1
+#define VP_VERSAO_ABI 2
 
 typedef struct vp_modulo vp_modulo;
 
@@ -163,6 +163,10 @@ VP_API vp_status vp_pausar(vp_modulo* modulo, uint32_t pausar);
 VP_API vp_status vp_executar_comando(vp_modulo* modulo, uint32_t comando);
 VP_API vp_status vp_ativar_expressao(vp_modulo* modulo, uint32_t expressao);
 VP_API vp_status vp_cancelar_expressao(vp_modulo* modulo, int32_t expressao); /* -1 cancela todas */
+
+/* Mostra esta expressão até ser trocada por outra ou solta com -1, na frente das demais e sem
+ * contar a duração. Serve para a pessoa ver com calma enquanto monta o personagem. */
+VP_API vp_status vp_segurar_expressao(vp_modulo* modulo, int32_t expressao);
 
 /* --- Prévia --- */
 

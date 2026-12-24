@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Text.RegularExpressions;
+using VozCore.Nucleo;
 
 namespace VozCore.PngTube;
 
@@ -147,6 +148,8 @@ public sealed record Comando : IComId
     /// <summary>O maior tempo entre uma palavra e a próxima.</summary>
     public float JanelaMs { get; init; } = 2500;
     public float Confianca { get; init; } = 0.7f;
+    /// <summary>Aceita também as ditas sozinhas com menos certeza; no meio da fala ainda vale a das Configurações.</summary>
+    public const float ConfiancaFacil = SessaoDeVoz.MinimaSozinha;
     /// <summary>Só vale quando dita sozinha, com silêncio antes e depois: quase não erra no meio da conversa.</summary>
     public bool SoSozinha { get; init; }
     /// <summary>dBFS no volume, hertz na frequência ou o número da entonação.</summary>

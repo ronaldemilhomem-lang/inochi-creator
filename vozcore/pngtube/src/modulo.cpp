@@ -135,6 +135,10 @@ void Modulo::ativar(std::uint32_t expressao) {
     const std::lock_guard guarda(trava_);
     pedidos_.push_back({Pedido::ativar, static_cast<std::int32_t>(expressao)});
 }
+void Modulo::segurar(std::int32_t expressao) {
+    const std::lock_guard guarda(trava_);
+    pedidos_.push_back({Pedido::segurar, expressao});
+}
 void Modulo::cancelar(std::int32_t expressao) {
     const std::lock_guard guarda(trava_);
     pedidos_.push_back({Pedido::cancelar, expressao});
@@ -224,6 +228,7 @@ void Modulo::atender(std::uint64_t agora) {
         case Pedido::executar: x.executar(static_cast<std::size_t>(p.valor), agora); break;
         case Pedido::ativar: x.ativar(p.valor, agora); break;
         case Pedido::cancelar: p.valor < 0 ? x.cancelar_tudo(agora) : x.cancelar(p.valor, agora); break;
+        case Pedido::segurar: x.segurar(p.valor, agora); break;
         case Pedido::pausar: animador_.pausar(p.valor != 0); break;
         }
     }

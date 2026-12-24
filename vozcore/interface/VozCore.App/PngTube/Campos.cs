@@ -53,6 +53,16 @@ internal class Campos<T>(Func<T?> atual, Action<Func<T, T>, string?> mudar) : St
         return this;
     }
 
+    /// <summary>Uma explicação curta, logo abaixo do último campo. O leitor de tela a lê junto dele.</summary>
+    public Campos<T> Dica(string texto)
+    {
+        var chave = Children[^1] is CheckBox;
+        var campo = Children[^1] is Grid { Children: [_, var c, ..] } ? c is DockPanel { Children: [_, _, var controle] } ? controle : c : Children[^1];
+        AutomationProperties.SetHelpText(campo, texto);
+        Children.Add(new TextBlock { Text = texto, Style = Campos.Estilo("Fraco"), FontSize = 12, Margin = new(chave ? 0 : 118, 0, 0, 6) });
+        return this;
+    }
+
     /// <summary>Uma nota que muda com o personagem; vazia, some.</summary>
     public Campos<T> Aviso(Func<T, string> ler)
     {
@@ -130,9 +140,8 @@ internal class Campos<T>(Func<T?> atual, Action<Func<T, T>, string?> mudar) : St
         d.Children.Add(medida);
         d.Children.Add(digitado);
         d.Children.Add(controle);
-        if (dica is not null) d.ToolTip = dica;
         Linha(nome, d);
-        return this;
+        return dica is null ? this : Dica(dica);
     }
 
     public Campos<T> Chave(string nome, Func<T, bool> ler, Func<T, bool, T> mudar)

@@ -72,7 +72,7 @@ internal sealed class AbaPersonagem : Grid, IAba
         // Com nada aberto, a pessoa escolhe por onde começar.
         var comeco = new StackPanel();
         comeco.Children.Add(new TextBlock { Text = "Seu personagem em três passos", Style = Campos.Estilo("TituloDoCartao"), Margin = new(0, 0, 0, 8) });
-        foreach (var t in (string[])["1. Escolha uma imagem PNG calada e uma falando.", "2. Ligue o microfone na tela Início, ou toque em Simular fala.", "3. No OBS, use a fonte “Personagem do VozCore”."])
+        foreach (var t in (string[])["1. Escolha uma imagem PNG calada e uma falando.", "2. Fale: o microfone liga sozinho nesta tela. Na aba Palavras, escolha o que faz o rosto mudar.", "3. No OBS, use a fonte “Personagem do VozCore”."])
             comeco.Children.Add(new TextBlock { Text = t, Margin = new(0, 0, 0, 4) });
         var botoes = new WrapPanel { Margin = new(0, 12, 0, 0) };
         botoes.Children.Add(Botao("Usar minhas imagens", Novo, true));
@@ -82,11 +82,19 @@ internal sealed class AbaPersonagem : Grid, IAba
         comeco.Children.Add(botoes);
         _comeco = comeco;
 
-        var espacos = new WrapPanel();
+        WrapPanel espacos = new(), bocas = new();
         Espaco E(string nome, string dica, Func<Camada, string?> ler, Func<Camada, string?, Camada> mudar)
         {
             var e = new Espaco(b, nome, dica, p => ler(p.Camadas[0]), (p, v) => p with { Camadas = p.Camadas.SetItem(0, mudar(p.Camadas[0], v)) });
             espacos.Children.Add(e);
+            return e;
+        }
+        // As cinco vogais mudam mais o rosto. As outras ficam na aba Boca.
+        Espaco Som(Visema v, string nome, string dica)
+        {
+            var e = new Espaco(b, nome, dica, p => p.Camadas[0].Boca.GetValueOrDefault(v),
+                (p, a) => p with { Camadas = p.Camadas.SetItem(0, p.Camadas[0] with { Boca = a is null ? p.Camadas[0].Boca.Remove(v) : p.Camadas[0].Boca.SetItem(v, a) }) });
+            bocas.Children.Add(e);
             return e;
         }
         Espaco[] todos =
@@ -94,6 +102,11 @@ internal sealed class AbaPersonagem : Grid, IAba
             E("Calado", "O que aparece no silêncio. Aceita várias imagens em sequência.", c => c.Silencio, (c, v) => c with { Silencio = v }),
             E("Falando", "O que aparece quando você fala.", c => c.Fala, (c, v) => c with { Fala = v }),
             E("Piscando", "Opcional. Aparece por um instante, de tempos em tempos.", c => c.Piscada, (c, v) => c with { Piscada = v }),
+            Som(Visema.A, "Som A", "A boca bem aberta, como em casa."),
+            Som(Visema.E, "Som E", "A boca meio aberta, como em mesa."),
+            Som(Visema.I, "Som I", "A boca esticada, como em vida."),
+            Som(Visema.O, "Som O", "A boca redonda, como em bola."),
+            Som(Visema.U, "Som U", "A boca pequena e em bico, como em uva."),
         ];
         var simples = new StackPanel
         {
@@ -101,7 +114,9 @@ internal sealed class AbaPersonagem : Grid, IAba
             {
                 new TextBlock { Text = "Imagens principais", Style = Campos.Estilo("TituloDoCartao"), Margin = new(0, 16, 0, 6) },
                 new TextBlock { Text = "Arraste um PNG para cada lugar, ou toque para escolher.", Style = Campos.Estilo("Fraco"), Margin = new(0, 0, 0, 6) }, espacos,
-                new WrapPanel { Children = { Botao("Bocas para cada som", () => abrirAba("Boca")), Botao("Expressões", () => abrirAba("Expressões")), Botao("Movimentos", () => abrirAba("Camadas")) } },
+                new TextBlock { Text = "Uma boca para cada som", Style = Campos.Estilo("TituloDoCartao"), Margin = new(0, 10, 0, 6) },
+                new TextBlock { Text = "Opcional. Ponha a imagem do personagem falando cada vogal, e a boca troca sozinha com a sua voz. Um som vazio usa o mais parecido. O rosto feliz ou triste vai em Expressões.", Style = Campos.Estilo("Fraco"), Margin = new(0, 0, 0, 6) }, bocas,
+                new WrapPanel { Children = { Botao("Mais formas de boca", () => abrirAba("Boca")), Botao("Expressões", () => abrirAba("Expressões")), Botao("Movimentos", () => abrirAba("Camadas")) } },
             },
         };
         var camadas = new StackPanel
@@ -122,8 +137,8 @@ internal sealed class AbaPersonagem : Grid, IAba
             .Junto(camadas, () => camadas.Visibility = b.Oficina.Atual!.EmCamadas ? Visibility.Visible : Visibility.Collapsed)
             .Titulo("Tamanho da tela do personagem")
             .Nota("O tamanho que vai para o OBS fica na aba Saída.")
-            .Numero("Largura", 64, 2048, "px", p => p.Largura, (p, v) => p with { Largura = (int)v }, passo: 2)
-            .Numero("Altura", 64, 2048, "px", p => p.Altura, (p, v) => p with { Altura = (int)v }, passo: 2)
+            .Numero("Largura", 64, 2048, "px", p => p.Largura, (p, v) => p with { Largura = (int)v }, passo: 2).Dica("Espaço em que as imagens são montadas.")
+            .Numero("Altura", 64, 2048, "px", p => p.Altura, (p, v) => p with { Altura = (int)v }, passo: 2).Dica("Aumente se a imagem estiver cortada em cima ou embaixo.")
             .Botoes(("Igual à maior imagem", () => b.Oficina.Mudar(p => p.Imagens.IsEmpty ? p : (p with { Largura = p.Imagens.Max(i => i.Largura), Altura = p.Imagens.Max(i => i.Altura) }).Corrigido())));
     }
 
@@ -348,13 +363,19 @@ internal sealed class AbaSaida : AbaDeCampos, IAba
 {
     private readonly Bancada _b;
     private readonly Action<string> _abrirTela;
-    private readonly TextBlock _detalhe = new() { Style = Campos.Estilo("Fraco"), Margin = new(0, 0, 0, 6) }, _obs = new() { Margin = new(0, 0, 0, 6) };
+    private readonly TextBlock _detalhe = new() { Style = Campos.Estilo("Fraco"), Margin = new(0, 0, 0, 6) }, _obs = new() { Margin = new(0, 0, 0, 6) }, _estadoDoPlugin = new() { Margin = new(0, 0, 0, 6) };
+    private readonly Button _instalar = new() { HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 0, 0, 8) };
     private Campos<OpcoesDoPersonagem>? _campos;
     private Qualidade? _forma;
 
     public AbaSaida(Bancada b, Action<string> abrirTela)
     {
         (_b, _abrirTela) = (b, abrirTela);
+        _instalar.Click += (_, _) =>
+        {
+            b.Contexto.InstalarPlugin(b.Janela);
+            Passar();
+        };
         b.Contexto.ConfiguracaoMudou += Atualizar;
     }
 
@@ -375,32 +396,44 @@ internal sealed class AbaSaida : AbaDeCampos, IAba
 
     public void Passar()
     {
+        var obs = ObsInstalado.Achar();
+        var plugin = _b.Contexto.EstadoDoPlugin();
+        _estadoDoPlugin.Text = obs is null ? "Não encontrei o OBS Studio neste computador." : !_b.Contexto.TemPlugin ? "Esta cópia do VozCore veio sem o plugin do OBS." : plugin switch
+        {
+            EstadoDoPlugin.Instalado => "O plugin do OBS está instalado e é desta versão.",
+            EstadoDoPlugin.Desatualizado => "O plugin do OBS é de outra versão do VozCore, e o personagem pode não aparecer. Feche o OBS e toque em Atualizar.",
+            _ => "Falta instalar o plugin do OBS. Feche o OBS e toque em Instalar.",
+        };
+        _instalar.Content = plugin == EstadoDoPlugin.Desatualizado ? "Atualizar o plugin do OBS" : "Instalar o plugin do OBS";
+        _instalar.Visibility = obs is null || !_b.Contexto.TemPlugin || plugin == EstadoDoPlugin.Instalado ? Visibility.Collapsed : Visibility.Visible;
         var s = _b.Oficina.Modulo.Saida();
         _obs.Text = !Opcoes.NoObs ? "Desligado."
             : s.OutroVozCore ? "Outro VozCore aberto já está enviando o personagem dele."
             : !s.Ligada ? "O Windows não deixou criar o envio. Vou tentar de novo."
             : s.Recebendo ? $"O OBS está mostrando o personagem, {(s.Meio == MeioDaSaida.Placa ? "direto pela placa de vídeo" : "pela memória")}."
-            : "Pronto. No OBS, adicione a fonte “Personagem do VozCore” a uma cena.";
+            : obs is null ? "" : "Pronto. No OBS, em Fontes, toque no sinal de mais e escolha “Personagem do VozCore”.";
+        _obs.Visibility = _obs.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private Campos<OpcoesDoPersonagem> Montar()
     {
         var c = new Campos<OpcoesDoPersonagem>(() => Opcoes, (f, _) => _b.Tentar(() => _b.Contexto.Mudar(_b.Contexto.Configuracao with { Personagem = f(Opcoes) })));
-        foreach (var t in (TextBlock[])[_detalhe, _obs]) (t.Parent as Panel)?.Children.Remove(t);
+        foreach (var t in (FrameworkElement[])[_detalhe, _obs, _estadoDoPlugin, _instalar]) (t.Parent as Panel)?.Children.Remove(t);
         c.Titulo("Qualidade").Escolha("Modo", o => o.Qualidade, (o, v) => o with { Qualidade = v }, "Econômico", "Equilibrado", "Qualidade máxima", "Personalizado").Por(_detalhe)
             .Nota("O Equilibrado é o indicado para notebooks. Se o vídeo engasgar com o OBS aberto, use o Econômico.");
         if (_forma == Qualidade.Personalizada)
-            c.Numero("Maior lado", 128, 2048, "px", o => o.Lado, (o, v) => o with { Lado = Math.Clamp((int)v, 128, 4096) }, passo: 2)
-                .Escolha("Por segundo", _ => [new("15", "15"), new("30", "30"), new("60", "60")], o => $"{o.PorSegundo}", (o, v) => o with { PorSegundo = int.Parse(v!, CultureInfo.InvariantCulture) });
+            c.Numero("Maior lado", 128, 2048, "px", o => o.Lado, (o, v) => o with { Lado = Math.Clamp((int)v, 128, 4096) }, passo: 2).Dica("Mais pontos ficam mais nítidos e gastam mais.")
+                .Escolha("Por segundo", _ => [new("15", "15"), new("30", "30"), new("60", "60")], o => $"{o.PorSegundo}", (o, v) => o with { PorSegundo = int.Parse(v!, CultureInfo.InvariantCulture) }).Dica("Mais desenhos ficam mais suaves e gastam mais.");
         return c.Chave("Desenhar com a placa de vídeo", o => o.UsarPlaca, (o, v) => o with { UsarPlaca = v })
             .Nota("Se a placa falhar, o VozCore passa sozinho para o processador.")
             .Titulo("OBS")
-            .Chave("Enviar o personagem ao OBS", o => o.NoObs, (o, v) => o with { NoObs = v })
-            .Por(_obs)
+            .Chave("Enviar o personagem ao OBS", o => o.NoObs, (o, v) => o with { NoObs = v }).Dica("Desligado, o OBS não mostra o personagem.")
+            .Por(_estadoDoPlugin).Por(_instalar).Por(_obs)
             .Nota("A boca aparece cerca de 0,1 s depois da voz. Para acertar no OBS, abra Editar, Propriedades de áudio avançadas, e ponha 100 ms de atraso no microfone.")
             .Botoes(("Abrir a Integração OBS", () => _abrirTela("Integração OBS")))
             .Titulo("Áudio")
             .Nota("O personagem ouve o mesmo microfone do VozCore.")
+            .Chave("Ligar o microfone sozinho nesta tela", o => o.LigarMicrofone, (o, v) => o with { LigarMicrofone = v }).Dica("Desligado, use o botão Ligar o microfone, embaixo do personagem.")
             .Botoes(("Escolher o microfone", () => _abrirTela("Configurações")));
     }
 }

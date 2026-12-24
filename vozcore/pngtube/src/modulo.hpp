@@ -41,6 +41,7 @@ public:
     void pausar(bool pausar);
     void executar(std::uint32_t comando);
     void ativar(std::uint32_t expressao);
+    void segurar(std::int32_t expressao);
     void cancelar(std::int32_t expressao);
     void pedir_previa(std::uint32_t largura, std::uint32_t altura);
     void definir_saida(std::string nome); // vazio desliga
@@ -54,7 +55,7 @@ private:
     };
 
     struct Pedido {
-        enum { executar, ativar, cancelar, pausar } tipo;
+        enum { executar, ativar, cancelar, segurar, pausar } tipo;
         std::int32_t valor;
     };
     // Um personagem com as imagens dele, pronto para trocar de uma vez.

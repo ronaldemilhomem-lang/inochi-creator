@@ -17,6 +17,11 @@ public sealed record OpcoesDoPersonagem
     /// <summary>Entrega o personagem à fonte do OBS.</summary>
     public bool NoObs { get; init; } = true;
 
+    /// <summary>A tela do PNGTube liga o microfone sozinha, a menos que a pessoa o tenha desligado.</summary>
+    public bool LigarMicrofone { get; init; } = true;
+    /// <summary>Mostra todas as abas do editor, e não só as que quase todo mundo usa.</summary>
+    public bool Avancado { get; init; }
+
     /// <summary>O que cada qualidade quer dizer.</summary>
     public (int Lado, int PorSegundo, int MemoriaMb) Valores => Qualidade switch
     {

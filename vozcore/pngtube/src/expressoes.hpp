@@ -24,6 +24,7 @@ struct Ativa {
     std::uint64_t ate = 0;     // 0 fica até ser cancelada
     std::uint64_t saindo = 0;  // quando começou a sair; 0 se está valendo
     std::uint64_t ordem = 0;
+    bool segurada = false;     // a pessoa está vendo: fica na frente e não tem duração
     std::vector<Andamento> movimentos;
 };
 
@@ -31,6 +32,7 @@ struct Ativa {
 // medidas: "volume acima de -10 dB" não quer dizer que a pessoa está com raiva.
 class Expressoes {
 public:
+    // As que estavam valendo continuam se as listas têm o mesmo tamanho, como ao editar.
     void trocar_cena(std::shared_ptr<const Cena> cena);
 
     void palavra(std::uint32_t numero, float confianca, bool sozinha, std::uint64_t agora);
@@ -39,6 +41,7 @@ public:
 
     void executar(std::size_t comando, std::uint64_t agora); // sem conferir confiança nem intervalo
     void ativar(int expressao, std::uint64_t agora);
+    void segurar(int expressao, std::uint64_t agora); // fora da lista, só solta
     void cancelar(int expressao, std::uint64_t agora);
     void cancelar_tudo(std::uint64_t agora);
 
@@ -55,6 +58,8 @@ public:
     int ultimo_comando = -1;
 
 private:
+    bool na_frente(const Ativa& a, const Ativa& b) const noexcept;
+
     struct Vigia {
         std::size_t passo = 0;     // quantas palavras do comando já foram ditas
         std::uint64_t ultima = 0;  // quando foi a última

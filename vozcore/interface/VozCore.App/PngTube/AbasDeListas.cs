@@ -51,15 +51,15 @@ internal sealed class AbaImagens : EditorDeLista<ImagemPng>
                 Escala = Math.Min((float)p.Largura / i.Largura, (float)p.Altura / i.Altura), X = 0, Y = 0, Rotacao = 0,
             }))), ("Tamanho original", () => B.Oficina.Mudar(p => Mudar(p, id, i => i with { Escala = 1, X = 0, Y = 0, Rotacao = 0 }))))
             .Titulo("Lugar")
-            .Escolha("Na horizontal", _ => [new("0", "Esquerda"), new("0,5", "Centro"), new("1", "Direita")], p => Lado(I(p).AlinharX), (p, v) => Mudar(p, id, i => i with { AlinharX = Lado(v) }))
-            .Escolha("Na vertical", _ => [new("0", "Em cima"), new("0,5", "Centro"), new("1", "Embaixo")], p => Lado(I(p).AlinharY), (p, v) => Mudar(p, id, i => i with { AlinharY = Lado(v) }))
-            .Numero("Mover para o lado", -1000, 1000, "px", p => I(p).X, (p, v) => Mudar(p, id, i => i with { X = v }))
-            .Numero("Mover para baixo", -1000, 1000, "px", p => I(p).Y, (p, v) => Mudar(p, id, i => i with { Y = v }))
-            .Numero("Tamanho", 5, 300, "%", p => I(p).Escala, (p, v) => Mudar(p, id, i => i with { Escala = v }), 100)
-            .Numero("Girar", -180, 180, "°", p => I(p).Rotacao, (p, v) => Mudar(p, id, i => i with { Rotacao = v }))
-            .Chave("Espelhar", p => I(p).Espelhar, (p, v) => Mudar(p, id, i => i with { Espelhar = v }))
+            .Escolha("Na horizontal", _ => [new("0", "Esquerda"), new("0,5", "Centro"), new("1", "Direita")], p => Lado(I(p).AlinharX), (p, v) => Mudar(p, id, i => i with { AlinharX = Lado(v) })).Dica("De que lado da tela a imagem encosta.")
+            .Escolha("Na vertical", _ => [new("0", "Em cima"), new("0,5", "Centro"), new("1", "Embaixo")], p => Lado(I(p).AlinharY), (p, v) => Mudar(p, id, i => i with { AlinharY = Lado(v) })).Dica("Em que altura da tela a imagem encosta.")
+            .Numero("Mover para o lado", -1000, 1000, "px", p => I(p).X, (p, v) => Mudar(p, id, i => i with { X = v })).Dica("Positivo vai para a direita, negativo para a esquerda.")
+            .Numero("Mover para baixo", -1000, 1000, "px", p => I(p).Y, (p, v) => Mudar(p, id, i => i with { Y = v })).Dica("Positivo desce, negativo sobe.")
+            .Numero("Tamanho", 5, 300, "%", p => I(p).Escala, (p, v) => Mudar(p, id, i => i with { Escala = v }), 100).Dica("100% é o tamanho do arquivo.")
+            .Numero("Girar", -180, 180, "°", p => I(p).Rotacao, (p, v) => Mudar(p, id, i => i with { Rotacao = v })).Dica("Positivo gira para a direita.")
+            .Chave("Espelhar", p => I(p).Espelhar, (p, v) => Mudar(p, id, i => i with { Espelhar = v })).Dica("Troca a esquerda pela direita.")
             .Titulo("Tirar uma cor do fundo")
-            .Escolha("Tirar cor", p => Cores(I(p).TirarCor), p => I(p).TirarCor, (p, v) => Mudar(p, id, i => i with { TirarCor = v ?? "" }))
+            .Escolha("Tirar cor", p => Cores(I(p).TirarCor), p => I(p).TirarCor, (p, v) => Mudar(p, id, i => i with { TirarCor = v ?? "" })).Dica("A cor que fica transparente. Serve para fundo liso.")
             .Numero("Tolerância", 0, 100, "%", p => I(p).Tolerancia, (p, v) => Mudar(p, id, i => i with { Tolerancia = v }), 100, dica: "Quanto uma cor pode ser diferente e ainda sair.");
     }
 
@@ -103,14 +103,14 @@ internal sealed class AbaAnimacoes : EditorDeLista<Animacao>
                 _ = B.Importar(arquivos, (p, novas) => Mudar(p with { Imagens = p.Imagens.AddRange(novas) }, id, a => a with { Imagens = a.Imagens.AddRange(novas.Select(n => n.Id)) }));
         }), ("Inverter a ordem", () => B.Oficina.Mudar(p => Mudar(p, id, a => a with { Imagens = [.. a.Imagens.Reverse()] }))))
             .Escolha("Pôr imagem", p => [new("", "Escolha uma já importada"), .. p.Imagens.Select(i => new Opcao(i.Id, i.Nome))], _ => "",
-                (p, v) => v is { Length: > 0 } ? Mudar(p, id, a => a with { Imagens = a.Imagens.Add(v) }) : p)
+                (p, v) => v is { Length: > 0 } ? Mudar(p, id, a => a with { Imagens = a.Imagens.Add(v) }) : p).Dica("Entra no fim da sequência.")
             .Titulo("Ritmo")
             .Numero("Velocidade", 1, 30, "/s", p => A(p).PorSegundo, (p, v) => Mudar(p, id, a => a with { PorSegundo = v }), passo: 0.5, dica: "Imagens por segundo.")
-            .Escolha("Repetição", p => A(p).Repeticao, (p, v) => Mudar(p, id, a => a with { Repeticao = v }), Nomes.Repeticoes)
+            .Escolha("Repetição", p => A(p).Repeticao, (p, v) => Mudar(p, id, a => a with { Repeticao = v }), Nomes.Repeticoes).Dica("O que acontece depois da última imagem.")
             .Numero("Voz na rapidez", 0, 100, "%", p => A(p).VozNaVelocidade, (p, v) => Mudar(p, id, a => a with { VozNaVelocidade = v }), 100, dica: "Quanto a voz mais alta acelera a animação.")
             .Titulo("Entrada")
             .Numero("Dissolver em", 0, 1000, "ms", p => A(p).TransicaoMs, (p, v) => Mudar(p, id, a => a with { TransicaoMs = v }), passo: 10, dica: "Mistura com a imagem anterior ao começar.")
-            .Escolha("Curva", p => A(p).Curva, (p, v) => Mudar(p, id, a => a with { Curva = v }), Nomes.Curvas);
+            .Escolha("Curva", p => A(p).Curva, (p, v) => Mudar(p, id, a => a with { Curva = v }), Nomes.Curvas).Dica("O jeito da mistura: constante, ou mais rápida no começo ou no fim.");
     }
 
     private Border Quadro(Personagem p, string id, int i, ImmutableArray<string> imagens)
@@ -205,27 +205,27 @@ internal sealed class AbaCamadas : EditorDeLista<Camada>
         ];
         c.Titulo("Camada")
             .Texto("Nome", p => C(p).Nome, (p, v) => Mudar(p, id, x => x with { Nome = v }))
-            .Escolha("Tipo", p => C(p).Tipo, (p, v) => Mudar(p, id, x => x with { Tipo = v }), Nomes.Camadas)
-            .Chave("Aparece", p => C(p).Visivel, (p, v) => Mudar(p, id, x => x with { Visivel = v }))
+            .Escolha("Tipo", p => C(p).Tipo, (p, v) => Mudar(p, id, x => x with { Tipo = v }), Nomes.Camadas).Dica("Ajuda a organizar. Não muda o desenho.")
+            .Chave("Aparece", p => C(p).Visivel, (p, v) => Mudar(p, id, x => x with { Visivel = v })).Dica("Desligada, a camada some, mas continua guardada.")
             .Titulo("Imagens").Junto(espacos, () => { foreach (var e in todos) e.Atualizar(); })
             .Nota("As formas da boca desta camada ficam na aba Boca.")
             .Numero("Pisca a cada", 0.2, 20, "s", p => C(p).PiscadaDeMs, (p, v) => Mudar(p, id, x => x with { PiscadaDeMs = v, PiscadaAteMs = Math.Max(v, x.PiscadaAteMs) }), 0.001, 0.1, "O menor tempo entre duas piscadas.")
             .Numero("Até no máximo", 0.2, 20, "s", p => C(p).PiscadaAteMs, (p, v) => Mudar(p, id, x => x with { PiscadaAteMs = v, PiscadaDeMs = Math.Min(v, x.PiscadaDeMs) }), 0.001, 0.1, "O maior tempo entre duas piscadas.")
             .Titulo("Lugar")
-            .Numero("Mover para o lado", -1000, 1000, "px", p => C(p).X, (p, v) => Mudar(p, id, x => x with { X = v }))
-            .Numero("Mover para baixo", -1000, 1000, "px", p => C(p).Y, (p, v) => Mudar(p, id, x => x with { Y = v }))
-            .Numero("Tamanho", 5, 300, "%", p => C(p).Escala, (p, v) => Mudar(p, id, x => x with { Escala = v }), 100)
-            .Numero("Girar", -180, 180, "°", p => C(p).Rotacao, (p, v) => Mudar(p, id, x => x with { Rotacao = v }))
-            .Numero("Opacidade", 0, 100, "%", p => C(p).Opacidade, (p, v) => Mudar(p, id, x => x with { Opacidade = v }), 100)
+            .Numero("Mover para o lado", -1000, 1000, "px", p => C(p).X, (p, v) => Mudar(p, id, x => x with { X = v })).Dica("Positivo vai para a direita, negativo para a esquerda.")
+            .Numero("Mover para baixo", -1000, 1000, "px", p => C(p).Y, (p, v) => Mudar(p, id, x => x with { Y = v })).Dica("Positivo desce, negativo sobe.")
+            .Numero("Tamanho", 5, 300, "%", p => C(p).Escala, (p, v) => Mudar(p, id, x => x with { Escala = v }), 100).Dica("100% é o tamanho do arquivo.")
+            .Numero("Girar", -180, 180, "°", p => C(p).Rotacao, (p, v) => Mudar(p, id, x => x with { Rotacao = v })).Dica("Positivo gira para a direita.")
+            .Numero("Opacidade", 0, 100, "%", p => C(p).Opacidade, (p, v) => Mudar(p, id, x => x with { Opacidade = v }), 100).Dica("Menos de 100% deixa a camada transparente.")
             .Titulo("Ponto em volta do qual gira")
             .Numero("Horizontal", 0, 100, "%", p => C(p).OrigemX, (p, v) => Mudar(p, id, x => x with { OrigemX = v }), 100, dica: "0 é a esquerda da tela do personagem, 100 é a direita.")
             .Numero("Vertical", 0, 100, "%", p => C(p).OrigemY, (p, v) => Mudar(p, id, x => x with { OrigemY = v }), 100, dica: "0 é o alto da tela do personagem, 100 é embaixo.")
             .Titulo("Ligação com outras camadas")
-            .Escolha("Dentro de", p => Outras(p, "Nenhuma"), p => C(p).Pai, (p, v) => Mudar(p, id, x => x with { Pai = v }).Corrigido())
-            .Escolha("Só aparece sobre", p => Outras(p, "Toda a tela"), p => C(p).Mascara, (p, v) => Mudar(p, id, x => x with { Mascara = v }))
-            .Escolha("Acompanha", p => Outras(p, "Nenhuma"), p => C(p).Vinculo, (p, v) => Mudar(p, id, x => x with { Vinculo = v }))
+            .Escolha("Dentro de", p => Outras(p, "Nenhuma"), p => C(p).Pai, (p, v) => Mudar(p, id, x => x with { Pai = v }).Corrigido()).Dica("Esta camada acompanha tudo o que a outra faz.")
+            .Escolha("Só aparece sobre", p => Outras(p, "Toda a tela"), p => C(p).Mascara, (p, v) => Mudar(p, id, x => x with { Mascara = v })).Dica("Esconde o que sai de cima da outra, como a pupila fora do olho.")
+            .Escolha("Acompanha", p => Outras(p, "Nenhuma"), p => C(p).Vinculo, (p, v) => Mudar(p, id, x => x with { Vinculo = v })).Dica("Repete o movimento de outra camada. Bom para cabelo e brincos.")
             .Numero("Força", -200, 200, "%", p => C(p).ForcaDoVinculo, (p, v) => Mudar(p, id, x => x with { ForcaDoVinculo = v }), 100, dica: "Quanto do movimento da outra camada esta repete. Negativo vai ao contrário.")
-            .Numero("Atraso", 0, 1000, "ms", p => C(p).AtrasoDoVinculoMs, (p, v) => Mudar(p, id, x => x with { AtrasoDoVinculoMs = v }), passo: 10)
+            .Numero("Atraso", 0, 1000, "ms", p => C(p).AtrasoDoVinculoMs, (p, v) => Mudar(p, id, x => x with { AtrasoDoVinculoMs = v }), passo: 10).Dica("Quanto tempo depois ela repete o movimento.")
             .ComMovimentos(p => C(p).Movimentos, (p, v) => Mudar(p, id, x => x with { Movimentos = v }), B);
     }
 }
@@ -255,20 +255,21 @@ internal sealed class AbaExpressoes : EditorDeLista<Expressao>
         var atual = B.Oficina.Atual!;
         c.Titulo("Expressão")
             .Texto("Nome", p => E(p).Nome, (p, v) => Mudar(p, id, e => e with { Nome = v }))
-            .Botoes(("Testar", () => B.Tentar(() => B.Oficina.Modulo.Ativar(id))), ("Parar", () => B.Tentar(() => B.Oficina.Modulo.Cancelar(id))))
+            .Botoes(("Testar", () => B.Tentar(() => B.Oficina.Testar(id))), ("Parar", () => B.Tentar(() => B.Oficina.Testar(null))))
+            .Nota("No teste, ela fica até você tocar em Parar, mesmo falando. Na hora de usar, vale a duração.")
             .Numero("Duração", 0, 30, "s", p => E(p).DuracaoMs, (p, v) => Mudar(p, id, e => e with { DuracaoMs = v }), 0.001, 0.1, "Zero fica até um comando desligar.")
             .Numero("Prioridade", -10, 10, "", p => E(p).Prioridade, (p, v) => Mudar(p, id, e => e with { Prioridade = (int)v }), dica: "Quando duas mexem no mesmo lugar, vale a maior.")
             .Titulo("Entrada e saída")
-            .Escolha("Entrada", p => E(p).Entrada, (p, v) => Mudar(p, id, e => e with { Entrada = v }), Nomes.Efeitos)
-            .Numero("Entra em", 0, 2000, "ms", p => E(p).EntradaMs, (p, v) => Mudar(p, id, e => e with { EntradaMs = v }), passo: 10)
-            .Escolha("Saída", p => E(p).Saida, (p, v) => Mudar(p, id, e => e with { Saida = v }), Nomes.Efeitos)
-            .Numero("Sai em", 0, 2000, "ms", p => E(p).SaidaMs, (p, v) => Mudar(p, id, e => e with { SaidaMs = v }), passo: 10);
+            .Escolha("Entrada", p => E(p).Entrada, (p, v) => Mudar(p, id, e => e with { Entrada = v }), Nomes.Efeitos).Dica("Como o rosto aparece.")
+            .Numero("Entra em", 0, 2000, "ms", p => E(p).EntradaMs, (p, v) => Mudar(p, id, e => e with { EntradaMs = v }), passo: 10).Dica("Quanto tempo leva para aparecer.")
+            .Escolha("Saída", p => E(p).Saida, (p, v) => Mudar(p, id, e => e with { Saida = v }), Nomes.Efeitos).Dica("Como o rosto vai embora.")
+            .Numero("Sai em", 0, 2000, "ms", p => E(p).SaidaMs, (p, v) => Mudar(p, id, e => e with { SaidaMs = v }), passo: 10).Dica("Quanto tempo leva para sumir.");
         c.Titulo(atual.EmCamadas ? "Imagens em cada camada" : "Imagens");
         foreach (var camada in atual.Camadas) Camada(c, id, camada.Id, atual.EmCamadas ? camada.Nome : "Durante a expressão", E(atual).Trocas.Any(t => t.Camada == camada.Id));
         c.Titulo("Cor por cima")
             .Escolha("Cor", p => [new("", "Nenhuma"), new("#FF2030", "Vermelho"), new("#3060FF", "Azul"), new("#30D060", "Verde"), new("#FFD030", "Amarelo"), new("#A040FF", "Roxo"), new("#000000", "Escuro"),
-                .. OutraCor(E(p).Cor)], p => E(p).Cor, (p, v) => Mudar(p, id, e => e with { Cor = v ?? "" }))
-            .Numero("Força", 0, 100, "%", p => E(p).ForcaDaCor, (p, v) => Mudar(p, id, e => e with { ForcaDaCor = v }), 100);
+                .. OutraCor(E(p).Cor)], p => E(p).Cor, (p, v) => Mudar(p, id, e => e with { Cor = v ?? "" })).Dica("Tinge o personagem durante a expressão.")
+            .Numero("Força", 0, 100, "%", p => E(p).ForcaDaCor, (p, v) => Mudar(p, id, e => e with { ForcaDaCor = v }), 100, dica: "Quanto da cor aparece.");
         // Os movimentos de uma expressão valem para a camada de baixo, que leva o resto junto,
         // ou para cada camada quando a pessoa escolhe.
         foreach (var camada in atual.Camadas.Where(x => !atual.EmCamadas || x.Pai is null || E(atual).Movimentos.Any(m => m.Camada == x.Id)))
@@ -298,7 +299,7 @@ internal sealed class AbaExpressoes : EditorDeLista<Expressao>
         foreach (var e in espacos) fila.Children.Add(e);
         c.Junto(fila, () => { foreach (var e in espacos) e.Atualizar(); })
             .Aviso(p => T(p) is { Silencio: null, Fala: null } ? $"Sem imagem, a expressão esconde {(p.EmCamadas ? "esta camada" : "o personagem")}." : "")
-            .Chave("Manter a boca acompanhando a fala", p => T(p)?.ManterBoca == true, (p, v) => Com(p, t => t with { ManterBoca = v }));
+            .Chave("Manter a boca acompanhando a fala", p => T(p)?.ManterBoca == true, (p, v) => Com(p, t => t with { ManterBoca = v })).Dica("A boca continua fazendo A, E e O durante esta expressão.");
     }
 }
 
@@ -360,10 +361,15 @@ internal sealed class AbaComandos : EditorDeLista<Comando>
         var atual = C(B.Oficina.Atual!);
         c.Titulo("Comando")
             .Texto("Nome", p => C(p).Nome, (p, v) => Mudar(p, id, x => x with { Nome = v }))
-            .Chave("Ligado", p => C(p).Ligado, (p, v) => Mudar(p, id, x => x with { Ligado = v }))
-            .Botoes(("Testar", () => B.Tentar(() => B.Oficina.Modulo.Executar(id))), ("Parar tudo", () => B.Tentar(() => B.Oficina.Modulo.Cancelar())))
+            .Chave("Ligado", p => C(p).Ligado, (p, v) => Mudar(p, id, x => x with { Ligado = v })).Dica("Desligado, o comando fica guardado e não faz nada.")
+            .Botoes(("Testar", () => B.Tentar(() => B.Oficina.Modulo.Executar(id))), ("Parar tudo", () => B.Tentar(() =>
+            {
+                B.Oficina.Testar(null);
+                B.Oficina.Modulo.Cancelar();
+            })))
+            .Nota("O teste acontece como na hora de usar: a expressão aparece pela duração dela e sai.")
             .Titulo("Quando")
-            .Escolha("Começa com", p => C(p).Gatilho, (p, v) => Mudar(p, id, x => x with { Gatilho = v, Limite = v switch { Gatilho.Volume => -15, Gatilho.Frequencia => 250, Gatilho.Entonacao => 3, _ => 0 } }), Nomes.Gatilhos);
+            .Escolha("Começa com", p => C(p).Gatilho, (p, v) => Mudar(p, id, x => x with { Gatilho = v, Limite = v switch { Gatilho.Volume => -15, Gatilho.Frequencia => 250, Gatilho.Entonacao => 3, _ => 0 } }), Nomes.Gatilhos).Dica("O que faz o rosto mudar.");
         switch (atual.Gatilho)
         {
             case Gatilho.Palavra:
@@ -384,33 +390,33 @@ internal sealed class AbaComandos : EditorDeLista<Comando>
                         : Confusa(p, C(p)) is { } par ? $"“{par.Palavra}” soa parecido com “{par.Outra}”, de outro comando. Uma pode ser ouvida no lugar da outra."
                         : _todas.Count == 0 ? "O perfil de voz ainda não tem palavras. Cadastre na tela Vocabulário." : "")
                     .Botoes(("Abrir o vocabulário", () => _abrir("Vocabulário")))
-                    .Numero("Certeza mínima", 0, 100, "%", p => C(p).Confianca, (p, v) => Mudar(p, id, x => x with { Confianca = v }), 100, dica: "Suba se o comando disparar sem você ter dito a palavra. As que ficam abaixo da certeza mínima das Configurações nem chegam aqui.")
+                    .Numero("Certeza mínima", 0, 100, "%", p => C(p).Confianca, (p, v) => Mudar(p, id, x => x with { Confianca = v }), 100, dica: "Suba se o comando disparar sem você ter dito a palavra. No meio da conversa também vale a certeza mínima das Configurações; ditas sozinhas, bastam 50%.")
                     .Chave("Só quando dita sozinha", p => C(p).SoSozinha, (p, v) => Mudar(p, id, x => x with { SoSozinha = v })).Nota("Dita sozinha: com silêncio antes e depois. Evita que o comando dispare no meio da conversa.");
                 if (atual.Palavras.Length > 1)
                     c.Numero("Entre palavras", 0.2, 10, "s", p => C(p).JanelaMs, (p, v) => Mudar(p, id, x => x with { JanelaMs = v }), 0.001, 0.1, "O maior tempo entre uma palavra e a próxima.");
                 break;
             case Gatilho.Volume:
-                Lado("Mais alto que", "Mais baixo que").Numero("Volume", -60, 0, "dB", p => C(p).Limite, (p, v) => Mudar(p, id, x => x with { Limite = v }));
+                Lado("Mais alto que", "Mais baixo que").Numero("Volume", -60, 0, "dB", p => C(p).Limite, (p, v) => Mudar(p, id, x => x with { Limite = v })).Dica("Mais perto de zero é mais alto. Um grito passa de uns -15.");
                 Durante();
                 break;
             case Gatilho.Frequencia:
-                Lado("Mais agudo que", "Mais grave que").Numero("Tom", 60, 600, "Hz", p => C(p).Limite, (p, v) => Mudar(p, id, x => x with { Limite = v }));
+                Lado("Mais agudo que", "Mais grave que").Numero("Tom", 60, 600, "Hz", p => C(p).Limite, (p, v) => Mudar(p, id, x => x with { Limite = v })).Dica("Vozes graves ficam perto de 100, agudas perto de 250.");
                 Durante();
                 break;
             default:
-                c.Escolha("Entonação", _ => [new("3", "Subindo"), new("1", "Descendo"), new("2", "Estável")], p => $"{C(p).Limite:0}", (p, v) => Mudar(p, id, x => x with { Limite = float.Parse(v!, CultureInfo.InvariantCulture) }));
+                c.Escolha("Entonação", _ => [new("3", "Subindo"), new("1", "Descendo"), new("2", "Estável")], p => $"{C(p).Limite:0}", (p, v) => Mudar(p, id, x => x with { Limite = float.Parse(v!, CultureInfo.InvariantCulture) })).Dica("Para onde o tom da voz vai.");
                 Durante();
                 break;
         }
         c.Numero("Descanso", 0, 60, "s", p => C(p).IntervaloMs, (p, v) => Mudar(p, id, x => x with { IntervaloMs = v }), 0.001, 0.1, "O menor tempo entre duas vezes.");
         if (atual.Gatilho != Gatilho.Palavra) c.Nota("Volume, tom e entonação são medidas do som. Eles não dizem o que você está sentindo.");
-        c.Titulo("O que faz").Escolha("Ação", p => C(p).Acao, (p, v) => Mudar(p, id, x => x with { Acao = v }), Nomes.Acoes);
+        c.Titulo("O que faz").Escolha("Ação", p => C(p).Acao, (p, v) => Mudar(p, id, x => x with { Acao = v }), Nomes.Acoes).Dica("Ligar mostra a expressão. Desligar tira a que estiver na tela.");
         var expressoes = B.Oficina.Atual!.Expressoes;
         if (expressoes.IsEmpty) c.Nota("Crie primeiro uma expressão, na aba Expressões.");
         foreach (var e in expressoes)
             c.Chave(e.Nome, p => C(p).Expressoes.Contains(e.Id), (p, v) => Mudar(p, id, x => x with { Expressoes = v ? x.Expressoes.Add(e.Id) : x.Expressoes.Remove(e.Id) }));
 
-        Campos<Personagem> Lado(string acima, string abaixo) => c.Escolha("Condição", _ => [new("1", acima), new("0", abaixo)], p => C(p).Acima ? "1" : "0", (p, v) => Mudar(p, id, x => x with { Acima = v == "1" }));
-        void Durante() => c.Numero("Por pelo menos", 0, 5, "s", p => C(p).DuranteMs, (p, v) => Mudar(p, id, x => x with { DuranteMs = v }), 0.001, 0.05);
+        Campos<Personagem> Lado(string acima, string abaixo) => c.Escolha("Condição", _ => [new("1", acima), new("0", abaixo)], p => C(p).Acima ? "1" : "0", (p, v) => Mudar(p, id, x => x with { Acima = v == "1" })).Dica("De que lado do valor abaixo a voz precisa estar.");
+        void Durante() => c.Numero("Por pelo menos", 0, 5, "s", p => C(p).DuranteMs, (p, v) => Mudar(p, id, x => x with { DuranteMs = v }), 0.001, 0.05).Dica("Quanto a voz precisa ficar assim. Mais tempo dispara menos por engano.");
     }
 }

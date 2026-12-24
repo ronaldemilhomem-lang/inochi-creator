@@ -148,7 +148,7 @@ public partial class TelaInicio : UserControl, ITela
     {
         if (_contexto.Sessao.Ligada)
         {
-            _contexto.Sessao.Encerrar();
+            _contexto.Parar();
             return;
         }
         try
@@ -168,6 +168,6 @@ public partial class TelaInicio : UserControl, ITela
         if (_contexto.Sessao.Ligada) _contexto.Sessao.Pausar(!_pausado);
     }
 
-    private void AoParar(object sender, RoutedEventArgs e) => _contexto.Sessao.Encerrar();
+    private void AoParar(object sender, RoutedEventArgs e) => _contexto.Parar();
     private void AoAjustar(object sender, RoutedEventArgs e) => _abrir("Configurações");
 }

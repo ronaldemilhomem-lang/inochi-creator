@@ -51,7 +51,8 @@ void Animador::trocar_cena(std::shared_ptr<const Cena> cena) {
         const auto& c = cena_->camadas[i];
         auto& v = vidas_[i];
         v.movimentos.resize(c.movimentos.size());
-        v.dona = -1;
+        // A que continua valendo não entra de novo a cada mudança.
+        if (!parecida || v.dona != expressoes_.dona(static_cast<int>(i))) v.dona = -1;
         if (v.ate_piscar_ms <= 0) v.ate_piscar_ms = c.piscada_de_ms + acaso() * (c.piscada_ate_ms - c.piscada_de_ms);
     }
     boca_.configurar(cena_->boca);

@@ -54,7 +54,7 @@ public static class ComandosProntos
                 p = p with { Expressoes = p.Expressoes.Add(expressao) };
             }
             var nome = char.ToUpperInvariant(palavra[0]) + palavra[1..];
-            p = p with { Comandos = p.Comandos.Add(new Comando { Id = Personagem.NovoId(), Nome = nome, Palavras = [palavra], IntervaloMs = 3000, Expressoes = [expressao.Id] }) };
+            p = p with { Comandos = p.Comandos.Add(new Comando { Id = Personagem.NovoId(), Nome = nome, Palavras = [palavra], Confianca = Comando.ConfiancaFacil, IntervaloMs = 3000, Expressoes = [expressao.Id] }) };
         }
         return p;
     }

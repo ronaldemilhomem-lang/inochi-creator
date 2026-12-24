@@ -103,6 +103,8 @@ O motor já calculava, a cada 10 ms, a chance de cada som. A função nova só l
 - **Conflitos:** quando duas expressões mexem na mesma camada, vale a de maior prioridade e, no empate, a mais nova. A outra continua por baixo e volta se ainda tiver tempo.
 - **Só quando dita sozinha:** o motor já sabia se a palavra veio entre dois silêncios, e agora diz isso (ABI 8). O comando pode exigir.
 - **Palavras parecidas:** o editor compara os sons das palavras dos comandos e avisa, como "gato" e "pato".
+- **Palavra dita sozinha:** para o personagem, basta 50% de certeza. No histórico e no OBS continua valendo a certeza das Configurações, 70% no padrão. Com pessoas que o motor não conhecia e sem treino, isso subiu os acertos de 19,0% para 26,9%, e palavras de fora do vocabulário aceitas por engano foram de 0,4% para 1,1%.
+- **Teste de expressão:** a expressão em teste fica por cima das outras até a pessoa parar, mesmo falando ou editando (ABI 2 do módulo).
 - **Comandos prontos:** socorro, vitória, dormir, obrigado e triste, criados com um clique.
 
 **Medido em conversa de verdade** (`VozCore.ProvaDosComandos`): 213 frases de 25 pessoas do CETUC que o motor nunca ouviu, emendadas, 18,5 minutos. Sessenta comandos de uma palavra, só pela escrita, sem treino. Em 100 vezes uma dessas palavras foi dita.

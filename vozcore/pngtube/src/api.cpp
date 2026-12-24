@@ -96,6 +96,7 @@ vp_status vp_pausar(vp_modulo* modulo, uint32_t pausar) { FAZER(pausar(pausar !=
 vp_status vp_executar_comando(vp_modulo* modulo, uint32_t comando) { FAZER(executar(comando)); }
 vp_status vp_ativar_expressao(vp_modulo* modulo, uint32_t expressao) { FAZER(ativar(expressao)); }
 vp_status vp_cancelar_expressao(vp_modulo* modulo, int32_t expressao) { FAZER(cancelar(expressao)); }
+vp_status vp_segurar_expressao(vp_modulo* modulo, int32_t expressao) { FAZER(segurar(expressao)); }
 
 vp_status vp_pedir_previa(vp_modulo* modulo, uint32_t largura, uint32_t altura) {
     if (largura > 4096 || altura > 4096) return VP_ARGUMENTO_INVALIDO;

@@ -107,6 +107,8 @@ public partial class Aplicativo : Application
         try
         {
             Directory.CreateDirectory(pasta);
+            // Aqui a voz vem de uma gravação.
+            contexto.Mudar(contexto.Configuracao with { Personagem = contexto.Configuracao.Personagem with { LigarMicrofone = false } });
             var consumo = "Consumo: não medido";
             if (contexto.Banco.Perfis().Count == 0)
             {
@@ -188,8 +190,8 @@ public partial class Aplicativo : Application
     private static string LerPngTube(Contexto contexto, Painel? painel)
     {
         var v = contexto.PngTube.Oficina!.Modulo.Voz();
-        if (painel is not null && (v.Quadros != painel.Total || v.Palavras != painel.TotalDePalavras || v.Descartados != 0))
-            throw new InvalidOperationException($"O PNGTube recebeu {v.Quadros} de {painel.Total} quadros e {v.Palavras} de {painel.TotalDePalavras} palavras.");
+        if (painel is not null && (v.Quadros != painel.Total || v.Palavras != painel.TotalDePalavras + painel.TotalDeQuase || v.Descartados != 0))
+            throw new InvalidOperationException($"O PNGTube recebeu {v.Quadros} de {painel.Total} quadros e {v.Palavras} de {painel.TotalDePalavras + painel.TotalDeQuase} palavras.");
         return $"PNGTube: {v.Quadros} quadros, {v.Fonemas} fonemas e {v.Palavras} palavras recebidos, sem perdas; espera média de {v.EsperaMs:0.0} ms, maior de {v.MaiorEsperaMs:0.0} ms";
     }
 
@@ -204,7 +206,7 @@ public partial class Aplicativo : Application
             tela.Exemplo(camadas);
             await tela.Oficina.Carregado;
             if (tela.Oficina.Aviso is { } aviso) throw new InvalidOperationException(aviso);
-            if (camadas) tela.Oficina.Mudar(VozCore.PngTube.ComandosProntos.Acrescentar);
+            tela.Oficina.Mudar(VozCore.PngTube.ComandosProntos.Acrescentar);
             await tela.Oficina.Carregado;
             var antes = tela.Oficina.Modulo.Desenho();
             tela.Oficina.Simular(true);

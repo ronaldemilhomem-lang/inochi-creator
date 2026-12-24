@@ -1,6 +1,7 @@
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using System.Windows;
 using VozCore.Nucleo;
 
 namespace VozCore.App;
@@ -161,7 +162,93 @@ public sealed class Contexto : IDisposable
     }
 
     /// <summary>Liga o microfone escolhido.</summary>
-    public void Iniciar() => Sessao.Iniciar(Configuracao.Microfone);
+    public void Iniciar()
+    {
+        MicrofoneDispensado = false;
+        Sessao.Iniciar(Configuracao.Microfone);
+    }
+
+    /// <summary>A pessoa desligou o microfone: nada volta a ligá-lo sozinho até ela pedir.</summary>
+    public void Parar()
+    {
+        MicrofoneDispensado = true;
+        Sessao.Encerrar();
+    }
+
+    public bool MicrofoneDispensado { get; private set; }
+
+    /// <summary>
+    /// Liga o microfone se for preciso e grava uma amostra do item, contando o andamento em
+    /// <paramref name="dizer"/>, com a cor da frase.
+    /// </summary>
+    public async Task Gravar(Item item, CancellationToken cancelar, Action<string, string> dizer)
+    {
+        try
+        {
+            if (!Sessao.Ligada) Iniciar();
+            dizer("Ouvindo. Fale e espere um instante em silêncio.", "Texto");
+            var audio = await Sessao.Gravar(cancelar);
+            dizer("Conferindo a gravação.", "Texto");
+            var avaliacao = await Task.Run(() => Sessao.Adicionar(item, audio));
+            Array.Clear(audio);
+            if (avaliacao.Amostra is null)
+            {
+                dizer(Textos.Problema(avaliacao.Problemas), "Amarelo");
+                return;
+            }
+            await Atualizar(item);
+            if (avaliacao.Separada.Length == 0) dizer("Amostra guardada.", "Verde");
+            else dizer($"{avaliacao.Separada} Ela ficou fora do treino. Grave de novo ou, se estiver certa, clique em Usar na tela Treinamento.", "Amarelo");
+        }
+        catch (OperationCanceledException)
+        {
+            dizer("Gravação cancelada.", "Texto");
+        }
+        catch (Exception erro) when (erro is ErroDoMotorException or ErroDoBancoException or InvalidOperationException)
+        {
+            dizer(erro.Message, "Vermelho");
+        }
+    }
+
+    // --- O plugin do OBS ---
+
+    private readonly PluginDoObs _plugin = new(Path.Combine(AppContext.BaseDirectory, "obs", "vozcore-obs.dll"), PluginDoObs.PastaPadrao);
+    private (DateTime Quando, EstadoDoPlugin Estado) _lido;
+
+    /// <summary>Esta cópia do VozCore trouxe o plugin.</summary>
+    public bool TemPlugin => _plugin.Disponivel;
+
+    /// <summary>Comparar os arquivos custa uma leitura do disco; por isso o resultado vale por 2 s.</summary>
+    public EstadoDoPlugin EstadoDoPlugin()
+    {
+        if (DateTime.Now - _lido.Quando < TimeSpan.FromSeconds(2)) return _lido.Estado;
+        try
+        {
+            _lido = (DateTime.Now, ObsInstalado.Achar() is { } obs ? _plugin.Estado(obs.Versao) : Nucleo.EstadoDoPlugin.NaoInstalado);
+        }
+        catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
+        {
+            _lido.Quando = DateTime.Now; // alguém está trocando o arquivo agora
+        }
+        return _lido.Estado;
+    }
+
+    public void InstalarPlugin(Window? janela) => MexerNoPlugin(janela, "Não consegui instalar o plugin", () => _plugin.Instalar(ObsInstalado.Achar()!.Versao));
+    public void RemoverPlugin(Window? janela) => MexerNoPlugin(janela, "Não consegui remover o plugin", _plugin.Remover);
+
+    private void MexerNoPlugin(Window? janela, string titulo, Action fazer)
+    {
+        try
+        {
+            fazer();
+        }
+        catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
+        {
+            // Uma DLL em uso dá "acesso negado" ao ser trocada.
+            Dialogo.Avisar(janela, titulo, "Feche o OBS e tente de novo. Se continuar, abra o VozCore como administrador só para isto.");
+        }
+        _lido = default;
+    }
 
     public void Dispose()
     {

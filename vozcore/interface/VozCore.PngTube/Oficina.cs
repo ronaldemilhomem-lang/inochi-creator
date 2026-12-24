@@ -24,7 +24,8 @@ public sealed class Oficina : IDestino, IDisposable
     private (Personagem? P, bool Ha) _porCarregar;
     private Task _carregando = Task.CompletedTask;
     private Timer? _simulador;
-    private int _simulado;
+    private const int VozDeVerdade = 15; // quadros de 10 ms
+    private int _simulado, _vozSeguida;
 
     public Oficina(string pasta, OpcoesDoPersonagem opcoes)
     {
@@ -53,6 +54,8 @@ public sealed class Oficina : IDestino, IDisposable
     public bool PodeDesfazer => _antes.Count > 0;
     public bool PodeRefazer => _depois.Count > 0;
     public bool Simulando => _simulador is not null;
+    /// <summary>A expressão que a pessoa pediu para ver; ela fica até <see cref="Testar"/> com nulo.</summary>
+    public string? Testando { get; private set; }
     /// <summary>O que deu errado ao abrir, carregar ou salvar; nulo se está tudo bem.</summary>
     public string? Aviso { get; private set; }
     /// <summary>Há mudanças que ainda não chegaram ao disco.</summary>
@@ -65,7 +68,14 @@ public sealed class Oficina : IDestino, IDisposable
     string IDestino.Nome => "PNGTube";
     public void Publicar(Leitura leitura)
     {
-        if (Simulando && leitura.Quadros.Any(q => q.Voz)) Simular(false); // a voz de verdade manda
+        if (Simulando)
+        {
+            // A voz de verdade manda, mas um estalo não é voz. Até lá, o silêncio do microfone
+            // não pode se misturar com a fala simulada.
+            foreach (var q in leitura.Quadros) _vozSeguida = q.Voz ? _vozSeguida + 1 : 0;
+            if (_vozSeguida >= VozDeVerdade) Simular(false);
+            else leitura = leitura with { Quadros = [], Fonemas = [] };
+        }
         Modulo.Publicar(leitura);
     }
 
@@ -124,7 +134,7 @@ public sealed class Oficina : IDestino, IDisposable
         _antes.Clear();
         _depois.Clear();
         _junto = null;
-        Aviso = null;
+        (Aviso, Testando) = (null, null);
         Atual = p;
         Aplicar(_opcoes);
         Carregar();
@@ -229,6 +239,7 @@ public sealed class Oficina : IDestino, IDisposable
         try
         {
             Carga = Modulo.Carregar(p, p is null ? "" : Estante.PastaDasImagens(p.Id));
+            if (Testando is { } id) Modulo.Segurar(id); // a posição dela pode ter mudado
             if (Carga.Falhas > 0) Aviso = $"{(Carga.Falhas == 1 ? "Uma imagem não abriu" : $"{Carga.Falhas} imagens não abriram")}. {Carga.Problema}";
         }
         catch (Exception erro) when (erro is ErroDoPngTubeException or ObjectDisposedException)
@@ -239,6 +250,13 @@ public sealed class Oficina : IDestino, IDisposable
 
     /// <summary>Espera o desenho ter a última mudança.</summary>
     public Task Carregado { get { lock (_trava) return _carregando; } }
+
+    /// <summary>Mostra a expressão enquanto a pessoa fala, simula ou edita; nulo volta ao normal.</summary>
+    public void Testar(string? idDaExpressao)
+    {
+        Testando = idDaExpressao;
+        Modulo.Segurar(idDaExpressao);
+    }
 
     // --- Fala simulada, para montar o personagem sem o microfone ---
 
@@ -255,7 +273,7 @@ public sealed class Oficina : IDestino, IDisposable
         _simulador?.Dispose();
         _simulador = null;
         if (!ligar) return;
-        _simulado = 0;
+        (_simulado, _vozSeguida) = (0, 0);
         _simulador = new Timer(_ => Falar(), null, 0, 50);
     }
 

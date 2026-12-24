@@ -280,6 +280,39 @@ void as_palavras_mudam_a_expressao() {
     CONFERIR(e.imagem() == 0);
 }
 
+void a_segurada_fica_enquanto_fala_e_edita() {
+    const auto json = cena(4, expressoes);
+    Ensaio e(json);
+    auto& x = e.a.expressoes();
+    x.segurar(0, e.agora);
+    e.passar(5000); // a duração não conta
+    CONFERIR(e.imagem() == 2);
+    e.falar(true);
+    e.passar(5000);
+    CONFERIR(x.principal() == 0);
+    // Editar o personagem troca a cena, e ela continua.
+    e.a.trocar_cena(Cena::ler(json));
+    e.passar(10);
+    CONFERIR(x.principal() == 0);
+    // Uma palavra dita não tira o que a pessoa está vendo, e soltar volta ao normal.
+    x.ativar(1, e.agora);
+    CONFERIR(x.principal() == 0);
+    x.cancelar_tudo(e.agora);
+    e.falar(false);
+    e.passar(1000);
+    CONFERIR(x.principal() == -1 && e.imagem() == 0);
+    x.segurar(0, e.agora);
+    x.segurar(1, e.agora);
+    CONFERIR(x.principal() == 1);
+    x.segurar(-1, e.agora);
+    CONFERIR(x.principal() == -1);
+    // Com outra lista de expressões, as posições já não dizem nada.
+    x.segurar(0, e.agora);
+    e.a.trocar_cena(Cena::ler(cena(4, R"("sequencias":[{"imagens":[0]}],"camadas":[{"silencio":0}])")));
+    e.passar(10);
+    CONFERIR(x.principal() == -1);
+}
+
 void o_volume_dispara_uma_vez() {
     Ensaio e(cena(4, expressoes));
     e.falar(true);
@@ -323,6 +356,7 @@ void testes_animacao() {
     os_movimentos_saem_e_voltam();
     a_boca_segue_os_sons();
     as_palavras_mudam_a_expressao();
+    a_segurada_fica_enquanto_fala_e_edita();
     o_volume_dispara_uma_vez();
     as_camadas_andam_juntas();
 }
