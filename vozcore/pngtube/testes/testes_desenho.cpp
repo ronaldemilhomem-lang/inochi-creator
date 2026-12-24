@@ -110,7 +110,7 @@ void a_placa_desenha_igual(const Cenario& c) {
             double media = 0;
             const int maior = maior_diferenca(a, b, media);
             std::printf("  %s x%.2f: diferença média %.2f, maior %d\n", nome, static_cast<double>(e), media, maior);
-            CONFERIR(media < 1.0 && maior <= 40);
+            CONFERIR(media < 1.0 && maior <= 6);
         }
     }
 }
@@ -221,7 +221,7 @@ void aguenta_mudancas_ao_vivo(const teste::Pasta& pasta) {
     for (std::uint32_t i = 0; i < 200; ++i) {
         const vp_desenho d{i % 3 == 0 ? 0U : 100 + i, i % 3 == 0 ? 0U : 150U, 60 + i % 2 * 60, i % 50 == 0 ? static_cast<std::uint32_t>(VP_MODO_CPU) : static_cast<std::uint32_t>(VP_MODO_GPU_IMITADA), 1};
         if (i % 10 == 0) vp_definir_desenho(m, &d);
-        vp_pedir_previa(m, 100 + i, 100);
+        vp_pedir_previa(m, 100 + i / 20 * 20, 100);
         vp_carregar(m, i % 7 == 0 ? nullptr : json.data(), i % 7 == 0 ? 0 : static_cast<std::uint32_t>(json.size()), nullptr);
         vp_ativar_expressao(m, i);
         vp_cancelar_expressao(m, -1);

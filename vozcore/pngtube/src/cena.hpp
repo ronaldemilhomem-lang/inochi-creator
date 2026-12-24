@@ -55,7 +55,7 @@ struct Movimento {
 };
 
 struct Camada {
-    int pai = -1; // sempre antes na lista
+    int pai = -1; // pode estar antes ou depois na lista, que é a ordem do desenho
     bool visivel = true;
     float opacidade = 1;
     float x = 0, y = 0, escala = 1, rotacao = 0;
@@ -134,7 +134,8 @@ struct Cena {
     int largura = 1000, altura = 1000;
     std::vector<Imagem> imagens;
     std::vector<Sequencia> sequencias;
-    std::vector<Camada> camadas;
+    std::vector<Camada> camadas; // de trás para a frente
+    std::vector<int> ordem;      // as camadas de novo, cada pai antes dos filhos
     std::vector<Expressao> expressoes;
     std::vector<Comando> comandos;
     OpcoesDaBoca boca;

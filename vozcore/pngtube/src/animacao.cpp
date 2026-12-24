@@ -315,13 +315,13 @@ void Animador::avancar(const vp_voz& voz, std::uint64_t agora) {
 
     quadro_.itens.clear();
     quadro_.mascaras.clear();
-    for (std::size_t i = 0; i < n; ++i) {
+    for (auto& v : vidas_) v.total = v.proprio;
+    for (const int camada : cena_->ordem) {
+        const auto i = static_cast<std::size_t>(camada);
         const auto& c = cena_->camadas[i];
         auto& v = vidas_[i];
-        v.total = v.proprio;
         if (c.vinculo >= 0) {
-            const auto l = static_cast<std::size_t>(c.vinculo);
-            const auto& outro = l < i ? vidas_[l].total : vidas_[l].proprio;
+            const auto& outro = vidas_[static_cast<std::size_t>(c.vinculo)].total;
             const float k = c.vinculo_atraso_ms > 0 ? 1 - std::exp(-dt / c.vinculo_atraso_ms) : 1;
             v.vinculo.dx += (outro.dx - v.vinculo.dx) * k;
             v.vinculo.dy += (outro.dy - v.vinculo.dy) * k;

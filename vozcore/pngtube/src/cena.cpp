@@ -83,8 +83,7 @@ struct Montagem {
 
     void camada(const Json& j) {
         Camada k;
-        // O pai vem antes: não há como fechar um círculo.
-        k.pai = ligacao(j["pai"], c.camadas.size());
+        k.pai = j["pai"].inteiro(-1, -1, maximo_de_itens);
         k.visivel = j["visivel"].logico(true);
         k.opacidade = j["opacidade"].numero(1, 0, 1);
         k.x = j["x"].numero(0, -longe, longe);
@@ -201,8 +200,15 @@ std::shared_ptr<const Cena> Cena::ler(std::string_view json) {
     const auto n = static_cast<int>(m.c.camadas.size());
     for (int i = 0; i < n; ++i) {
         auto& k = m.c.camadas[static_cast<std::size_t>(i)];
-        if (k.mascara >= n || k.vinculo >= n || k.mascara == i || k.vinculo == i) return nullptr;
+        if (k.pai >= n || k.mascara >= n || k.vinculo >= n || k.mascara == i || k.vinculo == i) return nullptr;
+        m.c.ordem.push_back(i);
     }
+    // Quantos pais há acima de cada camada. Mais do que camadas quer dizer um círculo.
+    std::vector<int> fundo(static_cast<std::size_t>(n));
+    for (int i = 0; i < n; ++i)
+        for (int k = i; (k = m.c.camadas[static_cast<std::size_t>(k)].pai) >= 0;)
+            if (++fundo[static_cast<std::size_t>(i)] > n) return nullptr;
+    std::stable_sort(m.c.ordem.begin(), m.c.ordem.end(), [&](int a, int b) { return fundo[static_cast<std::size_t>(a)] < fundo[static_cast<std::size_t>(b)]; });
     for (const auto& e : j["expressoes"].lista()) m.expressao(e);
     for (const auto& k : j["comandos"].lista()) m.comando(k);
 

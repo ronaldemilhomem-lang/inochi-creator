@@ -18,6 +18,34 @@ public sealed record EstadoDaVoz(
     float VolumeDbfs, float FrequenciaHz, float InclinacaoStS, Entonacao Entonacao, string Som, string SomConfirmado,
     float ConfiancaDoSom, string? Palavra, float ConfiancaDaPalavra, float EsperaMs, float MaiorEsperaMs);
 
+public readonly record struct ImagemExaminada(int Largura, int Altura, bool Transparente, bool Vazia);
+
+/// <summary>Como foi trocar o personagem.</summary>
+/// <param name="Usadas">Imagens que o personagem mostra em algum momento.</param>
+/// <param name="Lidas">As que precisaram ser lidas do disco.</param>
+/// <param name="Falhas">As que não abriram; o resto do personagem funciona.</param>
+/// <param name="Problema">O que houve com a primeira delas; vazio se tudo abriu.</param>
+/// <param name="Bytes">Memória das imagens.</param>
+public sealed record Carga(int Usadas, int Lidas, int Falhas, string Problema, long Bytes);
+
+public enum ModoDeDesenho { Automatico, Processador, PlacaImitada }
+
+/// <param name="Largura">Zero usa o tamanho do personagem.</param>
+/// <param name="MemoriaMb">Imagens guardadas além das que estão em uso.</param>
+public sealed record OpcoesDeDesenho(int Largura = 0, int Altura = 0, int PorSegundo = 30, ModoDeDesenho Modo = ModoDeDesenho.Automatico, int MemoriaMb = 128);
+
+/// <summary>O andamento do desenho.</summary>
+/// <param name="Repetidos">Vezes em que nada mudou e não foi preciso desenhar.</param>
+/// <param name="Atrasados">Instantes pulados por falta de tempo.</param>
+/// <param name="Recuperacoes">Vezes em que a placa de vídeo falhou e o desenho recomeçou.</param>
+/// <param name="Expressao">O Id da que manda agora; nulo se nenhuma.</param>
+/// <param name="UltimoComando">O Id do último comando executado; nulo se nenhum.</param>
+/// <param name="SemConfianca">Palavras de comandos ouvidas com pouca confiança.</param>
+/// <param name="CedoDemais">Comandos repetidos antes do intervalo mínimo.</param>
+public sealed record EstadoDoDesenho(
+    long Desenhados, long Repetidos, long Atrasados, long Bytes, float PorSegundo, float DesenhoMs, float MaiorDesenhoMs, bool UsaPlaca, string Placa,
+    int Recuperacoes, Visema Boca, long TrocasDaBoca, string? Expressao, string? UltimoComando, long Comandos, long SemConfianca, long CedoDemais);
+
 /// <summary>
 /// Liga o motor vocal ao módulo visual em C++. Recebe as mesmas leituras que vão para o
 /// OBS: não abre o microfone e não reconhece nada. Cada leitura vira uma cópia para uma
@@ -31,6 +59,8 @@ public sealed class ModuloVisual : IDestino, IDisposable
     private readonly List<string> _palavras = [];
     private readonly Dictionary<string, byte[]> _sons = [];
     private EventoNativo[] _eventos = new EventoNativo[64];
+    private Personagem? _personagem;
+    private IReadOnlyList<string> _comandos = [];
 
     /// <param name="porSegundo">Zero só anda com <see cref="Avancar"/>, para testes repetíveis.</param>
     public ModuloVisual(int porSegundo = 30)
@@ -140,6 +170,79 @@ public sealed class ModuloVisual : IDestino, IDisposable
             v.ConfiancaDaPalavra, v.EsperaMs, v.MaiorEsperaMs);
     }
 
+    // --- Personagem. Estes métodos são para uma thread só, a da janela. ---
+
+    /// <summary>Confere um PNG por inteiro. Lança <see cref="ErroDoPngTubeException"/> com o motivo se ele não serve.</summary>
+    public static ImagemExaminada Examinar(string caminho)
+    {
+        ConferirAbi();
+        Conferir(Nativo.vp_examinar_imagem(caminho, out var i));
+        return new((int)i.Largura, (int)i.Altura, i.Transparente != 0, i.Vazia != 0);
+    }
+
+    /// <summary>Troca o personagem; nulo tira. As imagens são lidas antes de a função voltar, e o desenho não para enquanto isso.</summary>
+    public Carga Carregar(Personagem? personagem, string pastaDasImagens = "")
+    {
+        List<string> comandos = [];
+        var json = personagem is null ? null : Cena.Montar(personagem, pastaDasImagens, Numero, out comandos);
+        Conferir(Nativo.vp_carregar(_modulo, json, (uint)(json?.Length ?? 0), out var c));
+        _personagem = personagem;
+        _comandos = comandos;
+        var problema = c.Falhas == 0 ? "" : $"“{personagem!.Imagens[(int)c.PrimeiraFalha].Nome}”: {Textos.De((Status)c.Motivo)}";
+        return new Carga((int)c.Usadas, (int)c.Lidas, (int)c.Falhas, problema, (long)c.Bytes);
+    }
+
+    public void DefinirDesenho(OpcoesDeDesenho o) => Conferir(Nativo.vp_definir_desenho(_modulo, new DesenhoNativo
+    {
+        Largura = (uint)o.Largura, Altura = (uint)o.Altura, PorSegundo = (uint)o.PorSegundo, Modo = (uint)o.Modo, MemoriaMb = (uint)o.MemoriaMb,
+    }));
+
+    /// <summary>Congela as animações. A voz continua sendo ouvida.</summary>
+    public void Pausar(bool pausar) => Conferir(Nativo.vp_pausar(_modulo, pausar ? 1u : 0u));
+
+    /// <summary>Executa um comando à mão, sem conferir a confiança nem o intervalo.</summary>
+    public void Executar(string idDoComando)
+    {
+        if (_comandos.ToList().IndexOf(idDoComando) is >= 0 and var i) Conferir(Nativo.vp_executar_comando(_modulo, (uint)i));
+    }
+
+    public void Ativar(string idDaExpressao)
+    {
+        if (Posicao(idDaExpressao) is >= 0 and var i) Conferir(Nativo.vp_ativar_expressao(_modulo, (uint)i));
+    }
+
+    /// <summary>Nulo cancela todas.</summary>
+    public void Cancelar(string? idDaExpressao = null)
+    {
+        var i = idDaExpressao is null ? -1 : Posicao(idDaExpressao);
+        if (idDaExpressao is null || i >= 0) Conferir(Nativo.vp_cancelar_expressao(_modulo, i));
+    }
+
+    private int Posicao(string id) => _personagem?.Expressoes.ToList().FindIndex(e => e.Id == id) ?? -1;
+
+    /// <summary>Pede cópias do desenho neste tamanho. Com zero, nada é copiado nem desenhado para a janela.</summary>
+    public void PedirPrevia(int largura, int altura) => Conferir(Nativo.vp_pedir_previa(_modulo, (uint)largura, (uint)altura));
+
+    /// <summary>Copia a prévia mais nova, em BGRA com a cor já multiplicada pelo alfa. Falso se não há outra desde <paramref name="numero"/>.</summary>
+    public bool LerPrevia(nint pontos, int bytes, out int largura, out int altura, ref ulong numero)
+    {
+        var status = Nativo.vp_ler_previa(_modulo, pontos, (uint)bytes, out var l, out var a, ref numero);
+        (largura, altura) = ((int)l, (int)a);
+        // O tamanho acabou de mudar e o espaço ainda é o de antes: a próxima serve.
+        if (status is Status.SemDados or Status.ArgumentoInvalido) return false;
+        Conferir(status);
+        return true;
+    }
+
+    public unsafe EstadoDoDesenho Desenho()
+    {
+        Conferir(Nativo.vp_ler_estado(_modulo, out var e));
+        return new((long)e.Desenhados, (long)e.Repetidos, (long)e.Atrasados, (long)e.Bytes, e.PorSegundo, e.DesenhoMs, e.MaiorDesenhoMs, e.UsaGpu != 0,
+            Marshal.PtrToStringUTF8((nint)e.Placa)!, (int)e.Recuperacoes, (Visema)e.Visema, (long)e.TrocasDaBoca,
+            _personagem is { } p && e.Expressao >= 0 && e.Expressao < p.Expressoes.Length ? p.Expressoes[e.Expressao].Id : null,
+            e.UltimoComando >= 0 && e.UltimoComando < _comandos.Count ? _comandos[e.UltimoComando] : null, (long)e.Comandos, (long)e.SemConfianca, (long)e.CedoDemais);
+    }
+
     private static void ConferirAbi()
     {
         var encontrada = Nativo.vp_versao_abi();
@@ -149,12 +252,23 @@ public sealed class ModuloVisual : IDestino, IDisposable
 
     private static void Conferir(Status status)
     {
-        if (status == Status.Ok) return;
-        throw new ErroDoPngTubeException(status switch
-        {
-            Status.ArgumentoInvalido => "O módulo PNGTube recusou um valor inválido.",
-            Status.SemMemoria => "Faltou memória para o módulo PNGTube.",
-            _ => "O módulo PNGTube encontrou um erro do sistema.",
-        });
+        if (status != Status.Ok) throw new ErroDoPngTubeException(Textos.De(status));
     }
+}
+
+internal static class Textos
+{
+    public const string Grande = "Passa do limite de 8192 pontos por lado, 40 milhões de pontos ou 64 MB.";
+
+    public static string De(Status status) => status switch
+    {
+        Status.ArgumentoInvalido => "O módulo PNGTube recusou um valor inválido.",
+        Status.SemMemoria => "Faltou memória para o módulo PNGTube.",
+        Status.CenaInvalida => "O módulo PNGTube não entendeu este personagem.",
+        Status.NaoAbre => "O arquivo sumiu ou não pode ser lido.",
+        Status.NaoEPng => "Não é uma imagem PNG, apesar do nome.",
+        Status.GrandeDemais => Grande,
+        Status.Danificada => "O PNG está cortado ou danificado.",
+        _ => "O módulo PNGTube encontrou um erro do sistema.",
+    };
 }

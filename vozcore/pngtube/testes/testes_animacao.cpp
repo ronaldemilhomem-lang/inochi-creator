@@ -284,6 +284,13 @@ void as_camadas_andam_juntas() {
     CONFERIR(q.itens[1].opacidade == 0.25F);
     CONFERIR(q.itens[2].mascara_ate - q.itens[2].mascara_de == 1 && q.mascaras[0].imagem == 0);
     CONFERIR(perto(q.itens[3].a.lugar.e - q.itens[2].a.lugar.e, 0, 1e-4)); // o vínculo segue o movimento, não o lugar
+
+    // O cabelo de trás acompanha a cabeça, que é desenhada depois dele.
+    Ensaio f(cena(2, R"("sequencias":[{"imagens":[0]},{"imagens":[1]}],"camadas":[{"pai":1,"silencio":0},{"silencio":1,"x":7}])"));
+    const auto& r = f.passar(10);
+    CONFERIR(r.itens.size() == 2 && r.itens[0].a.imagem == 0 && r.itens[0].a.lugar == r.itens[1].a.lugar);
+    for (const char* circulo : {R"({"largura":9,"altura":9,"camadas":[{"pai":1},{"pai":0}]})", R"({"largura":9,"altura":9,"camadas":[{"pai":1},{"pai":2},{"pai":1}]})"})
+        CONFERIR(Cena::ler(circulo) == nullptr);
 }
 
 } // namespace

@@ -3,7 +3,11 @@ using Microsoft.Win32.SafeHandles;
 
 namespace VozCore.PngTube;
 
-internal enum Status { Ok = 0, ArgumentoInvalido = 1, SemMemoria = 2, FilaCheia = 3, ErroDoSistema = 4 }
+internal enum Status
+{
+    Ok = 0, ArgumentoInvalido = 1, SemMemoria = 2, FilaCheia = 3, ErroDoSistema = 4, SemDados = 5,
+    CenaInvalida = 6, NaoAbre = 7, NaoEPng = 8, GrandeDemais = 9, Danificada = 10,
+}
 
 internal enum TipoDeEvento : uint { Quadro = 1, Fonema = 2, Palavra = 3 }
 
@@ -51,6 +55,36 @@ internal unsafe struct VozNativa
     public float MaiorEsperaMs;
 }
 
+[StructLayout(LayoutKind.Sequential)]
+internal struct ImagemNativa
+{
+    public uint Largura, Altura, Transparente, Vazia, X, Y, W, H;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct CargaNativa
+{
+    public uint Usadas, Lidas, Falhas, PrimeiraFalha, Motivo, Reservado;
+    public ulong Bytes;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct DesenhoNativo
+{
+    public uint Largura, Altura, PorSegundo, Modo, MemoriaMb;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct EstadoNativo
+{
+    public ulong Desenhados, Repetidos, Atrasados, Bytes;
+    public float PorSegundo, DesenhoMs, MaiorDesenhoMs;
+    public uint UsaGpu, Recuperacoes, Visema;
+    public int Expressao, UltimoComando;
+    public ulong Comandos, SemConfianca, CedoDemais, TrocasDaBoca;
+    public fixed byte Placa[128];
+}
+
 internal sealed class IdentificadorDoModulo : SafeHandleZeroOrMinusOneIsInvalid
 {
     public IdentificadorDoModulo() : base(ownsHandle: true) { }
@@ -88,4 +122,34 @@ internal static partial class Nativo
 
     [LibraryImport(Biblioteca)]
     public static partial Status vp_ler_voz(IdentificadorDoModulo modulo, out VozNativa saida);
+
+    [LibraryImport(Biblioteca, StringMarshalling = StringMarshalling.Utf8)]
+    public static partial Status vp_examinar_imagem(string caminho, out ImagemNativa saida);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vp_carregar(IdentificadorDoModulo modulo, ReadOnlySpan<byte> json, uint bytes, out CargaNativa carga);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vp_definir_desenho(IdentificadorDoModulo modulo, in DesenhoNativo desenho);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vp_pausar(IdentificadorDoModulo modulo, uint pausar);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vp_executar_comando(IdentificadorDoModulo modulo, uint comando);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vp_ativar_expressao(IdentificadorDoModulo modulo, uint expressao);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vp_cancelar_expressao(IdentificadorDoModulo modulo, int expressao);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vp_pedir_previa(IdentificadorDoModulo modulo, uint largura, uint altura);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vp_ler_previa(IdentificadorDoModulo modulo, nint pontos, uint bytes, out uint largura, out uint altura, ref ulong numero);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vp_ler_estado(IdentificadorDoModulo modulo, out EstadoNativo saida);
 }

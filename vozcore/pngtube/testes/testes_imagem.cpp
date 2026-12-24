@@ -42,7 +42,10 @@ void so_abre_png_inteiro(const teste::Pasta& pasta) {
     teste::bloco(mentira, "IDAT", {0x78, 0x01, 1, 0, 0, 0xFF, 0xFF, 0, 0, 0, 1});
     teste::bloco(mentira, "IEND", {});
     CONFERIR(conferir_png(mentira, w, h) == Falha::nenhuma);
-    CONFERIR(examinar(pasta.salvar("mentira.png", mentira), e) == Falha::danificada);
+    // O leitor do Windows entrega os pontos que faltam como transparentes; o editor recusa a imagem por estar vazia.
+    e = {};
+    const auto f = examinar(pasta.salvar("mentira.png", mentira), e);
+    CONFERIR(f == Falha::danificada || (f == Falha::nenhuma && e.vazia));
 
     // Uma "bomba": poucos bytes que pedem gigabytes.
     for (const std::uint32_t lado : {8193U, 60000U, 0x7FFFFFFFU, 0xFFFFFFFFU}) {

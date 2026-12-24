@@ -1,0 +1,302 @@
+using System.Collections.Immutable;
+using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace VozCore.PngTube;
+
+/// <summary>Um arquivo que não entrou no personagem, e por quê.</summary>
+public sealed record Recusada(string Arquivo, string Motivo);
+
+/// <summary>Um personagem guardado, sem as imagens.</summary>
+public sealed record Resumo(string Id, string Nome, int Imagens, DateTime Mudou);
+
+/// <summary>
+/// Os personagens no disco: uma pasta para cada um, com <c>personagem.json</c> e as imagens
+/// dentro de <c>imagens</c>. O nome de cada imagem é o resumo do conteúdo, então duas
+/// iguais ocupam o lugar de uma e desfazer uma troca sempre encontra a anterior.
+/// </summary>
+public sealed class Estante(string pasta)
+{
+    public const string Extensao = ".vozpng";
+    private const string ArquivoDoPersonagem = "personagem.json";
+    private const long MaiorArquivo = 64L << 20;      // o mesmo limite do módulo em C++
+    private const long MaiorPersonagem = 1024L << 20; // com todas as imagens
+    private const long MaiorProjeto = 16L << 20;
+
+    internal static readonly JsonSerializerOptions Opcoes = new()
+    {
+        WriteIndented = true,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping, // acentos legíveis; o arquivo nunca vai para uma página
+        MaxDepth = 32,
+    };
+
+    public string Pasta { get; } = Path.GetFullPath(pasta);
+
+    private string PastaDe(string id) => Personagem.IdValido(id) ? Path.Combine(Pasta, id) : throw new ErroDoPngTubeException("Esse personagem não existe.");
+    public string PastaDasImagens(string id) => Path.Combine(PastaDe(id), "imagens");
+    public string CaminhoDe(string id, ImagemPng imagem) => Path.Combine(PastaDasImagens(id), imagem.Arquivo);
+
+    public IReadOnlyList<Resumo> Listar()
+    {
+        if (!Directory.Exists(Pasta)) return [];
+        var saida = new List<Resumo>();
+        foreach (var arquivo in Directory.EnumerateDirectories(Pasta).Select(d => Path.Combine(d, ArquivoDoPersonagem)).Where(File.Exists))
+        {
+            var id = Path.GetFileName(Path.GetDirectoryName(arquivo))!;
+            if (!Personagem.IdValido(id)) continue;
+            // Um personagem estragado aparece na lista, para a pessoa poder tentar abrir ou apagar.
+            var p = Ler(arquivo) ?? Ler(arquivo + ".anterior");
+            saida.Add(new Resumo(id, p?.Nome is { Length: > 0 } nome ? nome : "Personagem danificado", p is null || p.Imagens.IsDefault ? 0 : p.Imagens.Length, File.GetLastWriteTime(arquivo)));
+        }
+        return [.. saida.OrderBy(r => r.Nome, StringComparer.CurrentCultureIgnoreCase)];
+    }
+
+    /// <summary>Abre um personagem. Se o arquivo se estragou, usa a cópia do salvamento anterior.</summary>
+    public Personagem Abrir(string id, out bool recuperado)
+    {
+        var arquivo = Path.Combine(PastaDe(id), ArquivoDoPersonagem);
+        var p = Ler(arquivo);
+        recuperado = p is null;
+        p ??= Ler(arquivo + ".anterior") ?? throw new ErroDoPngTubeException("O arquivo deste personagem está danificado e não há cópia anterior.");
+        if (p.Formato > Personagem.FormatoAtual) throw new ErroDoPngTubeException("Este personagem foi feito em uma versão mais nova do VozCore. Atualize o programa para abrir.");
+        return p.Corrigido() with { Id = id };
+    }
+
+    private static Personagem? Ler(string arquivo)
+    {
+        try
+        {
+            if (!File.Exists(arquivo) || new FileInfo(arquivo).Length > MaiorProjeto) return null;
+            return JsonSerializer.Deserialize<Personagem>(File.ReadAllBytes(arquivo), Opcoes);
+        }
+        catch (Exception erro) when (erro is IOException or UnauthorizedAccessException or JsonException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Grava ao lado e troca de uma vez; a versão de antes fica guardada.</summary>
+    public void Salvar(Personagem p)
+    {
+        var arquivo = Path.Combine(PastaDe(p.Id), ArquivoDoPersonagem);
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(arquivo)!);
+            using (var f = new FileStream(arquivo + ".novo", FileMode.Create, FileAccess.Write))
+            {
+                JsonSerializer.Serialize(f, p, Opcoes);
+                f.Flush(flushToDisk: true);
+            }
+            if (File.Exists(arquivo)) File.Move(arquivo, arquivo + ".anterior", true);
+            File.Move(arquivo + ".novo", arquivo, true);
+        }
+        catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
+        {
+            throw new ErroDoPngTubeException("Não consegui salvar o personagem: a pasta está cheia ou sem permissão para gravar.", erro);
+        }
+    }
+
+    public void Excluir(string id)
+    {
+        var de = PastaDe(id);
+        if (Directory.Exists(de)) Directory.Delete(de, true);
+    }
+
+    /// <summary>
+    /// Confere os PNGs e copia para dentro do personagem. As pastas entram com o que há nelas.
+    /// Um arquivo ruim não impede os outros.
+    /// </summary>
+    public (ImmutableArray<ImagemPng> Novas, IReadOnlyList<Recusada> Recusadas) Importar(string id, IEnumerable<string> caminhos)
+    {
+        var novas = ImmutableArray.CreateBuilder<ImagemPng>();
+        var recusadas = new List<Recusada>();
+        foreach (var caminho in caminhos.SelectMany(Abrir))
+        {
+            var nome = Path.GetFileName(caminho);
+            if (novas.Count >= Personagem.MaximoDeItens)
+            {
+                recusadas.Add(new(nome, "Há imagens demais. Importe em partes."));
+                break;
+            }
+            try
+            {
+                novas.Add(Guardar(id, caminho));
+            }
+            catch (Exception erro) when (erro is ErroDoPngTubeException or IOException or UnauthorizedAccessException)
+            {
+                recusadas.Add(new(nome, erro is ErroDoPngTubeException ? erro.Message : "O arquivo está em uso, sumiu ou não pode ser lido."));
+            }
+        }
+        return (novas.ToImmutable(), recusadas);
+
+        static IEnumerable<string> Abrir(string c)
+        {
+            if (!Directory.Exists(c)) return [c];
+            try
+            {
+                return Directory.GetFiles(c, "*.png").Order(StringComparer.CurrentCultureIgnoreCase);
+            }
+            catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
+            {
+                return [c];
+            }
+        }
+    }
+
+    private ImagemPng Guardar(string id, string caminho)
+    {
+        if (new FileInfo(caminho) is { Exists: true, Length: > MaiorArquivo }) throw new ErroDoPngTubeException(Textos.Grande);
+        // Copia primeiro e confere a cópia: o arquivo de fora pode mudar no meio.
+        var dados = File.ReadAllBytes(caminho);
+        var pastaDasImagens = PastaDasImagens(id);
+        Directory.CreateDirectory(pastaDasImagens);
+        var arquivo = Convert.ToHexStringLower(SHA256.HashData(dados)) + ".png";
+        var destino = Path.Combine(pastaDasImagens, arquivo);
+        var provisorio = destino + ".novo";
+        try
+        {
+            if (!File.Exists(destino) || new FileInfo(destino).Length != dados.Length)
+            {
+                File.WriteAllBytes(provisorio, dados);
+                File.Move(provisorio, destino, true);
+            }
+            var i = ModuloVisual.Examinar(destino);
+            if (i.Vazia) throw new ErroDoPngTubeException("A imagem é toda transparente: não há nada para mostrar.");
+            return new ImagemPng
+            {
+                Id = Personagem.NovoId(), Nome = Path.GetFileNameWithoutExtension(caminho), Arquivo = arquivo,
+                Largura = i.Largura, Altura = i.Altura, Transparente = i.Transparente,
+            };
+        }
+        catch
+        {
+            File.Delete(provisorio);
+            // Só some o que acabou de chegar e não presta.
+            if (File.Exists(destino) && !Usada(id, arquivo)) File.Delete(destino);
+            throw;
+        }
+    }
+
+    private bool Usada(string id, string arquivo) => Ler(Path.Combine(PastaDe(id), ArquivoDoPersonagem)) is { Imagens.IsDefault: false } p && p.Imagens.Any(i => i.Arquivo == arquivo);
+
+    /// <summary>Apaga as imagens que nem o personagem nem a cópia anterior usam. Só ao abrir, quando não há o que desfazer.</summary>
+    public void Limpar(Personagem p)
+    {
+        var pastaDasImagens = PastaDasImagens(p.Id);
+        if (!Directory.Exists(pastaDasImagens)) return;
+        var anterior = Ler(Path.Combine(PastaDe(p.Id), ArquivoDoPersonagem + ".anterior"));
+        var usadas = p.Imagens.Concat(anterior is { Imagens.IsDefault: false } ? anterior.Imagens : []).Select(i => i.Arquivo).ToHashSet();
+        foreach (var arquivo in Directory.EnumerateFiles(pastaDasImagens).Where(a => !usadas.Contains(Path.GetFileName(a))))
+        {
+            try
+            {
+                File.Delete(arquivo);
+            }
+            catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
+            {
+                // Fica para a próxima vez.
+            }
+        }
+    }
+
+    public Personagem Duplicar(Personagem p, string nome)
+    {
+        var copia = p with { Id = Personagem.NovoId(), Nome = nome };
+        CopiarImagens(p, PastaDasImagens(p.Id), PastaDasImagens(copia.Id));
+        Salvar(copia);
+        return copia;
+    }
+
+    private static void CopiarImagens(Personagem p, string de, string para)
+    {
+        Directory.CreateDirectory(para);
+        foreach (var arquivo in p.Imagens.Select(i => i.Arquivo).Distinct())
+            if (File.Exists(Path.Combine(de, arquivo))) File.Copy(Path.Combine(de, arquivo), Path.Combine(para, arquivo), true);
+    }
+
+    /// <summary>Um arquivo só, com o personagem e as imagens que ele usa.</summary>
+    public void Exportar(Personagem p, string destino)
+    {
+        var provisorio = destino + ".novo";
+        try
+        {
+            File.Delete(provisorio);
+            using (var zip = ZipFile.Open(provisorio, ZipArchiveMode.Create))
+            {
+                using (var s = zip.CreateEntry(ArquivoDoPersonagem).Open()) JsonSerializer.Serialize(s, p, Opcoes);
+                foreach (var arquivo in p.Imagens.Select(i => i.Arquivo).Distinct())
+                    zip.CreateEntryFromFile(Path.Combine(PastaDasImagens(p.Id), arquivo), "imagens/" + arquivo, CompressionLevel.NoCompression);
+            }
+            File.Move(provisorio, destino, true);
+        }
+        catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
+        {
+            throw new ErroDoPngTubeException("Não consegui exportar: falta uma imagem, ou o lugar escolhido está cheio ou sem permissão.", erro);
+        }
+        finally
+        {
+            File.Delete(provisorio);
+        }
+    }
+
+    /// <summary>
+    /// Traz um personagem de um arquivo de qualquer origem. Nada do que está nele escolhe onde
+    /// gravar: os nomes são conferidos, cada imagem precisa bater com o próprio resumo e abrir.
+    /// </summary>
+    public Personagem Trazer(string arquivo)
+    {
+        const string ruim = "Este arquivo não é um personagem do VozCore ou está danificado.";
+        var id = Personagem.NovoId();
+        try
+        {
+            using var zip = ZipFile.OpenRead(arquivo);
+            Personagem p;
+            using (var s = Abrir(zip.GetEntry(ArquivoDoPersonagem), MaiorProjeto))
+                p = JsonSerializer.Deserialize<Personagem>(s, Opcoes) ?? throw new ErroDoPngTubeException(ruim);
+            if (p.Formato > Personagem.FormatoAtual) throw new ErroDoPngTubeException("Este personagem foi feito em uma versão mais nova do VozCore. Atualize o programa para abrir.");
+            p = p.Corrigido() with { Id = id };
+            Directory.CreateDirectory(PastaDasImagens(id));
+            long total = 0;
+            foreach (var nome in p.Imagens.Select(i => i.Arquivo).Distinct())
+            {
+                using var dados = Abrir(zip.GetEntry("imagens/" + nome), MaiorArquivo);
+                if ((total += dados.Length) > MaiorPersonagem) throw new ErroDoPngTubeException("As imagens deste personagem passam de 1 GB.");
+                if (Convert.ToHexStringLower(SHA256.HashData(dados.GetBuffer().AsSpan(0, (int)dados.Length))) + ".png" != nome) throw new ErroDoPngTubeException(ruim);
+                var destino = Path.Combine(PastaDasImagens(id), nome);
+                using (var f = File.Create(destino)) dados.WriteTo(f);
+                var i = ModuloVisual.Examinar(destino);
+                p = p with { Imagens = [.. p.Imagens.Select(x => x.Arquivo == nome ? x with { Largura = i.Largura, Altura = i.Altura, Transparente = i.Transparente } : x)] };
+            }
+            Salvar(p);
+            return p;
+        }
+        catch (Exception erro)
+        {
+            if (Directory.Exists(PastaDe(id))) Directory.Delete(PastaDe(id), true);
+            if (erro is ErroDoPngTubeException) throw;
+            if (erro is InvalidDataException or JsonException or NotSupportedException or IOException or UnauthorizedAccessException) throw new ErroDoPngTubeException(ruim, erro);
+            throw;
+        }
+
+        // O tamanho declarado pode mentir: conta o que sai de verdade.
+        static MemoryStream Abrir(ZipArchiveEntry? entrada, long maximo)
+        {
+            if (entrada is null) throw new ErroDoPngTubeException(ruim);
+            using var s = entrada.Open();
+            var saida = new MemoryStream();
+            var parte = new byte[81920];
+            for (int n; (n = s.Read(parte)) > 0;)
+            {
+                if (saida.Length + n > maximo) throw new ErroDoPngTubeException(Textos.Grande);
+                saida.Write(parte, 0, n);
+            }
+            saida.Position = 0;
+            return saida;
+        }
+    }
+}
