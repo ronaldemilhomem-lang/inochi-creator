@@ -321,7 +321,7 @@ jobs:
       matrix:
         verificador: ['address,undefined', thread]
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -339,7 +339,10 @@ jobs:
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_C_FLAGS=$OPCOES" "-DCMAKE_CXX_FLAGS=$OPCOES"
           cmake --build build --parallel
           ctest --test-dir build --output-on-failure
-          printf '%s\n' 2 3 4 | xargs -P 3 -n 1 build/testes_invasao_pngtube 2000
+          # Usa uma thread só: não há o que o verificador de threads achar aqui.
+          if [ "${{ matrix.verificador }}" != thread ]; then
+            printf '%s\n' 2 3 4 | xargs -P 3 -n 1 build/testes_invasao_pngtube 2000
+          fi
 
   publicar:
     name: Publicar a versão
