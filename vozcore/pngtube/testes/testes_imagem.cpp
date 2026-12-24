@@ -113,7 +113,9 @@ void guarda_o_que_ja_leu(const teste::Pasta& pasta) {
 }
 
 void o_json_aguenta_qualquer_coisa() {
-    CONFERIR(Json::ler(R"({"a":[1,2.5,-3e2],"b":"á\u00e7\ud83d\ude00\n","c":true,"d":null})").has_value());
+    // Fora da macro: o MSVC de 2022 estranha estes códigos dentro dela.
+    const std::string_view com_tudo = R"({"a":[1,2.5,-3e2],"b":"á\u00e7\ud83d\ude00\n","c":true,"d":null})";
+    CONFERIR(Json::ler(com_tudo).has_value());
     const auto j = Json::ler(R"({"a":[1,2.5,-3e2],"b":"\u00e7\ud83d\ude00"})");
     CONFERIR(j && (*j)["a"].lista().size() == 3 && (*j)["a"].lista()[2].numero(0, -1000, 1000) == -300);
     CONFERIR(j && (*j)["b"].texto() == "ç😀" && (*j)["nada"].inteiro(7, 0, 10) == 7);
