@@ -1,0 +1,96 @@
+<UserControl x:Class="VozCore.App.Telas.TelaTreinamento"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" MinHeight="600"
+             xmlns:l="clr-namespace:VozCore.App">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <DockPanel Grid.ColumnSpan="3" Margin="0,0,0,12">
+            <Button x:Name="VerVersoes" DockPanel.Dock="Right" Content="Versões do treino" Click="AoVerVersoes" VerticalAlignment="Top" Margin="12,0,0,0" />
+            <StackPanel>
+                <TextBlock Text="Treinamento" Style="{StaticResource TituloDaTela}" />
+                <TextBlock x:Name="Explicacao" Style="{StaticResource Fraco}" Margin="0,4,0,0" />
+            </StackPanel>
+        </DockPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource Quadro}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                    <TextBlock Text="Acrescentar um som" Style="{StaticResource Fraco}" Margin="0,0,0,6" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource BotaoDeIcone}" Click="AoAcrescentar" Margin="6,0,0,0"
+                                AutomationProperties.Name="Acrescentar o som escolhido">
+                            <l:Icone Desenho="{StaticResource IconeMais}" />
+                        </Button>
+                        <ComboBox x:Name="Sons" AutomationProperties.Name="Vogal ou fonema" />
+                    </DockPanel>
+                    <Button Content="Acrescentar sílabas e palavras" Click="AoAbrirVocabulario" Margin="0,8,0,0" />
+                </StackPanel>
+                <ListBox x:Name="Itens" SelectionChanged="AoEscolher" AutomationProperties.Name="Itens do perfil">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Texto}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                <TextBlock Style="{StaticResource Fraco}" FontSize="12">
+                                    <TextBlock.Text>
+                                        <MultiBinding StringFormat="{}{0}, {1}">
+                                            <Binding Path="Tipo" Mode="OneWay" />
+                                            <Binding Path="Amostras" Mode="OneWay" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Quadro}" Padding="24">
+            <Grid>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock x:Name="Vazio" Style="{StaticResource Fraco}" FontSize="15" TextAlignment="Center" MaxWidth="400" />
+                    <Button x:Name="IrParaPerfis" Content="Ir para Perfis" Style="{StaticResource BotaoPrincipal}" Click="AoAbrirPerfis" HorizontalAlignment="Center" Margin="0,16,0,0" />
+                </StackPanel>
+                <DockPanel x:Name="Estudio">
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock x:Name="Instrucao" Style="{StaticResource Fraco}" HorizontalAlignment="Center" />
+                        <TextBlock x:Name="Alvo" FontSize="44" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,4,0,14" />
+                        <Border Background="{StaticResource Fosso}" CornerRadius="8" Height="90" Padding="4">
+                            <l:GraficoDaOnda x:Name="Onda" Segundos="3" />
+                        </Border>
+                        <Button x:Name="Gravar" Style="{StaticResource BotaoPrincipal}" Click="AoGravar" HorizontalAlignment="Center" MinWidth="200" MinHeight="44" Margin="0,16,0,0" />
+                        <TextBlock x:Name="Resultado" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,12,0,0" MinHeight="40" AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                    <TextBlock x:Name="SobreOAudio" DockPanel.Dock="Bottom" Style="{StaticResource Fraco}" Margin="0,12,0,0" />
+                    <TextBlock x:Name="TituloDasAmostras" DockPanel.Dock="Top" Style="{StaticResource TituloDoCartao}" Margin="0,8,0,6" />
+                    <ListBox x:Name="Amostras" Focusable="False">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource BotaoDeIcone}" Tag="{Binding Id}" Click="AoExcluirAmostra"
+                                            ToolTip="Excluir esta amostra" AutomationProperties.Name="Excluir esta amostra">
+                                        <l:Icone Width="16" Height="16" Desenho="{StaticResource IconeExcluir}" />
+                                    </Button>
+                                    <Button DockPanel.Dock="Right" Content="{Binding Acao}" Tag="{Binding}" Click="AoSeparar" Padding="10,4" Margin="0,0,6,0"
+                                            ToolTip="{Binding Explicacao}" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Resumo}" />
+                                        <TextBlock Text="{Binding Motivo}" Foreground="{StaticResource Amarelo}" FontSize="12" Visibility="{Binding MostrarMotivo}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

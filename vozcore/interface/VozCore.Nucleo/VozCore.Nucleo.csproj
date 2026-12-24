@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="VozCore.Testes" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(ArquivoMotor)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../modelos/pt-br.vzf" Link="modelos/pt-br.vzf" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="ConferirMotor" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(ArquivoMotor)')" Text="Compile o motor antes da interface. Não encontrei $(ArquivoMotor)" />
+  </Target>
+</Project>

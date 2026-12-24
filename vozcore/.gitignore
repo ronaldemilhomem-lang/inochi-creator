@@ -1,0 +1,11 @@
+build/
+bin/
+obj/
+*.user
+TestResults/
+# Gravações de voz nunca entram no repositório.
+*.wav
+__pycache__/
+
+# O repositório ignora qualquer pasta docs; esta é do VozCore.
+!/docs/

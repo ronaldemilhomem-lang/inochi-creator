@@ -1,0 +1,62 @@
+<Window x:Class="VozCore.App.JanelaPrincipal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:VozCore.App"
+        Title="VozCore" Width="1280" Height="780" MinWidth="720" MinHeight="440"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14"
+        Background="{StaticResource Fundo}" UseLayoutRounding="True">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="44" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" />
+    </WindowChrome.WindowChrome>
+    <DockPanel x:Name="Raiz" Background="{StaticResource Fundo}">
+        <Border DockPanel.Dock="Top" Height="44" Background="{StaticResource FundoDoMenu}" BorderBrush="{StaticResource Borda}" BorderThickness="0,0,0,1">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="Minimizar" Style="{StaticResource BotaoDaJanela}" Click="AoMinimizar" AutomationProperties.Name="Minimizar">
+                        <l:Icone Width="16" Height="16" Desenho="{StaticResource IconeMinimizar}" Traco="{StaticResource Texto}" />
+                    </Button>
+                    <Button Style="{StaticResource BotaoDaJanela}" Click="AoMaximizar" AutomationProperties.Name="Maximizar ou restaurar">
+                        <l:Icone Width="14" Height="14" Desenho="{StaticResource IconeParar}" Traco="{StaticResource Texto}" />
+                    </Button>
+                    <Button Style="{StaticResource BotaoDaJanela}" Click="AoFechar" AutomationProperties.Name="Fechar">
+                        <l:Icone Width="16" Height="16" Desenho="{StaticResource IconeFechar}" Traco="{StaticResource Texto}" />
+                    </Button>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0">
+                    <l:Icone Desenho="{StaticResource IconeAnalise}" />
+                    <TextBlock Text="VozCore" FontWeight="SemiBold" FontSize="16" Margin="10,0,0,0" />
+                    <TextBlock x:Name="Versao" Style="{StaticResource Fraco}" Margin="10,2,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource FundoDoMenu}" BorderBrush="{StaticResource Borda}" BorderThickness="0,1,0,0" Padding="16,8">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <l:Icone x:Name="IconeDaSaude" Width="18" Height="18" VerticalAlignment="Center" />
+                    <TextBlock x:Name="Saude" Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="NoWrap" AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <l:Icone Width="18" Height="18" Desenho="{StaticResource IconeProcessador}" VerticalAlignment="Center" />
+                    <TextBlock Text="CPU" Style="{StaticResource Fraco}" Margin="8,0,8,0" VerticalAlignment="Center" />
+                    <TextBlock x:Name="Cpu" Width="46" VerticalAlignment="Center" />
+                    <l:Barra x:Name="BarraDaCpu" Width="90" Height="8" VerticalAlignment="Center" Margin="0,0,24,0" />
+                    <l:Icone Width="18" Height="18" Desenho="{StaticResource IconeMemoria}" VerticalAlignment="Center" />
+                    <TextBlock Text="RAM" Style="{StaticResource Fraco}" Margin="8,0,8,0" VerticalAlignment="Center" />
+                    <TextBlock x:Name="Ram" Width="64" VerticalAlignment="Center" />
+                    <l:Barra x:Name="BarraDaRam" Width="90" Height="8" VerticalAlignment="Center" ToolTip="A barra cheia equivale a 1 GB." />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border x:Name="Lateral" DockPanel.Dock="Left" Width="196" Background="{StaticResource FundoDoMenu}" BorderBrush="{StaticResource Borda}" BorderThickness="0,0,1,0">
+            <ScrollViewer VerticalScrollBarVisibility="Hidden" Focusable="False">
+                <StackPanel x:Name="Menu" Margin="10,14" KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Once" />
+            </ScrollViewer>
+        </Border>
+        <!-- Em uma janela baixa, a tela rola em vez de cortar. -->
+        <ScrollViewer x:Name="Rolagem" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <ContentControl x:Name="Conteudo" Margin="18,16" Focusable="False" />
+        </ScrollViewer>
+    </DockPanel>
+</Window>

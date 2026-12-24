@@ -1,0 +1,223 @@
+using System.Globalization;
+using System.IO;
+using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Threading;
+using VozCore.Nucleo;
+
+namespace VozCore.App;
+
+public partial class Aplicativo : Application
+{
+    private Contexto? _contexto;
+    private Mutex? _unico;
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        RelatoDoWindows.Desligar();
+        // Os números seguem o português, como os textos, em qualquer Windows.
+        CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("pt-BR");
+        if (!PlacaDeVideo.Existe()) RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
+        // Usados pela compilação automática, que não tem microfone:
+        //   --dados pasta        guarda perfis e configuração em outro lugar
+        //   --gravacao a.wav     analisa um WAV de 16 kHz no ritmo real, no lugar do microfone
+        //   --palavras a,b       cadastra estas palavras; alguma precisa ser reconhecida
+        //   --medir              com --verificar e --gravacao, compara o consumo em cada modo
+        //   --verificar pasta    salva a imagem de cada tela e termina com 0 se tudo abriu
+        string? Opcao(string nome) => Array.IndexOf(e.Args, nome) is >= 0 and var i && i + 1 < e.Args.Length ? e.Args[i + 1] : null;
+        var verificar = Opcao("--verificar");
+        var registro = new RegistroDeFalhas(Opcao("--dados") ?? Contexto.PastaPadrao);
+        AppDomain.CurrentDomain.UnhandledException += (_, erro) => registro.Anotar(erro.ExceptionObject);
+        var avisando = false;
+        DispatcherUnhandledException += (_, erro) =>
+        {
+            registro.Anotar(erro.Exception);
+            if (verificar is not null) return;
+            erro.Handled = true;
+            // Um erro que se repete a cada desenho abriria uma janela por cima da outra.
+            if (avisando) return;
+            avisando = true;
+            try
+            {
+                Dialogo.Avisar(MainWindow, "Algo deu errado", erro.Exception.Message);
+            }
+            finally
+            {
+                avisando = false;
+            }
+        };
+        // Duas cópias disputariam o microfone, os perfis e a conexão com o OBS.
+        _unico = new Mutex(true, @"Local\VozCore", out var primeiro);
+        if (!primeiro && verificar is null)
+        {
+            Dialogo.Avisar(null, "O VozCore já está aberto", "Procure a janela dele na barra de tarefas.");
+            Shutdown(0);
+            return;
+        }
+        try
+        {
+            try
+            {
+                _contexto = new Contexto(Opcao("--dados"));
+            }
+            catch (ErroDoBancoException erro) when (verificar is null && erro.Danificado && OferecerCopia(Contexto.ArquivoDosPerfis(Opcao("--dados"))))
+            {
+                _contexto = new Contexto(Opcao("--dados"));
+            }
+        }
+        catch (Exception erro) when (verificar is null)
+        {
+            Dialogo.Avisar(null, "O VozCore não conseguiu abrir", erro is DllNotFoundException or BadImageFormatException or EntryPointNotFoundException
+                ? "O motor de voz (vozcore_motor.dll) está faltando ou é de outra versão. Instale o VozCore de novo."
+                : erro.Message);
+            Shutdown(1);
+            return;
+        }
+        var janela = new JanelaPrincipal(_contexto);
+        MainWindow = janela;
+        janela.Show();
+        if (verificar is not null) _ = Verificar(janela, _contexto, verificar, Opcao("--gravacao"), Opcao("--palavras"), e.Args.Contains("--medir"));
+        else if (Opcao("--gravacao") is { } gravacao) _contexto.Sessao.Reproduzir(LerWav(gravacao));
+    }
+
+    /// <returns>Verdadeiro se a cópia já está no lugar.</returns>
+    private static bool OferecerCopia(string arquivo)
+    {
+        var copia = BancoDeVoz.LocalDaCopia(arquivo);
+        if (!File.Exists(copia) || !Dialogo.Confirmar(null, "Os perfis estão danificados",
+            $"O arquivo dos perfis não abre, mas há uma cópia de segurança de {File.GetLastWriteTime(copia):dd/MM/yyyy 'às' HH:mm}. "
+            + "O que foi gravado depois dela não volta. O arquivo danificado fica guardado na mesma pasta.", "Usar a cópia")) return false;
+        BancoDeVoz.RestaurarCopia(arquivo);
+        return true;
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _contexto?.Dispose();
+        _unico?.Dispose();
+        base.OnExit(e);
+    }
+
+    private async Task Verificar(JanelaPrincipal janela, Contexto contexto, string pasta, string? gravacao, string? palavras, bool medir)
+    {
+        try
+        {
+            Directory.CreateDirectory(pasta);
+            var consumo = "Consumo: não medido";
+            if (contexto.Banco.Perfis().Count == 0)
+            {
+                var perfil = contexto.Banco.CriarPerfil("Verificação");
+                contexto.Banco.CriarItem(perfil.Id, TipoDeItem.Vogal, "a");
+                foreach (var palavra in (palavras ?? "começar").Split(',')) contexto.Banco.CriarItem(perfil.Id, TipoDeItem.Palavra, palavra);
+                await contexto.UsarPerfil(perfil);
+            }
+            if (gravacao is not null)
+            {
+                var medidor = new Medidor();
+                var (coletas, alocado) = (GC.CollectionCount(0), GC.GetTotalAllocatedBytes());
+                contexto.Sessao.Reproduzir(LerWav(gravacao));
+                await Task.Delay(3500); // no meio da fala
+                medidor.Medir();
+                consumo = $"Consumo na tela inicial: {medidor.CpuPorCento:0.0}% do processador ({Environment.ProcessorCount} núcleos), "
+                    + $"{medidor.MemoriaMb:0} MB, {(GC.GetTotalAllocatedBytes() - alocado) / 3.5 / 1e6:0.0} MB/s alocados, {GC.CollectionCount(0) - coletas} coletas";
+                janela.SalvarImagem(Path.Combine(pasta, "Início, durante a fala.png"));
+                while (contexto.Sessao.Ligada) await Task.Delay(100);
+            }
+            var painel = new Painel();
+            contexto.Sessao.Copiar(painel);
+            File.WriteAllLines(Path.Combine(pasta, "resultado.txt"),
+            [
+                $"VozCore {MotorVocal.Versao}{(Contexto.Portatil ? ", portátil" : "")}",
+                $"Quadros analisados: {painel.Total}",
+                $"Fonemas: {string.Join(" ", painel.Fonemas.Select(f => f.Fonema.Simbolo))}",
+                $"Palavras: {string.Join(", ", painel.Palavras.Select(p => $"{p.Texto} ({p.Confianca:P0})"))}",
+                $"Perdas: {contexto.Sessao.Perdas}",
+                consumo,
+                $"Relato de falhas à Microsoft: {(RelatoDoWindows.Desligado ? "desligado" : "LIGADO")}",
+            ]);
+            if (!RelatoDoWindows.Desligado) throw new InvalidOperationException("O relato de falhas do Windows continua ligado.");
+            if (palavras is not null && painel.Palavras.Count == 0) throw new InvalidOperationException("Nenhuma palavra foi reconhecida.");
+            if (gravacao is not null && medir) File.WriteAllLines(Path.Combine(pasta, "consumo.txt"), await Medir(janela, contexto, LerWav(gravacao)));
+            // A tela inteira de um notebook de 1366 por 768, com o Windows em 100%, 125% e 150%.
+            var problemas = new SortedSet<string>();
+            foreach (var (nome, largura, altura) in new[] { ("", 1280, 728), ("125%, ", 1093, 566), ("150%, ", 910, 464) })
+            {
+                (janela.Width, janela.Height) = (largura, altura);
+                foreach (var tela in janela.Telas)
+                {
+                    janela.Abrir(tela);
+                    await Task.Delay(250);
+                    await Dispatcher.InvokeAsync(() => janela.SalvarImagem(Path.Combine(pasta, nome + tela + ".png")), DispatcherPriority.ApplicationIdle);
+                    problemas.UnionWith(Conferencia.Problemas(janela).Select(p => $"{nome}{tela}: {p}"));
+                }
+            }
+            File.WriteAllLines(Path.Combine(pasta, "tela.txt"), problemas.DefaultIfEmpty("Tela: nenhum texto cortado e nenhum controle sem nome."));
+            if (problemas.Count > 0) throw new InvalidOperationException("Há texto cortado ou controle sem nome; veja tela.txt.");
+            var versoes = new JanelaDasVersoes(janela, contexto);
+            versoes.Show();
+            await Task.Delay(500);
+            JanelaPrincipal.SalvarImagem(versoes, Path.Combine(pasta, "Versões.png"));
+            versoes.Close();
+            Shutdown(0);
+        }
+        catch (Exception erro)
+        {
+            File.WriteAllText(Path.Combine(pasta, "erro.txt"), erro.ToString());
+            Shutdown(1);
+        }
+    }
+
+    /// <summary>O consumo da tela inicial em cada modo, com a mesma fala repetida.</summary>
+    private static async Task<List<string>> Medir(JanelaPrincipal janela, Contexto contexto, float[] fala)
+    {
+        const int Segundos = 6;
+        float[] fala3 = [.. fala, .. fala, .. fala];
+        var antes = contexto.Configuracao;
+        var medidor = new Medidor();
+        var linhas = new List<string> { $"{Environment.ProcessorCount} núcleos, {(PlacaDeVideo.Existe() ? "com" : "sem")} placa de vídeo" };
+        foreach (var (nome, leve, ritmo, janelaAberta) in new[]
+        {
+            ("minimizada", false, 30, false), ("leve", true, 10, true), ("completo", false, 30, true),
+            ("completo, 60 desenhos", false, 60, true), ("completo, com a placa imitada pelo Windows", false, 30, true),
+        })
+        {
+            if (nome.EndsWith("Windows")) RenderOptions.ProcessRenderMode = RenderMode.Default;
+            janela.WindowState = janelaAberta ? WindowState.Normal : WindowState.Minimized;
+            contexto.Mudar(antes with { ModoAutomatico = false, ModoLeve = leve, AtualizacoesPorSegundo = ritmo });
+            contexto.Sessao.Reproduzir(fala3);
+            await Task.Delay(1500);
+            medidor.Medir();
+            var alocado = GC.GetTotalAllocatedBytes();
+            await Task.Delay(Segundos * 1000);
+            medidor.Medir();
+            linhas.Add($"{nome}: {medidor.CpuPorCento * Environment.ProcessorCount:0.0}% de um núcleo, {medidor.MemoriaMb:0} MB, "
+                + $"{(GC.GetTotalAllocatedBytes() - alocado) / 1e6 / Segundos:0.0} MB/s alocados");
+            contexto.Sessao.Encerrar();
+        }
+        contexto.Mudar(antes);
+        return linhas;
+    }
+
+    /// <summary>Só o formato mais simples: PCM de 16 bits, um canal, 16 kHz.</summary>
+    private static float[] LerWav(string arquivo)
+    {
+        using var r = new BinaryReader(File.OpenRead(arquivo));
+        r.ReadBytes(12);
+        while (true)
+        {
+            var bloco = new string(r.ReadChars(4));
+            var tamanho = r.ReadInt32();
+            if (bloco == "data")
+            {
+                var x = new float[tamanho / 2];
+                for (var i = 0; i < x.Length; i++) x[i] = r.ReadInt16() / 32768f;
+                return x;
+            }
+            var dados = r.ReadBytes(tamanho);
+            if (bloco == "fmt " && (dados[0], dados[2], BitConverter.ToInt32(dados, 4), dados[14]) != (1, 1, 16000, 16))
+                throw new InvalidDataException("O arquivo precisa ser WAV de 16 bits, um canal e 16 kHz.");
+        }
+    }
+}

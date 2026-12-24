@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>VozCore</AssemblyName>
+    <!-- Leva o .NET junto: funciona sem internet e sem instalar mais nada. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <ApplicationIcon>VozCore.ico</ApplicationIcon>
+    <Product>VozCore</Product>
+    <Company>VozCore</Company>
+    <Copyright>Licença BSD de 2 cláusulas</Copyright>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../../LICENCAS-DE-TERCEIROS.txt" Link="LICENCAS-DE-TERCEIROS.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- O plugin do OBS é opcional: sem ele, a tela avisa e o resto funciona. -->
+  <PropertyGroup>
+    <ArquivoDoPlugin>$(MSBuildThisFileDirectory)../../obs/build/Release/vozcore-obs.dll</ArquivoDoPlugin>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(ArquivoDoPlugin)')">
+    <None Include="$(ArquivoDoPlugin)" Link="obs/vozcore-obs.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../obs/LICENCA-GPL-2.0.txt" Link="obs/LICENCA-GPL-2.0.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../VozCore.Nucleo/VozCore.Nucleo.csproj" />
+  </ItemGroup>
+</Project>

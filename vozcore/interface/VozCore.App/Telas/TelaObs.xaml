@@ -1,0 +1,141 @@
+<UserControl x:Class="VozCore.App.Telas.TelaObs"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:VozCore.App">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <Button x:Name="AbrirObs" DockPanel.Dock="Right" Content="Abrir OBS" Click="AoAbrirObs" VerticalAlignment="Top" />
+            <StackPanel>
+                <TextBlock Text="Integração OBS" Style="{StaticResource TituloDaTela}" />
+                <TextBlock x:Name="Programa" Style="{StaticResource Fraco}" Margin="0,4,0,0" />
+            </StackPanel>
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel MaxWidth="760" HorizontalAlignment="Left" Margin="0,0,12,0">
+                <Border Style="{StaticResource Quadro}" Padding="20,16">
+                    <StackPanel>
+                        <CheckBox x:Name="Enviar" Click="AoMudar" AutomationProperties.Name="Mostrar a voz no OBS">
+                            <TextBlock Text="Mostrar a voz no OBS" Style="{StaticResource TituloDoCartao}" />
+                        </CheckBox>
+                        <TextBlock Style="{StaticResource Fraco}" Text="Instale o plugin e, no OBS, adicione a fonte “Indicador do VozCore”. Os dados não saem deste computador." />
+                        <DockPanel Margin="0,12,0,0">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button x:Name="Remover" Content="Remover" Click="AoRemover" Margin="8,0,0,0" />
+                                <Button x:Name="Instalar" Content="Instalar o plugin" Style="{StaticResource BotaoPrincipal}" Click="AoInstalar" Margin="8,0,0,0" />
+                            </StackPanel>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="Plugin" />
+                                <TextBlock x:Name="Conexao" Style="{StaticResource Fraco}" AutomationProperties.LiveSetting="Polite" />
+                            </StackPanel>
+                        </DockPanel>
+                        <TextBlock Text="O que enviar" FontWeight="SemiBold" Margin="0,14,0,2" />
+                        <UniformGrid x:Name="Dados" Columns="2" Margin="0,0,-24,0">
+                            <UniformGrid.Resources>
+                                <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+                                    <Setter Property="Margin" Value="0,0,24,0" />
+                                </Style>
+                            </UniformGrid.Resources>
+                            <CheckBox x:Name="Atividade" Content="Falando ou em silêncio" Click="AoMudar" />
+                            <CheckBox x:Name="Volume" Content="Volume" Click="AoMudar" />
+                            <CheckBox x:Name="Frequencia" Content="Tom" Click="AoMudar" />
+                            <CheckBox x:Name="Entonacao" Content="Entonação" Click="AoMudar" />
+                            <CheckBox x:Name="Fonemas" Content="Fonemas" Click="AoMudar" />
+                            <CheckBox x:Name="Palavras" Content="Palavras do vocabulário" Click="AoMudar" />
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Quadro}" Padding="20,16" Margin="0,12,0,0">
+                    <StackPanel>
+                        <CheckBox x:Name="Comandos" Click="AoMudar" AutomationProperties.Name="Comandar o OBS com palavras">
+                            <TextBlock Text="Comandar o OBS com palavras" Style="{StaticResource TituloDoCartao}" />
+                        </CheckBox>
+                        <TextBlock Style="{StaticResource Fraco}" Text="No OBS, abra Ferramentas, Configurações do servidor WebSocket, ligue o servidor e copie a senha para cá." />
+                        <DockPanel Margin="0,12,0,0">
+                            <Button DockPanel.Dock="Right" x:Name="Senha" Click="AoDefinirSenha" Margin="8,0,0,0" />
+                            <TextBox DockPanel.Dock="Right" x:Name="Porta" Width="76" MaxLength="5" LostKeyboardFocus="AoSairDoCampo" KeyDown="AoTeclar" AutomationProperties.Name="Porta do WebSocket" />
+                            <TextBlock DockPanel.Dock="Right" Text="Porta" Style="{StaticResource Fraco}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="EstadoDosComandos" AutomationProperties.LiveSetting="Polite" />
+                                <TextBlock x:Name="UltimoErro" Style="{StaticResource Fraco}" Foreground="{StaticResource Amarelo}" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <ItemsControl x:Name="Acoes" Margin="-3,12,-3,0" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="8" Padding="12,8" Margin="3" Background="{StaticResource Fosso}" BorderBrush="{StaticResource Borda}" BorderThickness="1">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource BotaoDeIcone}" Click="AoExcluir" ToolTip="Excluir" AutomationProperties.Name="Excluir">
+                                                <l:Icone Width="16" Height="16" Desenho="{StaticResource IconeExcluir}" />
+                                            </Button>
+                                            <Button DockPanel.Dock="Right" Content="Testar" Click="AoTestar" Margin="8,0,6,0" />
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Palavra}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Texto}" Style="{StaticResource Fraco}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Grid x:Name="Nova" Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Quando eu disser" Style="{StaticResource Fraco}" Margin="0,0,0,4" />
+                                <ComboBox x:Name="Palavra" DisplayMemberPath="Texto" SelectionChanged="AoEscolher" AutomationProperties.Name="Quando eu disser" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="O OBS deve" Style="{StaticResource Fraco}" Margin="0,0,0,4" />
+                                <ComboBox x:Name="TipoDaAcao" SelectionChanged="AoEscolherAcao" AutomationProperties.Name="O OBS deve">
+                                    <ComboBoxItem Content="Trocar de cena" />
+                                    <ComboBoxItem Content="Mostrar ou esconder uma fonte" />
+                                    <ComboBoxItem Content="Silenciar ou ativar um som" />
+                                    <ComboBoxItem Content="Começar a gravar" />
+                                    <ComboBoxItem Content="Parar de gravar" />
+                                    <ComboBoxItem Content="Salvar o replay" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel x:Name="CampoDaCena" Grid.Row="1" Margin="0,8,0,0">
+                                <TextBlock Text="Cena" Style="{StaticResource Fraco}" Margin="0,0,0,4" />
+                                <ComboBox x:Name="Cena" SelectionChanged="AoEscolherCena" AutomationProperties.Name="Cena" />
+                            </StackPanel>
+                            <StackPanel x:Name="CampoDaFonte" Grid.Row="1" Grid.Column="2" Margin="0,8,0,0">
+                                <TextBlock Text="Fonte" Style="{StaticResource Fraco}" Margin="0,0,0,4" />
+                                <ComboBox x:Name="Fonte" SelectionChanged="AoEscolher" AutomationProperties.Name="Fonte" />
+                            </StackPanel>
+                        </Grid>
+                        <DockPanel Margin="0,10,0,0">
+                            <Button x:Name="Adicionar" DockPanel.Dock="Right" Content="Adicionar comando" Style="{StaticResource BotaoPrincipal}" Click="AoAdicionar" Margin="12,0,0,0" />
+                            <TextBlock x:Name="Ajuda" Style="{StaticResource Fraco}" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Quadro}" Padding="20,16" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Escrever em um texto do OBS" Style="{StaticResource TituloDoCartao}" />
+                        <TextBlock Style="{StaticResource Fraco}" Margin="0,4,0,8" Text="Funciona sem o plugin, com os comandos ligados. Use {estado}, {fonema}, {palavra}, {volume} e {tom} no modelo." />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="FonteDeTexto" SelectionChanged="AoMudar" AutomationProperties.Name="Fonte de texto do OBS" />
+                            <TextBox x:Name="Modelo" Grid.Column="2" MaxLength="120" LostKeyboardFocus="AoSairDoCampo" KeyDown="AoTeclar" AutomationProperties.Name="Modelo do texto" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>
