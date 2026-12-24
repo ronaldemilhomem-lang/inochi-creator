@@ -33,7 +33,7 @@ class Expressoes {
 public:
     void trocar_cena(std::shared_ptr<const Cena> cena);
 
-    void palavra(std::uint32_t numero, float confianca, std::uint64_t agora);
+    void palavra(std::uint32_t numero, float confianca, bool sozinha, std::uint64_t agora);
     void quadro(const vp_evento& q, std::uint64_t agora);
     void avancar(std::uint64_t agora);
 
@@ -51,6 +51,7 @@ public:
     std::uint64_t execucoes = 0;
     std::uint64_t sem_confianca = 0;
     std::uint64_t cedo_demais = 0;
+    std::uint64_t no_meio = 0;
     int ultimo_comando = -1;
 
 private:

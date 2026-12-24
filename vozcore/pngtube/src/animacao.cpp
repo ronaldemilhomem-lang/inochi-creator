@@ -69,7 +69,7 @@ void Animador::receber(const vp_evento& e, std::uint64_t agora) {
         boca_.receber(e);
         expressoes_.quadro(e, agora);
     } else if (e.tipo == VP_PALAVRA) {
-        expressoes_.palavra(e.palavra, e.confianca, agora);
+        expressoes_.palavra(e.palavra, e.confianca, e.silencio != 0, agora);
     }
 }
 

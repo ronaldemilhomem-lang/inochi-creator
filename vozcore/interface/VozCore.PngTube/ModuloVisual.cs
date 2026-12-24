@@ -42,9 +42,10 @@ public sealed record OpcoesDeDesenho(int Largura = 0, int Altura = 0, int PorSeg
 /// <param name="UltimoComando">O Id do último comando executado; nulo se nenhum.</param>
 /// <param name="SemConfianca">Palavras de comandos ouvidas com pouca confiança.</param>
 /// <param name="CedoDemais">Comandos repetidos antes do intervalo mínimo.</param>
+/// <param name="NoMeio">Palavras ouvidas no meio da fala, para comandos que só valem com ela sozinha.</param>
 public sealed record EstadoDoDesenho(
     long Desenhados, long Repetidos, long Atrasados, long Bytes, float PorSegundo, float DesenhoMs, float MaiorDesenhoMs, bool UsaPlaca, string Placa,
-    int Recuperacoes, Visema Boca, long TrocasDaBoca, string? Expressao, string? UltimoComando, long Comandos, long SemConfianca, long CedoDemais);
+    int Recuperacoes, Visema Boca, long TrocasDaBoca, string? Expressao, string? UltimoComando, long Comandos, long SemConfianca, long CedoDemais, long NoMeio);
 
 public enum MeioDaSaida { Nenhum, Memoria, Placa }
 
@@ -143,6 +144,7 @@ public sealed class ModuloVisual : IDestino, IDisposable
         {
             ref var e = ref Novo(n++, TipoDeEvento.Palavra);
             e.Palavra = Numero(item.Texto);
+            e.Silencio = p.Isolada ? 1u : 0u;
             e.Confianca = p.Confianca;
             e.DuracaoMs = (uint)p.DuracaoMs;
         }
@@ -268,7 +270,7 @@ public sealed class ModuloVisual : IDestino, IDisposable
         return new((long)e.Desenhados, (long)e.Repetidos, (long)e.Atrasados, (long)e.Bytes, e.PorSegundo, e.DesenhoMs, e.MaiorDesenhoMs, e.UsaGpu != 0,
             Marshal.PtrToStringUTF8((nint)e.Placa)!, (int)e.Recuperacoes, (Visema)e.Visema, (long)e.TrocasDaBoca,
             _personagem is { } p && e.Expressao >= 0 && e.Expressao < p.Expressoes.Length ? p.Expressoes[e.Expressao].Id : null,
-            e.UltimoComando >= 0 && e.UltimoComando < _comandos.Count ? _comandos[e.UltimoComando] : null, (long)e.Comandos, (long)e.SemConfianca, (long)e.CedoDemais);
+            e.UltimoComando >= 0 && e.UltimoComando < _comandos.Count ? _comandos[e.UltimoComando] : null, (long)e.Comandos, (long)e.SemConfianca, (long)e.CedoDemais, (long)e.NoMeio);
     }
 
     private static void ConferirAbi()

@@ -345,6 +345,14 @@ internal sealed class AbaComandos : EditorDeLista<Comando>
     }, B.Miniaturas.DaAnimacao(p.Expressoes.Achar(c.Expressoes.FirstOrDefault())?.Trocas.FirstOrDefault()?.Silencio));
     protected override string Forma(Personagem p, Comando c) => $"{c.Gatilho}|{c.Palavras.Length}|{string.Join(',', p.Expressoes.Select(e => e.Id + e.Nome))}|{string.Join(',', _todas)}";
 
+    private static (string Palavra, string Outra)? Confusa(Personagem p, Comando c)
+    {
+        var outras = p.Comandos.Where(o => o.Id != c.Id && o.Ligado && o.Gatilho == Gatilho.Palavra).SelectMany(o => o.Palavras).ToHashSet();
+        foreach (var palavra in c.Palavras)
+            if (Parecidas.Achar(palavra, outras) is { } outra) return (palavra, outra);
+        return null;
+    }
+
     protected override void Montar(Campos c, string id)
     {
         Comando C(Personagem p) => p.Comandos.Achar(id) ?? new Comando();
@@ -372,9 +380,11 @@ internal sealed class AbaComandos : EditorDeLista<Comando>
                 }
                 c.Aviso(p => C(p).Palavras.FirstOrDefault(t => !_todas.Contains(t)) is { } falta ? $"“{falta}” não está no vocabulário deste perfil, então não será reconhecida."
                         : C(p).Palavras.FirstOrDefault(t => !_treinadas.Contains(t)) is { } crua ? $"“{crua}” ainda não foi treinada com a sua voz. O reconhecimento melhora depois do treino."
+                        : Confusa(p, C(p)) is { } par ? $"“{par.Palavra}” soa parecido com “{par.Outra}”, de outro comando. Uma pode ser ouvida no lugar da outra."
                         : _todas.Count == 0 ? "O perfil de voz ainda não tem palavras. Cadastre na tela Vocabulário." : "")
                     .Botoes(("Abrir o vocabulário", () => _abrir("Vocabulário")))
-                    .Numero("Certeza mínima", 0, 100, "%", p => C(p).Confianca, (p, v) => Mudar(p, id, x => x with { Confianca = v }), 100, dica: "Suba se o comando disparar sem você ter dito a palavra.");
+                    .Numero("Certeza mínima", 0, 100, "%", p => C(p).Confianca, (p, v) => Mudar(p, id, x => x with { Confianca = v }), 100, dica: "Suba se o comando disparar sem você ter dito a palavra. As que ficam abaixo da certeza mínima das Configurações nem chegam aqui.")
+                    .Chave("Só quando dita sozinha", p => C(p).SoSozinha, (p, v) => Mudar(p, id, x => x with { SoSozinha = v })).Nota("Dita sozinha: com silêncio antes e depois. Evita que o comando dispare no meio da conversa.");
                 if (atual.Palavras.Length > 1)
                     c.Numero("Entre palavras", 0.2, 10, "s", p => C(p).JanelaMs, (p, v) => Mudar(p, id, x => x with { JanelaMs = v }), 0.001, 0.1, "O maior tempo entre uma palavra e a próxima.");
                 break;

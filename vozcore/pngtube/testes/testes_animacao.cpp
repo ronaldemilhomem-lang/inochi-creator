@@ -48,10 +48,11 @@ struct Ensaio {
         a.receber(e, agora);
         passar(10);
     }
-    void palavra(std::uint32_t n, float confianca = 0.9F) {
+    void palavra(std::uint32_t n, float confianca = 0.9F, bool sozinha = false) {
         vp_evento e{};
         e.tipo = VP_PALAVRA;
         e.palavra = n;
+        e.silencio = sozinha ? 1 : 0;
         e.confianca = confianca;
         a.receber(e, agora);
         passar(10);
@@ -212,6 +213,7 @@ const char* expressoes = R"("sequencias":[{"imagens":[0]},{"imagens":[1]},{"imag
                 {"palavras":[2],"intervalo":0,"acao":1,"expressoes":[1]},
                 {"palavras":[3,4],"janela":1000,"intervalo":0,"expressoes":[1]},
                 {"palavras":[5],"intervalo":0,"acao":2,"expressoes":[1]},
+                {"palavras":[6],"sozinha":true,"intervalo":0,"expressoes":[1]},
                 {"gatilho":1,"limite":-15,"acima":true,"durante":100,"intervalo":0,"expressoes":[0]}])";
 
 void as_palavras_mudam_a_expressao() {
@@ -253,6 +255,14 @@ void as_palavras_mudam_a_expressao() {
     e.palavra(3);
     e.passar(300);
     e.palavra(4);
+    CONFERIR(e.imagem() == 3);
+    e.palavra(5);
+    CONFERIR(e.imagem() == 0);
+
+    // No meio da conversa não conta; dita sozinha, sim.
+    e.palavra(6);
+    CONFERIR(e.imagem() == 0 && e.a.expressoes().no_meio == 1);
+    e.palavra(6, 0.9F, true);
     CONFERIR(e.imagem() == 3);
     e.palavra(5);
     CONFERIR(e.imagem() == 0);

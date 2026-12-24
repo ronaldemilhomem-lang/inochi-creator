@@ -147,6 +147,8 @@ public sealed record Comando : IComId
     /// <summary>O maior tempo entre uma palavra e a próxima.</summary>
     public float JanelaMs { get; init; } = 2500;
     public float Confianca { get; init; } = 0.7f;
+    /// <summary>Só vale quando dita sozinha, com silêncio antes e depois: quase não erra no meio da conversa.</summary>
+    public bool SoSozinha { get; init; }
     /// <summary>dBFS no volume, hertz na frequência ou o número da entonação.</summary>
     public float Limite { get; init; }
     public bool Acima { get; init; } = true;

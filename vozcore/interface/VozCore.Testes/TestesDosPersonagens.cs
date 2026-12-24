@@ -202,6 +202,15 @@ public sealed class TestesDosPersonagens : IDisposable
         m.Avancar(250);
         m.Avancar(250);
         Assert.Null(m.Desenho().Expressao);
+        // Só sozinha: no meio da conversa não vale.
+        m.Carregar(p with { Comandos = [p.Comandos[1] with { SoSozinha = true, IntervaloMs = 0 }] }, _estante.PastaDasImagens(p.Id));
+        foreach (var isolada in new[] { false, true })
+        {
+            m.Publicar(new Leitura([], [], [(new PalavraOuvida(9, 0, 400, 0.95f, null, isolada), new Item(9, 1, TipoDeItem.Palavra, "socorro", "socorro", 0))]));
+            m.Avancar(10);
+            Assert.True(m.Desenho() is { NoMeio: 1 } d && d.Expressao == (isolada ? "medo" : null));
+        }
+        m.Carregar(p, _estante.PastaDasImagens(p.Id));
         m.Executar("socorro");
         m.Avancar(10);
         Assert.Equal("medo", m.Desenho().Expressao);
@@ -211,7 +220,7 @@ public sealed class TestesDosPersonagens : IDisposable
         m.Executar("vazio"); // incompleto: não faz nada
         m.Ativar("não existe");
         m.Avancar(10);
-        Assert.Equal(2, m.Desenho().Comandos);
+        Assert.Equal(3, m.Desenho().Comandos);
     }
 
     [Fact]

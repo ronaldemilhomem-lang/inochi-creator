@@ -239,7 +239,10 @@ void o_obs_recebe_pela_placa(const teste::Pasta& pasta) {
     }
     const bool recebe = obs.atualizar(true);
     std::printf("saída com %s: meio %u\n", v.estado().placa, v.saida().meio);
-    if (v.saida().meio != saida::textura && std::getenv("VOZCORE_EXIGIR_GPU") == nullptr) {
+    std::size_t n = 0;
+    char valor[8] = {};
+    const bool exigir = getenv_s(&n, valor, sizeof valor, "VOZCORE_EXIGIR_GPU") != 0 || n > 1;
+    if (v.saida().meio != saida::textura && !exigir) {
         std::puts("PULADO: esta placa não divide texturas.");
         return;
     }

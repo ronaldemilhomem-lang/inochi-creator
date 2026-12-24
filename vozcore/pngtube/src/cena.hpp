@@ -107,6 +107,7 @@ struct Comando {
     std::vector<std::uint32_t> palavras; // ditas nesta ordem
     float janela_ms = 2500;              // entre uma palavra e a próxima
     float confianca = 0.7F;
+    bool sozinha = false; // só vale dita entre dois silêncios
     float limite = 0;    // dBFS, hertz ou o valor de vp_entonacao
     bool acima = true;
     float durante_ms = 200;

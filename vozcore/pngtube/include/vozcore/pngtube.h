@@ -63,7 +63,8 @@ typedef struct vp_evento {
     float inclinacao_st_s;  /* QUADRO: semitons por segundo */
     uint32_t entonacao;     /* QUADRO: vp_entonacao */
     uint32_t voz;           /* QUADRO: 1 com atividade vocal */
-    uint32_t silencio;      /* QUADRO: 1 na pausa depois da fala */
+    uint32_t silencio;      /* QUADRO: 1 na pausa depois da fala.
+                             * PALAVRA: 1 quando dita sozinha, entre dois silêncios */
     float confianca;        /* de 0 a 1; em QUADRO, a de `som` */
     uint32_t rejeitado;     /* FONEMA: 1 quando o motor não confia no som */
     uint32_t duracao_ms;    /* FONEMA e PALAVRA */
@@ -190,6 +191,7 @@ typedef struct vp_estado {
     uint64_t comandos;      /* executados */
     uint64_t sem_confianca; /* palavras de comandos ouvidas com pouca confiança */
     uint64_t cedo_demais;   /* repetidas antes do intervalo mínimo */
+    uint64_t no_meio;       /* no meio da fala, para um comando que só vale sozinho */
     uint64_t trocas_da_boca;
     char placa[128];        /* o que desenha, em UTF-8 */
 } vp_estado;

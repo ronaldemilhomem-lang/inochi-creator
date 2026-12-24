@@ -263,6 +263,7 @@ void Modulo::passo(std::uint64_t agora_ms) {
     e_.ultimo_comando = x.ultimo_comando;
     e_.comandos = x.execucoes;
     e_.sem_confianca = x.sem_confianca;
+    e_.no_meio = x.no_meio;
     e_.cedo_demais = x.cedo_demais;
     s_ = {};
     if (saida_) saida_->contar(s_);

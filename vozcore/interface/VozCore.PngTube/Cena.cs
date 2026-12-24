@@ -129,6 +129,7 @@ internal static class Cena
             Lista(j, "palavras", c.Palavras.Select(t => (int)numeroDaPalavra(t)));
             j.WriteNumber("janela", c.JanelaMs);
             j.WriteNumber("confianca", c.Confianca);
+            j.WriteBoolean("sozinha", c.SoSozinha);
             j.WriteNumber("limite", c.Limite);
             j.WriteBoolean("acima", c.Acima);
             j.WriteNumber("durante", c.DuranteMs);

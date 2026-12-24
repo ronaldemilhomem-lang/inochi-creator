@@ -444,6 +444,7 @@ internal sealed class AbaDesempenho(Bancada b) : AbaDeCampos, IAba
         Linha("Comandos feitos", $"{d.Comandos}");
         Linha("Palavras com pouca certeza", $"{d.SemConfianca}");
         Linha("Repetidos cedo demais", $"{d.CedoDemais}");
+        Linha("No meio da conversa, sem efeito", $"{d.NoMeio}");
     }
 
     private void Titulo(string texto)

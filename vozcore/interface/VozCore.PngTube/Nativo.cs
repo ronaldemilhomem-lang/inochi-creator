@@ -81,7 +81,7 @@ internal unsafe struct EstadoNativo
     public float PorSegundo, DesenhoMs, MaiorDesenhoMs;
     public uint UsaGpu, Recuperacoes, Visema;
     public int Expressao, UltimoComando;
-    public ulong Comandos, SemConfianca, CedoDemais, TrocasDaBoca;
+    public ulong Comandos, SemConfianca, CedoDemais, NoMeio, TrocasDaBoca;
     public fixed byte Placa[128];
 }
 

@@ -12,7 +12,7 @@ void Expressoes::trocar_cena(std::shared_ptr<const Cena> cena) {
     ultimo_comando = -1;
 }
 
-void Expressoes::palavra(std::uint32_t numero, float confianca, std::uint64_t agora) {
+void Expressoes::palavra(std::uint32_t numero, float confianca, bool sozinha, std::uint64_t agora) {
     if (!cena_ || numero == 0) return;
     for (std::size_t i = 0; i < vigias_.size(); ++i) {
         const auto& c = cena_->comandos[i];
@@ -26,6 +26,11 @@ void Expressoes::palavra(std::uint32_t numero, float confianca, std::uint64_t ag
         }
         if (confianca < c.confianca) {
             ++sem_confianca;
+            v.passo = 0;
+            continue;
+        }
+        if (c.sozinha && !sozinha) {
+            ++no_meio;
             v.passo = 0;
             continue;
         }

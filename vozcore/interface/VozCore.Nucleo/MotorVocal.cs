@@ -45,8 +45,9 @@ public sealed record FonemaOuvido(
 /// <summary>Uma palavra ou sílaba cadastrada que foi ouvida.</summary>
 /// <param name="Id">O número dado no cadastro.</param>
 /// <param name="Segunda">Outra palavra parecida que disputou o mesmo trecho.</param>
+/// <param name="Isolada">Dita sozinha, entre dois silêncios.</param>
 public readonly record struct PalavraOuvida(
-    uint Id, ulong QuadroInicial, int DuracaoMs, float Confianca, uint? Segunda);
+    uint Id, ulong QuadroInicial, int DuracaoMs, float Confianca, uint? Segunda, bool Isolada = false);
 
 [Flags]
 public enum ProblemaDaGravacao { Nenhum = 0, SemVoz = 1, Curta = 2, Longa = 4, ComRuido = 8, Saturada = 16, Cortada = 32 }
@@ -234,7 +235,7 @@ public sealed class MotorVocal : IDisposable
         while (Nativo.vz_ler_palavras(_motor, lote, (uint)lote.Length, out var lidos) == Status.Ok)
         {
             foreach (var p in lote[..(int)lidos])
-                saida.Add(new PalavraOuvida(p.Id, p.Inicio, (int)p.DuracaoMs, p.Confianca, p.Segunda == 0 ? null : p.Segunda));
+                saida.Add(new PalavraOuvida(p.Id, p.Inicio, (int)p.DuracaoMs, p.Confianca, p.Segunda == 0 ? null : p.Segunda, p.Isolada != 0));
         }
         return saida;
     }

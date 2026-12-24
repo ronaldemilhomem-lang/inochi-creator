@@ -20,7 +20,7 @@ extern "C" {
 #endif
 
 /* Aumenta sempre que uma função ou estrutura existente muda. */
-#define VZ_VERSAO_ABI 7
+#define VZ_VERSAO_ABI 8
 
 /* O motor trabalha com áudio mono a 16 kHz, em quadros de 10 ms. */
 #define VZ_TAXA_INTERNA 16000
@@ -114,6 +114,8 @@ typedef struct vz_palavra {
     uint32_t duracao_ms;
     float confianca;     /* de 0 a 1 */
     uint32_t segunda;    /* outra palavra parecida que disputou o trecho; 0 se não houve */
+    uint32_t isolada;    /* 1 quando dita sozinha, entre dois silêncios */
+    uint32_t reservado;
 } vz_palavra;
 
 typedef enum vz_problema {

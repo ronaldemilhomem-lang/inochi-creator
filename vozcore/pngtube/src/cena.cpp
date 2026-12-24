@@ -143,6 +143,7 @@ struct Montagem {
         for (const auto& p : j["palavras"].lista()) k.palavras.push_back(static_cast<std::uint32_t>(p.inteiro(0, 0, 1'000'000'000)));
         k.janela_ms = j["janela"].numero(2500, 100, 60'000);
         k.confianca = j["confianca"].numero(0.7F, 0, 1);
+        k.sozinha = j["sozinha"].logico(false);
         k.limite = j["limite"].numero(0, -200, 5000);
         k.acima = j["acima"].logico(true);
         k.durante_ms = j["durante"].numero(200, 0, 60'000);
