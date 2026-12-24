@@ -26,6 +26,7 @@ A voz da pessoa (amostras, modelos treinados e, se ela autorizar, as gravações
 - **Perfis e configuração:** arquivos sorteados e casos escolhidos, como 300 MB que cabem em poucos KB. Nenhum deixa um perfil pela metade.
 - **Plugin do OBS:** 300.000 mensagens hostis lidas pelo código do plugin, com ASan e UBSan, no Linux com OBS 30.0.2. Foi uma prova avulsa, que não roda a cada compilação.
 - **Análise estática:** clang-tidy (`bugprone`, `cert`, `clang-analyzer`, `concurrency`) no motor e no plugin; no C#, os avisos do compilador valem como erro.
+- **PNGTube (0.10.0):** 20.000 personagens e 40.000 imagens estragados, com ASan e UBSan, sem nenhuma queda; uma amostra roda a cada compilação. Arquivos `.vozpng` de má-fé (nome que sai da pasta, arquivo gigante comprimido, imagem trocada) são recusados. O plugin confere cada número da memória que divide com o VozCore.
 - **Pacotes NuGet:** nenhum com falha conhecida, direto ou indireto (`dotnet list package --vulnerable`).
 - **Internet:** durante a verificação de todas as telas, com análise de voz, o Windows é consultado várias vezes por segundo sobre as conexões do programa. Nenhuma pode existir. O núcleo só tem uma forma de falar pela rede, o WebSocket do OBS, com o endereço 127.0.0.1 escrito no código; `ONucleoSoSabeFalarComEsteComputador` avisa se surgir outra. As DLLs não usam bibliotecas de rede.
 
@@ -43,6 +44,7 @@ A voz da pessoa (amostras, modelos treinados e, se ela autorizar, as gravações
 - O disco pode guardar restos de arquivos apagados. Só a criptografia do disco (BitLocker) resolve isso.
 - Os pacotes não têm assinatura digital. O Windows vai avisar, e a conferência é pelo SHA-256 publicado.
 - O plugin fica em `ProgramData`, a pasta que o OBS usa. Em um computador dividido, outra conta pode criar pastas ali antes; é assim para todos os plugins do OBS.
+- **O personagem que vai ao OBS** fica em uma memória que só a mesma conta do Windows abre. Outro programa dessa conta pode ver ou trocar a imagem.
 - Se outro programa ocupar o nome da conexão local antes do VozCore, o plugin mostrará os dados dele. O VozCore avisa que a conexão está ocupada.
 - Trocar o lugar de duas amostras cifradas dentro do arquivo não é percebido. Exige acesso de escrita à conta da pessoa.
 - Instalado fora de `Arquivos de Programas`, ou na versão portátil, o programa pode ser alterado por quem escreve naquela pasta.
