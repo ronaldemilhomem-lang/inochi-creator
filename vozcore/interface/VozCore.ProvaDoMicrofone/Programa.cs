@@ -265,7 +265,8 @@ internal static class PainelDeSom
         void GetDeviceFormat();
         void ResetDeviceFormat();
         [PreserveSig]
-        int SetDeviceFormat([MarshalAs(UnmanagedType.LPWStr)] string id, byte[] doAparelho, byte[] daMistura);
+        int SetDeviceFormat([MarshalAs(UnmanagedType.LPWStr)] string id,
+            [MarshalAs(UnmanagedType.LPArray)] byte[] doAparelho, [MarshalAs(UnmanagedType.LPArray)] byte[] daMistura);
         void GetProcessingPeriod();
         void SetProcessingPeriod();
         void GetShareMode();

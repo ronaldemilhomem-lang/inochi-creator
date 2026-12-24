@@ -225,7 +225,7 @@ jobs:
       - name: Capturar pelo WASAPI, desligar o microfone e ligar de novo
         run: |
           vozcore/interface/VozCore.ProvaDoMicrofone/bin/Release/net10.0/VozCore.ProvaDoMicrofone.exe `
-            "$env:RUNNER_TEMP\corpus\LapsBM-M002\LapsBM_0036.wav" 3 --desligar
+            "$env:RUNNER_TEMP\corpus\LapsBM-M002\LapsBM_0036.wav" 15 --desligar
       - name: Trocar o formato do microfone e apertar o processador
         run: |
           vozcore/interface/VozCore.ProvaDoMicrofone/bin/Release/net10.0/VozCore.ProvaDoMicrofone.exe `
@@ -303,7 +303,7 @@ jobs:
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_C_FLAGS=$OPCOES" "-DCMAKE_CXX_FLAGS=$OPCOES"
           cmake --build build --parallel
           ctest --test-dir build --output-on-failure
-          for semente in 2 3 4; do build/testes_invasao 1500 $semente; done
+          printf '%s\n' 2 3 4 | xargs -P 3 -n 1 build/testes_invasao 1500
 
   publicar:
     name: Publicar a versão
