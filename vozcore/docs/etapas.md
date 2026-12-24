@@ -321,15 +321,15 @@ Tempo médio de processador para cada 10 ms de som, no Windows Server 2022:
 
 ### Interface
 
-Quase todo o consumo do programa é o desenho da tela inicial. Medido na 0.9.2, em máquinas virtuais de 4 núcleos, sem placa de vídeo:
+Quase todo o consumo do programa é o desenho da tela inicial. Medido na 0.9.2, em máquinas virtuais de 4 núcleos, sem placa de vídeo. O processador é o de uma rodada, com até 11 pontos a menos na seguinte; a memória cobre as duas:
 
 | Modo | Windows Server 2022 | Windows Server 2025 | Memória |
 |---|---|---|---|
 | Minimizada, com a análise ligada | 1,5% de um núcleo | 1,4% de um núcleo | 124 a 133 MB |
 | Leve | 11,4% | 12,8% | 136 a 142 MB |
-| Completo | 19,2% | 20,9% | 131 a 146 MB |
-| Completo, 60 desenhos por segundo | 27,9% | 32,4% | 125 a 131 MB |
-| Completo, com a placa imitada pelo Windows | 53,3% | 53,1% | 145 a 151 MB |
+| Completo | 19,2% | 20,9% | 131 a 153 MB |
+| Completo, 60 desenhos por segundo | 27,9% | 32,4% | 125 a 174 MB |
+| Completo, com a placa imitada pelo Windows | 53,3% | 53,1% | 145 a 181 MB |
 
 - As medidas da 0.9.0 e da 0.9.1 eram menores e **estavam erradas**. Usavam o tempo que o Windows cobra a cada batida do relógio, que não vê trabalho curto e chegou a marcar 0,0% com a tela desenhando. Agora o VozCore conta ciclos do processador, e um teste confere a conta.
 - Sem placa de vídeo, o Windows imita uma no processador, e isso gasta mais do que o dobro do desenho por software do WPF. O programa reconhece esse caso e escolhe o desenho por software.
@@ -485,7 +485,7 @@ Nesse último teste a conferência **não fez diferença mensurável**: seis amo
 
 - **Ajuste automático:** o programa olha o uso do computador e desenha 30, 15 ou 10 vezes por segundo. Com até dois núcleos, já começa leve. O reconhecimento não muda.
 - **Microfones:** formatos incomuns são convertidos pelo Windows. Com vários canais, um canal mudo ou invertido não apaga a voz. Um microfone que avisa e não entrega som é reaberto depois de 2 s.
-- **Formatos provados:** com o microfone virtual no Windows Server 2025, o programa acompanhou em 0,3 s a troca entre nove formatos, de 8 a 192 kHz, com um e dois canais, em 16 e 24 bits. Ouviu as três palavras em todos.
+- **Formatos provados:** com o microfone virtual no Windows Server 2022 e 2025, o programa acompanhou em 0,3 s a troca entre nove formatos, de 8 a 192 kHz, com um e dois canais, em 16 e 24 bits. Ouviu as três palavras em todos.
 - **Vocabulário grande:** com 200 palavras e 10 amostras cada, o motor gasta 1,3% de um núcleo; o pior quadro de 10 ms levou 1,9 ms na máquina de desenvolvimento.
 
 Os requisitos comprovados estão no [guia](guia.md).
@@ -527,10 +527,10 @@ As diretrizes não deram metas em números. A comparação é com o que elas ped
 
 | O que as diretrizes pedem | Medido | Aprovado? |
 |---|---|---|
-| Tempo real | 99% das vezes, até 13,2 ms entre o som chegar ao Windows e a análise ficar pronta; pior caso, 13,6 ms | Sim, com microfone virtual |
+| Tempo real | 99% das vezes, até 13,2 ms entre o som chegar ao Windows e a análise ficar pronta; pior caso, 19,2 ms | Sim, com microfone virtual |
 | Só CPU | De 0,8% a 2,1% de um núcleo para o motor; cerca de 20% com a tela inicial aberta | Sim, em máquina virtual |
-| Notebook de 8 GB | Até 151 MB no programa inteiro | **Não: nenhum notebook foi testado** |
-| Windows 10 e 11 x64 | Windows Server 2022 e 2025 | **Não: falta um PC comum** |
+| Notebook de 8 GB | Até 174 MB no programa inteiro | **Não: nenhum notebook foi testado** |
+| Windows 10 e 11 x64 | Windows Server 2022 e 2025; Windows 11 para ARM, com o programa traduzido | **Não: falta um PC comum** |
 | Sem internet | 208 e 175 consultas ao Windows durante o uso, nenhuma conexão | Sim |
 | Sem perder som | 48 h de fala acelerada: 17.280.214 de 17.280.214 quadros | Sim |
 | Sem vazar memória | Na mesma prova, de 558 para 566 MB, com as frases de teste carregadas; parada em 566 MB nas últimas 18 h | Sim |
@@ -538,7 +538,7 @@ As diretrizes não deram metas em números. A comparação é com o que elas ped
 | Recuperar de falhas | Microfone desativado, serviço de áudio parado, OBS travado e OBS fechado: volta sozinho em todos | Sim, sem um cabo USB de verdade |
 | Processador disputado | Um núcleo só, dividido com três contas pesadas, 1 min: nenhuma perda | Sim, em máquina virtual |
 
-Em 15 min seguidos com o microfone virtual, ele ouviu 143 de 143 frases no Windows Server 2022 e 142 de 142 no 2025, sem perder som. No 2022 a memória subiu 48 MB, porque o .NET só limpa quando precisa. Repetido no Linux por 8 min, com a limpeza forçada no fim, o que estava em uso foi de 36,1 para 36,2 MB. A prova agora força essa limpeza antes de medir.
+Em 15 min seguidos com o microfone virtual, ele ouviu 143 de 143 frases no Windows Server 2022 e 142 de 142 no 2025, sem perder som. No 2022 a memória subiu 48 MB, porque o .NET só limpa quando precisa. Repetido no Linux por 8 min, com a limpeza forçada no fim, o que estava em uso foi de 36,1 para 36,2 MB. A prova agora força essa limpeza antes de medir: repetida nos dois Windows, a memória não subiu.
 
 Regressões achadas e corrigidas: o medidor de consumo marcava zero (etapa 9); fonemas e palavras que não cabiam na fila sumiam sem entrar na conta de perdas; o título das amostras ficava cortado em 125% e 150%.
 

@@ -13,7 +13,7 @@
 | OBS | Aprovado nas versões 30.0.2, 31.1.2 e 33.0.1 |
 | Interface | Aprovada; falta uma pessoa usando o Narrador |
 | Segurança | Aprovada, com as limitações de [seguranca.md](seguranca.md) |
-| Instalador e versão portátil | Aprovados no Windows Server 2022 e 2025 |
+| Instalador e versão portátil | Aprovados no Windows Server 2022 e 2025; o instalador também no Windows 11 para ARM |
 | Windows 10 e 11 x64 em notebook de 8 GB | **Não testado** |
 
 ## O que o programa faz
@@ -30,7 +30,7 @@ Em máquinas virtuais de 4 núcleos, sem placa de vídeo:
 
 - Do som no Windows ao fim da análise: até 13,2 ms em 99% das vezes.
 - Processador: 1,5% de um núcleo minimizado; cerca de 20% com a tela inicial aberta.
-- Memória: até 151 MB.
+- Memória: até 174 MB.
 - 48 h de fala acelerada e 30 min com o OBS gravando e transmitindo, sem perder som.
 
 ## Precisão com 71 pessoas que o programa não conhecia
