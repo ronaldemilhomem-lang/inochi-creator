@@ -25,6 +25,7 @@ public sealed class Contexto : IDisposable
         pasta ??= PastaPadrao;
         _arquivoDaConfiguracao = Path.Combine(pasta, "configuracao.json");
         Configuracao = Configuracao.Ler(_arquivoDaConfiguracao);
+        PngTube = new ExpansaoPngTube(Path.Combine(pasta, "personagens"));
         Banco = new BancoDeVoz(ArquivoDosPerfis(pasta), _protecao);
         try
         {
@@ -46,7 +47,7 @@ public sealed class Contexto : IDisposable
             _destinos = new Distribuidor([Servidor, Obs, PngTube]);
             Sessao.Leu += Publicar;
             AplicarObs();
-            PngTube.Aplicar(Configuracao.PngTube);
+            PngTube.Aplicar(Configuracao.PngTube, Configuracao.Personagem);
         }
         catch
         {
@@ -64,7 +65,7 @@ public sealed class Contexto : IDisposable
     public SessaoDeVoz Sessao { get; }
     public ServidorLocal Servidor { get; } = new();
     public ClienteDoObs Obs { get; } = new();
-    public ExpansaoPngTube PngTube { get; } = new();
+    public ExpansaoPngTube PngTube { get; }
     private readonly RitmoAutomatico _ritmo = new(Environment.ProcessorCount);
     public int Desenhos => Configuracao.ModoAutomatico ? _ritmo.Desenhos : Configuracao.AtualizacoesPorSegundo;
     public bool Leve => Configuracao.ModoAutomatico ? _ritmo.Leve : Configuracao.ModoLeve;
@@ -98,7 +99,7 @@ public sealed class Contexto : IDisposable
         Configuracao = nova;
         Sessao.Aplicar(nova);
         if (obsMudou) AplicarObs();
-        PngTube.Aplicar(nova.PngTube);
+        PngTube.Aplicar(nova.PngTube, nova.Personagem);
         ConfiguracaoMudou?.Invoke();
         RitmoMudou?.Invoke();
         try

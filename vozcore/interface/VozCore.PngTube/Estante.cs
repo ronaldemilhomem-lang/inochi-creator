@@ -41,6 +41,8 @@ public sealed class Estante(string pasta)
     public string PastaDasImagens(string id) => Path.Combine(PastaDe(id), "imagens");
     public string CaminhoDe(string id, ImagemPng imagem) => Path.Combine(PastaDasImagens(id), imagem.Arquivo);
 
+    public bool Existe(string id) => Personagem.IdValido(id) && Directory.Exists(PastaDe(id));
+
     public IReadOnlyList<Resumo> Listar()
     {
         if (!Directory.Exists(Pasta)) return [];

@@ -44,6 +44,9 @@ public partial class JanelaPrincipal : Window
         Tela("Diagnóstico", "IconeDiagnostico", () => new TelaDiagnostico(_contexto, _medidor));
         Tela("Sobre", "IconeSobre", () => new TelaSobre());
 
+        MostrarPngTube();
+        _contexto.ConfiguracaoMudou += MostrarPngTube;
+
         _tela = new DispatcherTimer(DispatcherPriority.Render);
         _tela.Tick += (_, _) => Desenhar();
         _segundo = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -74,6 +77,20 @@ public partial class JanelaPrincipal : Window
         MedirConsumo();
         _segundo.Start();
         _tela.Start();
+    }
+
+    /// <summary>O editor de personagens só aparece, e só é carregado, com a expansão ligada.</summary>
+    private void MostrarPngTube()
+    {
+        const string Nome = "PNGTube";
+        if (_contexto.PngTube.Ligada == _telas.ContainsKey(Nome)) return;
+        if (_contexto.PngTube.Ligada)
+        {
+            Tela(Nome, "IconePngTube", () => new PngTube.TelaPngTube(_contexto, Abrir));
+            return;
+        }
+        if (_telas.Remove(Nome, out var tela)) Menu.Children.Remove(tela.Botao);
+        if (_abertas.Remove(Nome, out var aberta) && ReferenceEquals(Conteudo.Content, aberta)) Abrir("Início");
     }
 
     private string _avisado = "";
@@ -122,15 +139,21 @@ public partial class JanelaPrincipal : Window
         e.Handled = true;
     }
 
-    private static int? Numero(Key k) => k is >= Key.D1 and <= Key.D9 ? k - Key.D0 : k is >= Key.NumPad1 and <= Key.NumPad9 ? k - Key.NumPad0 : null;
+    private static int? Numero(Key k) => k switch
+    {
+        Key.D0 or Key.NumPad0 => 10,
+        >= Key.D1 and <= Key.D9 => k - Key.D0,
+        >= Key.NumPad1 and <= Key.NumPad9 => k - Key.NumPad0,
+        _ => null,
+    };
 
     private void Tela(string nome, string icone, Func<UserControl> criar)
     {
         var botao = new RadioButton { Content = nome, Tag = FindResource(icone), Style = (Style)FindResource("ItemDoMenu") };
         botao.Checked += (_, _) => Abrir(nome);
-        botao.ToolTip = $"{nome} (Ctrl+{_telas.Count + 1})";
+        botao.ToolTip = $"{nome} (Ctrl+{(_telas.Count + 1) % 10})";
         AutomationProperties.SetName(botao, nome);
-        AutomationProperties.SetAcceleratorKey(botao, $"Ctrl+{_telas.Count + 1}");
+        AutomationProperties.SetAcceleratorKey(botao, $"Ctrl+{(_telas.Count + 1) % 10}");
         Menu.Children.Add(botao);
         _telas.Add(nome, (botao, criar));
     }

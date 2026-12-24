@@ -16,7 +16,8 @@ std::vector<float> maiores_escalas(const Cena& cena) {
             e = std::max(e, escala * cena.imagens[static_cast<std::size_t>(i)].lugar.maior_escala());
         }
     };
-    for (std::size_t k = 0; k < cena.camadas.size(); ++k) {
+    for (const int camada : cena.ordem) { // o pai vem antes, mesmo que seja desenhado depois
+        const auto k = static_cast<std::size_t>(camada);
         const auto& c = cena.camadas[k];
         por_camada[k] = c.escala * (c.pai >= 0 ? por_camada[static_cast<std::size_t>(c.pai)] : 1);
         for (const int s : {c.silencio, c.fala, c.piscada, c.piscada_falando}) usar(s, por_camada[k]);

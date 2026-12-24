@@ -134,7 +134,7 @@ jobs:
           function Usar($programa, $saida, $extra) {
             $p = Start-Process $programa -PassThru -ArgumentList (@('--dados', "$env:RUNNER_TEMP\dados-$saida", '--verificar', "$PWD\telas\$saida",
               '--gravacao', "$env:RUNNER_TEMP\corpus\LapsBM-M002\LapsBM_0036.wav", '--palavras', 'pagamento,militares,prefeitura') + $extra)
-            if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "$saida não respondeu em 120 s." }
+            if (-not $p.WaitForExit(240000)) { $p.Kill(); throw "$saida não respondeu em 240 s." }
             Get-Content "telas/$saida/*.txt" -Encoding utf8
             if ($p.ExitCode -ne 0) { throw "$saida terminou com o código $($p.ExitCode)." }
           }

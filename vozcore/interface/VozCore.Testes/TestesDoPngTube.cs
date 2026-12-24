@@ -66,11 +66,15 @@ public sealed class TestesDoPngTube : IDisposable
         };
         _sessao.Reproduzir([.. TestesDosPerfis.Som(140), .. new float[8000]]);
         var falou = false;
-        while (_sessao.Ligada)
+        // Em uma thread própria: com os outros testes rodando junto, a comum pode demorar mais que a fala.
+        await Task.Factory.StartNew(() =>
         {
-            falou |= modulo.Voz() is { Falando: true, FrequenciaHz: > 130 and < 150 };
-            await Task.Delay(10);
-        }
+            while (_sessao.Ligada)
+            {
+                falou |= modulo.Voz() is { Falando: true, FrequenciaHz: > 130 and < 150 };
+                Thread.Sleep(10);
+            }
+        }, TaskCreationOptions.LongRunning);
         await Task.Delay(100);
         var v = modulo.Voz();
         Assert.True(falou);

@@ -9,7 +9,7 @@ namespace VozCore.App;
 /// Liga e desliga o PNGTube. Só ao ligar as bibliotecas dele são carregadas; se faltarem ou
 /// falharem, o VozCore continua igual.
 /// </summary>
-public sealed class ExpansaoPngTube : IDestino, IDisposable
+public sealed class ExpansaoPngTube(string pasta) : IDestino, IDisposable
 {
     private volatile IDestino? _modulo;
 
@@ -18,15 +18,16 @@ public sealed class ExpansaoPngTube : IDestino, IDisposable
     /// <summary>Por que não está ligada, apesar de a pessoa ter pedido; nulo se está tudo bem.</summary>
     public string? Falha { get; private set; }
 
-    /// <summary>O módulo em uso. Só chame com a expansão ligada.</summary>
-    internal ModuloVisual? Modulo
+    /// <summary>O personagem em uso. Só chame com a expansão ligada.</summary>
+    internal Oficina? Oficina
     {
         [MethodImpl(MethodImplOptions.NoInlining)]
-        get => (ModuloVisual?)_modulo;
+        get => (Oficina?)_modulo;
     }
 
-    public void Aplicar(bool ligar)
+    public void Aplicar(bool ligar, OpcoesDoPersonagem opcoes)
     {
+        if (ligar && Ligada) Mudar(opcoes);
         if (ligar == Ligada) return;
         Falha = null;
         if (!ligar)
@@ -36,7 +37,7 @@ public sealed class ExpansaoPngTube : IDestino, IDisposable
         }
         try
         {
-            _modulo = Criar();
+            _modulo = Criar(pasta, opcoes);
         }
         catch (Exception erro) when (erro is DllNotFoundException or BadImageFormatException or EntryPointNotFoundException or FileNotFoundException)
         {
@@ -50,7 +51,10 @@ public sealed class ExpansaoPngTube : IDestino, IDisposable
 
     // Separado para que a biblioteca só seja procurada quando este método roda.
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static IDestino Criar() => new ModuloVisual();
+    private static IDestino Criar(string pasta, OpcoesDoPersonagem opcoes) => new Oficina(pasta, opcoes);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void Mudar(OpcoesDoPersonagem opcoes) => Oficina!.Aplicar(opcoes);
 
     public void Publicar(Leitura leitura)
     {

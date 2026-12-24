@@ -21,6 +21,7 @@ public sealed record Configuracao
     public OpcoesDoObs Obs { get; init; } = new();
     /// <summary>Liga a expansão PNGTube. Desligada, nada dela é carregado.</summary>
     public bool PngTube { get; init; }
+    public OpcoesDoPersonagem Personagem { get; init; } = new();
 
     public static string LocalPadrao => Path.Combine(Path.GetDirectoryName(BancoDeVoz.LocalPadrao)!, "configuracao.json");
 
@@ -62,6 +63,7 @@ public sealed record Configuracao
             Acoes = [.. (Obs?.Acoes ?? []).Where(a => a is not null && Enum.IsDefined(a.Tipo))
                 .Select(a => a with { Cena = a.Cena ?? "", Fonte = a.Fonte ?? "", Palavra = a.Palavra ?? "" })],
         },
+        Personagem = (Personagem ?? new()).Corrigida(),
         AtualizacoesPorSegundo = Math.Clamp(AtualizacoesPorSegundo, 5, 60),
     };
 }

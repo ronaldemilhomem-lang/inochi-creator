@@ -1,0 +1,287 @@
+using VozCore.Nucleo;
+
+namespace VozCore.PngTube;
+
+/// <summary>
+/// O personagem em uso: guarda cada mudança para desfazer, salva sozinho e leva ao desenho.
+/// Os métodos são da thread da janela; carregar imagens e gravar no disco acontece em outra.
+/// </summary>
+public sealed class Oficina : IDestino, IDisposable
+{
+    private const int MaximoDeMudancas = 200;
+    private static readonly TimeSpan Espera = TimeSpan.FromSeconds(1);
+
+    private readonly List<Personagem> _antes = [], _depois = [];
+    private readonly Lock _trava = new(), _disco = new();
+    private bool _falhouAoSalvar;
+    private OpcoesDoPersonagem _opcoes = new();
+    private OpcoesDeDesenho? _desenho;
+    private readonly Timer _salvador;
+    private Personagem? _porSalvar;
+    private string? _junto;
+    private long _quando;
+    private (Personagem? P, bool Ha) _porCarregar;
+    private Task _carregando = Task.CompletedTask;
+    private Timer? _simulador;
+    private int _simulado;
+
+    public Oficina(string pasta, OpcoesDoPersonagem opcoes)
+    {
+        Estante = new Estante(pasta);
+        Modulo = new ModuloVisual(opcoes.Valores.PorSegundo);
+        _salvador = new Timer(_ => SalvarJa());
+        Aplicar(opcoes);
+        if (opcoes.Id is { } id && Estante.Existe(id))
+        {
+            try
+            {
+                Abrir(id);
+            }
+            catch (ErroDoPngTubeException erro)
+            {
+                Aviso = erro.Message;
+            }
+        }
+    }
+
+    public ModuloVisual Modulo { get; }
+    public Estante Estante { get; }
+    public Personagem? Atual { get; private set; }
+    public bool PodeDesfazer => _antes.Count > 0;
+    public bool PodeRefazer => _depois.Count > 0;
+    public bool Simulando => _simulador is not null;
+    /// <summary>O que deu errado ao abrir, carregar ou salvar; nulo se está tudo bem.</summary>
+    public string? Aviso { get; private set; }
+    /// <summary>Há mudanças que ainda não chegaram ao disco.</summary>
+    public bool Salvando { get { lock (_trava) return _porSalvar is not null; } }
+    public Carga? Carga { get; private set; }
+
+    /// <summary>O personagem mudou, foi trocado ou voltou atrás.</summary>
+    public event Action? Mudou;
+
+    string IDestino.Nome => "PNGTube";
+    public void Publicar(Leitura leitura)
+    {
+        if (Simulando && leitura.Quadros.Any(q => q.Voz)) Simular(false); // a voz de verdade manda
+        Modulo.Publicar(leitura);
+    }
+
+    public void Aplicar(OpcoesDoPersonagem o)
+    {
+        _opcoes = o;
+        var (lado, porSegundo, memoria) = o.Valores;
+        var (largura, altura) = Tamanho(Atual, lado);
+        var desenho = new OpcoesDeDesenho(largura, altura, porSegundo, o.UsarPlaca ? ModoDeDesenho.Automatico : ModoDeDesenho.Processador, memoria);
+        if (desenho == _desenho) return;
+        _desenho = desenho;
+        Modulo.DefinirDesenho(desenho);
+    }
+
+    /// <summary>O maior lado vira <paramref name="lado"/>, sem aumentar o personagem.</summary>
+    public static (int Largura, int Altura) Tamanho(Personagem? p, int lado)
+    {
+        if (p is null) return (0, 0);
+        var escala = lado == 0 ? 1 : Math.Min(1, (double)lado / Math.Max(p.Largura, p.Altura));
+        // Pares, porque os codificadores de vídeo dividem a cor por dois.
+        int Par(int v) => Math.Max(16, (int)Math.Round(v * escala / 2) * 2);
+        return (Par(p.Largura), Par(p.Altura));
+    }
+
+    // --- Trocar de personagem ---
+
+    public void Abrir(string id)
+    {
+        var p = Estante.Abrir(id, out var recuperado);
+        SalvarJa();
+        Estante.Limpar(p);
+        Usar(p);
+        if (recuperado) Aviso = "O arquivo do personagem estava danificado. Abri a cópia do salvamento anterior.";
+    }
+
+    public void Criar(Personagem p)
+    {
+        SalvarJa();
+        Estante.Salvar(p);
+        Usar(p);
+    }
+
+    public void Fechar()
+    {
+        SalvarJa();
+        Usar(null);
+    }
+
+    private void Usar(Personagem? p)
+    {
+        _antes.Clear();
+        _depois.Clear();
+        _junto = null;
+        Aviso = null;
+        Atual = p;
+        Aplicar(_opcoes);
+        Carregar();
+        Mudou?.Invoke();
+    }
+
+    // --- Mudar, desfazer e refazer ---
+
+    /// <param name="junto">Mudanças seguidas com o mesmo nome viram uma só no desfazer, como ao arrastar um controle.</param>
+    public void Mudar(Func<Personagem, Personagem> mudar, string? junto = null)
+    {
+        if (Atual is null) return;
+        var novo = mudar(Atual);
+        if (ReferenceEquals(novo, Atual)) return;
+        var agora = Environment.TickCount64;
+        if (junto is null || junto != _junto || agora - _quando > 1500)
+        {
+            _antes.Add(Atual);
+            if (_antes.Count > MaximoDeMudancas) _antes.RemoveAt(0);
+        }
+        (_junto, _quando) = (junto, agora);
+        _depois.Clear();
+        Trocar(novo);
+    }
+
+    public void Desfazer() => Andar(_antes, _depois);
+    public void Refazer() => Andar(_depois, _antes);
+
+    private void Andar(List<Personagem> de, List<Personagem> para)
+    {
+        if (de.Count == 0 || Atual is null) return;
+        para.Add(Atual);
+        var p = de[^1];
+        de.RemoveAt(de.Count - 1);
+        _junto = null;
+        Trocar(p);
+    }
+
+    private void Trocar(Personagem p)
+    {
+        Atual = p;
+        Aplicar(_opcoes);
+        Carregar();
+        lock (_trava) _porSalvar = p;
+        _salvador.Change(Espera, Timeout.InfiniteTimeSpan);
+        Mudou?.Invoke();
+    }
+
+    // --- Salvar sozinho ---
+
+    public void SalvarJa()
+    {
+        lock (_disco)
+        {
+            Personagem? p;
+            lock (_trava) p = _porSalvar;
+            if (p is null) return;
+            try
+            {
+                Estante.Salvar(p);
+                lock (_trava) if (ReferenceEquals(p, _porSalvar)) _porSalvar = null;
+                if (_falhouAoSalvar) Aviso = null;
+                _falhouAoSalvar = false;
+            }
+            catch (ErroDoPngTubeException erro)
+            {
+                // Continua na memória e tenta de novo, enquanto a pessoa abre espaço.
+                Aviso = erro.Message;
+                _falhouAoSalvar = true;
+                try
+                {
+                    _salvador.Change(5 * Espera, Timeout.InfiniteTimeSpan);
+                }
+                catch (ObjectDisposedException)
+                {
+                    // O programa está fechando.
+                }
+            }
+        }
+    }
+    // --- Levar ao desenho ---
+
+    private void Carregar()
+    {
+        lock (_trava)
+        {
+            var parado = !_porCarregar.Ha;
+            _porCarregar = (Atual, true);
+            if (parado) _carregando = _carregando.ContinueWith(_ => CarregarOMaisNovo(), TaskScheduler.Default);
+        }
+    }
+
+    // Enquanto as imagens de uma mudança são lidas, chegam outras: só a última interessa.
+    private void CarregarOMaisNovo()
+    {
+        Personagem? p;
+        lock (_trava)
+        {
+            p = _porCarregar.P;
+            _porCarregar = default;
+        }
+        try
+        {
+            Carga = Modulo.Carregar(p, p is null ? "" : Estante.PastaDasImagens(p.Id));
+            if (Carga.Falhas > 0) Aviso = $"{(Carga.Falhas == 1 ? "Uma imagem não abriu" : $"{Carga.Falhas} imagens não abriram")}. {Carga.Problema}";
+        }
+        catch (Exception erro) when (erro is ErroDoPngTubeException or ObjectDisposedException)
+        {
+            Aviso = erro.Message;
+        }
+    }
+
+    /// <summary>Espera o desenho ter a última mudança.</summary>
+    public Task Carregado { get { lock (_trava) return _carregando; } }
+
+    // --- Fala simulada, para montar o personagem sem o microfone ---
+
+    // "A mamãe fala com você": sons de verdade do português, com a duração comum de cada um.
+    private static readonly (string Som, int Quadros)[] Frase =
+    [
+        ("a", 9), ("m", 6), ("a", 12), ("m", 6), ("ɐ̃", 14), ("i", 6), ("f", 8), ("a", 12), ("l", 6), ("a", 9), ("k", 7), ("õ", 10), ("v", 6), ("o", 9), ("s", 9), ("e", 16), ("", 60),
+    ];
+
+    /// <summary>Faz de conta que há alguém falando. Para sozinha quando chega voz do microfone.</summary>
+    public void Simular(bool ligar)
+    {
+        if (ligar == Simulando) return;
+        _simulador?.Dispose();
+        _simulador = null;
+        if (!ligar) return;
+        _simulado = 0;
+        _simulador = new Timer(_ => Falar(), null, 0, 50);
+    }
+
+    private void Falar()
+    {
+        var quadros = new Quadro[5];
+        for (var i = 0; i < quadros.Length; i++, _simulado++)
+        {
+            var t = _simulado % Frase.Sum(f => f.Quadros);
+            var (som, dentro) = ("", 0);
+            foreach (var (s, n) in Frase)
+            {
+                (som, dentro) = (s, t);
+                if (t < n) break;
+                t -= n;
+            }
+            var voz = som.Length > 0;
+            var volume = voz ? -20f - (som is "m" or "f" or "k" or "s" or "v" ? 8 : 0) : -80f;
+            quadros[i] = new Quadro(0, volume, volume + 6, Saturacao.Nenhuma, 0, voz, false, null,
+                new Analise(0, 0, voz ? 170 : 0, 0, 0, [], [], 0, 0, 0, 0, Entonacao.Indefinida, voz ? Som.Vozeado : Som.Silencio, 0, !voz && dentro > 20, 0, []), null)
+            {
+                Palpite = Fonema.Todos.FirstOrDefault(f => voz && f.Simbolo == som), ConfiancaDoPalpite = voz ? 0.9f : 0,
+            };
+        }
+        Modulo.Publicar(new Leitura(quadros, [], []));
+    }
+
+    public void Dispose()
+    {
+        Simular(false);
+        _salvador.Dispose();
+        SalvarJa();
+        // O módulo não pode sumir no meio de uma carga.
+        Carregado.Wait(TimeSpan.FromSeconds(30));
+        Modulo.Dispose();
+    }
+}

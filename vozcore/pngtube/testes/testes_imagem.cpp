@@ -104,6 +104,12 @@ void guarda_o_que_ja_leu(const teste::Pasta& pasta) {
     c = {};
     const auto h = acervo.carregar(*Cena::ler(cena_com(a, "nao-existe/sumiu.png")), 1, c);
     CONFERIR(c.falhas.size() == 1 && c.falhas[0] == std::pair(1, Falha::nao_abre) && h[0] && !h[1]);
+    // Uma camada desenhada atrás do próprio pai: a imagem dela é usada do mesmo jeito.
+    auto atras = cena_com(a, b);
+    atras.replace(atras.find("\"camadas\""), std::string::npos, R"("camadas":[{"silencio":0,"pai":1},{"silencio":1}]})");
+    c = {};
+    const auto i = acervo.carregar(*Cena::ler(atras), 1, c);
+    CONFERIR(c.usadas == 2 && i[0] && i[1]);
 }
 
 void o_json_aguenta_qualquer_coisa() {

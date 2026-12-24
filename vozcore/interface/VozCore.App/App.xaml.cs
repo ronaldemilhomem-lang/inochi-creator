@@ -155,6 +155,7 @@ public partial class Aplicativo : Application
                     await Dispatcher.InvokeAsync(() => janela.SalvarImagem(Path.Combine(pasta, nome + tela + ".png")), DispatcherPriority.ApplicationIdle);
                     problemas.UnionWith(Conferencia.Problemas(janela).Select(p => $"{nome}{tela}: {p}"));
                 }
+                if (contexto.PngTube.Ligada) await ConferirAsAbas(janela, pasta, nome, problemas);
             }
             File.WriteAllLines(Path.Combine(pasta, "tela.txt"), problemas.DefaultIfEmpty("Tela: nenhum texto cortado e nenhum controle sem nome."));
             if (problemas.Count > 0) throw new InvalidOperationException("Há texto cortado ou controle sem nome; veja tela.txt.");
@@ -186,10 +187,38 @@ public partial class Aplicativo : Application
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     private static string LerPngTube(Contexto contexto, Painel? painel)
     {
-        var v = contexto.PngTube.Modulo!.Voz();
+        var v = contexto.PngTube.Oficina!.Modulo.Voz();
         if (painel is not null && (v.Quadros != painel.Total || v.Palavras != painel.TotalDePalavras || v.Descartados != 0))
             throw new InvalidOperationException($"O PNGTube recebeu {v.Quadros} de {painel.Total} quadros e {v.Palavras} de {painel.TotalDePalavras} palavras.");
         return $"PNGTube: {v.Quadros} quadros, {v.Fonemas} fonemas e {v.Palavras} palavras recebidos, sem perdas; espera média de {v.EsperaMs:0.0} ms, maior de {v.MaiorEsperaMs:0.0} ms";
+    }
+
+    /// <summary>Cada aba do editor, com o exemplo simples e com o de camadas falando.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static async Task ConferirAsAbas(JanelaPrincipal janela, string pasta, string nome, SortedSet<string> problemas)
+    {
+        janela.Abrir("PNGTube");
+        var tela = (PngTube.TelaPngTube)janela.Conteudo.Content;
+        foreach (var camadas in new[] { false, true })
+        {
+            tela.Exemplo(camadas);
+            await tela.Oficina.Carregado;
+            if (tela.Oficina.Aviso is { } aviso) throw new InvalidOperationException(aviso);
+            var antes = tela.Oficina.Modulo.Desenho();
+            tela.Oficina.Simular(true);
+            foreach (var aba in tela.Abas)
+            {
+                tela.Abrir(aba);
+                await Task.Delay(150);
+                var arquivo = $"{nome}PNGTube, {(camadas ? "camadas, " : "")}{aba}";
+                await janela.Dispatcher.InvokeAsync(() => janela.SalvarImagem(Path.Combine(pasta, arquivo + ".png")), DispatcherPriority.ApplicationIdle);
+                problemas.UnionWith(Conferencia.Problemas(janela).Select(p => $"{arquivo}: {p}"));
+            }
+            tela.Oficina.Simular(false);
+            var depois = tela.Oficina.Modulo.Desenho();
+            if (depois.Desenhados == antes.Desenhados || depois.TrocasDaBoca == antes.TrocasDaBoca)
+                throw new InvalidOperationException($"O personagem não se mexeu: {depois}");
+        }
     }
 
     /// <summary>O consumo da tela inicial em cada modo, com a mesma fala repetida.</summary>

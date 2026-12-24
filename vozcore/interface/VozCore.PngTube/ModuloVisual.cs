@@ -54,6 +54,7 @@ public sealed record EstadoDoDesenho(
 public sealed class ModuloVisual : IDestino, IDisposable
 {
     private readonly IdentificadorDoModulo _modulo;
+    private readonly Lock _publicando = new();
     private readonly Lock _travaDasPalavras = new();
     private readonly Dictionary<string, uint> _numeros = [];
     private readonly List<string> _palavras = [];
@@ -103,6 +104,12 @@ public sealed class ModuloVisual : IDestino, IDisposable
     {
         var total = leitura.Quadros.Count + leitura.Fonemas.Count + leitura.Palavras.Count;
         if (total == 0) return;
+        // A fila aceita um de cada vez: o motor ou a fala simulada do editor.
+        lock (_publicando) Publicar(leitura, total);
+    }
+
+    private void Publicar(Leitura leitura, int total)
+    {
         if (_eventos.Length < total) _eventos = new EventoNativo[total];
         var n = 0;
         foreach (var q in leitura.Quadros)
