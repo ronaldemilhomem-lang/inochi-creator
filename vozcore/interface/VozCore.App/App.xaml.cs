@@ -25,6 +25,7 @@ public partial class Aplicativo : Application
         //   --gravacao a.wav     analisa um WAV de 16 kHz no ritmo real, no lugar do microfone
         //   --palavras a,b       cadastra estas palavras; alguma precisa ser reconhecida
         //   --medir              com --verificar e --gravacao, compara o consumo em cada modo
+        //   --pngtube            liga a expansão PNGTube
         //   --verificar pasta    salva a imagem de cada tela e termina com 0 se tudo abriu
         string? Opcao(string nome) => Array.IndexOf(e.Args, nome) is >= 0 and var i && i + 1 < e.Args.Length ? e.Args[i + 1] : null;
         var verificar = Opcao("--verificar");
@@ -75,6 +76,7 @@ public partial class Aplicativo : Application
             Shutdown(1);
             return;
         }
+        if (e.Args.Contains("--pngtube")) _contexto.Mudar(_contexto.Configuracao with { PngTube = true });
         var janela = new JanelaPrincipal(_contexto);
         MainWindow = janela;
         janela.Show();
@@ -136,6 +138,7 @@ public partial class Aplicativo : Application
                 $"Perdas: {contexto.Sessao.Perdas}",
                 consumo,
                 $"Relato de falhas à Microsoft: {(RelatoDoWindows.Desligado ? "desligado" : "LIGADO")}",
+                await ConferirPngTube(contexto, gravacao is null ? null : painel),
             ]);
             if (!RelatoDoWindows.Desligado) throw new InvalidOperationException("O relato de falhas do Windows continua ligado.");
             if (palavras is not null && painel.Palavras.Count == 0) throw new InvalidOperationException("Nenhuma palavra foi reconhecida.");
@@ -167,6 +170,26 @@ public partial class Aplicativo : Application
             File.WriteAllText(Path.Combine(pasta, "erro.txt"), erro.ToString());
             Shutdown(1);
         }
+    }
+
+    /// <summary>A expansão ligada recebeu tudo o que a análise leu; desligada, nem foi carregada.</summary>
+    private static async Task<string> ConferirPngTube(Contexto contexto, Painel? painel)
+    {
+        var carregada = AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name == "VozCore.PngTube");
+        if (!contexto.Configuracao.PngTube)
+            return carregada ? throw new InvalidOperationException("O PNGTube foi carregado mesmo desligado.") : "PNGTube: desligado e não carregado";
+        if (contexto.PngTube.Falha is { } falha) throw new InvalidOperationException(falha);
+        await Task.Delay(100); // o último pedaço ainda pode estar na fila
+        return LerPngTube(contexto, painel);
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static string LerPngTube(Contexto contexto, Painel? painel)
+    {
+        var v = contexto.PngTube.Modulo!.Voz();
+        if (painel is not null && (v.Quadros != painel.Total || v.Palavras != painel.TotalDePalavras || v.Descartados != 0))
+            throw new InvalidOperationException($"O PNGTube recebeu {v.Quadros} de {painel.Total} quadros e {v.Palavras} de {painel.TotalDePalavras} palavras.");
+        return $"PNGTube: {v.Quadros} quadros, {v.Fonemas} fonemas e {v.Palavras} palavras recebidos, sem perdas; espera média de {v.EsperaMs:0.0} ms, maior de {v.MaiorEsperaMs:0.0} ms";
     }
 
     /// <summary>O consumo da tela inicial em cada modo, com a mesma fala repetida.</summary>

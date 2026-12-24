@@ -43,15 +43,17 @@ public sealed class Contexto : IDisposable
                     Sessao.UsarPerfil(null);
                 }
             }
-            _destinos = new Distribuidor([Servidor, Obs]);
+            _destinos = new Distribuidor([Servidor, Obs, PngTube]);
             Sessao.Leu += Publicar;
             AplicarObs();
+            PngTube.Aplicar(Configuracao.PngTube);
         }
         catch
         {
             Sessao?.Dispose();
             Servidor.Dispose();
             Obs.Dispose();
+            PngTube.Dispose();
             Banco.Dispose();
             throw;
         }
@@ -62,6 +64,7 @@ public sealed class Contexto : IDisposable
     public SessaoDeVoz Sessao { get; }
     public ServidorLocal Servidor { get; } = new();
     public ClienteDoObs Obs { get; } = new();
+    public ExpansaoPngTube PngTube { get; } = new();
     private readonly RitmoAutomatico _ritmo = new(Environment.ProcessorCount);
     public int Desenhos => Configuracao.ModoAutomatico ? _ritmo.Desenhos : Configuracao.AtualizacoesPorSegundo;
     public bool Leve => Configuracao.ModoAutomatico ? _ritmo.Leve : Configuracao.ModoLeve;
@@ -95,6 +98,7 @@ public sealed class Contexto : IDisposable
         Configuracao = nova;
         Sessao.Aplicar(nova);
         if (obsMudou) AplicarObs();
+        PngTube.Aplicar(nova.PngTube);
         ConfiguracaoMudou?.Invoke();
         RitmoMudou?.Invoke();
         try
@@ -163,6 +167,7 @@ public sealed class Contexto : IDisposable
         Sessao.Dispose();
         Servidor.Dispose();
         Obs.Dispose();
+        PngTube.Dispose();
         Banco.Dispose();
     }
 }

@@ -9,5 +9,7 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <ArquivoMotor Condition="'$(OS)' == 'Windows_NT'">$(MSBuildThisFileDirectory)../motor/build/Release/vozcore_motor.dll</ArquivoMotor>
     <ArquivoMotor Condition="'$(OS)' != 'Windows_NT'">$(MSBuildThisFileDirectory)../motor/build/libvozcore_motor.so</ArquivoMotor>
+    <ArquivoPngTube Condition="'$(OS)' == 'Windows_NT'">$(MSBuildThisFileDirectory)../pngtube/build/Release/vozcore_pngtube.dll</ArquivoPngTube>
+    <ArquivoPngTube Condition="'$(OS)' != 'Windows_NT'">$(MSBuildThisFileDirectory)../pngtube/build/libvozcore_pngtube.so</ArquivoPngTube>
   </PropertyGroup>
 </Project>

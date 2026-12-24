@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="VozCore.Nucleo/VozCore.Nucleo.csproj" />
+  <Project Path="VozCore.PngTube/VozCore.PngTube.csproj" />
   <Project Path="VozCore.App/VozCore.App.csproj" />
   <Project Path="VozCore.ProvaDoObs/VozCore.ProvaDoObs.csproj" />
   <Project Path="VozCore.ProvaDoMicrofone/VozCore.ProvaDoMicrofone.csproj" />

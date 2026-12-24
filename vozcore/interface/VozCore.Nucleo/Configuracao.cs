@@ -19,6 +19,8 @@ public sealed record Configuracao
     /// <summary>Sem os gráficos de espectro da tela inicial. Não muda o reconhecimento.</summary>
     public bool ModoLeve { get; init; }
     public OpcoesDoObs Obs { get; init; } = new();
+    /// <summary>Liga a expansão PNGTube. Desligada, nada dela é carregado.</summary>
+    public bool PngTube { get; init; }
 
     public static string LocalPadrao => Path.Combine(Path.GetDirectoryName(BancoDeVoz.LocalPadrao)!, "configuracao.json");
 

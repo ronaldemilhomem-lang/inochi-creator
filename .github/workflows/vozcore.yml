@@ -6,7 +6,7 @@ on:
     tags: ['vozcore-v*'] # publica a versão
     paths: ['vozcore/**', '.github/workflows/vozcore.yml']
   pull_request:
-    branches: [v0_8]
+    branches: [v0_8, claude/project-thread-i8gbk1] # a segunda guarda o VozCore enquanto o PR 43 não entra
     paths: ['vozcore/**', '.github/workflows/vozcore.yml']
 
 permissions:
@@ -41,6 +41,14 @@ jobs:
       - name: Testar o motor
         working-directory: vozcore/motor
         run: ctest --preset windows
+      - name: Compilar e testar o módulo PNGTube (MSVC)
+        working-directory: vozcore/pngtube
+        run: |
+          cmake --preset windows
+          if ($LASTEXITCODE) { exit 1 }
+          cmake --build --preset windows
+          if ($LASTEXITCODE) { exit 1 }
+          ctest --preset windows --verbose
       - name: Baixar o OBS Studio
         id: obs
         run: |
@@ -60,7 +68,7 @@ jobs:
       - name: Conferir as proteções das DLLs
         run: |
           $dumpbin = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -find 'VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe' | Select-Object -Last 1
-          foreach ($dll in 'vozcore/motor/build/Release/vozcore_motor.dll', 'vozcore/obs/build/Release/vozcore-obs.dll') {
+          foreach ($dll in 'vozcore/motor/build/Release/vozcore_motor.dll', 'vozcore/pngtube/build/Release/vozcore_pngtube.dll', 'vozcore/obs/build/Release/vozcore-obs.dll') {
             $cabecalho = (& $dumpbin /nologo /headers $dll) -join "`n"
             foreach ($protecao in 'Dynamic base', 'High Entropy Virtual Addresses', 'NX compatible', 'Control Flow Guard', 'CET compatible') {
               if ($cabecalho -notmatch $protecao) { throw "$dll está sem a proteção $protecao" }
@@ -118,6 +126,21 @@ jobs:
           if ($olhadas -lt 20) { throw 'A rede quase não foi observada.' }
           if ($rede) { $rede | Sort-Object -Unique; throw 'O VozCore usou a rede.' }
           if ($p.ExitCode -ne 0) { throw "A janela terminou com o código $($p.ExitCode)." }
+      - name: Usar com o PNGTube ligado e sem os arquivos dele
+        run: |
+          $pasta = "vozcore/interface/VozCore.App/bin/Release/net10.0-windows/win-x64"
+          function Usar($programa, $saida, $extra) {
+            $p = Start-Process $programa -PassThru -ArgumentList (@('--dados', "$env:RUNNER_TEMP\dados-$saida", '--verificar', "$PWD\telas\$saida",
+              '--gravacao', "$env:RUNNER_TEMP\corpus\LapsBM-M002\LapsBM_0036.wav", '--palavras', 'pagamento,militares,prefeitura') + $extra)
+            if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "$saida não respondeu em 120 s." }
+            Get-Content "telas/$saida/*.txt" -Encoding utf8
+            if ($p.ExitCode -ne 0) { throw "$saida terminou com o código $($p.ExitCode)." }
+          }
+          Usar "$pasta/VozCore.exe" 'pngtube' @('--pngtube')
+          # Quem não quer a expansão pode até apagar os arquivos dela.
+          Copy-Item -Recurse $pasta "$env:RUNNER_TEMP\sem-pngtube"
+          Remove-Item "$env:RUNNER_TEMP\sem-pngtube\VozCore.PngTube.*", "$env:RUNNER_TEMP\sem-pngtube\vozcore_pngtube.dll"
+          Usar "$env:RUNNER_TEMP\sem-pngtube\VozCore.exe" 'sem-pngtube' @()
       - name: Gravar e transmitir por OBS Studio de verdade, em duas versões
         run: |
           # O ffmpeg recebe a transmissão nesta mesma máquina: nada vai para a internet.
@@ -304,6 +327,10 @@ jobs:
           cmake --build build --parallel
           ctest --test-dir build --output-on-failure
           printf '%s\n' 2 3 4 | xargs -P 3 -n 1 build/testes_invasao 1500
+          cd ../pngtube
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_C_FLAGS=$OPCOES" "-DCMAKE_CXX_FLAGS=$OPCOES"
+          cmake --build build --parallel
+          ctest --test-dir build --output-on-failure
 
   publicar:
     name: Publicar a versão

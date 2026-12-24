@@ -28,5 +28,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../VozCore.Nucleo/VozCore.Nucleo.csproj" />
+    <ProjectReference Include="../VozCore.PngTube/VozCore.PngTube.csproj" />
   </ItemGroup>
 </Project>

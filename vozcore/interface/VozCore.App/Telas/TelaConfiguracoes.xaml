@@ -57,6 +57,17 @@
                         </ComboBox>
                     </StackPanel>
                 </Border>
+                <Border Style="{StaticResource Quadro}" Padding="20,16" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Expansão" Style="{StaticResource TituloDoCartao}" />
+                        <CheckBox x:Name="PngTube" Click="AoLigarPngTube" Margin="0,6,0,0" AutomationProperties.Name="PNGTube">
+                            <StackPanel>
+                                <TextBlock Text="PNGTube" />
+                                <TextBlock x:Name="TextoDoPngTube" Style="{StaticResource Fraco}" />
+                            </StackPanel>
+                        </CheckBox>
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </ScrollViewer>
     </DockPanel>
