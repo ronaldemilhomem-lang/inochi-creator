@@ -37,7 +37,7 @@ internal sealed class ProvaDoPersonagem : IDisposable
             return a.Id;
         }
         var (calado, falando) = (Imagem("calado", Azul), Imagem("falando", Vermelho));
-        _personagem = p with { Camadas = [p.Camadas[0] with { Silencio = calado, Fala = falando, Movimentos = [] }] };
+        _personagem = p with { Camadas = [p.Camadas[0] with { Silencio = calado, Fala = falando }] };
     }
 
     public void Publicar(Leitura leitura) => _modulo?.Publicar(leitura);
@@ -114,6 +114,7 @@ internal sealed class ProvaDoPersonagem : IDisposable
         return $"personagem {(s.Recebendo ? "no ar" : "FORA DO AR")}, {s.Enviados} imagens enviadas, {d.DesenhoMs:0.0} ms cada, {d.Atrasados} atrasadas, {d.Recuperacoes} falhas da placa";
     }
 
+    public long Enviadas => _modulo!.Saida().Enviados;
     public bool NoAr => _modulo!.Saida().Recebendo;
 
     private Task Cena(string nome) => _obs.Pedir("SetCurrentProgramScene", new() { ["sceneName"] = nome });

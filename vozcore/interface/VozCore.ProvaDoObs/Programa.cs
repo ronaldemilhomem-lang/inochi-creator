@@ -256,6 +256,9 @@ async Task GravarMuito()
         });
         await cliente.Pedir("StartStream");
     }
+    // Uma palavra da frase troca a cena: o personagem está nas duas, como faria quem transmite.
+    await cliente.Pedir("CreateSceneItem", new() { ["sceneName"] = CenaDaPalavra, ["sourceName"] = ProvaDoPersonagem.Fonte });
+    var enviadas = personagem.Enviadas;
     // As palavras da frase continuam dando comandos, como em uma transmissão de verdade.
     cliente.Aplicar(opcoes with { Acoes = [.. opcoes.Acoes.Where(a => a.Tipo != TipoDeAcao.IniciarGravacao)] }, senha);
     Conferir("uma gravação começa logo depois da outra", await cliente.Fazer(new(0, TipoDeAcao.IniciarGravacao)), cliente.UltimoErro);
@@ -293,7 +296,8 @@ async Task GravarMuito()
             $"{Numero(t, "outputDuration") / 60000:0.0} min, {Numero(t, "outputSkippedFrames"):0} de {Numero(t, "outputTotalFrames"):0} quadros perdidos");
         await cliente.Pedir("StopStream");
     }
-    Conferir("o personagem fica no ar durante toda a gravação", personagem.NoAr, personagem.Andamento());
+    Conferir("o personagem fica no ar durante toda a gravação",
+        personagem.NoAr && personagem.Enviadas - enviadas > 20 * 60 * minutos, personagem.Andamento());
     var parou = await cliente.Pedir("StopRecord");
     await Task.Delay(1000);
     var arquivo = new FileInfo((string)parou["outputPath"]!);
