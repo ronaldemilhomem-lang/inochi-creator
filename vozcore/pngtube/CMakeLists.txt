@@ -27,10 +27,20 @@ find_package(Threads REQUIRED)
 set(MOTOR "${CMAKE_CURRENT_SOURCE_DIR}/../motor")
 
 # --- Tudo, compartilhado pela DLL e pelos testes ---
-add_library(nucleo STATIC src/modulo.cpp src/ritmo.cpp src/voz.cpp)
+add_library(nucleo STATIC
+  src/acervo.cpp src/animacao.cpp src/boca.cpp src/cena.cpp src/desenho_cpu.cpp src/expressoes.cpp src/imagem.cpp src/json.cpp
+  src/modulo.cpp src/ritmo.cpp src/voz.cpp
+  $<IF:$<BOOL:${WIN32}>,src/imagem_wic.cpp,src/imagem_libpng.cpp>
+  $<IF:$<BOOL:${WIN32}>,src/desenho_gpu.cpp,src/desenho_gpu_ausente.cpp>)
 target_include_directories(nucleo PUBLIC include src "${MOTOR}/src")
 target_compile_definitions(nucleo PUBLIC PNGTUBE_EXPORTAR)
 target_link_libraries(nucleo PUBLIC Threads::Threads)
+if(WIN32)
+  target_link_libraries(nucleo PUBLIC d2d1 d3d11 dxgi ole32 windowscodecs uuid)
+else()
+  find_package(PNG REQUIRED) # só para desenvolver; no Windows quem lê é o WIC
+  target_link_libraries(nucleo PUBLIC PNG::PNG)
+endif()
 
 add_library(pngtube SHARED src/api.cpp)
 set_target_properties(pngtube PROPERTIES OUTPUT_NAME vozcore_pngtube)
@@ -40,9 +50,11 @@ target_link_libraries(pngtube PRIVATE nucleo)
 
 # --- Testes ---
 enable_testing()
-add_executable(testes_pngtube testes/testes_voz.cpp testes/testes.cpp)
+add_executable(testes_pngtube testes/testes.cpp testes/testes_animacao.cpp testes/testes_desenho.cpp testes/testes_imagem.cpp
+  testes/testes_voz.cpp src/api.cpp)
 target_include_directories(testes_pngtube PRIVATE "${MOTOR}/testes") # conferir.hpp
 target_link_libraries(testes_pngtube PRIVATE nucleo)
+target_compile_definitions(testes_pngtube PRIVATE PNGTUBE_EXPORTAR PNGTUBE_VERSAO="${PROJECT_VERSION}")
 add_test(NAME pngtube COMMAND testes_pngtube)
 
 add_executable(abi_c_pngtube testes/abi_c.c)

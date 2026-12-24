@@ -43,6 +43,8 @@ jobs:
         run: ctest --preset windows
       - name: Compilar e testar o módulo PNGTube (MSVC)
         working-directory: vozcore/pngtube
+        env:
+          VOZCORE_EXIGIR_GPU: 1 # estas máquinas têm o Direct3D que o Windows imita
         run: |
           cmake --preset windows
           if ($LASTEXITCODE) { exit 1 }
@@ -328,6 +330,7 @@ jobs:
           ctest --test-dir build --output-on-failure
           printf '%s\n' 2 3 4 | xargs -P 3 -n 1 build/testes_invasao 1500
           cd ../pngtube
+          sudo apt-get install -y --no-install-recommends libpng-dev # no Windows, quem lê é o próprio sistema
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_C_FLAGS=$OPCOES" "-DCMAKE_CXX_FLAGS=$OPCOES"
           cmake --build build --parallel
           ctest --test-dir build --output-on-failure

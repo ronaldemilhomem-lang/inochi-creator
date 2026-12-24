@@ -57,4 +57,62 @@ vp_status vp_ler_voz(vp_modulo* modulo, vp_voz* saida) {
     });
 }
 
+vp_status vp_examinar_imagem(const char* caminho, vp_imagem* saida) {
+    if (caminho == nullptr || saida == nullptr) return VP_ARGUMENTO_INVALIDO;
+    *saida = {};
+    return proteger([&] {
+        pngtube::Exame e;
+        const auto f = pngtube::examinar(caminho, e);
+        if (f != pngtube::Falha::nenhuma) return pngtube::para_status(f);
+        const auto n = [](int v) { return static_cast<uint32_t>(v); };
+        *saida = {n(e.largura), n(e.altura), e.tem_transparencia ? 1U : 0U, e.vazia ? 1U : 0U, n(e.x), n(e.y), n(e.w), n(e.h)};
+        return VP_OK;
+    });
+}
+
+vp_status vp_carregar(vp_modulo* modulo, const char* json, uint32_t bytes, vp_carga* carga) {
+    if (modulo == nullptr || (json != nullptr && bytes == 0)) return VP_ARGUMENTO_INVALIDO;
+    return proteger([&] {
+        vp_carga c{};
+        const auto s = modulo->modulo.carregar(json != nullptr ? std::string_view(json, bytes) : std::string_view(), c);
+        if (carga != nullptr) *carga = c;
+        return s;
+    });
+}
+
+vp_status vp_definir_desenho(vp_modulo* modulo, const vp_desenho* desenho) {
+    if (modulo == nullptr || desenho == nullptr) return VP_ARGUMENTO_INVALIDO;
+    return proteger([&] { return modulo->modulo.definir_desenho(*desenho); });
+}
+
+#define FAZER(chamada)                                  \
+    if (modulo == nullptr) return VP_ARGUMENTO_INVALIDO; \
+    return proteger([&] {                                \
+        modulo->modulo.chamada;                          \
+        return VP_OK;                                    \
+    })
+
+vp_status vp_pausar(vp_modulo* modulo, uint32_t pausar) { FAZER(pausar(pausar != 0)); }
+vp_status vp_executar_comando(vp_modulo* modulo, uint32_t comando) { FAZER(executar(comando)); }
+vp_status vp_ativar_expressao(vp_modulo* modulo, uint32_t expressao) { FAZER(ativar(expressao)); }
+vp_status vp_cancelar_expressao(vp_modulo* modulo, int32_t expressao) { FAZER(cancelar(expressao)); }
+
+vp_status vp_pedir_previa(vp_modulo* modulo, uint32_t largura, uint32_t altura) {
+    if (largura > 4096 || altura > 4096) return VP_ARGUMENTO_INVALIDO;
+    FAZER(pedir_previa(largura, altura));
+}
+
+vp_status vp_ler_previa(vp_modulo* modulo, uint8_t* pontos, uint32_t bytes, uint32_t* largura, uint32_t* altura, uint64_t* numero) {
+    if (modulo == nullptr || (pontos == nullptr && bytes != 0) || largura == nullptr || altura == nullptr || numero == nullptr) return VP_ARGUMENTO_INVALIDO;
+    return proteger([&] { return modulo->modulo.ler_previa({pontos, bytes}, *largura, *altura, *numero); });
+}
+
+vp_status vp_ler_estado(vp_modulo* modulo, vp_estado* saida) {
+    if (modulo == nullptr || saida == nullptr) return VP_ARGUMENTO_INVALIDO;
+    return proteger([&] {
+        *saida = modulo->modulo.estado();
+        return VP_OK;
+    });
+}
+
 } // extern "C"

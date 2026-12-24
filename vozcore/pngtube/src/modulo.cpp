@@ -2,11 +2,19 @@
 
 #include <algorithm>
 #include <array>
+#include <cstring>
+#include <exception>
+#include <iterator>
 
 namespace pngtube {
 
-Modulo::Modulo(std::uint32_t por_segundo) : por_segundo_(por_segundo), copia_(voz_.estado()) {
-    if (por_segundo_ != 0) thread_ = std::thread([this] { rodar(); });
+Modulo::Modulo(std::uint32_t por_segundo, AbrirPlaca abrir_placa) : manual_(por_segundo == 0), abrir_placa_(abrir_placa), por_segundo_(por_segundo), copia_(voz_.estado()) {
+    e_.expressao = e_.ultimo_comando = -1;
+    copia_do_estado_ = e_;
+    if (!manual_) {
+        desenho_.por_segundo = por_segundo;
+        thread_ = std::thread([this] { rodar(); });
+    }
 }
 
 Modulo::~Modulo() {
@@ -26,7 +34,7 @@ bool Modulo::publicar(std::span<const vp_evento> eventos) noexcept {
 }
 
 bool Modulo::avancar(std::uint32_t ms) {
-    if (por_segundo_ != 0) return false;
+    if (!manual_) return false;
     manual_ms_ += ms;
     passo(manual_ms_);
     return true;
@@ -37,17 +45,175 @@ vp_voz Modulo::voz() const {
     return copia_;
 }
 
+vp_estado Modulo::estado() const {
+    const std::lock_guard guarda(trava_);
+    return copia_do_estado_;
+}
+
+// --- Pedidos de fora ---
+
+vp_status para_status(Falha f) {
+    switch (f) {
+    case Falha::nenhuma: return VP_OK;
+    case Falha::nao_abre: return VP_NAO_ABRE;
+    case Falha::nao_e_png: return VP_NAO_E_PNG;
+    case Falha::grande_demais: return VP_GRANDE_DEMAIS;
+    case Falha::danificada: return VP_DANIFICADA;
+    case Falha::sem_memoria: return VP_SEM_MEMORIA;
+    }
+    return VP_ERRO_DO_SISTEMA;
+}
+
+void Modulo::tamanho(const Cena& cena, int& largura, int& altura) const {
+    const bool pedido = usando_.largura != 0 && usando_.altura != 0;
+    largura = pedido ? static_cast<int>(usando_.largura) : cena.largura;
+    altura = pedido ? static_cast<int>(usando_.altura) : cena.altura;
+}
+
+vp_status Modulo::carregar(std::string_view json, vp_carga& carga) {
+    std::shared_ptr<const Cena> cena;
+    if (!json.empty() && !(cena = Cena::ler(json))) return VP_CENA_INVALIDA;
+    const std::lock_guard uma(carga_);
+    return montar(std::move(cena), carga);
+}
+
+vp_status Modulo::montar(std::shared_ptr<const Cena> cena, vp_carga& carga) {
+    carga = {};
+    Palco palco{cena, {}};
+    if (cena) {
+        float escala = 1;
+        {
+            const std::lock_guard guarda(trava_);
+            if (desenho_.largura != 0 && desenho_.altura != 0)
+                escala = std::min(static_cast<float>(desenho_.largura) / static_cast<float>(cena->largura),
+                                  static_cast<float>(desenho_.altura) / static_cast<float>(cena->altura));
+        }
+        Carga c;
+        palco.figuras = acervo_.carregar(*cena, escala, c);
+        carga.usadas = c.usadas;
+        carga.lidas = c.lidas;
+        carga.falhas = static_cast<std::uint32_t>(c.falhas.size());
+        carga.bytes = c.bytes;
+        if (!c.falhas.empty()) {
+            carga.primeira_falha = static_cast<std::uint32_t>(c.falhas.front().first);
+            carga.motivo = static_cast<std::uint32_t>(para_status(c.falhas.front().second));
+        }
+    }
+    cena_ = std::move(cena);
+    const std::lock_guard guarda(trava_);
+    novo_palco_ = std::move(palco);
+    return VP_OK;
+}
+
+vp_status Modulo::definir_desenho(const vp_desenho& d) {
+    const bool com_tamanho = d.largura != 0 || d.altura != 0;
+    if ((com_tamanho && (d.largura < 16 || d.altura < 16 || d.largura > 4096 || d.altura > 4096)) || d.modo > VP_MODO_GPU_IMITADA ||
+        (!manual_ && (d.por_segundo < 1 || d.por_segundo > 240)) || d.memoria_mb > 4096) return VP_ARGUMENTO_INVALIDO;
+    const std::lock_guard uma(carga_);
+    bool mudou_o_tamanho = false;
+    {
+        const std::lock_guard guarda(trava_);
+        mudou_o_tamanho = d.largura != desenho_.largura || d.altura != desenho_.altura;
+        desenho_ = d;
+        novo_desenho_ = true;
+    }
+    if (!manual_) por_segundo_ = d.por_segundo;
+    acervo_.definir_limite(static_cast<std::size_t>(d.memoria_mb) << 20U);
+    vp_carga carga;
+    return mudou_o_tamanho && cena_ ? montar(cena_, carga) : VP_OK;
+}
+
+void Modulo::pausar(bool p) {
+    const std::lock_guard guarda(trava_);
+    pedidos_.push_back({Pedido::pausar, p ? 1 : 0});
+}
+void Modulo::executar(std::uint32_t comando) {
+    const std::lock_guard guarda(trava_);
+    pedidos_.push_back({Pedido::executar, static_cast<std::int32_t>(comando)});
+}
+void Modulo::ativar(std::uint32_t expressao) {
+    const std::lock_guard guarda(trava_);
+    pedidos_.push_back({Pedido::ativar, static_cast<std::int32_t>(expressao)});
+}
+void Modulo::cancelar(std::int32_t expressao) {
+    const std::lock_guard guarda(trava_);
+    pedidos_.push_back({Pedido::cancelar, expressao});
+}
+void Modulo::pedir_previa(std::uint32_t largura, std::uint32_t altura) {
+    const std::lock_guard guarda(trava_);
+    pedida_largura_ = largura;
+    pedida_altura_ = altura;
+}
+
+vp_status Modulo::ler_previa(std::span<std::uint8_t> pontos, std::uint32_t& largura, std::uint32_t& altura, std::uint64_t& numero) const {
+    const std::lock_guard guarda(trava_);
+    if (numero == numero_da_previa_ || previa_.p.empty()) return VP_SEM_DADOS;
+    largura = static_cast<std::uint32_t>(previa_.largura);
+    altura = static_cast<std::uint32_t>(previa_.altura);
+    if (pontos.size() < previa_.p.size() * 4) return VP_ARGUMENTO_INVALIDO; // quem chama vê o tamanho de que precisa
+    std::memcpy(pontos.data(), previa_.p.data(), previa_.p.size() * 4);
+    numero = numero_da_previa_;
+    return VP_OK;
+}
+
+// --- A thread do personagem ---
+
 void Modulo::rodar() {
     Ritmo ritmo;
     const auto comeco = Relogio::now();
-    const std::chrono::nanoseconds periodo(1'000'000'000 / por_segundo_);
     while (!parar_.load(std::memory_order_relaxed)) {
-        ritmo.esperar(periodo);
-        passo(static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(Relogio::now() - comeco).count()));
+        e_.atrasados += ritmo.esperar(std::chrono::nanoseconds(1'000'000'000 / por_segundo_.load(std::memory_order_relaxed)));
+        try {
+            passo(static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(Relogio::now() - comeco).count()));
+        } catch (const std::exception&) {
+            // Faltou memória para este instante; o próximo tenta de novo, mais simples.
+            desenhista_.reset();
+            refazer_ = true;
+        }
+    }
+    desenhista_.reset(); // na mesma thread em que nasceu
+}
+
+void Modulo::atender(std::uint64_t agora) {
+    std::optional<Palco> palco;
+    std::vector<Pedido> pedidos;
+    {
+        const std::lock_guard guarda(trava_);
+        palco.swap(novo_palco_);
+        pedidos.swap(pedidos_);
+        if (novo_desenho_) {
+            if (desenho_.modo != usando_.modo) {
+                desenhista_.reset();
+                falhas_seguidas_ = 0;
+            }
+            usando_ = desenho_;
+            novo_desenho_ = false;
+            refazer_ = true;
+        }
+        if (pedida_largura_ != previa_largura_ || pedida_altura_ != previa_altura_) {
+            previa_largura_ = pedida_largura_;
+            previa_altura_ = pedida_altura_;
+            refazer_ = true;
+        }
+    }
+    if (palco) {
+        palco_ = std::move(*palco);
+        animador_.trocar_cena(palco_.cena);
+        refazer_ = true;
+    }
+    for (const auto& p : pedidos) {
+        auto& x = animador_.expressoes();
+        switch (p.tipo) {
+        case Pedido::executar: x.executar(static_cast<std::size_t>(p.valor), agora); break;
+        case Pedido::ativar: x.ativar(p.valor, agora); break;
+        case Pedido::cancelar: p.valor < 0 ? x.cancelar_tudo(agora) : x.cancelar(p.valor, agora); break;
+        case Pedido::pausar: animador_.pausar(p.valor != 0); break;
+        }
     }
 }
 
 void Modulo::passo(std::uint64_t agora_ms) {
+    atender(agora_ms);
     std::array<Recebido, 64> lote;
     const auto agora = Relogio::now();
     while (const auto n = fila_.ler_ate(lote)) {
@@ -56,15 +222,93 @@ void Modulo::passo(std::uint64_t agora_ms) {
             espera_ += (ms - espera_) / 64;
             maior_espera_ = std::max(maior_espera_, ms);
             voz_.receber(r.evento, agora_ms);
+            animador_.receber(r.evento, agora_ms);
         }
     }
     voz_.avancar(agora_ms);
+    animador_.avancar(voz_.estado(), agora_ms);
+    desenhar();
+
+    ++passos_no_segundo_;
+    if (agora_ms - segundo_ >= 1000) {
+        e_.por_segundo = static_cast<float>(passos_no_segundo_) * 1000 / static_cast<float>(agora_ms - segundo_);
+        passos_no_segundo_ = 0;
+        segundo_ = agora_ms;
+    }
     auto& v = voz_.estado();
     v.descartados = descartados_.load(std::memory_order_relaxed);
     v.espera_ms = espera_;
     v.maior_espera_ms = maior_espera_;
+    auto& x = animador_.expressoes();
+    e_.visema = static_cast<std::uint32_t>(animador_.boca().visema());
+    e_.trocas_da_boca = animador_.boca().trocas();
+    e_.expressao = palco_.cena ? x.principal() : -1;
+    e_.ultimo_comando = x.ultimo_comando;
+    e_.comandos = x.execucoes;
+    e_.sem_confianca = x.sem_confianca;
+    e_.cedo_demais = x.cedo_demais;
     const std::lock_guard guarda(trava_);
     copia_ = v;
+    copia_do_estado_ = e_;
+}
+
+bool Modulo::garantir_desenhista() {
+    if (desenhista_) return true;
+    // Uma placa que falha sem parar é deixada de lado, e o processador assume.
+    if (usando_.modo != VP_MODO_CPU && falhas_seguidas_ < 3) desenhista_ = abrir_placa_(usando_.modo == VP_MODO_GPU_IMITADA);
+    if (!desenhista_) desenhista_ = criar_desenhista_cpu();
+    e_.usa_gpu = desenhista_->usa_gpu() ? 1 : 0;
+    const auto nome = desenhista_->nome().substr(0, sizeof e_.placa - 1);
+    std::fill(std::begin(e_.placa), std::end(e_.placa), '\0');
+    std::copy(nome.begin(), nome.end(), e_.placa);
+    return true;
+}
+
+void Modulo::desenhar() {
+    // Sem ninguém olhando, só a animação anda.
+    if (previa_largura_ == 0 || previa_altura_ == 0) return;
+    const bool igual = !refazer_ && animador_.quadro() == ultimo_;
+    if (igual && faltam_copias_ == 0) {
+        ++e_.repetidos;
+        return;
+    }
+    const auto comeco = Relogio::now();
+    garantir_desenhista();
+    int largura = 16, altura = 16;
+    Matriz tela;
+    if (palco_.cena) {
+        tamanho(*palco_.cena, largura, altura);
+        const auto w = static_cast<float>(palco_.cena->largura), h = static_cast<float>(palco_.cena->altura);
+        const float e = std::min(static_cast<float>(largura) / w, static_cast<float>(altura) / h);
+        tela = {e, 0, 0, e, (static_cast<float>(largura) - w * e) / 2, (static_cast<float>(altura) - h * e) / 2};
+    }
+    bool certo = igual || desenhista_->desenhar(animador_.quadro(), palco_.figuras, tela, largura, altura);
+    bool pronta = false;
+    certo = certo && desenhista_->copiar(static_cast<int>(previa_largura_), static_cast<int>(previa_altura_), manual_, copia_da_previa_, pronta);
+    if (!certo) {
+        ++e_.recuperacoes;
+        ++falhas_seguidas_;
+        desenhista_.reset(); // o próximo instante abre a placa de novo
+        refazer_ = true;
+        return;
+    }
+    if (!igual) {
+        ++e_.desenhados;
+        ultimo_ = animador_.quadro();
+        refazer_ = false;
+        faltam_copias_ = desenhista_->usa_gpu() && !manual_ ? 1 : 0;
+        if (e_.desenhados % 1000 == 0) falhas_seguidas_ = 0;
+    } else {
+        --faltam_copias_;
+    }
+    e_.bytes = desenhista_->bytes();
+    const float ms = std::chrono::duration<float, std::milli>(Relogio::now() - comeco).count();
+    e_.desenho_ms += (ms - e_.desenho_ms) / (e_.desenhados < 30 ? static_cast<float>(e_.desenhados + 1) : 30.0F);
+    e_.maior_desenho_ms = std::max(e_.maior_desenho_ms, ms);
+    if (!pronta) return;
+    const std::lock_guard guarda(trava_);
+    std::swap(previa_, copia_da_previa_);
+    ++numero_da_previa_;
 }
 
 } // namespace pngtube

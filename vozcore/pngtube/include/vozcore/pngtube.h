@@ -32,7 +32,13 @@ typedef enum vp_status {
     VP_ARGUMENTO_INVALIDO = 1,
     VP_SEM_MEMORIA = 2,
     VP_FILA_CHEIA = 3,  /* parte dos eventos foi descartada e contada */
-    VP_ERRO_DO_SISTEMA = 4
+    VP_ERRO_DO_SISTEMA = 4,
+    VP_SEM_DADOS = 5,       /* nada novo para ler */
+    VP_CENA_INVALIDA = 6,   /* o JSON não descreve um personagem */
+    VP_NAO_ABRE = 7,        /* o arquivo não existe ou não pode ser lido */
+    VP_NAO_E_PNG = 8,
+    VP_GRANDE_DEMAIS = 9,   /* passa de 8192 por lado, 40 milhões de pontos ou 64 MB */
+    VP_DANIFICADA = 10      /* o PNG está cortado ou estragado */
 } vp_status;
 
 typedef enum vp_tipo {
@@ -103,6 +109,92 @@ VP_API vp_status vp_publicar(vp_modulo* modulo, const vp_evento* eventos, uint32
 /* Só para o módulo criado com zero atualizações por segundo. */
 VP_API vp_status vp_avancar(vp_modulo* modulo, uint32_t ms);
 VP_API vp_status vp_ler_voz(vp_modulo* modulo, vp_voz* saida);
+
+/* --- Imagens --- */
+
+typedef struct vp_imagem {
+    uint32_t largura, altura;
+    uint32_t transparente; /* 1 quando algum ponto não é opaco */
+    uint32_t vazia;        /* 1 quando não há nada para ver */
+    uint32_t x, y, w, h;   /* a parte que aparece */
+} vp_imagem;
+
+/* Confere um PNG por inteiro, sem guardar nada. Caminho em UTF-8. Não precisa de um
+ * módulo e pode rodar em qualquer thread. */
+VP_API vp_status vp_examinar_imagem(const char* caminho, vp_imagem* saida);
+
+/* --- Personagem --- */
+
+typedef struct vp_carga {
+    uint32_t usadas;     /* imagens que o personagem mostra em algum momento */
+    uint32_t lidas;      /* as que precisaram ser lidas do disco agora */
+    uint32_t falhas;     /* as que não abriram; o resto do personagem funciona */
+    uint32_t primeira_falha; /* posição na lista de imagens */
+    uint32_t motivo;     /* vp_status da primeira falha */
+    uint32_t reservado;
+    uint64_t bytes;      /* memória das imagens em uso */
+} vp_carga;
+
+/* Troca o personagem. O JSON, em UTF-8, está descrito em docs/pngtube.md. As imagens
+ * são lidas na thread de quem chama; o personagem anterior continua até lá. Texto nulo
+ * tira o personagem. `carga` pode ser nula. */
+VP_API vp_status vp_carregar(vp_modulo* modulo, const char* json, uint32_t bytes, vp_carga* carga);
+
+typedef enum vp_modo {
+    VP_MODO_AUTOMATICO = 0, /* placa de vídeo, ou processador quando não há */
+    VP_MODO_CPU = 1,
+    VP_MODO_GPU_IMITADA = 2 /* aceita a placa que o Windows imita; só para testes */
+} vp_modo;
+
+typedef struct vp_desenho {
+    uint32_t largura, altura;  /* da imagem final; 0 usa o tamanho do personagem */
+    uint32_t por_segundo;      /* 15, 30, 60... Sem efeito em um módulo sem thread */
+    uint32_t modo;             /* vp_modo */
+    uint32_t memoria_mb;       /* imagens guardadas além das que estão em uso */
+} vp_desenho;
+
+VP_API vp_status vp_definir_desenho(vp_modulo* modulo, const vp_desenho* desenho);
+/* Congela as animações; a voz continua sendo ouvida. */
+VP_API vp_status vp_pausar(vp_modulo* modulo, uint32_t pausar);
+
+/* Posições nas listas do JSON. Executar um comando à mão não confere a confiança nem
+ * o intervalo. */
+VP_API vp_status vp_executar_comando(vp_modulo* modulo, uint32_t comando);
+VP_API vp_status vp_ativar_expressao(vp_modulo* modulo, uint32_t expressao);
+VP_API vp_status vp_cancelar_expressao(vp_modulo* modulo, int32_t expressao); /* -1 cancela todas */
+
+/* --- Prévia --- */
+
+/* Pede uma cópia do que é desenhado, deste tamanho. Zero para de copiar. */
+VP_API vp_status vp_pedir_previa(vp_modulo* modulo, uint32_t largura, uint32_t altura);
+/* Pontos BGRA, com a cor já multiplicada pelo alfa. `numero` entra com o da última
+ * prévia lida; se não há outra mais nova, devolve VP_SEM_DADOS. */
+VP_API vp_status vp_ler_previa(vp_modulo* modulo, uint8_t* pontos, uint32_t bytes, uint32_t* largura,
+                               uint32_t* altura, uint64_t* numero);
+
+/* --- Andamento --- */
+
+typedef struct vp_estado {
+    uint64_t desenhados;    /* instantes desenhados */
+    uint64_t repetidos;     /* nada mudou, então não foi preciso desenhar */
+    uint64_t atrasados;     /* instantes pulados por falta de tempo */
+    uint64_t bytes;         /* imagens e telas em uso */
+    float por_segundo;      /* atualizações no último segundo */
+    float desenho_ms;       /* tempo de processador por desenho, média recente */
+    float maior_desenho_ms;
+    uint32_t usa_gpu;
+    uint32_t recuperacoes;  /* vezes em que a placa falhou e o desenho recomeçou */
+    uint32_t visema;        /* a forma da boca agora */
+    int32_t expressao;      /* a que manda agora; -1 se nenhuma */
+    int32_t ultimo_comando; /* -1 se nenhum */
+    uint64_t comandos;      /* executados */
+    uint64_t sem_confianca; /* palavras de comandos ouvidas com pouca confiança */
+    uint64_t cedo_demais;   /* repetidas antes do intervalo mínimo */
+    uint64_t trocas_da_boca;
+    char placa[128];        /* o que desenha, em UTF-8 */
+} vp_estado;
+
+VP_API vp_status vp_ler_estado(vp_modulo* modulo, vp_estado* saida);
 
 #ifdef __cplusplus
 }

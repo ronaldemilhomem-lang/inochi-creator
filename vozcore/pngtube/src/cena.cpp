@@ -1,0 +1,223 @@
+#include "cena.hpp"
+
+#include "json.hpp"
+
+#include <algorithm>
+#include <cmath>
+
+namespace pngtube {
+namespace {
+
+constexpr int maximo_de_imagens = 1000;
+constexpr int maximo_de_itens = 2000;
+constexpr float longe = 100'000;
+
+template <typename E>
+E opcao(const Json& j, E padrao, E ultimo) {
+    return static_cast<E>(j.inteiro(static_cast<int>(padrao), 0, static_cast<int>(ultimo)));
+}
+
+struct Montagem {
+    Cena c;
+    bool certa = true;
+
+    int ligacao(const Json& j, std::size_t quantos) {
+        const int i = j.inteiro(-1, -1, maximo_de_itens);
+        if (i >= static_cast<int>(quantos)) certa = false;
+        return i;
+    }
+    int sequencia(const Json& j) { return ligacao(j, c.sequencias.size()); }
+
+    Movimento movimento(const Json& j) {
+        Movimento m;
+        m.gesto = opcao(j["gesto"], Gesto::respiracao, Gesto::volume);
+        m.quando = opcao(j["quando"], Quando::sempre, Quando::ao_falar);
+        m.amplitude = j["amplitude"].numero(0, -longe, longe);
+        m.periodo_ms = j["periodo"].numero(1000, 30, 600'000);
+        m.voz_na_amplitude = j["vozNaAmplitude"].numero(0, 0, 1);
+        m.voz_na_velocidade = j["vozNaVelocidade"].numero(0, 0, 1);
+        m.curva = opcao(j["curva"], Curva::suave, Curva::quica);
+        return m;
+    }
+
+    void imagem(const Json& j) {
+        Imagem i;
+        i.arquivo = j["arquivo"].texto();
+        i.largura = j["largura"].inteiro(0, 0, 16384);
+        i.altura = j["altura"].inteiro(0, 0, 16384);
+        if (i.largura == 0 || i.altura == 0 || i.arquivo.empty()) certa = false;
+        // O ponto de alinhamento da imagem cai no mesmo ponto da tela, mais o deslocamento.
+        const float ax = j["alinharX"].numero(0.5F, 0, 1);
+        const float ay = j["alinharY"].numero(1, 0, 1);
+        const float escala = j["escala"].numero(1, 0.001F, 100);
+        const auto w = static_cast<float>(i.largura);
+        const auto h = static_cast<float>(i.altura);
+        i.lugar = Matriz::mover(-ax * w, -ay * h)
+                      .depois(Matriz::escalar(j["espelhar"].logico(false) ? -escala : escala, escala))
+                      .depois(Matriz::girar(j["rotacao"].numero(0, -3600, 3600)))
+                      .depois(Matriz::mover(ax * static_cast<float>(c.largura) + j["x"].numero(0, -longe, longe),
+                                            ay * static_cast<float>(c.altura) + j["y"].numero(0, -longe, longe)));
+        const auto& cor = j["tirarCor"].lista();
+        if (cor.size() == 3) {
+            i.tirar_cor = true;
+            for (std::size_t k = 0; k < 3; ++k) i.cor[k] = static_cast<std::uint8_t>(cor[k].inteiro(0, 0, 255));
+            i.tolerancia = j["tolerancia"].numero(0.1F, 0, 1);
+        }
+        c.imagens.push_back(std::move(i));
+    }
+
+    void sequencia_nova(const Json& j) {
+        Sequencia s;
+        for (const auto& i : j["imagens"].lista()) {
+            const int n = ligacao(i, c.imagens.size());
+            if (n < 0) certa = false;
+            s.imagens.push_back(n);
+        }
+        s.por_segundo = j["porSegundo"].numero(8, 0.1F, 60);
+        s.modo = opcao(j["modo"], Modo::continua, Modo::aleatoria);
+        s.voz_na_velocidade = j["vozNaVelocidade"].numero(0, 0, 1);
+        s.transicao_ms = j["transicao"].numero(0, 0, 5000);
+        s.curva = opcao(j["curva"], Curva::suave, Curva::quica);
+        c.sequencias.push_back(std::move(s));
+    }
+
+    void camada(const Json& j) {
+        Camada k;
+        // O pai vem antes: não há como fechar um círculo.
+        k.pai = ligacao(j["pai"], c.camadas.size());
+        k.visivel = j["visivel"].logico(true);
+        k.opacidade = j["opacidade"].numero(1, 0, 1);
+        k.x = j["x"].numero(0, -longe, longe);
+        k.y = j["y"].numero(0, -longe, longe);
+        k.escala = j["escala"].numero(1, 0.001F, 100);
+        k.rotacao = j["rotacao"].numero(0, -3600, 3600);
+        k.origem.x = j["origemX"].numero(0.5F, -10, 10) * static_cast<float>(c.largura);
+        k.origem.y = j["origemY"].numero(1, -10, 10) * static_cast<float>(c.altura);
+        k.mascara = j["mascara"].inteiro(-1, -1, maximo_de_itens);
+        k.vinculo = j["vinculo"].inteiro(-1, -1, maximo_de_itens);
+        k.vinculo_forca = j["vinculoForca"].numero(1, -10, 10);
+        k.vinculo_atraso_ms = j["vinculoAtraso"].numero(0, 0, 5000);
+        k.silencio = sequencia(j["silencio"]);
+        k.fala = sequencia(j["fala"]);
+        k.piscada = sequencia(j["piscada"]);
+        k.piscada_falando = sequencia(j["piscadaFalando"]);
+        k.piscada_de_ms = j["piscadaDe"].numero(2500, 100, 600'000);
+        k.piscada_ate_ms = std::max(k.piscada_de_ms, j["piscadaAte"].numero(6000, 100, 600'000));
+        const auto& boca = j["boca"].lista();
+        for (std::size_t v = 0; v < std::min<std::size_t>(boca.size(), visemas); ++v) {
+            k.boca[v] = sequencia(boca[v]);
+            k.tem_boca = k.tem_boca || k.boca[v] >= 0;
+        }
+        for (const auto& m : j["movimentos"].lista()) k.movimentos.push_back(movimento(m));
+        c.camadas.push_back(std::move(k));
+    }
+
+    void expressao(const Json& j) {
+        Expressao e;
+        e.prioridade = j["prioridade"].inteiro(0, -1000, 1000);
+        e.duracao_ms = j["duracao"].numero(3000, 0, 3'600'000);
+        e.entrada_ms = j["entradaMs"].numero(150, 0, 10'000);
+        e.saida_ms = j["saidaMs"].numero(150, 0, 10'000);
+        e.entrada = opcao(j["entrada"], Efeito::nenhum, Efeito::pular);
+        e.saida = opcao(j["saida"], Efeito::nenhum, Efeito::pular);
+        for (const auto& t : j["trocas"].lista()) {
+            const int k = ligacao(t["camada"], c.camadas.size());
+            if (k < 0) certa = false;
+            e.trocas.push_back({k, sequencia(t["silencio"]), sequencia(t["fala"]), t["manterBoca"].logico(false)});
+        }
+        for (const auto& m : j["movimentos"].lista()) {
+            const int k = ligacao(m["camada"], c.camadas.size());
+            if (k < 0) certa = false;
+            e.movimentos.push_back({k, movimento(m)});
+        }
+        const auto& cor = j["cor"].lista();
+        if (cor.size() == 3) {
+            for (std::size_t k = 0; k < 3; ++k) e.cor[k] = static_cast<float>(cor[k].inteiro(0, 0, 255)) / 255;
+            e.cor_forca = j["corForca"].numero(0, 0, 1);
+        }
+        c.expressoes.push_back(std::move(e));
+    }
+
+    void comando(const Json& j) {
+        Comando k;
+        k.gatilho = opcao(j["gatilho"], Gatilho::palavra, Gatilho::entonacao);
+        for (const auto& p : j["palavras"].lista()) k.palavras.push_back(static_cast<std::uint32_t>(p.inteiro(0, 0, 1'000'000'000)));
+        k.janela_ms = j["janela"].numero(2500, 100, 60'000);
+        k.confianca = j["confianca"].numero(0.7F, 0, 1);
+        k.limite = j["limite"].numero(0, -200, 5000);
+        k.acima = j["acima"].logico(true);
+        k.durante_ms = j["durante"].numero(200, 0, 60'000);
+        k.intervalo_ms = j["intervalo"].numero(1500, 0, 3'600'000);
+        k.acao = opcao(j["acao"], Acao::ativar, Acao::cancelar);
+        for (const auto& e : j["expressoes"].lista()) {
+            const int n = ligacao(e, c.expressoes.size());
+            if (n < 0) certa = false;
+            k.expressoes.push_back(n);
+        }
+        if (k.gatilho == Gatilho::palavra && k.palavras.empty()) certa = false;
+        c.comandos.push_back(std::move(k));
+    }
+};
+
+} // namespace
+
+float aplicar(Curva curva, float t) noexcept {
+    t = std::clamp(t, 0.0F, 1.0F);
+    switch (curva) {
+    case Curva::linear: return t;
+    case Curva::suave: return t * t * (3 - 2 * t);
+    case Curva::acelera: return t * t;
+    case Curva::desacelera: return 1 - (1 - t) * (1 - t);
+    case Curva::elastica: {
+        const float s = 1.70158F, u = t - 1;
+        return 1 + (s + 1) * u * u * u + s * u * u;
+    }
+    case Curva::quica: {
+        constexpr float n = 7.5625F, d = 2.75F;
+        if (t < 1 / d) return n * t * t;
+        if (t < 2 / d) { t -= 1.5F / d; return n * t * t + 0.75F; }
+        if (t < 2.5F / d) { t -= 2.25F / d; return n * t * t + 0.9375F; }
+        t -= 2.625F / d;
+        return n * t * t + 0.984375F;
+    }
+    }
+    return t;
+}
+
+std::shared_ptr<const Cena> Cena::ler(std::string_view json) {
+    const auto lido = Json::ler(json);
+    if (!lido) return nullptr;
+    const Json& j = *lido;
+    Montagem m;
+    m.c.largura = j["largura"].inteiro(0, 0, 8192);
+    m.c.altura = j["altura"].inteiro(0, 0, 8192);
+    if (m.c.largura == 0 || m.c.altura == 0) return nullptr;
+    for (const char* nome : {"sequencias", "camadas", "expressoes", "comandos"})
+        if (j[nome].lista().size() > static_cast<std::size_t>(maximo_de_itens)) return nullptr;
+    if (j["imagens"].lista().size() > static_cast<std::size_t>(maximo_de_imagens)) return nullptr;
+    for (const auto& i : j["imagens"].lista()) m.imagem(i);
+    for (const auto& s : j["sequencias"].lista()) m.sequencia_nova(s);
+    for (const auto& k : j["camadas"].lista()) m.camada(k);
+    const auto n = static_cast<int>(m.c.camadas.size());
+    for (int i = 0; i < n; ++i) {
+        auto& k = m.c.camadas[static_cast<std::size_t>(i)];
+        if (k.mascara >= n || k.vinculo >= n || k.mascara == i || k.vinculo == i) return nullptr;
+    }
+    for (const auto& e : j["expressoes"].lista()) m.expressao(e);
+    for (const auto& k : j["comandos"].lista()) m.comando(k);
+
+    const Json& b = j["boca"];
+    auto& o = m.c.boca;
+    o.fonemas = b["fonemas"].logico(true);
+    o.confianca = b["confianca"].numero(o.confianca, 0, 1);
+    o.volume_minimo = b["volumeMinimo"].numero(o.volume_minimo, -120, 0);
+    o.estabilidade_ms = b["estabilidade"].numero(o.estabilidade_ms, 0, 1000);
+    o.duracao_minima_ms = b["duracaoMinima"].numero(o.duracao_minima_ms, 0, 2000);
+    o.transicao_ms = b["transicao"].numero(o.transicao_ms, 0, 1000);
+    for (const auto& s : b["sons"].lista())
+        o.sons.push_back({s["som"].texto(), s["visema"].inteiro(desconhecido, 0, visemas - 1)});
+    if (!m.certa) return nullptr;
+    return std::make_shared<const Cena>(std::move(m.c));
+}
+
+} // namespace pngtube

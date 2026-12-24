@@ -15,8 +15,9 @@ public:
     Ritmo(const Ritmo&) = delete;
     Ritmo& operator=(const Ritmo&) = delete;
 
-    // Espera o próximo quadro. Um atraso grande não é compensado com uma rajada.
-    void esperar(std::chrono::nanoseconds periodo);
+    // Espera o próximo quadro. Um atraso grande não é compensado com uma rajada: os
+    // quadros que não couberam são pulados, e a resposta diz quantos foram.
+    unsigned esperar(std::chrono::nanoseconds periodo);
 
 private:
     Relogio::time_point proximo_ = Relogio::now();
