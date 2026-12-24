@@ -57,11 +57,16 @@ target_link_libraries(testes_pngtube PRIVATE nucleo)
 target_compile_definitions(testes_pngtube PRIVATE PNGTUBE_EXPORTAR PNGTUBE_VERSAO="${PROJECT_VERSION}")
 add_test(NAME pngtube COMMAND testes_pngtube)
 
+add_executable(testes_invasao_pngtube testes/testes_invasao.cpp)
+target_include_directories(testes_invasao_pngtube PRIVATE "${MOTOR}/testes")
+target_link_libraries(testes_invasao_pngtube PRIVATE pngtube nucleo) # png.hpp usa só tipos do núcleo
+add_test(NAME invasao_pngtube COMMAND testes_invasao_pngtube)
+
 add_executable(abi_c_pngtube testes/abi_c.c)
 target_link_libraries(abi_c_pngtube PRIVATE pngtube)
 add_test(NAME abi_c_pngtube COMMAND abi_c_pngtube)
 
-foreach(alvo nucleo pngtube testes_pngtube abi_c_pngtube)
+foreach(alvo nucleo pngtube testes_pngtube testes_invasao_pngtube abi_c_pngtube)
   if(MSVC)
     # C4324 só avisa do preenchimento que a fila pede de propósito com alignas.
     target_compile_options(${alvo} PRIVATE /W4 /WX /wd4324 /permissive- /utf-8)

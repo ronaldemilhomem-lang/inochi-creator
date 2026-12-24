@@ -66,7 +66,10 @@ inline std::vector<std::uint8_t> png(int largura, int altura, const Cor& cor) {
 // Uma pasta com nome acentuado, que some no fim.
 struct Pasta {
     std::filesystem::path p = std::filesystem::temp_directory_path() / u8"vozcore pngtube ção";
-    Pasta() { std::filesystem::create_directories(p); }
+    explicit Pasta(const std::string& nome = "") {
+        p += nome;
+        std::filesystem::create_directories(p);
+    }
     ~Pasta() {
         std::error_code e;
         std::filesystem::remove_all(p, e);
