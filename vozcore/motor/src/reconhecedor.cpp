@@ -376,6 +376,20 @@ std::optional<FonemaOuvido> Reconhecedor::processar(const Mfcc& mfcc, bool voz) 
     return decidir(t - atraso, s);
 }
 
+Reconhecedor::Palpite Reconhecedor::palpite(std::size_t espera) const noexcept {
+    if (tempo_ <= espera || espera >= historico) return {};
+    const std::uint64_t t = tempo_ - 1;
+    auto s = static_cast<std::size_t>(std::max_element(nota_.begin(), nota_.end()) - nota_.begin());
+    for (std::uint64_t i = t; i > t - espera; --i) s = passos_[i % historico].volta[s];
+    const auto f = static_cast<std::uint8_t>(s / 3);
+    if (f == 0) return {};
+    // A chance no quadro e nos vizinhos, para um quadro ruim não decidir sozinho.
+    float soma = 0;
+    int n = 0;
+    for (std::uint64_t i = t - espera - (t > espera ? 1 : 0); i <= std::min(t, t - espera + 1); ++i, ++n) soma += passos_[i % historico].chance[f];
+    return {f, soma / static_cast<float>(n)};
+}
+
 std::optional<FonemaOuvido> Reconhecedor::decidir(std::uint64_t t, std::size_t estado) noexcept {
     std::optional<FonemaOuvido> pronto;
     const auto f = static_cast<std::uint8_t>(estado / 3);

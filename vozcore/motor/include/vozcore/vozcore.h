@@ -20,7 +20,7 @@ extern "C" {
 #endif
 
 /* Aumenta sempre que uma função ou estrutura existente muda. */
-#define VZ_VERSAO_ABI 6
+#define VZ_VERSAO_ABI 7
 
 /* O motor trabalha com áudio mono a 16 kHz, em quadros de 10 ms. */
 #define VZ_TAXA_INTERNA 16000
@@ -92,6 +92,8 @@ typedef struct vz_quadro {
     uint32_t ultima_pausa_ms;
     float espectro_db[VZ_FAIXAS]; /* 0 dB equivale a um seno de amplitude 1 */
     uint32_t fonema;          /* som de 160 ms atrás; 0 em silêncio ou sem modelo */
+    uint32_t palpite;         /* som de 70 ms atrás; mais cedo que `fonema`, e erra um pouco mais */
+    float confianca_do_palpite; /* de 0 a 1 */
 } vz_quadro;
 
 /* Um fonema que terminou. É um som, não uma letra: veja vz_pronunciar. */

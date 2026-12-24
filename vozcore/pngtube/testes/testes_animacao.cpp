@@ -185,6 +185,15 @@ void a_boca_segue_os_sons() {
     for (int i = 0; i < 10; ++i) e.quadro_de_voz("", 0, -90);
     CONFERIR(e.imagem() == 0);
 
+    // Sem o reconhecimento de sons, a boca fecha nas quedas do volume.
+    for (int i = 0; i < 80; ++i) e.quadro_de_voz("", 0, -20);
+    CONFERIR(e.imagem() == 4);
+    for (int i = 0; i < 10; ++i) e.quadro_de_voz("", 0, -40);
+    CONFERIR(e.imagem() == 0);
+    for (int i = 0; i < 10; ++i) e.quadro_de_voz("", 0, -20);
+    CONFERIR(e.imagem() == 4);
+    for (int i = 0; i < 30; ++i) e.quadro_de_voz("", 0, -90);
+
     // Trocando a cada 10 ms, a boca não treme.
     const auto antes = e.a.boca().trocas();
     for (int i = 0; i < 100; ++i) e.quadro_de_voz(i % 2 == 0 ? "a" : "o", 0.9F);

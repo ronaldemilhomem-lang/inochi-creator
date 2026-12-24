@@ -63,7 +63,15 @@ public sealed record Avaliacao(
 /// <param name="LatenciaMs">Da chegada do som ao fim da análise; nulo sem relógio do microfone.</param>
 public readonly record struct Quadro(
     ulong Numero, float RmsDbfs, float PicoDbfs, Saturacao Saturacao, uint AmostrasInvalidas,
-    bool Voz, bool Descontinuidade, float? LatenciaMs, Analise Analise, Fonema? FonemaAtual);
+    bool Voz, bool Descontinuidade, float? LatenciaMs, Analise Analise, Fonema? FonemaAtual)
+{
+    /// <summary>
+    /// O som provável de 70 ms atrás. Chega 100 ms antes de <see cref="FonemaAtual"/> e erra
+    /// um pouco mais: é para a boca de um personagem, não para mostrar ou guardar.
+    /// </summary>
+    public Fonema? Palpite { get; init; }
+    public float ConfiancaDoPalpite { get; init; }
+}
 
 public sealed record Microfone(string Id, string Nome, bool Padrao);
 
@@ -182,7 +190,7 @@ public sealed class MotorVocal : IDisposable
             q->CentroideHz, q->Corte85Hz, q->Planura, q->InclinacaoStS, (Entonacao)q->Entonacao, (Som)q->Som,
             (int)q->DuracaoMs, q->EmPausa != 0, (int)q->UltimaPausaMs,
             new ReadOnlySpan<float>(q->EspectroDb, QuadroNativo.Faixas).ToArray()),
-        Fonema.PorCodigo(q->Fonema));
+        Fonema.PorCodigo(q->Fonema)) { Palpite = Fonema.PorCodigo(q->Palpite), ConfiancaDoPalpite = q->ConfiancaDoPalpite };
 
     /// <summary>Liga o reconhecimento de fonemas. Só com a captura desligada.</summary>
     public void CarregarModelo(string caminho) => Conferir(Nativo.vz_carregar_modelo(_motor, caminho));

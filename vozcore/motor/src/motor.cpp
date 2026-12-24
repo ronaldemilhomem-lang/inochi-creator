@@ -89,6 +89,9 @@ void Motor::tratar(vz_quadro& q, bool recomecar) noexcept {
     if (!reconhecedor_) return;
     entregar(reconhecedor_->processar(mfcc_.extrair(analisador_.potencia()), ha_voz));
     q.fonema = reconhecedor_->atual();
+    const auto cedo = reconhecedor_->palpite();
+    q.palpite = cedo.fonema;
+    q.confianca_do_palpite = cedo.confianca;
     if (!reconhecedor_->pontuou()) return;
     const auto p = vocabulario_->processar(reconhecedor_->logs(), reconhecedor_->ganho(), reconhecedor_->em_silencio(),
                                            reconhecedor_->projetado());

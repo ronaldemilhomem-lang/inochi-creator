@@ -114,7 +114,8 @@ public sealed class ModuloVisual : IDestino, IDisposable
             e.Entonacao = (uint)q.Analise.Entonacao;
             e.Voz = q.Voz ? 1u : 0u;
             e.Silencio = q.Analise.EmPausa ? 1u : 0u;
-            if (q.FonemaAtual is { } f) Escrever(ref e, f.Simbolo);
+            e.Confianca = q.ConfiancaDoPalpite;
+            if (q.Palpite is { } f) Escrever(ref e, f.Simbolo);
         }
         foreach (var f in leitura.Fonemas)
         {

@@ -253,8 +253,8 @@ public sealed class TestesDosPersonagens : IDisposable
         Assert.Null(p.Camadas[2].Mascara);
         Assert.Equal(["1"], p.Expressoes[0].Trocas.Select(t => t.Camada));
         Assert.Equal(("", 1), (p.Expressoes[0].Cor, p.Expressoes[0].Movimentos.Length));
-        Assert.Equal(["oi"], p.Comandos[0].Palavras);
-        Assert.Equal(["e"], p.Comandos[0].Expressoes);
+        Assert.Equal("oi", p.Comandos[0].Palavras.Single());
+        Assert.Equal("e", p.Comandos[0].Expressoes.Single());
         using var m = new ModuloVisual(0);
         m.Carregar(p, _pasta); // o módulo aceita tudo o que o corretor deixa passar
         m.Avancar(10);

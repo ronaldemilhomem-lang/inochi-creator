@@ -64,7 +64,7 @@ typedef struct vp_evento {
     uint32_t entonacao;     /* QUADRO: vp_entonacao */
     uint32_t voz;           /* QUADRO: 1 com atividade vocal */
     uint32_t silencio;      /* QUADRO: 1 na pausa depois da fala */
-    float confianca;        /* FONEMA e PALAVRA: de 0 a 1 */
+    float confianca;        /* de 0 a 1; em QUADRO, a de `som` */
     uint32_t rejeitado;     /* FONEMA: 1 quando o motor não confia no som */
     uint32_t duracao_ms;    /* FONEMA e PALAVRA */
     char som[12];           /* QUADRO e FONEMA: alfabeto fonético em UTF-8, com

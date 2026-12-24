@@ -122,10 +122,10 @@ struct SomParaVisema {
 
 struct OpcoesDaBoca {
     bool fonemas = true;       // falso usa só a atividade e o volume
-    float confianca = 0.35F;   // abaixo dela o som é tratado como desconhecido
-    float volume_minimo = -50; // mais baixo que isto, a boca fecha
+    float confianca = 0.25F;   // abaixo dela o som é tratado como desconhecido
+    float volume_minimo = -80; // mais baixo que isto, a boca fecha
     float estabilidade_ms = 20;
-    float duracao_minima_ms = 60;
+    float duracao_minima_ms = 40;
     float transicao_ms = 40;
     std::vector<SomParaVisema> sons;
 };

@@ -26,7 +26,7 @@ public sealed class TestesDoPngTube : IDisposable
 
     private static Quadro Q(bool voz, float volume, float f0, Entonacao entonacao, Fonema? som, bool pausa = false) => new(
         0, volume, volume, Saturacao.Nenhuma, 0, voz, false, null,
-        new Analise(0, 0, f0, 0, 0, [], [], 0, 0, 0, 12.5f, entonacao, voz ? Som.Vozeado : Som.Silencio, 0, pausa, 0, []), som);
+        new Analise(0, 0, f0, 0, 0, [], [], 0, 0, 0, 12.5f, entonacao, voz ? Som.Vozeado : Som.Silencio, 0, pausa, 0, []), null) { Palpite = som, ConfiancaDoPalpite = 0.8f };
 
     [Fact]
     public void TodosOsEventosDoMotorAtravessamAFronteira()

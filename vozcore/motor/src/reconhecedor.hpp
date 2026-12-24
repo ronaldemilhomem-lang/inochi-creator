@@ -89,6 +89,15 @@ public:
     // Som decidido por último, com o atraso fixo; 0 em silêncio.
     std::uint8_t atual() const noexcept { return aberto_ ? atual_.fonema : std::uint8_t{0}; }
 
+    // O som mais provável de `espera` quadros atrás, sem aguardar a decisão final. Erra mais
+    // que `atual`; serve para a boca de um personagem, em que o atraso pesa mais que um engano.
+    struct Palpite {
+        std::uint8_t fonema = 0;
+        float confianca = 0; // de 0 a 1, só pelo som desses quadros
+    };
+    Palpite palpite(std::size_t espera = espera_do_palpite) const noexcept;
+    static constexpr std::size_t espera_do_palpite = 2;
+
     // Dados do último quadro pontuado, para o vocabulário. `pontuou` diz se o
     // último `processar` chegou a pontuar um quadro.
     bool pontuou() const noexcept { return recebidos_ > modelo_->lado; }

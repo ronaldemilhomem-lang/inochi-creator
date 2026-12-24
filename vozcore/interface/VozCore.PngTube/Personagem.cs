@@ -161,10 +161,14 @@ public sealed record OpcoesDaBoca
 {
     /// <summary>Falso usa só a atividade vocal e o volume.</summary>
     public bool Fonemas { get; init; } = true;
-    public float Confianca { get; init; } = 0.35f;
-    public float VolumeMinimoDb { get; init; } = -50;
+    public float Confianca { get; init; } = 0.25f;
+    /// <summary>
+    /// Abaixo dele a boca fecha mesmo com voz. Quem separa voz de silêncio é o motor, que se
+    /// ajusta a cada microfone; suba só se ruídos baixos abrirem a boca.
+    /// </summary>
+    public float VolumeMinimoDb { get; init; } = -80;
     public float EstabilidadeMs { get; init; } = 20;
-    public float DuracaoMinimaMs { get; init; } = 60;
+    public float DuracaoMinimaMs { get; init; } = 40;
     public float TransicaoMs { get; init; } = 40;
     /// <summary>Só os sons que a pessoa mudou; os outros usam <see cref="Sons"/>.</summary>
     public ImmutableSortedDictionary<string, Visema> Trocas { get; init; } = ImmutableSortedDictionary.Create<string, Visema>(StringComparer.Ordinal);
@@ -270,8 +274,8 @@ public sealed partial record Personagem : IComId
             Imagens = imagens, Animacoes = animacoes, Camadas = [.. camadas], Expressoes = expressoes, Comandos = comandos,
             Boca = b with
             {
-                Confianca = N(b.Confianca, 0, 1, 0.35f), VolumeMinimoDb = N(b.VolumeMinimoDb, -90, 0, -50), EstabilidadeMs = N(b.EstabilidadeMs, 0, 500, 20),
-                DuracaoMinimaMs = N(b.DuracaoMinimaMs, 0, 1000, 60), TransicaoMs = N(b.TransicaoMs, 0, 1000, 40),
+                Confianca = N(b.Confianca, 0, 1, 0.25f), VolumeMinimoDb = N(b.VolumeMinimoDb, -90, 0, -80), EstabilidadeMs = N(b.EstabilidadeMs, 0, 500, 20),
+                DuracaoMinimaMs = N(b.DuracaoMinimaMs, 0, 1000, 40), TransicaoMs = N(b.TransicaoMs, 0, 1000, 40),
                 Trocas = (b.Trocas ?? new OpcoesDaBoca().Trocas).Where(t => Sons.Preferidos.ContainsKey(t.Key) && Enum.IsDefined(t.Value))
                     .ToImmutableSortedDictionary(t => t.Key, t => t.Value, StringComparer.Ordinal),
             },
