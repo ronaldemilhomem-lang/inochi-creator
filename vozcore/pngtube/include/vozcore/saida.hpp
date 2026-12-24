@@ -273,15 +273,15 @@ private:
     bool receber(const Cabecalho& c, std::uint32_t g) {
         Recebida r;
         r.geracao = g;
+        // Em ordem, para que a última conferência aconteça mesmo depois destas leituras.
         r.meio = static_cast<Meio>(c.meio.load(std::memory_order_acquire));
-        r.largura = c.largura.load(std::memory_order_relaxed);
-        r.altura = c.altura.load(std::memory_order_relaxed);
-        r.tela_largura = c.tela_largura.load(std::memory_order_relaxed);
-        r.tela_altura = c.tela_altura.load(std::memory_order_relaxed);
-        r.por_segundo = c.por_segundo.load(std::memory_order_relaxed);
-        const auto processo = c.processo.load(std::memory_order_relaxed);
-        for (std::uint32_t i = 0; i < lugares; ++i) r.alcas[i] = c.alcas[i].load(std::memory_order_relaxed);
-        std::atomic_thread_fence(std::memory_order_acquire);
+        r.largura = c.largura.load(std::memory_order_acquire);
+        r.altura = c.altura.load(std::memory_order_acquire);
+        r.tela_largura = c.tela_largura.load(std::memory_order_acquire);
+        r.tela_altura = c.tela_altura.load(std::memory_order_acquire);
+        r.por_segundo = c.por_segundo.load(std::memory_order_acquire);
+        const auto processo = c.processo.load(std::memory_order_acquire);
+        for (std::uint32_t i = 0; i < lugares; ++i) r.alcas[i] = c.alcas[i].load(std::memory_order_acquire);
         if (c.geracao.load(std::memory_order_relaxed) != g) return false; // mudou no meio
         const auto cabe = [](std::uint32_t v) { return v >= 1 && v <= maior_lado; };
         if (r.meio > textura || (r.meio != nenhum && !(cabe(r.largura) && cabe(r.altura) && cabe(r.tela_largura) && cabe(r.tela_altura)))) r.meio = nenhum;
