@@ -50,20 +50,25 @@ enum class Modo2 { sobre, somar };
 // Junta um trecho de linha à tela, quatro pontos por vez.
 template <Modo2 modo>
 void juntar_linha(const std::uint32_t* de, std::uint32_t* para, std::int64_t n, int forca) {
-    const __m128i zero = _mm_setzero_si128(), tudo = _mm_set1_epi16(256), k = _mm_set1_epi16(static_cast<short>(forca));
+    const __m128i zero = _mm_setzero_si128(), k = _mm_set1_epi16(static_cast<short>(forca));
     const __m128i opaco = _mm_set1_epi32(static_cast<int>(0xFF000000U));
     const auto metade = [&](__m128i s, __m128i d) {
         if (forca < 256) s = _mm_srli_epi16(_mm_mullo_epi16(s, k), 8);
-        if constexpr (modo == Modo2::somar) return _mm_add_epi16(s, d);
-        __m128i a = _mm_shufflehi_epi16(_mm_shufflelo_epi16(s, 0xFF), 0xFF);
-        a = _mm_add_epi16(a, _mm_srli_epi16(a, 7));
-        return _mm_add_epi16(s, _mm_srli_epi16(_mm_mullo_epi16(d, _mm_sub_epi16(tudo, a)), 8));
+        if constexpr (modo == Modo2::somar) {
+            return _mm_add_epi16(s, d);
+        } else {
+            const __m128i tudo = _mm_set1_epi16(256);
+            __m128i a = _mm_shufflehi_epi16(_mm_shufflelo_epi16(s, 0xFF), 0xFF);
+            a = _mm_add_epi16(a, _mm_srli_epi16(a, 7));
+            return _mm_add_epi16(s, _mm_srli_epi16(_mm_mullo_epi16(d, _mm_sub_epi16(tudo, a)), 8));
+        }
     };
+    const bool cobre = modo == Modo2::sobre && forca == 256; // onde é opaco, só copia
     for (; n >= 4; n -= 4, de += 4, para += 4) {
         const __m128i s = _mm_loadu_si128(reinterpret_cast<const __m128i*>(de));
         if (_mm_movemask_epi8(_mm_cmpeq_epi32(s, zero)) == 0xFFFF) continue;
         auto* onde = reinterpret_cast<__m128i*>(para);
-        if (modo == Modo2::sobre && forca == 256 && _mm_movemask_epi8(_mm_cmpeq_epi32(_mm_and_si128(s, opaco), opaco)) == 0xFFFF) {
+        if (cobre && _mm_movemask_epi8(_mm_cmpeq_epi32(_mm_and_si128(s, opaco), opaco)) == 0xFFFF) {
             _mm_storeu_si128(onde, s);
             continue;
         }
