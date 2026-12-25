@@ -120,7 +120,6 @@ public partial class Aplicativo : Application
             }
             if (gravacao is not null)
             {
-                (janela.Width, janela.Height) = (1280, 728); // larga: o painel do OBS só aparece assim
                 var medidor = new Medidor();
                 var (coletas, alocado) = (GC.CollectionCount(0), GC.GetTotalAllocatedBytes());
                 contexto.Sessao.Reproduzir(LerWav(gravacao));
@@ -188,9 +187,11 @@ public partial class Aplicativo : Application
     /// <summary>Um erro que só aparece enquanto alguém fala derruba o programa aqui, e não na mão de quem usa.</summary>
     private static async Task FalarEmTodasAsTelas(JanelaPrincipal janela, Contexto contexto, float[] fala)
     {
-        foreach (var (largura, altura) in new[] { (1280, 728), (910, 464) })
+        foreach (var (largura, altura, escala) in new[] { (1000, 600, 0.7), (910, 464, 1) })
         {
             (janela.Width, janela.Height) = (largura, altura);
+            // A janela não passa do tamanho da tela, e a das máquinas de teste é estreita: reduzido, cabe tudo.
+            janela.Raiz.LayoutTransform = new System.Windows.Media.ScaleTransform(escala, escala);
             foreach (var mostrar in janela.Telas.Select(t => (Action)(() => janela.Abrir(t))).Concat(janela.Simples.Select(s => s.Mostrar)))
             {
                 contexto.Sessao.Reproduzir(fala);
@@ -203,6 +204,7 @@ public partial class Aplicativo : Application
                     contexto.Sessao.Copiar(painel);
                     if (painel.Preenchidos > 0 && painel.Ultimo.Voz && !falou) (falou, i) = (true, 80); // mais 0,6 s falando
                 }
+                if (escala < 1 && janela.Conteudo.Content is Telas.TelaInicio { MostraOObs: false }) throw new InvalidOperationException("O painel do OBS ficou de fora.");
                 if (!falou) throw new InvalidOperationException("A gravação não chegou como fala.");
                 contexto.Sessao.Encerrar();
             }

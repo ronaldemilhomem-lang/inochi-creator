@@ -69,6 +69,8 @@ public partial class TelaInicio : UserControl, ITela
         if (LugarDoObs.IsVisible) _obs.Atualizar(p);
     }
 
+    internal bool MostraOObs => LugarDoObs.IsVisible;
+
     private void MostrarVazio()
     {
         foreach (var t in new[] { Volume, Tom, Entonacao, Timbre, Atividade, FonemaAtual, Confianca, Latencia }) t.Text = "–";
