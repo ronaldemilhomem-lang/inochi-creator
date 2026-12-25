@@ -292,7 +292,7 @@ internal sealed class DialogoDaReacao : Window
 
     private bool _salvando;
 
-    private async void Testar()
+    internal async void Testar()
     {
         _erro.Text = "";
         if (!Tentar(() =>

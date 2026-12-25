@@ -247,7 +247,17 @@ public partial class Aplicativo : Application
             var dialogo = new Lila.DialogoDaReacao(janela, contexto, tela.Edicao.Oficina, tela.Palavras, r);
             dialogo.Show();
             await Fotografar(janela, pasta, nome + "Editar reação", problemas, (FrameworkElement)dialogo.Content);
+            // Testar mostra a reação no rascunho; fechar sem salvar devolve o que havia.
+            var rascunho = tela.Edicao.Oficina.Atual;
+            dialogo.Testar();
+            await Task.Delay(700);
+            await Fotografar(janela, pasta, nome + "Editar reação, testando", problemas, (FrameworkElement)dialogo.Content);
+            if (tela.Edicao.Oficina.Modulo.Desenho() is var teste && teste.Expressao != r.Id) throw new InvalidOperationException($"O teste da reação não apareceu: {teste}");
             dialogo.Close();
+            if (!ReferenceEquals(rascunho, tela.Edicao.Oficina.Atual)) throw new InvalidOperationException("Cancelar a reação mudou o personagem.");
+            // A prévia da tela de baixo volta sozinha, e a boca fecha meio segundo depois da última voz.
+            await Task.Delay(400);
+            await Fotografar(janela, pasta, nome + "Criar personagem, depois da reação", problemas);
             tela.Edicao.Salvar("Lila de teste");
             var antes = contexto.PngTube.Oficina!.Atual!;
             if (antes.Nome != "Lila de teste" || antes.ReacoesRapidas.Length != 1) throw new InvalidOperationException("O personagem salvo não ficou em uso.");
