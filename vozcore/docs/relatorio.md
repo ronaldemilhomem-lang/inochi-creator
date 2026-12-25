@@ -1,6 +1,6 @@
 # Relatório para a versão 1.0
 
-**A 1.0 ainda não pode ser publicada.** Falta um critério obrigatório: o teste em um notebook comum, com microfone e placa de vídeo de verdade, começou mas não terminou. A versão para continuar o teste é a 0.11.0 Beta.
+**A 1.0 ainda não pode ser publicada.** Falta um critério obrigatório: o teste em um notebook comum, com microfone e placa de vídeo de verdade, começou mas não terminou. A versão para continuar o teste é a 0.11.1 Beta.
 
 ## Critérios
 
@@ -50,6 +50,12 @@ Menu inicial, Estúdio e **Criar personagem** no visual da Lila, com seis bocas 
 | Telas em 1366×768 com escala de 100, 125 e 150% | Fotos automáticas, sem texto cortado nem controle sem nome |
 | Personagens, perfis e palavras da 0.10.0 | Dados criados pela 0.10.0 abertos na nova, sem mudança nos arquivos |
 | Palavra dita por uma pessoa em um microfone de verdade, e a reação no OBS dela | **Ainda não testado** |
+
+## Erro achado no uso da 0.11.0 (25/12/2026), corrigido na 0.11.1
+
+Ao falar com a tela Início aberta e larga, apareciam "Recurso 'Roxo' não encontrado" e "Unable to cast object of type 'MS.Internal.NamedObject'". As duas mensagens são a mesma falha: o painel do OBS pedia uma cor que tinha mudado de nome. Os dados não foram afetados.
+
+Os testes não pegaram porque a fala era tocada com a janela estreita, que esconde esse painel. Agora cada tela é aberta com fala tocando, em janela larga e estreita, e um teste confere se toda cor, ícone e estilo pedido existe.
 
 ## O que o programa faz
 

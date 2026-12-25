@@ -46,7 +46,7 @@ public partial class PainelDoObs : UserControl
         var o = _contexto.Configuracao.Obs;
         var ativo = p.Preenchidos > 0 && _contexto.Sessao.Ligada;
         var falando = ativo && o.Atividade && p.Ultimo.Voz;
-        Circulo.Background = (Brush)FindResource(falando ? "Roxo" : "Cartao");
+        Circulo.Background = (Brush)FindResource(falando ? "DestaqueCheio" : "Cartao");
         Fala.Text = !o.Atividade ? "" : falando ? "Falando" : "Silêncio";
         Nivel.Mostrar(ativo && o.Volume ? (p.Ultimo.RmsDbfs + 54) / 48 : 0);
         var recente = o.Palavras && p.Palavras.Count > 0 && DateTime.Now - p.Palavras[^1].Hora < TimeSpan.FromSeconds(2);

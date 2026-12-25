@@ -120,6 +120,7 @@ public partial class Aplicativo : Application
             }
             if (gravacao is not null)
             {
+                (janela.Width, janela.Height) = (1280, 728); // larga: o painel do OBS só aparece assim
                 var medidor = new Medidor();
                 var (coletas, alocado) = (GC.CollectionCount(0), GC.GetTotalAllocatedBytes());
                 contexto.Sessao.Reproduzir(LerWav(gravacao));
@@ -169,6 +170,7 @@ public partial class Aplicativo : Application
             }
             File.WriteAllLines(Path.Combine(pasta, "tela.txt"), problemas.DefaultIfEmpty("Tela: nenhum texto cortado e nenhum controle sem nome."));
             if (problemas.Count > 0) throw new InvalidOperationException("Há texto cortado ou controle sem nome; veja tela.txt.");
+            if (gravacao is not null) await FalarEmTodasAsTelas(janela, contexto, LerWav(gravacao));
             var versoes = new JanelaDasVersoes(janela, contexto);
             versoes.Show();
             await Task.Delay(500);
@@ -180,6 +182,30 @@ public partial class Aplicativo : Application
         {
             File.WriteAllText(Path.Combine(pasta, "erro.txt"), erro.ToString());
             Shutdown(1);
+        }
+    }
+
+    /// <summary>Um erro que só aparece enquanto alguém fala derruba o programa aqui, e não na mão de quem usa.</summary>
+    private static async Task FalarEmTodasAsTelas(JanelaPrincipal janela, Contexto contexto, float[] fala)
+    {
+        foreach (var (largura, altura) in new[] { (1280, 728), (910, 464) })
+        {
+            (janela.Width, janela.Height) = (largura, altura);
+            foreach (var mostrar in janela.Telas.Select(t => (Action)(() => janela.Abrir(t))).Concat(janela.Simples.Select(s => s.Mostrar)))
+            {
+                contexto.Sessao.Reproduzir(fala);
+                mostrar();
+                var falou = false;
+                var painel = new Painel();
+                for (var i = 0; i < 100 && contexto.Sessao.Ligada; i++)
+                {
+                    await Task.Delay(30);
+                    contexto.Sessao.Copiar(painel);
+                    if (painel.Preenchidos > 0 && painel.Ultimo.Voz && !falou) (falou, i) = (true, 80); // mais 0,6 s falando
+                }
+                if (!falou) throw new InvalidOperationException("A gravação não chegou como fala.");
+                contexto.Sessao.Encerrar();
+            }
         }
     }
 
