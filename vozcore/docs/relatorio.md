@@ -64,7 +64,7 @@ A base foi a 0.11.1. O microfone, o reconhecimento, os perfis, o plugin do OBS e
 ### O que mudou
 
 - **Editor em árvore** no lugar da tela Criar personagem, com prévia sempre à vista, desfazer, refazer e recuperação do que não foi salvo.
-- **Imagens:** corpo, olhos (abertos, semifechados, fechados) e partes separados; importar, trocar, duplicar, renomear, ordenar, ver e conferir.
+- **Imagens:** corpo, olhos (abertos, semiabertos, fechados) e partes separados; importar, trocar, duplicar, renomear, ordenar, ver e conferir.
 - **Animações:** tempo por quadro, número de voltas, inverso, ida e volta, quadros só de entrada e de saída, e término por tempo, por condição ou pelo fim da animação.
 - **Piscadas** que não param a boca, com intervalo, repetição, momento e comando de voz.
 - **Condições** com E e OU: silêncio, fala, vogal, volume, palavra, tempo, sorteio, tecla e outra animação.
@@ -78,7 +78,7 @@ A base foi a 0.11.1. O microfone, o reconhecimento, os perfis, o plugin do OBS e
 |---|---|
 | **Teste automático, com imagem e voz simuladas** | 116 testes da interface e os do motor: quadros, piscadas, condições, comandos, partes, migração, recuperação, desfazer. Os do motor também rodam procurando erros de memória e de concorrência, e com milhares de arquivos estragados |
 | **Telas abertas por um programa** | Todas as páginas do editor, com escala de 100, 125 e 150%, sem texto cortado nem controle sem nome |
-| **Dados de versões anteriores** | Perfis, palavras e personagens criados pela 0.10.0, abertos na 0.12.0, sem mudança nos arquivos do personagem e do perfil |
+| **Dados de versões anteriores** | Perfis, palavras e personagens criados pela 0.10.0, abertos na 0.12.0 pelo Wine, sem mudança nos arquivos do personagem e do perfil |
 | **Consumo** | Comparado com a 0.11.1 em [pngtube.md](pngtube.md#etapa-16-desempenho) |
 | **Windows, a cada compilação** | Instalador, versão portátil, OBS de verdade e fala gravada por um microfone **virtual**, no Windows Server |
 | **Uma pessoa, com microfone e OBS reais** | **Ainda não testado na 0.12.0** |

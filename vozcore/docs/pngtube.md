@@ -202,6 +202,8 @@ Seis curvas, cinco efeitos de entrada e saída, sete movimentos que se somam, e 
 
 A sequência longa usa menos da metade da memória e gasta mais processador, porque os quadros são lidos de novo a cada volta. As diferenças nas outras linhas são pequenas para uma medida só.
 
+No Windows Server 2022, a 0.12.0 usou, além da voz: Econômico 2,5%, Equilibrado 11,0%, Qualidade máxima 39,2% e a sequência de 240 quadros 5,3% de um núcleo, com 222 MB no total. Nenhum desenho atrasou.
+
 O ganho da etapa 16 veio de misturar quatro pontos por vez e de pular as partes vazias também nas camadas giradas.
 
 No Windows Server 2022, em outra máquina virtual de 4 núcleos e também só pelo processador (depois):

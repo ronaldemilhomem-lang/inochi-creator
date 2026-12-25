@@ -38,7 +38,7 @@ O mais simples é cada PNG ser o personagem **inteiro**, com fundo transparente,
 
 ### Olhos e piscadas
 
-1. Em **Olhos**, ponha **Abertos**, **Semifechados** e **Fechados**, só com os olhos. O semifechado é opcional.
+1. Em **Olhos**, ponha **Abertos**, **Semiabertos** e **Fechados**, só com os olhos. O semiaberto é opcional.
 2. O programa monta a piscada e ela acontece sem parar a boca.
 3. Em **Animações, Piscadas**, mude o intervalo (sorteado ou sempre igual), a duração, quantas seguidas e em que momento. **Criar comando de voz** faz piscar quando você disser uma palavra.
 
