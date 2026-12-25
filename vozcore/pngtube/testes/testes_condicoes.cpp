@@ -3,6 +3,7 @@
 #include "modulo.hpp"
 #include "png.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <set>
 #include <thread>
@@ -400,11 +401,16 @@ void le_as_imagens_aos_poucos() {
         imagens_ += (i > 0 ? "," : "") + std::string(R"({"arquivo":")") + a + R"(","largura":1000,"altura":1000})";
         todas += (i > 0 ? "," : "") + std::to_string(i);
     }
-    const auto json = R"({"largura":1000,"altura":1000,"imagens":[)" + imagens_ + R"(],"sequencias":[{"imagens":[)" + todas + R"(],"porSegundo":20}],"camadas":[{"silencio":0}]})";
+    const auto cena = [&](int por_segundo) {
+        return R"({"largura":1000,"altura":1000,"imagens":[)" + imagens_ + R"(],"sequencias":[{"imagens":[)" + todas + R"(],"porSegundo":)" + std::to_string(por_segundo) + R"(}],"camadas":[{"silencio":0}]})";
+    };
+    const auto json = cena(20);
     Modulo m(0, [](bool) -> std::unique_ptr<Desenhista> { return nullptr; });
     vp_carga c{};
     CONFERIR(m.definir_desenho({0, 0, 30, VP_MODO_CPU, 64}) == VP_OK);
+    const auto antes = std::chrono::steady_clock::now();
     CONFERIR(m.carregar(json, c) == VP_OK);
+    const auto cada = std::chrono::duration<double>(std::chrono::steady_clock::now() - antes).count() / std::max(1U, c.lidas);
     CONFERIR(c.falhas == 0 && c.usadas == quantas && c.adiadas > 30 && c.lidas + c.adiadas == quantas && c.bytes < (80U << 20U));
     m.pedir_previa(16, 16);
     std::set<std::uint32_t> cores;
@@ -417,19 +423,21 @@ void le_as_imagens_aos_poucos() {
     }
     CONFERIR(cores.size() == quantas); // todas apareceram, cada uma na sua vez
 
-    // Com thread própria, as próximas chegam antes da hora.
+    // Com thread própria, as próximas chegam antes da hora. O ritmo cabe na máquina: com a
+    // conferência de memória ligada, ler uma imagem demora muito mais que o normal.
+    const int ritmo = std::clamp(static_cast<int>(0.25 / cada), 1, 20);
     Modulo v(30, [](bool) -> std::unique_ptr<Desenhista> { return nullptr; });
-    CONFERIR(v.definir_desenho({0, 0, 30, VP_MODO_CPU, 64}) == VP_OK && v.carregar(json, c) == VP_OK);
+    CONFERIR(v.definir_desenho({0, 0, 30, VP_MODO_CPU, 64}) == VP_OK && v.carregar(cena(ritmo), c) == VP_OK);
     v.pedir_previa(16, 16);
     cores.clear();
-    const auto ate = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+    const auto ate = std::chrono::steady_clock::now() + std::chrono::seconds(20 + 2 * quantas / ritmo);
     const auto comeco = std::chrono::steady_clock::now();
     while (cores.size() < quantas && std::chrono::steady_clock::now() < ate) {
         if (v.ler_previa(p, w, h, n) == VP_OK) cores.insert(static_cast<std::uint32_t>(p[8 * 16 * 4 + 32 + 2]));
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
     }
-    std::printf("imagens lidas na hora: %zu de %d apareceram em %.1f s\n", cores.size(), quantas,
-                std::chrono::duration<double>(std::chrono::steady_clock::now() - comeco).count());
+    std::printf("imagens lidas na hora: %zu de %d apareceram em %.1f s, a %d por segundo\n", cores.size(), quantas,
+                std::chrono::duration<double>(std::chrono::steady_clock::now() - comeco).count(), ritmo);
     CONFERIR(cores.size() == quantas);
 }
 

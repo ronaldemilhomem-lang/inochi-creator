@@ -101,7 +101,7 @@ internal sealed class AbaAnimacoes : EditorDeLista<Animacao>
         {
             if (Bancada.EscolherImagens() is { } arquivos)
                 _ = B.Importar(arquivos, (p, novas) => Mudar(p with { Imagens = p.Imagens.AddRange(novas) }, id, a => a with { Imagens = a.Imagens.AddRange(novas.Select(n => n.Id)) }));
-        }), ("Inverter a ordem", () => B.Oficina.Mudar(p => Mudar(p, id, a => a with { Imagens = [.. a.Imagens.Reverse()] }))))
+        }), ("Inverter a ordem", () => B.Oficina.Mudar(p => Mudar(p, id, a => a.ComQuadros(q => q.Reverse())))))
             .Escolha("Pôr imagem", p => [new("", "Escolha uma já importada"), .. p.Imagens.Select(i => new Opcao(i.Id, i.Nome))], _ => "",
                 (p, v) => v is { Length: > 0 } ? Mudar(p, id, a => a with { Imagens = a.Imagens.Add(v) }) : p).Dica("Entra no fim da sequência.")
             .Titulo("Ritmo")
@@ -111,6 +111,14 @@ internal sealed class AbaAnimacoes : EditorDeLista<Animacao>
             .Titulo("Entrada")
             .Numero("Dissolver em", 0, 1000, "ms", p => A(p).TransicaoMs, (p, v) => Mudar(p, id, a => a with { TransicaoMs = v }), passo: 10, dica: "Mistura com a imagem anterior ao começar.")
             .Escolha("Curva", p => A(p).Curva, (p, v) => Mudar(p, id, a => a with { Curva = v }), Nomes.Curvas).Dica("O jeito da mistura: constante, ou mais rápida no começo ou no fim.");
+    }
+
+    private static void Levar(List<Quadrinho> l, int de, int para)
+    {
+        if (de >= l.Count || para < 0 || para >= l.Count) return;
+        var q = l[de];
+        l.RemoveAt(de);
+        l.Insert(para, q);
     }
 
     private Border Quadro(Personagem p, string id, int i, ImmutableArray<string> imagens)
@@ -125,9 +133,9 @@ internal sealed class AbaAnimacoes : EditorDeLista<Animacao>
             ((Icone)b.Content).Width = ((Icone)b.Content).Height = 14;
             botoes.Children.Add(b);
         }
-        if (i > 0) Por("IconeAntes", "Mover para antes:", () => B.Oficina.Mudar(q => Mudar(q, id, a => a with { Imagens = imagens.RemoveAt(i).Insert(i - 1, imagens[i]) })));
-        if (i + 1 < imagens.Length) Por("IconeDepois", "Mover para depois:", () => B.Oficina.Mudar(q => Mudar(q, id, a => a with { Imagens = imagens.RemoveAt(i).Insert(i + 1, imagens[i]) })));
-        Por("IconeFechar", "Tirar", () => B.Oficina.Mudar(q => Mudar(q, id, a => a with { Imagens = imagens.RemoveAt(i) })));
+        if (i > 0) Por("IconeAntes", "Mover para antes:", () => B.Oficina.Mudar(q => Mudar(q, id, a => a.ComQuadros(l => Levar(l, i, i - 1)))));
+        if (i + 1 < imagens.Length) Por("IconeDepois", "Mover para depois:", () => B.Oficina.Mudar(q => Mudar(q, id, a => a.ComQuadros(l => Levar(l, i, i + 1)))));
+        Por("IconeFechar", "Tirar", () => B.Oficina.Mudar(q => Mudar(q, id, a => a.ComQuadros(l => { if (i < l.Count) l.RemoveAt(i); }))));
         return new Border
         {
             Width = 92, Margin = new(0, 0, 6, 6), Padding = new(4), CornerRadius = new(6), Background = (Brush)Bancada.Recurso("Fosso"), ToolTip = nome,

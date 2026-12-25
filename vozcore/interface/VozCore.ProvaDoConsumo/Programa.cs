@@ -3,6 +3,7 @@
 // Uso: VozCore.ProvaDoConsumo segundos frase.wav...
 // O personagem tem 8 camadas de até 1080 pontos, seis bocas e movimentos que nunca param: é
 // o caso pesado. A imagem inteira é copiada, como quando o OBS a recebe pela memória.
+// No fim, uma animação de 240 quadros, que não cabe inteira na memória.
 using System.Collections.Immutable;
 using System.Globalization;
 using VozCore.Nucleo;
@@ -52,6 +53,20 @@ try
             // Em um computador ocupado o ritmo pode cair um pouco; metade já é problema.
             certo &= porSegundo > opcoes.Valores.PorSegundo * 0.8;
         }
+    var longa = MontarLonga(pasta, 240);
+    using (var oficina = new Oficina(Path.Combine(pasta, "personagens"), new OpcoesDoPersonagem { Id = longa.Id, UsarPlaca = false, NoObs = false }))
+    {
+        await oficina.Carregado;
+        var (largura, altura) = Oficina.Tamanho(longa, new OpcoesDoPersonagem().Valores.Lado);
+        oficina.Modulo.PedirPrevia(largura, altura);
+        await Task.Delay(1500);
+        var antes = oficina.Modulo.Desenho();
+        var (cpu, mb) = await Medir(sessao, oficina);
+        var d = oficina.Modulo.Desenho();
+        var trocas = (d.Desenhados - antes.Desenhados) / segundos;
+        linhas.Add($"{"240 quadros de 720 pontos",-34} {cpu,5:0.0}% ({cpu - soVoz:+0.0;-0.0} do personagem), {mb:0} MB, {trocas:0.0} quadros por segundo, {d.DesenhoMs:0.00} ms cada, {d.Atrasados - antes.Atrasados} atrasados");
+        certo &= trocas > 8;
+    }
 }
 finally
 {
@@ -113,6 +128,19 @@ static Personagem Montar(string pasta)
     var boca = p.Camadas.First(c => c.Id == "boca");
     p = p with { Camadas = p.Camadas.Replace(boca, boca with { Boca = bocas }) };
     estante.Salvar(p.Corrigido());
+    return p;
+}
+
+static Personagem MontarLonga(string pasta, int quantos)
+{
+    var estante = new Estante(Path.Combine(pasta, "personagens"));
+    var p = Personagem.Novo("Longa") with { Largura = 720, Altura = 720 };
+    var arquivos = Enumerable.Range(0, quantos).Select(i => Path.Combine(pasta, $"quadro{i:000}.png")).ToArray();
+    Parallel.For(0, quantos, i => File.WriteAllBytes(arquivos[i], PngDeProva.Criar(720, 720, (x, y) => 0xFF000000 | (uint)(x * 40 / 720) << 18 | (uint)(y * 40 / 720) << 10 | (uint)i)));
+    var imagens = estante.Importar(p.Id, arquivos).Novas;
+    var a = new Animacao { Id = Personagem.NovoId(), Nome = "Longa", Imagens = [.. imagens.Select(i => i.Id)], PorSegundo = 12 };
+    p = (p with { Imagens = imagens, Animacoes = [a], Camadas = [p.Camadas[0] with { Silencio = a.Id, Fala = a.Id, Movimentos = [] }] }).Corrigido();
+    estante.Salvar(p);
     return p;
 }
 

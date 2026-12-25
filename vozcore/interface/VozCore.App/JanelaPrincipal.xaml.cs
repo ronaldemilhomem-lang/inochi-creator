@@ -48,6 +48,7 @@ public partial class JanelaPrincipal : Window
 
         MostrarPngTube();
         _contexto.ConfiguracaoMudou += MostrarPngTube;
+        Closed += (_, _) => _cuidado?.Dispose();
 
         _tela = new DispatcherTimer(DispatcherPriority.Render);
         _tela.Tick += (_, _) => Desenhar();
@@ -93,10 +94,22 @@ public partial class JanelaPrincipal : Window
         if (_contexto.PngTube.Ligada)
         {
             Tela(Nome, "IconePngTube", () => new PngTube.TelaPngTube(_contexto, Abrir));
+            CuidarDoPersonagem();
             return;
         }
+        _cuidado?.Dispose();
+        _cuidado = null;
         if (_telas.Remove(Nome, out var tela)) Menu.Children.Remove(tela.Botao);
         if (_abertas.Remove(Nome, out var aberta) && ReferenceEquals(Conteudo.Content, aberta)) Abrir("Início");
+    }
+
+    private IDisposable? _cuidado;
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void CuidarDoPersonagem()
+    {
+        _cuidado?.Dispose();
+        _cuidado = new PngTube.CuidadoDoPersonagem(_contexto, _contexto.PngTube.Oficina!);
     }
 
     private string _avisado = "";
@@ -181,7 +194,26 @@ public partial class JanelaPrincipal : Window
         var atual = editar ? _contexto.PngTube.Oficina!.Atual : null;
         // A tela antiga sai antes, para o personagem em uso não mudar por baixo da edição.
         if (!Sair()) return;
-        Trocar(new CriarPersonagem(_contexto, atual, atual is null ? MostrarMenu : MostrarEstudio, MostrarEstudio, () => EmCamadas(atual is null)));
+        var recuperado = Recuperar(atual);
+        Trocar(new EditorDaLila(_contexto, atual, recuperado, MostrarEstudio, aba =>
+        {
+            if (Conteudo.Content is Pagina p && !p.PodeSair()) return;
+            Sair(true);
+            MostrarEditor(aba);
+        }));
+    }
+
+    /// <summary>O programa pode ter fechado no meio de uma edição. Só pergunta se ainda há o que recuperar.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private VozCore.PngTube.Rascunho? Recuperar(VozCore.PngTube.Personagem? atual)
+    {
+        var estante = _contexto.PngTube.Oficina!.Estante;
+        foreach (var r in estante.Rascunhos().Where(r => atual is null ? r.Novo : r.Personagem.Id == atual.Id))
+        {
+            if (Dialogo.Confirmar(this, "Continuar de onde parou?", $"Encontrei mudanças em “{r.Personagem.Nome}” que não foram salvas, de {r.Quando:dd/MM} às {r.Quando:HH:mm}.", "Continuar", "Descartar")) return r;
+            estante.EsquecerRascunho(r.Personagem.Id);
+        }
+        return null;
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -198,23 +230,12 @@ public partial class JanelaPrincipal : Window
         if (Conteudo.Content is PngTube.TelaPngTube tela) tela.Abrir(aba);
     }
 
-    private bool Sair()
+    private bool Sair(bool jaPerguntei = false)
     {
         if (Conteudo.Content is not Pagina p) return true;
-        if (!p.PodeSair()) return false;
+        if (!jaPerguntei && !p.PodeSair()) return false;
         p.Fechar();
         return true;
-    }
-
-    /// <summary>O editor completo, com um personagem vazio se a pessoa estava criando um.</summary>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private void EmCamadas(bool novo)
-    {
-        if (!Sair()) return;
-        MostrarEditor("Personagem");
-        if (Conteudo.Content is not PngTube.TelaPngTube tela) return;
-        if (novo) tela.Novo();
-        tela.Abrir("Camadas");
     }
 
     /// <summary>Quem ainda não tem personagem começa com a Lila.</summary>
@@ -271,6 +292,7 @@ public partial class JanelaPrincipal : Window
 
     private void AoTeclar(object sender, KeyEventArgs e)
     {
+        if (_contexto.PngTube.Ligada && EscolhendoTecla()) return;
         var inicio = Inicio;
         if (e.Key == Key.F5) inicio.LigarOuEncerrar();
         else if (e.Key == Key.F6) inicio.PausarOuContinuar();
@@ -279,6 +301,9 @@ public partial class JanelaPrincipal : Window
         else return;
         e.Handled = true;
     }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool EscolhendoTecla() => PngTube.EscolhaDeTecla.Escolhendo;
 
     private static int? Numero(Key k) => k switch
     {

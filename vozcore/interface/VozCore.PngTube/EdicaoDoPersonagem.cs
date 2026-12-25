@@ -11,11 +11,12 @@ public sealed class EdicaoDoPersonagem : IDisposable
     private readonly Personagem _comeco;
 
     /// <param name="personagem">Nulo começa um novo.</param>
+    /// <param name="novo">Ainda não está no disco, mesmo que já tenha nome.</param>
     /// <param name="recuperado">Continua uma edição que não chegou a ser salva.</param>
-    public EdicaoDoPersonagem(Oficina emUso, Personagem? personagem, Rascunho? recuperado = null)
+    public EdicaoDoPersonagem(Oficina emUso, Personagem? personagem, Rascunho? recuperado = null, bool novo = false)
     {
         _emUso = emUso;
-        Novo = recuperado?.Novo ?? personagem is null;
+        Novo = recuperado?.Novo ?? (novo || personagem is null);
         Recuperado = recuperado is not null;
         _comeco = recuperado?.Personagem ?? personagem ?? Personagem.Novo("Meu personagem");
         _arquivosDeAntes = emUso.Estante.ArquivosDe(_comeco.Id);
@@ -35,7 +36,13 @@ public sealed class EdicaoDoPersonagem : IDisposable
     public void TrocarCamada(string id) => Boca = new MontagemDaBoca(Oficina.Estante, Atual, id);
 
     /// <summary>Desfazer e refazer mudam as imagens por baixo da montagem: ela recomeça do que há agora.</summary>
-    public void RefazerBoca() => Boca = new MontagemDaBoca(Oficina.Estante, Atual, Atual.Camadas.Achar(Boca.Camada)?.Id);
+    public void RefazerBoca()
+    {
+        var vogais = Boca.EmVogais;
+        Boca = new MontagemDaBoca(Oficina.Estante, Atual, Atual.Camadas.Achar(Boca.Camada)?.Id);
+        // Em um personagem novo, só com a boca fechada, ainda não dá para saber o modo pelas imagens.
+        if (Novo && vogais) Boca.EmVogais = true;
+    }
 
     /// <summary>Leva para a prévia as posições que já servem.</summary>
     public void AplicarBoca() => Oficina.Mudar(Boca.Aplicar);

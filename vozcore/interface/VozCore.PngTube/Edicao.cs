@@ -53,6 +53,20 @@ public static class Edicao
     public static ImagemPng? Rosto(this Personagem p) =>
         p.Imagens.Achar(p.Miniatura) ?? p.Imagens.Achar(p.Animacoes.Achar(MontagemDaBoca.CamadaDaBoca(p).Silencio)?.Imagens.FirstOrDefault()) ?? p.Imagens.FirstOrDefault();
 
+    /// <summary>Imagens recém-importadas, no tamanho e no lugar do personagem. A primeira de todas decide a tela dele.</summary>
+    public static Personagem Encaixar(this Personagem p, ImmutableArray<ImagemPng> novas, out ImmutableArray<ImagemPng> prontas)
+    {
+        const int MaiorTela = 2048;
+        if (p.Imagens.IsEmpty && novas is [var primeira, ..])
+        {
+            var k = Math.Min(1.0, (double)MaiorTela / Math.Max(primeira.Largura, primeira.Altura));
+            p = p with { Largura = Math.Max(64, (int)Math.Round(primeira.Largura * k)), Altura = Math.Max(64, (int)Math.Round(primeira.Altura * k)) };
+        }
+        var q = p;
+        prontas = [.. novas.Select(n => Reacoes.Posicionar(q, n, (Math.Max(1, q.Largura), Math.Max(1, q.Altura))))];
+        return p;
+    }
+
     /// <summary>Uma cópia logo depois do original, com outro Id e outro nome.</summary>
     public static ImmutableArray<T> Duplicar<T>(this ImmutableArray<T> lista, string id, Func<T, T> copia) where T : class, IComId =>
         lista.Achar(id) is { } x ? lista.Insert(lista.IndexOf(x) + 1, copia(x)) : lista;

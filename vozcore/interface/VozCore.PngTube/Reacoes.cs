@@ -84,7 +84,7 @@ public static class Reacoes
         return new()
         {
             Nome = e.Nome, Palavra = c?.Palavras.ElementAtOrDefault(0) ?? "", Segunda = c?.Palavras.ElementAtOrDefault(1) ?? "",
-            Encerrar = p.Comandos.Achar(r.CancelarId)?.Palavras.FirstOrDefault() ?? "", Segundos = e.DuracaoMs / 1000, Prioridade = e.Prioridade,
+            Encerrar = c is null ? p.Comandos.Achar(r.CancelarId)?.Palavras.FirstOrDefault() ?? "" : Comandos.Encerra(p, c), Segundos = e.DuracaoMs / 1000, Prioridade = e.Prioridade,
             Intervalo = (c?.IntervaloMs ?? 3000) / 1000, Confianca = c?.Confianca ?? Comando.ConfiancaFacil, Sozinha = c?.SoSozinha ?? true, Ligada = c?.Ligado ?? true,
             Lugar = lugar, Camada = lugar == LugarDaReacao.Camada ? troca!.Camada : null, PorSegundo = a?.PorSegundo ?? 8, Repeticao = a?.Repeticao ?? default,
             Quadros = a is null ? [] : [.. a.Imagens.Select(i => p.Imagens.Achar(i)).OfType<ImagemPng>().Select(i => new QuadroDaReacao(estante.CaminhoDe(p.Id, i), i.Id))],
@@ -183,11 +183,11 @@ public static class Reacoes
         expressao = (expressao ?? new Expressao { Id = id, Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver }) with { Nome = nome, DuracaoMs = o.Segundos * 1000, Prioridade = o.Prioridade, Trocas = trocas };
         var chamada = (p.Comandos.Achar(r.GatilhoId) ?? new Comando { Id = r.GatilhoId, Expressoes = [id] }) with
         {
-            Palavras = segunda.Length > 0 ? [palavra, segunda] : [palavra], SoSozinha = o.Sozinha, Ligado = o.Ligada, IntervaloMs = o.Intervalo * 1000, Confianca = o.Confianca,
+            Palavras = segunda.Length > 0 ? [palavra, segunda] : [palavra], SoSozinha = o.Sozinha, Ligado = o.Ligada, IntervaloMs = o.Intervalo * 1000, Confianca = o.Confianca, Encerrar = "",
         };
         if (chamada.Nome.Length == 0 || chamada.Nome == antes.Nome) chamada = chamada with { Nome = nome };
         var fim = p.Comandos.Achar(r.CancelarId) ?? new Comando { Id = r.CancelarId, Acao = AcaoDoComando.Cancelar, Expressoes = [id], IntervaloMs = 500 };
-        fim = fim with { Nome = $"Encerrar {nome}", Palavras = encerrar.Length > 0 ? [encerrar] : [], SoSozinha = o.Sozinha, Confianca = o.Confianca, Ligado = true };
+        fim = fim with { Nome = $"Encerrar {nome}", Palavras = encerrar.Length > 0 ? [encerrar] : [], SoSozinha = o.Sozinha, Confianca = o.Confianca, Ligado = true, Expressoes = chamada.Expressoes };
         var comandos = Guardar(p.Comandos.Select(c => conflitos.Any(x => x.Id == c.Id) ? c with { Ligado = false } : c).ToImmutableArray(), chamada);
         var entrada = r = r with { Nome = nome };
         return (p with
@@ -245,7 +245,7 @@ public static class Reacoes
     /// </summary>
     internal static ImagemPng Posicionar(Personagem p, ImagemPng nova, (int L, int A) tela)
     {
-        var principal = p.Imagens.Achar(p.Animacoes.Achar(MontagemDaBoca.CamadaDaBoca(p).Silencio)?.Imagens.FirstOrDefault());
+        var principal = p.Imagens.Achar(p.Animacoes.Achar(MontagemDaBoca.CamadaDaBoca(p).Silencio)?.Imagens.FirstOrDefault()) ?? p.Imagens.FirstOrDefault();
         if (principal is null || (principal.Largura, principal.Altura) == (nova.Largura, nova.Altura) || Math.Abs((float)nova.Largura / nova.Altura - (float)tela.L / tela.A) < 0.01f && nova.Largura >= tela.L)
             return MontagemDaBoca.Encaixar(p, nova, principal is null ? [] : [principal]);
         return nova with { AlinharY = 0.5f, Escala = Math.Min(principal.Escala, Math.Min((float)tela.L / nova.Largura, (float)tela.A / nova.Altura)) };

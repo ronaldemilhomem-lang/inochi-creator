@@ -176,6 +176,67 @@
         <Setter Property="BorderBrush" Value="#C54700" />
     </Style>
 
+    <!-- A árvore do editor. -->
+    <Style x:Key="ItemDaArvore" TargetType="TreeViewItem">
+        <Setter Property="Foreground" Value="{StaticResource Texto}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TreeViewItem">
+                    <StackPanel>
+                        <Border x:Name="Corpo" CornerRadius="11" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" Padding="0,2,4,2" Margin="0,1,0,1">
+                            <DockPanel>
+                                <ToggleButton x:Name="Abrir" DockPanel.Dock="Left" Focusable="False" Width="18" VerticalAlignment="Stretch"
+                                              IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ToggleButton.Template>
+                                        <ControlTemplate TargetType="ToggleButton">
+                                            <Border Background="Transparent">
+                                                <Path x:Name="Seta" Data="M0,0 L4,4 0,8" Stroke="{StaticResource DestaqueForte}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsChecked" Value="True">
+                                                    <Setter TargetName="Seta" Property="RenderTransform">
+                                                        <Setter.Value><RotateTransform Angle="90" /></Setter.Value>
+                                                    </Setter>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </ToggleButton.Template>
+                                </ToggleButton>
+                                <ContentPresenter x:Name="PART_Header" ContentSource="Header" />
+                            </DockPanel>
+                        </Border>
+                        <ItemsPresenter x:Name="Filhos" Margin="9,0,0,0" Visibility="Collapsed" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="Filhos" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="HasItems" Value="False">
+                            <Setter TargetName="Abrir" Property="Visibility" Value="Hidden" />
+                        </Trigger>
+                        <Trigger SourceName="Corpo" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Corpo" Property="Background" Value="#FFDFCA" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Corpo" Property="Background" Value="{StaticResource DestaqueCheio}" />
+                            <Setter TargetName="Corpo" Property="BorderBrush" Value="{StaticResource BordaForte}" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsFocused" Value="True" />
+                                <Condition Property="IsSelected" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Corpo" Property="BorderBrush" Value="{StaticResource Texto}" />
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="ItemDoMenu" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource Texto}" />
         <Setter Property="Cursor" Value="Hand" />

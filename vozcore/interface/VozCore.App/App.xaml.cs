@@ -252,43 +252,67 @@ public partial class Aplicativo : Application
             Lila.PersonagemLila.GravarCoracao(Arquivo("coracao"));
             File.WriteAllText(Arquivo("estragada"), "isto não é um PNG");
             janela.Simples.First(s => s.Nome == "Criar personagem").Mostrar();
-            var tela = (Lila.CriarPersonagem)janela.Conteudo.Content;
+            var tela = (Lila.EditorDaLila)janela.Conteudo.Content;
             await tela.Preencher([.. VozCore.PngTube.MontagemDaBoca.Vogais.Select(v => (v, Arquivo(v == VozCore.PngTube.Visema.I ? "estragada" : v.ToString())))]);
-            await Fotografar(janela, pasta, nome + "Criar personagem, uma imagem ruim", problemas);
+            await Fotografar(janela, pasta, nome + "Editor, uma imagem ruim", problemas);
             if (tela.Edicao.Boca.Problemas().Count != 1) throw new InvalidOperationException("A imagem estragada não foi apontada.");
             await tela.Preencher((VozCore.PngTube.Visema.I, Arquivo("I")));
-            var estante = tela.Edicao.Oficina.Estante;
+            var oficina = tela.Edicao.Oficina;
             var r = new VozCore.PngTube.ReacaoRapida();
             var opcoes = new VozCore.PngTube.OpcoesDaReacao { Nome = "Coração", Palavra = "obrigado", Quadros = [new(Arquivo("coracao"))] };
-            tela.Edicao.Oficina.Mudar(p => VozCore.PngTube.Reacoes.Aplicar(estante, p, ref r, opcoes));
-            tela.Redesenhar();
-            await tela.Edicao.Oficina.Carregado;
-            tela.Edicao.Oficina.Simular(true);
-            tela.Edicao.Oficina.Modulo.Ativar(r.Id);
-            await Fotografar(janela, pasta, nome + "Criar personagem, pronto", problemas);
-            tela.Edicao.Oficina.Simular(false);
+            oficina.Mudar(p => VozCore.PngTube.Reacoes.Aplicar(oficina.Estante, p, ref r, opcoes));
+            var (animacao, comando) = Lila.EditorDaLila.Encher(oficina, [.. "AEIOU".Select(v => Arquivo(v.ToString()))]);
+            await oficina.Carregado;
+            foreach (var folha in Lila.EditorDaLila.Folhas)
+            {
+                tela.Abrir(folha);
+                await Fotografar(janela, pasta, $"{nome}Editor, {Lila.EditorDaLila.NomeDaFolha(folha)}", problemas);
+            }
+            tela.Abrir("expressao:" + animacao);
+            await Fotografar(janela, pasta, nome + "Editor, uma animação", problemas);
+            tela.Abrir("parte:" + VozCore.PngTube.Partes.Todas(oficina.Atual!)[0].Id);
+            await Fotografar(janela, pasta, nome + "Editor, uma parte", problemas);
+            tela.Abrir("comando:" + comando);
+            await Fotografar(janela, pasta, nome + "Editor, um comando", problemas);
+            // O teste simulado passa pela palavra, pela condição e pelas duas animações, como na voz.
+            var resposta = await tela.Simular(oficina.Atual!.Comandos.First(c => c.Id == comando));
+            await Task.Delay(200);
+            var juntas = oficina.Modulo.Andamentos().Count(x => x.Value.Valendo);
+            if (!resposta.Contains("funcionou") || juntas != 2) throw new InvalidOperationException($"O comando não mostrou as duas animações: {juntas}. {resposta}");
+            await Fotografar(janela, pasta, nome + "Editor, comando testado", problemas);
+            oficina.Modulo.Cancelar();
+            // Desfazer tudo e refazer volta ao mesmo personagem.
+            var montado = oficina.Atual;
+            var passos = 0;
+            for (; oficina.PodeDesfazer; passos++) oficina.Desfazer();
+            for (var i = 0; i < passos; i++) oficina.Refazer();
+            if (!ReferenceEquals(montado, oficina.Atual)) throw new InvalidOperationException("Refazer não voltou ao mesmo lugar.");
+            tela.Abrir("bocas");
+            oficina.Simular(true);
+            oficina.Modulo.Ativar(r.Id);
+            await Fotografar(janela, pasta, nome + "Editor, pronto", problemas);
+            oficina.Simular(false);
             var lidos = VozCore.PngTube.MontagemDaBoca.Identificar([Arquivo("A"), Arquivo("Fechada"), Arquivo("coracao")]);
             var lote = new Lila.DialogoDoLote(janela, lidos, VozCore.PngTube.MontagemDaBoca.Vogais);
             lote.Show();
             await Fotografar(janela, pasta, nome + "Importar várias", problemas, (FrameworkElement)lote.Content);
             lote.Close();
-            var dialogo = new Lila.DialogoDaReacao(janela, contexto, tela.Edicao.Oficina, tela.Palavras, r);
+            var dialogo = new Lila.DialogoDaReacao(janela, contexto, oficina, tela.Palavras, r);
             dialogo.Show();
-            await Fotografar(janela, pasta, nome + "Editar reação", problemas, (FrameworkElement)dialogo.Content);
+            await Fotografar(janela, pasta, nome + "Reação rápida", problemas, (FrameworkElement)dialogo.Content);
             // Testar mostra a reação no rascunho; fechar sem salvar devolve o que havia.
-            var rascunho = tela.Edicao.Oficina.Atual;
+            var rascunho = oficina.Atual;
             dialogo.Testar();
             await Task.Delay(700);
-            await Fotografar(janela, pasta, nome + "Editar reação, testando", problemas, (FrameworkElement)dialogo.Content);
-            if (tela.Edicao.Oficina.Modulo.Desenho() is var teste && teste.Expressao != r.Id) throw new InvalidOperationException($"O teste da reação não apareceu: {teste}");
+            await Fotografar(janela, pasta, nome + "Reação rápida, testando", problemas, (FrameworkElement)dialogo.Content);
+            if (oficina.Modulo.Desenho() is var teste && teste.Expressao != r.Id) throw new InvalidOperationException($"O teste da reação não apareceu: {teste}");
             dialogo.Close();
-            if (!ReferenceEquals(rascunho, tela.Edicao.Oficina.Atual)) throw new InvalidOperationException("Cancelar a reação mudou o personagem.");
-            // A prévia da tela de baixo volta sozinha, e a boca fecha meio segundo depois da última voz.
+            if (!ReferenceEquals(rascunho, oficina.Atual)) throw new InvalidOperationException("Cancelar a reação mudou o personagem.");
             await Task.Delay(400);
-            await Fotografar(janela, pasta, nome + "Criar personagem, depois da reação", problemas);
-            tela.Edicao.Salvar("Lila de teste");
+            oficina.Mudar(p => p with { Nome = "Lila de teste" });
+            if (!tela.SalvarAgora() || tela.Edicao.PorSalvar) throw new InvalidOperationException("O personagem não foi salvo.");
             var antes = contexto.PngTube.Oficina!.Atual!;
-            if (antes.Nome != "Lila de teste" || antes.ReacoesRapidas.Length != 1) throw new InvalidOperationException("O personagem salvo não ficou em uso.");
+            if (antes.Nome != "Lila de teste" || antes.ReacoesRapidas.Length != 3) throw new InvalidOperationException("O personagem salvo não ficou em uso.");
             janela.Simples.First(s => s.Nome == "Estúdio").Mostrar();
             await contexto.PngTube.Oficina.Carregado;
             contexto.PngTube.Oficina.Simular(true);

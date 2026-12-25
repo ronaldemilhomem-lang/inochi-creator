@@ -59,7 +59,7 @@ internal sealed class Estudio : Pagina
                 _estado, _agora.Com(0, 2, 0, 8), Fila(_microfone, _simular), _aviso.Com(0, 0, 0, 8), _plugin.Com(0, 0, 0, 10),
                 Letra("Testar reações", 18).Com(0, 4, 0, 6), _reacoes, _parar.Com(0, 2, 0, 12),
                 Letra("Mudar", 18).Com(0, 0, 0, 6),
-                Fila(Botao("Editar bocas e reações", editar, cor: Lilas), Botao("Criar comando de voz", ir.Palavras, cor: Amarelo), Botao("Configurar OBS", ir.Obs, cor: Azul), Botao("Editor completo", () => ir.Editor("Personagem")))),
+                Fila(Botao("Editar personagem", editar, cor: Lilas), Botao("Criar comando de voz", ir.Palavras, cor: Amarelo), Botao("Configurar OBS", ir.Obs, cor: Azul), Botao("Editor avançado", () => ir.Editor("Personagem")))),
         };
         var topo = new DockPanel { Margin = new(0, 0, 0, 10) };
         DockPanel.SetDock(_quem, Dock.Right);
@@ -121,7 +121,7 @@ internal sealed class Estudio : Pagina
             if (figura is not null) b.Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { new Image { Source = Miniaturas.SemSobra(figura), Width = 24, Height = 24, Margin = new(0, 0, 6, 0) }, new TextBlock { Text = e.Nome, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 150, TextTrimming = TextTrimming.CharacterEllipsis } } };
             _reacoes.Children.Add(b.Com(0, 0, 6, 6));
         }
-        if (p.Expressoes.IsEmpty) _reacoes.Children.Add(Nota("Este personagem ainda não tem reações. Crie em “Editar bocas e reações”.").Com(0, 0, 0, 8));
+        if (p.Expressoes.IsEmpty) _reacoes.Children.Add(Nota("Este personagem ainda não tem reações. Crie em “Editar personagem”.").Com(0, 0, 0, 8));
     }
 
     public override void Atualizar(Painel painel)

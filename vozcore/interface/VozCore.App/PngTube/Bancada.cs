@@ -19,6 +19,8 @@ internal sealed class Bancada(Contexto contexto, Oficina oficina, FrameworkEleme
     /// <summary>A última cópia do que o motor ouviu.</summary>
     public Painel? Painel { get; set; }
     public Miniaturas Miniaturas { get; } = new(oficina);
+    /// <summary>As imagens novas entram no tamanho e no lugar das que o personagem já tem.</summary>
+    public bool Encaixar { get; init; }
     public Window Janela => Window.GetWindow(tela)!;
 
     /// <summary>Mostra em uma janela o que não deu certo.</summary>
@@ -60,7 +62,11 @@ internal sealed class Bancada(Contexto contexto, Oficina oficina, FrameworkEleme
         // Enquanto isso a pessoa pode ter aberto outro personagem.
         if (Oficina.Atual?.Id != p.Id) return [];
         if (r.Novas.Length > 0)
-            Oficina.Mudar(q => usar is null ? q with { Imagens = q.Imagens.AddRange(r.Novas) } : usar(q, r.Novas));
+            Oficina.Mudar(q =>
+            {
+                if (Encaixar) q = q.Encaixar(r.Novas, out r.Novas);
+                return usar is null ? q with { Imagens = q.Imagens.AddRange(r.Novas) } : usar(q, r.Novas);
+            });
         if (r.Recusadas.Count > 0)
         {
             var linhas = r.Recusadas.Take(8).Select(x => $"{x.Arquivo}: {x.Motivo}").ToList();

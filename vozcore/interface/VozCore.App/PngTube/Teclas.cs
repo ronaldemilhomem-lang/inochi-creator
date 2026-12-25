@@ -1,0 +1,157 @@
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Threading;
+using VozCore.PngTube;
+
+namespace VozCore.App.PngTube;
+
+/// <summary>
+/// Avisa quando uma das teclas que o personagem espera é apertada, mesmo com outro programa na
+/// frente. Só pergunta ao Windows por essas teclas, não guarda nada, e o outro programa também
+/// recebe a tecla.
+/// </summary>
+internal sealed partial class TeclasDoPersonagem : IDisposable
+{
+    public const int Ctrl = 256, Shift = 512, Alt = 1024;
+
+    private readonly DispatcherTimer _tempo = new(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(30) };
+    private readonly HashSet<int> _embaixo = [];
+    private IReadOnlyList<int> _teclas = [];
+    private Action<int>? _apertou;
+
+    public TeclasDoPersonagem() => _tempo.Tick += (_, _) => Conferir();
+
+    [LibraryImport("user32.dll")]
+    private static partial short GetAsyncKeyState(int tecla);
+
+    /// <summary>Sem nenhuma tecla, não gasta nada.</summary>
+    public void Olhar(IReadOnlyList<int> teclas, Action<int> apertou)
+    {
+        (_teclas, _apertou) = (teclas, apertou);
+        if (_tempo.IsEnabled != teclas.Count > 0) _tempo.IsEnabled = teclas.Count > 0;
+    }
+
+    private static bool Embaixo(int tecla) => GetAsyncKeyState(tecla) < 0;
+
+    private void Conferir()
+    {
+        if (EscolhaDeTecla.Escolhendo) return;
+        var juntas = (Embaixo(0x11) ? Ctrl : 0) + (Embaixo(0x10) ? Shift : 0) + (Embaixo(0x12) ? Alt : 0);
+        foreach (var t in _teclas)
+        {
+            // O bit baixo conta um toque rápido, que começou e acabou entre duas perguntas.
+            var estado = GetAsyncKeyState(t & 0xFF);
+            var agora = (estado < 0 || (estado & 1) != 0) && (t & ~0xFF) == juntas;
+            if (!agora) _embaixo.Remove(t);
+            else if (_embaixo.Add(t)) _apertou?.Invoke(t);
+        }
+    }
+
+    public void Dispose() => _tempo.Stop();
+
+    public static string Nome(int tecla)
+    {
+        if (tecla == 0) return "nenhuma";
+        var k = KeyInterop.KeyFromVirtualKey(tecla & 0xFF);
+        var nome = k switch
+        {
+            >= Key.D0 and <= Key.D9 => ((char)('0' + (k - Key.D0))).ToString(),
+            >= Key.NumPad0 and <= Key.NumPad9 => $"{k - Key.NumPad0} do teclado numérico",
+            Key.Space => "Espaço", Key.Return => "Enter", Key.Back => "Backspace", Key.Prior => "Page Up", Key.Next => "Page Down", Key.Home => "Home", Key.End => "End",
+            Key.Left => "Seta para a esquerda", Key.Right => "Seta para a direita", Key.Up => "Seta para cima", Key.Down => "Seta para baixo",
+            Key.Add => "+ do teclado numérico", Key.Subtract => "- do teclado numérico", Key.Multiply => "* do teclado numérico", Key.Divide => "/ do teclado numérico",
+            Key.None => $"tecla {tecla & 0xFF}",
+            _ => k.ToString(),
+        };
+        return $"{((tecla & Ctrl) != 0 ? "Ctrl+" : "")}{((tecla & Alt) != 0 ? "Alt+" : "")}{((tecla & Shift) != 0 ? "Shift+" : "")}{nome}";
+    }
+
+    /// <summary>Também escreve em outros programas, então dispararia sem querer.</summary>
+    public static bool DeEscrever(int tecla) => (tecla & (Ctrl | Alt)) == 0 && KeyInterop.KeyFromVirtualKey(tecla & 0xFF) is (>= Key.D0 and <= Key.Z) or Key.Space or Key.Return or Key.Back or Key.Tab or (>= Key.OemSemicolon and <= Key.Oem102);
+}
+
+/// <summary>Leva ao personagem em uso o que não vem da voz: as teclas e o perfil escolhido.</summary>
+internal sealed class CuidadoDoPersonagem : IDisposable
+{
+    private readonly Contexto _contexto;
+    private readonly Oficina _oficina;
+    private readonly TeclasDoPersonagem _teclas = new();
+
+    public CuidadoDoPersonagem(Contexto contexto, Oficina oficina)
+    {
+        (_contexto, _oficina) = (contexto, oficina);
+        contexto.PerfilMudou += LevarOPerfil;
+        oficina.Mudou += Olhar;
+        LevarOPerfil();
+        Olhar();
+    }
+
+    private void LevarOPerfil() => _oficina.Perfil = _contexto.Sessao.Perfil?.Nome;
+
+    private void Olhar() => _teclas.Olhar(Oficina.Teclas(_oficina.Atual), t =>
+    {
+        // A expansão pode ter parado entre uma tecla e outra.
+        if (ReferenceEquals(_contexto.PngTube.Oficina, _oficina)) _oficina.Modulo.Apertar(t);
+    });
+
+    public void Dispose()
+    {
+        _contexto.PerfilMudou -= LevarOPerfil;
+        _oficina.Mudou -= Olhar;
+        _teclas.Dispose();
+    }
+}
+
+/// <summary>Um botão que espera a próxima tecla.</summary>
+internal sealed class EscolhaDeTecla : Button
+{
+    private readonly Action<int> _escolher;
+    private int _tecla;
+    private bool _esperando;
+
+    /// <summary>Enquanto a pessoa escolhe, as teclas não fazem mais nada no programa.</summary>
+    public static bool Escolhendo { get; private set; }
+
+    public EscolhaDeTecla(string nome, Action<int> escolher)
+    {
+        _escolher = escolher;
+        Style = Campos.Estilo("BotaoComum");
+        (HorizontalContentAlignment, VerticalContentAlignment) = (HorizontalAlignment.Center, VerticalAlignment.Center);
+        AutomationProperties.SetHelpText(this, "Aperte para escolher outra tecla");
+        AutomationProperties.SetName(this, nome);
+        Click += (_, _) => Esperar(true);
+        LostKeyboardFocus += (_, _) => Esperar(false);
+        IsVisibleChanged += (_, _) => Esperar(false);
+    }
+
+    public void Mostrar(int tecla)
+    {
+        _tecla = tecla;
+        if (!_esperando) Content = tecla == 0 ? "Escolher a tecla" : TeclasDoPersonagem.Nome(tecla);
+    }
+
+    private void Esperar(bool sim)
+    {
+        if (sim == _esperando) return;
+        _esperando = Escolhendo = sim;
+        if (sim) Content = "Aperte a tecla. Esc desiste.";
+        else Mostrar(_tecla);
+    }
+
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        base.OnPreviewKeyDown(e);
+        if (!_esperando) return;
+        e.Handled = true;
+        var k = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (k is Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt or Key.LWin or Key.RWin) return;
+        Esperar(false);
+        var m = Keyboard.Modifiers;
+        var v = KeyInterop.VirtualKeyFromKey(k);
+        if (k == Key.Escape || v is <= 0 or >= 256) return;
+        _escolher(v + (m.HasFlag(ModifierKeys.Control) ? TeclasDoPersonagem.Ctrl : 0) + (m.HasFlag(ModifierKeys.Shift) ? TeclasDoPersonagem.Shift : 0) + (m.HasFlag(ModifierKeys.Alt) ? TeclasDoPersonagem.Alt : 0));
+    }
+}

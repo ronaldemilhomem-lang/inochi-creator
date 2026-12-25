@@ -4,36 +4,98 @@ O PNGTube é uma parte opcional do VozCore: um personagem feito de imagens PNG q
 
 O jeito mais fácil é pelo **menu inicial**, que abre com o programa. **Abrir estúdio** e **Criar personagem** ligam o PNGTube sozinhos. Para desligar, use **Ajustes, Expansão**; desligado, ele não gasta nada.
 
-## Criar o seu personagem
+## Criar ou editar um personagem
 
-1. No menu inicial, toque em **Criar personagem**.
-2. Ponha seis PNGs: **Fechada, A, E, I, O, U**. Arraste cada um para o lugar, ou use **Escolher várias de uma vez**: o programa reconhece nomes como `boca_A.png` em qualquer ordem e pergunta quando tem dúvida.
-3. Toque em **Testar** em cada boca, depois em **Simular fala** ou **Testar com o microfone**. Nada é salvo nem vai para o OBS ainda.
-4. Toque em **Salvar personagem**. Ele abre no **Estúdio**.
+No menu inicial, toque em **Criar personagem**, ou **Editar personagem** no Estúdio. A tela tem três partes:
 
-**Como devem ser as imagens:** cada PNG é o personagem **inteiro**, com fundo transparente, do mesmo tamanho e no mesmo lugar; só a boca muda. Se você tem só a boca recortada, use **Montar em camadas**.
+- **À esquerda, a árvore.** Cada item mostra só os controles dele. A seta abre e fecha um grupo, e você pode ir e voltar em qualquer ordem sem perder nada.
+- **No meio, os controles** do que está escolhido.
+- **À direita, a prévia,** sempre à vista. Ela é só um ensaio: o Estúdio e o OBS continuam com o personagem salvo até você tocar em **Salvar**.
 
-- **Tem só duas imagens?** Escolha **Simples**: Fechada e Aberta. As outras ficam guardadas se você voltar para **Vogais**.
-- **Uma imagem não serve?** O quadro dela fica vermelho e diz por quê. As outras continuam no lugar; troque só essa.
+| Na árvore | Para quê |
+|---|---|
+| **Personagem**, Identificação | Nome, descrição e miniatura |
+| **Imagens PNG**, Corpo, Bocas, Olhos, Partes adicionais | Pôr, trocar, renomear, duplicar, ordenar, ver e conferir imagens |
+| **Animações**, Fala, Piscadas, Expressões, Animações personalizadas | Quadros, tempo, repetição, quando começa e termina |
+| **Comandos de voz**, Palavras-chave, Treinamento, Ações, Condições | O que acontece quando você fala uma palavra |
+| **Suavização**, Transições, Entrada, Saída | Como uma imagem dá lugar à outra |
+| **Configurações**, Prioridades, Desempenho | Quem aparece quando duas brigam, e o peso no computador |
+
+**Ctrl+Z** desfaz, **Ctrl+Y** refaz e **Ctrl+S** salva. Se o programa fechar no meio, ele oferece continuar de onde parou na próxima vez.
+
+### O começo: a boca
+
+1. Em **Imagens PNG, Bocas**, ponha seis PNGs: **Fechada, A, E, I, O, U**. Arraste cada um para o lugar, ou use **Escolher várias de uma vez**: o programa reconhece nomes como `boca_A.png` em qualquer ordem e pergunta quando tem dúvida.
+2. Na prévia, toque em **Simular fala** ou **Usar o microfone**.
+3. Toque em **Salvar**, depois em **Ir para o estúdio**.
+
+O mais simples é cada PNG ser o personagem **inteiro**, com fundo transparente, do mesmo tamanho e no mesmo lugar; só a boca muda.
+
+- **Tem só duas imagens?** Escolha **Simples**: fechada e aberta.
+- **Tem só a boca recortada?** Ponha o corpo sem a boca em **Corpo**. As bocas passam a ficar por cima dele.
+- **Uma imagem não serve?** O quadro dela fica vermelho e diz por quê. As outras continuam no lugar.
 - **A imagem do E** também aparece nos sons em que o programa tem dúvida.
-- **Mudar depois:** no Estúdio, **Editar bocas e reações**. Cancelar deixa tudo como estava.
 
-## Reações por voz
+### Olhos e piscadas
 
-Na mesma tela, em **Reações por voz**, toque em **+ Adicionar reação**. Exemplo: dizer "obrigado" e aparecer um coração por 3 segundos.
+1. Em **Olhos**, ponha **Abertos**, **Semifechados** e **Fechados**, só com os olhos. O semifechado é opcional.
+2. O programa monta a piscada e ela acontece sem parar a boca.
+3. Em **Animações, Piscadas**, mude o intervalo (sorteado ou sempre igual), a duração, quantas seguidas e em que momento. **Criar comando de voz** faz piscar quando você disser uma palavra.
 
-1. Escolha um PNG, ou vários para uma animação.
-2. Diga **onde** aparece. **Por cima do personagem** deixa a boca continuar falando. **No lugar do personagem inteiro** cobre tudo, inclusive a boca.
-3. Escreva a **palavra** e toque em **Cadastrar no meu perfil** e **Gravar a minha voz**. Grave umas cinco vezes: sem gravar, o programa perde a maioria. **Testar** funciona mesmo sem gravar.
-4. Escolha a duração. Em **Até eu cancelar**, a reação fica até você dizer a palavra de encerrar ou tocar em **Parar reação**, no Estúdio.
+Sem olhos separados, **Usar imagens inteiras** aceita o personagem inteiro de olhos fechados. Nesse caso a boca para durante a piscada.
 
-**Só quando dita sozinha** vem ligado: diga a palavra com uma pausa antes e depois. Se a palavra já chama outra coisa, o programa avisa e você decide. **Desligar** e **Excluir** uma reação não apagam suas imagens nem as palavras gravadas.
+### Cabelo, braços, roupas e acessórios
 
-**Limites:** o reconhecimento ainda erra. Palavras curtas ou parecidas confundem mais, e o ideal é testar com a sua voz antes de uma transmissão.
+Em **Partes adicionais**, ponha cada parte como um PNG. Dá para mudar o lugar, a ordem, o tamanho e a transparência, e usar vários quadros.
 
-## Editor completo
+### Animações com vários quadros
 
-No Estúdio, **Editor completo** abre a tela antiga, com tudo: movimentos, expressões, camadas e desempenho. No começo só aparecem **Personagem**, **Palavras** e **Saída**. **Opções avançadas** mostra o resto: Imagens, Animações, Boca, Expressões, Comandos, Camadas e Desempenho.
+Escolha uma ou várias imagens: várias viram uma sequência. Não há um limite pequeno; um personagem pode ter até 1.000 imagens.
+
+- Mude a ordem com as setas de cada quadro, ou Ctrl+seta. Cada quadro pode ter o próprio **Tempo**.
+- **Repetição:** sem parar, uma vez, um número de vezes, de trás para a frente, ou ida e volta.
+- **Onde aparece:** por cima do personagem, no lugar de uma parte ou no lugar do personagem inteiro.
+- **Quando termina:** depois de um tempo, quando a animação acabar, enquanto uma condição valer, ou só quando alguém encerrar.
+- **Se já estiver na tela:** contar o tempo de novo, não fazer nada, começar do primeiro quadro ou esperar na fila.
+
+**Testar** mostra com a entrada e a saída de verdade. **Segurar na tela** deixa na prévia enquanto você ajusta.
+
+### Condições
+
+Uma animação pode começar ou terminar por: silêncio, fala, vogal, volume, palavra, de tempos em tempos, tempo sorteado, atalho do teclado, ou outra animação que começou, terminou ou está na tela. Junte com **E** ou **OU**, e use **+ Grupo** para misturar os dois.
+
+- Exemplo: 5 segundos de silêncio **e** (Ctrl+F9 **ou** "Alegria" terminou).
+- **Descanso** é o menor tempo entre um começo e outro.
+- **Atalhos** valem com outro programa na frente, e esse programa também recebe a tecla. O VozCore só pergunta ao Windows pelas teclas que você escolheu.
+
+### Suavização
+
+**Trocar na hora**, **Dissolver**, **Quadros da própria sequência** (os primeiros tocam só ao entrar e os últimos só ao sair) ou **Outras animações** antes e depois. Os seus quadros valem primeiro, e o programa nunca inventa imagens. Entre bocas, a passagem é de no máximo 60 ms, para não atrasar a fala.
+
+### Comandos de voz
+
+Em **Palavras-chave**, toque em **+ Novo comando**. Um comando tem dez partes: Nome, Palavra-chave, Perfil de voz, Treinamento, Condições, Animações associadas, Duração, Encerramento, Prioridade e Teste. Só as duas primeiras e as animações são necessárias.
+
+1. Escreva a **palavra**.
+2. Marque uma ou mais **animações** que já existem. Não é preciso importar nada de novo.
+3. Em **Treinamento**, toque em **Cadastrar e gravar** e diga a palavra umas cinco vezes. Sem gravar, o programa perde a maioria.
+4. Em **Teste**, use **Teste simulado** e depois **Com a minha voz**.
+
+**O teste simulado** confere o comando e as animações. **Só o teste com a sua voz** mostra se a palavra é reconhecida. A prévia sempre diz qual dos dois está acontecendo.
+
+O programa avisa quando a palavra é repetida, é parecida com outra, encerra outro comando, ou ainda não foi gravada. **Excluir** um comando não apaga as animações nem as palavras gravadas.
+
+**Reação rápida** junta imagem e palavra em uma janela só, como um coração ao dizer "obrigado". As reações feitas em versões anteriores continuam aqui.
+
+**Limites:** o reconhecimento ainda erra. Palavras curtas ou parecidas confundem mais. Teste com a sua voz antes de uma transmissão.
+
+### Personagens de versões anteriores
+
+Abrem iguais, com imagens, camadas, palavras e comandos. Ao salvar pela primeira vez, o programa guarda uma cópia do arquivo antigo (`personagem.formato1.json`) na pasta do personagem. Um personagem salvo na 0.12 **não abre** em versões anteriores; para voltar, use essa cópia.
+
+## Editor avançado
+
+**Editor avançado**, no fim da página **Personagem**, abre a tela antiga, com tudo: movimentos, cor por cima, camadas, exportar e desempenho. No começo só aparecem **Personagem**, **Palavras** e **Saída**. **Opções avançadas** mostra o resto: Imagens, Animações, Boca, Expressões, Comandos, Camadas e Desempenho.
 
 Nele tudo é salvo sozinho, e Ctrl+Z desfaz. As imagens são copiadas para o VozCore: você pode mover ou apagar as originais.
 
@@ -44,7 +106,7 @@ Nele tudo é salvo sozinho, e Ctrl+Z desfaz. As imagens são copiadas para o Voz
 
 ## Ajustar a boca
 
-No editor completo, aba **Personagem**, arraste as imagens para **Som A**, **Som E**, **Som I**, **Som O** e **Som U**. Preencha só as que tiver. A boca troca sozinha enquanto você fala. **Mais formas de boca** abre a aba **Boca**, com as outras: **Lábios juntos** (p, b, m) e **Fechada** são as que mais ajudam. Um som sem imagem usa a mais parecida.
+No editor avançado, aba **Personagem**, arraste as imagens para **Som A**, **Som E**, **Som I**, **Som O** e **Som U**. Preencha só as que tiver. A boca troca sozinha enquanto você fala. **Mais formas de boca** abre a aba **Boca**, com as outras: **Lábios juntos** (p, b, m) e **Fechada** são as que mais ajudam. Um som sem imagem usa a mais parecida.
 
 | Se a boca... | Mude |
 |---|---|

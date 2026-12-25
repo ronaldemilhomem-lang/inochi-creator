@@ -1,6 +1,6 @@
 # Relatório para a versão 1.0
 
-**A 1.0 ainda não pode ser publicada.** Falta um critério obrigatório: o teste em um notebook comum, com microfone e placa de vídeo de verdade, começou mas não terminou. A versão para continuar o teste é a 0.11.1 Beta.
+**A 1.0 ainda não pode ser publicada.** Falta um critério obrigatório: o teste em um notebook comum, com microfone e placa de vídeo de verdade, começou mas não terminou. A versão para continuar o teste é a 0.12.0 Beta (R4).
 
 ## Critérios
 
@@ -56,6 +56,50 @@ Menu inicial, Estúdio e **Criar personagem** no visual da Lila, com seis bocas 
 Ao falar com a tela Início aberta e larga, apareciam "Recurso 'Roxo' não encontrado" e "Unable to cast object of type 'MS.Internal.NamedObject'". As duas mensagens são a mesma falha: o painel do OBS pedia uma cor que tinha mudado de nome. Os dados não foram afetados.
 
 Os testes não pegaram porque a fala era tocada com a janela estreita, que esconde esse painel. Agora cada tela é aberta com fala tocando, em janela larga e estreita, e um teste confere se toda cor, ícone e estilo pedido existe.
+
+## Atualização R4 (0.12.0)
+
+A base foi a 0.11.1. O microfone, o reconhecimento, os perfis, o plugin do OBS e o editor avançado são os mesmos.
+
+### O que mudou
+
+- **Editor em árvore** no lugar da tela Criar personagem, com prévia sempre à vista, desfazer, refazer e recuperação do que não foi salvo.
+- **Imagens:** corpo, olhos (abertos, semifechados, fechados) e partes separados; importar, trocar, duplicar, renomear, ordenar, ver e conferir.
+- **Animações:** tempo por quadro, número de voltas, inverso, ida e volta, quadros só de entrada e de saída, e término por tempo, por condição ou pelo fim da animação.
+- **Piscadas** que não param a boca, com intervalo, repetição, momento e comando de voz.
+- **Condições** com E e OU: silêncio, fala, vogal, volume, palavra, tempo, sorteio, tecla e outra animação.
+- **Comandos de voz** em dez partes, com várias animações por comando, palavra de encerrar, perfil, condição, duração e prioridade próprias.
+- **Suavização** por animação, com dissolver opcional.
+- **Memória:** quadros lidos sob demanda.
+
+### Como cada parte foi conferida
+
+| Tipo de prova | O que cobre |
+|---|---|
+| **Teste automático, com imagem e voz simuladas** | 116 testes da interface e os do motor: quadros, piscadas, condições, comandos, partes, migração, recuperação, desfazer. Os do motor também rodam procurando erros de memória e de concorrência, e com milhares de arquivos estragados |
+| **Telas abertas por um programa** | Todas as páginas do editor, com escala de 100, 125 e 150%, sem texto cortado nem controle sem nome |
+| **Dados de versões anteriores** | Perfis, palavras e personagens criados pela 0.10.0, abertos na 0.12.0, sem mudança nos arquivos do personagem e do perfil |
+| **Consumo** | Comparado com a 0.11.1 em [pngtube.md](pngtube.md#etapa-16-desempenho) |
+| **Windows, a cada compilação** | Instalador, versão portátil, OBS de verdade e fala gravada por um microfone **virtual**, no Windows Server |
+| **Uma pessoa, com microfone e OBS reais** | **Ainda não testado na 0.12.0** |
+
+### Erros corrigidos
+
+| Erro | Quando aparecia |
+|---|---|
+| Uma animação longa ocupava a memória inteira de uma vez | Sequências com muitos quadros |
+| A boca parava durante a piscada | Personagens de imagem inteira; agora os olhos podem ficar separados |
+| Mudanças não salvas se perdiam se o programa fechasse | Tela Criar personagem |
+| Trocar a ordem dos quadros não levava o tempo de cada um | Achado e corrigido durante a R4 |
+
+### Limitações e pendências
+
+- Atalhos do teclado foram testados só com teclas simuladas dentro do módulo. Falta apertar uma tecla de verdade com o OBS ou um jogo na frente. Um programa aberto como administrador pode esconder as teclas do VozCore.
+- Sequências maiores que a memória reservada gastam mais processador, e em um disco lento um quadro pode durar mais que o previsto.
+- O programa não cria imagens intermediárias: ou você desenha, ou usa Dissolver.
+- Um personagem salvo na 0.12.0 não abre em versões anteriores. A cópia do original fica guardada.
+- Movimentos, cor por cima, exportar e trazer de arquivo continuam só no editor avançado.
+- Seguem de antes: consumo em notebook com microfone ligado, 10 minutos gravados no OBS, tirar e recolocar o microfone, e transmissão de horas.
 
 ## O que o programa faz
 

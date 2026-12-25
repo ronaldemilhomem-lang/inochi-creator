@@ -395,9 +395,9 @@ void Animador::avancar(const vp_voz& voz, std::uint64_t agora) {
             modo.curva = cena_->sequencias[static_cast<std::size_t>(s)].curva;
         }
         if (v.dona >= 0) {
-            const auto volta = expressoes_.volta(v.dona);
-            modo.recomecar = v.dona == dona && volta != v.volta;
-            v.volta = volta;
+            const auto vez = expressoes_.volta(v.dona);
+            modo.recomecar = v.dona == dona && vez != v.volta;
+            v.volta = vez;
         } else if (v.piscando_ms > 0) {
             modo.recomecar = std::exchange(v.pisca_de_novo, false);
             if (c.piscada_ms > 0) {

@@ -219,7 +219,9 @@ internal static class Nomes
     public static readonly string[] Quando = ["Sempre", "Falando", "Calado", "Ao começar a falar"];
     public static readonly string[] Efeitos = ["Trocar na hora", "Dissolver", "Crescer", "Deslizar", "Pular"];
     public static readonly string[] Gatilhos = ["Palavra ou frase", "Volume da voz", "Tom da voz", "Entonação"];
-    public static readonly string[] Acoes = ["Ligar a expressão", "Ligar ou desligar", "Desligar a expressão"];
+    public static readonly string[] Acoes = ["Ligar a expressão", "Ligar ou desligar", "Desligar a expressão", "Piscar os olhos"];
+    public static readonly string[] Suavizacoes = ["Dissolver", "Trocar na hora", "Quadros da própria sequência", "Outras animações"];
+    public static readonly string[] SeJa = ["Contar o tempo de novo", "Não fazer nada", "Começar do primeiro quadro", "Esperar na fila"];
     public static readonly string[] Camadas = ["Personagem inteiro", "Grupo", "Corpo", "Cabeça", "Cabelo", "Olhos", "Sobrancelhas", "Boca", "Braços", "Roupas", "Acessórios", "Efeitos"];
 
     /// <summary>O nome de cada forma da boca e os sons que ela mostra.</summary>

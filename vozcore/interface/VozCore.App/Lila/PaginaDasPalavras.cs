@@ -24,7 +24,7 @@ internal sealed class PaginaDasPalavras : Pagina
         var estudio = Botao("Abrir estúdio", ir.Estudio, true);
         DockPanel.SetDock(estudio, Dock.Right);
         var cabeca = new DockPanel { Children = { estudio, Titulo("Criar comando de voz", 26) } };
-        var topo = Pilha(cabeca, Nota($"No personagem {_oficina.Atual?.Nome}. Para usar imagens próprias com mais opções, vá em “Editar bocas e reações”, no estúdio.").Com(0, 4, 0, 12));
+        var topo = Pilha(cabeca, Nota($"No personagem {_oficina.Atual?.Nome}. Para juntar várias animações, condições e mais opções, vá em “Editar personagem”, no estúdio.").Com(0, 4, 0, 12));
         var tudo = new DockPanel();
         DockPanel.SetDock(topo, Dock.Top);
         foreach (var e in (UIElement[])[topo, _aba]) tudo.Children.Add(e);

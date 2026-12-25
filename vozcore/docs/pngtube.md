@@ -33,13 +33,32 @@ microfone → motor vocal (C++) → SessaoDeVoz → Distribuidor ─┬→ conex
 - Uma frase é cadastrada no Vocabulário como uma palavra. O motor a procura como uma sequência única de sons, sem pausa no meio.
 - O reconhecimento em fala contínua acha cerca de 2 em cada 10 palavras de quem não treinou o programa ([relatório](relatorio.md)).
 
-## Criar personagem e reações
+## Editor em árvore (0.12.0, R4)
 
+- `EditorDaLila` mostra só os controles do item escolhido. Cada página é refeita quando muda o que ela depende, e o resto se atualiza no lugar.
+- `EdicaoDoPersonagem` trabalha em um rascunho, com outro módulo de desenho por CPU e sem OBS. Salvar troca o personagem em uso de uma vez; cancelar apaga só o que o rascunho importou. O que não foi salvo é gravado à parte e oferecido na próxima abertura.
 - `MontagemDaBoca` guarda os arquivos escolhidos por posição e só mexe nas posições que mudaram. A boca aberta do modo Simples e o E do modo Vogais usam a forma `Desconhecido`.
-- `EdicaoDoPersonagem` trabalha em um rascunho, com outro módulo de desenho por CPU e sem OBS. Salvar troca o personagem em uso de uma vez; cancelar apaga só o que o rascunho importou.
-- `ReacaoRapida` junta uma expressão, um comando de palavra, um comando de encerrar, uma animação e uma camada, com os mesmos IDs a cada edição. O motor não sabe que ela existe: valem as mesmas regras de prioridade, intervalo e duração.
-- Comandos de palavra antigos que mostram uma expressão só também aparecem como reação.
-- Só há uma prévia por módulo. A tela de baixo espera enquanto a janela da reação mostra a dela.
+- `ReacaoRapida` junta uma expressão, um comando, uma animação e uma camada, com os mesmos IDs a cada edição. O motor não sabe que ela existe.
+
+### Formato 2
+
+| Onde | Campos novos |
+|---|---|
+| Personagem | `descricao`, `miniatura` |
+| Animação | `duracoes` (ms de cada quadro), `vezes`, `inverso`, `suavizacao`, `quadrosDeEntrada`, `quadrosDeSaida`, `entradaId`, `saidaId` |
+| Camada | `olhosSemi`, `olhosFechados`, `piscadaLigada`, `piscadaVezes`, `piscadaDuracaoMs`, `piscadaQuando` |
+| Expressão | `personalizada`, `duracaoPelaAnimacao`, `comecar`, `terminar`, `enquantoValer`, `seJa`, `intervaloMs` |
+| Comando | `perfil`, `condicao`, `duracaoMs`, `prioridade`, `encerrar` |
+
+Um arquivo do formato 1 abre com o mesmo comportamento de antes. Abrir não grava. O primeiro salvamento guarda o original em `personagem.formato1.json`, e as imagens que só ele usa não são apagadas. A 0.11 recusa o formato 2, em vez de abrir pela metade.
+
+### Condições
+
+Uma árvore de até quatro níveis, com 12 condições em cada grupo, juntas por `E` e `OU`. Estados (silêncio, fala, vogal, volume, outra na tela) valem enquanto acontecem. Acontecimentos (palavra, tecla, tempo, outra começou ou terminou) contam por `memoriaMs`, para combinar com os outros. A expressão começa quando a condição **passa** a valer, respeitando o descanso. Duas que chamam uma à outra são limitadas pelo mesmo descanso, sem laço sem fim.
+
+### Imagens sob demanda
+
+O começo de cada sequência, oito quadros, fica sempre pronto. O resto é lido até o limite de memória do modo; depois disso, outra thread lê os quadros pouco antes de aparecerem, e os que ninguém mostra saem. Se um quadro ainda não chegou, continua o anterior.
 
 ## Etapas
 
@@ -171,7 +190,19 @@ Seis curvas, cinco efeitos de entrada e saída, sete movimentos que se somam, e 
 | Equilibrado, 720 pontos, 30 por segundo | +16,7% | +13,3% | +33 MB |
 | Qualidade máxima, 1080 pontos, 60 por segundo | +64,1% | +47,6% | +44 MB |
 
-O ganho veio de misturar quatro pontos por vez e de pular as partes vazias também nas camadas giradas.
+**0.11.1 e 0.12.0**, medidas uma depois da outra na mesma máquina (Linux, 4 núcleos, 12 s cada, sem placa). Esta máquina estava mais lenta que a da tabela de cima; compare só as duas colunas.
+
+| Caso | 0.11.1 | 0.12.0 |
+|---|---|---|
+| Só a voz | 2,6%, 82 MB | 2,7%, 84 MB |
+| Econômico | +3,8%, 101 MB | +3,3%, 103 MB |
+| Equilibrado | +20,0%, 117 MB | +18,0%, 124 MB |
+| Qualidade máxima | +67,7%, 128 MB | +62,7%, 135 MB |
+| Uma animação de 240 quadros de 720 pontos, 12 por segundo | +2,2%, **652 MB** | +8,0%, **298 MB** |
+
+A sequência longa usa menos da metade da memória e gasta mais processador, porque os quadros são lidos de novo a cada volta. As diferenças nas outras linhas são pequenas para uma medida só.
+
+O ganho da etapa 16 veio de misturar quatro pontos por vez e de pular as partes vazias também nas camadas giradas.
 
 No Windows Server 2022, em outra máquina virtual de 4 núcleos e também só pelo processador (depois):
 
