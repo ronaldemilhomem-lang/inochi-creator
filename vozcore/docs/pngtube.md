@@ -33,6 +33,14 @@ microfone → motor vocal (C++) → SessaoDeVoz → Distribuidor ─┬→ conex
 - Uma frase é cadastrada no Vocabulário como uma palavra. O motor a procura como uma sequência única de sons, sem pausa no meio.
 - O reconhecimento em fala contínua acha cerca de 2 em cada 10 palavras de quem não treinou o programa ([relatório](relatorio.md)).
 
+## Criar personagem e reações
+
+- `MontagemDaBoca` guarda os arquivos escolhidos por posição e só mexe nas posições que mudaram. A boca aberta do modo Simples e o E do modo Vogais usam a forma `Desconhecido`.
+- `EdicaoDoPersonagem` trabalha em um rascunho, com outro módulo de desenho por CPU e sem OBS. Salvar troca o personagem em uso de uma vez; cancelar apaga só o que o rascunho importou.
+- `ReacaoRapida` junta uma expressão, um comando de palavra, um comando de encerrar, uma animação e uma camada, com os mesmos IDs a cada edição. O motor não sabe que ela existe: valem as mesmas regras de prioridade, intervalo e duração.
+- Comandos de palavra antigos que mostram uma expressão só também aparecem como reação.
+- Só há uma prévia por módulo. A tela de baixo espera enquanto a janela da reação mostra a dela.
+
 ## Etapas
 
 | Etapa | Estado |

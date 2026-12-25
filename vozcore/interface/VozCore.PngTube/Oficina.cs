@@ -47,6 +47,23 @@ public sealed class Oficina : IDestino, IDisposable
         }
     }
 
+    private readonly bool _rascunho;
+
+    // Uma cópia para experimentar: desenha à parte, não aparece no OBS e não grava nada.
+    private Oficina(Oficina original, Personagem p)
+    {
+        _rascunho = true;
+        (Estante, Modelos) = (original.Estante, original.Modelos);
+        var opcoes = new OpcoesDoPersonagem { Qualidade = Qualidade.Personalizada, Lado = 480, PorSegundo = 30, UsarPlaca = false, NoObs = false };
+        Modulo = new ModuloVisual(opcoes.Valores.PorSegundo);
+        _salvador = new Timer(_ => { });
+        Aplicar(opcoes);
+        Usar(p);
+    }
+
+    /// <summary>Abre uma cópia do personagem para editar sem tocar no que está em uso.</summary>
+    public Oficina Rascunho(Personagem p) => new(this, p);
+
     public ModuloVisual Modulo { get; }
     public Estante Estante { get; }
     public ModelosDeMovimento Modelos { get; }
@@ -173,11 +190,35 @@ public sealed class Oficina : IDestino, IDisposable
         Trocar(p);
     }
 
+    /// <summary>
+    /// Grava de uma vez o que foi feito no rascunho e passa a usar. Se a gravação falha, o
+    /// personagem de antes continua no disco e na tela.
+    /// </summary>
+    public void Confirmar(Personagem p)
+    {
+        if (Atual?.Id != p.Id)
+        {
+            Criar(p);
+            return;
+        }
+        lock (_disco)
+        {
+            Estante.Salvar(p);
+            Mudar(_ => p);
+            lock (_trava) _porSalvar = null;
+        }
+    }
+
     private void Trocar(Personagem p)
     {
         Atual = p;
         Aplicar(_opcoes);
         Carregar();
+        if (_rascunho)
+        {
+            Mudou?.Invoke();
+            return;
+        }
         lock (_trava) _porSalvar = p;
         _salvador.Change(Espera, Timeout.InfiniteTimeSpan);
         Mudou?.Invoke();
@@ -269,6 +310,7 @@ public sealed class Oficina : IDestino, IDisposable
     /// <summary>Faz de conta que há alguém falando. Para sozinha quando chega voz do microfone.</summary>
     public void Simular(bool ligar)
     {
+        _parada = null;
         if (ligar == Simulando) return;
         _simulador?.Dispose();
         _simulador = null;
@@ -276,6 +318,20 @@ public sealed class Oficina : IDestino, IDisposable
         (_simulado, _vozSeguida) = (0, 0);
         _simulador = new Timer(_ => Falar(), null, 0, 50);
     }
+
+    private Visema? _parada;
+
+    /// <summary>Segura uma posição da boca, passando pelo mesmo caminho da voz. <see cref="Simular"/> com falso solta.</summary>
+    public void SimularBoca(Visema v)
+    {
+        Simular(true);
+        _parada = v;
+    }
+
+    /// <summary>A posição que <see cref="SimularBoca"/> está segurando.</summary>
+    public Visema? BocaParada => Simulando ? _parada : null;
+
+    private static string SomDe(Visema v) => v switch { Visema.A => "a", Visema.E => "e", Visema.I => "i", Visema.O => "o", Visema.U => "u", _ => "?" };
 
     private void Falar()
     {
@@ -290,6 +346,7 @@ public sealed class Oficina : IDestino, IDisposable
                 if (t < n) break;
                 t -= n;
             }
+            if (_parada is { } parada) (som, dentro) = (parada == Visema.Fechada ? "" : SomDe(parada), 0);
             var voz = som.Length > 0;
             var volume = voz ? -20f - (som is "m" or "f" or "k" or "s" or "v" ? 8 : 0) : -80f;
             quadros[i] = new Quadro(0, volume, volume + 6, Saturacao.Nenhuma, 0, voz, false, null,

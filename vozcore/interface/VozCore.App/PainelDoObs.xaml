@@ -13,9 +13,9 @@
                 <Button Content="Configurar" Padding="8" Margin="3,0" Click="AoConfigurar" />
             </UniformGrid>
             <!-- O mesmo desenho da fonte no OBS, com os dados que estão sendo enviados. -->
-            <Border DockPanel.Dock="Bottom" CornerRadius="10" Background="{StaticResource Fosso}" BorderBrush="{StaticResource RoxoClaro}" BorderThickness="1" Padding="10">
+            <Border DockPanel.Dock="Bottom" CornerRadius="10" Background="{StaticResource Fosso}" BorderBrush="{StaticResource DestaqueForte}" BorderThickness="1" Padding="10">
                 <DockPanel>
-                    <Border x:Name="Circulo" DockPanel.Dock="Left" Width="46" Height="46" CornerRadius="23" BorderThickness="2" BorderBrush="{StaticResource RoxoClaro}">
+                    <Border x:Name="Circulo" DockPanel.Dock="Left" Width="46" Height="46" CornerRadius="23" BorderThickness="2" BorderBrush="{StaticResource DestaqueForte}">
                         <l:Icone Width="22" Height="22" Desenho="{StaticResource IconeMicrofone}" Traco="{StaticResource Texto}" />
                     </Border>
                     <TextBlock x:Name="Som" DockPanel.Dock="Right" Style="{StaticResource Numero}" FontSize="18" MinWidth="34" MaxWidth="72" TextAlignment="Right" VerticalAlignment="Center" />

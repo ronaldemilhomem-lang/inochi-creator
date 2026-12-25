@@ -15,7 +15,6 @@ namespace VozCore.App.PngTube;
 /// </summary>
 internal sealed class AbaPalavras : AbaDeCampos, IAba
 {
-    private const int Sugeridas = 5;
     private const string UmaImagem = "imagem", Normal = "normal";
 
     private readonly Bancada _b;
@@ -26,13 +25,15 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
     private readonly Button _faltam = new() { HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 8, 0, 0) };
     private readonly Dictionary<string, (string Frase, string Cor)> _andamento = [];
     private readonly List<Action> _ler = [];
-    private Dictionary<string, Item> _itens = new(StringComparer.CurrentCultureIgnoreCase);
+    private readonly PalavrasDoPerfil _perfil;
+    private const int Sugeridas = PalavrasDoPerfil.Sugeridas;
     private CancellationTokenSource? _gravando;
     private string? _gravada, _forma;
 
     public AbaPalavras(Bancada b)
     {
         _b = b;
+        _perfil = new(b.Contexto);
         AutomationProperties.SetName(_frase, "Quando eu disser");
         AutomationProperties.SetName(_mostrar, "O personagem mostra");
         var criar = new Button { Content = "Criar", Style = Campos.Estilo("BotaoPrincipal"), VerticalAlignment = VerticalAlignment.Bottom };
@@ -60,8 +61,13 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
                 _aviso, _ouvida, _faltam, _cartoes, prontas,
             },
         };
-        b.Contexto.PerfilMudou += AoMudarPerfil;
-        Unloaded += (_, _) => _gravando?.Cancel();
+        Loaded += (_, _) => b.Contexto.PerfilMudou += AoMudarPerfil;
+        Unloaded += (_, _) =>
+        {
+            b.Contexto.PerfilMudou -= AoMudarPerfil;
+            _forma = null; // o perfil pode mudar enquanto a aba está fora da tela
+            _gravando?.Cancel();
+        };
     }
 
     private static TextBlock Texto(string cor) => new() { FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new(0, 4, 0, 0), Foreground = (Brush)Bancada.Recurso(cor) };
@@ -79,12 +85,12 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
     }
 
     private static IEnumerable<Comando> DeVoz(Personagem p) => p.Comandos.Where(c => c.Gatilho == Gatilho.Palavra && !c.Palavras.IsEmpty);
-    private List<string> Faltam() => _b.Oficina.Atual is not { } p ? [] : [.. DeVoz(p).SelectMany(c => c.Palavras).Distinct(StringComparer.CurrentCultureIgnoreCase).Where(t => !_itens.ContainsKey(t))];
+    private List<string> Faltam() => _b.Oficina.Atual is not { } p ? [] : [.. DeVoz(p).SelectMany(c => c.Palavras).Distinct(StringComparer.CurrentCultureIgnoreCase).Where(t => !_perfil.Tem(t))];
 
     public void Atualizar()
     {
         if (_b.Oficina.Atual is not { } p) return;
-        LerItens();
+        _perfil.Ler();
         var opcoes = p.Expressoes.Select(e => new Opcao(e.Id, e.Nome)).ToList();
         if (!p.EmCamadas) opcoes.Insert(0, new(UmaImagem, "Uma imagem PNG…"));
         opcoes.Add(new(Normal, "Voltar ao rosto normal"));
@@ -98,7 +104,7 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
         _faltam.Visibility = faltam.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         _faltam.Content = faltam.Count == 1 ? $"Cadastrar “{faltam[0]}” no meu perfil" : $"Cadastrar {faltam.Count} palavras no meu perfil";
         var forma = $"{p.Id}|{string.Join('|', DeVoz(p).Select(c => $"{c.Id},{string.Join('+', c.Palavras)},{c.Acao},{c.Confianca},{Falta(p, p.Expressoes.Achar(c.Expressoes.FirstOrDefault()))},{string.Join('+', c.Expressoes)}"))}|{string.Join('|', p.Expressoes.Select(e => e.Id + e.Nome))}"
-            + $"|{string.Join('|', _itens.Values.Select(i => $"{i.Id}:{i.Amostras}"))}|{_gravada}";
+            + $"|{string.Join('|', _perfil.Itens.Select(i => $"{i.Id}:{i.Amostras}"))}|{_gravada}";
         if (forma != _forma)
         {
             _forma = forma;
@@ -110,36 +116,7 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
         Passar();
     }
 
-    private void LerItens()
-    {
-        try
-        {
-            var itens = _b.Contexto.Sessao.Perfil is { } perfil ? _b.Contexto.Banco.Itens(perfil.Id).Where(i => i.Tipo == TipoDeItem.Palavra) : [];
-            _itens = new(StringComparer.CurrentCultureIgnoreCase);
-            foreach (var i in itens) _itens[i.Texto] = i;
-        }
-        catch (ErroDoBancoException)
-        {
-            // A tela Perfis explica o que houve.
-        }
-    }
-
-    public void Passar()
-    {
-        if (!_b.Contexto.Sessao.Ligada)
-        {
-            _ouvida.Text = "O microfone está desligado. As palavras só funcionam com ele ligado.";
-            return;
-        }
-        if (_b.Painel?.UltimaOuvida is not { } u)
-        {
-            _ouvida.Text = "Nenhuma palavra ouvida ainda. Diga uma das suas.";
-            return;
-        }
-        var certeza = $"“{u.Palavra.Texto}” às {u.Palavra.Hora:HH:mm:ss}, com {u.Palavra.Confianca:P0} de certeza";
-        _ouvida.Text = u.Aceita || (u.Sozinha && u.Palavra.Confianca >= SessaoDeVoz.MinimaSozinha) ? $"Ouvi {certeza}."
-            : $"Ouvi algo parecido com {certeza}: é pouco para valer. Grave mais a sua voz, ou diga com uma pausa antes e depois.";
-    }
+    public void Passar() => _ouvida.Text = PalavrasDoPerfil.Ouvida(_b.Contexto, _b.Painel);
 
     private Border Cartao(Personagem p, Comando c)
     {
@@ -147,8 +124,8 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
         var expressao = p.Expressoes.Achar(c.Expressoes.FirstOrDefault());
         var mostra = c.Acao == AcaoDoComando.Cancelar ? "volta ao rosto normal" : expressao is null ? "nada escolhido" : $"mostra {expressao.Nome}";
         var tudo = new StackPanel { Children = { new TextBlock { Text = $"“{frase}”: {mostra}", FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap } } };
-        var item = c.Palavras.Length == 1 ? _itens.GetValueOrDefault(c.Palavras[0]) : null;
-        var (situacao, cor) = c.Palavras.Any(t => !_itens.ContainsKey(t)) ? ("Não está no seu perfil de voz, então não será ouvida.", "Amarelo")
+        var item = c.Palavras.Length == 1 ? _perfil.Achar(c.Palavras[0]) : null;
+        var (situacao, cor) = c.Palavras.Any(t => !_perfil.Tem(t)) ? ("Não está no seu perfil de voz, então não será ouvida.", "Amarelo")
             : item is null ? ("Cada palavra é treinada na tela Treinamento.", "Texto")
             : item.Amostras == 0 ? ($"Falta gravar a sua voz. Grave {Sugeridas} vezes, ou o programa quase não vai reconhecer.", "Amarelo")
             : item.Amostras < Sugeridas ? ($"{item.Amostras} de {Sugeridas} gravações da sua voz.", "Texto") : ($"{item.Amostras} gravações da sua voz.", "Verde");
@@ -281,19 +258,9 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
     /// <summary>Garante um perfil em uso com estas palavras. O reconhecimento continua sendo só o do VozCore.</summary>
     private async Task<bool> NoPerfil(List<string> frases)
     {
-        var c = _b.Contexto;
-        try
-        {
-            if (c.Sessao.Perfil is null) await c.UsarPerfil(c.Banco.Perfis().FirstOrDefault() ?? c.Banco.CriarPerfil("Minha voz"));
-            LerItens();
-            foreach (var frase in frases.Where(f => !_itens.ContainsKey(f))) await c.Atualizar(c.Banco.CriarItem(c.Sessao.Perfil!.Id, TipoDeItem.Palavra, frase));
-            return true;
-        }
-        catch (Exception erro) when (erro is ErroDoBancoException or ErroDoMotorException)
-        {
-            _aviso.Text = erro.Message;
-            return false;
-        }
+        if (await _perfil.Cadastrar(frases) is not { } erro) return true;
+        _aviso.Text = erro;
+        return false;
     }
 
     private async void Gravar(Item item)

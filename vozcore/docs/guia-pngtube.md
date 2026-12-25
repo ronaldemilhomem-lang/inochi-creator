@@ -2,28 +2,49 @@
 
 O PNGTube é uma parte opcional do VozCore: um personagem feito de imagens PNG que mexe a boca, pisca e reage com a sua voz. Funciona sem internet e sem placa de vídeo dedicada.
 
-**Ligar:** em **Configurações, Expansão**, marque **PNGTube**. Aparece o item **PNGTube** no menu (Ctrl+0). Desligado, ele não gasta nada.
+O jeito mais fácil é pelo **menu inicial**, que abre com o programa. **Abrir estúdio** e **Criar personagem** ligam o PNGTube sozinhos. Para desligar, use **Ajustes, Expansão**; desligado, ele não gasta nada.
 
-## Um personagem simples, em três passos
+## Criar o seu personagem
 
-Você só precisa de duas imagens com fundo transparente: uma de boca fechada e uma de boca aberta.
+1. No menu inicial, toque em **Criar personagem**.
+2. Ponha seis PNGs: **Fechada, A, E, I, O, U**. Arraste cada um para o lugar, ou use **Escolher várias de uma vez**: o programa reconhece nomes como `boca_A.png` em qualquer ordem e pergunta quando tem dúvida.
+3. Toque em **Testar** em cada boca, depois em **Simular fala** ou **Testar com o microfone**. Nada é salvo nem vai para o OBS ainda.
+4. Toque em **Salvar personagem**. Ele abre no **Estúdio**.
 
-1. Na aba **Personagem**, clique em **Usar minhas imagens**.
-2. Arraste a de boca fechada para **Calado** e a de boca aberta para **Falando**. Se tiver uma de olhos fechados, ponha em **Piscando**.
-3. Fale. Com um personagem aberto, o microfone liga sozinho nesta tela; o botão embaixo da prévia liga e desliga. **Simular fala** mostra o personagem falando sem o microfone.
+**Como devem ser as imagens:** cada PNG é o personagem **inteiro**, com fundo transparente, do mesmo tamanho e no mesmo lugar; só a boca muda. Se você tem só a boca recortada, use **Montar em camadas**.
 
-O personagem aparece sempre à direita, em todas as abas. No começo só aparecem **Personagem**, **Palavras** e **Saída**, que bastam para a maioria. **Opções avançadas** mostra o resto: Imagens, Animações, Boca, Expressões, Comandos, Camadas e Desempenho.
+- **Tem só duas imagens?** Escolha **Simples**: Fechada e Aberta. As outras ficam guardadas se você voltar para **Vogais**.
+- **Uma imagem não serve?** O quadro dela fica vermelho e diz por quê. As outras continuam no lugar; troque só essa.
+- **A imagem do E** também aparece nos sons em que o programa tem dúvida.
+- **Mudar depois:** no Estúdio, **Editar bocas e reações**. Cancelar deixa tudo como estava.
 
-Pronto. Tudo é salvo sozinho, e Ctrl+Z desfaz. As imagens são copiadas para o VozCore: você pode mover ou apagar as originais.
+## Reações por voz
+
+Na mesma tela, em **Reações por voz**, toque em **+ Adicionar reação**. Exemplo: dizer "obrigado" e aparecer um coração por 3 segundos.
+
+1. Escolha um PNG, ou vários para uma animação.
+2. Diga **onde** aparece. **Por cima do personagem** deixa a boca continuar falando. **No lugar do personagem inteiro** cobre tudo, inclusive a boca.
+3. Escreva a **palavra** e toque em **Cadastrar no meu perfil** e **Gravar a minha voz**. Grave umas cinco vezes: sem gravar, o programa perde a maioria. **Testar** funciona mesmo sem gravar.
+4. Escolha a duração. Em **Até eu cancelar**, a reação fica até você dizer a palavra de encerrar ou tocar em **Parar reação**, no Estúdio.
+
+**Só quando dita sozinha** vem ligado: diga a palavra com uma pausa antes e depois. Se a palavra já chama outra coisa, o programa avisa e você decide. **Desligar** e **Excluir** uma reação não apagam suas imagens nem as palavras gravadas.
+
+**Limites:** o reconhecimento ainda erra. Palavras curtas ou parecidas confundem mais, e o ideal é testar com a sua voz antes de uma transmissão.
+
+## Editor completo
+
+No Estúdio, **Editor completo** abre a tela antiga, com tudo: movimentos, expressões, camadas e desempenho. No começo só aparecem **Personagem**, **Palavras** e **Saída**. **Opções avançadas** mostra o resto: Imagens, Animações, Boca, Expressões, Comandos, Camadas e Desempenho.
+
+Nele tudo é salvo sozinho, e Ctrl+Z desfaz. As imagens são copiadas para o VozCore: você pode mover ou apagar as originais.
 
 - **Imagem com fundo colorido?** Na aba **Imagens**, escolha a cor a tirar.
 - **Vários arquivos em sequência** (como quadros de uma animação) podem ser soltos juntos no mesmo lugar.
 - **Trocar o desenho sem refazer nada:** na aba **Imagens**, use **Trocar pelas de mesmo nome**. Posição, animações e comandos continuam.
 - **Tamanhos aceitos:** PNG de até 8192 pontos por lado e 64 MB. Mais de 1080 pontos raramente faz diferença na transmissão.
 
-## Uma boca para cada som
+## Ajustar a boca
 
-Na aba **Personagem**, arraste as imagens para **Som A**, **Som E**, **Som I**, **Som O** e **Som U**. Preencha só as que tiver. A boca troca sozinha enquanto você fala. **Mais formas de boca** abre a aba **Boca**, com as outras: **Lábios juntos** (p, b, m) e **Fechada** são as que mais ajudam. Um som sem imagem usa a mais parecida.
+No editor completo, aba **Personagem**, arraste as imagens para **Som A**, **Som E**, **Som I**, **Som O** e **Som U**. Preencha só as que tiver. A boca troca sozinha enquanto você fala. **Mais formas de boca** abre a aba **Boca**, com as outras: **Lábios juntos** (p, b, m) e **Fechada** são as que mais ajudam. Um som sem imagem usa a mais parecida.
 
 | Se a boca... | Mude |
 |---|---|
@@ -40,7 +61,7 @@ Cada camada pode respirar, balançar, flutuar, pular, tremer, levar um impacto o
 
 ## Fale uma palavra e o rosto muda
 
-Tudo na aba **Palavras**:
+Para mudar o rosto de um personagem que já existe, use **Criar comando de voz** no menu inicial, ou a aba **Palavras**:
 
 1. Em **Quando eu disser**, escreva a palavra ou frase.
 2. Em **O personagem mostra**, escolha uma imagem PNG ou uma expressão que já existe, e toque em **Criar**.

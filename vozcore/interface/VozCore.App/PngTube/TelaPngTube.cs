@@ -25,14 +25,14 @@ internal sealed class TelaPngTube : UserControl, ITela
     private IAba? _aberta;
     private string _nome = "";
     private DateTime _ultima;
-    private bool _tentouLigar, _ligando;
-    private string _semMicrofone = "";
+    private readonly MicrofoneDoPersonagem _escuta;
 
     public TelaPngTube(Contexto contexto, Action<string> abrirTela)
     {
         _contexto = contexto;
         _oficina = contexto.PngTube.Oficina!;
         _b = new Bancada(contexto, _oficina, this);
+        _escuta = new(contexto);
         MinHeight = 330;
         Aba("Personagem", () => new AbaPersonagem(_b, Abrir));
         Aba("Palavras", () => new AbaPalavras(_b));
@@ -57,18 +57,14 @@ internal sealed class TelaPngTube : UserControl, ITela
         _simular = new Button { Content = "Simular fala", ToolTip = "Uma fala de mentira, para montar o personagem sem o microfone." };
         _simular.Click += (_, _) => _oficina.Simular(!_oficina.Simulando);
         _microfone = new Button { Content = "Ligar o microfone" };
-        _microfone.Click += (_, _) =>
-        {
-            if (_contexto.Sessao.Ligada) _contexto.Parar();
-            else Ligar();
-        };
+        _microfone.Click += (_, _) => _escuta.Alternar();
         _parar = new Button { Content = "Parar o teste", Visibility = Visibility.Collapsed };
         _parar.Click += (_, _) => _b.Tentar(() => _oficina.Testar(null));
         _plugin = new Button { Content = "Atualizar o plugin do OBS", Visibility = Visibility.Collapsed };
         _plugin.Click += (_, _) => _contexto.InstalarPlugin(_b.Janela);
         IsVisibleChanged += (_, _) =>
         {
-            _tentouLigar = false;
+            _escuta.Recomecar();
             // Um rosto de teste esquecido não pode ficar preso no OBS.
             if (!IsVisible && _oficina.Testando is not null && ReferenceEquals(_contexto.PngTube.Oficina, _oficina)) _b.Tentar(() => _oficina.Testar(null));
         };
@@ -120,6 +116,13 @@ internal sealed class TelaPngTube : UserControl, ITela
         ((AbaPersonagem)_abertas["Personagem"]).CriarExemplo(camadas);
     }
 
+    /// <summary>Um personagem vazio, para montar por partes.</summary>
+    public void Novo()
+    {
+        Abrir("Personagem");
+        ((AbaPersonagem)_abertas["Personagem"]).Novo();
+    }
+
     private static TextBlock Fraco() => new() { Style = Campos.Estilo("Fraco"), FontSize = 12 };
 
     private void Aba(string nome, Func<IAba> criar)
@@ -153,39 +156,6 @@ internal sealed class TelaPngTube : UserControl, ITela
         _mais.Content = tudo ? "Menos opções" : "Opções avançadas";
         if (!tudo && _nome.Length > 0 && _abas.Keys.ToList().IndexOf(_nome) >= _basicas) Abrir("Personagem");
         if (guardar) _contexto.Mudar(_contexto.Configuracao with { Personagem = _contexto.Configuracao.Personagem with { Avancado = tudo } });
-    }
-
-    private async void Ligar()
-    {
-        if (_ligando) return;
-        _ligando = true;
-        try
-        {
-            await Task.Run(_contexto.Iniciar); // abrir o microfone pode demorar
-            _semMicrofone = "";
-        }
-        catch (ErroDoMotorException erro)
-        {
-            _semMicrofone = erro.Message;
-        }
-        finally
-        {
-            _ligando = false;
-        }
-    }
-
-    private void MostrarMicrofone(Painel painel, bool tem)
-    {
-        var ligado = _contexto.Sessao.Ligada;
-        if (tem && !ligado && !_tentouLigar && !_contexto.MicrofoneDispensado && _contexto.Configuracao.Personagem.LigarMicrofone)
-        {
-            _tentouLigar = true;
-            Ligar();
-        }
-        _microfone.Content = ligado ? "Desligar o microfone" : "Ligar o microfone";
-        _microfone.IsEnabled = !_ligando;
-        _ouvindo.Text = ligado ? painel.Captura.Estado == EstadoDaCaptura.Pausada ? "Microfone pausado" : painel.Ultimo.Voz ? "Ouvindo a sua voz" : "Microfone ligado"
-            : _ligando ? "Ligando o microfone" : _semMicrofone.Length > 0 ? _semMicrofone : "Microfone desligado";
     }
 
     private void AoMudar()
@@ -227,7 +197,9 @@ internal sealed class TelaPngTube : UserControl, ITela
         _ultima = DateTime.Now;
         _b.Painel = painel;
         _aberta?.Passar();
-        MostrarMicrofone(painel, _oficina.Atual is not null);
+        _ouvindo.Text = _escuta.Passar(painel, _oficina.Atual is not null);
+        _microfone.Content = _contexto.Sessao.Ligada ? "Desligar o microfone" : "Ligar o microfone";
+        _microfone.IsEnabled = !_escuta.Ligando;
         var d = _oficina.Modulo.Desenho();
         var tem = _oficina.Atual is not null;
         _salvo.Text = !tem ? "" : _oficina.Salvando ? "Salvando…" : "Tudo salvo";

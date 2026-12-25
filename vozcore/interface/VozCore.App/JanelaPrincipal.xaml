@@ -22,15 +22,28 @@
                         <l:Icone Width="16" Height="16" Desenho="{StaticResource IconeFechar}" Traco="{StaticResource Texto}" />
                     </Button>
                 </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True" Margin="0,0,8,0">
+                    <StackPanel.Resources>
+                        <Style TargetType="Button" BasedOn="{StaticResource BotaoDaLila}">
+                            <Setter Property="MinHeight" Value="32" />
+                            <Setter Property="Padding" Value="12,4" />
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="BorderThickness" Value="0" />
+                        </Style>
+                    </StackPanel.Resources>
+                    <Button x:Name="VoltarAoMenu" Content="‹ Menu inicial" Click="AoMenu" AutomationProperties.Name="Menu inicial" Background="White" BorderThickness="1" Margin="0,0,6,0" />
+                    <Button Content="Ajuda" Click="AoAjuda" />
+                    <Button Content="Ajustes" Click="AoAjustes" />
+                </StackPanel>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0">
-                    <l:Icone Desenho="{StaticResource IconeAnalise}" />
-                    <TextBlock Text="VozCore" FontWeight="SemiBold" FontSize="16" Margin="10,0,0,0" />
+                    <l:Icone Desenho="{StaticResource IconeAnalise}" Traco="#DE5500" Width="26" Height="26" />
+                    <TextBlock Text="VozCore" FontFamily="{StaticResource Redonda}" FontWeight="Bold" FontSize="21" Margin="10,0,0,0" />
                     <TextBlock x:Name="Versao" Style="{StaticResource Fraco}" Margin="10,2,0,0" VerticalAlignment="Center" />
                 </StackPanel>
             </DockPanel>
         </Border>
 
-        <Border DockPanel.Dock="Bottom" Background="{StaticResource FundoDoMenu}" BorderBrush="{StaticResource Borda}" BorderThickness="0,1,0,0" Padding="16,8">
+        <Border x:Name="Rodape" DockPanel.Dock="Bottom" Background="{StaticResource FundoDoMenu}" BorderBrush="{StaticResource Borda}" BorderThickness="0,1,0,0" Padding="16,8">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <l:Icone x:Name="IconeDaSaude" Width="18" Height="18" VerticalAlignment="Center" />

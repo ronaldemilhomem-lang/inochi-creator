@@ -49,6 +49,12 @@ internal sealed class Previa : FrameworkElement
             }
             return;
         }
+        // Só há uma prévia por vez: enquanto uma janela por cima mostra a dela, esta espera e depois pede de novo.
+        if (_janela?.OwnedWindows.Cast<Window>().Any(w => w.IsVisible) == true)
+        {
+            _pedida = (0, 0);
+            return;
+        }
         var escala = VisualTreeHelper.GetDpi(this).DpiScaleX;
         var k = Math.Min(Math.Min(ActualWidth * escala, Maior) / p.Largura, Math.Min(ActualHeight * escala, Maior) / p.Altura);
         var tamanho = (Math.Max(16, (int)(p.Largura * k)), Math.Max(16, (int)(p.Altura * k)));
@@ -63,14 +69,20 @@ internal sealed class Previa : FrameworkElement
         _imagem!.Lock();
         try
         {
-            if (Oficina.Modulo.LerPrevia(_imagem.BackBuffer, _imagem.BackBufferStride * _imagem.PixelHeight, out var l, out var a, ref _numero) && (l, a) == tamanho)
-                _imagem.AddDirtyRect(new Int32Rect(0, 0, l, a));
+            if (Oficina.Modulo.LerPrevia(_imagem.BackBuffer, _imagem.BackBufferStride * _imagem.PixelHeight, out var l, out var a, ref _numero) && (l, a) != (0, 0))
+            {
+                // Um quadro que ainda saiu no tamanho antigo não serve: fica vazio até o próximo.
+                if ((l, a) != tamanho) Limpar(_imagem);
+                _imagem.AddDirtyRect(new Int32Rect(0, 0, _imagem.PixelWidth, _imagem.PixelHeight));
+            }
         }
         finally
         {
             _imagem.Unlock();
         }
     }
+
+    private static unsafe void Limpar(WriteableBitmap imagem) => new Span<byte>((void*)imagem.BackBuffer, imagem.BackBufferStride * imagem.PixelHeight).Clear();
 
     protected override void OnRenderSizeChanged(SizeChangedInfo info)
     {

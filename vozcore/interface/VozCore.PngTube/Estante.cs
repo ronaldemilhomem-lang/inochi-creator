@@ -186,6 +186,24 @@ public sealed class Estante(string pasta)
 
     private bool Usada(string id, string arquivo) => Ler(Path.Combine(PastaDe(id), ArquivoDoPersonagem)) is { Imagens.IsDefault: false } p && p.Imagens.Any(i => i.Arquivo == arquivo);
 
+    /// <summary>Os arquivos de imagem que estão na pasta do personagem agora.</summary>
+    internal HashSet<string> ArquivosDe(string id) => Directory.Exists(PastaDasImagens(id)) ? [.. Directory.EnumerateFiles(PastaDasImagens(id)).Select(a => Path.GetFileName(a))] : [];
+
+    /// <summary>Desfaz as importações de uma edição cancelada: só o que não estava na pasta antes.</summary>
+    internal void Descartar(string id, HashSet<string> antes)
+    {
+        try
+        {
+            var novo = !File.Exists(Path.Combine(PastaDe(id), ArquivoDoPersonagem)) && !File.Exists(Path.Combine(PastaDe(id), ArquivoDoPersonagem + ".anterior"));
+            foreach (var arquivo in ArquivosDe(id).Except(antes)) File.Delete(Path.Combine(PastaDasImagens(id), arquivo));
+            if (novo && antes.Count == 0) Excluir(id);
+        }
+        catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
+        {
+            // Sobra algum arquivo, que sai quando o personagem for aberto.
+        }
+    }
+
     /// <summary>Apaga as imagens que nem o personagem nem a cópia anterior usam. Só ao abrir, quando não há o que desfazer.</summary>
     public void Limpar(Personagem p)
     {

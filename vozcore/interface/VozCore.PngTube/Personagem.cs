@@ -196,6 +196,7 @@ public sealed partial record Personagem : IComId
     public ImmutableArray<Expressao> Expressoes { get; init; } = [];
     public ImmutableArray<Comando> Comandos { get; init; } = [];
     public OpcoesDaBoca Boca { get; init; } = new();
+    public ImmutableArray<ReacaoRapida> ReacoesRapidas { get; init; } = [];
 
     public static string NovoId() => Guid.NewGuid().ToString("N")[..12];
 
@@ -206,7 +207,11 @@ public sealed partial record Personagem : IComId
         Camadas = [new Camada { Id = NovoId(), Nome = "Personagem", Movimentos = [new Movimento()] }],
     };
 
-    public bool EmCamadas => Camadas.Length > 1;
+    /// <summary>Feito de partes. As camadas das reações por voz não contam: elas só aparecem por cima.</summary>
+    public bool EmCamadas => Camadas.Count(c => !EDeReacao(c.Id)) > 1 || EDeReacao(Camadas[0].Id);
+
+    /// <summary>A camada existe só para uma reação por voz.</summary>
+    public bool EDeReacao(string camada) => ReacoesRapidas.Any(r => r.CamadaExtraId == camada);
 
     [GeneratedRegex("^[0-9a-f]{64}\\.png$")]
     private static partial Regex NomeDeArquivo();
@@ -271,12 +276,14 @@ public sealed partial record Personagem : IComId
             JanelaMs = N(c.JanelaMs, 200, 60000, 2500), Confianca = N(c.Confianca, 0, 1, 0.7f), Limite = N(c.Limite, -120, 2000), DuranteMs = N(c.DuranteMs, 0, 60000, 200),
             IntervaloMs = N(c.IntervaloMs, 0, 3600000, 1500), Acao = E(c.Acao), Expressoes = [.. Lista(c.Expressoes).Where(daExpressao.Contains).Distinct()],
         }).ToImmutableArray();
+        var reacoes = Unicos(ReacoesRapidas).Where(r => daExpressao.Contains(r.Id) && IdValido(r.GatilhoId) && IdValido(r.CancelarId) && IdValido(r.AnimacaoId) && IdValido(r.CamadaExtraId))
+            .Select(r => r with { Nome = Texto(r.Nome) }).ToImmutableArray();
         var b = Boca ?? new();
         return this with
         {
             Formato = FormatoAtual, Id = IdValido(Id) ? Id : NovoId(), Nome = Texto(Nome).Trim() is { Length: > 0 } nome ? nome : "Personagem",
             Largura = Math.Clamp(Largura, 64, 4096), Altura = Math.Clamp(Altura, 64, 4096),
-            Imagens = imagens, Animacoes = animacoes, Camadas = [.. camadas], Expressoes = expressoes, Comandos = comandos,
+            Imagens = imagens, Animacoes = animacoes, Camadas = [.. camadas], Expressoes = expressoes, Comandos = comandos, ReacoesRapidas = reacoes,
             Boca = b with
             {
                 Confianca = N(b.Confianca, 0, 1, 0.25f), VolumeMinimoDb = N(b.VolumeMinimoDb, -90, 0, -80), EstabilidadeMs = N(b.EstabilidadeMs, 0, 500, 20),

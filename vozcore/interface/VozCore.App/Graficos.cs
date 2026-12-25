@@ -32,11 +32,11 @@ public sealed class Icone : FrameworkElement
 /// <summary>Base dos gráficos: guarda o painel e redesenha quando ele muda.</summary>
 public abstract class Grafico : FrameworkElement
 {
-    protected static readonly Brush Roxo = Pincel(0xFF, 0xC0, 0x66, 0xFF);
-    protected static readonly Brush RoxoSuave = Pincel(0x70, 0x8E, 0x35, 0xD6);
-    protected static readonly Brush Texto = Pincel(0xFF, 0xBB, 0xA8, 0xD6);
-    protected static readonly Pen Grade = Caneta(Pincel(0x50, 0x7A, 0x52, 0xA8), 1);
-    protected static readonly Pen Linha = Caneta(Roxo, 1.6);
+    protected static readonly Brush Cheio = Pincel(0xFF, 0xDE, 0x55, 0x00);
+    protected static readonly Brush Suave = Pincel(0x60, 0xFF, 0xA8, 0x60);
+    protected static readonly Brush Texto = Pincel(0xFF, 0x71, 0x52, 0x47);
+    protected static readonly Pen Grade = Caneta(Pincel(0x70, 0xE7, 0xD0, 0xBC), 1);
+    protected static readonly Pen Linha = Caneta(Cheio, 1.6);
     private static readonly Typeface Letra = new("Segoe UI");
     private long _desenhado = -1;
 
@@ -115,7 +115,7 @@ public sealed class GraficoDaOnda : Grafico
             for (var i = n - 1; i >= 0; i--) c.LineTo(new Point(X(i), meio - d.OndaMin[d.Posicao(i)] * escala + 0.5), false, false);
         }
         desenho.Freeze();
-        dc.DrawGeometry(Roxo, null, desenho);
+        dc.DrawGeometry(Cheio, null, desenho);
     }
 }
 
@@ -198,7 +198,7 @@ public sealed class GraficoDoEspectro : Grafico
             c.LineTo(new Point(w, h), false, false);
         }
         desenho.Freeze();
-        dc.DrawGeometry(RoxoSuave, Linha, desenho);
+        dc.DrawGeometry(Suave, Linha, desenho);
     }
 }
 
@@ -259,7 +259,7 @@ public sealed class Espectrograma : Grafico
     /// <summary>Do roxo escuro ao amarelo, com o brilho sempre crescente.</summary>
     private static int[] CriarCores()
     {
-        (double R, double G, double B)[] pontos = [(22, 10, 38), (72, 20, 130), (170, 30, 150), (240, 90, 90), (255, 190, 70), (255, 250, 190)];
+        (double R, double G, double B)[] pontos = [(255, 247, 235), (255, 214, 170), (245, 150, 80), (205, 72, 20), (130, 30, 50), (64, 27, 22)];
         var cores = new int[256];
         for (var i = 0; i < 256; i++)
         {
@@ -276,9 +276,9 @@ public sealed class Espectrograma : Grafico
 /// <summary>Barra de 0 a 1.</summary>
 public sealed class Barra : FrameworkElement
 {
-    private static readonly Brush Fundo = Congelar(Color.FromRgb(0x3A, 0x24, 0x57));
-    private static readonly Brush Verde = Congelar(Color.FromRgb(0x5F, 0xE5, 0x8A));
-    private static readonly Brush Vermelho = Congelar(Color.FromRgb(0xFF, 0x82, 0x96));
+    private static readonly Brush Fundo = Congelar(Color.FromRgb(0xF3, 0xE2, 0xD2));
+    private static readonly Brush Verde = Congelar(Color.FromRgb(0x2F, 0xA8, 0x7C));
+    private static readonly Brush Vermelho = Congelar(Color.FromRgb(0xD8, 0x3A, 0x4C));
     private double _valor;
     private bool _alerta;
 

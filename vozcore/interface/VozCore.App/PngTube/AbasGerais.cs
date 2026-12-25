@@ -161,7 +161,7 @@ internal sealed class AbaPersonagem : Grid, IAba
     // O programa abre com o mesmo personagem da próxima vez.
     private void Guardar() => _b.Contexto.Mudar(_b.Contexto.Configuracao with { Personagem = _b.Contexto.Configuracao.Personagem with { Id = _b.Oficina.Atual?.Id } });
 
-    private void Novo() => _b.Tentar(() =>
+    public void Novo() => _b.Tentar(() =>
     {
         _b.Oficina.Criar(Personagem.Novo(NomeLivre("Meu personagem")));
         Guardar();

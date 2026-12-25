@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(vozcore VERSION 0.10.1 LANGUAGES C CXX)
+project(vozcore VERSION 0.11.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

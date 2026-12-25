@@ -1,6 +1,6 @@
 # Relatório para a versão 1.0
 
-**A 1.0 ainda não pode ser publicada.** Falta um critério obrigatório: o teste em um notebook comum, com microfone e placa de vídeo de verdade, começou mas não terminou. A versão para continuar o teste é a 0.10.1 Beta.
+**A 1.0 ainda não pode ser publicada.** Falta um critério obrigatório: o teste em um notebook comum, com microfone e placa de vídeo de verdade, começou mas não terminou. A versão para continuar o teste é a 0.11.0 Beta.
 
 ## Critérios
 
@@ -36,6 +36,20 @@ Uma pessoa usou o programa no próprio computador, com o próprio microfone: Win
 | Interface complicada | Três abas à vista; o resto em Opções avançadas. Bocas A, E, I, O e U na primeira aba. Cada ajuste tem uma explicação |
 
 Falta ela confirmar as correções. Os perfis, personagens e ajustes gravados pela 0.10.0 abriram iguais na 0.10.1, com dados criados pelo próprio programa.
+
+## Novidades da 0.11.0
+
+Menu inicial, Estúdio e **Criar personagem** no visual da Lila, com seis bocas ou duas, e reações por voz. As telas anteriores continuam.
+
+| Conferido | Como |
+|---|---|
+| Lote fora de ordem, nomes duvidosos ou repetidos, PNG estragado, vazio ou de outro tamanho | Teste automático |
+| Personagem antigo de duas imagens ganha reações e reabre igual | Teste automático |
+| Coração de 3 s com a boca mexendo; "tchau" e "voltar"; botão de parar; intervalo; palavra no meio da frase; duas reações no mesmo lugar | Teste automático, com **palavras e fala simuladas** |
+| Palavra já usada, edição cancelada, excluir sem apagar imagens nem palavras | Teste automático |
+| Telas em 1366×768 com escala de 100, 125 e 150% | Fotos automáticas, sem texto cortado nem controle sem nome |
+| Personagens, perfis e palavras da 0.10.0 | Dados criados pela 0.10.0 abertos na nova, sem mudança nos arquivos |
+| Palavra dita por uma pessoa em um microfone de verdade, e a reação no OBS dela | **Ainda não testado** |
 
 ## O que o programa faz
 
