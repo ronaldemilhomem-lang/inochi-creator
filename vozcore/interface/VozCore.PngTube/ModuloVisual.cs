@@ -26,7 +26,8 @@ public readonly record struct ImagemExaminada(int Largura, int Altura, bool Tran
 /// <param name="Falhas">As que não abriram; o resto do personagem funciona.</param>
 /// <param name="Problema">O que houve com a primeira delas; vazio se tudo abriu.</param>
 /// <param name="Bytes">Memória das imagens.</param>
-public sealed record Carga(int Usadas, int Lidas, int Falhas, string Problema, long Bytes);
+/// <param name="Adiadas">As que passam do limite de memória e só são lidas pouco antes de aparecer.</param>
+public sealed record Carga(int Usadas, int Lidas, int Falhas, string Problema, long Bytes, int Adiadas = 0);
 
 public enum ModoDeDesenho { Automatico, Processador, PlacaImitada }
 
@@ -42,10 +43,17 @@ public sealed record OpcoesDeDesenho(int Largura = 0, int Altura = 0, int PorSeg
 /// <param name="UltimoComando">O Id do último comando executado; nulo se nenhum.</param>
 /// <param name="SemConfianca">Palavras de comandos ouvidas com pouca confiança.</param>
 /// <param name="CedoDemais">Comandos repetidos antes do intervalo mínimo.</param>
+/// <param name="SemCondicao">Palavras certas, em uma hora em que a condição do comando não valia.</param>
 /// <param name="NoMeio">Palavras ouvidas no meio da fala, para comandos que só valem com ela sozinha.</param>
 public sealed record EstadoDoDesenho(
     long Desenhados, long Repetidos, long Atrasados, long Bytes, float PorSegundo, float DesenhoMs, float MaiorDesenhoMs, bool UsaPlaca, string Placa,
-    int Recuperacoes, Visema Boca, long TrocasDaBoca, string? Expressao, string? UltimoComando, long Comandos, long SemConfianca, long CedoDemais, long NoMeio);
+    int Recuperacoes, Visema Boca, long TrocasDaBoca, string? Expressao, string? UltimoComando, long Comandos, long SemConfianca, long CedoDemais, long NoMeio, long SemCondicao = 0);
+
+/// <summary>O andamento de uma expressão.</summary>
+/// <param name="Comeca">A condição de começar está valendo.</param>
+/// <param name="Termina">A condição de terminar está valendo.</param>
+/// <param name="NaFila">Quantas vezes ainda vai tocar depois desta.</param>
+public readonly record struct AndamentoDaExpressao(bool Valendo, bool Comeca, bool Termina, int NaFila);
 
 public enum MeioDaSaida { Nenhum, Memoria, Placa }
 
@@ -197,16 +205,19 @@ public sealed class ModuloVisual : IDestino, IDisposable
         return new((int)i.Largura, (int)i.Altura, i.Transparente != 0, i.Vazia != 0);
     }
 
+    /// <summary>O nome do perfil de voz em uso, para os comandos que só valem com um deles. Vale a partir da próxima carga.</summary>
+    public string? Perfil { get; set; }
+
     /// <summary>Troca o personagem; nulo tira. As imagens são lidas antes de a função voltar, e o desenho não para enquanto isso.</summary>
     public Carga Carregar(Personagem? personagem, string pastaDasImagens = "")
     {
         List<string> comandos = [];
-        var json = personagem is null ? null : Cena.Montar(personagem, pastaDasImagens, Numero, out comandos);
+        var json = personagem is null ? null : Cena.Montar(personagem, pastaDasImagens, Numero, out comandos, Perfil);
         Conferir(Nativo.vp_carregar(_modulo, json, (uint)(json?.Length ?? 0), out var c));
         _personagem = personagem;
         _comandos = comandos;
         var problema = c.Falhas == 0 ? "" : $"“{personagem!.Imagens[(int)c.PrimeiraFalha].Nome}”: {Textos.De((Status)c.Motivo)}";
-        return new Carga((int)c.Usadas, (int)c.Lidas, (int)c.Falhas, problema, (long)c.Bytes);
+        return new Carga((int)c.Usadas, (int)c.Lidas, (int)c.Falhas, problema, (long)c.Bytes, (int)c.Adiadas);
     }
 
     public void DefinirDesenho(OpcoesDeDesenho o) => Conferir(Nativo.vp_definir_desenho(_modulo, new DesenhoNativo
@@ -236,6 +247,36 @@ public sealed class ModuloVisual : IDestino, IDisposable
     {
         var i = idDaExpressao is null ? -1 : Posicao(idDaExpressao);
         if (idDaExpressao is null || i >= 0) Conferir(Nativo.vp_cancelar_expressao(_modulo, i));
+    }
+
+    /// <summary>Avisa que uma tecla de <see cref="Condicao.Tecla"/> foi apertada.</summary>
+    public void Apertar(int tecla) => Conferir(Nativo.vp_apertar_tecla(_modulo, (uint)tecla));
+
+    /// <summary>Pisca uma vez, mesmo onde a piscada automática está desligada.</summary>
+    public void Piscar() => Conferir(Nativo.vp_piscar(_modulo));
+
+    /// <summary>Entrega uma palavra como se o motor a tivesse ouvido, para testar os comandos sem o microfone.</summary>
+    public void Dizer(string palavra, bool sozinha = true, float confianca = 1)
+    {
+        lock (_publicando)
+        {
+            ref var e = ref Novo(0, TipoDeEvento.Palavra);
+            e.Palavra = Numero(palavra);
+            e.Silencio = sozinha ? 1u : 0u;
+            e.Confianca = confianca;
+            Conferir(Nativo.vp_publicar(_modulo, _eventos, 1));
+        }
+    }
+
+    /// <summary>O andamento de cada expressão, pelo Id.</summary>
+    public IReadOnlyDictionary<string, AndamentoDaExpressao> Andamentos()
+    {
+        if (_personagem is not { } p) return new Dictionary<string, AndamentoDaExpressao>();
+        var marcas = new uint[p.Expressoes.Length];
+        var n = (uint)marcas.Length;
+        Conferir(Nativo.vp_ler_expressoes(_modulo, marcas, ref n));
+        // O módulo ainda pode estar com o personagem de antes.
+        return p.Expressoes.Zip(marcas.Take((int)n)).ToDictionary(x => x.First.Id, x => new AndamentoDaExpressao((x.Second & 1) != 0, (x.Second & 2) != 0, (x.Second & 4) != 0, (int)(x.Second >> 8 & 255)));
     }
 
     private int Posicao(string id) => _personagem?.Expressoes.ToList().FindIndex(e => e.Id == id) ?? -1;
@@ -273,7 +314,7 @@ public sealed class ModuloVisual : IDestino, IDisposable
         return new((long)e.Desenhados, (long)e.Repetidos, (long)e.Atrasados, (long)e.Bytes, e.PorSegundo, e.DesenhoMs, e.MaiorDesenhoMs, e.UsaGpu != 0,
             Marshal.PtrToStringUTF8((nint)e.Placa)!, (int)e.Recuperacoes, (Visema)e.Visema, (long)e.TrocasDaBoca,
             _personagem is { } p && e.Expressao >= 0 && e.Expressao < p.Expressoes.Length ? p.Expressoes[e.Expressao].Id : null,
-            e.UltimoComando >= 0 && e.UltimoComando < _comandos.Count ? _comandos[e.UltimoComando] : null, (long)e.Comandos, (long)e.SemConfianca, (long)e.CedoDemais, (long)e.NoMeio);
+            e.UltimoComando >= 0 && e.UltimoComando < _comandos.Count ? _comandos[e.UltimoComando] : null, (long)e.Comandos, (long)e.SemConfianca, (long)e.CedoDemais, (long)e.NoMeio, (long)e.SemCondicao);
     }
 
     private static void ConferirAbi()

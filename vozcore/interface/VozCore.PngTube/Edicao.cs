@@ -48,4 +48,31 @@ public static class Edicao
     {
         Imagens = p.Imagens.Sem(id), Animacoes = p.Animacoes.Sem(id), Camadas = p.Camadas.Sem(id), Expressoes = p.Expressoes.Sem(id), Comandos = p.Comandos.Sem(id),
     }).Corrigido();
+
+    /// <summary>A imagem que representa o personagem: a escolhida, ou a de silêncio.</summary>
+    public static ImagemPng? Rosto(this Personagem p) =>
+        p.Imagens.Achar(p.Miniatura) ?? p.Imagens.Achar(p.Animacoes.Achar(MontagemDaBoca.CamadaDaBoca(p).Silencio)?.Imagens.FirstOrDefault()) ?? p.Imagens.FirstOrDefault();
+
+    /// <summary>Uma cópia logo depois do original, com outro Id e outro nome.</summary>
+    public static ImmutableArray<T> Duplicar<T>(this ImmutableArray<T> lista, string id, Func<T, T> copia) where T : class, IComId =>
+        lista.Achar(id) is { } x ? lista.Insert(lista.IndexOf(x) + 1, copia(x)) : lista;
+
+    // --- As imagens de uma animação, cada uma com o próprio tempo ---
+
+    private static List<Quadrinho> Quadros(Animacao a) => [.. a.Imagens.Select((id, i) => new Quadrinho(id, i < a.Duracoes.Length ? a.Duracoes[i] : 0))];
+
+    /// <summary>Muda a lista de imagens sem que o tempo de uma vá parar em outra.</summary>
+    public static Animacao ComQuadros(this Animacao a, Action<List<Quadrinho>> mudar)
+    {
+        var q = Quadros(a);
+        mudar(q);
+        return a with { Imagens = [.. q.Select(x => x.Imagem)], Duracoes = q.Exists(x => x.Ms > 0) ? [.. q.Select(x => x.Ms)] : [] };
+    }
+
+    /// <summary>Todos os lugares do personagem que usam esta imagem, com palavras.</summary>
+    public static ImmutableArray<string> UsosDaImagem(this Personagem p, string id) =>
+    [
+        .. p.Animacoes.Where(a => a.Imagens.Contains(id)).Select(a => a.Nome),
+        .. p.Camadas.Where(c => c.OlhosSemi == id || c.OlhosFechados == id).Select(c => $"olhos de {c.Nome}"),
+    ];
 }

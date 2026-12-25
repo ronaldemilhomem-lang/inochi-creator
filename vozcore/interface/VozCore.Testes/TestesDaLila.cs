@@ -49,7 +49,7 @@ public sealed class TestesDaLila : IDisposable
     // --- Ver e ouvir ---
 
     /// <summary>O personagem no desenho de verdade, com o tempo andando só quando o teste manda.</summary>
-    private sealed class Palco : IDisposable
+    internal sealed class Palco : IDisposable
     {
         private readonly ModuloVisual _m = new(0);
         private ulong _numero;

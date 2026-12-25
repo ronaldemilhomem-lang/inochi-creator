@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using VozCore.Nucleo;
 
 namespace VozCore.PngTube;
@@ -47,22 +48,24 @@ public sealed class Oficina : IDestino, IDisposable
         }
     }
 
-    private readonly bool _rascunho;
+    private readonly bool _rascunho, _recuperavel;
 
     // Uma cópia para experimentar: desenha à parte, não aparece no OBS e não grava nada.
-    private Oficina(Oficina original, Personagem p)
+    private Oficina(Oficina original, Personagem p, bool recuperavel)
     {
-        _rascunho = true;
+        (_rascunho, _recuperavel) = (true, recuperavel);
+        _perfil = original.Perfil;
         (Estante, Modelos) = (original.Estante, original.Modelos);
         var opcoes = new OpcoesDoPersonagem { Qualidade = Qualidade.Personalizada, Lado = 480, PorSegundo = 30, UsarPlaca = false, NoObs = false };
         Modulo = new ModuloVisual(opcoes.Valores.PorSegundo);
-        _salvador = new Timer(_ => { });
+        _salvador = new Timer(_ => SalvarRascunho());
         Aplicar(opcoes);
         Usar(p);
     }
 
     /// <summary>Abre uma cópia do personagem para editar sem tocar no que está em uso.</summary>
-    public Oficina Rascunho(Personagem p) => new(this, p);
+    /// <param name="recuperavel">Guarda o andamento no disco, para continuar se o programa fechar no meio.</param>
+    public Oficina Rascunho(Personagem p, bool recuperavel = false) => new(this, p, recuperavel);
 
     public ModuloVisual Modulo { get; }
     public Estante Estante { get; }
@@ -216,6 +219,11 @@ public sealed class Oficina : IDestino, IDisposable
         Carregar();
         if (_rascunho)
         {
+            if (_recuperavel)
+            {
+                lock (_trava) _porSalvar = p;
+                _salvador.Change(2 * Espera, Timeout.InfiniteTimeSpan);
+            }
             Mudou?.Invoke();
             return;
         }
@@ -226,8 +234,29 @@ public sealed class Oficina : IDestino, IDisposable
 
     // --- Salvar sozinho ---
 
+    private void SalvarRascunho()
+    {
+        lock (_disco)
+        {
+            Personagem? p;
+            lock (_trava) (p, _porSalvar) = (_porSalvar, null);
+            if (p is not null) Estante.SalvarRascunho(p);
+        }
+    }
+
+    /// <summary>O que estava no rascunho já foi salvo ou não interessa mais.</summary>
+    internal void EsquecerRascunho()
+    {
+        lock (_disco)
+        {
+            lock (_trava) _porSalvar = null;
+            if (Atual is { } p) Estante.EsquecerRascunho(p.Id);
+        }
+    }
+
     public void SalvarJa()
     {
+        if (_rascunho) return;
         lock (_disco)
         {
             Personagem? p;
@@ -279,8 +308,17 @@ public sealed class Oficina : IDestino, IDisposable
         }
         try
         {
-            Carga = Modulo.Carregar(p, p is null ? "" : Estante.PastaDasImagens(p.Id));
+            Modulo.Perfil = Perfil;
+            var experiencia = _experiencia;
+            Carga = Modulo.Carregar(p is null ? null : ComExperiencia(p, experiencia), p is null ? "" : Estante.PastaDasImagens(p.Id));
             if (Testando is { } id) Modulo.Segurar(id); // a posição dela pode ter mudado
+            if (experiencia is { } x && !ReferenceEquals(x, _comecada))
+            {
+                _comecada = x;
+                Modulo.Segurar(null);
+                if (x.DuracaoMs == 0) Modulo.Segurar(IdDaExperiencia);
+                else Modulo.Ativar(IdDaExperiencia);
+            }
             if (Carga.Falhas > 0) Aviso = $"{(Carga.Falhas == 1 ? "Uma imagem não abriu" : $"{Carga.Falhas} imagens não abriram")}. {Carga.Problema}";
         }
         catch (Exception erro) when (erro is ErroDoPngTubeException or ObjectDisposedException)
@@ -295,9 +333,63 @@ public sealed class Oficina : IDestino, IDisposable
     /// <summary>Mostra a expressão enquanto a pessoa fala, simula ou edita; nulo volta ao normal.</summary>
     public void Testar(string? idDaExpressao)
     {
+        _experiencia = null;
         Testando = idDaExpressao;
         Modulo.Segurar(idDaExpressao);
     }
+
+    // --- Ver uma animação sozinha ---
+
+    internal const string IdDaExperiencia = "experiencia";
+    private sealed record Experiencia(string Animacao, string Camada, float DuracaoMs);
+    private Experiencia? _experiencia, _comecada;
+
+    /// <summary>
+    /// Mostra uma animação em uma camada, sem criar nada no personagem. Se ela é da boca ou dos
+    /// olhos, as outras camadas continuam vivas.
+    /// </summary>
+    /// <param name="duracaoMs">Zero fica até <see cref="PararExperiencia"/>; com um tempo, dá para ver a entrada e a saída.</param>
+    public void Experimentar(string animacao, string camada, float duracaoMs = 0)
+    {
+        Testando = null;
+        _experiencia = new(animacao, camada, duracaoMs);
+        Carregar();
+    }
+
+    public void PararExperiencia()
+    {
+        if (_experiencia is null) return;
+        _experiencia = null;
+        Modulo.Segurar(null);
+        Modulo.Cancelar(IdDaExperiencia);
+    }
+
+    /// <summary>A animação que <see cref="Experimentar"/> está mostrando.</summary>
+    public string? Experimentando => _experiencia?.Animacao;
+
+    private static Personagem ComExperiencia(Personagem p, Experiencia? x) => x is null || p.Camadas.Achar(x.Camada) is null || p.Animacoes.Achar(x.Animacao) is null ? p
+        : p with { Expressoes = p.Expressoes.Add(new Expressao { Id = IdDaExperiencia, Prioridade = 100, DuracaoMs = x.DuracaoMs, EntradaMs = 0, SaidaMs = 0, SeJa = SeJaEstiver.Reiniciar, Trocas = [new(x.Camada, x.Animacao, x.Animacao)] }) };
+
+    // --- O que vem de fora da voz ---
+
+    private string? _perfil;
+
+    /// <summary>O perfil de voz em uso, para os comandos que só valem com um deles.</summary>
+    public string? Perfil
+    {
+        get => _perfil;
+        set
+        {
+            if (_perfil == value) return;
+            _perfil = value;
+            if (Atual?.Comandos.Any(c => c.Perfil.Length > 0) == true) Carregar();
+        }
+    }
+
+    /// <summary>As teclas que alguma condição do personagem espera.</summary>
+    public static ImmutableArray<int> Teclas(Personagem? p) => p is null ? [] :
+        [.. p.Expressoes.SelectMany(e => new[] { e.Comecar, e.Terminar }).Concat(p.Comandos.Where(c => c.Ligado).Select(c => c.Condicao)).OfType<Condicao>()
+            .SelectMany(c => c.Partes).Where(c => c.Tipo == TipoDeCondicao.Tecla && c.Tecla > 0).Select(c => c.Tecla).Distinct()];
 
     // --- Fala simulada, para montar o personagem sem o microfone ---
 
@@ -362,7 +454,7 @@ public sealed class Oficina : IDestino, IDisposable
     {
         Simular(false);
         _salvador.Dispose();
-        SalvarJa();
+        lock (_disco) SalvarJa(); // e espera um rascunho que ainda esteja sendo gravado
         // O módulo não pode sumir no meio de uma carga.
         Carregado.Wait(TimeSpan.FromSeconds(30));
         Modulo.Dispose();

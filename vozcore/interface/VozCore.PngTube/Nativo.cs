@@ -64,7 +64,7 @@ internal struct ImagemNativa
 [StructLayout(LayoutKind.Sequential)]
 internal struct CargaNativa
 {
-    public uint Usadas, Lidas, Falhas, PrimeiraFalha, Motivo, Reservado;
+    public uint Usadas, Lidas, Falhas, PrimeiraFalha, Motivo, Adiadas;
     public ulong Bytes;
 }
 
@@ -81,7 +81,7 @@ internal unsafe struct EstadoNativo
     public float PorSegundo, DesenhoMs, MaiorDesenhoMs;
     public uint UsaGpu, Recuperacoes, Visema;
     public int Expressao, UltimoComando;
-    public ulong Comandos, SemConfianca, CedoDemais, NoMeio, TrocasDaBoca;
+    public ulong Comandos, SemConfianca, CedoDemais, NoMeio, SemCondicao, TrocasDaBoca;
     public fixed byte Placa[128];
 }
 
@@ -106,7 +106,7 @@ internal struct SaidaNativa
 /// <summary>Espelho exato de pngtube/include/vozcore/pngtube.h.</summary>
 internal static partial class Nativo
 {
-    public const uint VersaoAbi = 2;
+    public const uint VersaoAbi = 3;
     private const string Biblioteca = "vozcore_pngtube";
 
     [LibraryImport(Biblioteca)]
@@ -153,6 +153,15 @@ internal static partial class Nativo
 
     [LibraryImport(Biblioteca)]
     public static partial Status vp_segurar_expressao(IdentificadorDoModulo modulo, int expressao);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vp_apertar_tecla(IdentificadorDoModulo modulo, uint tecla);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vp_piscar(IdentificadorDoModulo modulo);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vp_ler_expressoes(IdentificadorDoModulo modulo, Span<uint> marcas, ref uint quantidade);
 
     [LibraryImport(Biblioteca)]
     public static partial Status vp_pedir_previa(IdentificadorDoModulo modulo, uint largura, uint altura);

@@ -76,9 +76,48 @@ struct Montagem {
         s.por_segundo = j["porSegundo"].numero(8, 0.1F, 60);
         s.modo = opcao(j["modo"], Modo::continua, Modo::aleatoria);
         s.voz_na_velocidade = j["vozNaVelocidade"].numero(0, 0, 1);
-        s.transicao_ms = j["transicao"].numero(0, 0, 5000);
+        s.transicao_ms = j["transicao"].numero(0, -1, 5000); // -1 nunca mistura, nem na boca
         s.curva = opcao(j["curva"], Curva::suave, Curva::quica);
+        const auto n = static_cast<int>(s.imagens.size());
+        for (const auto& d : j["duracoes"].lista()) s.duracoes.push_back(d.numero(125, 5, 600'000));
+        if (s.duracoes.size() > s.imagens.size()) s.duracoes.resize(s.imagens.size());
+        s.vezes = j["vezes"].inteiro(0, 0, 100'000);
+        s.inverso = j["inverso"].logico(false);
+        s.entrada = j["entrada"].inteiro(0, 0, n);
+        s.saida = j["saida"].inteiro(0, 0, n - s.entrada);
         c.sequencias.push_back(std::move(s));
+    }
+
+    // `quantos` corta uma árvore grande demais, e `fundo`, uma que nunca acaba.
+    Condicao condicao(const Json& j, int& quantos, int fundo = 0) {
+        Condicao k;
+        if (--quantos < 0 || fundo > 6) {
+            certa = false;
+            return k;
+        }
+        k.tipo = opcao(j["tipo"], Condicao::todas, Condicao::valendo);
+        k.negar = j["negar"].logico(false);
+        k.a = j["a"].numero(0, -200, 3'600'000);
+        k.b = j["b"].numero(0, 0, 3'600'000);
+        k.numero = j["numero"].inteiro(-1, -1, 1'000'000'000);
+        k.opcao = j["opcao"].logico(false);
+        k.memoria_ms = j["memoria"].numero(1000, 0, 600'000);
+        if (k.tipo == Condicao::intervalo || k.tipo == Condicao::aleatorio) {
+            k.a = std::max(k.a, 100.0F);
+            k.b = std::max(k.a, k.b);
+        }
+        if (k.tipo > Condicao::qualquer) return k;
+        for (const auto& f : j["filhas"].lista()) k.filhas.push_back(condicao(f, quantos, fundo + 1));
+        return k;
+    }
+    // Uma expressão pode esperar por outra que ainda não foi lida.
+    void conferir(const Condicao& k) {
+        if (k.tipo >= Condicao::comecou && (k.numero < 0 || k.numero >= static_cast<int>(c.expressoes.size()))) certa = false;
+        for (const auto& f : k.filhas) conferir(f);
+    }
+    Condicao condicao_de(const Json& j) {
+        int quantos = 64;
+        return j.nulo() ? Condicao{} : condicao(j, quantos);
     }
 
     void camada(const Json& j) {
@@ -102,6 +141,10 @@ struct Montagem {
         k.piscada_falando = sequencia(j["piscadaFalando"]);
         k.piscada_de_ms = j["piscadaDe"].numero(2500, 100, 600'000);
         k.piscada_ate_ms = std::max(k.piscada_de_ms, j["piscadaAte"].numero(6000, 100, 600'000));
+        k.piscada_sozinha = j["piscadaSozinha"].logico(true);
+        k.piscada_vezes = j["piscadaVezes"].inteiro(1, 1, 20);
+        k.piscada_ms = j["piscadaMs"].numero(0, 0, 60'000);
+        k.piscada_quando = opcao(j["piscadaQuando"], Quando::sempre, Quando::calado);
         const auto& boca = j["boca"].lista();
         for (std::size_t v = 0; v < std::min<std::size_t>(boca.size(), visemas); ++v) {
             k.boca[v] = sequencia(boca[v]);
@@ -134,6 +177,11 @@ struct Montagem {
             for (std::size_t k = 0; k < 3; ++k) e.cor[k] = static_cast<float>(cor[k].inteiro(0, 0, 255)) / 255;
             e.cor_forca = j["corForca"].numero(0, 0, 1);
         }
+        e.se_ja = opcao(j["seJa"], SeJa::renovar, SeJa::enfileirar);
+        e.comecar = condicao_de(j["comecar"]);
+        e.terminar = condicao_de(j["terminar"]);
+        e.enquanto_valer = j["enquantoValer"].logico(false);
+        e.intervalo_ms = j["intervalo"].numero(0, 0, 3'600'000);
         c.expressoes.push_back(std::move(e));
     }
 
@@ -148,12 +196,16 @@ struct Montagem {
         k.acima = j["acima"].logico(true);
         k.durante_ms = j["durante"].numero(200, 0, 60'000);
         k.intervalo_ms = j["intervalo"].numero(1500, 0, 3'600'000);
-        k.acao = opcao(j["acao"], Acao::ativar, Acao::cancelar);
+        k.acao = opcao(j["acao"], Acao::ativar, Acao::piscar);
         for (const auto& e : j["expressoes"].lista()) {
             const int n = ligacao(e, c.expressoes.size());
             if (n < 0) certa = false;
             k.expressoes.push_back(n);
         }
+        k.condicao = condicao_de(j["condicao"]);
+        k.duracao_ms = j["duracao"].numero(-1, -1, 3'600'000);
+        k.tem_prioridade = j["prioridade"].inteiro(-5000, -5000, 1000) >= -1000;
+        if (k.tem_prioridade) k.prioridade = j["prioridade"].inteiro(0, -1000, 1000);
         if (k.gatilho == Gatilho::palavra && k.palavras.empty()) certa = false;
         c.comandos.push_back(std::move(k));
     }
@@ -212,6 +264,11 @@ std::shared_ptr<const Cena> Cena::ler(std::string_view json) {
     std::stable_sort(m.c.ordem.begin(), m.c.ordem.end(), [&](int a, int b) { return fundo[static_cast<std::size_t>(a)] < fundo[static_cast<std::size_t>(b)]; });
     for (const auto& e : j["expressoes"].lista()) m.expressao(e);
     for (const auto& k : j["comandos"].lista()) m.comando(k);
+    for (const auto& e : m.c.expressoes) {
+        m.conferir(e.comecar);
+        m.conferir(e.terminar);
+    }
+    for (const auto& k : m.c.comandos) m.conferir(k.condicao);
 
     const Json& b = j["boca"];
     auto& o = m.c.boca;

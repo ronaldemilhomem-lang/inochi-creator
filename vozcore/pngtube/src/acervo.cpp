@@ -35,34 +35,54 @@ Figuras Acervo::carregar(const Cena& cena, float escala, Carga& carga) {
     const std::lock_guard guarda(trava_);
     Figuras saida(cena.imagens.size());
     const auto escalas = maiores_escalas(cena);
-    for (std::size_t n = 0; n < saida.size(); ++n) {
-        if (escalas[n] <= 0) continue;
-        ++carga.usadas;
-        const auto& i = cena.imagens[n];
-        // Reduzir só até ficar com pelo menos o tamanho em que será vista.
-        int reducao = 1;
-        while (reducao < 64 && escalas[n] * escala * static_cast<float>(reducao) * 2 <= 1) reducao *= 2;
-        char fim[64];
-        std::snprintf(fim, sizeof fim, "|%d|%dx%d|%d,%02x%02x%02x,%.4f", reducao, i.largura, i.altura, i.tirar_cor ? 1 : 0,
-                      static_cast<unsigned>(i.cor[0]), static_cast<unsigned>(i.cor[1]), static_cast<unsigned>(i.cor[2]), static_cast<double>(i.tolerancia));
-        const auto chave = i.arquivo + fim;
-        auto it = std::find_if(guardadas_.begin(), guardadas_.end(), [&](const auto& f) { return f->chave == chave; });
-        if (it != guardadas_.end()) {
-            guardadas_.splice(guardadas_.begin(), guardadas_, it);
-        } else {
-            auto f = std::make_shared<Figura>();
-            f->chave = chave;
-            f->origem = i;
-            f->reducao = reducao;
-            ++carga.lidas;
-            if (const auto falha = preparar(*f); falha != Falha::nenhuma) {
-                carga.falhas.emplace_back(static_cast<int>(n), falha);
-                continue;
+    std::vector<char> essencial(cena.imagens.size(), 0);
+    for (const auto& s : cena.sequencias) {
+        for (std::size_t k = 0; k < std::min(s.imagens.size(), comeco_da_sequencia); ++k) essencial[static_cast<std::size_t>(s.imagens[k])] = 1;
+        // Quem sai precisa sair na hora.
+        for (int k = 0; k < std::min(s.saida, 2); ++k) essencial[static_cast<std::size_t>(s.imagens[s.imagens.size() - static_cast<std::size_t>(s.saida - k)])] = 1;
+    }
+    for (const bool agora : {true, false}) {
+        for (std::size_t n = 0; n < saida.size(); ++n) {
+            if (escalas[n] <= 0 || (essencial[n] != 0) != agora) continue;
+            ++carga.usadas;
+            const auto& i = cena.imagens[n];
+            // Reduzir só até ficar com pelo menos o tamanho em que será vista.
+            int reducao = 1;
+            while (reducao < 64 && escalas[n] * escala * static_cast<float>(reducao) * 2 <= 1) reducao *= 2;
+            char fim[64];
+            std::snprintf(fim, sizeof fim, "|%d|%dx%d|%d,%02x%02x%02x,%.4f", reducao, i.largura, i.altura, i.tirar_cor ? 1 : 0,
+                          static_cast<unsigned>(i.cor[0]), static_cast<unsigned>(i.cor[1]), static_cast<unsigned>(i.cor[2]), static_cast<double>(i.tolerancia));
+            const auto chave = i.arquivo + fim;
+            const auto f = por_chave_.find(chave);
+            if (f == por_chave_.end()) {
+                auto nova = std::make_shared<Figura>();
+                nova->chave = chave;
+                nova->origem = i;
+                nova->reducao = reducao;
+                guardadas_.push_front(std::move(nova));
+                por_chave_.emplace(chave, guardadas_.begin());
+            } else {
+                guardadas_.splice(guardadas_.begin(), guardadas_, f->second);
             }
-            guardadas_.push_front(std::move(f));
+            const auto figura = guardadas_.front();
+            int e = Figura::falhou; // o arquivo pode ter voltado
+            figura->estado.compare_exchange_strong(e, Figura::ausente);
+            if (agora || carga.bytes < limite_) {
+                if (figura->pegar()) {
+                    ++carga.lidas;
+                    if (const auto falha = figura->ler(); falha != Falha::nenhuma) {
+                        carga.falhas.emplace_back(static_cast<int>(n), falha);
+                        por_chave_.erase(chave);
+                        guardadas_.pop_front();
+                        continue;
+                    }
+                }
+            } else {
+                carga.adiadas.push_back(figura);
+            }
+            saida[n] = figura;
+            carga.bytes += figura->bytes();
         }
-        saida[n] = guardadas_.front();
-        carga.bytes += saida[n]->bytes();
     }
     podar();
     return saida;
@@ -81,10 +101,42 @@ void Acervo::podar() {
         // As que estão em uso nunca saem: o personagem inteiro precisa caber.
         if (soma > limite_ && it->use_count() == 1) {
             soma -= (*it)->bytes();
+            por_chave_.erase((*it)->chave);
             it = guardadas_.erase(it);
         } else {
             ++it;
         }
+    }
+}
+
+Carregador::~Carregador() {
+    {
+        const std::lock_guard guarda(trava_);
+        parar_ = true;
+    }
+    chegou_.notify_all();
+    if (thread_.joinable()) thread_.join();
+}
+
+void Carregador::pedir(std::shared_ptr<Figura> figura) {
+    {
+        const std::lock_guard guarda(trava_);
+        if (!thread_.joinable()) thread_ = std::thread([this] { rodar(); });
+        fila_.push_back(std::move(figura));
+    }
+    chegou_.notify_one();
+}
+
+void Carregador::rodar() {
+    std::unique_lock guarda(trava_);
+    for (;;) {
+        chegou_.wait(guarda, [this] { return parar_ || !fila_.empty(); });
+        if (parar_) return;
+        const auto f = std::move(fila_.front());
+        fila_.pop_front();
+        guarda.unlock();
+        f->ler();
+        guarda.lock();
     }
 }
 

@@ -243,7 +243,7 @@ public static class Reacoes
     /// Do tamanho do desenho inteiro, cai no mesmo lugar dele. Uma figura menor, como um
     /// coração, fica no meio, na mesma proporção do personagem.
     /// </summary>
-    private static ImagemPng Posicionar(Personagem p, ImagemPng nova, (int L, int A) tela)
+    internal static ImagemPng Posicionar(Personagem p, ImagemPng nova, (int L, int A) tela)
     {
         var principal = p.Imagens.Achar(p.Animacoes.Achar(MontagemDaBoca.CamadaDaBoca(p).Silencio)?.Imagens.FirstOrDefault());
         if (principal is null || (principal.Largura, principal.Altura) == (nova.Largura, nova.Altura) || Math.Abs((float)nova.Largura / nova.Altura - (float)tela.L / tela.A) < 0.01f && nova.Largura >= tela.L)

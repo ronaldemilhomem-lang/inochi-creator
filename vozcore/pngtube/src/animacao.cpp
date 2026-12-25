@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <numbers>
+#include <utility>
 
 namespace pngtube {
 namespace {
@@ -74,7 +75,7 @@ void Animador::receber(const vp_evento& e, std::uint64_t agora) {
     }
 }
 
-int Animador::escolher(std::size_t i, const vp_voz& voz, float dt) {
+int Animador::escolher(std::size_t i, const vp_voz& voz) {
     const auto& c = cena_->camadas[i];
     auto& v = vidas_[i];
     const bool falando = voz.falando != 0;
@@ -90,7 +91,6 @@ int Animador::escolher(std::size_t i, const vp_voz& voz, float dt) {
     if (dona >= 0) {
         const auto& trocas = cena_->expressoes[static_cast<std::size_t>(dona)].trocas;
         const auto t = std::find_if(trocas.begin(), trocas.end(), [&](const Troca& x) { return x.camada == static_cast<int>(i); });
-        v.piscando_ms = 0;
         if (falando && t->manter_boca && c.tem_boca) {
             const int s = substituta(c, boca_.visema());
             if (s >= 0) return s;
@@ -98,23 +98,7 @@ int Animador::escolher(std::size_t i, const vp_voz& voz, float dt) {
         return falando && t->fala >= 0 ? t->fala : t->silencio;
     }
 
-    const int piscada = falando ? c.piscada_falando : c.piscada;
-    if (v.piscando_ms > 0) {
-        v.piscando_ms -= dt;
-        if (v.piscando_ms > 0 && piscada >= 0) return piscada;
-        v.piscando_ms = 0;
-    } else if (c.piscada >= 0 || c.piscada_falando >= 0) {
-        v.ate_piscar_ms -= dt;
-        if (v.ate_piscar_ms <= 0) {
-            v.ate_piscar_ms = c.piscada_de_ms + acaso() * (c.piscada_ate_ms - c.piscada_de_ms);
-            // Sem imagem para piscar falando, a boca não some no meio da palavra.
-            if (piscada >= 0) {
-                const auto& s = cena_->sequencias[static_cast<std::size_t>(piscada)];
-                v.piscando_ms = std::max(80.0F, static_cast<float>(s.imagens.size()) * 1000 / s.por_segundo);
-                return piscada;
-            }
-        }
-    }
+    if (v.piscando_ms > 0) return falando ? c.piscada_falando : c.piscada;
     if (c.tem_boca) {
         const int s = substituta(c, boca_.visema());
         if (s >= 0) return s;
@@ -123,7 +107,95 @@ int Animador::escolher(std::size_t i, const vp_voz& voz, float dt) {
     return falando && c.fala >= 0 ? c.fala : c.silencio;
 }
 
-void Animador::tocar(Vida& v, int sequencia, float dt, float transicao_ms, Curva curva) {
+float Animador::duracao_da_piscada(const Camada& c, int piscada) const {
+    if (c.piscada_ms > 0) return c.piscada_ms;
+    const auto& s = cena_->sequencias[static_cast<std::size_t>(piscada)];
+    float soma = 0;
+    for (std::size_t i = 0; i < s.imagens.size(); ++i) soma += s.duracao(i);
+    return std::max(80.0F, soma);
+}
+
+void Animador::comecar_a_piscar(std::size_t i, bool falando) {
+    const auto& c = cena_->camadas[i];
+    auto& v = vidas_[i];
+    const int piscada = falando ? c.piscada_falando : c.piscada;
+    if (piscada < 0) return; // sem imagem para piscar falando, a boca não some no meio da palavra
+    v.piscadas = c.piscada_vezes - 1;
+    v.piscando_ms = duracao_da_piscada(c, piscada);
+    v.pisca_de_novo = true;
+}
+
+void Animador::olhar_as_piscadas(const vp_voz& voz, float dt) {
+    const bool falando = voz.falando != 0;
+    const bool pedida = expressoes_.pediu_piscada();
+    for (std::size_t i = 0; i < vidas_.size(); ++i) {
+        const auto& c = cena_->camadas[i];
+        auto& v = vidas_[i];
+        if (c.piscada < 0 && c.piscada_falando < 0) {
+            v.piscando_ms = 0;
+            continue;
+        }
+        if (expressoes_.dona(static_cast<int>(i)) >= 0) { // a expressão já diz como ficam os olhos
+            v.piscando_ms = 0;
+            continue;
+        }
+        const int piscada = falando ? c.piscada_falando : c.piscada;
+        if (v.piscando_ms > 0) {
+            v.piscando_ms -= dt;
+            if (piscada < 0) v.piscando_ms = 0;
+            else if (v.piscando_ms <= 0 && v.piscadas > 0) {
+                --v.piscadas;
+                v.piscando_ms += duracao_da_piscada(c, piscada);
+                v.pisca_de_novo = true;
+            }
+            v.piscando_ms = std::max(0.0F, v.piscando_ms);
+            continue;
+        }
+        if (pedida) {
+            comecar_a_piscar(i, falando);
+            continue;
+        }
+        if (!c.piscada_sozinha || (c.piscada_quando == Quando::falando && !falando) || (c.piscada_quando == Quando::calado && falando)) continue;
+        v.ate_piscar_ms -= dt;
+        if (v.ate_piscar_ms > 0) continue;
+        const float espera = c.piscada_de_ms + acaso() * (c.piscada_ate_ms - c.piscada_de_ms);
+        v.ate_piscar_ms = espera;
+        comecar_a_piscar(i, falando);
+        // Dois olhos em camadas separadas, com o mesmo ritmo, piscam juntos.
+        for (std::size_t k = 0; k < vidas_.size(); ++k) {
+            const auto& o = cena_->camadas[k];
+            if (k == i || !o.piscada_sozinha || o.piscada_de_ms != c.piscada_de_ms || o.piscada_ate_ms != c.piscada_ate_ms || o.piscada_quando != c.piscada_quando ||
+                (o.piscada < 0 && o.piscada_falando < 0) || expressoes_.dona(static_cast<int>(k)) >= 0) continue;
+            vidas_[k].ate_piscar_ms = espera + (k > i ? dt : 0);
+            if (vidas_[k].piscando_ms <= 0) comecar_a_piscar(k, falando);
+            if (k > i) vidas_[k].piscando_ms += dt; // ela ainda vai descontar este instante
+        }
+    }
+}
+
+int Animador::qual_imagem(const Sequencia& s, Vida& v) {
+    const auto n = static_cast<std::int64_t>(s.imagens.size());
+    const std::int64_t entrada = s.entrada, m = s.miolo();
+    if (v.saindo) return static_cast<int>(std::min(n - 1, n - s.saida + v.passo));
+    if (v.passo < entrada) return static_cast<int>(v.passo);
+    if (m <= 0) return static_cast<int>(std::max<std::int64_t>(0, entrada - 1));
+    const std::int64_t p = v.passo - entrada;
+    std::int64_t k = 0;
+    switch (s.modo) {
+    case Modo::continua: k = s.vezes > 0 && p >= s.vezes * m ? m - 1 : p % m; break;
+    case Modo::unica: k = std::min(p, m - 1); break;
+    case Modo::alternada: {
+        const auto ciclo = std::max<std::int64_t>(1, 2 * (m - 1));
+        k = s.vezes > 0 && p >= s.vezes * ciclo ? 0 : p % ciclo;
+        if (k >= m) k = ciclo - k;
+        break;
+    }
+    case Modo::aleatoria: k = std::clamp<std::int64_t>(v.sorteada, 0, m - 1); break;
+    }
+    return static_cast<int>(entrada + (s.inverso ? m - 1 - k : k));
+}
+
+void Animador::tocar(Vida& v, int sequencia, float dt, const Modo_de_tocar& modo) {
     if (v.cruzar_ms > 0) {
         v.cruzando_ms += dt;
         if (v.cruzando_ms >= v.cruzar_ms) {
@@ -131,57 +203,104 @@ void Animador::tocar(Vida& v, int sequencia, float dt, float transicao_ms, Curva
             v.de = -1;
         }
     }
-    const bool nova = sequencia != v.sequencia;
+    const auto qual = [&](int s) -> const Sequencia& { return cena_->sequencias[static_cast<std::size_t>(s)]; };
+    // As imagens de passagem de uma boca cabem em 60 ms, ou ela ficaria atrás da voz.
+    const auto pressa = [&](const Sequencia& s, int de, int quantas) {
+        if (!modo.boca) return 1.0F;
+        float soma = 0;
+        for (int i = de; i < de + quantas; ++i) soma += s.duracao(static_cast<std::size_t>(i));
+        return std::max(1.0F, soma / 60);
+    };
+    // Sorteia sem repetir a mesma duas vezes seguidas, a não ser que só haja uma.
+    const auto sortear = [&](const Sequencia& s) {
+        const int m = s.miolo();
+        if (s.modo != Modo::aleatoria || m <= 0 || v.saindo || v.passo < s.entrada) return;
+        const int outra = std::min(static_cast<int>(acaso() * static_cast<float>(v.sorteada < 0 ? m : m - 1)), m - 1);
+        v.sorteada = std::min(v.sorteada >= 0 && outra >= v.sorteada ? outra + 1 : outra, m - 1);
+    };
+
+    bool nova = sequencia != v.sequencia || modo.recomecar;
+    float gastar = dt;
+    if (v.saindo && sequencia == v.sequencia && !modo.recomecar) { // mudou de ideia no meio da saída
+        v.saindo = false;
+        v.passo = qual(sequencia).entrada;
+        v.no_quadro_ms = 0;
+        nova = false;
+    } else if (nova && !modo.recomecar && v.sequencia >= 0 && qual(v.sequencia).saida > 0) {
+        const auto& s = qual(v.sequencia);
+        if (!v.saindo) {
+            v.saindo = true;
+            v.passo = 0;
+            v.no_quadro_ms = 0;
+            gastar = 0;
+        }
+        v.no_quadro_ms += static_cast<double>(gastar * pressa(s, static_cast<int>(s.imagens.size()) - s.saida, s.saida));
+        for (; v.passo < s.saida; ++v.passo) {
+            const auto dura = static_cast<double>(s.duracao(s.imagens.size() - static_cast<std::size_t>(s.saida) + static_cast<std::size_t>(v.passo)));
+            if (v.no_quadro_ms < dura) break;
+            v.no_quadro_ms -= dura;
+        }
+        if (v.passo < s.saida) nova = false; // a próxima espera
+    }
     if (nova) {
         v.sequencia = sequencia;
-        v.posicao = 0;
-        v.passo = -1;
+        v.saindo = false;
+        v.passo = 0;
+        v.no_quadro_ms = 0;
+        v.sorteada = -1;
     }
     int imagem = -1;
-    if (sequencia >= 0) {
-        const auto& s = cena_->sequencias[static_cast<std::size_t>(sequencia)];
-        const auto n = static_cast<std::int64_t>(s.imagens.size());
-        if (n > 0) {
-            if (!nova) {
-                const float voz = 1 - s.voz_na_velocidade + s.voz_na_velocidade * 2 * nivel_;
-                v.posicao += static_cast<double>(dt * s.por_segundo * voz) / 1000;
+    if (v.sequencia >= 0 && !qual(v.sequencia).imagens.empty()) {
+        const auto& s = qual(v.sequencia);
+        if (nova) {
+            sortear(s);
+        } else if (!v.saindo) {
+            const float voz = 1 - s.voz_na_velocidade + s.voz_na_velocidade * 2 * nivel_;
+            v.no_quadro_ms += static_cast<double>(dt * voz * modo.velocidade * (v.passo < s.entrada ? pressa(s, 0, s.entrada) : 1));
+            for (int limite = 0; limite < 1000; ++limite) { // depois de uma pausa longa, não corre atrás
+                const auto dura = static_cast<double>(s.duracao(static_cast<std::size_t>(qual_imagem(s, v))));
+                if (v.no_quadro_ms < dura) break;
+                v.no_quadro_ms -= dura;
+                ++v.passo;
+                sortear(s);
             }
-            const auto passo = static_cast<std::int64_t>(v.posicao);
-            std::int64_t k = 0;
-            switch (s.modo) {
-            case Modo::continua: k = passo % n; break;
-            case Modo::unica: k = std::min(passo, n - 1); break;
-            case Modo::alternada: {
-                const auto ciclo = std::max<std::int64_t>(1, 2 * (n - 1));
-                k = passo % ciclo;
-                if (k >= n) k = ciclo - k;
-                break;
-            }
-            case Modo::aleatoria:
-                if (passo != v.passo) {
-                    // Nunca a mesma duas vezes seguidas, a não ser que só haja uma.
-                    const auto outra = static_cast<std::int64_t>(acaso() * static_cast<float>(v.passo < 0 ? n : n - 1));
-                    v.sorteada = static_cast<int>(v.passo >= 0 && outra >= v.sorteada ? std::min(outra + 1, n - 1) : std::min(outra, n - 1));
-                }
-                k = std::min<std::int64_t>(v.sorteada, n - 1);
-                break;
-            }
-            v.passo = passo;
-            imagem = s.imagens[static_cast<std::size_t>(k)];
         }
+        imagem = s.imagens[static_cast<std::size_t>(qual_imagem(s, v))];
+        if (pronta_ && !pronta_(imagem)) imagem = v.imagem;
     }
     if (imagem != v.imagem) {
-        if (nova && transicao_ms > 0) {
+        if (nova && modo.transicao_ms > 0) {
             // Se outra transição estava no meio, parte da imagem que mais aparecia.
             const bool no_comeco = v.cruzar_ms > 0 && v.cruzando_ms < v.cruzar_ms / 2;
             v.de = no_comeco ? v.de : v.imagem;
             v.cruzando_ms = 0;
-            v.cruzar_ms = transicao_ms;
-            v.curva = curva;
+            v.cruzar_ms = modo.transicao_ms;
+            v.curva = modo.curva;
         }
         v.imagem = imagem;
     }
     if (v.de == v.imagem) v.cruzar_ms = 0;
+}
+
+void Animador::proximas(std::vector<int>& imagens, int quantas) const {
+    imagens.clear();
+    if (!cena_) return;
+    for (const auto& v : vidas_) {
+        if (v.sequencia < 0) continue;
+        const auto& s = cena_->sequencias[static_cast<std::size_t>(v.sequencia)];
+        const int n = static_cast<int>(s.imagens.size());
+        if (n == 0) continue;
+        Vida adiante = v;
+        auto& eu = const_cast<Animador&>(*this);
+        for (int k = 0; k < std::min(quantas, n); ++k, ++adiante.passo) {
+            if (s.modo == Modo::aleatoria && adiante.passo >= s.entrada) { // qualquer uma pode vir
+                imagens.push_back(s.imagens[static_cast<std::size_t>(s.entrada + (std::max(0, v.sorteada) + k) % std::max(1, s.miolo())) % s.imagens.size()]);
+                continue;
+            }
+            imagens.push_back(s.imagens[static_cast<std::size_t>(eu.qual_imagem(s, adiante))]);
+        }
+        for (int k = 0; k < std::min(s.saida, 4); ++k) imagens.push_back(s.imagens[static_cast<std::size_t>(n - s.saida + k)]);
+    }
 }
 
 void Animador::mover(const Movimento& m, Andamento& a, const vp_voz& voz, float dt, bool saindo, std::uint32_t semente, Gesticulado& g) const {
@@ -255,8 +374,9 @@ void Animador::avancar(const vp_voz& voz, std::uint64_t agora) {
     antes_ = agora;
     if (!cena_) return;
     if (voz.ativa == 0) boca_.parar();
-    expressoes_.avancar(agora);
+    expressoes_.avancar(agora, voz);
     const float dt = pausado_ ? 0 : passou;
+    olhar_as_piscadas(voz, dt);
 
     // -50 dBFS é quase nada; -10 dBFS é voz alta. Sobe rápido e desce devagar.
     const float alvo = voz.falando != 0 ? std::clamp((voz.volume_dbfs + 50) / 40, 0.0F, 1.0F) : 0;
@@ -267,15 +387,33 @@ void Animador::avancar(const vp_voz& voz, std::uint64_t agora) {
         const auto& c = cena_->camadas[i];
         auto& v = vidas_[i];
         const bool tinha = v.dona >= 0;
-        const int s = escolher(i, voz, dt);
-        float transicao = s >= 0 ? cena_->sequencias[static_cast<std::size_t>(s)].transicao_ms : 0;
-        const Curva curva = s >= 0 ? cena_->sequencias[static_cast<std::size_t>(s)].curva : Curva::suave;
-        if (tinha != (v.dona >= 0) || (v.efeito_ms == 0 && v.efeito_dura_ms > 0)) {
-            if (v.efeito == Efeito::dissolver) transicao = v.efeito_dura_ms;
-        } else if (c.tem_boca && v.dona < 0 && v.piscando_ms <= 0 && transicao == 0) {
-            transicao = cena_->boca.transicao_ms;
+        const int dona = v.dona;
+        const int s = escolher(i, voz);
+        Modo_de_tocar modo;
+        if (s >= 0) {
+            modo.transicao_ms = cena_->sequencias[static_cast<std::size_t>(s)].transicao_ms;
+            modo.curva = cena_->sequencias[static_cast<std::size_t>(s)].curva;
         }
-        tocar(v, s, dt, transicao, curva);
+        if (v.dona >= 0) {
+            const auto volta = expressoes_.volta(v.dona);
+            modo.recomecar = v.dona == dona && volta != v.volta;
+            v.volta = volta;
+        } else if (v.piscando_ms > 0) {
+            modo.recomecar = std::exchange(v.pisca_de_novo, false);
+            if (c.piscada_ms > 0) {
+                float soma = 0;
+                const auto& p = cena_->sequencias[static_cast<std::size_t>(s)];
+                for (std::size_t k = 0; k < p.imagens.size(); ++k) soma += p.duracao(k);
+                modo.velocidade = std::max(0.01F, soma / c.piscada_ms);
+            }
+        }
+        modo.boca = c.tem_boca && v.dona < 0 && dona < 0 && v.piscando_ms <= 0;
+        if (tinha != (v.dona >= 0) || (v.efeito_ms == 0 && v.efeito_dura_ms > 0)) {
+            if (v.efeito == Efeito::dissolver) modo.transicao_ms = v.efeito_dura_ms;
+        } else if (modo.boca && modo.transicao_ms == 0) {
+            modo.transicao_ms = cena_->boca.transicao_ms;
+        }
+        tocar(v, s, dt, modo);
 
         v.proprio = {};
         for (std::size_t k = 0; k < c.movimentos.size(); ++k)

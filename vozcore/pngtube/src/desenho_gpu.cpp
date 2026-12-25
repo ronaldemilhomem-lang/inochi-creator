@@ -254,10 +254,14 @@ private:
 
     // Manda à placa as imagens que ainda não estão lá e solta a cópia da memória.
     bool enviar(const Quadro& quadro, const Figuras& figuras) {
-        std::erase_if(texturas_, [](const auto& par) { return par.second.dona.expired(); });
+        std::erase_if(texturas_, [](const auto& par) {
+            const auto dona = par.second.dona.lock();
+            return !dona || !dona->esta(Figura::pronta); // solta para dar lugar a outra
+        });
         const auto uma = [&](int i) {
             if (i < 0 || !figuras[static_cast<std::size_t>(i)]) return true;
             const auto& f = figuras[static_cast<std::size_t>(i)];
+            if (!f->esta(Figura::pronta)) return true; // ainda está sendo lida
             if (texturas_.contains(f.get())) return true;
             if (f->pontos.p.empty() && preparar(*f) != Falha::nenhuma) return true; // o arquivo sumiu: fica sem ela
             Guardada g;

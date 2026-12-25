@@ -11,25 +11,31 @@ public sealed class EdicaoDoPersonagem : IDisposable
     private readonly Personagem _comeco;
 
     /// <param name="personagem">Nulo começa um novo.</param>
-    public EdicaoDoPersonagem(Oficina emUso, Personagem? personagem)
+    /// <param name="recuperado">Continua uma edição que não chegou a ser salva.</param>
+    public EdicaoDoPersonagem(Oficina emUso, Personagem? personagem, Rascunho? recuperado = null)
     {
         _emUso = emUso;
-        Novo = personagem is null;
-        _comeco = personagem ?? Personagem.Novo("Meu personagem");
+        Novo = recuperado?.Novo ?? personagem is null;
+        Recuperado = recuperado is not null;
+        _comeco = recuperado?.Personagem ?? personagem ?? Personagem.Novo("Meu personagem");
         _arquivosDeAntes = emUso.Estante.ArquivosDe(_comeco.Id);
         Boca = new MontagemDaBoca(emUso.Estante, _comeco);
-        Oficina = emUso.Rascunho(_comeco);
+        Oficina = emUso.Rascunho(_comeco, true);
     }
 
     public bool Novo { get; }
+    public bool Recuperado { get; }
     public bool Salvo { get; private set; }
     public Oficina Oficina { get; }
     public MontagemDaBoca Boca { get; private set; }
     public Personagem Atual => Oficina.Atual!;
-    public bool Mudou => Boca.Mudou || !ReferenceEquals(Atual, _comeco);
+    public bool Mudou => Recuperado || Boca.Mudou || !ReferenceEquals(Atual, _comeco);
 
     /// <summary>Em um personagem de partes, outra camada passa a ser a da boca.</summary>
     public void TrocarCamada(string id) => Boca = new MontagemDaBoca(Oficina.Estante, Atual, id);
+
+    /// <summary>Desfazer e refazer mudam as imagens por baixo da montagem: ela recomeça do que há agora.</summary>
+    public void RefazerBoca() => Boca = new MontagemDaBoca(Oficina.Estante, Atual, Atual.Camadas.Achar(Boca.Camada)?.Id);
 
     /// <summary>Leva para a prévia as posições que já servem.</summary>
     public void AplicarBoca() => Oficina.Mudar(Boca.Aplicar);
@@ -42,9 +48,24 @@ public sealed class EdicaoDoPersonagem : IDisposable
         Salvo = true;
     }
 
+    /// <summary>Grava e continua editando.</summary>
+    public void Guardar(string nome)
+    {
+        Salvar(nome);
+        Oficina.EsquecerRascunho();
+        _guardado = Atual;
+        RefazerBoca();
+    }
+
+    private Personagem? _guardado;
+    /// <summary>Há mudanças depois da última vez em que foi salvo.</summary>
+    public bool PorSalvar => _guardado is { } g ? Boca.Mudou || !ReferenceEquals(Atual, g) : Mudou;
+
     public void Dispose()
     {
         Oficina.Dispose();
-        if (!Salvo) _emUso.Estante.Descartar(_comeco.Id, _arquivosDeAntes);
+        // As imagens de uma edição recuperada que o personagem salvo não usa saem quando ele for aberto.
+        if (!Salvo && !Recuperado) _emUso.Estante.Descartar(_comeco.Id, _arquivosDeAntes);
+        else _emUso.Estante.EsquecerRascunho(_comeco.Id);
     }
 }

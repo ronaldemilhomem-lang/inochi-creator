@@ -98,6 +98,17 @@ vp_status vp_ativar_expressao(vp_modulo* modulo, uint32_t expressao) { FAZER(ati
 vp_status vp_cancelar_expressao(vp_modulo* modulo, int32_t expressao) { FAZER(cancelar(expressao)); }
 vp_status vp_segurar_expressao(vp_modulo* modulo, int32_t expressao) { FAZER(segurar(expressao)); }
 
+vp_status vp_apertar_tecla(vp_modulo* modulo, uint32_t tecla) { FAZER(apertar(tecla)); }
+vp_status vp_piscar(vp_modulo* modulo) { FAZER(piscar()); }
+
+vp_status vp_ler_expressoes(vp_modulo* modulo, uint32_t* marcas, uint32_t* quantidade) {
+    if (modulo == nullptr || quantidade == nullptr || (marcas == nullptr && *quantidade != 0)) return VP_ARGUMENTO_INVALIDO;
+    return proteger([&] {
+        *quantidade = modulo->modulo.ler_expressoes({marcas, *quantidade});
+        return VP_OK;
+    });
+}
+
 vp_status vp_pedir_previa(vp_modulo* modulo, uint32_t largura, uint32_t altura) {
     if (largura > 4096 || altura > 4096) return VP_ARGUMENTO_INVALIDO;
     FAZER(pedir_previa(largura, altura));

@@ -23,7 +23,7 @@ extern "C" {
 #endif
 
 /* Aumenta sempre que uma função ou estrutura existente muda. */
-#define VP_VERSAO_ABI 2
+#define VP_VERSAO_ABI 3
 
 typedef struct vp_modulo vp_modulo;
 
@@ -132,7 +132,7 @@ typedef struct vp_carga {
     uint32_t falhas;     /* as que não abriram; o resto do personagem funciona */
     uint32_t primeira_falha; /* posição na lista de imagens */
     uint32_t motivo;     /* vp_status da primeira falha */
-    uint32_t reservado;
+    uint32_t adiadas;    /* passam do limite de memória: são lidas pouco antes de aparecer */
     uint64_t bytes;      /* memória das imagens em uso */
 } vp_carga;
 
@@ -168,6 +168,16 @@ VP_API vp_status vp_cancelar_expressao(vp_modulo* modulo, int32_t expressao); /*
  * contar a duração. Serve para a pessoa ver com calma enquanto monta o personagem. */
 VP_API vp_status vp_segurar_expressao(vp_modulo* modulo, int32_t expressao);
 
+/* Avisa que uma tecla foi apertada, com o número usado nas condições do JSON. */
+VP_API vp_status vp_apertar_tecla(vp_modulo* modulo, uint32_t tecla);
+/* Pisca uma vez, mesmo onde a piscada automática está desligada. */
+VP_API vp_status vp_piscar(vp_modulo* modulo);
+
+/* O andamento das expressões, na ordem do JSON. Em cada marca: bit 0, está valendo; bit 1, a
+ * condição de começar vale; bit 2, a de terminar vale; bits 8 a 15, quantas esperam na fila.
+ * `quantidade` entra com o espaço em `marcas` e sai com quantas expressões há. */
+VP_API vp_status vp_ler_expressoes(vp_modulo* modulo, uint32_t* marcas, uint32_t* quantidade);
+
 /* --- Prévia --- */
 
 /* Pede uma cópia do que é desenhado, deste tamanho. Zero para de copiar. */
@@ -196,6 +206,7 @@ typedef struct vp_estado {
     uint64_t sem_confianca; /* palavras de comandos ouvidas com pouca confiança */
     uint64_t cedo_demais;   /* repetidas antes do intervalo mínimo */
     uint64_t no_meio;       /* no meio da fala, para um comando que só vale sozinho */
+    uint64_t sem_condicao;  /* palavra certa, mas a condição do comando não valia */
     uint64_t trocas_da_boca;
     char placa[128];        /* o que desenha, em UTF-8 */
 } vp_estado;

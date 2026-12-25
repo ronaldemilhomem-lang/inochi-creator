@@ -11,7 +11,12 @@ namespace VozCore.PngTube;
 public sealed record Recusada(string Arquivo, string Motivo);
 
 /// <summary>Um personagem guardado, sem as imagens.</summary>
-public sealed record Resumo(string Id, string Nome, int Imagens, DateTime Mudou);
+/// <param name="Miniatura">O arquivo da imagem que o representa; nulo se não há.</param>
+public sealed record Resumo(string Id, string Nome, int Imagens, DateTime Mudou, string Descricao = "", string? Miniatura = null);
+
+/// <summary>Uma edição que não chegou a ser salva.</summary>
+/// <param name="Novo">O personagem ainda não existia.</param>
+public sealed record Rascunho(Personagem Personagem, DateTime Quando, bool Novo);
 
 /// <summary>
 /// Os personagens no disco: uma pasta para cada um, com <c>personagem.json</c> e as imagens
@@ -22,6 +27,9 @@ public sealed class Estante(string pasta)
 {
     public const string Extensao = ".vozpng";
     private const string ArquivoDoPersonagem = "personagem.json";
+    private const string ArquivoDoRascunho = "rascunho.json";
+    // Como o personagem estava antes de a versão nova gravar por cima.
+    private const string CopiaDoFormatoAntigo = "personagem.formato1.json";
     private const long MaiorArquivo = 64L << 20;      // o mesmo limite do módulo em C++
     private const long MaiorPersonagem = 1024L << 20; // com todas as imagens
     private const long MaiorProjeto = 16L << 20;
@@ -53,7 +61,8 @@ public sealed class Estante(string pasta)
             if (!Personagem.IdValido(id)) continue;
             // Um personagem estragado aparece na lista, para a pessoa poder tentar abrir ou apagar.
             var p = Ler(arquivo) ?? Ler(arquivo + ".anterior");
-            saida.Add(new Resumo(id, p?.Nome is { Length: > 0 } nome ? nome : "Personagem danificado", p is null || p.Imagens.IsDefault ? 0 : p.Imagens.Length, File.GetLastWriteTime(arquivo)));
+            saida.Add(new Resumo(id, p?.Nome is { Length: > 0 } nome ? nome : "Personagem danificado", p is null || p.Imagens.IsDefault ? 0 : p.Imagens.Length, File.GetLastWriteTime(arquivo),
+                p?.Descricao ?? "", p?.Corrigido() is { } bom && bom.Rosto() is { } rosto ? CaminhoDe(id, rosto) : null));
         }
         return [.. saida.OrderBy(r => r.Nome, StringComparer.CurrentCultureIgnoreCase)];
     }
@@ -94,12 +103,79 @@ public sealed class Estante(string pasta)
                 JsonSerializer.Serialize(f, p, Opcoes);
                 f.Flush(flushToDisk: true);
             }
+            GuardarFormatoAntigo(p.Id, arquivo);
             if (File.Exists(arquivo)) File.Move(arquivo, arquivo + ".anterior", true);
             File.Move(arquivo + ".novo", arquivo, true);
         }
         catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
         {
             throw new ErroDoPngTubeException("Não consegui salvar o personagem: a pasta está cheia ou sem permissão para gravar.", erro);
+        }
+    }
+
+    private readonly HashSet<string> _conferidos = [];
+
+    // Uma vez só: o original de um personagem antigo fica ao lado, com as imagens que ele usa.
+    private void GuardarFormatoAntigo(string id, string arquivo)
+    {
+        lock (_conferidos) if (!_conferidos.Add(id)) return;
+        var copia = Path.Combine(PastaDe(id), CopiaDoFormatoAntigo);
+        if (!File.Exists(copia) && Ler(arquivo) is { Formato: < Personagem.FormatoAtual }) File.Copy(arquivo, copia);
+    }
+
+    // --- O que ainda não foi salvo ---
+
+    /// <summary>Guarda a edição em andamento, sem tocar no personagem salvo.</summary>
+    internal void SalvarRascunho(Personagem p)
+    {
+        var arquivo = Path.Combine(PastaDe(p.Id), ArquivoDoRascunho);
+        try
+        {
+            Directory.CreateDirectory(PastaDe(p.Id));
+            using (var f = new FileStream(arquivo + ".novo", FileMode.Create, FileAccess.Write))
+            {
+                JsonSerializer.Serialize(f, p, Opcoes);
+                f.Flush(flushToDisk: true);
+            }
+            File.Move(arquivo + ".novo", arquivo, true);
+        }
+        catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
+        {
+            // Só perde a recuperação; salvar o personagem avisa do problema.
+        }
+    }
+
+    /// <summary>
+    /// As edições que não chegaram a ser salvas, da mais nova para a mais velha: o programa
+    /// fechou no meio. Um rascunho mais velho que o personagem salvo já não interessa.
+    /// </summary>
+    public IReadOnlyList<Rascunho> Rascunhos()
+    {
+        if (!Directory.Exists(Pasta)) return [];
+        var saida = new List<Rascunho>();
+        foreach (var arquivo in Directory.EnumerateDirectories(Pasta).Select(d => Path.Combine(d, ArquivoDoRascunho)).Where(File.Exists))
+        {
+            var id = Path.GetFileName(Path.GetDirectoryName(arquivo))!;
+            var salvo = Path.Combine(Path.GetDirectoryName(arquivo)!, ArquivoDoPersonagem);
+            var (quando, novo) = (File.GetLastWriteTime(arquivo), !File.Exists(salvo));
+            if (!Personagem.IdValido(id) || (!novo && File.GetLastWriteTime(salvo) > quando) || Ler(arquivo) is not { } p || p.Formato > Personagem.FormatoAtual) continue;
+            saida.Add(new(p.Corrigido() with { Id = id }, quando, novo));
+        }
+        return [.. saida.OrderByDescending(r => r.Quando)];
+    }
+
+    /// <summary>Joga fora a edição em andamento. Um personagem que nunca foi salvo sai inteiro.</summary>
+    public void EsquecerRascunho(string id)
+    {
+        try
+        {
+            File.Delete(Path.Combine(PastaDe(id), ArquivoDoRascunho));
+            var arquivo = Path.Combine(PastaDe(id), ArquivoDoPersonagem);
+            if (Existe(id) && !File.Exists(arquivo) && !File.Exists(arquivo + ".anterior")) Excluir(id);
+        }
+        catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
+        {
+            // Fica para a próxima vez.
         }
     }
 
@@ -194,6 +270,7 @@ public sealed class Estante(string pasta)
     {
         try
         {
+            File.Delete(Path.Combine(PastaDe(id), ArquivoDoRascunho));
             var novo = !File.Exists(Path.Combine(PastaDe(id), ArquivoDoPersonagem)) && !File.Exists(Path.Combine(PastaDe(id), ArquivoDoPersonagem + ".anterior"));
             foreach (var arquivo in ArquivosDe(id).Except(antes)) File.Delete(Path.Combine(PastaDasImagens(id), arquivo));
             if (novo && antes.Count == 0) Excluir(id);
@@ -209,8 +286,8 @@ public sealed class Estante(string pasta)
     {
         var pastaDasImagens = PastaDasImagens(p.Id);
         if (!Directory.Exists(pastaDasImagens)) return;
-        var anterior = Ler(Path.Combine(PastaDe(p.Id), ArquivoDoPersonagem + ".anterior"));
-        var usadas = p.Imagens.Concat(anterior is { Imagens.IsDefault: false } ? anterior.Imagens : []).Select(i => i.Arquivo).ToHashSet();
+        var outros = new[] { ArquivoDoPersonagem + ".anterior", ArquivoDoRascunho, CopiaDoFormatoAntigo }.Select(a => Ler(Path.Combine(PastaDe(p.Id), a)));
+        var usadas = outros.Where(o => o is { Imagens.IsDefault: false }).SelectMany(o => o!.Imagens).Concat(p.Imagens).Select(i => i.Arquivo).ToHashSet();
         foreach (var arquivo in Directory.EnumerateFiles(pastaDasImagens).Where(a => !usadas.Contains(Path.GetFileName(a))))
         {
             try

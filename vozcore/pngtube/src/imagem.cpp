@@ -5,7 +5,7 @@
 #include <cmath>
 #include <filesystem>
 #include <fstream>
-#include <new>
+#include <exception>
 
 namespace pngtube {
 namespace {
@@ -214,6 +214,27 @@ Falha preparar(Figura& saida) {
                            .depois(Matriz::mover(static_cast<float>(x0), static_cast<float>(y0))).depois(Matriz::escalar(ex, ey));
         return Falha::nenhuma;
     });
+}
+
+Falha Figura::ler() {
+    Falha f = Falha::sem_memoria;
+    try {
+        f = preparar(*this);
+    } catch (const std::exception&) {
+        pontos = {};
+    }
+    ocupa_ = f == Falha::nenhuma ? static_cast<std::size_t>(largura) * static_cast<std::size_t>(altura) * 4 : 0;
+    estado.store(f == Falha::nenhuma ? pronta : falhou, std::memory_order_release);
+    return f;
+}
+
+void Figura::soltar() noexcept {
+    int e = pronta;
+    if (!estado.compare_exchange_strong(e, lendo, std::memory_order_acquire)) return;
+    pontos = {};
+    trechos = {};
+    ocupa_ = 0;
+    estado.store(ausente, std::memory_order_release);
 }
 
 } // namespace pngtube

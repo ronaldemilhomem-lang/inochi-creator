@@ -54,6 +54,12 @@ std::string lista(std::size_t n, F&& um) {
     return s + "]";
 }
 
+std::string condicao(std::size_t expressoes, int fundo = 0) {
+    if (ate(4) == 0) return valor();
+    return objeto({"negar", "a", "b", "opcao", "memoria"}, "\"tipo\":" + std::to_string(static_cast<int>(ate(ate(30) == 0 ? 20 : expressoes > 0 ? 14 : 11))) + ",\"numero\":" + std::to_string(ate(expressoes > 0 ? expressoes : 4)) +
+                  ",\"filhas\":" + lista(ate(ate(50) == 0 ? 8 : fundo > 1 ? 1 : 3), [&](std::size_t) { return condicao(expressoes, fundo + 1); }));
+}
+
 std::string personagem(const std::vector<std::string>& arquivos) {
     const std::size_t sequencias = 1 + ate(4), camadas = 1 + ate(6), expressoes = ate(4);
     const auto movimentos = [&](bool com_camada) {
@@ -66,21 +72,21 @@ std::string personagem(const std::vector<std::string>& arquivos) {
         return objeto({"alinharX", "alinharY", "x", "y", "escala", "rotacao", "espelhar", "tirarCor", "tolerancia"}, "\"arquivo\":\"" + arquivos[i] + "\",\"largura\":" + std::to_string(1 + ate(80)) + ",\"altura\":" + std::to_string(1 + ate(80)));
     });
     j += ",\"sequencias\":" + lista(sequencias, [&](std::size_t) {
-        return objeto({"porSegundo", "modo", "vozNaVelocidade", "transicao", "curva"}, "\"imagens\":" + lista(ate(5), [&](std::size_t) { return std::to_string(ate(arquivos.size())); }));
+        return objeto({"porSegundo", "modo", "vozNaVelocidade", "transicao", "curva", "duracoes", "vezes", "inverso", "entrada", "saida"}, (ate(3) == 0 ? "\"duracoes\":[1,0,-5,1e9]," : std::string()) + "\"imagens\":" + lista(ate(ate(8) == 0 ? 40 : 5), [&](std::size_t) { return std::to_string(ate(arquivos.size())); }));
     });
     j += ",\"camadas\":" + lista(camadas, [&](std::size_t i) {
         const auto outra = [&] { return ate(3) == 0 && i > 0 ? std::to_string(ate(i)) : std::string("-1"); };
-        return objeto({"visivel", "opacidade", "x", "y", "escala", "rotacao", "origemX", "origemY", "vinculoForca", "vinculoAtraso", "piscadaDe", "piscadaAte"},
+        return objeto({"visivel", "opacidade", "x", "y", "escala", "rotacao", "origemX", "origemY", "vinculoForca", "vinculoAtraso", "piscadaDe", "piscadaAte", "piscadaSozinha", "piscadaVezes", "piscadaMs", "piscadaQuando"},
                       "\"pai\":" + (ate(40) == 0 ? qual(camadas) : outra()) + ",\"mascara\":" + outra() + ",\"vinculo\":" + outra() + ",\"silencio\":" + qual(sequencias) + ",\"fala\":" + qual(sequencias) +
                           ",\"piscada\":" + qual(sequencias) + ",\"piscadaFalando\":" + qual(sequencias) + ",\"boca\":" + lista(ate(16), [&](std::size_t) { return qual(sequencias); }) + ",\"movimentos\":" + movimentos(false));
     });
     j += ",\"expressoes\":" + lista(expressoes, [&](std::size_t) {
-        return objeto({"prioridade", "duracao", "entradaMs", "saidaMs", "entrada", "saida", "cor", "corForca"},
-                      "\"trocas\":" + lista(ate(3), [&](std::size_t) { return "{\"camada\":" + std::to_string(ate(camadas)) + ",\"silencio\":" + qual(sequencias) + ",\"fala\":" + qual(sequencias) + "}"; }) + ",\"movimentos\":" + movimentos(true));
+        return objeto({"prioridade", "duracao", "entradaMs", "saidaMs", "entrada", "saida", "cor", "corForca", "seJa", "enquantoValer", "intervalo"},
+                      "\"comecar\":" + condicao(expressoes) + ",\"terminar\":" + condicao(expressoes) + ",\"trocas\":" + lista(ate(3), [&](std::size_t) { return "{\"camada\":" + std::to_string(ate(camadas)) + ",\"silencio\":" + qual(sequencias) + ",\"fala\":" + qual(sequencias) + "}"; }) + ",\"movimentos\":" + movimentos(true));
     });
     j += ",\"comandos\":" + lista(ate(4), [&](std::size_t) {
-        return objeto({"gatilho", "janela", "confianca", "sozinha", "limite", "acima", "durante", "intervalo", "acao"},
-                      "\"palavras\":" + lista(1 + ate(3), [&](std::size_t) { return std::to_string(ate(4)); }) + ",\"expressoes\":" + lista(expressoes > 0 ? ate(3) : 0, [&](std::size_t) { return std::to_string(ate(expressoes)); }));
+        return objeto({"gatilho", "janela", "confianca", "sozinha", "limite", "acima", "durante", "intervalo", "acao", "duracao", "prioridade"},
+                      "\"condicao\":" + condicao(expressoes) + ",\"palavras\":" + lista(1 + ate(3), [&](std::size_t) { return std::to_string(ate(4)); }) + ",\"expressoes\":" + lista(expressoes > 0 ? ate(3) : 0, [&](std::size_t) { return std::to_string(ate(expressoes)); }));
     });
     j += ",\"boca\":" + objeto({"fonemas", "confianca", "volumeMinimo", "estabilidade", "duracaoMinima", "transicao"}, R"("sons":[{"som":"a","visema":1},{"som":"m","visema":7}])");
     return j + "}";
@@ -127,8 +133,12 @@ void personagens_estragados(int rodadas, const teste::Pasta& pasta) {
             vp_executar_comando(m, static_cast<std::uint32_t>(ate(6)));
             vp_segurar_expressao(m, static_cast<std::int32_t>(ate(8)) - 2);
             vp_ativar_expressao(m, static_cast<std::uint32_t>(ate(6)));
+            vp_apertar_tecla(m, static_cast<std::uint32_t>(ate(4)));
+            if (ate(6) == 0) vp_piscar(m);
             if (ate(4) == 0) vp_cancelar_expressao(m, static_cast<std::int32_t>(ate(6)) - 1);
             CONFERIR(vp_avancar(m, static_cast<std::uint32_t>(ate(20) == 0 ? sorte() : ate(120))) == VP_OK);
+            std::uint32_t marcas[2], quantas = 2;
+            CONFERIR(vp_ler_expressoes(m, marcas, &quantas) == VP_OK);
             std::uint32_t w = 0, h = 0;
             std::uint64_t n = 0;
             vp_ler_previa(m, previa.data(), static_cast<std::uint32_t>(previa.size()), &w, &h, &n);

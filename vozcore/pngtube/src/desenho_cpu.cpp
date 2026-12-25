@@ -237,6 +237,7 @@ private:
     Figura* achar(const Figuras& figuras, int i) {
         if (i < 0 || !figuras[static_cast<std::size_t>(i)]) return nullptr;
         Figura* f = figuras[static_cast<std::size_t>(i)].get();
+        if (!f->esta(Figura::pronta)) return nullptr; // ainda está sendo lida
         if (f->pontos.p.empty() && preparar(*f) != Falha::nenhuma) return nullptr; // vieram da placa
         bytes_ += f->bytes();
         return f;

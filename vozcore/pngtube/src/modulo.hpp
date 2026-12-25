@@ -43,6 +43,9 @@ public:
     void ativar(std::uint32_t expressao);
     void segurar(std::int32_t expressao);
     void cancelar(std::int32_t expressao);
+    void apertar(std::uint32_t tecla);
+    void piscar();
+    std::uint32_t ler_expressoes(std::span<std::uint32_t> marcas) const; // quantas há
     void pedir_previa(std::uint32_t largura, std::uint32_t altura);
     void definir_saida(std::string nome); // vazio desliga
     vp_saida saida() const;
@@ -55,19 +58,21 @@ private:
     };
 
     struct Pedido {
-        enum { executar, ativar, cancelar, segurar, pausar } tipo;
+        enum { executar, ativar, cancelar, segurar, pausar, tecla, piscar } tipo;
         std::int32_t valor;
     };
     // Um personagem com as imagens dele, pronto para trocar de uma vez.
     struct Palco {
         std::shared_ptr<const Cena> cena;
         Figuras figuras;
+        std::vector<std::shared_ptr<Figura>> adiadas;
     };
 
     void rodar();
     void passo(std::uint64_t agora_ms);
     void atender(std::uint64_t agora_ms);
     void desenhar();
+    void buscar_imagens();
     bool garantir_desenhista();
     vp_status montar(std::shared_ptr<const Cena> cena, vp_carga& carga);
     void tamanho(const Cena& cena, int& largura, int& altura) const;
@@ -83,6 +88,9 @@ private:
     Voz voz_;
     Animador animador_;
     Palco palco_;
+    std::uint64_t instante_ = 0;
+    std::vector<int> proximas_;
+    std::vector<std::uint32_t> marcas_;
     vp_desenho usando_{};
     std::unique_ptr<Desenhista> desenhista_;
     Quadro ultimo_;
@@ -101,6 +109,7 @@ private:
     vp_voz copia_;
     vp_estado copia_do_estado_{};
     vp_saida copia_da_saida_{};
+    std::vector<std::uint32_t> copia_das_marcas_;
     std::optional<std::string> nova_saida_;
     std::optional<Palco> novo_palco_;
     vp_desenho desenho_{0, 0, 30, VP_MODO_AUTOMATICO, 128};
@@ -114,6 +123,7 @@ private:
     std::shared_ptr<const Cena> cena_;
     Acervo acervo_{128U << 20U};
 
+    Carregador carregador_;
     std::atomic<bool> parar_{false};
     std::thread thread_;
 };

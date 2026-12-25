@@ -7,8 +7,9 @@ namespace VozCore.PngTube;
 internal static class Cena
 {
     /// <param name="numeroDaPalavra">O número que <see cref="ModuloVisual"/> dá a cada texto.</param>
+    /// <param name="perfil">O perfil de voz em uso; nulo não confere.</param>
     /// <param name="comandos">Quais comandos entraram, na ordem do módulo.</param>
-    public static byte[] Montar(Personagem p, string pastaDasImagens, Func<string, uint> numeroDaPalavra, out List<string> comandos)
+    public static byte[] Montar(Personagem p, string pastaDasImagens, Func<string, uint> numeroDaPalavra, out List<string> comandos, string? perfil = null)
     {
         var imagens = Posicoes(p.Imagens);
         var animacoes = Posicoes(p.Animacoes);
@@ -46,11 +47,22 @@ internal static class Cena
         foreach (var a in p.Animacoes)
         {
             j.WriteStartObject();
-            Lista(j, "imagens", a.Imagens.Select(i => Onde(imagens, i)));
+            var s = Tocada.De(p, a);
+            Lista(j, "imagens", s.Quadros.Select(q => Onde(imagens, q.Imagem)));
+            if (s.Quadros.Any(q => q.Ms != 1000 / a.PorSegundo))
+            {
+                j.WriteStartArray("duracoes");
+                foreach (var q in s.Quadros) j.WriteNumberValue(q.Ms);
+                j.WriteEndArray();
+            }
+            j.WriteNumber("entrada", s.Entrada);
+            j.WriteNumber("saida", s.Saida);
+            j.WriteNumber("vezes", a.Vezes);
+            j.WriteBoolean("inverso", a.Inverso);
             j.WriteNumber("porSegundo", a.PorSegundo);
             j.WriteNumber("modo", (int)a.Repeticao);
             j.WriteNumber("vozNaVelocidade", a.VozNaVelocidade);
-            j.WriteNumber("transicao", a.TransicaoMs);
+            j.WriteNumber("transicao", a.Suavizacao == Suavizacao.Instantanea ? -1 : a.TransicaoMs);
             j.WriteNumber("curva", (int)a.Curva);
             j.WriteEndObject();
         }
@@ -79,6 +91,10 @@ internal static class Cena
             j.WriteNumber("piscadaFalando", Onde(animacoes, c.PiscadaFalando));
             j.WriteNumber("piscadaDe", c.PiscadaDeMs);
             j.WriteNumber("piscadaAte", c.PiscadaAteMs);
+            j.WriteBoolean("piscadaSozinha", c.PiscadaLigada);
+            j.WriteNumber("piscadaVezes", c.PiscadaVezes);
+            j.WriteNumber("piscadaMs", c.PiscadaDuracaoMs);
+            j.WriteNumber("piscadaQuando", (int)c.PiscadaQuando);
             if (c.Boca.Count > 0) Lista(j, "boca", Enum.GetValues<Visema>().Select(v => Onde(animacoes, c.Boca.GetValueOrDefault(v))));
             j.WriteStartArray("movimentos");
             foreach (var m in c.Movimentos) Movimento(j, m);
@@ -92,7 +108,12 @@ internal static class Cena
         {
             j.WriteStartObject();
             j.WriteNumber("prioridade", e.Prioridade);
-            j.WriteNumber("duracao", e.DuracaoMs);
+            j.WriteNumber("duracao", e.DuracaoPelaAnimacao ? Tocada.TempoDe(p, e) : e.DuracaoMs);
+            j.WriteNumber("seJa", (int)e.SeJa);
+            j.WriteBoolean("enquantoValer", e.EnquantoValer && e.Comecar is not null);
+            j.WriteNumber("intervalo", e.IntervaloMs);
+            if (e.Comecar is { } comecar) Condicao(j, "comecar", comecar, expressoes, numeroDaPalavra);
+            if (e.Terminar is { } terminar) Condicao(j, "terminar", terminar, expressoes, numeroDaPalavra);
             j.WriteNumber("entradaMs", e.EntradaMs);
             j.WriteNumber("saidaMs", e.SaidaMs);
             j.WriteNumber("entrada", (int)e.Entrada);
@@ -123,6 +144,7 @@ internal static class Cena
         {
             // Um comando pela metade, ainda sendo montado, não faz nada.
             if (!c.Ligado || (c.Gatilho == Gatilho.Palavra && c.Palavras.Length == 0)) continue;
+            if (c.Perfil.Length > 0 && perfil is not null && !string.Equals(c.Perfil, perfil, StringComparison.CurrentCultureIgnoreCase)) continue;
             comandos.Add(c.Id);
             j.WriteStartObject();
             j.WriteNumber("gatilho", (int)c.Gatilho);
@@ -135,6 +157,23 @@ internal static class Cena
             j.WriteNumber("durante", c.DuranteMs);
             j.WriteNumber("intervalo", c.IntervaloMs);
             j.WriteNumber("acao", (int)c.Acao);
+            Lista(j, "expressoes", c.Expressoes.Select(e => expressoes[e]));
+            if (c.Condicao is { } condicao) Condicao(j, "condicao", condicao, expressoes, numeroDaPalavra);
+            if (c.DuracaoMs is { } duracao) j.WriteNumber("duracao", duracao);
+            if (c.Prioridade is { } prioridade) j.WriteNumber("prioridade", prioridade);
+            j.WriteEndObject();
+        }
+        // As palavras de encerrar, depois de todos: quem executa um comando à mão usa a posição dele.
+        var valendo = comandos.ToHashSet();
+        foreach (var c in p.Comandos.Where(c => c.Encerrar.Length > 0 && !c.Expressoes.IsEmpty && valendo.Contains(c.Id)))
+        {
+            comandos.Add(c.Id);
+            j.WriteStartObject();
+            Lista(j, "palavras", [(int)numeroDaPalavra(c.Encerrar)]);
+            j.WriteNumber("confianca", c.Confianca);
+            j.WriteBoolean("sozinha", c.SoSozinha);
+            j.WriteNumber("intervalo", 0);
+            j.WriteNumber("acao", (int)AcaoDoComando.Cancelar);
             Lista(j, "expressoes", c.Expressoes.Select(e => expressoes[e]));
             j.WriteEndObject();
         }
@@ -177,6 +216,32 @@ internal static class Cena
         j.WriteNumber("vozNaAmplitude", m.VozNaAmplitude);
         j.WriteNumber("vozNaVelocidade", m.VozNaVelocidade);
         j.WriteNumber("curva", (int)m.Curva);
+        j.WriteEndObject();
+    }
+
+    private static void Condicao(Utf8JsonWriter j, string? nome, Condicao c, Dictionary<string, int> expressoes, Func<string, uint> numeroDaPalavra)
+    {
+        if (nome is null) j.WriteStartObject();
+        else j.WriteStartObject(nome);
+        // A que falta escolher algo nunca acontece; nem ao contrário, para não disparar sem querer.
+        var incompleta = c.Incompleta;
+        j.WriteNumber("tipo", (int)(incompleta ? TipoDeCondicao.Manual : c.Tipo));
+        j.WriteBoolean("negar", c.Negar && !incompleta);
+        j.WriteNumber("a", c.Tipo switch { TipoDeCondicao.Volume => c.VolumeDb, TipoDeCondicao.Palavra => c.Confianca, _ => c.Ms });
+        j.WriteNumber("b", c.Tipo == TipoDeCondicao.Volume ? c.Ms : c.AteMs);
+        j.WriteBoolean("opcao", c.Tipo == TipoDeCondicao.Volume ? c.Acima : c.SoSozinha);
+        j.WriteNumber("memoria", c.MemoriaMs);
+        j.WriteNumber("numero", c.Tipo switch
+        {
+            TipoDeCondicao.Vogal => (int)c.Vogal,
+            TipoDeCondicao.Palavra when !incompleta => (int)numeroDaPalavra(c.Palavra),
+            TipoDeCondicao.Tecla => c.Tecla,
+            TipoDeCondicao.Comecou or TipoDeCondicao.Terminou or TipoDeCondicao.Valendo when !incompleta => expressoes[c.Expressao!],
+            _ => -1,
+        });
+        j.WriteStartArray("filhas");
+        foreach (var f in c.Filhas) Condicao(j, null, f, expressoes, numeroDaPalavra);
+        j.WriteEndArray();
         j.WriteEndObject();
     }
 

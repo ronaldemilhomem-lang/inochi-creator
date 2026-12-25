@@ -50,7 +50,7 @@ target_link_libraries(pngtube PRIVATE nucleo)
 
 # --- Testes ---
 enable_testing()
-add_executable(testes_pngtube testes/testes.cpp testes/testes_animacao.cpp testes/testes_desenho.cpp testes/testes_imagem.cpp
+add_executable(testes_pngtube testes/testes.cpp testes/testes_animacao.cpp testes/testes_condicoes.cpp testes/testes_desenho.cpp testes/testes_imagem.cpp
   testes/testes_saida.cpp testes/testes_voz.cpp src/api.cpp)
 target_include_directories(testes_pngtube PRIVATE "${MOTOR}/testes") # conferir.hpp
 target_link_libraries(testes_pngtube PRIVATE nucleo)
