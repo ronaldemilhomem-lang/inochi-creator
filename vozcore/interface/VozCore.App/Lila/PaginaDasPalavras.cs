@@ -7,7 +7,7 @@ using static VozCore.App.Lila.Visual;
 
 namespace VozCore.App.Lila;
 
-/// <summary>Da palavra ao rosto: a mesma aba Palavras do editor, em uma tela só dela.</summary>
+/// <summary>Quem fala, o que diz e o que aparece, em uma tela só: a mesma aba Palavras do editor.</summary>
 internal sealed class PaginaDasPalavras : Pagina
 {
     private readonly Bancada _b;
@@ -19,11 +19,11 @@ internal sealed class PaginaDasPalavras : Pagina
     {
         _oficina = contexto.PngTube.Oficina!;
         _b = new Bancada(contexto, _oficina, this);
-        _aba = new AbaPalavras(_b);
+        _aba = new AbaPalavras(_b, () => ir.Tela("Perfis"));
         MinHeight = 420;
         var estudio = Botao("Abrir estúdio", ir.Estudio, true);
         DockPanel.SetDock(estudio, Dock.Right);
-        var cabeca = new DockPanel { Children = { estudio, Titulo("Criar comando de voz", 26) } };
+        var cabeca = new DockPanel { Children = { estudio, Titulo("Palavras e voz", 26) } };
         var topo = Pilha(cabeca, Nota($"No personagem {_oficina.Atual?.Nome}. Para juntar várias animações, condições e mais opções, vá em “Editar personagem”, no estúdio.").Com(0, 4, 0, 12));
         var tudo = new DockPanel();
         DockPanel.SetDock(topo, Dock.Top);

@@ -51,18 +51,18 @@ public partial class TelaVocabulario : UserControl
         if (_contexto.Sessao.Perfil is not { } perfil) return;
         try
         {
-            var item = _editando is null
-                ? _contexto.Banco.CriarItem(perfil.Id, Tipo.SelectedIndex == 0 ? TipoDeItem.Palavra : TipoDeItem.Silaba, Texto.Text, Pronuncia)
-                : _contexto.Banco.EditarItem(_editando, Texto.Text, Pronuncia);
-            // Os comandos do OBS continuam com a palavra que mudou de nome.
             if (_editando is { } antiga)
             {
-                var obs = _contexto.Configuracao.Obs;
-                if (obs.Acoes.Any(a => a.Vale(antiga)))
-                    _contexto.MudarObs(obs with { Acoes = [.. obs.Acoes.Select(a => a.Vale(antiga) ? a with { Palavra = item.Texto } : a)] });
+                var falhas = await _contexto.RenomearPalavra(antiga, Texto.Text, Pronuncia);
+                Editar(null);
+                if (falhas.Length > 0) Dialogo.Avisar(Window.GetWindow(this), "Falta atualizar um personagem", falhas);
             }
-            Editar(null);
-            await _contexto.Atualizar(item);
+            else
+            {
+                var item = _contexto.Banco.CriarItem(perfil.Id, Tipo.SelectedIndex == 0 ? TipoDeItem.Palavra : TipoDeItem.Silaba, Texto.Text, Pronuncia);
+                Editar(null);
+                await _contexto.Atualizar(item);
+            }
             Texto.Focus();
         }
         catch (ErroDoBancoException erro)

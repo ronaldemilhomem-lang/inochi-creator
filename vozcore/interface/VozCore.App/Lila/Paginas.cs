@@ -63,7 +63,7 @@ internal sealed class MenuInicial : Pagina
         foreach (var (nome, fazer, cor, arte) in new[]
         {
             ("Testar microfone", ir.Microfone, "#D3F7D9", "microfone"), ("Criar personagem", ir.Criar, "#EFD5FD", "personagem"),
-            ("Criar comando de voz", ir.Palavras, "#FFECB0", "palavra"), ("Configurar OBS", ir.Obs, "#BEEBFF", "obs"),
+            ("Palavras e voz", ir.Palavras, "#FFECB0", "palavra"), ("Configurar OBS", ir.Obs, "#BEEBFF", "obs"),
         }) tarefas.Children.Add(Tarefa(nome, fazer, cor, arte));
 
         var tudo = new Grid { Width = 1200, Height = 628 };
@@ -159,7 +159,7 @@ internal sealed class PaginaDeAjuda : PaginaDeQuadro
         foreach (var (nome, fazer, cor) in new[]
         {
             ("1. Testar meu microfone", ir.Microfone, "#D3F7D9"), ("2. Abrir o estúdio e simular a fala", ir.Estudio, Pessego), ("3. Usar minhas imagens PNG", ir.Criar, "#EFD5FD"),
-            ("4. Ensinar uma palavra", ir.Palavras, "#FFECB0"), ("5. Mostrar o personagem no OBS", ir.Obs, "#BEEBFF"),
+            ("4. Ensinar palavras com a sua voz", ir.Palavras, "#FFECB0"), ("5. Mostrar o personagem no OBS", ir.Obs, "#BEEBFF"),
         })
         {
             var b = Botao(nome, fazer, cor: cor);

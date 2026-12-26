@@ -239,6 +239,19 @@ public partial class Aplicativo : Application
         problemas.UnionWith(Conferencia.Problemas(alvo).Select(p => $"{nome}: {p}"));
     }
 
+    /// <summary>O controle com este nome para o leitor de tela.</summary>
+    private static T Procurar<T>(DependencyObject de, string nome) where T : FrameworkElement
+    {
+        T? Achar(DependencyObject o)
+        {
+            if (o is T t && System.Windows.Automation.AutomationProperties.GetName(t) == nome) return t;
+            for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(o); i++)
+                if (Achar(System.Windows.Media.VisualTreeHelper.GetChild(o, i)) is { } achado) return achado;
+            return null;
+        }
+        return Achar(de) ?? throw new InvalidOperationException($"Não achei “{nome}” na tela.");
+    }
+
     /// <summary>A montagem da Lila do começo ao fim: imagens, erro em uma, reação, salvar e abrir para editar.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     private static async Task ConferirALila(JanelaPrincipal janela, Contexto contexto, string pasta, string nome, SortedSet<string> problemas)
@@ -269,6 +282,14 @@ public partial class Aplicativo : Application
                 await Fotografar(janela, pasta, $"{nome}Editor, {Lila.EditorDaLila.NomeDaFolha(folha)}", problemas);
             }
             tela.Abrir("expressao:" + animacao);
+            // A palavra cadastrada em outra tela tem que aparecer aqui sem reabrir nada, e escolher basta.
+            await Task.Delay(100);
+            var perfil = contexto.Sessao.Perfil ?? contexto.Banco.CriarPerfil("Prova");
+            contexto.Banco.CriarItem(perfil.Id, TipoDeItem.Palavra, "maravilhosa");
+            await contexto.UsarPerfil(perfil);
+            var lista = Procurar<System.Windows.Controls.ComboBox>(janela, "Escolher uma palavra cadastrada");
+            lista.SelectedItem = lista.Items.Cast<PngTube.Opcao>().FirstOrDefault(o => o.Id == "maravilhosa") ?? throw new InvalidOperationException("A palavra cadastrada não apareceu na expressão.");
+            if (VozCore.PngTube.PalavrasDaExpressao.De(oficina.Atual!, animacao).Count(c => c.Palavras is ["maravilhosa"]) != 1) throw new InvalidOperationException("Escolher a palavra não a ligou à expressão.");
             await Fotografar(janela, pasta, nome + "Editor, uma animação", problemas);
             tela.Abrir("parte:" + VozCore.PngTube.Partes.Todas(oficina.Atual!)[0].Id);
             await Fotografar(janela, pasta, nome + "Editor, uma parte", problemas);
@@ -320,6 +341,23 @@ public partial class Aplicativo : Application
             await Fotografar(janela, pasta, nome + "Estúdio, com reação", problemas);
             if (contexto.PngTube.Oficina.Modulo.Desenho() is not { TrocasDaBoca: > 0 } d || d.Expressao != r.Id) throw new InvalidOperationException("A reação não apareceu no estúdio.");
             contexto.PngTube.Oficina.Simular(false);
+            // Mudar o nome de uma palavra leva junto o personagem em uso.
+            janela.Simples.First(s => s.Nome == "Palavras e voz").Mostrar();
+            contexto.Banco.CriarItem(perfil.Id, TipoDeItem.Palavra, "ainda sem uso");
+            var antiga = contexto.Banco.Itens(perfil.Id).Single(i => i.Texto == "maravilhosa");
+            var falhas = await contexto.RenomearPalavra(antiga, "maravilha", null);
+            if (falhas.Length > 0 || !contexto.PngTube.Oficina.Atual!.Comandos.Any(c => c.Palavras is ["maravilha"])) throw new InvalidOperationException("A palavra mudou de nome e o comando não acompanhou. " + falhas);
+            await Fotografar(janela, pasta, nome + "Palavras e voz", problemas);
+            // Quem chega recebe as palavras do personagem, faltando só gravar.
+            var chegou = contexto.Banco.Perfis().FirstOrDefault(p => p.Nome == "Quem chegou") ?? contexto.Banco.CriarPerfil("Quem chegou");
+            await contexto.UsarPerfil(chegou);
+            if (contexto.Banco.Itens(chegou.Id).All(i => i.Texto != "maravilha")) throw new InvalidOperationException("Trocar de perfil perdeu as palavras do personagem.");
+            await Fotografar(janela, pasta, nome + "Palavras e voz, outro perfil", problemas);
+            await contexto.UsarPerfil(perfil);
+            contexto.Banco.ExcluirPerfil(chegou.Id);
+            foreach (var i in contexto.Banco.Itens(perfil.Id).Where(i => i.Texto is "maravilha" or "ainda sem uso")) contexto.Banco.ExcluirItem(i);
+            await contexto.UsarPerfil(perfil);
+            antes = contexto.PngTube.Oficina.Atual;
             // Abrir para editar e sair sem mexer não muda nada.
             janela.Simples.First(s => s.Nome == "Editar personagem").Mostrar();
             await Task.Delay(100);

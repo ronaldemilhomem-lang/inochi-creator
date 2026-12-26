@@ -366,7 +366,9 @@ internal sealed partial class EditorDaLila : Pagina
         if (_fechada) return;
         Oficina.Perfil = _contexto.Sessao.Perfil?.Nome;
         _palavras.Ler();
-        if (_folha is not null && Keyboard.FocusedElement is not TextBox) Montar(_rolagem.VerticalOffset);
+        // Montar de novo apagaria o resultado da gravação que está na tela.
+        if (_gravando is not null || _aberta.StartsWith("expressao:", StringComparison.Ordinal)) _folha?.Atualizar();
+        else if (_folha is not null && Keyboard.FocusedElement is not TextBox) Montar(_rolagem.VerticalOffset);
     }
 
     private void MostrarSituacao()

@@ -56,6 +56,42 @@ public sealed class ExpansaoPngTube(string pasta) : IDestino, IDisposable
     [MethodImpl(MethodImplOptions.NoInlining)]
     private void Mudar(OpcoesDoPersonagem opcoes) => Oficina!.Aplicar(opcoes);
 
+    /// <summary>As palavras que o personagem em uso espera ouvir de quem usa este perfil.</summary>
+    public IReadOnlyList<string> Palavras(string perfil) => Ligada ? DoPersonagem(perfil) : [];
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private IReadOnlyList<string> DoPersonagem(string perfil) => Oficina!.Atual is { } p ? Citados.Palavras(p, perfil) : [];
+
+    /// <summary>Uma palavra do perfil mudou de nome: os personagens passam a esperar a nova.</summary>
+    /// <returns>Os personagens que não puderam mudar.</returns>
+    public IReadOnlyList<string> RenomearPalavra(string de, string para, string perfil) => EmTodos(() => NaPalavra(de, para, perfil));
+
+    /// <summary>Um perfil mudou de nome: os comandos presos a ele continuam presos.</summary>
+    public IReadOnlyList<string> RenomearPerfil(string de, string para) => EmTodos(() => NoPerfil(de, para));
+
+    // Com a expansão desligada os personagens também mudam, senão eles voltariam com o nome antigo.
+    private IReadOnlyList<string> EmTodos(Func<IReadOnlyList<string>> mudar)
+    {
+        if (!Ligada && !Directory.Exists(pasta)) return [];
+        try
+        {
+            return mudar();
+        }
+        catch (Exception erro) when (erro is DllNotFoundException or BadImageFormatException or EntryPointNotFoundException or FileNotFoundException or UnauthorizedAccessException or IOException)
+        {
+            return ["todos"];
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private IReadOnlyList<string> NaPalavra(string de, string para, string perfil) => Mudar(p => Citados.RenomearPalavra(p, de, para, perfil));
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private IReadOnlyList<string> NoPerfil(string de, string para) => Mudar(p => Citados.RenomearPerfil(p, de, para));
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private IReadOnlyList<string> Mudar(Func<Personagem, Personagem> mudar) => Oficina is { } o ? o.MudarEmTodos(mudar) : new Estante(pasta).MudarTodos(mudar);
+
     public void Publicar(Leitura leitura)
     {
         try

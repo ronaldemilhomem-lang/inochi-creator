@@ -381,6 +381,13 @@ internal sealed partial class EditorDaLila
             c.Texto("Nome", p => E(p).Nome, (p, v) => Com(p, x => x with { Nome = v }))
                 .Escolha("Grupo", _ => [new("0", "Expressões"), new("1", "Animações personalizadas")], p => E(p).Personalizada ? "1" : "0", (p, v) => Com(p, x => x with { Personalizada = v == "1" }));
 
+            var palavras = new PalavrasNaExpressao(_contexto, Oficina, id, () =>
+            {
+                Ouvir(false);
+                PararTestes(true);
+            });
+            c.Titulo("Palavra-chave").Nota("Diga uma destas para mostrar a expressão.").Junto(palavras, palavras.Atualizar);
+
             c.Titulo("Onde aparece");
             if (Varias(P)) c.Nota("Esta muda várias partes ao mesmo tempo.").Escolha("Parte", p => E(p).Trocas.Select(t => new Opcao(t.Camada, p.Camadas.Achar(t.Camada)?.Nome ?? "")), p => Vista(p)?.Camada, (p, v) =>
             {
@@ -422,7 +429,7 @@ internal sealed partial class EditorDaLila
                 if (Varias(P)) c.Botoes(("Não mudar mais esta parte", () => Oficina.Mudar(p => Com(p, x => x with { Trocas = [.. x.Trocas.Where(t => t.Camada != vista.Camada)] }))));
             }
 
-            c.Titulo("Quando começa").Nota("Além dos comandos de voz, que ficam no grupo deles.");
+            c.Titulo("Quando começa").Nota("Além da palavra-chave, a expressão pode começar sozinha.");
             Condicionar(c, "comecar:" + id, p => E(p).Comecar, (p, v) => Com(p, x => x with { Comecar = v, EnquantoValer = v is not null && x.EnquantoValer }));
             if (e.Comecar is not null) c.Numero("Descanso", 0, 60, "s", p => E(p).IntervaloMs, (p, v) => Com(p, x => x with { IntervaloMs = v }), 0.001, 0.1).Dica("O menor tempo entre um começo e outro.");
 

@@ -142,10 +142,62 @@ public sealed class Contexto : IDisposable
 
     public async Task UsarPerfil(Perfil? perfil)
     {
+        if (perfil?.Id != Sessao.Perfil?.Id)
+        {
+            _gravando?.Cancel(); // a gravação em andamento é da voz de quem saiu
+            // As palavras do personagem continuam na lista; falta só a voz de quem chegou.
+            if (perfil is not null) Completar(perfil, PngTube.Palavras(perfil.Nome));
+        }
         await Task.Run(() => Sessao.UsarPerfil(perfil));
         Mudar(Configuracao with { Perfil = perfil?.Id });
         PerfilMudou?.Invoke();
     }
+
+    private void Completar(Perfil perfil, IReadOnlyList<string> palavras)
+    {
+        try
+        {
+            var ha = Banco.Itens(perfil.Id).Where(i => i.Tipo == TipoDeItem.Palavra).Select(i => i.Texto).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
+            foreach (var p in palavras.Where(p => !ha.Contains(p))) Banco.CriarItem(perfil.Id, TipoDeItem.Palavra, p);
+        }
+        catch (ErroDoBancoException)
+        {
+            // Perfil cheio ou disco sem espaço: trocar de perfil não depende disso, e as telas dizem o que falta.
+        }
+    }
+
+    /// <summary>
+    /// Muda o nome ou o som de uma palavra. Os comandos do OBS e dos personagens passam a
+    /// esperar a nova.
+    /// </summary>
+    /// <returns>O que não pôde acompanhar; vazio se está tudo certo.</returns>
+    public async Task<string> RenomearPalavra(Item antiga, string texto, string? pronuncia)
+    {
+        var perfil = Banco.Perfis().Single(p => p.Id == antiga.Perfil);
+        var nova = Banco.EditarItem(antiga, texto, pronuncia);
+        IReadOnlyList<string> falhas = [];
+        if (nova.Texto != antiga.Texto)
+        {
+            if (Configuracao.Obs.Acoes.Any(a => a.Vale(antiga)))
+                MudarObs(Configuracao.Obs with { Acoes = [.. Configuracao.Obs.Acoes.Select(a => a.Vale(antiga) ? a with { Palavra = nova.Texto } : a)] });
+            if (antiga.Tipo == TipoDeItem.Palavra) falhas = PngTube.RenomearPalavra(antiga.Texto, nova.Texto, perfil.Nome);
+        }
+        await Atualizar(nova);
+        return Falhas(falhas);
+    }
+
+    /// <inheritdoc cref="RenomearPalavra"/>
+    public async Task<string> RenomearPerfil(Perfil perfil, string nome)
+    {
+        Banco.RenomearPerfil(perfil.Id, nome);
+        var novo = Banco.Perfis().Single(p => p.Id == perfil.Id);
+        var falhas = PngTube.RenomearPerfil(perfil.Nome, novo.Nome);
+        if (Sessao.Perfil?.Id == perfil.Id) await UsarPerfil(novo);
+        return Falhas(falhas);
+    }
+
+    private static string Falhas(IReadOnlyList<string> personagens) => personagens.Count == 0 ? ""
+        : $"O nome mudou, mas não consegui atualizar estes personagens: {string.Join(", ", personagens)}. Abra cada um e escolha a palavra ou o perfil de novo.";
 
     /// <summary>Leva ao motor uma mudança em um item, sem travar a janela.</summary>
     public async Task Atualizar(Item item)
@@ -208,6 +260,61 @@ public sealed class Contexto : IDisposable
         {
             dizer(erro.Message, "Vermelho");
         }
+    }
+
+    private CancellationTokenSource? _gravando;
+
+    /// <summary>
+    /// Um toque grava até a palavra ter <paramref name="meta"/> amostras boas, uma depois da
+    /// outra. Parar no meio guarda as que já foram feitas.
+    /// </summary>
+    public async Task GravarVarias(Item item, int meta, CancellationToken cancelar, Action<string, string> dizer)
+    {
+        using var parar = CancellationTokenSource.CreateLinkedTokenSource(cancelar);
+        _gravando = parar;
+        var guardadas = 0;
+        var fim = ("Gravação cancelada.", "Texto");
+        try
+        {
+            if (!Sessao.Ligada) Iniciar();
+            var boas = Banco.Amostras(item.Id).Count(a => a.EmUso);
+            var r = await GravacaoSeguida.Fazer(boas, meta, () => Sessao.Gravar(parar.Token), async audio =>
+            {
+                var a = await Task.Run(() => Sessao.Adicionar(item, audio));
+                if (a.Amostra is not null) guardadas++;
+                return a;
+            }, p =>
+            {
+                var conta = p.Meta > boas + 1 ? $" ({p.Numero} de {p.Meta})" : "";
+                if (p.Anterior is null) dizer($"Diga “{item.Texto}” e espere um instante em silêncio{conta}.", "Texto");
+                else if (GravacaoSeguida.Boa(p.Anterior)) dizer($"Guardada. Diga “{item.Texto}” de novo{conta}.", "Verde");
+                else dizer($"{Textos.Recusa(p.Anterior)} Diga “{item.Texto}” de novo{conta}.", "Amarelo");
+            });
+            fim = r.Ultima is { } ruim ? ($"{Textos.Recusa(ruim)} Parei depois de {GravacaoSeguida.MaximoDeRuins} tentativas. Toque em gravar para continuar.", "Amarelo")
+                : (r.Guardadas == 1 ? "Gravação guardada." : $"Pronto, {r.Guardadas} gravações guardadas.", "Verde");
+        }
+        catch (OperationCanceledException)
+        {
+            if (guardadas > 0) fim = ("Parei. O que você já gravou ficou guardado.", "Texto");
+        }
+        catch (Exception erro) when (erro is ErroDoMotorException or ErroDoBancoException or InvalidOperationException)
+        {
+            fim = (erro.Message, "Vermelho");
+        }
+        finally
+        {
+            if (ReferenceEquals(_gravando, parar)) _gravando = null;
+        }
+        try
+        {
+            // O modelo aprende com todas de uma vez, e elas formam uma versão só do treino.
+            if (guardadas > 0) await Atualizar(item);
+        }
+        catch (Exception erro) when (erro is ErroDoMotorException or ErroDoBancoException or InvalidOperationException)
+        {
+            fim = (erro.Message, "Vermelho");
+        }
+        dizer(fim.Item1, fim.Item2);
     }
 
     // --- O plugin do OBS ---
@@ -332,6 +439,9 @@ internal static class Textos
     public static string Tempo(long quadros) => TimeSpan.FromMilliseconds(quadros * 10).ToString(@"hh\:mm\:ss");
 
     public static string Amostras(int n) => n == 0 ? "sem amostras" : n == 1 ? "1 amostra" : $"{n} amostras";
+
+    /// <summary>Por que esta gravação não contou.</summary>
+    public static string Recusa(Avaliacao a) => a.Amostra is null ? Problema(a.Problemas) : $"{a.Separada} Ela ficou fora do treino.";
 
     /// <summary>O que houve com a gravação e o que fazer.</summary>
     public static string Problema(ProblemaDaGravacao p) => p switch

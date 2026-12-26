@@ -56,10 +56,10 @@ internal sealed class Estudio : Pagina
         {
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false, Padding = new(0, 0, 8, 0),
             Content = Pilha(
-                _estado, _agora.Com(0, 2, 0, 8), Fila(_microfone, _simular), _aviso.Com(0, 0, 0, 8), _plugin.Com(0, 0, 0, 10),
+                _estado, _agora.Com(0, 2, 0, 8), Fila(_microfone, _simular), _aviso.Com(0, 0, 0, 8), _plugin.Com(0, 0, 0, 10), new BarraDoPerfil(contexto).Com(0, 0, 0, 4),
                 Letra("Testar reações", 18).Com(0, 4, 0, 6), _reacoes, _parar.Com(0, 2, 0, 12),
                 Letra("Mudar", 18).Com(0, 0, 0, 6),
-                Fila(Botao("Editar personagem", editar, cor: Lilas), Botao("Criar comando de voz", ir.Palavras, cor: Amarelo), Botao("Configurar OBS", ir.Obs, cor: Azul), Botao("Editor avançado", () => ir.Editor("Personagem")))),
+                Fila(Botao("Editar personagem", editar, cor: Lilas), Botao("Palavras e voz", ir.Palavras, cor: Amarelo), Botao("Configurar OBS", ir.Obs, cor: Azul), Botao("Editor avançado", () => ir.Editor("Personagem")))),
         };
         var topo = new DockPanel { Margin = new(0, 0, 0, 10) };
         DockPanel.SetDock(_quem, Dock.Right);

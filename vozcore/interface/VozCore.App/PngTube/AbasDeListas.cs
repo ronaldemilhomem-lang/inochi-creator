@@ -264,7 +264,10 @@ internal sealed class AbaExpressoes : EditorDeLista<Expressao>
         c.Titulo("Expressão")
             .Texto("Nome", p => E(p).Nome, (p, v) => Mudar(p, id, e => e with { Nome = v }))
             .Botoes(("Testar", () => B.Tentar(() => B.Oficina.Testar(id))), ("Parar", () => B.Tentar(() => B.Oficina.Testar(null))))
-            .Nota("No teste, ela fica até você tocar em Parar, mesmo falando. Na hora de usar, vale a duração.")
+            .Nota("No teste, ela fica até você tocar em Parar, mesmo falando. Na hora de usar, vale a duração.");
+        var palavras = new PalavrasNaExpressao(B.Contexto, B.Oficina, id);
+        c.Titulo("Palavra-chave").Nota("Diga uma destas para mostrar a expressão.").Junto(palavras, palavras.Atualizar)
+            .Titulo("Duração")
             .Numero("Duração", 0, 30, "s", p => E(p).DuracaoMs, (p, v) => Mudar(p, id, e => e with { DuracaoMs = v }), 0.001, 0.1, "Zero fica até um comando desligar.")
             .Numero("Prioridade", -10, 10, "", p => E(p).Prioridade, (p, v) => Mudar(p, id, e => e with { Prioridade = (int)v }), dica: "Quando duas mexem no mesmo lugar, vale a maior.")
             .Titulo("Entrada e saída")

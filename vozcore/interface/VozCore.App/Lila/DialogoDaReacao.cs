@@ -387,7 +387,7 @@ internal sealed class DialogoDaReacao : Window
         (string Frase, string Cor) fim = ("", "Texto");
         try
         {
-            await _contexto.Gravar(item, cancelar.Token, (frase, cor) => (_treino.Text, _treino.Foreground) = ((fim = (frase, cor)).Frase, (Brush)Recurso(cor)));
+            await _contexto.GravarVarias(item, PalavrasDoPerfil.Sugeridas, cancelar.Token, (frase, cor) => (_treino.Text, _treino.Foreground) = ((fim = (frase, cor)).Frase, (Brush)Recurso(cor)));
         }
         finally
         {

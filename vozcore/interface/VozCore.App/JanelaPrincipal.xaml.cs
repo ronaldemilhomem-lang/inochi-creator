@@ -272,7 +272,7 @@ public partial class JanelaPrincipal : Window
             if (!_contexto.PngTube.Ligada) yield break;
             yield return ("Criar personagem", _ir.Criar);
             yield return ("Estúdio", _ir.Estudio);
-            yield return ("Criar comando de voz", _ir.Palavras);
+            yield return ("Palavras e voz", _ir.Palavras);
             yield return ("Editar personagem", () => MostrarEdicao(true));
         }
     }

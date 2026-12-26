@@ -68,7 +68,10 @@ public partial class TelaPerfis : UserControl
     {
         var linha = Da(sender);
         if (Dialogo.Perguntar(Janela, "Mudar o nome do perfil", "", linha.Perfil.Nome) is not { } nome) return;
-        await Tentar("Não deu para mudar o nome", () => Mudar(linha, () => _contexto.Banco.RenomearPerfil(linha.Perfil.Id, nome)));
+        await Tentar("Não deu para mudar o nome", async () =>
+        {
+            if (await _contexto.RenomearPerfil(linha.Perfil, nome) is { Length: > 0 } falhas) Dialogo.Avisar(Janela, "Falta atualizar um personagem", falhas);
+        });
     }
 
     private async void AoAutorizar(object sender, RoutedEventArgs e)

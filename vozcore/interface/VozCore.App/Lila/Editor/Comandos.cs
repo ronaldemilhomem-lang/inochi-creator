@@ -182,7 +182,7 @@ internal sealed partial class EditorDaLila
         try
         {
             if (!_palavras.Tem(palavra) && await _palavras.Cadastrar([palavra]) is { } erro) Dizer(erro, "Vermelho");
-            else if (_palavras.Achar(palavra) is { } item) await _contexto.Gravar(item, cancelar.Token, Dizer);
+            else if (_palavras.Achar(palavra) is { } item) await _contexto.GravarVarias(item, PalavrasDoPerfil.Sugeridas, cancelar.Token, Dizer);
         }
         finally
         {

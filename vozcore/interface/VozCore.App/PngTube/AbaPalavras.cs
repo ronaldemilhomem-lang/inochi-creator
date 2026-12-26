@@ -10,8 +10,8 @@ using VozCore.PngTube;
 namespace VozCore.App.PngTube;
 
 /// <summary>
-/// Da palavra ao rosto em um lugar só: cadastra a frase no perfil, cria o comando e a
-/// expressão, e grava a voz da pessoa. As telas completas continuam mostrando o mesmo.
+/// Da palavra ao rosto em um lugar só: escolhe quem fala, cadastra a frase no perfil, cria o
+/// comando e a expressão, e grava a voz da pessoa. As telas completas continuam mostrando o mesmo.
 /// </summary>
 internal sealed class AbaPalavras : AbaDeCampos, IAba
 {
@@ -30,7 +30,7 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
     private CancellationTokenSource? _gravando;
     private string? _gravada, _forma;
 
-    public AbaPalavras(Bancada b)
+    public AbaPalavras(Bancada b, Action perfis)
     {
         _b = b;
         _perfil = new(b.Contexto);
@@ -55,8 +55,9 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
         {
             Children =
             {
+                new BarraDoPerfil(b.Contexto, perfis) { Margin = new(0, 0, 0, 10) },
                 new TextBlock { Text = "Fale uma palavra e o rosto muda", Style = Campos.Estilo("TituloDoCartao"), Margin = new(0, 0, 0, 6) },
-                new TextBlock { Text = "Escreva a palavra ou frase, escolha o que aparece e toque em Criar. Depois grave a sua voz. Palavras longas acertam mais.", Style = Campos.Estilo("Fraco"), Margin = new(0, 0, 0, 8) },
+                new TextBlock { Text = "Escreva a palavra ou frase, escolha o que aparece e toque em Criar. Depois grave a sua voz: um toque grava as cinco vezes. Palavras longas acertam mais.", Style = Campos.Estilo("Fraco"), Margin = new(0, 0, 0, 8) },
                 new WrapPanel { Children = { Campo("Quando eu disser", _frase), Campo("O personagem mostra", _mostrar), Campos.Com(criar, new(0, 0, 8, 6)) } },
                 _aviso, _ouvida, _faltam, _cartoes, prontas,
             },
@@ -111,9 +112,66 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
             _ler.Clear();
             _cartoes.Children.Clear();
             foreach (var c in DeVoz(p)) _cartoes.Children.Add(Cartao(p, c));
+            MostrarSoltas(p);
         }
         foreach (var ler in _ler) ler();
         Passar();
+    }
+
+    // Centenas de cartões travariam a janela.
+    private const int MaximoDeSoltas = 60;
+
+    /// <summary>As palavras do perfil que este personagem ainda não usa.</summary>
+    private void MostrarSoltas(Personagem p)
+    {
+        var usadas = Citados.Palavras(p, _b.Contexto.Sessao.Perfil?.Nome).Concat(DeVoz(p).SelectMany(c => c.Palavras)).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
+        var soltas = _perfil.Itens.Where(i => !usadas.Contains(i.Texto)).OrderBy(i => i.Texto, StringComparer.CurrentCultureIgnoreCase).ToList();
+        if (soltas.Count == 0) return;
+        _cartoes.Children.Add(new TextBlock { Text = "Cadastradas, sem expressão", Style = Campos.Estilo("TituloDoCartao"), Margin = new(0, 8, 0, 6) });
+        foreach (var i in soltas.Take(MaximoDeSoltas)) _cartoes.Children.Add(Solta(p, i));
+        if (soltas.Count > MaximoDeSoltas) _cartoes.Children.Add(new TextBlock { Text = $"E mais {soltas.Count - MaximoDeSoltas}. Todas estão na tela Vocabulário.", Style = Campos.Estilo("Fraco") });
+    }
+
+    private Border Solta(Personagem p, Item item)
+    {
+        var (situacao, cor) = _perfil.Treino(item.Texto);
+        var tudo = new StackPanel { Children = { new TextBlock { Text = $"“{item.Texto}”", FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap }, Dito(situacao, cor) } };
+        if (_andamento.TryGetValue(item.Texto, out var a)) tudo.Children.Add(Dito(a.Frase, a.Cor));
+        var botoes = new WrapPanel { Margin = new(0, 6, 0, 0), Children = { BotaoDeGravar(item, item.Texto) } };
+        if (!p.Expressoes.IsEmpty)
+        {
+            var mostrar = new ComboBox { MinWidth = 170, Margin = new(0, 0, 6, 6), ItemsSource = (Opcao[])[new(null, "Mostrar uma expressão…"), .. p.Expressoes.Select(e => new Opcao(e.Id, e.Nome))], SelectedIndex = 0 };
+            AutomationProperties.SetName(mostrar, $"O que “{item.Texto}” mostra");
+            mostrar.SelectionChanged += (_, _) =>
+            {
+                if (mostrar.SelectedItem is Opcao { Id: { } id }) _b.Tentar(() => _b.Oficina.Mudar(q => PalavrasDaExpressao.Ligar(q, id, item.Texto)));
+            };
+            botoes.Children.Add(mostrar);
+        }
+        botoes.Children.Add(Botao("Mudar nome", $"Mudar o nome de “{item.Texto}”", () => Renomear(item)));
+        botoes.Children.Add(Botao("Excluir", $"Excluir “{item.Texto}” do perfil, com as gravações", () => Excluir(item)));
+        tudo.Children.Add(botoes);
+        return Moldura(tudo);
+    }
+
+    private static Border Moldura(UIElement conteudo) => new() { BorderBrush = (Brush)Bancada.Recurso("Borda"), BorderThickness = new(1), CornerRadius = new(8), Padding = new(12, 10, 12, 6), Margin = new(0, 0, 0, 8), Child = conteudo };
+
+    private static TextBlock Dito(string texto, string cor) => new() { Text = texto, FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new(0, 3, 0, 0), Foreground = (Brush)Bancada.Recurso(cor) };
+
+    private static Button Botao(string texto, string nome, Action fazer)
+    {
+        var b = new Button { Content = texto, Margin = new(0, 0, 6, 6), ToolTip = nome };
+        AutomationProperties.SetName(b, nome);
+        b.Click += (_, _) => fazer();
+        return b;
+    }
+
+    private Button BotaoDeGravar(Item item, string frase)
+    {
+        var agora = _gravada == item.Texto;
+        var b = Botao(agora ? "Parar" : "Gravar a minha voz", agora ? "Parar de gravar" : $"Gravar a minha voz dizendo “{frase}”", () => Gravar(item));
+        b.IsEnabled = agora || _gravada is null;
+        return b;
     }
 
     public void Passar() => _ouvida.Text = PalavrasDoPerfil.Ouvida(_b.Contexto, _b.Painel);
@@ -182,10 +240,8 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
         var botoes = new WrapPanel { Margin = new(0, 6, 0, 0) };
         if (item is not null)
         {
-            var agora = _gravada == item.Texto;
-            var gravar = Botao(agora ? "Cancelar" : "Gravar a minha voz", $"Gravar a minha voz dizendo “{frase}”", () => Gravar(item));
-            gravar.IsEnabled = agora || _gravada is null;
-            botoes.Children.Add(gravar);
+            botoes.Children.Add(BotaoDeGravar(item, frase));
+            botoes.Children.Add(Botao("Mudar nome", $"Mudar o nome de “{frase}”", () => Renomear(item)));
         }
         if (expressao is not null && c.Acao != AcaoDoComando.Cancelar)
             botoes.Children.Add(Botao("Testar", $"Mostrar {expressao.Nome} até tocar em Parar o teste", () => _b.Tentar(() => _b.Oficina.Testar(expressao.Id))));
@@ -195,16 +251,7 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
                 () => _b.Oficina.Mudar(q => q with { Comandos = q.Comandos.Trocar(c.Id, x => x with { Confianca = Comando.ConfiancaFacil }) })));
         botoes.Children.Add(Botao("Tirar", $"Tirar “{frase}” deste personagem", () => _b.Oficina.Mudar(q => q with { Comandos = q.Comandos.RemoveAll(x => x.Id == c.Id) })));
         tudo.Children.Add(botoes);
-        return new Border { BorderBrush = (Brush)Bancada.Recurso("Borda"), BorderThickness = new(1), CornerRadius = new(8), Padding = new(12, 10, 12, 6), Margin = new(0, 0, 0, 8), Child = tudo };
-
-        static TextBlock Dito(string texto, string cor) => new() { Text = texto, FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new(0, 3, 0, 0), Foreground = (Brush)Bancada.Recurso(cor) };
-        static Button Botao(string texto, string nome, Action fazer)
-        {
-            var b = new Button { Content = texto, Margin = new(0, 0, 6, 6), ToolTip = nome };
-            AutomationProperties.SetName(b, nome);
-            b.Click += (_, _) => fazer();
-            return b;
-        }
+        return Moldura(tudo);
     }
 
     /// <summary>Por que ouvir a palavra não mudaria nada na tela; nulo se está tudo certo.</summary>
@@ -263,6 +310,37 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
         return false;
     }
 
+    private async void Renomear(Item item)
+    {
+        if (Dialogo.Perguntar(_b.Janela, "Mudar o nome da palavra", "As expressões que ela chama acompanham, e as gravações continuam. Para dizer outra coisa, crie uma palavra nova.", item.Texto) is not { } nome) return;
+        _aviso.Text = "";
+        try
+        {
+            // As outras formas de dizer continuam; só a primeira era a própria palavra.
+            var formas = item.Pronuncia.StartsWith(item.Texto + ",", StringComparison.Ordinal) ? nome.Trim() + item.Pronuncia[item.Texto.Length..] : item.Pronuncia == item.Texto ? null : item.Pronuncia;
+            _aviso.Text = await _b.Contexto.RenomearPalavra(item, nome, formas);
+        }
+        catch (Exception erro) when (erro is ErroDoBancoException or ErroDoMotorException)
+        {
+            _aviso.Text = erro.Message;
+        }
+        Atualizar();
+    }
+
+    private async void Excluir(Item item)
+    {
+        if (!Dialogo.Confirmar(_b.Janela, $"Excluir “{item.Texto}”?", item.Amostras == 0 ? "Ela deixa de ser reconhecida." : $"{Textos.Amostras(item.Amostras)} serão apagadas. Não dá para desfazer.", "Excluir")) return;
+        try
+        {
+            _b.Contexto.Banco.ExcluirItem(item);
+            await _b.Contexto.Atualizar(item);
+        }
+        catch (Exception erro) when (erro is ErroDoBancoException or ErroDoMotorException)
+        {
+            _aviso.Text = erro.Message;
+        }
+    }
+
     private async void Gravar(Item item)
     {
         if (_gravando is not null)
@@ -274,7 +352,7 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
         _gravada = item.Texto;
         try
         {
-            await _b.Contexto.Gravar(item, cancelar.Token, (frase, cor) =>
+            await _b.Contexto.GravarVarias(item, Sugeridas, cancelar.Token, (frase, cor) =>
             {
                 _andamento.Clear();
                 _andamento[item.Texto] = (frase, cor);

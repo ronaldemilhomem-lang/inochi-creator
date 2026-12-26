@@ -52,6 +52,10 @@ microfone → motor vocal (C++) → SessaoDeVoz → Distribuidor ─┬→ conex
 
 Um arquivo do formato 1 abre com o mesmo comportamento de antes. Abrir não grava. O primeiro salvamento guarda o original em `personagem.formato1.json`, e as imagens que só ele usa não são apagadas. A 0.11 recusa o formato 2, em vez de abrir pela metade.
 
+### Palavras da expressão (0.13.0)
+
+O campo **Palavra-chave** da expressão não guarda nada novo: `PalavrasDaExpressao` lê e escreve comandos de voz comuns, os mesmos da lista de comandos. A palavra continua citada pelo texto, então `Citados` troca o nome em todos os lugares: palavras, encerramento e condições. Um comando preso a outro perfil não muda. `Oficina.MudarEmTodos` aplica a troca também nas listas de desfazer, e `Estante.MudarTodos` nos personagens do disco e nos rascunhos.
+
 ### Condições
 
 Uma árvore de até quatro níveis, com 12 condições em cada grupo, juntas por `E` e `OU`. Estados (silêncio, fala, vogal, volume, outra na tela) valem enquanto acontecem. Acontecimentos (palavra, tecla, tempo, outra começou ou terminou) contam por `memoriaMs`, para combinar com os outros. A expressão começa quando a condição **passa** a valer, respeitando o descanso. Duas que chamam uma à outra são limitadas pelo mesmo descanso, sem laço sem fim.
