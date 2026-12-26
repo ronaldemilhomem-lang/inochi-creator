@@ -29,6 +29,10 @@ internal sealed class PalavrasNaExpressao : StackPanel
     private readonly TextBlock _dizer = Nota("", 13);
     private CancellationTokenSource? _gravando;
     private string? _gravada, _forma;
+    // O que a gravação diz, dentro do cartão da palavra: embaixo de tudo ficaria fora da vista.
+    private (string Palavra, string Frase, string Cor)? _dito;
+    private TextBlock? _noCartao;
+    private long? _quem;
     private bool _lendo;
 
     /// <param name="antesDeGravar">Para o que atrapalharia a gravação, como a fala simulada.</param>
@@ -76,16 +80,19 @@ internal sealed class PalavrasNaExpressao : StackPanel
     {
         if (_oficina.Atual is not { } p || p.Expressoes.Achar(_expressao) is null) return;
         _perfil.Ler();
+        if (_quem != _contexto.Sessao.Perfil?.Id) (_quem, _dito) = (_contexto.Sessao.Perfil?.Id, _gravada is null ? null : _dito);
         var minhas = PalavrasDaExpressao.De(p, _expressao);
         var forma = string.Join('|', minhas.Select(c => $"{c.Id},{c.Ligado},{c.SoSozinha},{c.Confianca},{string.Join('+', c.Palavras)}")) + $"|{_gravada}|{_contexto.Sessao.Perfil?.Id}|" + string.Join('|', _perfil.Itens.Select(i => $"{i.Texto}:{i.Amostras}"));
         if (forma != _forma)
         {
             _forma = forma;
-            var foco = _linhas.IsKeyboardFocusWithin;
-            _linhas.Children.Clear();
-            foreach (var c in minhas) _linhas.Children.Add(Linha(c));
-            if (minhas.IsEmpty) _linhas.Children.Add(Nota("Nenhuma palavra chama esta expressão ainda.", 13).Com(0, 0, 0, 6));
-            if (foco) _escolher.Focus();
+            Refazer(_linhas, () =>
+            {
+                _noCartao = null;
+                _linhas.Children.Clear();
+                foreach (var c in minhas) _linhas.Children.Add(Linha(c));
+                if (minhas.IsEmpty) _linhas.Children.Add(Nota("Nenhuma palavra chama esta expressão ainda.", 13).Com(0, 0, 0, 6));
+            }, "Parar de gravar", ComVoz(_dito?.Palavra ?? ""));
         }
         var usadas = minhas.Where(c => c.Palavras.Length == 1).Select(c => c.Palavras[0]).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
         Opcao[] opcoes = [new(null, _perfil.Itens.Count == 0 ? "Nenhuma palavra cadastrada ainda" : "Escolher uma palavra cadastrada…"),
@@ -102,6 +109,8 @@ internal sealed class PalavrasNaExpressao : StackPanel
         PalavrasDaExpressao.Dono(p, _expressao, i.Texto) is { } dono ? $"em uso em {PalavrasDaExpressao.Faz(p, dono)}"
         : i.Amostras == 0 ? "falta gravar" : i.Amostras < PalavrasDoPerfil.Sugeridas ? $"{i.Amostras} de {PalavrasDoPerfil.Sugeridas} gravações" : "voz gravada";
 
+    private static string ComVoz(string palavra) => $"Gravar “{palavra}” com a sua voz";
+
     private Border Linha(Comando c)
     {
         var frase = string.Join("” e depois “", c.Palavras);
@@ -111,10 +120,14 @@ internal sealed class PalavrasNaExpressao : StackPanel
         var estado = Nota(situacao, 13);
         estado.Foreground = (Brush)Recurso(cor);
         var agora = _gravada == falta;
-        var gravar = Pequeno(agora ? "Parar" : "Gravar minha voz", agora ? "Parar de gravar" : $"Gravar “{falta}” com a sua voz", () => Gravar(falta), Menta);
+        var gravar = Pequeno(agora ? "Parar" : "Gravar minha voz", agora ? "Parar de gravar" : ComVoz(falta), () => Gravar(falta), Menta);
+        gravar.MinWidth = 136; // “Parar” é menor, e o Tirar não pode vir parar embaixo do ponteiro
         gravar.IsEnabled = agora || _gravada is null;
         var botoes = new WrapPanel { Margin = new(0, 6, 0, 0), Children = { gravar } };
-        if (!c.Ligado) botoes.Children.Add(Pequeno("Ligar", $"Voltar a usar “{frase}”", () => Tentar(p => c.Palavras.Length == 1 ? PalavrasDaExpressao.Ligar(p, _expressao, c.Palavras[0]) : p with { Comandos = p.Comandos.Trocar(c.Id, x => x with { Ligado = true }) }), Amarelo));
+        if (!c.Ligado) botoes.Children.Add(Pequeno("Ligar", $"Voltar a usar “{frase}”", () =>
+        {
+            if (PodeReligar(Window.GetWindow(this)!, _oficina.Atual!, c)) Tentar(p => PalavrasDaExpressao.Religar(p, c.Id));
+        }, Amarelo));
         botoes.Children.Add(Pequeno("Tirar", $"“{frase}” deixa de chamar esta expressão", () => Tentar(p => PalavrasDaExpressao.Tirar(p, _expressao, c.Id))));
         var sozinha = new CheckBox { Content = new TextBlock { Text = "Só quando dita sozinha", FontSize = 13 }, IsChecked = c.SoSozinha, ToolTip = "Com uma pausa antes e depois. Quase não erra no meio da conversa." };
         AutomationProperties.SetName(sozinha, $"“{frase}” só quando dita sozinha");
@@ -128,6 +141,14 @@ internal sealed class PalavrasNaExpressao : StackPanel
         }
         if (c.Perfil.Length > 0) tudo.Children.Add(Nota($"Só com o perfil {c.Perfil}.", 13));
         tudo.Children.Add(botoes);
+        // Embaixo dos botões: em cima, uma frase maior tiraria o Parar do lugar.
+        if (_dito is { } dito && c.Palavras.Contains(dito.Palavra, StringComparer.CurrentCultureIgnoreCase))
+        {
+            _noCartao = Nota(dito.Frase, 14);
+            (_noCartao.Foreground, _noCartao.FontWeight) = ((Brush)Recurso(dito.Cor), FontWeights.SemiBold);
+            AutomationProperties.SetLiveSetting(_noCartao, AutomationLiveSetting.Polite);
+            tudo.Children.Add(_noCartao);
+        }
         tudo.Children.Add(sozinha);
         tudo.Children.Add(Certeza(c, frase));
         return new Border { CornerRadius = new(14), Background = Tinta("#FFFBEC"), Padding = new(12, 8, 12, 8), Margin = new(0, 0, 0, 6), Child = tudo };
@@ -163,6 +184,14 @@ internal sealed class PalavrasNaExpressao : StackPanel
 
     private void Dizer(string texto, string cor) => (_dizer.Text, _dizer.Foreground) = (texto, (Brush)Recurso(cor));
 
+    private void DizerNoCartao(string palavra, string frase, string cor)
+    {
+        _dito = (palavra, frase, cor);
+        if (_noCartao is null) _forma = null;
+        else (_noCartao.Text, _noCartao.Foreground) = (frase, (Brush)Recurso(cor));
+        if (_forma is null) Atualizar();
+    }
+
     private bool Tentar(Func<Personagem, Personagem> mudar)
     {
         Dizer("", "Texto");
@@ -181,6 +210,10 @@ internal sealed class PalavrasNaExpressao : StackPanel
             Atualizar();
         }
     }
+
+    /// <summary>Se outro comando ficou com a palavra, pergunta antes de tirar dele.</summary>
+    internal static bool PodeReligar(Window janela, Personagem p, Comando c) => PalavrasDaExpressao.Repetido(p, c.Id) is not { } outro
+        || EscolhaDaPalavra.Perguntar(janela, string.Join(" ", c.Palavras), PalavrasDaExpressao.Faz(p, outro), false) == EscolhaDaPalavra.Resposta.Trocar;
 
     private bool Ligar(string palavra)
     {
@@ -225,14 +258,17 @@ internal sealed class PalavrasNaExpressao : StackPanel
         _antesDeGravar?.Invoke();
         using var cancelar = _gravando = new CancellationTokenSource();
         _gravada = palavra;
+        (_dito, _noCartao) = (null, null);
+        Dizer("", "Texto");
+        void Falar(string frase, string cor) => DizerNoCartao(palavra, frase, cor);
         var estavaLigado = _contexto.Sessao.Ligada;
         try
         {
-            if (await _perfil.Cadastrar([palavra]) is { } erro) Dizer(erro, "Vermelho");
+            if (await _perfil.Cadastrar([palavra]) is { } erro) Falar(erro, "Vermelho");
             else if (_perfil.Achar(palavra) is { } item)
             {
-                Atualizar();
-                await _contexto.GravarVarias(item, PalavrasDoPerfil.Sugeridas, cancelar.Token, Dizer);
+                Falar("Abrindo o microfone.", "Texto");
+                await _contexto.GravarVarias(item, PalavrasDoPerfil.Sugeridas, cancelar.Token, Falar);
             }
         }
         finally

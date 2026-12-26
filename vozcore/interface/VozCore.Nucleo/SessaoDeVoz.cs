@@ -35,7 +35,7 @@ public sealed class SessaoDeVoz : IDisposable
     private Dictionary<uint, Item> _itens = [];
     private Gravacao? _gravacao;
     private Thread? _thread;
-    private volatile bool _rodando;
+    private volatile bool _rodando, _pausada;
     private volatile float _minima = 0.7f;
 
     public SessaoDeVoz(BancoDeVoz banco, string arquivoDoModelo)
@@ -59,6 +59,8 @@ public sealed class SessaoDeVoz : IDisposable
     public event Action<Exception>? Falhou;
 
     public bool Ligada => _rodando;
+    /// <summary>A pessoa pediu uma pausa. O motor leva um instante para obedecer, então não serve perguntar a ele.</summary>
+    public bool Pausada => _rodando && _pausada;
     /// <summary>Amostras e quadros que se perderam por falta de tempo, desde o começo.</summary>
     public ulong Perdas => _motor.AmostrasDescartadas + _motor.QuadrosDescartados;
     public Perfil? Perfil => _treinamento.Atual;
@@ -111,6 +113,7 @@ public sealed class SessaoDeVoz : IDisposable
     private void Comecar(float[]? audio)
     {
         lock (_trava) _painel.Limpar();
+        _pausada = false;
         _rodando = true;
         _thread = new Thread(() => Rodar(audio)) { IsBackground = true, Name = "Leitura do motor" };
         _thread.Start();
@@ -118,7 +121,12 @@ public sealed class SessaoDeVoz : IDisposable
 
     public void Pausar(bool pausar)
     {
-        lock (_controle) if (_rodando) _motor.PausarCaptura(pausar);
+        lock (_controle)
+        {
+            if (!_rodando) return;
+            _motor.PausarCaptura(pausar);
+            _pausada = pausar;
+        }
     }
 
     public void Encerrar()
@@ -202,7 +210,7 @@ public sealed class SessaoDeVoz : IDisposable
         lock (_trava)
         {
             if (!_rodando) throw new InvalidOperationException("Ligue o microfone antes de gravar.");
-            if (_motor.EstadoDaCaptura().Estado == EstadoDaCaptura.Pausada) throw new InvalidOperationException("O microfone está pausado. Continue a captura para gravar.");
+            if (Pausada) throw new InvalidOperationException("O microfone está pausado. Continue a captura para gravar.");
             if (_gravacao is not null) throw new InvalidOperationException("Já há uma gravação em andamento.");
             _motor.Gravar(true);
             _gravacao = new Gravacao(cancelar);

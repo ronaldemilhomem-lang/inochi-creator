@@ -13,6 +13,7 @@ internal sealed class PaginaDasPalavras : Pagina
     private readonly Bancada _b;
     private readonly Oficina _oficina;
     private readonly AbaPalavras _aba;
+    private readonly Previa _previa;
     private DateTime _ultima;
 
     public PaginaDasPalavras(Contexto contexto, Caminhos ir)
@@ -30,15 +31,29 @@ internal sealed class PaginaDasPalavras : Pagina
         foreach (var e in (UIElement[])[topo, _aba]) tudo.Children.Add(e);
         var q = Quadro(Amarelo, tudo, 24);
         q.MaxWidth = 920;
-        Content = q;
+        // Testar uma palavra sem ver o personagem não diz nada.
+        _previa = new Previa { Oficina = _oficina };
+        System.Windows.Automation.AutomationProperties.SetName(_previa, "Personagem ao vivo");
+        var palco = Quadro(Pessego, new Border { CornerRadius = new(14), ClipToBounds = true, Child = _previa }, 12);
+        (palco.Width, palco.Height, palco.VerticalAlignment) = (300, 320, VerticalAlignment.Top);
+        DockPanel.SetDock(palco.Com(12), Dock.Right);
+        Content = new DockPanel { Children = { palco, q } };
+        SizeChanged += (_, e) => palco.Mostrar(e.NewSize.Width >= 1000);
         _oficina.Mudou += _aba.Atualizar;
         _aba.Atualizar();
     }
 
-    public override void Fechar() => _oficina.Mudou -= _aba.Atualizar;
+    public override void Fechar()
+    {
+        _oficina.Mudou -= _aba.Atualizar;
+        _previa.Parar();
+        // Um rosto de teste esquecido não pode ficar preso no OBS.
+        if (_oficina.Testando is not null && ReferenceEquals(_b.Contexto.PngTube.Oficina, _oficina)) _b.Tentar(() => _oficina.Testar(null));
+    }
 
     public override void Atualizar(Painel painel)
     {
+        _previa.Atualizar();
         if (DateTime.Now - _ultima < TimeSpan.FromMilliseconds(200)) return;
         _ultima = DateTime.Now;
         _b.Painel = painel;

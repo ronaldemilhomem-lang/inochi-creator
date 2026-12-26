@@ -48,13 +48,15 @@ internal sealed partial class TeclasDoPersonagem : IDisposable
             return;
         }
         var juntas = (Embaixo(0x11) ? Ctrl : 0) + (Embaixo(0x10) ? Shift : 0) + (Embaixo(0x12) ? Alt : 0);
+        // Quem escreve em um campo daqui não está chamando reação nenhuma.
+        var escrevendo = Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase or PasswordBox;
         foreach (var t in _teclas)
         {
             // O bit baixo conta um toque rápido, que começou e acabou entre duas perguntas.
             var estado = GetAsyncKeyState(t & 0xFF);
             var agora = (estado < 0 || (estado & 1) != 0) && (t & ~0xFF) == juntas;
             if (!agora) _embaixo.Remove(t);
-            else if (_embaixo.Add(t) && !_esquecer) _apertou?.Invoke(t);
+            else if (_embaixo.Add(t) && !_esquecer && !(escrevendo && DoTexto(t))) _apertou?.Invoke(t);
         }
         _esquecer = false;
     }
@@ -77,6 +79,9 @@ internal sealed partial class TeclasDoPersonagem : IDisposable
         };
         return $"{((tecla & Ctrl) != 0 ? "Ctrl+" : "")}{((tecla & Alt) != 0 ? "Alt+" : "")}{((tecla & Shift) != 0 ? "Shift+" : "")}{nome}";
     }
+
+    /// <summary>Escreve, apaga ou anda dentro de um campo de texto.</summary>
+    private static bool DoTexto(int tecla) => (tecla & (Ctrl | Alt)) == 0 && KeyInterop.KeyFromVirtualKey(tecla & 0xFF) is not (>= Key.F1 and <= Key.F24);
 
     /// <summary>Também escreve em outros programas, então dispararia sem querer.</summary>
     public static bool DeEscrever(int tecla) => (tecla & (Ctrl | Alt)) == 0 && KeyInterop.KeyFromVirtualKey(tecla & 0xFF) is (>= Key.D0 and <= Key.Z) or Key.Space or Key.Return or Key.Back or Key.Tab or (>= Key.OemSemicolon and <= Key.Oem102);
@@ -164,6 +169,7 @@ internal sealed class EscolhaDeTecla : Button
         base.OnPreviewKeyDown(e);
         if (!_esperando) return;
         e.Handled = true;
+        if (e.IsRepeat) return; // o Enter que abriu a escolha ainda está embaixo
         var k = Qual(e);
         if (k is Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt or Key.LWin or Key.RWin) return;
         Esperar(false);
@@ -207,6 +213,11 @@ internal sealed class TeclaDaReacao : DockPanel
 
     /// <summary>Para o teclado não perder o lugar quando a lista é refeita.</summary>
     public void Focar() => _escolha.Focus();
+
+    /// <summary>Uma tecla é de uma reação só: se outra a usa, pergunta antes de tirar dela.</summary>
+    public static bool PodeUsar(Window? janela, Personagem p, string idDaExpressao, int tecla) =>
+        tecla == 0 || p.Expressoes.FirstOrDefault(e => e.Id != idDaExpressao && e.Tecla == tecla) is not { } outra
+        || Dialogo.Confirmar(janela, "Esta tecla já está em uso", $"{TeclasDoPersonagem.Nome(tecla)} já troca para “{outra.Nome}”. Se usar aqui, “{outra.Nome}” fica sem tecla.", "Usar aqui");
 
     /// <summary>O que pode surpreender nesta tecla; vazio se nada.</summary>
     public static string Aviso(Personagem p, int tecla)

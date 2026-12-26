@@ -56,7 +56,7 @@ public sealed class Oficina : IDestino, IDisposable
         (_rascunho, _recuperavel) = (true, recuperavel);
         _perfil = original.Perfil;
         (Estante, Modelos) = (original.Estante, original.Modelos);
-        var opcoes = new OpcoesDoPersonagem { Qualidade = Qualidade.Personalizada, Lado = 480, PorSegundo = 30, UsarPlaca = false, NoObs = false };
+        var opcoes = new OpcoesDoPersonagem { Qualidade = Qualidade.Personalizada, Lado = 480, PorSegundo = 30, UsarPlaca = false, NoObs = false, ReacaoFica = original._opcoes.ReacaoFica };
         Modulo = new ModuloVisual(opcoes.Valores.PorSegundo);
         _salvador = new Timer(_ => SalvarRascunho());
         Aplicar(opcoes);
@@ -419,7 +419,11 @@ public sealed class Oficina : IDestino, IDisposable
     /// <summary>O botão de uma reação: fica até ser apertado de novo, ou some sozinha, como a pessoa preferiu.</summary>
     public void Acionar(string idDaExpressao)
     {
+        // Um teste esquecido cobriria a reação, e o botão pareceria quebrado.
+        if (Testando is not null) Testar(null);
         if (_opcoes.ReacaoFica) Modulo.Trocar(idDaExpressao);
+        // Sem duração ela não some sozinha: o segundo toque é o jeito de tirar.
+        else if (Atual?.Expressoes.Achar(idDaExpressao) is { DuracaoMs: 0, DuracaoPelaAnimacao: false } && Modulo.Andamentos().TryGetValue(idDaExpressao, out var a) && a.Valendo) Modulo.Cancelar(idDaExpressao);
         else Modulo.Ativar(idDaExpressao);
     }
 

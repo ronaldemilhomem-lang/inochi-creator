@@ -19,7 +19,7 @@ internal sealed class Estudio : Pagina
     private readonly Miniaturas _miniaturas;
     private readonly ComboBox _quem = new() { MinWidth = 200, MinHeight = 38 };
     private readonly Button _microfone, _simular, _parar, _plugin;
-    private readonly TextBlock _estado = Letra("", 17), _agora = Nota("", 13), _aviso = Nota("", 13);
+    private readonly TextBlock _estado = Letra("", 17), _agora = Nota("", 13), _aviso = Nota("", 13), _ouvida = Nota("", 13), _como = Nota("", 13);
     private readonly StackPanel _reacoes = new();
     private readonly CheckBox _fica = new() { Content = new TextBlock { Text = "Ficar até eu apertar de novo", FontSize = 13, TextWrapping = TextWrapping.Wrap }, Margin = new(0, 2, 0, 6) };
     private readonly Dictionary<string, Button> _botoes = [];
@@ -58,14 +58,22 @@ internal sealed class Estudio : Pagina
         AutomationProperties.SetName(_fica, "Ficar até eu apertar de novo");
         _fica.ToolTip = "Desligado, a reação some sozinha depois do tempo dela.";
         _fica.IsChecked = contexto.Configuracao.Personagem.ReacaoFica;
-        _fica.Click += (_, _) => _contexto.Mudar(_contexto.Configuracao with { Personagem = _contexto.Configuracao.Personagem with { ReacaoFica = _fica.IsChecked == true } });
+        _fica.Click += (_, _) => Tentar(() =>
+        {
+            Explicar();
+            _contexto.Mudar(_contexto.Configuracao with { Personagem = _contexto.Configuracao.Personagem with { ReacaoFica = _fica.IsChecked == true } });
+        });
+        Explicar();
+        // Uma linha só, e o que ele ouviu fica embaixo: um texto que cresce empurraria os botões na hora do toque.
+        (_agora.TextWrapping, _agora.TextTrimming) = (TextWrapping.NoWrap, TextTrimming.CharacterEllipsis);
 
         var lado = new ScrollViewer
         {
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false, Padding = new(0, 0, 8, 0),
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false, Padding = new(4, 0, 8, 0),
             Content = Pilha(
-                _estado, _agora.Com(0, 2, 0, 8), Fila(_microfone, _simular), _aviso.Com(0, 0, 0, 8), _plugin.Com(0, 0, 0, 10), new BarraDoPerfil(contexto).Com(0, 0, 0, 4),
-                Letra("Trocar reação", 18).Com(0, 4, 0, 2), Nota("Aperte o botão ou a tecla. De novo, volta ao normal. A tecla vale mesmo com o jogo ou o OBS na frente.", 13).Com(0, 0, 0, 8), _reacoes, _fica, _parar.Com(0, 2, 0, 12),
+                _estado, _agora.Com(0, 2, 0, 8), Fila(_microfone, _simular), _aviso.Com(0, 0, 0, 8), _plugin.Com(0, 0, 0, 10),
+                Letra("Trocar reação", 18).Com(0, 4, 0, 2), _como.Com(0, 0, 0, 8), _reacoes, _fica, _parar.Com(0, 2, 0, 12),
+                Letra("Sua voz", 18).Com(0, 0, 0, 2), _ouvida.Com(0, 0, 0, 8), new BarraDoPerfil(contexto).Com(0, 0, 0, 8),
                 Letra("Mudar", 18).Com(0, 0, 0, 6),
                 Fila(Botao("Editar personagem", editar, cor: Lilas), Botao("Palavras e voz", ir.Palavras, cor: Amarelo), Botao("Configurar OBS", ir.Obs, cor: Azul), Botao("Editor avançado", () => ir.Editor("Personagem")))),
         };
@@ -111,6 +119,9 @@ internal sealed class Estudio : Pagina
         }
     }
 
+    private void Explicar() => _como.Text = (_fica.IsChecked == true ? "Aperte o botão ou a tecla. De novo, volta ao normal." : "Aperte o botão ou a tecla. A reação some sozinha depois do tempo dela.")
+        + " A tecla vale mesmo com o jogo ou o OBS na frente.";
+
     private void Montar()
     {
         _montando = true;
@@ -137,6 +148,7 @@ internal sealed class Estudio : Pagina
             _botoes[e.Id] = b;
             var tecla = new TeclaDaReacao(e.Nome, t =>
             {
+                if (!TeclaDaReacao.PodeUsar(Window.GetWindow(this), p, e.Id, t)) return;
                 _focar = e.Id;
                 Tentar(() => _oficina.Mudar(q => Oficina.ComTecla(q, e.Id, t)));
             }, true) { Width = 104, Margin = new(6, 0, 0, 0) };
@@ -169,7 +181,7 @@ internal sealed class Estudio : Pagina
         Rotular(_simular, _oficina.Simulando ? "Parar a simulação" : "Simular fala");
         var d = _oficina.Modulo.Desenho();
         var agora = _oficina.Atual?.Expressoes.Achar(d.Expressao)?.Nome;
-        _agora.Text = $"{(_oficina.Simulando ? "Fala simulada" : _contexto.Sessao.Ligada ? "Voz do microfone" : "Sem voz")}. Boca: {Nomes.Bocas[(int)d.Boca].Nome}{(agora is null ? "" : $". Reação: {agora}")}";
+        _agora.ToolTip = _agora.Text = $"{(agora is null ? "" : $"Reação: {agora}. ")}{(_oficina.Simulando ? "Fala simulada" : _contexto.Sessao.Ligada ? "Voz do microfone" : "Sem voz")}. Boca: {Nomes.Bocas[(int)d.Boca].Nome}";
         _parar.IsEnabled = agora is not null;
         var andamentos = _oficina.Modulo.Andamentos();
         foreach (var (id, b) in _botoes)
@@ -180,7 +192,8 @@ internal sealed class Estudio : Pagina
         }
         var velho = _contexto.Configuracao.Personagem.NoObs && _contexto.TemPlugin && _contexto.EstadoDoPlugin() == EstadoDoPlugin.Desatualizado;
         _plugin.Mostrar(velho);
-        _aviso.Text = _oficina.Aviso ?? (velho ? "O plugin do OBS é antigo. Feche o OBS e atualize." : _contexto.Sessao.Ligada ? PalavrasDoPerfil.Ouvida(_contexto, painel) : "");
+        _aviso.Text = _oficina.Aviso ?? (velho ? "O plugin do OBS é antigo. Feche o OBS e atualize." : "");
+        _ouvida.Text = PalavrasDoPerfil.Ouvida(_contexto, painel);
         _aviso.Mostrar(_aviso.Text.Length > 0);
     }
 }

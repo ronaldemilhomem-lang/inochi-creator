@@ -96,7 +96,7 @@ internal sealed class DialogoDaReacao : Window
         _avisos.Foreground = (Brush)Recurso("Amarelo");
         _campos.Chave("Só quando dita sozinha", o => o.Sozinha, (o, v) => o with { Sozinha = v }).Dica("Com uma pausa antes e depois. Quase não erra no meio da conversa.");
 
-        var tecla = new TeclaDaReacao("chamar a reação", t => Mudar(_o with { Tecla = t })) { HorizontalAlignment = HorizontalAlignment.Left };
+        var tecla = new TeclaDaReacao("chamar a reação", t => { if (TeclaDaReacao.PodeUsar(this, _antes, _reacao.Id, t)) Mudar(_o with { Tecla = t }); }) { HorizontalAlignment = HorizontalAlignment.Left };
         _campos.Titulo("Tecla").Junto(tecla, () => tecla.Mostrar(_o.Tecla)).Aviso(o => TeclaDaReacao.Aviso(_antes, o.Tecla))
             .Dica("Opcional. Troca para esta reação e, de novo, volta ao normal, mesmo com outro programa na frente. Com uma tecla, a palavra pode ficar vazia.");
 

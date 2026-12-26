@@ -49,6 +49,23 @@ public sealed class TestesDasPalavras : IDisposable
     }
 
     [Fact]
+    public void ReligarDevolveAPalavraEDesligaQuemFicouComEla()
+    {
+        var p = PalavrasDaExpressao.Ligar(Com("feliz", "triste"), "feliz", "surpresa");
+        p = PalavrasDaExpressao.Ligar(p, "triste", "surpresa", desligarOutros: true);
+        var velho = PalavrasDaExpressao.De(p, "feliz")[0].Id;
+        Assert.Equal("TRISTE", PalavrasDaExpressao.Faz(p, PalavrasDaExpressao.Repetido(p, velho)!));
+        p = PalavrasDaExpressao.Religar(p, velho);
+        Assert.True(PalavrasDaExpressao.De(p, "feliz")[0].Ligado);
+        Assert.False(PalavrasDaExpressao.De(p, "triste")[0].Ligado);
+        Assert.Null(PalavrasDaExpressao.Repetido(p, velho));
+        // Uma combinação que só começa igual não briga com ela.
+        p = p with { Comandos = p.Comandos.Add(new Comando { Id = "dupla", Palavras = ["surpresa", "boa"] }) };
+        Assert.Null(PalavrasDaExpressao.Repetido(p, velho));
+        Assert.Same(p, PalavrasDaExpressao.Religar(p, "nenhum"));
+    }
+
+    [Fact]
     public void APalavraQueEncerraNaoChama()
     {
         var p = PalavrasDaExpressao.Ligar(Com("feliz", "triste"), "feliz", "alegria");

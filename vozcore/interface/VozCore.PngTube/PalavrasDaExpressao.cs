@@ -47,6 +47,15 @@ public static class PalavrasDaExpressao
         return p with { Comandos = p.Comandos.Add(new Comando { Id = id, Nome = palavra, Palavras = [palavra], SoSozinha = true, Confianca = Comando.ConfiancaFacil, IntervaloMs = 3000, Expressoes = [expressao] }) };
     }
 
+    /// <summary>Volta a ligar um comando. Os ligados que usam as mesmas palavras são desligados: uma palavra faz uma coisa só.</summary>
+    public static Personagem Religar(Personagem p, string comando) => p.Comandos.Achar(comando) is not { } c ? p
+        : p with { Comandos = [.. p.Comandos.Select(o => o.Id == comando ? o with { Ligado = true } : Repete(o, c) ? o with { Ligado = false } : o)] };
+
+    /// <summary>O outro comando ligado que <see cref="Religar"/> desligaria; nulo se nenhum.</summary>
+    public static Comando? Repetido(Personagem p, string comando) => p.Comandos.Achar(comando) is not { } c ? null : p.Comandos.FirstOrDefault(o => Repete(o, c));
+
+    private static bool Repete(Comando o, Comando c) => o.Id != c.Id && o.Ligado && o.Gatilho == Gatilho.Palavra && !c.Palavras.IsEmpty && o.Palavras.Length == c.Palavras.Length && o.Palavras.Zip(c.Palavras).All(x => Iguais(x.First, x.Second));
+
     /// <summary>A palavra deixa de chamar esta expressão. Se o comando mostra outras, ele continua com elas.</summary>
     public static Personagem Tirar(Personagem p, string expressao, string comando) =>
         p.Comandos.Achar(comando) is not { } c ? p

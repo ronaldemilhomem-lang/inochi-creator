@@ -97,6 +97,16 @@ public static class Aparicoes
         return Mudar(p, id, LugarDaReacao.PorCima, null, a.Id);
     }
 
+    /// <summary>Dá imagens a uma expressão que ainda não tinha nenhuma.</summary>
+    /// <param name="imagens">Já no personagem.</param>
+    public static Personagem ComImagem(Personagem p, string id, ImmutableArray<string> imagens)
+    {
+        if (p.Expressoes.Achar(id) is not { } e || imagens.IsEmpty) return p;
+        var a = new Animacao { Id = Personagem.NovoId(), Nome = e.Nome, Imagens = imagens };
+        p = p with { Animacoes = p.Animacoes.Add(a), ReacoesRapidas = p.ReacoesRapidas.Trocar(id, r => r with { AnimacaoId = a.Id }) };
+        return Mudar(p, id, LugarDaReacao.PorCima, null, a.Id);
+    }
+
     /// <summary>Leva a expressão para outro lugar, com a mesma animação.</summary>
     /// <param name="camada">A parte, em <see cref="LugarDaReacao.Camada"/>; nula usa a primeira.</param>
     public static Personagem Mudar(Personagem p, string id, LugarDaReacao lugar, string? camada, string? animacao = null)

@@ -349,6 +349,10 @@ internal sealed partial class EditorDaLila
         }
     }
 
+    /// <summary>A primeira imagem de uma expressão que só tinha movimento ou cor.</summary>
+    internal void DarImagem(string id, string[] arquivos) => _ = _b.Importar(arquivos.Order(OrdemDosArquivos.Unica), (p, novas) =>
+        Aparicoes.ComImagem(p with { Imagens = p.Imagens.AddRange(novas) }, id, [.. novas.Select(n => n.Id)]).Corrigido());
+
     private readonly Dictionary<string, string> _trocaVista = [];
 
     private Folha FolhaDaAparicao(string id)
@@ -388,12 +392,15 @@ internal sealed partial class EditorDaLila
             });
             c.Titulo("Palavra-chave").Nota("Diga uma destas para mostrar a expressão.").Junto(palavras, palavras.Atualizar);
 
-            var tecla = new TeclaDaReacao(e.Nome, t => Oficina.Mudar(p => Oficina.ComTecla(p, id, t))) { HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 0, 0, 6) };
+            var tecla = new TeclaDaReacao(e.Nome, t => { if (TeclaDaReacao.PodeUsar(Window.GetWindow(this), P, id, t)) Oficina.Mudar(p => Oficina.ComTecla(p, id, t)); }) { HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 0, 0, 6) };
             c.Titulo("Tecla").Nota("Aperte para trocar para esta expressão, e de novo para voltar ao normal. Vale mesmo com o jogo ou o OBS na frente. O estúdio também tem um botão para ela.")
                 .Junto(tecla, () => tecla.Mostrar(E(P).Tecla)).Aviso(p => TeclaDaReacao.Aviso(p, E(p).Tecla));
 
             c.Titulo("Onde aparece");
-            if (Varias(P)) c.Nota("Esta muda várias partes ao mesmo tempo.").Escolha("Parte", p => E(p).Trocas.Select(t => new Opcao(t.Camada, p.Camadas.Achar(t.Camada)?.Nome ?? "")), p => Vista(p)?.Camada, (p, v) =>
+            // As palavras prontas só têm movimento e cor. Sem imagem não há o que levar de um lugar para outro.
+            if ((Vista(P)?.Silencio ?? Vista(P)?.Fala) is null)
+                c.Nota("Esta expressão ainda não tem imagem.").Por(new WrapPanel { Children = { Pequeno("+ Escolher imagens", "Uma imagem, ou várias em sequência", () => { if (Bancada.EscolherImagens() is { } arquivos) DarImagem(id, arquivos); }, Lilas) } });
+            else if (Varias(P)) c.Nota("Esta muda várias partes ao mesmo tempo.").Escolha("Parte", p => E(p).Trocas.Select(t => new Opcao(t.Camada, p.Camadas.Achar(t.Camada)?.Nome ?? "")), p => Vista(p)?.Camada, (p, v) =>
             {
                 if (v is not null && v != Vista(p)?.Camada)
                 {
