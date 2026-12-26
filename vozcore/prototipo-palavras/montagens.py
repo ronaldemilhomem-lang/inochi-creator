@@ -50,11 +50,20 @@ def escrever(destino, sons):
     return lugares
 
 
-def do_livro():
+def do_livro(comecos):
+    """`comecos`: quadros de silêncio no começo de cada frase da pessoa. Quando a gravação já
+    começa falando, o fundo vem da que tem o silêncio mais longo."""
+    def fundo_de(x, comeco):
+        return x[: max(comeco - 8, 0) * 160]
+
+    maior = max(comecos, key=comecos.get)
+    reserva = fundo_de(ler(maior), comecos[maior])
+
     def pegar(item):
         arquivo, de, ate, comeco = item
         x = ler(arquivo)
-        fundo = x[: max(comeco - 8, 0) * 160]
+        fundo = fundo_de(x, comeco)
+        fundo = fundo if len(fundo) >= 1600 else reserva
         return (x[de * 160 : ate * 160], fundo) if len(fundo) >= 1600 else None
 
     return pegar
@@ -107,7 +116,8 @@ def casos_do_livro(a):
                 if len(t) >= 8:
                     vezes[w].append((r["arquivo"], int(t[0]), int(t[-1]) + 1, int(np.flatnonzero(dono >= 0)[0])))
         boas = [w for w, v in vezes.items() if len(w) >= 5 and len({x[0] for x in v}) >= AMOSTRAS + 3 and np.median([x[2] - x[1] for x in v]) >= 25]
-        yield nome, vezes, boas, do_livro(), [r["arquivo"] for r in frases]
+        comecos = {x[0]: x[3] for v in vezes.values() for x in v}
+        yield nome, vezes, boas, do_livro(comecos), [r["arquivo"] for r in frases]
 
 
 def casos_do_mswc(a):

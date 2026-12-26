@@ -220,7 +220,13 @@ int main(int argc, char** argv) {
                 ++p.sons[no].second;
             }
         }
-        if (p.x.empty()) { std::fprintf(stderr, "Sem amostra que sirva: %s\n", p.texto.c_str()); return 1; }
+        if (p.x.empty()) { // continua só com o modelo geral, como se não houvesse amostras
+            std::fprintf(stderr, "Sem amostra que sirva: %s\n", p.texto.c_str());
+            p.entre = p.outras = 1;
+            p.media = -2;
+            p.duracao = std::log(50.0F);
+            continue;
+        }
         p.media /= static_cast<float>(p.x.size());
         p.duracao /= static_cast<float>(p.x.size());
     }
@@ -296,7 +302,7 @@ int main(int argc, char** argv) {
                     pior_relativa = std::min(pior_relativa, d);
                 }
                 std::printf("P\t%s\t%zu\t%zu\t%.4f\t%.4f\t%.4f\t%.4f\t%.4f\t%.4f\t%.4f\t%.4f\t%zu\t%zu\t%.4f\t%.4f\n", argv[a], numero, i + 1, m.folga, m.media, m.pior,
-                            m.rival, dtw, soma / static_cast<float>(p.x.size()), relativa, pior_relativa, m.sons.size(), m.ate - m.de,
+                            m.rival, dtw, p.x.empty() ? 3.0F : soma / static_cast<float>(p.x.size()), relativa, pior_relativa, m.sons.size(), m.ate - m.de,
                             perto(em_sons(som, m.de, m.ate, E / 3), p.sons_x, E / 3, nullptr), perto(sem_media(x, D), p.x_sem_media, D, nullptr));
             }
         }
