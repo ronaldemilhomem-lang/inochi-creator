@@ -346,6 +346,51 @@ void quando_ja_esta_tocando() {
     CONFERIR(!valendo(e));
 }
 
+void o_botao_troca_e_segura() {
+    Ensaio e(com_condicao(R"("duracao":300,"terminar":{"tipo":9,"numero":5})", R"({"duracao":300,"saidaMs":0})"));
+    auto& x = e.a.expressoes();
+    const auto do_botao = [&](int i) { return x.situacao(i).do_botao; };
+    x.trocar(0, e.agora);
+    e.passar(5000); // fica além da duração
+    CONFERIR(valendo(e) && do_botao(0));
+    x.trocar(1, e.agora); // o outro botão toma o lugar
+    e.passar(20);
+    CONFERIR(!valendo(e) && valendo(e, 1) && do_botao(1));
+    x.trocar(1, e.agora); // de novo, desliga
+    e.passar(20);
+    CONFERIR(!valendo(e, 1) && x.principal() == -1);
+
+    // A voz mostra outra por um tempo, e a do botão volta.
+    x.trocar(0, e.agora);
+    e.passar(100);
+    x.ativar(1, e.agora);
+    e.passar(20);
+    CONFERIR(x.principal() == 1);
+    e.passar(1000);
+    CONFERIR(x.principal() == 0 && valendo(e));
+    x.ativar(0, e.agora); // a voz chamar a mesma não põe prazo nela
+    e.passar(1000);
+    CONFERIR(valendo(e));
+    x.tecla(5, e.agora); // nem a condição de terminar a tira
+    e.passar(20);
+    CONFERIR(valendo(e));
+    x.cancelar_tudo(e.agora);
+    e.passar(20);
+    CONFERIR(!valendo(e));
+
+    // O botão toma para si a que a voz já tinha chamado, e a põe na frente.
+    x.ativar(0, e.agora);
+    x.ativar(1, e.agora);
+    x.trocar(0, e.agora);
+    CONFERIR(x.principal() == 0);
+    e.passar(2000);
+    CONFERIR(valendo(e) && do_botao(0) && !valendo(e, 1));
+    x.trocar(-1, e.agora);
+    x.trocar(99, e.agora);
+    e.passar(20);
+    CONFERIR(!valendo(e) && x.principal() == -1);
+}
+
 void nada_se_repete_sem_querer() {
     // Duas que se chamam uma à outra não podem travar nem disparar centenas de vezes.
     Ensaio e(com_condicao(R"("duracao":10,"comecar":{"tipo":1,"filhas":[{"tipo":12,"numero":1},{"tipo":9,"numero":1}]})", R"({"duracao":10,"saidaMs":0,"comecar":{"tipo":12,"numero":0}})"));
@@ -492,6 +537,7 @@ void testes_condicoes() {
     juntar_com_e_ou_e_nao();
     como_termina();
     quando_ja_esta_tocando();
+    o_botao_troca_e_segura();
     nada_se_repete_sem_querer();
     enquanto_a_condicao_vale();
     um_tempo_menor_vale_logo();

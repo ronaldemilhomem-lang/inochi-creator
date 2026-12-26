@@ -171,6 +171,91 @@ public sealed class TestesDasAnimacoes : IDisposable
     }
 
     [Fact]
+    public void OBotaoTrocaAExpressaoEDeNovoVoltaAoNormal()
+    {
+        var p = ComExpressoes(e => e, e => e);
+        using var palco = new Palco(Estante, p);
+        AndamentoDaExpressao A(string id) => palco.Modulo.Andamentos()[id];
+        palco.Modulo.Trocar("e0");
+        palco.Calar(3000); // passa da duração dela
+        Assert.True(A("e0") is { Valendo: true, DoBotao: true });
+        Assert.Equal(Cor(0), palco.Ver().Canto);
+        palco.Modulo.Trocar("e1");
+        palco.Calar(20);
+        Assert.True(!A("e0").Valendo && A("e1").DoBotao);
+        Assert.Equal(Cor(1), palco.Ver().Canto);
+        palco.Modulo.Ativar("e0"); // como a voz faria
+        palco.Calar(20);
+        Assert.Equal(Cor(0), palco.Ver().Canto);
+        palco.Calar(1000);
+        Assert.Equal(Cor(1), palco.Ver().Canto);
+        palco.Modulo.Trocar("e1");
+        palco.Calar(20);
+        Assert.False(A("e1").Valendo);
+        palco.Modulo.Trocar("e0");
+        palco.Modulo.Trocar(null);
+        palco.Calar(20);
+        Assert.False(A("e0").Valendo);
+    }
+
+    [Fact]
+    public async Task OBotaoSempreConsegueTirarOQueNaoSomeSozinho()
+    {
+        async Task<bool> Fica(Oficina o, string id, bool esperado)
+        {
+            for (var i = 0; i < 100 && (o.Modulo.Andamentos().TryGetValue(id, out var a) && a.Valendo) != esperado; i++) await Task.Delay(20);
+            return o.Modulo.Andamentos()[id].Valendo;
+        }
+        using var oficina = new Oficina(_pasta, new() { NoObs = false, UsarPlaca = false, ReacaoFica = false });
+        oficina.Criar(ComExpressoes(e => e with { DuracaoMs = 0 }, e => e with { DuracaoMs = 60000 }));
+        await oficina.Carregado;
+        oficina.Acionar("e0");
+        Assert.True(await Fica(oficina, "e0", true));
+        oficina.Acionar("e0");
+        Assert.False(await Fica(oficina, "e0", false));
+        oficina.Acionar("e1"); // esta some sozinha: apertar de novo só recomeça
+        Assert.True(await Fica(oficina, "e1", true));
+        // Um teste esquecido não cobre a reação do botão.
+        oficina.Testar("e1");
+        oficina.Acionar("e0");
+        Assert.Null(oficina.Testando);
+        Assert.True(await Fica(oficina, "e0", true));
+        // O ensaio do editor segue a mesma preferência.
+        using var rascunho = oficina.Rascunho(oficina.Atual!);
+        await rascunho.Carregado;
+        rascunho.Acionar("e1");
+        Assert.True(await Fica(rascunho, "e1", true));
+        Assert.False(rascunho.Modulo.Andamentos()["e1"].DoBotao);
+    }
+
+    [Fact]
+    public void UmaExpressaoSemImagemPodeReceberUma()
+    {
+        var p = ComExpressoes(e => e with { Trocas = [], Cor = "#FF0000" });
+        Assert.True(Aparicoes.Onde(p, p.Expressoes[0]).Camada is null);
+        var com = Aparicoes.ComImagem(p, "e0", [p.Imagens[0].Id]).Corrigido();
+        var e = com.Expressoes[0];
+        var troca = Assert.Single(e.Trocas);
+        Assert.Equal([p.Imagens[0].Id], com.Animacoes.Achar(troca.Silencio)!.Imagens.AsEnumerable());
+        Assert.Equal((LugarDaReacao.PorCima, Aparicoes.Extra(com, e)!.Id), Aparicoes.Onde(com, e));
+        Assert.Equal("#FF0000", e.Cor);
+        Assert.Same(p, Aparicoes.ComImagem(p, "nenhuma", [p.Imagens[0].Id]));
+    }
+
+    [Fact]
+    public void UmaTeclaEDeUmBotaoSo()
+    {
+        var p = ComExpressoes(e => e with { Tecla = 0x71 }, e => e with { Comecar = new() { Tipo = TipoDeCondicao.Tecla, Tecla = 0x72 } });
+        Assert.Equal([0x72, 0x71], Oficina.Teclas(p).AsEnumerable());
+        p = Oficina.ComTecla(p, "e1", 0x71);
+        Assert.Equal([0, 0x71], p.Expressoes.Select(e => e.Tecla));
+        Assert.Equal([0, 0], Oficina.ComTecla(p, "e1", 0).Expressoes.Select(e => e.Tecla));
+        // A cópia começa sem tecla, e um número impossível em um arquivo não conta.
+        Assert.Equal(0, Aparicoes.Duplicar(p, "e1", "Cópia", out var copia).Expressoes.Achar(copia)!.Tecla);
+        Assert.Equal([0, 0], (p with { Expressoes = [p.Expressoes[0] with { Tecla = -5 }, p.Expressoes[1] with { Tecla = 9999 }] }).Corrigido().Expressoes.Select(e => e.Tecla));
+    }
+
+    [Fact]
     public void UmaAnimacaoComecaPelaPalavraETerminaPelaTecla()
     {
         var p = ComExpressoes(e => e with

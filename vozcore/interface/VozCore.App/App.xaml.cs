@@ -17,6 +17,7 @@ public partial class Aplicativo : Application
     {
         base.OnStartup(e);
         RelatoDoWindows.Desligar();
+        ListasCalmas.Ligar();
         // Os números seguem o português, como os textos, em qualquer Windows.
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("pt-BR");
         if (!PlacaDeVideo.Existe()) RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
@@ -30,7 +31,11 @@ public partial class Aplicativo : Application
         string? Opcao(string nome) => Array.IndexOf(e.Args, nome) is >= 0 and var i && i + 1 < e.Args.Length ? e.Args[i + 1] : null;
         var verificar = Opcao("--verificar");
         var registro = new RegistroDeFalhas(Opcao("--dados") ?? Contexto.PastaPadrao);
-        AppDomain.CurrentDomain.UnhandledException += (_, erro) => registro.Anotar(erro.ExceptionObject);
+        AppDomain.CurrentDomain.UnhandledException += (_, erro) =>
+        {
+            RelatoDoWindows.Garantir();
+            registro.Anotar(erro.ExceptionObject);
+        };
         var avisando = false;
         DispatcherUnhandledException += (_, erro) =>
         {
@@ -130,6 +135,8 @@ public partial class Aplicativo : Application
                 janela.SalvarImagem(Path.Combine(pasta, "Início, durante a fala.png"));
                 while (contexto.Sessao.Ligada) await Task.Delay(100);
             }
+            RelatoDoWindows.Religar();
+            await Task.Delay(4 * RelatoDoWindows.Intervalo);
             var painel = new Painel();
             contexto.Sessao.Copiar(painel);
             File.WriteAllLines(Path.Combine(pasta, "resultado.txt"),
@@ -290,6 +297,17 @@ public partial class Aplicativo : Application
             var lista = Procurar<System.Windows.Controls.ComboBox>(janela, "Escolher uma palavra cadastrada");
             lista.SelectedItem = lista.Items.Cast<PngTube.Opcao>().FirstOrDefault(o => o.Id == "maravilhosa") ?? throw new InvalidOperationException("A palavra cadastrada não apareceu na expressão.");
             if (VozCore.PngTube.PalavrasDaExpressao.De(oficina.Atual!, animacao).Count(c => c.Palavras is ["maravilhosa"]) != 1) throw new InvalidOperationException("Escolher a palavra não a ligou à expressão.");
+            // Rolar a página com o ponteiro em cima da lista não pode ligar outra palavra.
+            await Task.Delay(100);
+            lista = Procurar<System.Windows.Controls.ComboBox>(janela, "Escolher uma palavra cadastrada");
+            lista.Focus();
+            var semRolar = oficina.Atual;
+            var roda = new System.Windows.Input.MouseWheelEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, -120) { RoutedEvent = UIElement.PreviewMouseWheelEvent };
+            lista.RaiseEvent(roda);
+            // Como o Windows faz: o segundo aviso só vale se ninguém tratou o primeiro.
+            if (!roda.Handled) lista.RaiseEvent(new System.Windows.Input.MouseWheelEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, -120) { RoutedEvent = UIElement.MouseWheelEvent });
+            System.Windows.Input.Keyboard.ClearFocus();
+            if (lista.SelectedIndex != 0 || !ReferenceEquals(semRolar, oficina.Atual)) throw new InvalidOperationException("Rolar a página mudou a palavra.");
             await Fotografar(janela, pasta, nome + "Editor, uma animação", problemas);
             tela.Abrir("parte:" + VozCore.PngTube.Partes.Todas(oficina.Atual!)[0].Id);
             await Fotografar(janela, pasta, nome + "Editor, uma parte", problemas);
@@ -340,12 +358,31 @@ public partial class Aplicativo : Application
             contexto.PngTube.Oficina.Modulo.Ativar(r.Id);
             await Fotografar(janela, pasta, nome + "Estúdio, com reação", problemas);
             if (contexto.PngTube.Oficina.Modulo.Desenho() is not { TrocasDaBoca: > 0 } d || d.Expressao != r.Id) throw new InvalidOperationException("A reação não apareceu no estúdio.");
-            contexto.PngTube.Oficina.Simular(false);
+            // O botão e a tecla trocam a reação, que fica até apertar de novo.
+            var estudio = contexto.PngTube.Oficina;
+            estudio.Modulo.Cancelar();
+            estudio.Mudar(p => VozCore.PngTube.Oficina.ComTecla(VozCore.PngTube.Oficina.ComTecla(p, r.Id, 0x71), animacao, 0x72 + 256));
+            await estudio.Carregado;
+            await Task.Delay(100);
+            var coracao = Procurar<System.Windows.Controls.Button>(janela, "Coração");
+            var lugar = coracao.TranslatePoint(new(), janela);
+            coracao.RaiseEvent(new(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            await Fotografar(janela, pasta, nome + "Estúdio, reação do botão", problemas);
+            if (coracao.TranslatePoint(new(), janela) != lugar) throw new InvalidOperationException("Os botões saíram do lugar quando a reação apareceu.");
+            if (!estudio.Modulo.Andamentos()[r.Id].DoBotao) throw new InvalidOperationException("O botão não trocou a reação.");
+            estudio.Apertar(0x72 + 256);
+            await Task.Delay(500);
+            if (estudio.Modulo.Andamentos() is var trocadas && (trocadas[r.Id].Valendo || !trocadas[animacao].DoBotao)) throw new InvalidOperationException("A tecla não trocou a reação.");
+            estudio.Apertar(0x72 + 256);
+            await Task.Delay(500);
+            if (estudio.Modulo.Andamentos()[animacao].Valendo) throw new InvalidOperationException("A tecla não voltou ao normal.");
+            estudio.Simular(false);
             // Mudar o nome de uma palavra leva junto o personagem em uso.
             janela.Simples.First(s => s.Nome == "Palavras e voz").Mostrar();
             contexto.Banco.CriarItem(perfil.Id, TipoDeItem.Palavra, "ainda sem uso");
             var antiga = contexto.Banco.Itens(perfil.Id).Single(i => i.Texto == "maravilhosa");
             var falhas = await contexto.RenomearPalavra(antiga, "maravilha", null);
+            contexto.PngTube.Oficina.Testar(r.Id);
             if (falhas.Length > 0 || !contexto.PngTube.Oficina.Atual!.Comandos.Any(c => c.Palavras is ["maravilha"])) throw new InvalidOperationException("A palavra mudou de nome e o comando não acompanhou. " + falhas);
             await Fotografar(janela, pasta, nome + "Palavras e voz", problemas);
             // Quem chega recebe as palavras do personagem, faltando só gravar.
@@ -360,6 +397,7 @@ public partial class Aplicativo : Application
             antes = contexto.PngTube.Oficina.Atual;
             // Abrir para editar e sair sem mexer não muda nada.
             janela.Simples.First(s => s.Nome == "Editar personagem").Mostrar();
+            if (contexto.PngTube.Oficina.Testando is not null) throw new InvalidOperationException("O teste da palavra ficou preso ao sair da tela.");
             await Task.Delay(100);
             janela.MostrarMenu();
             if (!ReferenceEquals(antes, contexto.PngTube.Oficina.Atual)) throw new InvalidOperationException("Abrir o editor mudou o personagem.");

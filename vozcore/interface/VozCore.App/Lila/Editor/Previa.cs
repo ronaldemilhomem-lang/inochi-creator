@@ -102,7 +102,7 @@ internal sealed partial class EditorDaLila
     private void PassarPrevia(Painel painel)
     {
         _pausado = painel.Captura.Estado == EstadoDaCaptura.Pausada;
-        _teclas.Olhar(Oficina.Teclas(P), t => Oficina.Modulo.Apertar(t));
+        _teclas.Olhar(Oficina.Teclas(P), t => Oficina.Apertar(t));
         var d = Oficina.Modulo.Desenho();
         var deVerdade = _ouvindo && _contexto.Sessao.Ligada && !Oficina.Simulando;
         var andamentos = Oficina.Modulo.Andamentos();

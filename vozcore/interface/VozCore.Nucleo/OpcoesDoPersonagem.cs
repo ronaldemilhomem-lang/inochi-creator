@@ -19,6 +19,8 @@ public sealed record OpcoesDoPersonagem
 
     /// <summary>A tela do PNGTube liga o microfone sozinha, a menos que a pessoa o tenha desligado.</summary>
     public bool LigarMicrofone { get; init; } = true;
+    /// <summary>A reação de um botão ou tecla fica até ser apertada de novo; falso usa a duração dela.</summary>
+    public bool ReacaoFica { get; init; } = true;
     /// <summary>Mostra todas as abas do editor, e não só as que quase todo mundo usa.</summary>
     public bool Avancado { get; init; }
 

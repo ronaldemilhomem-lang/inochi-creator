@@ -106,7 +106,7 @@ internal struct SaidaNativa
 /// <summary>Espelho exato de pngtube/include/vozcore/pngtube.h.</summary>
 internal static partial class Nativo
 {
-    public const uint VersaoAbi = 3;
+    public const uint VersaoAbi = 4;
     private const string Biblioteca = "vozcore_pngtube";
 
     [LibraryImport(Biblioteca)]
@@ -153,6 +153,9 @@ internal static partial class Nativo
 
     [LibraryImport(Biblioteca)]
     public static partial Status vp_segurar_expressao(IdentificadorDoModulo modulo, int expressao);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vp_trocar_expressao(IdentificadorDoModulo modulo, int expressao);
 
     [LibraryImport(Biblioteca)]
     public static partial Status vp_apertar_tecla(IdentificadorDoModulo modulo, uint tecla);

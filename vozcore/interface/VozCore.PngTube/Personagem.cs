@@ -222,6 +222,8 @@ public sealed record Expressao : IComId
     public SeJaEstiver SeJa { get; init; }
     /// <summary>O menor tempo entre dois começos pela condição.</summary>
     public float IntervaloMs { get; init; }
+    /// <summary>A tecla que faz o mesmo que o botão do estúdio, com o número de <see cref="Condicao.Tecla"/>; zero é nenhuma.</summary>
+    public int Tecla { get; init; }
 }
 
 public sealed record Comando : IComId
@@ -385,7 +387,7 @@ public sealed partial record Personagem : IComId
             EntradaMs = N(e.EntradaMs, 0, 10000, 200), SaidaMs = N(e.SaidaMs, 0, 10000, 200), Cor = Cor(e.Cor), ForcaDaCor = N(e.ForcaDaCor, 0, 1, 0.3f),
             Trocas = [.. Lista(e.Trocas).Where(t => t.Camada is not null && daCamada.Contains(t.Camada)).DistinctBy(t => t.Camada).Select(t => t with { Silencio = A(t.Silencio), Fala = A(t.Fala) })],
             Movimentos = [.. Lista(e.Movimentos).Where(m => m.Camada is not null && daCamada.Contains(m.Camada)).Select(m => m with { Movimento = Limitado(m.Movimento ?? new()) })],
-            SeJa = E(e.SeJa), IntervaloMs = N(e.IntervaloMs, 0, 3600000),
+            SeJa = E(e.SeJa), IntervaloMs = N(e.IntervaloMs, 0, 3600000), Tecla = NumeroDaTecla(e.Tecla),
         }).ToImmutableArray();
         var daExpressao = expressoes.Select(e => e.Id).ToHashSet();
         Condicao? K(Condicao? c) => c is not null && Limitada(c, daExpressao, 0) is var k && !(k.Junta && k.Filhas.IsEmpty) ? k : null;
@@ -432,10 +434,12 @@ public sealed partial record Personagem : IComId
         {
             Tipo = E(c.Tipo), Ms = N(c.Ms, 0, 3600000), AteMs = Math.Max(N(c.Ms, 0, 3600000), N(c.AteMs, 0, 3600000)), VolumeDb = N(c.VolumeDb, -90, 0, -20),
             Vogal = c.Vogal is >= Visema.A and <= Visema.U ? c.Vogal : Visema.A, Palavra = Texto(c.Palavra).Trim(), Confianca = N(c.Confianca, 0, 1, Comando.ConfiancaFacil),
-            Tecla = c.Tecla is > 0 and < 2048 ? c.Tecla : 0, Expressao = c.Expressao is { } e && expressoes.Contains(e) ? e : null, MemoriaMs = N(c.MemoriaMs, 0, 600000, 1000),
+            Tecla = NumeroDaTecla(c.Tecla), Expressao = c.Expressao is { } e && expressoes.Contains(e) ? e : null, MemoriaMs = N(c.MemoriaMs, 0, 600000, 1000),
             Filhas = junta && fundo < Condicao.Fundo ? [.. Lista(c.Filhas).Take(Condicao.MaximoDeFilhas).Select(f => Limitada(f, expressoes, fundo + 1)).Where(f => !f.Junta || !f.Filhas.IsEmpty)] : [],
         };
     }
+
+    private static int NumeroDaTecla(int t) => t is > 0 and < 2048 ? t : 0;
 
     private static void SoltarCirculos(List<Camada> camadas)
     {

@@ -148,6 +148,10 @@ void Modulo::segurar(std::int32_t expressao) {
     const std::lock_guard guarda(trava_);
     pedidos_.push_back({Pedido::segurar, expressao});
 }
+void Modulo::trocar(std::int32_t expressao) {
+    const std::lock_guard guarda(trava_);
+    pedidos_.push_back({Pedido::trocar, expressao});
+}
 void Modulo::cancelar(std::int32_t expressao) {
     const std::lock_guard guarda(trava_);
     pedidos_.push_back({Pedido::cancelar, expressao});
@@ -251,6 +255,7 @@ void Modulo::atender(std::uint64_t agora) {
         case Pedido::ativar: x.ativar(p.valor, agora); break;
         case Pedido::cancelar: p.valor < 0 ? x.cancelar_tudo(agora) : x.cancelar(p.valor, agora); break;
         case Pedido::segurar: x.segurar(p.valor, agora); break;
+        case Pedido::trocar: x.trocar(p.valor, agora); break;
         case Pedido::tecla: x.tecla(static_cast<std::uint32_t>(p.valor), agora); break;
         case Pedido::piscar: x.piscar(); break;
         case Pedido::pausar: animador_.pausar(p.valor != 0); break;
@@ -299,7 +304,7 @@ void Modulo::passo(std::uint64_t agora_ms) {
     marcas_.assign(palco_.cena ? palco_.cena->expressoes.size() : 0, 0);
     for (std::size_t i = 0; i < marcas_.size(); ++i) {
         const auto s = x.situacao(static_cast<int>(i));
-        marcas_[i] = (s.valendo ? 1U : 0U) | (s.comeca ? 2U : 0U) | (s.termina ? 4U : 0U) | static_cast<std::uint32_t>(s.na_fila) << 8U;
+        marcas_[i] = (s.valendo ? 1U : 0U) | (s.comeca ? 2U : 0U) | (s.termina ? 4U : 0U) | (s.do_botao ? 8U : 0U) | static_cast<std::uint32_t>(s.na_fila) << 8U;
     }
     s_ = {};
     if (saida_) saida_->contar(s_);

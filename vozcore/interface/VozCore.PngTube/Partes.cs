@@ -97,6 +97,16 @@ public static class Aparicoes
         return Mudar(p, id, LugarDaReacao.PorCima, null, a.Id);
     }
 
+    /// <summary>Dá imagens a uma expressão que ainda não tinha nenhuma.</summary>
+    /// <param name="imagens">Já no personagem.</param>
+    public static Personagem ComImagem(Personagem p, string id, ImmutableArray<string> imagens)
+    {
+        if (p.Expressoes.Achar(id) is not { } e || imagens.IsEmpty) return p;
+        var a = new Animacao { Id = Personagem.NovoId(), Nome = e.Nome, Imagens = imagens };
+        p = p with { Animacoes = p.Animacoes.Add(a), ReacoesRapidas = p.ReacoesRapidas.Trocar(id, r => r with { AnimacaoId = a.Id }) };
+        return Mudar(p, id, LugarDaReacao.PorCima, null, a.Id);
+    }
+
     /// <summary>Leva a expressão para outro lugar, com a mesma animação.</summary>
     /// <param name="camada">A parte, em <see cref="LugarDaReacao.Camada"/>; nula usa a primeira.</param>
     public static Personagem Mudar(Personagem p, string id, LugarDaReacao lugar, string? camada, string? animacao = null)
@@ -127,7 +137,7 @@ public static class Aparicoes
         p = p with
         {
             Animacoes = [.. p.Animacoes, .. pares.Select(x => p.Animacoes.Achar(x.Key)! with { Id = x.Value, Nome = nome })],
-            Expressoes = p.Expressoes.Duplicar(id, x => x with { Id = copia, Nome = nome, Trocas = [.. x.Trocas.Select(t => t with { Silencio = t.Silencio is { } s ? pares.GetValueOrDefault(s) : null, Fala = t.Fala is { } f ? pares.GetValueOrDefault(f) : null })] }),
+            Expressoes = p.Expressoes.Duplicar(id, x => x with { Id = copia, Nome = nome, Tecla = 0, Trocas = [.. x.Trocas.Select(t => t with { Silencio = t.Silencio is { } s ? pares.GetValueOrDefault(s) : null, Fala = t.Fala is { } f ? pares.GetValueOrDefault(f) : null })] }),
         };
         if (onde.Lugar != LugarDaReacao.PorCima) return p;
         var antes = Extra(p, e);

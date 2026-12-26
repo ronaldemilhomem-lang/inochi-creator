@@ -56,6 +56,10 @@ Um arquivo do formato 1 abre com o mesmo comportamento de antes. Abrir não grav
 
 O campo **Palavra-chave** da expressão não guarda nada novo: `PalavrasDaExpressao` lê e escreve comandos de voz comuns, os mesmos da lista de comandos. A palavra continua citada pelo texto, então `Citados` troca o nome em todos os lugares: palavras, encerramento e condições. Um comando preso a outro perfil não muda. `Oficina.MudarEmTodos` aplica a troca também nas listas de desfazer, e `Estante.MudarTodos` nos personagens do disco e nos rascunhos.
 
+### Botão e tecla da reação (0.14.0)
+
+`tecla`, na expressão, é o número da tecla no Windows, com 256 para Ctrl, 512 para Shift e 1024 para Alt; zero é nenhuma. O campo é opcional e o formato continua 2. `vp_trocar_expressao` (ABI 4) liga a expressão sem duração e solta a do outro botão; na mesma, desliga. Ela ignora a condição de terminar e o prazo de quem a chamar pela voz, mas uma palavra de encerrar e **Parar reação** a tiram. `OpcoesDoPersonagem.ReacaoFica` falso usa `vp_ativar_expressao`, com a duração de sempre. Uma thread só para isso pergunta ao Windows pelas teclas a cada 10 ms (0.14.1); sem nenhuma tecla escolhida, ela dorme.
+
 ### Condições
 
 Uma árvore de até quatro níveis, com 12 condições em cada grupo, juntas por `E` e `OU`. Estados (silêncio, fala, vogal, volume, outra na tela) valem enquanto acontecem. Acontecimentos (palavra, tecla, tempo, outra começou ou terminou) contam por `memoriaMs`, para combinar com os outros. A expressão começa quando a condição **passa** a valer, respeitando o descanso. Duas que chamam uma à outra são limitadas pelo mesmo descanso, sem laço sem fim.

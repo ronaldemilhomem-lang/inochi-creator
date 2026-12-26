@@ -97,6 +97,7 @@ vp_status vp_executar_comando(vp_modulo* modulo, uint32_t comando) { FAZER(execu
 vp_status vp_ativar_expressao(vp_modulo* modulo, uint32_t expressao) { FAZER(ativar(expressao)); }
 vp_status vp_cancelar_expressao(vp_modulo* modulo, int32_t expressao) { FAZER(cancelar(expressao)); }
 vp_status vp_segurar_expressao(vp_modulo* modulo, int32_t expressao) { FAZER(segurar(expressao)); }
+vp_status vp_trocar_expressao(vp_modulo* modulo, int32_t expressao) { FAZER(trocar(expressao)); }
 
 vp_status vp_apertar_tecla(vp_modulo* modulo, uint32_t tecla) { FAZER(apertar(tecla)); }
 vp_status vp_piscar(vp_modulo* modulo) { FAZER(piscar()); }

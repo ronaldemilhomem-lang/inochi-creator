@@ -1,7 +1,7 @@
 # Módulo visual do VozCore. É opcional: o motor de voz não depende dele, e ele não
 # se liga ao motor. Só aproveita de lá a fila sem travas, que é um cabeçalho.
 cmake_minimum_required(VERSION 3.24)
-project(vozcore_pngtube VERSION 0.13.0 LANGUAGES C CXX)
+project(vozcore_pngtube VERSION 0.14.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

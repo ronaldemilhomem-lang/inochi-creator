@@ -235,9 +235,10 @@ public sealed class Contexto : IDisposable
     /// </summary>
     public async Task Gravar(Item item, CancellationToken cancelar, Action<string, string> dizer)
     {
+        var pausado = false;
         try
         {
-            if (!Sessao.Ligada) Iniciar();
+            pausado = await AbrirParaGravar();
             dizer("Ouvindo. Fale e espere um instante em silêncio.", "Texto");
             var audio = await Sessao.Gravar(cancelar);
             dizer("Conferindo a gravação.", "Texto");
@@ -260,6 +261,23 @@ public sealed class Contexto : IDisposable
         {
             dizer(erro.Message, "Vermelho");
         }
+        finally
+        {
+            if (pausado) Sessao.Pausar(true);
+        }
+    }
+
+    /// <summary>
+    /// Deixa o microfone pronto para gravar. Gravar não é pedir para ele ficar ligado: quem o
+    /// tinha desligado ou pausado encontra tudo como estava.
+    /// </summary>
+    /// <returns>Se estava pausado, para pausar de novo depois.</returns>
+    private async Task<bool> AbrirParaGravar()
+    {
+        if (!Sessao.Ligada) await Task.Run(() => Sessao.Iniciar(Configuracao.Microfone)); // abrir o microfone pode demorar
+        if (!Sessao.Pausada) return false;
+        Sessao.Pausar(false);
+        return true;
     }
 
     private CancellationTokenSource? _gravando;
@@ -272,11 +290,11 @@ public sealed class Contexto : IDisposable
     {
         using var parar = CancellationTokenSource.CreateLinkedTokenSource(cancelar);
         _gravando = parar;
-        var guardadas = 0;
+        var (guardadas, pausado) = (0, false);
         var fim = ("Gravação cancelada.", "Texto");
         try
         {
-            if (!Sessao.Ligada) Iniciar();
+            pausado = await AbrirParaGravar();
             var boas = Banco.Amostras(item.Id).Count(a => a.EmUso);
             var r = await GravacaoSeguida.Fazer(boas, meta, () => Sessao.Gravar(parar.Token), async audio =>
             {
@@ -304,6 +322,7 @@ public sealed class Contexto : IDisposable
         finally
         {
             if (ReferenceEquals(_gravando, parar)) _gravando = null;
+            if (pausado) Sessao.Pausar(true);
         }
         try
         {

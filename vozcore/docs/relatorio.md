@@ -101,6 +101,43 @@ A base foi a 0.11.1. O microfone, o reconhecimento, os perfis, o plugin do OBS e
 - Movimentos, cor por cima, exportar e trazer de arquivo continuam só no editor avançado.
 - Seguem de antes: consumo em notebook com microfone ligado, 10 minutos gravados no OBS, tirar e recolocar o microfone, e transmissão de horas.
 
+## Trocar a reação com um botão ou uma tecla (0.14.0)
+
+O estúdio já tinha botões, mas só para testar: a reação sumia sozinha. A tecla existia só dentro das condições de uma animação.
+
+| O que mudou | Como foi conferido |
+|---|---|
+| O botão troca a reação e ela fica até apertar de novo ou apertar outro | Testes automáticos do desenho; na janela, com o botão do estúdio |
+| Uma tecla para cada reação, escolhida ao lado do botão | Testes automáticos e na janela, com a tecla simulada dentro do programa |
+| Reação só com tecla, sem palavra | Testes automáticos |
+| Uma tecla do personagem não faz mais nada na janela do VozCore, como F5, que desligaria o microfone | Na janela, no Wine, com F5 |
+
+No Wine, a tecla apertada de verdade trocou a reação com o VozCore na frente e também com o Bloco de Notas na frente. **Falta:** o mesmo no Windows, em um computador comum, com o jogo ou o OBS na frente.
+
+## Correções das novidades (0.14.1)
+
+Ruty avisou de vários erros, principalmente nas telas novas. Usamos o programa como uma pessoa usaria, do primeiro uso à gravação, e revisamos o código dessas telas.
+
+| O que acontecia | Agora | Como foi conferido |
+|---|---|---|
+| Rolar a página com o ponteiro em cima de uma lista trocava o que estava escolhido, ligava outra palavra ou abria a pergunta "palavra em uso" | A lista fechada não muda; quem rola é a página, em todo o programa | Na janela, na conferência automática |
+| No estúdio, os botões desciam quando a reação aparecia, e o segundo toque caía em outro | Os textos que crescem ficam embaixo dos botões | Na janela, na conferência automática |
+| Dentro da expressão, "Diga a palavra" e os erros da gravação apareciam no fim do quadro, fora da vista | Aparecem no cartão da palavra | Na janela, sem microfone |
+| Ao gravar, o botão encolhia e o **Tirar** ia parar embaixo do ponteiro | O tamanho não muda | Na janela |
+| Em **Palavras e voz**, uma palavra desligada parecia ligada, e a mesma palavra aparecia em duas expressões | Diz **desligada** e tem o botão **Ligar** | Na janela e em teste automático |
+| **Testar**, em **Palavras e voz**, prendia a reação na tela e no OBS, sem prévia nem botão para parar | O botão vira **Parar o teste**, há uma prévia, e sair da tela solta a reação | Na janela, na conferência automática |
+| Escolher uma tecla já usada tirava a tecla da outra reação sem avisar | Pergunta antes | Na janela |
+| A tecla era ignorada em certos momentos. Com a dica de um botão aberta, 0 de 20 toques valiam | Quem olha as teclas é uma thread à parte, a cada 10 ms: 20 de 20, também com toques de 10 ms | No Wine, com toques de verdade, antes e depois; no Windows ainda não |
+| Uma tecla de letra trocava a reação enquanto a pessoa escrevia no próprio VozCore | Em um campo de texto daqui, só valem F1 a F24 e as com Ctrl ou Alt | No Wine, digitando em Palavras e voz |
+| Segurar o Enter ao escolher a tecla escolhia o próprio Enter | A repetição não conta | Só pela leitura do código |
+| Com **Ficar até eu apertar de novo** desligado, uma reação sem duração não saía pelo botão | O segundo toque tira | Teste automático |
+| O ensaio do editor não seguia essa opção | Segue | Teste automático |
+| Uma expressão sem imagem, como as das palavras prontas, não tinha onde receber uma, e mudar o lugar dela escondia a personagem | Botão **Escolher imagens** | Teste automático |
+| Gravar com o microfone pausado dava erro, e gravar fazia o programa esquecer que a pessoa tinha desligado o microfone | Volta a ouvir só durante a gravação e deixa como estava | Só pela leitura do código; falta um microfone de verdade |
+| Trocar de perfil deixava na tela o resultado da gravação de quem saiu | Some | Só pela leitura do código |
+
+**Falta:** saber se estes eram os erros que Ruty viu, e gravar com um microfone de verdade.
+
 ## Palavras e perfis juntos (0.13.0)
 
 Escolher a palavra de uma expressão exigia passar por Vocabulário, Treinamento e Comandos, e mudar um nome desligava comandos sem avisar.

@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using VozCore.Nucleo;
@@ -82,6 +83,29 @@ internal static class Visual
         if (Equals(b.Content, nome)) return;
         b.Content = nome;
         AutomationProperties.SetName(b, nome);
+    }
+
+    /// <summary>Refaz o que há no painel sem o teclado perder o lugar.</summary>
+    /// <param name="senao">Nomes que servem se o controle de antes não existe mais.</param>
+    public static void Refazer(Panel painel, Action refazer, params string[] senao)
+    {
+        var nome = painel.IsKeyboardFocusWithin && Keyboard.FocusedElement is DependencyObject antes ? AutomationProperties.GetName(antes) : "";
+        refazer();
+        if (nome.Length == 0) return;
+        painel.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
+        {
+            if (Keyboard.FocusedElement is not (null or Window)) return; // a pessoa já foi para outro lugar
+            foreach (var n in senao.Prepend(nome))
+                if (Achar(painel, n) is { } e && e.Focus()) return;
+        });
+    }
+
+    private static UIElement? Achar(DependencyObject de, string nome)
+    {
+        if (de is UIElement { Focusable: true } e && AutomationProperties.GetName(e) == nome) return e;
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(de); i++)
+            if (Achar(VisualTreeHelper.GetChild(de, i), nome) is { } achado) return achado;
+        return null;
     }
 
     public static void Mostrar(this UIElement e, bool sim) => e.Visibility = sim ? Visibility.Visible : Visibility.Collapsed;

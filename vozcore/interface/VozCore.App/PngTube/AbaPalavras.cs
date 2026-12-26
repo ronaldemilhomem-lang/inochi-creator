@@ -18,13 +18,15 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
     private const string UmaImagem = "imagem", Normal = "normal";
 
     private readonly Bancada _b;
-    private readonly TextBox _frase = new() { MaxLength = 60, MinWidth = 150, MinHeight = 40 };
-    private readonly ComboBox _mostrar = new() { MinWidth = 170, MinHeight = 40 };
+    private readonly TextBox _frase = new() { MaxLength = 60, MinWidth = 150, Height = 44 };
+    private readonly ComboBox _mostrar = new() { MinWidth = 170, Height = 44 };
     private readonly TextBlock _aviso = Texto("Amarelo"), _ouvida = Texto("Texto");
     private readonly StackPanel _cartoes = new() { Margin = new(0, 6, 0, 0) };
     private readonly Button _faltam = new() { HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 8, 0, 0) };
     private readonly Dictionary<string, (string Frase, string Cor)> _andamento = [];
     private readonly List<Action> _ler = [];
+    private readonly List<(Button Botao, string Expressao)> _testes = [];
+    private long? _quem;
     private readonly PalavrasDoPerfil _perfil;
     private const int Sugeridas = PalavrasDoPerfil.Sugeridas;
     private CancellationTokenSource? _gravando;
@@ -33,10 +35,11 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
     public AbaPalavras(Bancada b, Action perfis)
     {
         _b = b;
+        _quem = b.Contexto.Sessao.Perfil?.Id;
         _perfil = new(b.Contexto);
         AutomationProperties.SetName(_frase, "Quando eu disser");
         AutomationProperties.SetName(_mostrar, "O personagem mostra");
-        var criar = new Button { Content = "Criar", Style = Campos.Estilo("BotaoPrincipal"), VerticalAlignment = VerticalAlignment.Bottom };
+        var criar = new Button { Content = "Criar", Style = Campos.Estilo("BotaoPrincipal"), Height = 44, VerticalAlignment = VerticalAlignment.Bottom };
         criar.Click += (_, _) => Criar();
         _frase.KeyDown += (_, e) =>
         {
@@ -81,6 +84,9 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
 
     private void AoMudarPerfil()
     {
+        // O que foi dito sobre a gravação era da voz de quem saiu.
+        if (_quem != _b.Contexto.Sessao.Perfil?.Id) _andamento.Clear();
+        _quem = _b.Contexto.Sessao.Perfil?.Id;
         _forma = null;
         if (IsVisible) Atualizar();
     }
@@ -104,15 +110,19 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
         var faltam = Faltam();
         _faltam.Visibility = faltam.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         _faltam.Content = faltam.Count == 1 ? $"Cadastrar “{faltam[0]}” no meu perfil" : $"Cadastrar {faltam.Count} palavras no meu perfil";
-        var forma = $"{p.Id}|{string.Join('|', DeVoz(p).Select(c => $"{c.Id},{string.Join('+', c.Palavras)},{c.Acao},{c.Confianca},{Falta(p, p.Expressoes.Achar(c.Expressoes.FirstOrDefault()))},{string.Join('+', c.Expressoes)}"))}|{string.Join('|', p.Expressoes.Select(e => e.Id + e.Nome))}"
+        var forma = $"{p.Id}|{string.Join('|', DeVoz(p).Select(c => $"{c.Id},{c.Ligado},{string.Join('+', c.Palavras)},{c.Acao},{c.Confianca},{Falta(p, p.Expressoes.Achar(c.Expressoes.FirstOrDefault()))},{string.Join('+', c.Expressoes)}"))}|{string.Join('|', p.Expressoes.Select(e => e.Id + e.Nome))}"
             + $"|{string.Join('|', _perfil.Itens.Select(i => $"{i.Id}:{i.Amostras}"))}|{_gravada}";
         if (forma != _forma)
         {
             _forma = forma;
-            _ler.Clear();
-            _cartoes.Children.Clear();
-            foreach (var c in DeVoz(p)) _cartoes.Children.Add(Cartao(p, c));
-            MostrarSoltas(p);
+            Lila.Visual.Refazer(_cartoes, () =>
+            {
+                _ler.Clear();
+                _testes.Clear();
+                _cartoes.Children.Clear();
+                foreach (var c in DeVoz(p)) _cartoes.Children.Add(Cartao(p, c));
+                MostrarSoltas(p);
+            }, "Parar de gravar", ComVoz(_andamento.Keys.FirstOrDefault() ?? ""));
         }
         foreach (var ler in _ler) ler();
         Passar();
@@ -136,7 +146,6 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
     {
         var (situacao, cor) = _perfil.Treino(item.Texto);
         var tudo = new StackPanel { Children = { new TextBlock { Text = $"“{item.Texto}”", FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap }, Dito(situacao, cor) } };
-        if (_andamento.TryGetValue(item.Texto, out var a)) tudo.Children.Add(Dito(a.Frase, a.Cor));
         var botoes = new WrapPanel { Margin = new(0, 6, 0, 0), Children = { BotaoDeGravar(item, item.Texto) } };
         if (!p.Expressoes.IsEmpty)
         {
@@ -151,6 +160,7 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
         botoes.Children.Add(Botao("Mudar nome", $"Mudar o nome de “{item.Texto}”", () => Renomear(item)));
         botoes.Children.Add(Botao("Excluir", $"Excluir “{item.Texto}” do perfil, com as gravações", () => Excluir(item)));
         tudo.Children.Add(botoes);
+        if (_andamento.TryGetValue(item.Texto, out var a)) tudo.Children.Add(Dito(a.Frase, a.Cor));
         return Moldura(tudo);
     }
 
@@ -166,34 +176,41 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
         return b;
     }
 
+    private static string ComVoz(string frase) => $"Gravar a minha voz dizendo “{frase}”";
+
     private Button BotaoDeGravar(Item item, string frase)
     {
         var agora = _gravada == item.Texto;
-        var b = Botao(agora ? "Parar" : "Gravar a minha voz", agora ? "Parar de gravar" : $"Gravar a minha voz dizendo “{frase}”", () => Gravar(item));
+        var b = Botao(agora ? "Parar" : "Gravar a minha voz", agora ? "Parar de gravar" : ComVoz(frase), () => Gravar(item));
+        b.MinWidth = 166; // “Parar” é menor, e o botão do lado não pode vir parar embaixo do ponteiro
         b.IsEnabled = agora || _gravada is null;
         return b;
     }
 
-    public void Passar() => _ouvida.Text = PalavrasDoPerfil.Ouvida(_b.Contexto, _b.Painel);
+    public void Passar()
+    {
+        _ouvida.Text = PalavrasDoPerfil.Ouvida(_b.Contexto, _b.Painel);
+        foreach (var (botao, expressao) in _testes) botao.Content = _b.Oficina.Testando == expressao ? "Parar o teste" : "Testar";
+    }
 
     private Border Cartao(Personagem p, Comando c)
     {
         var frase = string.Join("” e depois “", c.Palavras);
         var expressao = p.Expressoes.Achar(c.Expressoes.FirstOrDefault());
         var mostra = c.Acao == AcaoDoComando.Cancelar ? "volta ao rosto normal" : expressao is null ? "nada escolhido" : $"mostra {expressao.Nome}";
-        var tudo = new StackPanel { Children = { new TextBlock { Text = $"“{frase}”: {mostra}", FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap } } };
+        var tudo = new StackPanel { Children = { new TextBlock { Text = $"“{frase}”{(c.Ligado ? "" : ", desligada")}: {mostra}", FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap } } };
         var item = c.Palavras.Length == 1 ? _perfil.Achar(c.Palavras[0]) : null;
         var (situacao, cor) = c.Palavras.Any(t => !_perfil.Tem(t)) ? ("Não está no seu perfil de voz, então não será ouvida.", "Amarelo")
             : item is null ? ("Cada palavra é treinada na tela Treinamento.", "Texto")
             : item.Amostras == 0 ? ($"Falta gravar a sua voz. Grave {Sugeridas} vezes, ou o programa quase não vai reconhecer.", "Amarelo")
             : item.Amostras < Sugeridas ? ($"{item.Amostras} de {Sugeridas} gravações da sua voz.", "Texto") : ($"{item.Amostras} gravações da sua voz.", "Verde");
         tudo.Children.Add(Dito(situacao, cor));
+        if (!c.Ligado) tudo.Children.Add(Dito("Desligada: dizer a palavra não faz isto.", "Amarelo"));
         if (item is not null && MotorVocal.Pronunciar(item.Pronuncia.Split(',')[0]).Split(' ', StringSplitOptions.RemoveEmptyEntries).Length < 4)
             tudo.Children.Add(Dito("É curta: só vale dita sozinha, com uma pausa antes e depois.", "Texto"));
-        if (Parecidas.Achar(c.Palavras[0], p.Comandos.Where(o => o.Id != c.Id && o.Gatilho == Gatilho.Palavra).SelectMany(o => o.Palavras)) is { } outra)
+        if (Parecidas.Achar(c.Palavras[0], p.Comandos.Where(o => o.Id != c.Id && o.Ligado && o.Gatilho == Gatilho.Palavra).SelectMany(o => o.Palavras)) is { } outra)
             tudo.Children.Add(Dito($"Soa parecido com “{outra}”. Uma pode ser ouvida no lugar da outra.", "Amarelo"));
         if (c.Acao != AcaoDoComando.Cancelar && Falta(p, expressao) is { } falta) tudo.Children.Add(Dito(falta, "Amarelo"));
-        if (_andamento.TryGetValue(c.Palavras[0], out var a)) tudo.Children.Add(Dito(a.Frase, a.Cor));
 
         if (expressao is null && c.Acao != AcaoDoComando.Cancelar && !p.Expressoes.IsEmpty)
         {
@@ -244,13 +261,28 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
             botoes.Children.Add(Botao("Mudar nome", $"Mudar o nome de “{frase}”", () => Renomear(item)));
         }
         if (expressao is not null && c.Acao != AcaoDoComando.Cancelar)
-            botoes.Children.Add(Botao("Testar", $"Mostrar {expressao.Nome} até tocar em Parar o teste", () => _b.Tentar(() => _b.Oficina.Testar(expressao.Id))));
+        {
+            var testar = Botao("Testar", $"Mostrar {expressao.Nome} até tocar de novo", () => _b.Tentar(() =>
+            {
+                _b.Oficina.Testar(_b.Oficina.Testando == expressao.Id ? null : expressao.Id);
+                Passar();
+            }));
+            testar.MinWidth = 116;
+            _testes.Add((testar, expressao.Id));
+            botoes.Children.Add(testar);
+        }
+        if (!c.Ligado) botoes.Children.Add(Botao("Ligar", $"Voltar a usar “{frase}”", () =>
+        {
+            if (_b.Oficina.Atual is { } q && PalavrasNaExpressao.PodeReligar(_b.Janela!, q, c)) _b.Oficina.Mudar(x => PalavrasDaExpressao.Religar(x, c.Id));
+        }));
         // Os comandos feitos antes da 0.10.1 pedem mais certeza do que uma voz pouco treinada alcança.
         if (c.Confianca > Comando.ConfiancaFacil)
             botoes.Children.Add(Botao("Aceitar mais fácil", $"Hoje exige {c.Confianca:P0} de certeza. Passa a aceitar com {Comando.ConfiancaFacil:P0}.",
                 () => _b.Oficina.Mudar(q => q with { Comandos = q.Comandos.Trocar(c.Id, x => x with { Confianca = Comando.ConfiancaFacil }) })));
-        botoes.Children.Add(Botao("Tirar", $"Tirar “{frase}” deste personagem", () => _b.Oficina.Mudar(q => q with { Comandos = q.Comandos.RemoveAll(x => x.Id == c.Id) })));
+        botoes.Children.Add(Botao("Tirar", $"Tirar “{frase}” deste personagem", () => _b.Oficina.Mudar(q => Comandos.Excluir(q, c.Id))));
         tudo.Children.Add(botoes);
+        // Embaixo dos botões: em cima, a frase tiraria o Parar do lugar.
+        if (_andamento.TryGetValue(c.Palavras[0], out var a)) tudo.Children.Add(Dito(a.Frase, a.Cor));
         return Moldura(tudo);
     }
 
@@ -272,9 +304,14 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
             _frase.Focus();
             return;
         }
-        if (DeVoz(p).Any(c => c.Palavras.Length == 1 && string.Equals(c.Palavras[0], frase, StringComparison.CurrentCultureIgnoreCase)))
+        if (DeVoz(p).Where(c => c.Palavras.Length == 1 && string.Equals(c.Palavras[0], frase, StringComparison.CurrentCultureIgnoreCase)).ToList() is { Count: > 0 } iguais)
         {
-            _aviso.Text = $"“{frase}” já está na lista abaixo.";
+            _aviso.Text = iguais.Any(c => c.Ligado) ? $"“{frase}” já está na lista abaixo." : $"“{frase}” já está na lista abaixo, desligada. Toque em Ligar para usar de novo.";
+            return;
+        }
+        if (p.Comandos.FirstOrDefault(c => c.Ligado && string.Equals(Comandos.Encerra(p, c), frase, StringComparison.CurrentCultureIgnoreCase)) is { } fim)
+        {
+            _aviso.Text = $"“{frase}” já encerra “{PalavrasDaExpressao.Faz(p, fim)}”. Use outra palavra.";
             return;
         }
         var mostrar = (_mostrar.SelectedItem as Opcao)?.Id;

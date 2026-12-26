@@ -292,7 +292,7 @@ public partial class JanelaPrincipal : Window
 
     private void AoTeclar(object sender, KeyEventArgs e)
     {
-        if (_contexto.PngTube.Ligada && EscolhendoTecla()) return;
+        if (_contexto.PngTube.Ligada && (EscolhendoTecla() || DoPersonagem(e))) return;
         var inicio = Inicio;
         if (e.Key == Key.F5) inicio.LigarOuEncerrar();
         else if (e.Key == Key.F6) inicio.PausarOuContinuar();
@@ -304,6 +304,10 @@ public partial class JanelaPrincipal : Window
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static bool EscolhendoTecla() => PngTube.EscolhaDeTecla.Escolhendo;
+
+    // F5 trocando a reação não pode também desligar o microfone.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private bool DoPersonagem(KeyEventArgs e) => VozCore.PngTube.Oficina.Teclas(_contexto.PngTube.Oficina?.Atual).Contains(PngTube.EscolhaDeTecla.Numero(e));
 
     private static int? Numero(Key k) => k switch
     {
