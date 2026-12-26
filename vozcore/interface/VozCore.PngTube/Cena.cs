@@ -92,9 +92,10 @@ internal static class Cena
             j.WriteNumber("fala", espera ? -1 : Onde(animacoes, c.Fala));
             j.WriteNumber("piscada", espera ? -1 : Onde(animacoes, c.Piscada));
             j.WriteNumber("piscadaFalando", espera ? -1 : Onde(animacoes, c.PiscadaFalando));
-            if (!espera && Revezamento.De(p, c, parteQueAparece ?? (i => (i.Largura, i.Altura))) is { Revezam: true } vez)
+            if (!espera && Revezamento.De(p, c, parteQueAparece ?? (i => (i.Largura, i.Altura))) is { } vez)
             {
-                j.WriteNumber("reveza", camadas[MontagemDaBoca.CamadaDaBoca(p).Id]);
+                j.WriteNumber("reveza", Onde(camadas, vez.Fala));
+                j.WriteNumber("revezaCorpo", Onde(camadas, vez.Corpo));
                 j.WriteBoolean("cobreAFala", vez.Cobre);
             }
             j.WriteNumber("piscadaDe", c.PiscadaDeMs);

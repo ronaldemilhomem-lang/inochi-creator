@@ -62,7 +62,7 @@ O campo **Palavra-chave** da expressão não guarda nada novo: `PalavrasDaExpres
 
 ### Fala e piscada, partes com ativação (0.15.0)
 
-`piscadaEFala`, na camada, diz se a piscada e a fala se revezam. No automático, elas se revezam quando a parte visível da imagem da piscada tem pelo menos metade da área do personagem. Para o módulo vão `reveza` (a camada da fala) e `cobreAFala` (os olhos abertos também tapam a boca). Durante a piscada a camada da fala não é desenhada; com voz, a piscada para no mesmo quadro e nenhuma outra começa.
+`piscadaEFala`, na camada, diz se a piscada entra no lugar da fala (padrão desde a 0.15.1, seja qual for o tamanho da imagem) ou por cima dela. O valor `Automatico`, da 0.15.0, é lido como no lugar. Para o módulo vão `reveza` (a camada da fala), `revezaCorpo` (a do corpo separado, quando a piscada tem pelo menos metade da área dele) e `cobreAFala` (os olhos abertos também tapam a boca). Durante a piscada essas camadas não são desenhadas, mesmo com uma expressão trocando a boca, e a troca não tem mistura; com voz, a piscada para no mesmo quadro e nenhuma outra começa.
 
 `parte`, na expressão, é a camada que ela ativa; `soQuandoAtivar`, na camada, a esconde sem a expressão. O nome e as imagens da ativação seguem a camada (`Partes.EmDia`). Excluir a parte exclui a ativação, e uma parte sem ativação nunca fica escondida. O formato continua 2: uma versão anterior ignora os campos e mostra a parte sempre.
 

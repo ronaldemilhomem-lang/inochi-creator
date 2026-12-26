@@ -482,7 +482,7 @@ internal sealed partial class EditorDaLila
     {
         var figuras = new Dictionary<PosicaoDosOlhos, Image>();
         var testes = new Dictionary<PosicaoDosOlhos, (Button Trocar, Button Tirar)>();
-        return Fazer("Olhos", "Os olhos ficam em uma camada só deles. Se o PNG tem só os olhos, eles piscam enquanto a boca fala. Se tem o personagem inteiro, a piscada e a fala se revezam: na piscada a fala some, e volta quando ela acaba ou quando você falar.", c =>
+        return Fazer("Olhos", "Os olhos ficam em uma camada só deles. Na piscada, a imagem da fala some e fica só a dos olhos. A fala volta quando a piscada acaba ou quando você falar.", c =>
         {
             var grade = new UniformGrid { Columns = 3 };
             foreach (var (onde, nome, dica) in new[] { (PosicaoDosOlhos.Abertos, "Abertos", "opcional, se o corpo já tem"), (PosicaoDosOlhos.Semi, "Semiabertos", "a passagem, opcional"), (PosicaoDosOlhos.Fechados, "Fechados", "o meio da piscada") })

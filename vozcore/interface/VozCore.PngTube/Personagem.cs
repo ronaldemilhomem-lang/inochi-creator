@@ -133,8 +133,8 @@ public sealed record Condicao
 }
 
 /// <summary>
-/// Como a piscada de uma camada convive com a da fala. No automático elas se revezam quando a
-/// imagem da piscada traz o personagem inteiro, e aparecem juntas quando traz só os olhos.
+/// Como a piscada de uma camada convive com a da fala: no lugar dela, ou por cima, se a pessoa
+/// escolher. O automático é de arquivos da 0.15.0 e vira <c>Revezam</c>.
 /// </summary>
 public enum PiscadaEFala { Automatico, Revezam, Juntas }
 
@@ -189,7 +189,7 @@ public sealed record Camada : IComId
     /// <summary>Quanto dura uma piscada; zero usa o tempo das imagens.</summary>
     public float PiscadaDuracaoMs { get; init; }
     public Quando PiscadaQuando { get; init; }
-    public PiscadaEFala PiscadaEFala { get; init; }
+    public PiscadaEFala PiscadaEFala { get; init; } = PiscadaEFala.Revezam;
     /// <summary>Só aparece enquanto a expressão que é dela (<see cref="Expressao.Parte"/>) está ligada.</summary>
     public bool SoQuandoAtivar { get; init; }
     /// <summary>As imagens dos olhos, para montar a piscada. Os abertos são os de <see cref="Silencio"/>.</summary>
@@ -388,7 +388,7 @@ public sealed partial record Personagem : IComId
             Silencio = A(c.Silencio), Fala = A(c.Fala), Piscada = A(c.Piscada), PiscadaFalando = A(c.PiscadaFalando),
             PiscadaDeMs = N(c.PiscadaDeMs, 200, 600000, 2500), PiscadaAteMs = Math.Max(N(c.PiscadaDeMs, 200, 600000, 2500), N(c.PiscadaAteMs, 200, 600000, 6000)),
             Boca = (c.Boca ?? ImmutableSortedDictionary<Visema, string>.Empty).Where(p => Enum.IsDefined(p.Key) && A(p.Value) is not null).ToImmutableSortedDictionary(),
-            PiscadaVezes = Math.Clamp(c.PiscadaVezes, 1, 10), PiscadaDuracaoMs = c.PiscadaDuracaoMs > 0 ? N(c.PiscadaDuracaoMs, 40, 10000) : 0, PiscadaQuando = c.PiscadaQuando is Quando.Falando or Quando.Calado ? c.PiscadaQuando : Quando.Sempre, PiscadaEFala = E(c.PiscadaEFala),
+            PiscadaVezes = Math.Clamp(c.PiscadaVezes, 1, 10), PiscadaDuracaoMs = c.PiscadaDuracaoMs > 0 ? N(c.PiscadaDuracaoMs, 40, 10000) : 0, PiscadaQuando = c.PiscadaQuando is Quando.Falando or Quando.Calado ? c.PiscadaQuando : Quando.Sempre, PiscadaEFala = c.PiscadaEFala == PiscadaEFala.Juntas ? PiscadaEFala.Juntas : PiscadaEFala.Revezam,
             OlhosSemi = c.OlhosSemi is { } s && daImagem.Contains(s) ? s : null, OlhosFechados = c.OlhosFechados is { } f && daImagem.Contains(f) ? f : null,
             Movimentos = [.. Lista(c.Movimentos).Select(Limitado)],
         }).ToList();

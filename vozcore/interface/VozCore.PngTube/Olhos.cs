@@ -4,25 +4,39 @@ namespace VozCore.PngTube;
 
 public enum PosicaoDosOlhos { Abertos, Semi, Fechados }
 
-/// <summary>A piscada e a fala em camadas diferentes: as duas juntas na tela, ou uma de cada vez.</summary>
+/// <summary>O que some enquanto a piscada aparece.</summary>
+/// <param name="Fala">A camada da fala; nula se a piscada já é dela.</param>
+/// <param name="Corpo">A do corpo separado, se a piscada traz o personagem inteiro.</param>
+/// <param name="Cobre">Se os olhos abertos também tapariam a boca.</param>
+public sealed record Vez(string? Fala, string? Corpo, bool Cobre);
+
+/// <summary>A piscada entra no lugar da fala, e não por cima dela.</summary>
 public static class Revezamento
 {
-    /// <summary>A partir de quanto do personagem uma imagem é ele inteiro, e não só os olhos.</summary>
+    /// <summary>A partir de quanto do personagem uma imagem é ele inteiro.</summary>
     private const float Inteiro = 0.5f;
 
     /// <param name="parte">O tamanho da parte de uma imagem que aparece; nulo se não dá para saber.</param>
-    /// <returns>Se a fala some durante a piscada, e se os olhos abertos também tapariam a boca.</returns>
-    public static (bool Revezam, bool Cobre) De(Personagem p, Camada c, Func<ImagemPng, (float W, float H)?> parte)
+    /// <returns>Nulo se a camada não pisca, ou se a pessoa quer as duas juntas.</returns>
+    public static Vez? De(Personagem p, Camada c, Func<ImagemPng, (float W, float H)?> parte)
     {
+        if (c.Piscada is null || c.PiscadaEFala == PiscadaEFala.Juntas || p.EDeReacao(c.Id)) return null;
         var boca = MontagemDaBoca.CamadaDaBoca(p);
-        if (c.Id == boca.Id || c.Piscada is null || c.PiscadaEFala == PiscadaEFala.Juntas || p.EDeReacao(c.Id)) return default;
-        if (c.PiscadaEFala == PiscadaEFala.Revezam) return (true, c.Silencio is not null);
         var corpo = Corpo.CamadaDe(p);
-        var fala = new[] { boca.Silencio, boca.Fala }.Concat(boca.Boca.Values).Select(a => Area(p, boca, a, parte)).FirstOrDefault(a => a > 0);
-        var tudo = Math.Max(fala, corpo is null ? 0 : Area(p, corpo, corpo.Silencio, parte));
-        if (tudo <= 0) return default;
-        return (Area(p, c, c.Piscada, parte) >= Inteiro * tudo, Area(p, c, c.Silencio, parte) >= Inteiro * tudo);
+        if (corpo?.Id == c.Id || corpo?.Id == boca.Id) corpo = null;
+        var doCorpo = corpo is null ? 0 : Area(p, corpo, corpo.Silencio, parte);
+        var tudo = Math.Max(DaFala(p, boca, parte), doCorpo);
+        return new(c.Id == boca.Id ? null : boca.Id,
+            doCorpo > 0 && Area(p, c, c.Piscada, parte) >= Inteiro * doCorpo ? corpo!.Id : null,
+            c.Id != boca.Id && tudo > 0 && Area(p, c, c.Silencio, parte) >= Inteiro * tudo);
     }
+
+    /// <summary>Se a imagem da piscada é bem menor que a da fala: deve ter só os olhos.</summary>
+    public static bool SoOsOlhos(Personagem p, Camada c, Func<ImagemPng, (float W, float H)?> parte) =>
+        MontagemDaBoca.CamadaDaBoca(p) is var boca && boca.Id != c.Id && Area(p, c, c.Piscada, parte) is > 0 and var a && a < 0.25f * DaFala(p, boca, parte);
+
+    private static float DaFala(Personagem p, Camada boca, Func<ImagemPng, (float W, float H)?> parte) =>
+        new[] { boca.Silencio, boca.Fala }.Concat(boca.Boca.Values).Select(a => Area(p, boca, a, parte)).FirstOrDefault(a => a > 0);
 
     /// <summary>A maior das primeiras imagens da animação, em pontos da tela do personagem.</summary>
     private static float Area(Personagem p, Camada c, string? animacao, Func<ImagemPng, (float W, float H)?> parte)

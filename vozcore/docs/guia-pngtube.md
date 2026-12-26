@@ -39,11 +39,9 @@ O mais simples é cada PNG ser o personagem **inteiro**, com fundo transparente,
 ### Olhos e piscadas
 
 1. Em **Olhos**, ponha **Fechados** e, se quiser, **Semiabertos** e **Abertos**. O programa monta a piscada.
-2. A piscada e a fala são duas camadas:
-   - **PNG do personagem inteiro:** elas se revezam. Quando a piscada entra, a imagem da fala some. Ela volta quando a piscada acaba ou assim que você falar.
-   - **PNG só com os olhos:** as duas aparecem juntas, e os olhos piscam enquanto a boca fala.
+2. A piscada entra no lugar da fala. Quando ela começa, a imagem da fala some e fica só a da piscada. A fala volta quando a piscada acaba ou assim que você falar.
 
-   O programa percebe pelo tamanho do desenho. Para escolher você, use **Com a fala**, em **Animações, Piscadas**.
+   Se o seu PNG tem só os olhos, escolha **Por cima da fala** em **Animações, Piscadas, Com a fala**: os olhos piscam e a boca continua aparecendo.
 3. Em **Animações, Piscadas**, mude o intervalo (sorteado ou sempre igual), a duração, quantas seguidas e em que momento. **Criar comando de voz** faz piscar quando você disser uma palavra.
 
 ### Cabelo, braços, roupas e acessórios

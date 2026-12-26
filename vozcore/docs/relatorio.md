@@ -1,6 +1,6 @@
 # Relatório para a versão 1.0
 
-**A 1.0 ainda não pode ser publicada.** Falta um critério obrigatório: o teste em um notebook comum, com microfone e placa de vídeo de verdade, começou mas não terminou. A versão para continuar o teste é a 0.15.0 Beta.
+**A 1.0 ainda não pode ser publicada.** Falta um critério obrigatório: o teste em um notebook comum, com microfone e placa de vídeo de verdade, começou mas não terminou. A versão para continuar o teste é a 0.15.1 Beta.
 
 ## Critérios
 
@@ -100,6 +100,20 @@ A base foi a 0.11.1. O microfone, o reconhecimento, os perfis, o plugin do OBS e
 - Um personagem salvo na 0.12.0 não abre em versões anteriores. A cópia do original fica guardada.
 - Movimentos, cor por cima, exportar e trazer de arquivo continuam só no editor avançado.
 - Seguem de antes: consumo em notebook com microfone ligado, 10 minutos gravados no OBS, tirar e recolocar o microfone, e transmissão de horas.
+
+## A piscada no lugar da fala (0.15.1)
+
+Depois da 0.15.0, Ruty relatou que a piscada continuava por cima da fala. O personagem de Ruty não foi visto, então a causa exata no caso dele não está confirmada. Estes casos ainda mostravam as duas e foram corrigidos:
+
+| Caso | Agora |
+|---|---|
+| A imagem da piscada tinha menos da metade da área do personagem | A fala some sempre. "Por cima da fala" é uma escolha da pessoa |
+| Corpo em uma camada separada, e piscada do personagem inteiro | O corpo some junto |
+| Piscada com mistura na entrada ou na saída | Troca de uma vez |
+| Uma expressão que só trocava a boca | Dá a vez à piscada |
+| Olhos abertos do personagem inteiro, com a pessoa calada | Também entram no lugar da fala |
+
+Conferido nos testes automáticos do desenho, que olham as imagens na tela a cada 10 ms. Um personagem com olhos separados e sem a escolha feita perde a boca por um instante na piscada, até a pessoa escolher "Por cima da fala".
 
 ## Fala e piscada, partes e personalizadas (0.15.0)
 

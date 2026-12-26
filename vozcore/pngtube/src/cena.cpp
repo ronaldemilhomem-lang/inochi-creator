@@ -146,6 +146,7 @@ struct Montagem {
         k.piscada_ms = j["piscadaMs"].numero(0, 0, 60'000);
         k.piscada_quando = opcao(j["piscadaQuando"], Quando::sempre, Quando::calado);
         k.reveza = j["reveza"].inteiro(-1, -1, maximo_de_itens);
+        k.reveza_corpo = j["revezaCorpo"].inteiro(-1, -1, maximo_de_itens);
         k.cobre_a_fala = j["cobreAFala"].logico(false);
         const auto& boca = j["boca"].lista();
         for (std::size_t v = 0; v < std::min<std::size_t>(boca.size(), visemas); ++v) {

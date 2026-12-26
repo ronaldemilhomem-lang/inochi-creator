@@ -161,7 +161,7 @@ void a_piscada_e_a_fala_se_revezam() {
     };
     for (const std::string olhos : {R"("silencio":-1)", R"("silencio":2,"cobreAFala":true)"}) {
         const bool abertos = olhos.find("cobre") != std::string::npos;
-        const std::vector<int> parada = abertos ? std::vector{0, 2} : std::vector{0};
+        const std::vector<int> parada = abertos ? std::vector{2} : std::vector{0};
         Ensaio e(json(olhos));
         int piscadas = 0;
         bool antes = false;
@@ -202,6 +202,34 @@ void a_piscada_e_a_fala_se_revezam() {
     e.falar(true);
     e.passar(50);
     CONFERIR((na_tela(e) == std::vector{1, 2}));
+
+    // Uma piscada com mistura também troca de uma vez, e leva o corpo separado junto.
+    Ensaio g(cena(4, R"("sequencias":[{"imagens":[0]},{"imagens":[1]},{"imagens":[2]},{"imagens":[3],"duracoes":[200],"transicao":150}],
+        "camadas":[{"silencio":0},{"silencio":1,"fala":2},{"piscada":3,"piscadaDe":1000,"piscadaAte":1000,"reveza":1,"revezaCorpo":0}])"));
+    int trocas = 0;
+    for (int t = 0; t < 4000; t += 10) {
+        g.passar(10);
+        for (const auto& i : g.a.quadro().itens) CONFERIR(i.b.imagem < 0);
+        const auto v = na_tela(g);
+        CONFERIR(v == std::vector{3} || (v == std::vector{0, 1}));
+        trocas += v == std::vector{3} ? 1 : 0;
+    }
+    CONFERIR(trocas > 20);
+
+    // Uma expressão que só troca a boca também dá a vez à piscada.
+    Ensaio h(cena(4, R"("sequencias":[{"imagens":[0]},{"imagens":[1]},{"imagens":[3],"duracoes":[200]}],
+        "camadas":[{"silencio":0},{"piscada":2,"piscadaDe":1000,"piscadaAte":1000,"reveza":0}],
+        "expressoes":[{"duracao":0,"trocas":[{"camada":0,"silencio":1,"fala":1}]}])"));
+    h.a.expressoes().segurar(0, h.agora);
+    h.passar(300);
+    trocas = 0;
+    for (int t = 0; t < 4000; t += 10) {
+        h.passar(10);
+        const auto v = na_tela(h);
+        CONFERIR(v == std::vector{3} || v == std::vector{1});
+        trocas += v == std::vector{3} ? 1 : 0;
+    }
+    CONFERIR(trocas > 20);
 
     // Se a camada da piscada está escondida, a fala não some por causa dela.
     Ensaio f(json(R"("silencio":2,"cobreAFala":true,"visivel":false)"));

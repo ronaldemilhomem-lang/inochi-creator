@@ -127,7 +127,7 @@ internal static class Exemplo
             Boca = Bocas((Visema.Fechada, a("Boca fechada")), (Visema.A, a("Boca A")), (Visema.E, a("Boca E")), (Visema.I, a("Boca I")), (Visema.O, a("Boca O")), (Visema.U, a("Boca U")),
                 (Visema.Nasal, a("Boca nasal")), (Visema.Labiodental, a("Boca F e V")), (Visema.Dental, a("Boca I")), (Visema.Desconhecido, a("Boca E"))),
         };
-        var olhos = C("Olhos", TipoDeCamada.Olhos, "Olhos abertos", cabeca.Id) with { Piscada = a("Olhos fechados") };
+        var olhos = C("Olhos", TipoDeCamada.Olhos, "Olhos abertos", cabeca.Id) with { Piscada = a("Olhos fechados"), PiscadaEFala = PiscadaEFala.Juntas };
         var franja = C("Franja", TipoDeCamada.Cabelo, "Franja", cabeca.Id);
         var sobrancelhas = C("Sobrancelhas", TipoDeCamada.Sobrancelhas, "Sobrancelhas", cabeca.Id);
         Expressao Humor(string nome, string o, string s, string b, string? fala, Movimento? m) => new()

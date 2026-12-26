@@ -124,7 +124,7 @@ public sealed class TestesDasAnimacoes : IDisposable
         Assert.True(Olhos.Montada(p, c));
         Assert.Equal([Solta(p, 1), Solta(p, 2), Solta(p, 1)], p.Animacoes.Achar(c.Piscada)!.Imagens.AsEnumerable());
 
-        p = p with { Camadas = p.Camadas.Trocar(c.Id, x => x with { PiscadaDeMs = 1000, PiscadaAteMs = 1000 }) };
+        p = p with { Camadas = p.Camadas.Trocar(c.Id, x => x with { PiscadaDeMs = 1000, PiscadaAteMs = 1000, PiscadaEFala = PiscadaEFala.Juntas }) };
         using (var palco = new Palco(Estante, p))
         {
             palco.Falar("a", 300);

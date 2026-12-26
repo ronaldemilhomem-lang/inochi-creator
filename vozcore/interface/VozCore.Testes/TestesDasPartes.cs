@@ -142,21 +142,35 @@ public sealed class TestesDasPartes : IDisposable
             Assert.Equal(parado, palco.Ver()); // a animação acabou
         }
 
-        // Só os olhos: as duas aparecem juntas, a não ser que a pessoa prefira o contrário.
+        // Uma imagem pequena também entra no lugar da fala, e a fala volta ao falar.
         var separados = Sem(Olhos.Por(p, PosicaoDosOlhos.Fechados, soOlhos));
         using (var palco = new Palco(_estante, separados))
+        {
+            palco.Modulo.Piscar();
+            palco.Calar(100);
+            Assert.Equal((0u, DoCorpo), palco.Ver());
+            palco.Falar("a", 100);
+            Assert.Equal((Falando, 0u), palco.Ver());
+        }
+        var olhos = Olhos.CamadaDe(separados)!.Id;
+        using (var palco = new Palco(_estante, separados with { Camadas = separados.Camadas.Trocar(olhos, c => c with { PiscadaEFala = PiscadaEFala.Juntas }) }))
         {
             palco.Modulo.Piscar();
             palco.Falar("a", 100);
             Assert.Equal((Falando, DoCorpo), palco.Ver());
         }
-        var olhos = Olhos.CamadaDe(separados)!.Id;
-        using (var palco = new Palco(_estante, separados with { Camadas = separados.Camadas.Trocar(olhos, c => c with { PiscadaEFala = PiscadaEFala.Revezam }) }))
+        // Com o corpo separado, a piscada do personagem inteiro também toma o lugar dele.
+        var comCorpo = Sem(Olhos.Por(Corpo.Por(p, abertos), PosicaoDosOlhos.Fechados, fechados));
+        using (var palco = new Palco(_estante, comCorpo))
         {
             palco.Modulo.Piscar();
             palco.Calar(100);
-            Assert.Equal((0u, DoCorpo), palco.Ver());
+            Assert.Equal((Figura, 0u), palco.Ver());
+            palco.Calar(600);
+            Assert.Equal((Calado, Calado), palco.Ver());
         }
+        // Os arquivos da 0.15.0 guardavam "Automático".
+        Assert.Equal(PiscadaEFala.Revezam, (p with { Camadas = [p.Camadas[0] with { PiscadaEFala = PiscadaEFala.Automatico }] }).Corrigido().Camadas[0].PiscadaEFala);
         var inteiros = Sem(Olhos.Por(p, PosicaoDosOlhos.Fechados, fechados));
         using (var palco = new Palco(_estante, inteiros with { Camadas = inteiros.Camadas.Trocar(Olhos.CamadaDe(inteiros)!.Id, c => c with { PiscadaEFala = PiscadaEFala.Juntas }) }))
         {

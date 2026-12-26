@@ -249,8 +249,9 @@ internal sealed partial class EditorDaLila
         string? Qual(Personagem p) => (p.Camadas.Achar(_camadaQuePisca) ?? Olhos.CamadaDe(p) ?? p.Camadas.FirstOrDefault(x => x.Piscada is not null) ?? MontagemDaBoca.CamadaDaBoca(p)).Id;
         Camada C(Personagem p) => p.Camadas.Achar(Qual(p))!;
         Personagem Com(Personagem p, Func<Camada, Camada> f) => p with { Camadas = p.Camadas.Trocar(Qual(p)!, f) };
-        bool Revezam(Personagem p) => Revezamento.De(p, C(p), i => ModuloVisual.ParteQueAparece(Oficina.Estante.CaminhoDe(p.Id, i))).Revezam;
-        return Fazer("Piscadas", "A piscada e a fala são duas camadas. Você escolhe se elas se revezam ou aparecem juntas.", c =>
+        bool Revezam(Personagem p) => C(p) is { Piscada: not null, PiscadaEFala: not PiscadaEFala.Juntas } x && x.Id != MontagemDaBoca.CamadaDaBoca(p).Id;
+        bool SoOsOlhos(Personagem p) => Revezamento.SoOsOlhos(p, C(p), i => ModuloVisual.ParteQueAparece(Oficina.Estante.CaminhoDe(p.Id, i)));
+        return Fazer("Piscadas", "A piscada entra no lugar da imagem da fala. A fala volta quando a piscada acaba ou assim que você falar.", c =>
         {
             if (P.EmCamadas) c.Escolha("O que pisca", p => p.Camadas.Where(x => !p.EDeReacao(x.Id)).Select(x => new Opcao(x.Id, x.Nome + (x.Piscada is null ? "" : ", pisca"))), Qual, (p, v) =>
             {
@@ -287,9 +288,11 @@ internal sealed partial class EditorDaLila
                 },
             });
             if (camada.Id != MontagemDaBoca.CamadaDaBoca(P).Id)
-                c.Escolha("Com a fala", p => C(p).PiscadaEFala, (p, v) => Com(p, x => x with { PiscadaEFala = v }), "Automático", "Uma de cada vez", "As duas juntas")
-                    .Nota(Revezam(P) ? "Agora, uma de cada vez: na piscada, a imagem da fala some. Ela volta quando a piscada acaba ou assim que você falar."
-                        : "Agora, as duas juntas: os olhos piscam por cima, e a boca continua falando.");
+                c.Escolha("Com a fala", _ => [new("troca", "No lugar da fala"), new("juntas", "Por cima da fala")], p => C(p).PiscadaEFala == PiscadaEFala.Juntas ? "juntas" : "troca",
+                        (p, v) => Com(p, x => x with { PiscadaEFala = v == "juntas" ? PiscadaEFala.Juntas : PiscadaEFala.Revezam }))
+                    .Nota(!Revezam(P) ? "As duas aparecem juntas: os olhos piscam por cima, e a boca continua falando."
+                        : SoOsOlhos(P) ? "Na piscada, a imagem da fala some. A sua piscada é bem menor que a fala: se ela tem só os olhos, escolha “Por cima da fala”."
+                        : "Na piscada, a imagem da fala some e fica só a da piscada.");
             c.Titulo("Quando pisca")
                 .Chave("Piscar sozinho", p => C(p).PiscadaLigada, (p, v) => Com(p, x => x with { PiscadaLigada = v })).Dica("Desligado, só pisca à mão ou por um comando de voz.");
             if (camada.PiscadaLigada)
@@ -308,7 +311,7 @@ internal sealed partial class EditorDaLila
             Quadros(c, a, camada.Id, "Quadros da piscada", true);
             if (camada.OlhosFechados is not null && !Olhos.Montada(P, camada)) c.Botoes(("Refazer com as imagens de Olhos", () => Oficina.Mudar(p => Olhos.Montar(p, camada.Id).Corrigido())));
             if (P.Camadas.Achar(camada.Id) is { PiscadaFalando: { } f } && f != a) Quadros(c, f, camada.Id, "Quadros da piscada durante a fala", true);
-        }, p => C(p) is var x ? $"{p.EmCamadas}{x.Id}|{x.Piscada}|{x.PiscadaFalando}|{x.PiscadaLigada}|{x.PiscadaDeMs == x.PiscadaAteMs}|{Forma(p, x.Piscada)}|{x.OlhosFechados is not null && !Olhos.Montada(p, x)}|{x.PiscadaEFala}{Revezam(p)}" : "");
+        }, p => C(p) is var x ? $"{p.EmCamadas}{x.Id}|{x.Piscada}|{x.PiscadaFalando}|{x.PiscadaLigada}|{x.PiscadaDeMs == x.PiscadaAteMs}|{Forma(p, x.Piscada)}|{x.OlhosFechados is not null && !Olhos.Montada(p, x)}|{x.PiscadaEFala}{Revezam(p)}{SoOsOlhos(p)}" : "");
     }
 
     // --- Expressões e animações personalizadas ---

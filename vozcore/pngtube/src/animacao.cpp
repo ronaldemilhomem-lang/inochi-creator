@@ -128,11 +128,14 @@ int Animador::piscada_de(const Camada& c, bool falando, bool fala) const {
 // As duas camadas que se revezam: a da fala some durante a piscada, e a da piscada, durante a fala.
 bool Animador::some(std::size_t i, bool fala) const {
     const auto& c = cena_->camadas[i];
-    if (vidas_[i].dona >= 0) return false;
-    if (c.reveza >= 0 && fala) return c.cobre_a_fala || c.silencio < 0;
+    if (vidas_[i].dona < 0 && c.reveza >= 0 && fala) return c.cobre_a_fala || c.silencio < 0;
     for (std::size_t k = 0; k < vidas_.size(); ++k) {
         const auto& o = vidas_[k];
-        if (cena_->camadas[k].reveza != static_cast<int>(i) || o.sequencia != cena_->camadas[k].piscada || !o.visivel || o.opacidade <= 0) continue;
+        const auto& d = cena_->camadas[k];
+        if (k == i || (d.reveza != static_cast<int>(i) && d.reveza_corpo != static_cast<int>(i))) continue;
+        // Os olhos abertos que trazem o personagem inteiro também entram no lugar da fala.
+        const bool no_lugar = o.sequencia >= 0 && (o.sequencia == d.piscada || (d.cobre_a_fala && !fala && o.sequencia == d.silencio));
+        if (o.dona >= 0 || !no_lugar || !o.visivel || o.opacidade <= 0) continue;
         // Sem nada pronto para mostrar no lugar, o personagem não pode sumir.
         if (o.imagem >= 0 && (o.cruzar_ms <= 0 || o.de >= 0)) return true;
     }
@@ -437,6 +440,8 @@ void Animador::avancar(const vp_voz& voz, std::uint64_t agora) {
         } else if (modo.boca && modo.transicao_ms == 0) {
             modo.transicao_ms = cena_->boca.transicao_ms;
         }
+        // A piscada entra no lugar da fala, e sai, de uma vez: misturar mostraria as duas.
+        if ((c.reveza >= 0 || c.reveza_corpo >= 0) && v.dona < 0 && s != v.sequencia && c.piscada >= 0 && (s == c.piscada || v.sequencia == c.piscada)) modo.transicao_ms = 0;
         if (std::exchange(v.deu_a_vez, false)) { // sem esperar as imagens de saída da piscada
             modo.recomecar = true;
             modo.transicao_ms = 0;
