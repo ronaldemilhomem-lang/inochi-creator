@@ -101,6 +101,19 @@ A base foi a 0.11.1. O microfone, o reconhecimento, os perfis, o plugin do OBS e
 - Movimentos, cor por cima, exportar e trazer de arquivo continuam só no editor avançado.
 - Seguem de antes: consumo em notebook com microfone ligado, 10 minutos gravados no OBS, tirar e recolocar o microfone, e transmissão de horas.
 
+## Trocar a reação com um botão ou uma tecla (0.14.0)
+
+O estúdio já tinha botões, mas só para testar: a reação sumia sozinha. A tecla existia só dentro das condições de uma animação.
+
+| O que mudou | Como foi conferido |
+|---|---|
+| O botão troca a reação e ela fica até apertar de novo ou apertar outro | Testes automáticos do desenho; na janela, com o botão do estúdio |
+| Uma tecla para cada reação, escolhida ao lado do botão | Testes automáticos e na janela, com a tecla simulada dentro do programa |
+| Reação só com tecla, sem palavra | Testes automáticos |
+| Uma tecla do personagem não faz mais nada na janela do VozCore, como F5, que desligaria o microfone | Na janela, no Wine, com F5 |
+
+No Wine, a tecla apertada de verdade trocou a reação com o VozCore na frente e também com o Bloco de Notas na frente. **Falta:** o mesmo no Windows, em um computador comum, com o jogo ou o OBS na frente.
+
 ## Palavras e perfis juntos (0.13.0)
 
 Escolher a palavra de uma expressão exigia passar por Vocabulário, Treinamento e Comandos, e mudar um nome desligava comandos sem avisar.

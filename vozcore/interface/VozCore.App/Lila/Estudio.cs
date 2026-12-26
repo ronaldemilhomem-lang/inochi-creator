@@ -20,7 +20,10 @@ internal sealed class Estudio : Pagina
     private readonly ComboBox _quem = new() { MinWidth = 200, MinHeight = 38 };
     private readonly Button _microfone, _simular, _parar, _plugin;
     private readonly TextBlock _estado = Letra("", 17), _agora = Nota("", 13), _aviso = Nota("", 13);
-    private readonly WrapPanel _reacoes = new();
+    private readonly StackPanel _reacoes = new();
+    private readonly CheckBox _fica = new() { Content = new TextBlock { Text = "Ficar até eu apertar de novo", FontSize = 13, TextWrapping = TextWrapping.Wrap }, Margin = new(0, 2, 0, 6) };
+    private readonly Dictionary<string, Button> _botoes = [];
+    private string? _focar;
     private readonly ColumnDefinition _lado = new() { Width = new(330) };
     private DateTime _ultima;
     private bool _montando;
@@ -52,12 +55,17 @@ internal sealed class Estudio : Pagina
         _plugin = Botao("Atualizar o plugin do OBS", () => contexto.InstalarPlugin(Window.GetWindow(this)), cor: Azul);
         _aviso.Foreground = (Brush)Recurso("Amarelo");
 
+        AutomationProperties.SetName(_fica, "Ficar até eu apertar de novo");
+        _fica.ToolTip = "Desligado, a reação some sozinha depois do tempo dela.";
+        _fica.IsChecked = contexto.Configuracao.Personagem.ReacaoFica;
+        _fica.Click += (_, _) => _contexto.Mudar(_contexto.Configuracao with { Personagem = _contexto.Configuracao.Personagem with { ReacaoFica = _fica.IsChecked == true } });
+
         var lado = new ScrollViewer
         {
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false, Padding = new(0, 0, 8, 0),
             Content = Pilha(
                 _estado, _agora.Com(0, 2, 0, 8), Fila(_microfone, _simular), _aviso.Com(0, 0, 0, 8), _plugin.Com(0, 0, 0, 10), new BarraDoPerfil(contexto).Com(0, 0, 0, 4),
-                Letra("Testar reações", 18).Com(0, 4, 0, 6), _reacoes, _parar.Com(0, 2, 0, 12),
+                Letra("Trocar reação", 18).Com(0, 4, 0, 2), Nota("Aperte o botão ou a tecla. De novo, volta ao normal. A tecla vale mesmo com o jogo ou o OBS na frente.", 13).Com(0, 0, 0, 8), _reacoes, _fica, _parar.Com(0, 2, 0, 12),
                 Letra("Mudar", 18).Com(0, 0, 0, 6),
                 Fila(Botao("Editar personagem", editar, cor: Lilas), Botao("Palavras e voz", ir.Palavras, cor: Amarelo), Botao("Configurar OBS", ir.Obs, cor: Azul), Botao("Editor avançado", () => ir.Editor("Personagem")))),
         };
@@ -111,16 +119,37 @@ internal sealed class Estudio : Pagina
         _quem.SelectedItem = opcoes.Find(o => o.Id == _oficina.Atual?.Id);
         _montando = false;
         _reacoes.Children.Clear();
+        _botoes.Clear();
+        var focar = _focar;
+        _focar = null;
         if (_oficina.Atual is not { } p) return;
-        // Todas as expressões, com ou sem palavra: aqui só interessa ver.
+        // Todas as expressões, com ou sem palavra: o botão não precisa dela.
         foreach (var e in p.Expressoes)
         {
             var figura = _miniaturas.DaAnimacao(e.Trocas.FirstOrDefault(t => t.Silencio is not null)?.Silencio);
-            var b = Botao(e.Nome, () => Tentar(() => _oficina.Modulo.Ativar(e.Id)));
-            b.ToolTip = $"Mostrar {e.Nome} uma vez";
-            if (figura is not null) b.Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { new Image { Source = Miniaturas.SemSobra(figura), Width = 24, Height = 24, Margin = new(0, 0, 6, 0) }, new TextBlock { Text = e.Nome, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 150, TextTrimming = TextTrimming.CharacterEllipsis } } };
-            _reacoes.Children.Add(b.Com(0, 0, 6, 6));
+            var b = Botao(e.Nome, () => Tentar(() => _oficina.Acionar(e.Id)));
+            b.ToolTip = $"Trocar para {e.Nome}";
+            (b.HorizontalContentAlignment, b.Padding) = (HorizontalAlignment.Left, new(10, 6, 10, 6));
+            var dentro = new DockPanel();
+            if (figura is not null) dentro.Children.Add(new Image { Source = Miniaturas.SemSobra(figura), Width = 24, Height = 24, Margin = new(0, 0, 6, 0) });
+            dentro.Children.Add(new TextBlock { Text = e.Nome, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+            b.Content = dentro;
+            _botoes[e.Id] = b;
+            var tecla = new TeclaDaReacao(e.Nome, t =>
+            {
+                _focar = e.Id;
+                Tentar(() => _oficina.Mudar(q => Oficina.ComTecla(q, e.Id, t)));
+            }, true) { Width = 104, Margin = new(6, 0, 0, 0) };
+            tecla.Mostrar(e.Tecla);
+            var linha = new DockPanel { Margin = new(0, 0, 0, 6) };
+            DockPanel.SetDock(tecla, Dock.Right);
+            linha.Children.Add(tecla);
+            linha.Children.Add(b);
+            _reacoes.Children.Add(linha);
+            if (TeclaDaReacao.Aviso(p, e.Tecla) is { Length: > 0 } aviso) _reacoes.Children.Add(Nota(aviso, 12).Com(0, 0, 0, 8));
+            if (e.Id == focar) Dispatcher.BeginInvoke(tecla.Focar);
         }
+        _fica.Mostrar(!p.Expressoes.IsEmpty);
         if (p.Expressoes.IsEmpty) _reacoes.Children.Add(Nota("Este personagem ainda não tem reações. Crie em “Editar personagem”.").Com(0, 0, 0, 8));
     }
 
@@ -142,6 +171,13 @@ internal sealed class Estudio : Pagina
         var agora = _oficina.Atual?.Expressoes.Achar(d.Expressao)?.Nome;
         _agora.Text = $"{(_oficina.Simulando ? "Fala simulada" : _contexto.Sessao.Ligada ? "Voz do microfone" : "Sem voz")}. Boca: {Nomes.Bocas[(int)d.Boca].Nome}{(agora is null ? "" : $". Reação: {agora}")}";
         _parar.IsEnabled = agora is not null;
+        var andamentos = _oficina.Modulo.Andamentos();
+        foreach (var (id, b) in _botoes)
+        {
+            var valendo = andamentos.TryGetValue(id, out var a) && a.Valendo;
+            b.Background = Tinta(valendo ? a.DoBotao ? "#A9E8B8" : Amarelo : Branco);
+            AutomationProperties.SetItemStatus(b, valendo ? "na tela" : "");
+        }
         var velho = _contexto.Configuracao.Personagem.NoObs && _contexto.TemPlugin && _contexto.EstadoDoPlugin() == EstadoDoPlugin.Desatualizado;
         _plugin.Mostrar(velho);
         _aviso.Text = _oficina.Aviso ?? (velho ? "O plugin do OBS é antigo. Feche o OBS e atualize." : _contexto.Sessao.Ligada ? PalavrasDoPerfil.Ouvida(_contexto, painel) : "");

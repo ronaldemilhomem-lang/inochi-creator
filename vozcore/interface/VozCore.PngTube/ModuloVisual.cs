@@ -53,7 +53,8 @@ public sealed record EstadoDoDesenho(
 /// <param name="Comeca">A condição de começar está valendo.</param>
 /// <param name="Termina">A condição de terminar está valendo.</param>
 /// <param name="NaFila">Quantas vezes ainda vai tocar depois desta.</param>
-public readonly record struct AndamentoDaExpressao(bool Valendo, bool Comeca, bool Termina, int NaFila);
+/// <param name="DoBotao">Ficou por <see cref="ModuloVisual.Trocar"/>, até o botão ser apertado de novo.</param>
+public readonly record struct AndamentoDaExpressao(bool Valendo, bool Comeca, bool Termina, int NaFila, bool DoBotao = false);
 
 public enum MeioDaSaida { Nenhum, Memoria, Placa }
 
@@ -243,6 +244,12 @@ public sealed class ModuloVisual : IDestino, IDisposable
     /// <summary>Mostra a expressão sem contar a duração, na frente das outras; nulo solta.</summary>
     public void Segurar(string? idDaExpressao) => Conferir(Nativo.vp_segurar_expressao(_modulo, idDaExpressao is null ? -1 : Posicao(idDaExpressao)));
 
+    /// <summary>
+    /// O botão de uma expressão: ela toma o lugar da do outro botão e fica até ser apertada de
+    /// novo. O que a voz chama ainda aparece, e no fim esta volta. Nulo só solta.
+    /// </summary>
+    public void Trocar(string? idDaExpressao) => Conferir(Nativo.vp_trocar_expressao(_modulo, idDaExpressao is null ? -1 : Posicao(idDaExpressao)));
+
     /// <summary>Nulo cancela todas.</summary>
     public void Cancelar(string? idDaExpressao = null)
     {
@@ -277,7 +284,7 @@ public sealed class ModuloVisual : IDestino, IDisposable
         var n = (uint)marcas.Length;
         Conferir(Nativo.vp_ler_expressoes(_modulo, marcas, ref n));
         // O módulo ainda pode estar com o personagem de antes.
-        return p.Expressoes.Zip(marcas.Take((int)n)).ToDictionary(x => x.First.Id, x => new AndamentoDaExpressao((x.Second & 1) != 0, (x.Second & 2) != 0, (x.Second & 4) != 0, (int)(x.Second >> 8 & 255)));
+        return p.Expressoes.Zip(marcas.Take((int)n)).ToDictionary(x => x.First.Id, x => new AndamentoDaExpressao((x.Second & 1) != 0, (x.Second & 2) != 0, (x.Second & 4) != 0, (int)(x.Second >> 8 & 255), (x.Second & 8) != 0));
     }
 
     private int Posicao(string id) => _personagem?.Expressoes.ToList().FindIndex(e => e.Id == id) ?? -1;

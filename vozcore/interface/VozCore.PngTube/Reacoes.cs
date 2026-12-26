@@ -27,7 +27,10 @@ public sealed record QuadroDaReacao(string Arquivo, string? Imagem = null);
 public sealed record OpcoesDaReacao
 {
     public string Nome { get; init; } = "";
+    /// <summary>Pode ficar vazia se houver <see cref="Tecla"/>.</summary>
     public string Palavra { get; init; } = "";
+    /// <summary>A de <see cref="Expressao.Tecla"/>.</summary>
+    public int Tecla { get; init; }
     /// <summary>Opcional: precisa ser dita depois da primeira.</summary>
     public string Segunda { get; init; } = "";
     /// <summary>Opcional: termina a reação antes da hora.</summary>
@@ -83,7 +86,7 @@ public static class Reacoes
         var lugar = troca is null || troca.Camada == r.CamadaExtraId ? LugarDaReacao.PorCima : e.Trocas.Length > 1 || !p.EmCamadas ? LugarDaReacao.Inteiro : LugarDaReacao.Camada;
         return new()
         {
-            Nome = e.Nome, Palavra = c?.Palavras.ElementAtOrDefault(0) ?? "", Segunda = c?.Palavras.ElementAtOrDefault(1) ?? "",
+            Nome = e.Nome, Tecla = e.Tecla, Palavra = c?.Palavras.ElementAtOrDefault(0) ?? "", Segunda = c?.Palavras.ElementAtOrDefault(1) ?? "",
             Encerrar = c is null ? p.Comandos.Achar(r.CancelarId)?.Palavras.FirstOrDefault() ?? "" : Comandos.Encerra(p, c), Segundos = e.DuracaoMs / 1000, Prioridade = e.Prioridade,
             Intervalo = (c?.IntervaloMs ?? 3000) / 1000, Confianca = c?.Confianca ?? Comando.ConfiancaFacil, Sozinha = c?.SoSozinha ?? true, Ligada = c?.Ligado ?? true,
             Lugar = lugar, Camada = lugar == LugarDaReacao.Camada ? troca!.Camada : null, PorSegundo = a?.PorSegundo ?? 8, Repeticao = a?.Repeticao ?? default,
@@ -121,7 +124,12 @@ public static class Reacoes
     {
         var (palavra, segunda, encerrar) = (Limpa(o.Palavra), Limpa(o.Segunda), Limpa(o.Encerrar));
         var nome = o.Nome.Trim() is { Length: > 0 } n ? n : palavra;
-        if (palavra.Length == 0) throw new ErroDoPngTubeException("Escreva a palavra que chama a reação.");
+        if (palavra.Length == 0)
+        {
+            if (o.Tecla == 0) throw new ErroDoPngTubeException("Escreva a palavra que chama a reação, ou escolha uma tecla.");
+            if (segunda.Length > 0) throw new ErroDoPngTubeException("Escreva também a primeira palavra.");
+            if (nome.Length == 0) throw new ErroDoPngTubeException("Dê um nome à reação.");
+        }
         if (encerrar.Length > 0 && (Iguais(encerrar, palavra) || Iguais(encerrar, segunda))) throw new ErroDoPngTubeException("Use outra palavra para encerrar: esta já chama a reação.");
         var conflitos = Conflitos(p, r, o);
         if (!conflitos.IsEmpty && !desligarOutros) throw new ErroDoPngTubeException($"A palavra já é usada em: {string.Join(", ", conflitos.Select(c => c.Nome))}.");
@@ -181,7 +189,8 @@ public static class Reacoes
         if (o.Lugar == LugarDaReacao.PorCima) p = p with { Camadas = p.Camadas.Trocar(extra, c => c with { Nome = nome, X = o.X, Y = o.Y, Escala = o.Escala }) };
 
         expressao = (expressao ?? new Expressao { Id = id, Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver }) with { Nome = nome, DuracaoMs = o.Segundos * 1000, Prioridade = o.Prioridade, Trocas = trocas };
-        var chamada = (p.Comandos.Achar(r.GatilhoId) ?? new Comando { Id = r.GatilhoId, Expressoes = [id] }) with
+        var antiga = p.Comandos.Achar(r.GatilhoId);
+        var chamada = (antiga ?? new Comando { Id = r.GatilhoId, Expressoes = [id] }) with
         {
             Palavras = segunda.Length > 0 ? [palavra, segunda] : [palavra], SoSozinha = o.Sozinha, Ligado = o.Ligada, IntervaloMs = o.Intervalo * 1000, Confianca = o.Confianca, Encerrar = "",
         };
@@ -189,10 +198,11 @@ public static class Reacoes
         var fim = p.Comandos.Achar(r.CancelarId) ?? new Comando { Id = r.CancelarId, Acao = AcaoDoComando.Cancelar, Expressoes = [id], IntervaloMs = 500 };
         fim = fim with { Nome = $"Encerrar {nome}", Palavras = encerrar.Length > 0 ? [encerrar] : [], SoSozinha = o.Sozinha, Confianca = o.Confianca, Ligado = true, Expressoes = chamada.Expressoes };
         var comandos = Guardar(p.Comandos.Select(c => conflitos.Any(x => x.Id == c.Id) ? c with { Ligado = false } : c).ToImmutableArray(), chamada);
+        // Só com a tecla não há o que ouvir. O comando fica se também mostra outra expressão.
+        if (palavra.Length == 0) comandos = chamada.Expressoes.Any(e => e != id) ? comandos.Trocar(chamada.Id, _ => antiga! with { Expressoes = antiga.Expressoes.Remove(id) }) : comandos.Sem(chamada.Id);
         var entrada = r = r with { Nome = nome };
-        return (p with
+        return (Oficina.ComTecla(p with { Expressoes = Guardar(p.Expressoes, expressao) }, id, o.Tecla) with
         {
-            Expressoes = Guardar(p.Expressoes, expressao),
             Comandos = encerrar.Length > 0 ? Guardar(comandos, fim) : comandos.Sem(fim.Id),
             ReacoesRapidas = Guardar(p.ReacoesRapidas, entrada),
         }).Corrigido();

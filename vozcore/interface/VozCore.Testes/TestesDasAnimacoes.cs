@@ -171,6 +171,47 @@ public sealed class TestesDasAnimacoes : IDisposable
     }
 
     [Fact]
+    public void OBotaoTrocaAExpressaoEDeNovoVoltaAoNormal()
+    {
+        var p = ComExpressoes(e => e, e => e);
+        using var palco = new Palco(Estante, p);
+        AndamentoDaExpressao A(string id) => palco.Modulo.Andamentos()[id];
+        palco.Modulo.Trocar("e0");
+        palco.Calar(3000); // passa da duração dela
+        Assert.True(A("e0") is { Valendo: true, DoBotao: true });
+        Assert.Equal(Cor(0), palco.Ver().Canto);
+        palco.Modulo.Trocar("e1");
+        palco.Calar(20);
+        Assert.True(!A("e0").Valendo && A("e1").DoBotao);
+        Assert.Equal(Cor(1), palco.Ver().Canto);
+        palco.Modulo.Ativar("e0"); // como a voz faria
+        palco.Calar(20);
+        Assert.Equal(Cor(0), palco.Ver().Canto);
+        palco.Calar(1000);
+        Assert.Equal(Cor(1), palco.Ver().Canto);
+        palco.Modulo.Trocar("e1");
+        palco.Calar(20);
+        Assert.False(A("e1").Valendo);
+        palco.Modulo.Trocar("e0");
+        palco.Modulo.Trocar(null);
+        palco.Calar(20);
+        Assert.False(A("e0").Valendo);
+    }
+
+    [Fact]
+    public void UmaTeclaEDeUmBotaoSo()
+    {
+        var p = ComExpressoes(e => e with { Tecla = 0x71 }, e => e with { Comecar = new() { Tipo = TipoDeCondicao.Tecla, Tecla = 0x72 } });
+        Assert.Equal([0x72, 0x71], Oficina.Teclas(p).AsEnumerable());
+        p = Oficina.ComTecla(p, "e1", 0x71);
+        Assert.Equal([0, 0x71], p.Expressoes.Select(e => e.Tecla));
+        Assert.Equal([0, 0], Oficina.ComTecla(p, "e1", 0).Expressoes.Select(e => e.Tecla));
+        // A cópia começa sem tecla, e um número impossível em um arquivo não conta.
+        Assert.Equal(0, Aparicoes.Duplicar(p, "e1", "Cópia", out var copia).Expressoes.Achar(copia)!.Tecla);
+        Assert.Equal([0, 0], (p with { Expressoes = [p.Expressoes[0] with { Tecla = -5 }, p.Expressoes[1] with { Tecla = 9999 }] }).Corrigido().Expressoes.Select(e => e.Tecla));
+    }
+
+    [Fact]
     public void UmaAnimacaoComecaPelaPalavraETerminaPelaTecla()
     {
         var p = ComExpressoes(e => e with

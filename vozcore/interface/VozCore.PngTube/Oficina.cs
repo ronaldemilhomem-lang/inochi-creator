@@ -101,6 +101,8 @@ public sealed class Oficina : IDestino, IDisposable
 
     public void Aplicar(OpcoesDoPersonagem o)
     {
+        // Quem preferiu que a reação saia sozinha não teria mais como tirar a que ficou.
+        if (_opcoes.ReacaoFica && !o.ReacaoFica) Modulo.Trocar(null);
         _opcoes = o;
         if (o.NoObs != _noObs)
         {
@@ -414,10 +416,30 @@ public sealed class Oficina : IDestino, IDisposable
         }
     }
 
-    /// <summary>As teclas que alguma condição do personagem espera.</summary>
+    /// <summary>O botão de uma reação: fica até ser apertado de novo, ou some sozinha, como a pessoa preferiu.</summary>
+    public void Acionar(string idDaExpressao)
+    {
+        if (_opcoes.ReacaoFica) Modulo.Trocar(idDaExpressao);
+        else Modulo.Ativar(idDaExpressao);
+    }
+
+    /// <summary>Uma das <see cref="Teclas"/> foi apertada.</summary>
+    public void Apertar(int tecla)
+    {
+        if (tecla > 0 && Atual?.Expressoes.FirstOrDefault(e => e.Tecla == tecla) is { } e) Acionar(e.Id);
+        Modulo.Apertar(tecla);
+    }
+
+    /// <summary>Dá a tecla a uma expressão; zero tira. Uma tecla é de um botão só, então a outra expressão a perde.</summary>
+    public static Personagem ComTecla(Personagem p, string idDaExpressao, int tecla) => p with
+    {
+        Expressoes = [.. p.Expressoes.Select(e => e.Id == idDaExpressao ? e with { Tecla = tecla } : tecla > 0 && e.Tecla == tecla ? e with { Tecla = 0 } : e)],
+    };
+
+    /// <summary>As teclas dos botões e das condições do personagem.</summary>
     public static ImmutableArray<int> Teclas(Personagem? p) => p is null ? [] :
         [.. p.Expressoes.SelectMany(e => new[] { e.Comecar, e.Terminar }).Concat(p.Comandos.Where(c => c.Ligado).Select(c => c.Condicao)).OfType<Condicao>()
-            .SelectMany(c => c.Partes).Where(c => c.Tipo == TipoDeCondicao.Tecla && c.Tecla > 0).Select(c => c.Tecla).Distinct()];
+            .SelectMany(c => c.Partes).Where(c => c.Tipo == TipoDeCondicao.Tecla).Select(c => c.Tecla).Concat(p.Expressoes.Select(e => e.Tecla)).Where(t => t > 0).Distinct()];
 
     // --- Fala simulada, para montar o personagem sem o microfone ---
 

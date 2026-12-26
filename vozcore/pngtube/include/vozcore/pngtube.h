@@ -23,7 +23,7 @@ extern "C" {
 #endif
 
 /* Aumenta sempre que uma função ou estrutura existente muda. */
-#define VP_VERSAO_ABI 3
+#define VP_VERSAO_ABI 4
 
 typedef struct vp_modulo vp_modulo;
 
@@ -170,13 +170,17 @@ VP_API vp_status vp_cancelar_expressao(vp_modulo* modulo, int32_t expressao); /*
  * contar a duração. Serve para a pessoa ver com calma enquanto monta o personagem. */
 VP_API vp_status vp_segurar_expressao(vp_modulo* modulo, int32_t expressao);
 
+/* O botão de uma expressão: ela fica, sem contar a duração, até o botão dela ou o de outra ser
+ * apertado. O que a voz chama ainda aparece por cima, e no fim esta volta. -1 só solta. */
+VP_API vp_status vp_trocar_expressao(vp_modulo* modulo, int32_t expressao);
+
 /* Avisa que uma tecla foi apertada, com o número usado nas condições do JSON. */
 VP_API vp_status vp_apertar_tecla(vp_modulo* modulo, uint32_t tecla);
 /* Pisca uma vez, mesmo onde a piscada automática está desligada. */
 VP_API vp_status vp_piscar(vp_modulo* modulo);
 
 /* O andamento das expressões, na ordem do JSON. Em cada marca: bit 0, está valendo; bit 1, a
- * condição de começar vale; bit 2, a de terminar vale; bits 8 a 15, quantas esperam na fila.
+ * condição de começar vale; bit 2, a de terminar vale; bit 3, ficou pelo botão; bits 8 a 15, quantas esperam na fila.
  * `quantidade` entra com o espaço em `marcas` e sai com quantas expressões há. */
 VP_API vp_status vp_ler_expressoes(vp_modulo* modulo, uint32_t* marcas, uint32_t* quantidade);
 

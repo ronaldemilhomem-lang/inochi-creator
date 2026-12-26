@@ -60,6 +60,17 @@ Escolha uma ou várias imagens: várias viram uma sequência. Não há um limite
 
 **Testar** mostra com a entrada e a saída de verdade. **Segurar na tela** deixa na prévia enquanto você ajusta.
 
+### Trocar a reação com um botão ou uma tecla
+
+No **Estúdio**, cada expressão tem um botão em **Trocar reação**. Aperte e a personagem troca; aperte de novo e ela volta ao normal. Apertar outro botão troca direto de uma para a outra. A boca continua seguindo a sua voz se a reação aparece por cima.
+
+- **Tecla:** toque em **Tecla**, ao lado do botão, e aperte a que quiser, como F2 ou Ctrl+F3. O **×** tira. Ela vale mesmo com o jogo ou o OBS na frente, e o outro programa também a recebe. Também dá para escolher na página da expressão e na **Reação rápida**.
+- **Prefira F1 a F12, ou junte Ctrl ou Alt.** Uma letra sozinha trocaria a reação enquanto você digita.
+- **Ficar até eu apertar de novo:** desligado, a reação some sozinha depois do tempo dela.
+- **Com a voz junto:** uma palavra ainda mostra a reação dela por um tempo, e depois a do botão volta. Se a do botão tem prioridade maior, ela continua na frente.
+- **Só com tecla:** na **Reação rápida**, a palavra pode ficar vazia se houver uma tecla. Não é preciso gravar a voz.
+- Um programa aberto como administrador pode esconder as teclas do VozCore.
+
 ### Condições
 
 Uma animação pode começar ou terminar por: silêncio, fala, vogal, volume, palavra, de tempos em tempos, tempo sorteado, atalho do teclado, ou outra animação que começou, terminou ou está na tela. Junte com **E** ou **OU**, e use **+ Grupo** para misturar os dois.

@@ -340,7 +340,22 @@ public partial class Aplicativo : Application
             contexto.PngTube.Oficina.Modulo.Ativar(r.Id);
             await Fotografar(janela, pasta, nome + "Estúdio, com reação", problemas);
             if (contexto.PngTube.Oficina.Modulo.Desenho() is not { TrocasDaBoca: > 0 } d || d.Expressao != r.Id) throw new InvalidOperationException("A reação não apareceu no estúdio.");
-            contexto.PngTube.Oficina.Simular(false);
+            // O botão e a tecla trocam a reação, que fica até apertar de novo.
+            var estudio = contexto.PngTube.Oficina;
+            estudio.Modulo.Cancelar();
+            estudio.Mudar(p => VozCore.PngTube.Oficina.ComTecla(VozCore.PngTube.Oficina.ComTecla(p, r.Id, 0x71), animacao, 0x72 + 256));
+            await estudio.Carregado;
+            await Task.Delay(100);
+            Procurar<System.Windows.Controls.Button>(janela, "Coração").RaiseEvent(new(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            await Fotografar(janela, pasta, nome + "Estúdio, reação do botão", problemas);
+            if (!estudio.Modulo.Andamentos()[r.Id].DoBotao) throw new InvalidOperationException("O botão não trocou a reação.");
+            estudio.Apertar(0x72 + 256);
+            await Task.Delay(500);
+            if (estudio.Modulo.Andamentos() is var trocadas && (trocadas[r.Id].Valendo || !trocadas[animacao].DoBotao)) throw new InvalidOperationException("A tecla não trocou a reação.");
+            estudio.Apertar(0x72 + 256);
+            await Task.Delay(500);
+            if (estudio.Modulo.Andamentos()[animacao].Valendo) throw new InvalidOperationException("A tecla não voltou ao normal.");
+            estudio.Simular(false);
             // Mudar o nome de uma palavra leva junto o personagem em uso.
             janela.Simples.First(s => s.Nome == "Palavras e voz").Mostrar();
             contexto.Banco.CriarItem(perfil.Id, TipoDeItem.Palavra, "ainda sem uso");

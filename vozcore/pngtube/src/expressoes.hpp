@@ -27,6 +27,7 @@ struct Ativa {
     std::uint64_t ordem = 0;
     bool segurada = false;     // a pessoa está vendo: fica na frente e não tem duração
     bool pela_condicao = false; // foi a condição dela que chamou
+    bool do_botao = false;     // fica até o botão ser apertado de novo
     int na_fila = 0;           // quantas vezes ainda vai tocar depois desta
     std::uint32_t volta = 0;   // muda quando recomeça do primeiro quadro
     float duracao_ms = 0;
@@ -51,6 +52,9 @@ public:
     void executar(std::size_t comando, std::uint64_t agora); // sem conferir confiança nem intervalo
     void ativar(int expressao, std::uint64_t agora);
     void segurar(int expressao, std::uint64_t agora); // fora da lista, só solta
+    // Um botão por expressão: apertar liga e tira a do outro botão; apertar de novo desliga.
+    // O que a voz chamar aparece por um tempo, e depois a do botão volta. Fora da lista, só solta.
+    void trocar(int expressao, std::uint64_t agora);
     void cancelar(int expressao, std::uint64_t agora);
     void cancelar_tudo(std::uint64_t agora);
 
@@ -65,7 +69,7 @@ public:
 
     // O andamento de uma expressão, para quem monta o personagem conferir.
     struct Situacao {
-        bool valendo = false, comeca = false, termina = false;
+        bool valendo = false, comeca = false, termina = false, do_botao = false;
         int na_fila = 0;
     };
     Situacao situacao(int expressao) const noexcept;

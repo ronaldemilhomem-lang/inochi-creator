@@ -42,6 +42,7 @@ public:
     void executar(std::uint32_t comando);
     void ativar(std::uint32_t expressao);
     void segurar(std::int32_t expressao);
+    void trocar(std::int32_t expressao);
     void cancelar(std::int32_t expressao);
     void apertar(std::uint32_t tecla);
     void piscar();
@@ -58,7 +59,7 @@ private:
     };
 
     struct Pedido {
-        enum { executar, ativar, cancelar, segurar, pausar, tecla, piscar } tipo;
+        enum { executar, ativar, cancelar, segurar, trocar, pausar, tecla, piscar } tipo;
         std::int32_t valor;
     };
     // Um personagem com as imagens dele, pronto para trocar de uma vez.

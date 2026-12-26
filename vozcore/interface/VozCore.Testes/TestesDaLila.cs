@@ -484,4 +484,54 @@ public sealed class TestesDaLila : IDisposable
         Assert.Empty((p with { ReacoesRapidas = [null!, r with { GatilhoId = "../x" }, r with { Id = "" }] }).Corrigido().ReacoesRapidas);
         Assert.Single((p with { ReacoesRapidas = [r, r] }).Corrigido().ReacoesRapidas);
     }
+
+    // --- A tecla e o botão ---
+
+    [Fact]
+    public async Task UmaReacaoPodeTerSoATecla()
+    {
+        const int F2 = 0x71;
+        var semPalavra = Obrigado with { Palavra = "" };
+        Assert.Contains("tecla", Assert.Throws<ErroDoPngTubeException>(() => Com(Lila(), semPalavra, out _)).Message);
+        Assert.Contains("nome", Assert.Throws<ErroDoPngTubeException>(() => Com(Lila(), semPalavra with { Nome = "", Tecla = F2 }, out _)).Message);
+        var p = Com(Lila(), semPalavra with { Tecla = F2 }, out var r);
+        Assert.Empty(p.Comandos);
+        Assert.Equal((F2, ""), (Reacoes.Ler(Estante, p, r).Tecla, Reacoes.Ler(Estante, p, r).Palavra));
+        // Ganhar uma palavra depois e perdê-la de novo não deixa comando sobrando nem tira a tecla.
+        var lida = Reacoes.Ler(Estante, p, r);
+        var com = Reacoes.Aplicar(Estante, p, ref r, lida with { Palavra = "obrigado" });
+        Assert.Equal(["obrigado"], Assert.Single(com.Comandos).Palavras.AsEnumerable());
+        var sem = Reacoes.Aplicar(Estante, com, ref r, Reacoes.Ler(Estante, com, r) with { Palavra = "" });
+        Assert.Empty(sem.Comandos);
+        // Um comando que mostra mais coisas continua com as outras.
+        var outra = new Expressao { Id = "outra", Nome = "Outra" };
+        var junto = com with { Expressoes = com.Expressoes.Add(outra), Comandos = [com.Comandos[0] with { Expressoes = [r.Id, "outra"] }] };
+        var resto = Assert.Single(Reacoes.Aplicar(Estante, junto, ref r, Reacoes.Ler(Estante, junto, r) with { Palavra = "" }).Comandos);
+        Assert.Equal(["outra"], resto.Expressoes.AsEnumerable());
+        Assert.Equal(["obrigado"], resto.Palavras.AsEnumerable());
+
+        // Salva, abre e aperta.
+        _oficina.Criar(sem);
+        _oficina.Abrir(sem.Id);
+        Assert.Equal([F2], Oficina.Teclas(_oficina.Atual).AsEnumerable());
+        await _oficina.Carregado;
+        async Task<AndamentoDaExpressao> Depois(bool valendo)
+        {
+            AndamentoDaExpressao a = default;
+            // Logo depois de carregar, o módulo ainda não tem o andamento de ninguém.
+            for (var i = 0; i < 100 && (!_oficina.Modulo.Andamentos().TryGetValue(r.Id, out a) || a.Valendo != valendo); i++) await Task.Delay(20);
+            return a;
+        }
+        _oficina.Apertar(F2);
+        Assert.True((await Depois(true)).DoBotao);
+        _oficina.Apertar(F2);
+        Assert.False((await Depois(false)).Valendo);
+        _oficina.Apertar(F2);
+        Assert.True((await Depois(true)).DoBotao);
+        // Preferir que ela saia sozinha solta a que tinha ficado; daí em diante vale a duração.
+        _oficina.Aplicar(new() { UsarPlaca = false, NoObs = false, ReacaoFica = false });
+        Assert.False((await Depois(false)).Valendo);
+        _oficina.Apertar(F2);
+        Assert.False((await Depois(true)).DoBotao);
+    }
 }

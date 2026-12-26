@@ -273,7 +273,7 @@ void Expressoes::chamar(int expressao, std::uint64_t agora, bool pela_condicao, 
     const auto& e = cena_->expressoes[static_cast<std::size_t>(expressao)];
     for (auto& a : ativas_) {
         if (a.expressao != expressao || a.saindo != 0) continue;
-        if (a.segurada || e.se_ja == SeJa::ignorar) return;
+        if (a.segurada || a.do_botao || e.se_ja == SeJa::ignorar) return;
         if (e.se_ja == SeJa::enfileirar) {
             // Sem duração ela nunca daria a vez para a próxima.
             if (a.ate != 0) a.na_fila = std::min(a.na_fila + 1, 8);
@@ -313,6 +313,26 @@ void Expressoes::segurar(int expressao, std::uint64_t agora) {
         if (a.expressao != expressao || a.saindo != 0) continue;
         a.segurada = true;
         a.ate = 0;
+    }
+}
+
+void Expressoes::trocar(int expressao, std::uint64_t agora) {
+    bool estava = false;
+    for (auto& a : ativas_) {
+        if (!a.do_botao || a.saindo != 0) continue;
+        estava = estava || a.expressao == expressao;
+        a.saindo = std::max<std::uint64_t>(agora, 1);
+    }
+    if (estava) return;
+    ativar(expressao, agora);
+    for (auto& a : ativas_) {
+        if (a.expressao != expressao || a.saindo != 0) continue;
+        a.do_botao = true;
+        a.pela_condicao = false;
+        a.ate = 0;
+        a.duracao_ms = 0;
+        a.na_fila = 0;
+        a.ordem = ++ordem_; // a voz podia ter chamado outra depois dela
     }
 }
 
@@ -379,7 +399,7 @@ void Expressoes::avancar(std::uint64_t agora, const vp_voz& voz) {
             const auto r = avaliar(e.terminar, v.terminar, i, agora, voz);
             if (r.vale && (!v.terminou || r.pulso))
                 for (auto& a : ativas_)
-                    if (a.expressao == static_cast<int>(n) && !a.segurada && a.saindo == 0) {
+                    if (a.expressao == static_cast<int>(n) && !a.segurada && !a.do_botao && a.saindo == 0) {
                         a.saindo = std::max<std::uint64_t>(agora, 1);
                         a.na_fila = 0;
                     }
@@ -412,6 +432,7 @@ Expressoes::Situacao Expressoes::situacao(int expressao) const noexcept {
         if (a.expressao != expressao || a.saindo != 0) continue;
         s.valendo = true;
         s.na_fila = a.na_fila;
+        s.do_botao = a.do_botao;
     }
     return s;
 }

@@ -17,7 +17,8 @@ internal sealed partial class TeclasDoPersonagem : IDisposable
 {
     public const int Ctrl = 256, Shift = 512, Alt = 1024;
 
-    private readonly DispatcherTimer _tempo = new(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(30) };
+    // Na frente do desenho da janela: em um computador ocupado, a tecla não pode esperar por ele.
+    private readonly DispatcherTimer _tempo = new(DispatcherPriority.Send) { Interval = TimeSpan.FromMilliseconds(30) };
     private readonly HashSet<int> _embaixo = [];
     private IReadOnlyList<int> _teclas = [];
     private Action<int>? _apertou;
@@ -102,7 +103,7 @@ internal sealed class CuidadoDoPersonagem : IDisposable
     private void Olhar() => _teclas.Olhar(Oficina.Teclas(_oficina.Atual), t =>
     {
         // A expansão pode ter parado entre uma tecla e outra.
-        if (ReferenceEquals(_contexto.PngTube.Oficina, _oficina)) _oficina.Modulo.Apertar(t);
+        if (ReferenceEquals(_contexto.PngTube.Oficina, _oficina)) _oficina.Apertar(t);
     });
 
     public void Dispose()
@@ -117,15 +118,17 @@ internal sealed class CuidadoDoPersonagem : IDisposable
 internal sealed class EscolhaDeTecla : Button
 {
     private readonly Action<int> _escolher;
+    private readonly bool _curto;
     private int _tecla;
     private bool _esperando;
 
     /// <summary>Enquanto a pessoa escolhe, as teclas não fazem mais nada no programa.</summary>
     public static bool Escolhendo { get; private set; }
 
-    public EscolhaDeTecla(string nome, Action<int> escolher)
+    /// <param name="curto">Para um lugar estreito.</param>
+    public EscolhaDeTecla(string nome, Action<int> escolher, bool curto = false)
     {
-        _escolher = escolher;
+        (_escolher, _curto) = (escolher, curto);
         Style = Campos.Estilo("BotaoComum");
         (HorizontalContentAlignment, VerticalContentAlignment) = (HorizontalAlignment.Center, VerticalAlignment.Center);
         AutomationProperties.SetHelpText(this, "Aperte para escolher outra tecla");
@@ -138,14 +141,21 @@ internal sealed class EscolhaDeTecla : Button
     public void Mostrar(int tecla)
     {
         _tecla = tecla;
-        if (!_esperando) Content = tecla == 0 ? "Escolher a tecla" : TeclasDoPersonagem.Nome(tecla);
+        if (!_esperando) Escrever(tecla == 0 ? _curto ? "Tecla" : "Escolher a tecla" : TeclasDoPersonagem.Nome(tecla));
+    }
+
+    private void Escrever(string texto)
+    {
+        Content = _curto ? new TextBlock { Text = texto, FontSize = 13, TextTrimming = TextTrimming.CharacterEllipsis } : texto;
+        if (_curto) ToolTip = _tecla == 0 ? "Escolher uma tecla para esta reação" : $"{TeclasDoPersonagem.Nome(_tecla)}. Toque para trocar.";
+        AutomationProperties.SetItemStatus(this, texto);
     }
 
     private void Esperar(bool sim)
     {
         if (sim == _esperando) return;
         _esperando = Escolhendo = sim;
-        if (sim) Content = "Aperte a tecla. Esc desiste.";
+        if (sim) Escrever(_curto ? "Aperte…" : "Aperte a tecla. Esc desiste.");
         else Mostrar(_tecla);
     }
 
@@ -154,12 +164,57 @@ internal sealed class EscolhaDeTecla : Button
         base.OnPreviewKeyDown(e);
         if (!_esperando) return;
         e.Handled = true;
-        var k = e.Key == Key.System ? e.SystemKey : e.Key;
+        var k = Qual(e);
         if (k is Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt or Key.LWin or Key.RWin) return;
         Esperar(false);
+        if (k != Key.Escape && Numero(e) is > 0 and var n) _escolher(n);
+    }
+
+    private static Key Qual(KeyEventArgs e) => e.Key == Key.System ? e.SystemKey : e.Key;
+
+    /// <summary>A tecla com Ctrl, Shift e Alt, como fica no personagem; zero se ela não serve.</summary>
+    public static int Numero(KeyEventArgs e)
+    {
         var m = Keyboard.Modifiers;
-        var v = KeyInterop.VirtualKeyFromKey(k);
-        if (k == Key.Escape || v is <= 0 or >= 256) return;
-        _escolher(v + (m.HasFlag(ModifierKeys.Control) ? TeclasDoPersonagem.Ctrl : 0) + (m.HasFlag(ModifierKeys.Shift) ? TeclasDoPersonagem.Shift : 0) + (m.HasFlag(ModifierKeys.Alt) ? TeclasDoPersonagem.Alt : 0));
+        var v = KeyInterop.VirtualKeyFromKey(Qual(e));
+        return v is <= 0 or >= 256 ? 0 : v + (m.HasFlag(ModifierKeys.Control) ? TeclasDoPersonagem.Ctrl : 0) + (m.HasFlag(ModifierKeys.Shift) ? TeclasDoPersonagem.Shift : 0) + (m.HasFlag(ModifierKeys.Alt) ? TeclasDoPersonagem.Alt : 0);
+    }
+}
+
+/// <summary>A tecla do botão de uma reação, e o × que a tira.</summary>
+internal sealed class TeclaDaReacao : DockPanel
+{
+    private readonly EscolhaDeTecla _escolha;
+    private readonly Button _tirar;
+
+    public TeclaDaReacao(string nome, Action<int> escolher, bool curto = false)
+    {
+        _escolha = new("Tecla de " + nome, escolher, curto);
+        _tirar = new Button { Content = "×", Style = Campos.Estilo("BotaoComum"), Padding = new(curto ? 7 : 10, 4, curto ? 7 : 10, 4), Margin = new(4, 0, 0, 0), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, ToolTip = "Tirar a tecla" };
+        if (curto) _escolha.Padding = new(8, 4, 8, 4);
+        AutomationProperties.SetName(_tirar, "Tirar a tecla de " + nome);
+        _tirar.Click += (_, _) => escolher(0);
+        SetDock(_tirar, Dock.Right);
+        Children.Add(_tirar);
+        Children.Add(_escolha);
+    }
+
+    public void Mostrar(int tecla)
+    {
+        _escolha.Mostrar(tecla);
+        _tirar.Visibility = tecla > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>Para o teclado não perder o lugar quando a lista é refeita.</summary>
+    public void Focar() => _escolha.Focus();
+
+    /// <summary>O que pode surpreender nesta tecla; vazio se nada.</summary>
+    public static string Aviso(Personagem p, int tecla)
+    {
+        if (tecla == 0) return "";
+        var nome = TeclasDoPersonagem.Nome(tecla);
+        if (TeclasDoPersonagem.DeEscrever(tecla)) return $"{nome} também escreve: a reação vai trocar enquanto você digita. Prefira F1 a F12, ou junte Ctrl ou Alt.";
+        var outra = p.Expressoes.FirstOrDefault(e => new[] { e.Comecar, e.Terminar }.OfType<Condicao>().SelectMany(c => c.Partes).Any(c => c.Tipo == TipoDeCondicao.Tecla && c.Tecla == tecla));
+        return outra is null ? "" : $"{nome} também está nas condições de “{outra.Nome}”. As duas coisas vão acontecer.";
     }
 }

@@ -133,6 +133,7 @@ void personagens_estragados(int rodadas, const teste::Pasta& pasta) {
             vp_executar_comando(m, static_cast<std::uint32_t>(ate(6)));
             vp_segurar_expressao(m, static_cast<std::int32_t>(ate(8)) - 2);
             vp_ativar_expressao(m, static_cast<std::uint32_t>(ate(6)));
+            if (ate(3) == 0) vp_trocar_expressao(m, static_cast<std::int32_t>(ate(8)) - 2);
             vp_apertar_tecla(m, static_cast<std::uint32_t>(ate(4)));
             if (ate(6) == 0) vp_piscar(m);
             if (ate(4) == 0) vp_cancelar_expressao(m, static_cast<std::int32_t>(ate(6)) - 1);
