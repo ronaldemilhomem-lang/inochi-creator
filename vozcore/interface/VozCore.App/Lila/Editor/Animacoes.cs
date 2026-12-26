@@ -377,7 +377,12 @@ internal sealed partial class EditorDaLila
             {
                 Children =
                 {
-                    Pequeno("Testar", "Mostrar com a entrada, a duração e a saída de verdade", () => Tentar(() => { PararTestes(); Oficina.Modulo.Ativar(id); }), Menta),
+                    Pequeno("Testar", "Mostrar com a entrada, a duração e a saída de verdade", () => Tentar(() =>
+                    {
+                        PararTestes();
+                        if (E(P).FicaLigada) Oficina.Acionar(id); // apertar de novo desliga
+                        else Oficina.Modulo.Ativar(id);
+                    }), Menta),
                     Pequeno("Segurar na tela", "Deixar na prévia enquanto você ajusta", () => Tentar(() => Oficina.Testar(Oficina.Testando == id ? null : id))),
                     Pequeno("Duplicar", $"Duplicar {e.Nome}", () =>
                     {

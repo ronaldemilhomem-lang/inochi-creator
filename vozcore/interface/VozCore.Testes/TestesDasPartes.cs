@@ -206,6 +206,10 @@ public sealed class TestesDasPartes : IDisposable
             Assert.Equal((Calado, Outra), palco.Ver());
         }
 
+        // Olhos postos depois ficam no rosto, atrás do chapéu.
+        var comOlhos = Olhos.Por(p, PosicaoDosOlhos.Fechados, outro);
+        Assert.Equal(["boca", Olhos.CamadaDe(comOlhos)!.Id, id], comOlhos.Camadas.Select(x => x.Id));
+
         // A cópia tem a própria ativação, sem roubar a tecla; excluir leva a ativação junto.
         var c = Partes.Duplicar(Oficina.ComTecla(q, e.Id, 0x70), id, "Chapéu 2", out var copia).Corrigido();
         var nova = Partes.AtivacaoDe(c, copia)!;

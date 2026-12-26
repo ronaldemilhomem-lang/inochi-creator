@@ -35,7 +35,7 @@ public partial class TelaDiagnostico : UserControl, ITela
         Linha("Perdas", "Interrupções do microfone", c.Descontinuidades.ToString());
         Linha("Perdas", "Descartados por falta de tempo", s.Perdas.ToString());
         Linha("Perdas", "Quadros marcados com falha", p.Descontinuidades.ToString());
-        Linha("Tempo de resposta", "Análise do som", p.LatenciaMs is { } l ? $"{l:0.0} ms" : "só com microfone");
+        Linha("Tempo de resposta", "Análise do som", p.LatenciaMs is { } l ? $"{l:0.0} ms" : _contexto.Sessao.Ligada ? "sem medida agora" : "só com microfone");
         Linha("Tempo de resposta", "Espera para decidir um fonema", "160 ms");
         Linha("Tempo de resposta", "Espera para confirmar uma palavra", "240 ms");
         Linha("Consumo", "Processador", $"{_medidor.CpuPorCento:0.0}%");

@@ -241,7 +241,11 @@ internal sealed class AbaPersonagem : Grid, IAba
     {
         if (_b.Oficina.Atual is not { } p) return;
         var d = new SaveFileDialog { Title = "Exportar o personagem", Filter = $"Personagem do VozCore|*{Estante.Extensao}", FileName = string.Concat(p.Nome.Split(Path.GetInvalidFileNameChars())) + Estante.Extensao };
-        if (d.ShowDialog() == true) _b.Tentar(() => _b.Oficina.Estante.Exportar(p, d.FileName));
+        if (d.ShowDialog() == true) _b.Tentar(() =>
+        {
+            _b.Oficina.Estante.Exportar(p, d.FileName);
+            Dialogo.Avisar(_b.Janela, "Personagem exportado", $"“{p.Nome}” está em {Path.GetFileName(d.FileName)}, com as imagens dentro.");
+        });
     }
 
     private void Excluir()

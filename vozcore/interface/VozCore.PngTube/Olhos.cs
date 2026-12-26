@@ -67,8 +67,9 @@ public static class Olhos
             if (imagem is null) return p;
             var corpo = p.Camadas.FirstOrDefault(x => x.Pai is null && !p.EDeReacao(x.Id)) ?? p.Camadas[0];
             c = new Camada { Id = Personagem.NovoId(), Nome = "Olhos", Tipo = TipoDeCamada.Olhos, Pai = corpo.Id };
-            // Logo acima do que já existe, e abaixo do que só aparece em reações.
-            var lugar = p.Camadas.Select((x, i) => (x, i)).Where(x => !p.EDeReacao(x.x.Id)).Select(x => x.i + 1).DefaultIfEmpty(p.Camadas.Length).Max();
+            // Logo acima do rosto: o cabelo, o chapéu e as outras partes continuam na frente.
+            var rosto = new[] { corpo.Id, MontagemDaBoca.CamadaDaBoca(p).Id };
+            var lugar = p.Camadas.Select((x, i) => (x, i)).Where(x => rosto.Contains(x.x.Id)).Max(x => x.i) + 1;
             p = (p with { Camadas = p.Camadas.Insert(lugar, c) }).EsconderNasInteiras(p, c.Id);
         }
         var id = c.Id;

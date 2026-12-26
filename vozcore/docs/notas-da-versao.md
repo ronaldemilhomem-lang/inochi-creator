@@ -7,4 +7,4 @@ Primeira versão Beta do VozCore, um programa que analisa a voz em tempo real, e
 
 **É uma Beta.** O reconhecimento de palavras ainda erra bastante, e quase todos os testes foram feitos em Windows Server, com um microfone virtual: o uso em computadores comuns com Windows 10 e 11 está só começando.
 
-Leia o [guia, com requisitos, instalação e problemas conhecidos](https://github.com/ronaldemilhomem-lang/inochi-creator/blob/vozcore-v0.14.1-beta/vozcore/docs/guia.md). Os arquivos não têm assinatura digital; confira o código em `SHA256SUMS.txt`.
+Leia o [guia, com requisitos, instalação e problemas conhecidos](https://github.com/ronaldemilhomem-lang/inochi-creator/blob/vozcore-v0.15.0-beta/vozcore/docs/guia.md). Os arquivos não têm assinatura digital; confira o código em `SHA256SUMS.txt`.

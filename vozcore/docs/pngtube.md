@@ -60,6 +60,12 @@ O campo **Palavra-chave** da expressão não guarda nada novo: `PalavrasDaExpres
 
 `tecla`, na expressão, é o número da tecla no Windows, com 256 para Ctrl, 512 para Shift e 1024 para Alt; zero é nenhuma. O campo é opcional e o formato continua 2. `vp_trocar_expressao` (ABI 4) liga a expressão sem duração e solta a do outro botão; na mesma, desliga. Ela ignora a condição de terminar e o prazo de quem a chamar pela voz, mas uma palavra de encerrar e **Parar reação** a tiram. `OpcoesDoPersonagem.ReacaoFica` falso usa `vp_ativar_expressao`, com a duração de sempre. Uma thread só para isso pergunta ao Windows pelas teclas a cada 10 ms (0.14.1); sem nenhuma tecla escolhida, ela dorme.
 
+### Fala e piscada, partes com ativação (0.15.0)
+
+`piscadaEFala`, na camada, diz se a piscada e a fala se revezam. No automático, elas se revezam quando a parte visível da imagem da piscada tem pelo menos metade da área do personagem. Para o módulo vão `reveza` (a camada da fala) e `cobreAFala` (os olhos abertos também tapam a boca). Durante a piscada a camada da fala não é desenhada; com voz, a piscada para no mesmo quadro e nenhuma outra começa.
+
+`parte`, na expressão, é a camada que ela ativa; `soQuandoAtivar`, na camada, a esconde sem a expressão. O nome e as imagens da ativação seguem a camada (`Partes.EmDia`). Excluir a parte exclui a ativação, e uma parte sem ativação nunca fica escondida. O formato continua 2: uma versão anterior ignora os campos e mostra a parte sempre.
+
 ### Condições
 
 Uma árvore de até quatro níveis, com 12 condições em cada grupo, juntas por `E` e `OU`. Estados (silêncio, fala, vogal, volume, outra na tela) valem enquanto acontecem. Acontecimentos (palavra, tecla, tempo, outra começou ou terminou) contam por `memoriaMs`, para combinar com os outros. A expressão começa quando a condição **passa** a valer, respeitando o descanso. Duas que chamam uma à outra são limitadas pelo mesmo descanso, sem laço sem fim.

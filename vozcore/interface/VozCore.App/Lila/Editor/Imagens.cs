@@ -516,7 +516,6 @@ internal sealed partial class EditorDaLila
                 c.Por(new WrapPanel { Children = { Pequeno("Piscar agora", "Ver a piscada na prévia", () => Tentar(() => Oficina.Modulo.Piscar()), Menta), Pequeno("Ajustar a piscada", "Ritmo, duração e quadros da piscada", () => Navegar("piscadas")) } });
                 Lugar(c, olhos.Id);
             }
-            else c.Nota("Seu personagem é uma imagem inteira por boca e pisca trocando tudo? Isso continua em Animações, Piscadas.");
         }, p => Olhos.CamadaDe(p)?.Id ?? "");
     }
 
