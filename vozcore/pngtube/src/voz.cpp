@@ -44,6 +44,7 @@ void Voz::receber(const vp_evento& e, std::uint64_t agora) noexcept {
         break;
     case VP_PALAVRA:
         ++v_.palavras;
+        if (e.rejeitado != 0) break; // só um palpite: os comandos decidem se serve
         v_.palavra = e.palavra;
         v_.confianca_da_palavra = limpo(e.confianca, 0, 1, 0);
         break;

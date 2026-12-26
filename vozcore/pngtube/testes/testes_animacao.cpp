@@ -230,6 +230,36 @@ void as_palavras_mudam_a_expressao() {
     CONFERIR(e.imagem() == 0);
 }
 
+void a_certeza_pode_descer_ate_onde_a_pessoa_quiser() {
+    const auto cena_com = [](const char* confianca, const char* resto) {
+        return cena(4, (std::string(R"("sequencias":[{"imagens":[0]},{"imagens":[1]},{"imagens":[2]},{"imagens":[3]}],"camadas":[{"silencio":0,"fala":1}],
+            "expressoes":[{"duracao":0,"trocas":[{"camada":0,"silencio":3,"fala":3}]}],"comandos":[{"palavras":)") + resto + R"(,"janela":5000,"intervalo":0,"expressoes":[0],"confianca":)" + confianca + "}]").c_str());
+    };
+    Ensaio baixa(cena_com("0.1", "[1]"));
+    baixa.palavra(1, 0.05F, true);
+    CONFERIR(baixa.imagem() == 0);
+    baixa.palavra(1, 0.12F, false, true); // no meio da fala, abaixo da certeza geral
+    CONFERIR(baixa.imagem() == 3);
+    Ensaio sozinha(cena_com("0.1", R"([1],"sozinha":true)"));
+    sozinha.palavra(1, 0.12F, false, true);
+    CONFERIR(sozinha.imagem() == 0);
+    sozinha.palavra(1, 0.12F, true);
+    CONFERIR(sozinha.imagem() == 3);
+    // De 50% para cima, a certeza geral continua valendo no meio da fala.
+    Ensaio media(cena_com("0.5", "[1]"));
+    media.palavra(1, 0.6F, false, true);
+    CONFERIR(media.imagem() == 0);
+    media.palavra(1, 0.6F, true);
+    CONFERIR(media.imagem() == 3);
+    // Um palpite fraco não desfaz a combinação começada.
+    Ensaio duas(cena_com("0.5", "[1,2]"));
+    duas.palavra(1);
+    duas.palavra(3, 0.15F, false, true);
+    duas.palavra(1, 0.15F, true);
+    duas.palavra(2);
+    CONFERIR(duas.imagem() == 3);
+}
+
 void a_segurada_fica_enquanto_fala_e_edita() {
     const auto json = cena(4, expressoes);
     Ensaio e(json);
@@ -306,6 +336,7 @@ void testes_animacao() {
     os_movimentos_saem_e_voltam();
     a_boca_segue_os_sons();
     as_palavras_mudam_a_expressao();
+    a_certeza_pode_descer_ate_onde_a_pessoa_quiser();
     a_segurada_fica_enquanto_fala_e_edita();
     o_volume_dispara_uma_vez();
     as_camadas_andam_juntas();

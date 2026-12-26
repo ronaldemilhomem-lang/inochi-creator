@@ -1,6 +1,6 @@
 # Relatório para a versão 1.0
 
-**A 1.0 ainda não pode ser publicada.** Falta um critério obrigatório: o teste em um notebook comum, com microfone e placa de vídeo de verdade, começou mas não terminou. A versão para continuar o teste é a 0.12.1 Beta (R4 corrigida).
+**A 1.0 ainda não pode ser publicada.** Falta um critério obrigatório: o teste em um notebook comum, com microfone e placa de vídeo de verdade, começou mas não terminou. A versão para continuar o teste é a 0.13.0 Beta.
 
 ## Critérios
 
@@ -100,6 +100,22 @@ A base foi a 0.11.1. O microfone, o reconhecimento, os perfis, o plugin do OBS e
 - Um personagem salvo na 0.12.0 não abre em versões anteriores. A cópia do original fica guardada.
 - Movimentos, cor por cima, exportar e trazer de arquivo continuam só no editor avançado.
 - Seguem de antes: consumo em notebook com microfone ligado, 10 minutos gravados no OBS, tirar e recolocar o microfone, e transmissão de horas.
+
+## Palavras e perfis juntos (0.13.0)
+
+Escolher a palavra de uma expressão exigia passar por Vocabulário, Treinamento e Comandos, e mudar um nome desligava comandos sem avisar.
+
+| O que mudou | Como foi conferido |
+|---|---|
+| Campo **Palavra-chave** na expressão, com todas as palavras cadastradas | Na janela: uma palavra criada fora aparece na página aberta, e escolher já a liga |
+| Mudar o nome de uma palavra ou de um perfil atualiza todos os personagens, os rascunhos, o OBS e o que ainda dá para desfazer | Testes automáticos; na janela, com o personagem em uso |
+| Tela **Palavras e voz**: quem fala, as palavras e o que cada uma mostra | Na janela, em 100%, 125% e 150% |
+| Um toque grava até cinco amostras boas | Testes automáticos, com gravações simuladas |
+| Trocar de perfil mantém as palavras do personagem; falta só gravar | Na janela |
+
+O formato do personagem não mudou. **Falta:** gravar com um microfone de verdade.
+
+**Reconhecimento:** o programa olhava a pausa depois da palavra cedo demais e quase nunca percebia que ela tinha sido dita sozinha. Corrigido. Com pessoas que ele nunca ouviu, os acertos entre pausas foram de 12,7% para 35,3%, sem mais disparos errados no meio das frases. Continua perdendo a maioria. Números em [etapas.md](etapas.md).
 
 ## Revisão da R4 (0.12.1)
 

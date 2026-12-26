@@ -50,12 +50,13 @@ struct Ensaio {
         a.receber(e, agora);
         passar(10);
     }
-    void palavra(std::uint32_t n, float confianca = 0.9F, bool sozinha = false) {
+    void palavra(std::uint32_t n, float confianca = 0.9F, bool sozinha = false, bool fraca = false) {
         vp_evento e{};
         e.tipo = VP_PALAVRA;
         e.palavra = n;
         e.silencio = sozinha ? 1 : 0;
         e.confianca = confianca;
+        e.rejeitado = fraca ? 1 : 0;
         a.receber(e, agora);
         passar(10);
     }

@@ -35,7 +35,7 @@ internal sealed class TelaPngTube : UserControl, ITela
         _escuta = new(contexto);
         MinHeight = 330;
         Aba("Personagem", () => new AbaPersonagem(_b, Abrir));
-        Aba("Palavras", () => new AbaPalavras(_b));
+        Aba("Palavras", () => new AbaPalavras(_b, () => abrirTela("Perfis")));
         Aba("Saída", () => new AbaSaida(_b, abrirTela));
         _basicas = _abas.Count;
         Aba("Imagens", () => new AbaImagens(_b));

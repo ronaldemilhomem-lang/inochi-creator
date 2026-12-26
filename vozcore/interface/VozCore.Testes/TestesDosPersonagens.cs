@@ -176,6 +176,16 @@ public sealed class TestesDosPersonagens : IDisposable
             m.Avancar(10);
             Assert.True(m.Desenho() is { NoMeio: 1 } d && d.Expressao == (isolada ? "medo" : null));
         }
+        // Com a certeza em 10%, até um palpite fraco serve; com 50%, não.
+        foreach (var (pedida, mostra) in new[] { (0.5f, false), (0.1f, true) })
+        {
+            m.Carregar(p with { Comandos = [p.Comandos[1] with { Confianca = pedida, IntervaloMs = 0 }] }, _estante.PastaDasImagens(p.Id));
+            m.Cancelar("medo");
+            m.Avancar(10);
+            m.Publicar(new Leitura([], [], []) { Quase = [(new PalavraOuvida(9, 0, 400, 0.15f, null), new Item(9, 1, TipoDeItem.Palavra, "socorro", "socorro", 0))] });
+            m.Avancar(10);
+            Assert.Equal(mostra ? "medo" : null, m.Desenho().Expressao);
+        }
         m.Carregar(p, _estante.PastaDasImagens(p.Id));
         m.Executar("socorro");
         m.Avancar(10);
@@ -186,7 +196,7 @@ public sealed class TestesDosPersonagens : IDisposable
         m.Executar("vazio"); // incompleto: não faz nada
         m.Ativar("não existe");
         m.Avancar(10);
-        Assert.Equal(3, m.Desenho().Comandos);
+        Assert.Equal(4, m.Desenho().Comandos);
     }
 
     [Fact]

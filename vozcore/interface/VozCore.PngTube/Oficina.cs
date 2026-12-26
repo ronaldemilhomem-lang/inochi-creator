@@ -180,6 +180,21 @@ public sealed class Oficina : IDestino, IDisposable
         Trocar(novo);
     }
 
+    /// <summary>
+    /// Uma mudança de nome fora do personagem, que vale também para o que ainda dá para
+    /// desfazer: voltar atrás não pode trazer um nome que não existe mais.
+    /// </summary>
+    /// <returns>Os outros personagens, que ficam no disco, que não puderam mudar.</returns>
+    public IReadOnlyList<string> MudarEmTodos(Func<Personagem, Personagem> mudar)
+    {
+        foreach (var lista in new[] { _antes, _depois })
+            for (var i = 0; i < lista.Count; i++) lista[i] = mudar(lista[i]);
+        var novo = Atual is null ? null : mudar(Atual);
+        if (novo is not null && !ReferenceEquals(novo, Atual)) Trocar(novo);
+        SalvarJa();
+        lock (_disco) return Estante.MudarTodos(mudar, Atual?.Id);
+    }
+
     public void Desfazer() => Andar(_antes, _depois);
     public void Refazer() => Andar(_depois, _antes);
 

@@ -72,13 +72,26 @@ Uma animação pode começar ou terminar por: silêncio, fala, vogal, volume, pa
 
 **Trocar na hora**, **Dissolver**, **Quadros da própria sequência** (os primeiros tocam só ao entrar e os últimos só ao sair) ou **Outras animações** antes e depois. Os seus quadros valem primeiro, e o programa nunca inventa imagens. Entre bocas, a passagem é de no máximo 60 ms, para não atrasar a fala.
 
+### A palavra-chave da expressão
+
+Abra a expressão e vá em **Palavra-chave**:
+
+- **Escolher uma palavra cadastrada** mostra todas as palavras de quem está falando. Escolher já basta. Uma palavra criada em outra tela aparece aqui sem reabrir nada.
+- **Criar palavra** cadastra uma nova e já a liga à expressão.
+- **Gravar minha voz** grava uma vez depois da outra até completar cinco boas. Diga a palavra, espere, e repita quando o programa pedir. **Parar** guarda as que já foram feitas. Depois de três ruins seguidas ele para sozinho e diz o motivo.
+- **Tirar** só desfaz a ligação. A palavra e as gravações continuam.
+
+Uma expressão pode ter várias palavras. Se a palavra já faz outra coisa, o programa pergunta antes de trocar.
+
 ### Comandos de voz
+
+Use quando precisar de mais do que uma palavra que mostra uma expressão.
 
 Em **Palavras-chave**, toque em **+ Novo comando**. Um comando tem dez partes: Nome, Palavra-chave, Perfil de voz, Treinamento, Condições, Animações associadas, Duração, Encerramento, Prioridade e Teste. Só as duas primeiras e as animações são necessárias.
 
 1. Escreva a **palavra**.
 2. Marque uma ou mais **animações** que já existem. Não é preciso importar nada de novo.
-3. Em **Treinamento**, toque em **Cadastrar e gravar** e diga a palavra umas cinco vezes. Sem gravar, o programa perde a maioria.
+3. Em **Treinamento**, toque em **Cadastrar e gravar** e diga a palavra até completar cinco vezes. Sem gravar, o programa perde a maioria.
 4. Em **Teste**, use **Teste simulado** e depois **Com a minha voz**.
 
 **O teste simulado** confere o comando e as animações. **Só o teste com a sua voz** mostra se a palavra é reconhecida. A prévia sempre diz qual dos dois está acontecendo.
@@ -123,14 +136,20 @@ Cada camada pode respirar, balançar, flutuar, pular, tremer, levar um impacto o
 
 ## Fale uma palavra e o rosto muda
 
-Para mudar o rosto de um personagem que já existe, use **Criar comando de voz** no menu inicial, ou a aba **Palavras**:
+No alto, **Quem está falando** troca o perfil de voz ou cria outro. O mesmo campo está no estúdio.
+
+Para mudar o rosto de um personagem que já existe, use **Palavras e voz** no menu inicial, ou a aba **Palavras**:
 
 1. Em **Quando eu disser**, escreva a palavra ou frase.
 2. Em **O personagem mostra**, escolha uma imagem PNG ou uma expressão que já existe, e toque em **Criar**.
-3. Toque em **Gravar a minha voz** e diga a palavra. Repita umas cinco vezes. Sem gravar, o programa perde a maioria.
+3. Toque em **Gravar a minha voz** e diga a palavra, uma vez depois da outra, até completar cinco. Sem gravar, o programa perde a maioria.
 4. Diga a palavra sozinha, com uma pausa antes e depois. A linha **Ouvi** mostra o que o programa entendeu.
 
-Se ainda não há um perfil de voz, ele é criado aqui. As palavras são guardadas no perfil em uso: ao trocar de perfil, o botão **Cadastrar** traz as que faltam, e é preciso gravá-las de novo.
+Se ainda não há um perfil de voz, ele é criado aqui. Cada perfil guarda a voz de uma pessoa. Ao trocar, as palavras do personagem entram na lista de quem chegou, e falta só gravar.
+
+**Cadastradas, sem expressão** mostra as palavras que ainda não fazem nada. Escolha ali o que cada uma mostra.
+
+**Mudar nome** corrige a palavra em todos os personagens e no OBS, e as gravações continuam. Para dizer outra coisa, crie uma palavra nova. Mudar o nome de um perfil também não desliga os comandos presos a ele.
 
 Um aviso amarelo diz o que falta: gravar a voz, pôr a imagem ou escolher o rosto. Palavras feitas antes da 0.10.1 pedem 70% de certeza; **Aceitar mais fácil** muda para 50%.
 
@@ -146,10 +165,11 @@ Na aba **Expressões**, **Testar** deixa o rosto na tela até você tocar em **P
 
 **Acrescentar palavras prontas**, na aba **Palavras**, cria Socorro (pânico), Vitória (comemoração), Dormir (olhos fechados), Obrigado (sorriso) e Triste, já com movimento e cor. Depois, ponha suas imagens em cada expressão.
 
-**As palavras vêm do Vocabulário do VozCore.** Cadastre cada uma em **Vocabulário** e grave algumas amostras em **Treinamento**. Sem amostras, o programa perde a maioria.
+**As palavras vêm do Vocabulário do VozCore.** Elas podem ser criadas e gravadas na própria expressão, em **Palavras e voz**, ou em **Vocabulário** e **Treinamento**. Sem amostras, o programa perde a maioria.
 
 - **Dispara no meio da conversa?** Ligue **Só quando dita sozinha**. Em 18 minutos de frases reais, sem essa opção houve de 6 a 7 disparos errados por hora com 60 palavras cadastradas; com ela, nenhum.
-- **Não dispara?** Grave mais amostras, ou baixe a **Certeza mínima** do comando. Ela não pode ficar abaixo da certeza das **Configurações**.
+- **Não dispara?** Grave mais amostras, ou baixe a **Certeza** do comando, que vai até 10%. Ela aparece também em cada palavra, na página da expressão. Abaixo de 50%, deixe **Só quando dita sozinha** ligado: nas medidas, com 10% ele achou 53 de cada 100 palavras (35 com 50%), com perto de 1 disparo errado por hora de frases com 10 palavras cadastradas. Sem essa opção foram 23 por hora.
+- **De 50% para cima**, no meio da conversa vale também a certeza das **Configurações**. Abaixo de 50%, vale só o número do comando.
 - **Palavras parecidas**, como "gato" e "pato", são avisadas na tela. Prefira palavras longas e diferentes.
 - **Combinações:** escolha uma segunda palavra em **E depois**. As duas precisam ser ditas na ordem.
 - **Duração zero** deixa a expressão ligada até outro comando desligar.

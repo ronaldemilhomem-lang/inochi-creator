@@ -228,7 +228,9 @@ bool Vocabulario::aceitar(PalavraOuvida& o) const noexcept {
         return n;
     };
     const auto fim = o.inicio + o.duracao;
-    o.isolada = (o.inicio < 8 || conta(o.inicio - 8, o.inicio) >= 4) && conta(fim, fim + 12) >= 6;
+    // O som ainda ecoa uns 80 ms depois da palavra, e o laço demora a voltar ao silêncio:
+    // a pausa é procurada depois disso, dentro do tempo que já se espera para confirmar.
+    o.isolada = (o.inicio < 8 || conta(o.inicio - std::min<std::uint64_t>(o.inicio, 14), o.inicio) >= 4) && conta(fim + 8, fim + espera) >= 7;
     if (o.isolada) o.confianca = confianca(modelo_->isolada, o, !p->amostras.empty());
     return o.isolada || p->rede.minimo_de_fonemas >= 4;
 }

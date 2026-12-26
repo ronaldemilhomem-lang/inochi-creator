@@ -26,8 +26,10 @@ std::vector<float> falar(const ModeloFonetico& m, const std::string& pronuncia, 
     return x;
 }
 
-std::vector<PalavraOuvida> ouvir(Vocabulario& v, const ModeloFonetico& m, const std::vector<std::string>& frase) {
+// `pausa`: quadros entre as palavras. `eco`: quantos deles, no começo, o laço ainda ouve como fala.
+std::vector<PalavraOuvida> ouvir(Vocabulario& v, const ModeloFonetico& m, const std::vector<std::string>& frase, std::size_t pausa = 20, std::size_t eco = 0) {
     std::vector<float> x;
+    std::vector<std::size_t> fins;
     const auto silencio = [&](std::size_t quadros) {
         for (std::size_t q = 0; q < quadros; ++q)
             x.insert(x.end(), m.media.begin() + static_cast<std::ptrdiff_t>(m.misturas * m.dimensao),
@@ -38,7 +40,8 @@ std::vector<PalavraOuvida> ouvir(Vocabulario& v, const ModeloFonetico& m, const 
     for (const auto& p : frase) {
         const auto y = falar(m, p, semente++);
         x.insert(x.end(), y.begin(), y.end());
-        silencio(20);
+        fins.push_back(x.size() / m.dimensao);
+        silencio(pausa);
     }
     silencio(20);
     std::vector<PalavraOuvida> saida;
@@ -49,7 +52,9 @@ std::vector<PalavraOuvida> ouvir(Vocabulario& v, const ModeloFonetico& m, const 
         const auto melhor = std::max_element(logs.begin(), logs.end());
         // O laço de verdade ainda paga trocas de estado e a sequência de fonemas,
         // perto de 1 por quadro.
-        if (const auto p = v.processar(logs, *melhor - 1, melhor - logs.begin() < 3, q)) saida.push_back(*p);
+        const auto t = i / m.dimensao;
+        const bool ecoando = std::any_of(fins.begin(), fins.end(), [&](std::size_t f) { return t >= f && t < f + eco; });
+        if (const auto p = v.processar(logs, *melhor - 1, melhor - logs.begin() < 3 && !ecoando, q)) saida.push_back(*p);
     }
     return saida;
 }
@@ -74,6 +79,11 @@ void acha_so_o_que_foi_cadastrado() {
     v.reiniciar();
     o = ouvir(v, *m, {"lá"});
     CONFERIR(o.size() == 1 && o[0].id == 5);
+    v.reiniciar();
+    o = ouvir(v, *m, {"lá"}, 20, 8); // o eco depois da palavra não desfaz a pausa
+    CONFERIR(o.size() == 1 && o[0].id == 5 && o[0].isolada);
+    v.reiniciar();
+    CONFERIR(ouvir(v, *m, {"lá", "salada"}, 7).empty()); // pausa curta, no meio da frase
     v.reiniciar();
     v.remover(3);
     v.remover(4);

@@ -66,7 +66,9 @@ typedef struct vp_evento {
     uint32_t silencio;      /* QUADRO: 1 na pausa depois da fala.
                              * PALAVRA: 1 quando dita sozinha, entre dois silêncios */
     float confianca;        /* de 0 a 1; em QUADRO, a de `som` */
-    uint32_t rejeitado;     /* FONEMA: 1 quando o motor não confia no som */
+    uint32_t rejeitado;     /* FONEMA: 1 quando o motor não confia no som.
+                             * PALAVRA: 1 quando dita no meio da fala, abaixo da certeza geral;
+                             * só serve a comandos que pedem menos de 0,5 */
     uint32_t duracao_ms;    /* FONEMA e PALAVRA */
     char som[12];           /* QUADRO e FONEMA: alfabeto fonético em UTF-8, com
                              * zero no fim; vazio quando não há */

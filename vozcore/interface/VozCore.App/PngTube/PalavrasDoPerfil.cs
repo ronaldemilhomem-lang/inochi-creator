@@ -61,7 +61,7 @@ internal sealed class PalavrasDoPerfil(Contexto contexto)
         if (painel?.UltimaOuvida is not { } u) return "Nenhuma palavra ouvida ainda. Diga uma das suas.";
         var certeza = $"“{u.Palavra.Texto}” às {u.Palavra.Hora:HH:mm:ss}, com {u.Palavra.Confianca:P0} de certeza";
         return u.Aceita || (u.Sozinha && u.Palavra.Confianca >= SessaoDeVoz.MinimaSozinha) ? $"Ouvi {certeza}."
-            : $"Ouvi algo parecido com {certeza}: é pouco para valer. Grave mais a sua voz, ou diga com uma pausa antes e depois.";
+            : $"Ouvi algo parecido com {certeza}: só vale nos comandos que aceitam menos do que isso. Grave mais a sua voz, ou diga com uma pausa antes e depois.";
     }
 }
 

@@ -108,7 +108,7 @@ internal sealed class DialogoDaReacao : Window
         _mais = Formulario();
         _mais.Texto("Segunda palavra", o => o.Segunda, (o, v) => o with { Segunda = v }).Dica("Opcional. A reação só aparece se ela vier logo depois da primeira.")
             .Numero("Esperar", 0, 60, "s", o => o.Intervalo, (o, v) => o with { Intervalo = Math.Clamp(v, 0, 3600) }, passo: 0.5).Dica("Tempo mínimo até a palavra valer de novo. Repetir antes disso não recomeça a reação.")
-            .Numero("Certeza", 50, 95, "%", o => o.Confianca, (o, v) => o with { Confianca = Math.Clamp(v, 0.5f, 1) }, 100).Dica("Quanto o programa precisa ter certeza. Mais alto erra menos, mas perde mais palavras.")
+            .Numero("Certeza", 10, 95, "%", o => o.Confianca, (o, v) => o with { Confianca = Math.Clamp(v, SessaoDeVoz.MinimaPossivel, 1) }, 100).Dica("Quanto o programa precisa ter certeza. Mais baixa acha mais palavras e engana mais. Abaixo de 50%, deixe ligado “Só quando dita sozinha”.")
             .Numero("Prioridade", -10, 10, "", o => o.Prioridade, (o, v) => o with { Prioridade = (int)Math.Clamp(v, -100, 100) }).Dica("Quando duas reações usam o mesmo lugar, vale a maior. No empate, a mais recente.");
         _mais.Mostrar(false);
         Button mais = null!;
@@ -387,7 +387,7 @@ internal sealed class DialogoDaReacao : Window
         (string Frase, string Cor) fim = ("", "Texto");
         try
         {
-            await _contexto.Gravar(item, cancelar.Token, (frase, cor) => (_treino.Text, _treino.Foreground) = ((fim = (frase, cor)).Frase, (Brush)Recurso(cor)));
+            await _contexto.GravarVarias(item, PalavrasDoPerfil.Sugeridas, cancelar.Token, (frase, cor) => (_treino.Text, _treino.Foreground) = ((fim = (frase, cor)).Frase, (Brush)Recurso(cor)));
         }
         finally
         {

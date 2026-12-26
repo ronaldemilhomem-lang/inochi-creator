@@ -148,12 +148,13 @@ public sealed class ModuloVisual : IDestino, IDisposable
             e.DuracaoMs = (uint)f.DuracaoMs;
             Escrever(ref e, f.Fonema.Simbolo);
         }
-        foreach (var (p, item) in leitura.Palavras.Concat(leitura.Quase))
+        foreach (var (p, item, fraca) in leitura.Palavras.Select(x => (x.Palavra, x.Item, false)).Concat(leitura.Quase.Select(x => (x.Palavra, x.Item, true))))
         {
             ref var e = ref Novo(n++, TipoDeEvento.Palavra);
             e.Palavra = Numero(item.Texto);
             e.Silencio = p.Isolada ? 1u : 0u;
             e.Confianca = p.Confianca;
+            e.Rejeitado = fraca && !p.Isolada ? 1u : 0u;
             e.DuracaoMs = (uint)p.DuracaoMs;
         }
         try

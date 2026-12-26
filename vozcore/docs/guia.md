@@ -1,4 +1,4 @@
-# Guia do VozCore 0.12.1 Beta
+# Guia do VozCore 0.13.0 Beta
 
 Veja também os guias de treinamento vocal (`treinamento`), do OBS (`obs`) e do personagem animado (`pngtube`), na pasta `guias` do programa.
 
@@ -16,7 +16,7 @@ O VozCore ouve o microfone e mostra, na hora, o volume, o tom, a entonação, os
 
 ## Instalar
 
-**Instalador:** abra `VozCore-0.12.1-beta-x64.msi`. Ele pede permissão de administrador e cria o atalho no menu Iniciar.
+**Instalador:** abra `VozCore-0.13.0-beta-x64.msi`. Ele pede permissão de administrador e cria o atalho no menu Iniciar.
 
 **Portátil:** extraia o ZIP em uma pasta sua e abra `VozCore.exe`. Os perfis ficam na pasta `dados`, ao lado do programa.
 
@@ -26,14 +26,14 @@ Para remover, use **Configurações, Aplicativos**. Seus perfis continuam em `%L
 
 ## O menu inicial
 
-O programa abre em um menu com botões grandes: **Abrir estúdio**, **Testar microfone**, **Criar personagem**, **Criar comando de voz** e **Configurar OBS**. No alto ficam **Ajuda**, com os primeiros passos, e **Ajustes**. **Menu inicial** volta de qualquer tela.
+O programa abre em um menu com botões grandes: **Abrir estúdio**, **Testar microfone**, **Criar personagem**, **Palavras e voz** e **Configurar OBS**. No alto ficam **Ajuda**, com os primeiros passos, e **Ajustes**. **Menu inicial** volta de qualquer tela.
 
 As telas completas, com os gráficos e o treinamento, estão em **Ajuda, Todas as telas**, ou em Ctrl+1 a Ctrl+9.
 
 ## Primeiro uso
 
 1. Em **Configurações**, escolha o microfone e ajuste a sensibilidade até a fala normal ficar perto de -20 dBFS.
-2. Em **Perfis**, crie o seu.
+2. Em **Perfis**, crie o seu. Com o PNGTube, **Palavras e voz** reúne os passos 2 a 4 em uma tela só.
 3. Em **Vocabulário**, cadastre as palavras que quer reconhecer. Prefira palavras longas e diferentes entre si.
 4. Em **Treinamento**, grave amostras de cada uma com a sua voz. Uma só já ajuda bastante. Uma amostra que não parece com a palavra fica separada, com o motivo; se estiver certa, escolha **Usar**.
 5. Em **Início**, clique no microfone.
@@ -60,7 +60,7 @@ O programa se ajusta sozinho ao computador. Para fixar o **modo leve**, veja Con
 - As amostras e o áudio guardado ficam cifrados com uma chave presa à sua conta do Windows. Por isso a pasta `dados` da versão portátil **não abre em outro computador**. Para levar um perfil, use **Exportar**, que pede uma senha.
 
 - O VozCore guarda uma cópia de segurança dos perfis por dia, na mesma pasta e também cifrada. Se o arquivo se estragar, ele oferece a cópia ao abrir.
-- Veja o que protegemos e o que não protegemos em [seguranca.md](https://github.com/ronaldemilhomem-lang/inochi-creator/blob/vozcore-v0.12.1-beta/vozcore/docs/seguranca.md).
+- Veja o que protegemos e o que não protegemos em [seguranca.md](https://github.com/ronaldemilhomem-lang/inochi-creator/blob/vozcore-v0.13.0-beta/vozcore/docs/seguranca.md).
 
 ## Se algo der errado
 
@@ -69,7 +69,7 @@ O programa se ajusta sozinho ao computador. Para fixar o **modo leve**, veja Con
 
 ## Problemas conhecidos
 
-- **O reconhecimento de palavras ainda erra bastante.** Nos testes com 71 pessoas que o programa não conhecia, sem treino, ele achou 20 de cada 100 palavras ditas no meio de frases, com 11 enganos por hora. Veja os números em [etapas.md](https://github.com/ronaldemilhomem-lang/inochi-creator/blob/vozcore-v0.12.1-beta/vozcore/docs/etapas.md).
+- **O reconhecimento de palavras ainda erra bastante.** Nos testes com 71 pessoas que o programa não conhecia, sem treino, ele achou 20 de cada 100 palavras ditas no meio de frases, com 11 enganos por hora. Veja os números em [etapas.md](https://github.com/ronaldemilhomem-lang/inochi-creator/blob/vozcore-v0.13.0-beta/vozcore/docs/etapas.md).
 - Sílabas e palavras curtas só são aceitas quando ditas sozinhas, e poucas passam.
 - Barulho forte, como um ventilador perto do microfone, faz perder parte da fala. Crianças, canto e o efeito de cada sotaque não foram avaliados.
 - O programa ainda não foi testado com leitor de tela.

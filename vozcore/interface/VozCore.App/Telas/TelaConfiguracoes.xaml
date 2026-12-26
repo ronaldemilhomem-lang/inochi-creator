@@ -42,7 +42,7 @@
                         <Slider x:Name="Fonemas" Minimum="0" Maximum="0.95" SmallChange="0.05" LargeChange="0.1" ValueChanged="AoMudar" AutomationProperties.Name="Confiança mínima dos fonemas" />
                         <TextBlock x:Name="TextoDasPalavras" Style="{StaticResource Nome}" />
                         <TextBlock Style="{StaticResource Fraco}" Text="Mais baixa acha mais palavras, com mais enganos." />
-                        <Slider x:Name="Palavras" Minimum="0.2" Maximum="0.95" SmallChange="0.05" LargeChange="0.1" ValueChanged="AoMudar" AutomationProperties.Name="Confiança mínima das palavras" />
+                        <Slider x:Name="Palavras" Minimum="0.1" Maximum="0.95" SmallChange="0.05" LargeChange="0.1" ValueChanged="AoMudar" AutomationProperties.Name="Confiança mínima das palavras" />
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Quadro}" Padding="20,16" Margin="0,12,0,0">

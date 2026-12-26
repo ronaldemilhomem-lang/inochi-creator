@@ -131,6 +131,32 @@ public sealed class Estante(string pasta)
         if (!File.Exists(copia) && Ler(arquivo) is { Formato: < Personagem.FormatoAtual }) File.Copy(arquivo, copia);
     }
 
+    /// <summary>
+    /// A mesma mudança em todos os personagens guardados, e nas edições que ficaram por salvar.
+    /// Quem devolve o mesmo objeto não é regravado.
+    /// </summary>
+    /// <param name="menos">O que está em uso, que muda por outro caminho.</param>
+    /// <returns>Os que não puderam mudar.</returns>
+    public IReadOnlyList<string> MudarTodos(Func<Personagem, Personagem> mudar, string? menos = null)
+    {
+        var falhas = new List<string>();
+        var rascunhos = Rascunhos(); // antes de salvar: um personagem mais novo faria o rascunho parecer velho
+        foreach (var r in Listar().Where(r => r.Id != menos))
+        {
+            try
+            {
+                var p = Abrir(r.Id, out _);
+                if (mudar(p) is var novo && !ReferenceEquals(novo, p)) Salvar(novo);
+            }
+            catch (ErroDoPngTubeException)
+            {
+                falhas.Add(r.Nome);
+            }
+        }
+        foreach (var r in rascunhos) SalvarRascunho(mudar(r.Personagem));
+        return falhas;
+    }
+
     // --- O que ainda não foi salvo ---
 
     /// <summary>Guarda a edição em andamento, sem tocar no personagem salvo.</summary>
