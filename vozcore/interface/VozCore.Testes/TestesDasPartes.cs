@@ -194,6 +194,8 @@ public sealed class TestesDasPartes : IDisposable
             Assert.Equal((Calado, 0u), palco.Ver());
         }
 
+        Assert.Same(p, p.EmDia()); // quem cancela um diálogo volta ao mesmo personagem
+
         // Sempre aparece, e muda. A palavra continua a mesma.
         var q = Partes.Ativar(p, id, ModoDaParte.MudaAtivada);
         Assert.Equal((e.Id, 1), (Partes.AtivacaoDe(q, id)!.Id, q.Comandos.Length));

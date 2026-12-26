@@ -116,6 +116,8 @@ public static class Partes
     {
         if (p.Expressoes.All(e => e.Parte is null) && !p.Camadas.Any(c => c.SoQuandoAtivar)) return p;
         var (camadas, expressoes) = EmDia([.. p.Camadas], p.Expressoes);
+        // Sem nada para acertar, é o mesmo personagem: quem compara os dois não vê uma mudança.
+        if (expressoes.Length == p.Expressoes.Length && camadas.Zip(p.Camadas).All(x => ReferenceEquals(x.First, x.Second)) && expressoes.Zip(p.Expressoes).All(x => ReferenceEquals(x.First, x.Second))) return p;
         var q = p with { Camadas = [.. camadas], Expressoes = expressoes };
         return expressoes.Length == p.Expressoes.Length ? q : q.Corrigido(); // solta o que chamava a que saiu
     }
@@ -128,7 +130,9 @@ public static class Partes
         {
             if (e.Parte is null) return e;
             var c = porId[e.Parte];
-            return e with { Nome = c.Nome, Personalizada = false, Trocas = c.SoQuandoAtivar ? [new(c.Id, c.Silencio ?? c.Fala, c.Fala ?? c.Silencio)] : e.Trocas };
+            var minha = new Troca(c.Id, c.Silencio ?? c.Fala, c.Fala ?? c.Silencio);
+            var trocas = !c.SoQuandoAtivar || e.Trocas is [var ja] && ja == minha ? e.Trocas : [minha];
+            return e.Nome == c.Nome && !e.Personalizada && trocas == e.Trocas ? e : e with { Nome = c.Nome, Personalizada = false, Trocas = trocas };
         })];
         // Sem nada que a ligue, a parte nunca mais apareceria.
         return ([.. camadas.Select(c => c.SoQuandoAtivar && !ativadas.Contains(c.Id) ? c with { SoQuandoAtivar = false } : c)], expressoes);
