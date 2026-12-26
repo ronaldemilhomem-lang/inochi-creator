@@ -127,7 +127,8 @@ Ruty avisou de vários erros, principalmente nas telas novas. Usamos o programa 
 | Em **Palavras e voz**, uma palavra desligada parecia ligada, e a mesma palavra aparecia em duas expressões | Diz **desligada** e tem o botão **Ligar** | Na janela e em teste automático |
 | **Testar**, em **Palavras e voz**, prendia a reação na tela e no OBS, sem prévia nem botão para parar | O botão vira **Parar o teste**, há uma prévia, e sair da tela solta a reação | Na janela, na conferência automática |
 | Escolher uma tecla já usada tirava a tecla da outra reação sem avisar | Pergunta antes | Na janela |
-| Uma tecla de letra trocava a reação enquanto a pessoa escrevia no próprio VozCore | Em um campo de texto daqui, só valem F1 a F24 e as com Ctrl ou Alt | Só pela leitura do código |
+| A tecla era ignorada em certos momentos. Com a dica de um botão aberta, 0 de 20 toques valiam | Quem olha as teclas é uma thread à parte, a cada 10 ms: 20 de 20, também com toques de 10 ms | No Wine, com toques de verdade, antes e depois; no Windows ainda não |
+| Uma tecla de letra trocava a reação enquanto a pessoa escrevia no próprio VozCore | Em um campo de texto daqui, só valem F1 a F24 e as com Ctrl ou Alt | No Wine, digitando em Palavras e voz |
 | Segurar o Enter ao escolher a tecla escolhia o próprio Enter | A repetição não conta | Só pela leitura do código |
 | Com **Ficar até eu apertar de novo** desligado, uma reação sem duração não saía pelo botão | O segundo toque tira | Teste automático |
 | O ensaio do editor não seguia essa opção | Segue | Teste automático |

@@ -58,7 +58,7 @@ O campo **Palavra-chave** da expressão não guarda nada novo: `PalavrasDaExpres
 
 ### Botão e tecla da reação (0.14.0)
 
-`tecla`, na expressão, é o número da tecla no Windows, com 256 para Ctrl, 512 para Shift e 1024 para Alt; zero é nenhuma. O campo é opcional e o formato continua 2. `vp_trocar_expressao` (ABI 4) liga a expressão sem duração e solta a do outro botão; na mesma, desliga. Ela ignora a condição de terminar e o prazo de quem a chamar pela voz, mas uma palavra de encerrar e **Parar reação** a tiram. `OpcoesDoPersonagem.ReacaoFica` falso usa `vp_ativar_expressao`, com a duração de sempre.
+`tecla`, na expressão, é o número da tecla no Windows, com 256 para Ctrl, 512 para Shift e 1024 para Alt; zero é nenhuma. O campo é opcional e o formato continua 2. `vp_trocar_expressao` (ABI 4) liga a expressão sem duração e solta a do outro botão; na mesma, desliga. Ela ignora a condição de terminar e o prazo de quem a chamar pela voz, mas uma palavra de encerrar e **Parar reação** a tiram. `OpcoesDoPersonagem.ReacaoFica` falso usa `vp_ativar_expressao`, com a duração de sempre. Uma thread só para isso pergunta ao Windows pelas teclas a cada 10 ms (0.14.1); sem nenhuma tecla escolhida, ela dorme.
 
 ### Condições
 

@@ -17,51 +17,80 @@ internal sealed partial class TeclasDoPersonagem : IDisposable
 {
     public const int Ctrl = 256, Shift = 512, Alt = 1024;
 
-    // Na frente do desenho da janela: em um computador ocupado, a tecla não pode esperar por ele.
-    private readonly DispatcherTimer _tempo = new(DispatcherPriority.Send) { Interval = TimeSpan.FromMilliseconds(30) };
+    // Fora da janela: enquanto ela lê imagens ou o jogo ocupa o processador, um toque curto se perderia.
+    private readonly Thread _vigia;
+    private readonly ManualResetEventSlim _ha = new();
+    private readonly Dispatcher _janela = Dispatcher.CurrentDispatcher;
     private readonly HashSet<int> _embaixo = [];
-    private IReadOnlyList<int> _teclas = [];
+    private volatile int[] _teclas = [];
+    private int[]? _vistas;
     private Action<int>? _apertou;
-    private bool _esquecer = true;
+    private volatile bool _acabou;
 
-    public TeclasDoPersonagem() => _tempo.Tick += (_, _) => Conferir();
+    public TeclasDoPersonagem()
+    {
+        _vigia = new Thread(Vigiar) { IsBackground = true, Name = "Teclas do personagem", Priority = ThreadPriority.AboveNormal };
+        _vigia.Start();
+    }
 
     [LibraryImport("user32.dll")]
     private static partial short GetAsyncKeyState(int tecla);
 
-    /// <summary>Sem nenhuma tecla, não gasta nada.</summary>
+    /// <summary>Sem nenhuma tecla, não gasta nada. Avisa na thread da janela.</summary>
     public void Olhar(IReadOnlyList<int> teclas, Action<int> apertou)
     {
-        // O Windows lembra de um toque antigo: ele não pode disparar a tecla que acabou de entrar.
-        _esquecer |= !teclas.SequenceEqual(_teclas);
-        (_teclas, _apertou) = (teclas, apertou);
-        if (_tempo.IsEnabled != teclas.Count > 0) _tempo.IsEnabled = teclas.Count > 0;
+        _apertou = apertou;
+        if (_acabou || teclas.SequenceEqual(_teclas)) return;
+        _teclas = [.. teclas];
+        if (teclas.Count > 0) _ha.Set();
+        else _ha.Reset();
+    }
+
+    private void Vigiar()
+    {
+        while (!_acabou)
+        {
+            _ha.Wait();
+            Conferir(_teclas);
+            Thread.Sleep(10);
+        }
     }
 
     private static bool Embaixo(int tecla) => GetAsyncKeyState(tecla) < 0;
 
-    private void Conferir()
+    private void Conferir(int[] teclas)
     {
         if (EscolhaDeTecla.Escolhendo)
         {
-            _esquecer = true;
+            _vistas = null;
             return;
         }
+        // O Windows lembra de um toque antigo: ele não pode disparar a tecla que acabou de entrar.
+        var esquecer = !ReferenceEquals(teclas, _vistas);
+        _vistas = teclas;
         var juntas = (Embaixo(0x11) ? Ctrl : 0) + (Embaixo(0x10) ? Shift : 0) + (Embaixo(0x12) ? Alt : 0);
-        // Quem escreve em um campo daqui não está chamando reação nenhuma.
-        var escrevendo = Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase or PasswordBox;
-        foreach (var t in _teclas)
+        foreach (var t in teclas)
         {
             // O bit baixo conta um toque rápido, que começou e acabou entre duas perguntas.
             var estado = GetAsyncKeyState(t & 0xFF);
             var agora = (estado < 0 || (estado & 1) != 0) && (t & ~0xFF) == juntas;
             if (!agora) _embaixo.Remove(t);
-            else if (_embaixo.Add(t) && !_esquecer && !(escrevendo && DoTexto(t))) _apertou?.Invoke(t);
+            else if (_embaixo.Add(t) && !esquecer) _janela.BeginInvoke(DispatcherPriority.Send, () => Avisar(t));
         }
-        _esquecer = false;
     }
 
-    public void Dispose() => _tempo.Stop();
+    private void Avisar(int tecla)
+    {
+        // Quem escreve em um campo daqui não está chamando reação nenhuma.
+        if (_acabou || (DoTexto(tecla) && Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase or PasswordBox)) return;
+        _apertou?.Invoke(tecla);
+    }
+
+    public void Dispose()
+    {
+        _acabou = true;
+        _ha.Set(); // e a thread acaba sozinha
+    }
 
     public static string Nome(int tecla)
     {
@@ -128,7 +157,8 @@ internal sealed class EscolhaDeTecla : Button
     private bool _esperando;
 
     /// <summary>Enquanto a pessoa escolhe, as teclas não fazem mais nada no programa.</summary>
-    public static bool Escolhendo { get; private set; }
+    public static bool Escolhendo { get => _escolhendo; private set => _escolhendo = value; }
+    private static volatile bool _escolhendo;
 
     /// <param name="curto">Para um lugar estreito.</param>
     public EscolhaDeTecla(string nome, Action<int> escolher, bool curto = false)
