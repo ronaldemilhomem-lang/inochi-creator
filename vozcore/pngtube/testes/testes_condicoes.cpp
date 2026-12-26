@@ -368,6 +368,46 @@ void nada_se_repete_sem_querer() {
     CONFERIR(vezes == 2 && f.a.expressoes().cedo_demais == 18);
 }
 
+void enquanto_a_condicao_vale() {
+    // Calou de novo antes de acabar o descanso: começa quando ele acaba, e não só na próxima vez.
+    Ensaio e(com_condicao(R"("duracao":0,"saidaMs":0,"enquantoValer":true,"intervalo":2000,"comecar":{"tipo":2,"a":0})"));
+    e.passar(500);
+    CONFERIR(valendo(e));
+    e.falar(true);
+    e.passar(300);
+    CONFERIR(!valendo(e));
+    e.falar(false);
+    e.passar(500);
+    CONFERIR(!valendo(e) && e.a.expressoes().cedo_demais == 1);
+    e.passar(1000);
+    CONFERIR(valendo(e));
+    // Chamada antes por uma palavra, também termina quando a condição deixa de valer.
+    Ensaio f(com_condicao(R"("duracao":5000,"saidaMs":0,"enquantoValer":true,"comecar":{"tipo":2,"a":0})"));
+    f.falar(true);
+    f.passar(50);
+    f.a.expressoes().ativar(0, f.agora);
+    f.passar(50);
+    f.falar(false);
+    f.passar(100);
+    CONFERIR(valendo(f));
+    f.falar(true);
+    f.passar(100);
+    CONFERIR(!valendo(f));
+}
+
+void um_tempo_menor_vale_logo() {
+    const auto json = [](int ms) { return com_condicao(R"("duracao":300,"saidaMs":0,"comecar":{"tipo":7,"a":)" + std::to_string(ms) + "}"); };
+    Ensaio e(json(600'000));
+    e.passar(100);
+    e.a.trocar_cena(Cena::ler(json(1000)));
+    int vezes = 0;
+    for (int i = 0; i < 30; ++i) {
+        e.passar(100);
+        vezes += valendo(e) ? 1 : 0;
+    }
+    CONFERIR(vezes >= 1);
+}
+
 void o_comando_manda_mais() {
     const auto json = com_condicao(R"("duracao":100,"prioridade":1)", R"({"duracao":100,"prioridade":5,"saidaMs":0,"trocas":[{"camada":0,"silencio":1,"fala":1}]})",
         R"({"palavras":[1],"intervalo":0,"expressoes":[0,1]},{"palavras":[2],"intervalo":0,"expressoes":[0],"duracao":1000,"prioridade":9},
@@ -453,6 +493,8 @@ void testes_condicoes() {
     como_termina();
     quando_ja_esta_tocando();
     nada_se_repete_sem_querer();
+    enquanto_a_condicao_vale();
+    um_tempo_menor_vale_logo();
     o_comando_manda_mais();
     le_as_imagens_aos_poucos();
 }

@@ -390,14 +390,16 @@ public sealed partial record Personagem : IComId
         var daExpressao = expressoes.Select(e => e.Id).ToHashSet();
         Condicao? K(Condicao? c) => c is not null && Limitada(c, daExpressao, 0) is var k && !(k.Junta && k.Filhas.IsEmpty) ? k : null;
         expressoes = [.. expressoes.Select(e => e with { Comecar = K(e.Comecar), Terminar = K(e.Terminar) })];
-        var comandos = Unicos(Comandos).Select(c => c with
+        // O que só encerrava uma expressão excluída não pode passar a encerrar todas.
+        var crus = Unicos(Comandos).ToList();
+        var comandos = crus.Select(c => c with
         {
             Nome = Texto(c.Nome), Gatilho = E(c.Gatilho), Palavras = [.. Lista(c.Palavras).Select(p => Texto(p).Trim()).Where(p => p.Length > 0).Take(8)],
             JanelaMs = N(c.JanelaMs, 200, 60000, 2500), Confianca = N(c.Confianca, 0, 1, 0.7f), Limite = N(c.Limite, -120, 2000), DuranteMs = N(c.DuranteMs, 0, 60000, 200),
             IntervaloMs = N(c.IntervaloMs, 0, 3600000, 1500), Acao = E(c.Acao), Expressoes = [.. Lista(c.Expressoes).Where(daExpressao.Contains).Distinct()],
             Perfil = Texto(c.Perfil).Trim(), Condicao = K(c.Condicao), DuracaoMs = c.DuracaoMs is { } d ? N(d, 0, 3600000, 3000) : null, Prioridade = c.Prioridade is { } q ? Math.Clamp(q, -100, 100) : null,
             Encerrar = Texto(c.Encerrar).Trim(),
-        }).ToImmutableArray();
+        }).Select((c, i) => c.Acao == AcaoDoComando.Cancelar && c.Expressoes.IsEmpty && !crus[i].Expressoes.IsDefaultOrEmpty ? c with { Ligado = false } : c).ToImmutableArray();
         var reacoes = Unicos(ReacoesRapidas).Where(r => daExpressao.Contains(r.Id) && IdValido(r.GatilhoId) && IdValido(r.CancelarId) && IdValido(r.AnimacaoId) && IdValido(r.CamadaExtraId))
             .Select(r => r with { Nome = Texto(r.Nome) }).ToImmutableArray();
         var b = Boca ?? new();

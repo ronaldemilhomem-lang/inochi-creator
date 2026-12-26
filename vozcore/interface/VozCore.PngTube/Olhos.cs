@@ -39,7 +39,7 @@ public static class Olhos
             c = new Camada { Id = Personagem.NovoId(), Nome = "Olhos", Tipo = TipoDeCamada.Olhos, Pai = corpo.Id };
             // Logo acima do que já existe, e abaixo do que só aparece em reações.
             var lugar = p.Camadas.Select((x, i) => (x, i)).Where(x => !p.EDeReacao(x.x.Id)).Select(x => x.i + 1).DefaultIfEmpty(p.Camadas.Length).Max();
-            p = p with { Camadas = p.Camadas.Insert(lugar, c) };
+            p = (p with { Camadas = p.Camadas.Insert(lugar, c) }).EsconderNasInteiras(p, c.Id);
         }
         var id = c.Id;
         var minha = p.Animacoes.Achar(c.Piscada) is null || Montada(p, c);

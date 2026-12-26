@@ -121,9 +121,12 @@ internal class Campos<T>(Func<T?> atual, Action<Func<T, T>, string?> mudar) : St
             Mudar(nome, p => mudar(p, (float)(v / fator)));
         };
         // O valor digitado pode passar do que o controle mostra; o personagem tem os próprios limites.
+        // Só passar pelo campo não muda nada: o que está escrito pode ser um arredondamento.
+        var escrito = "";
         void Digitar()
         {
-            if (_lendo || !double.TryParse(digitado.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out var v) || !double.IsFinite(v)) return;
+            if (_lendo || digitado.Text == escrito || !Edicao.LerNumero(digitado.Text, CultureInfo.CurrentCulture, out var v)) return;
+            escrito = digitado.Text;
             Mudar(nome, p => Conferir(mudar(p, (float)(v / fator))));
         }
         digitado.LostKeyboardFocus += (_, _) => { Digitar(); Atualizar(); };
@@ -132,7 +135,7 @@ internal class Campos<T>(Func<T?> atual, Action<Func<T, T>, string?> mudar) : St
         {
             var v = ler(atual()!) * fator;
             controle.Value = v;
-            if (!digitado.IsKeyboardFocused) digitado.Text = v.ToString(formato, CultureInfo.CurrentCulture);
+            if (!digitado.IsKeyboardFocused) digitado.Text = escrito = v.ToString(formato, CultureInfo.CurrentCulture);
         });
         var d = new DockPanel();
         DockPanel.SetDock(medida, Dock.Right);
@@ -205,6 +208,14 @@ internal sealed class Campos(Oficina oficina) : Campos<Personagem>(() => oficina
     {
         e.Margin = margem;
         return e;
+    }
+
+    /// <summary>Usa o número que ainda está sendo digitado, para salvar pelo teclado não o deixar para trás.</summary>
+    public static void AcabarDeDigitar()
+    {
+        if (Keyboard.FocusedElement is not TextBox t) return;
+        Keyboard.ClearFocus();
+        t.Focus();
     }
 
     public static Style Estilo(string nome) => (Style)Application.Current.FindResource(nome);

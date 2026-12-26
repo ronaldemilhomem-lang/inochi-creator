@@ -429,6 +429,7 @@ internal sealed partial class EditorDaLila : Pagina
     {
         if (_ocupada) return false;
         _erro.Text = "";
+        Campos.AcabarDeDigitar();
         if (!BocaPronta()) return false;
         var certo = false;
         Tentar(() =>
@@ -463,7 +464,7 @@ internal sealed partial class EditorDaLila : Pagina
         _contexto.PerfilMudou -= AoMudarOPerfil;
         _previa.Parar();
         _fechada = true;
-        if (!_ocupada) _edicao.Dispose();
+        if (!_ocupada) _b.Fechar(_edicao.Dispose);
     }
 
     public override void Atualizar(Painel painel)

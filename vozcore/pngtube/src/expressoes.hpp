@@ -38,8 +38,10 @@ struct Ativa {
 // medidas: "volume acima de -10 dB" não quer dizer que a pessoa está com raiva.
 class Expressoes {
 public:
-    // As que estavam valendo continuam se as listas têm o mesmo tamanho, como ao editar.
+    // As que estavam valendo continuam no mesmo personagem, como ao editar, mesmo que mudem de posição.
     void trocar_cena(std::shared_ptr<const Cena> cena);
+    // A posição que ela tem depois da última troca de cena; -1 se saiu.
+    int agora_em(int antes) const noexcept { return antes >= 0 && antes < static_cast<int>(mudanca_.size()) ? mudanca_[static_cast<std::size_t>(antes)] : -1; }
 
     void palavra(std::uint32_t numero, float confianca, bool sozinha, std::uint64_t agora);
     void quadro(const vp_evento& q, std::uint64_t agora);
@@ -103,6 +105,7 @@ private:
         bool comecou = false, terminou = false; // o que valia no instante anterior
         std::uint64_t ultima = 0;
         bool ja = false;
+        bool adiada = false; // a condição já vale, mas o descanso entre duas vezes não acabou
     };
 
     void tentar(std::size_t i, std::uint64_t agora);
@@ -115,6 +118,7 @@ private:
 
     std::shared_ptr<const Cena> cena_;
     std::vector<Ativa> ativas_;
+    std::vector<int> mudanca_; // de cada posição da cena anterior para a atual
     std::vector<Vigia> vigias_;
     std::vector<Vigilia> vigilias_;             // uma por expressão
     std::vector<std::vector<Marca>> exigencias_; // a condição de cada comando

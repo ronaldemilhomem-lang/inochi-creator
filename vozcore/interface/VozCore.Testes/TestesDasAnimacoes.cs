@@ -209,6 +209,97 @@ public sealed class TestesDasAnimacoes : IDisposable
             Assert.False(palco.Modulo.Andamentos()["e0"].Valendo);
             Assert.Contains(Avisos.De(p, p.Expressoes[0]), a => a.Impede && a.Texto.Contains("pela metade"));
         }
+        // "Nenhuma destas", sem nada escolhido, não é o mesmo que sempre.
+        var q = ComExpressoes(e => e with { DuracaoMs = 0, Comecar = new() { Tipo = TipoDeCondicao.Qualquer, Negar = true, Filhas = [new() { Tipo = TipoDeCondicao.Palavra }] } });
+        using var outro = new Palco(Estante, q);
+        outro.Calar(1000);
+        Assert.False(outro.Modulo.Andamentos()["e0"].Valendo);
+    }
+
+    [Fact]
+    public void ExcluirUmaExpressaoNaoFazOComandoQueAEncerravaEncerrarTodas()
+    {
+        var p = ComExpressoes(e => e with { DuracaoMs = 0 }, e => e) with
+        {
+            Comandos = [new() { Id = "um", Nome = "Parar", Palavras = ["chega"], Acao = AcaoDoComando.Cancelar, Expressoes = ["e1"], IntervaloMs = 0 }, new() { Id = "todas", Nome = "Tudo", Palavras = ["fim"], Acao = AcaoDoComando.Cancelar, IntervaloMs = 0 }],
+        };
+        p = Aparicoes.Excluir(p.Corrigido(), "e1").Corrigido();
+        Assert.Equal([false, true], p.Comandos.Select(c => c.Ligado));
+        using var palco = new Palco(Estante, p);
+        palco.Modulo.Ativar("e0");
+        palco.Modulo.Dizer("chega");
+        palco.Calar(20);
+        Assert.True(palco.Modulo.Andamentos()["e0"].Valendo);
+        palco.Modulo.Dizer("fim");
+        palco.Calar(20);
+        Assert.False(palco.Modulo.Andamentos()["e0"].Valendo);
+    }
+
+    [Fact]
+    public void MudarAOrdemOuOPersonagemNaoLigaOutraExpressao()
+    {
+        var p = ComExpressoes(e => e with { DuracaoMs = 0 }, e => e with { DuracaoMs = 0 });
+        using var palco = new Palco(Estante, p);
+        palco.Modulo.Ativar("e0");
+        palco.Calar(20);
+        void Trocar(Personagem q)
+        {
+            palco.Modulo.Carregar(q, Estante.PastaDasImagens(p.Id));
+            palco.Calar(20);
+        }
+        Trocar(p with { Expressoes = p.Expressoes.Mover("e0", 1) });
+        Assert.Equal((true, false), (palco.Modulo.Andamentos()["e0"].Valendo, palco.Modulo.Andamentos()["e1"].Valendo));
+        // Criar outra expressão também não apaga a que estava na tela.
+        Trocar(p with { Expressoes = p.Expressoes.Insert(0, new() { Id = "nova", Nome = "Nova" }) });
+        Assert.Equal(["e0"], palco.Modulo.Andamentos().Where(a => a.Value.Valendo).Select(a => a.Key));
+        Trocar(p with { Id = Personagem.NovoId() });
+        Assert.DoesNotContain(palco.Modulo.Andamentos().Values, a => a.Valendo);
+    }
+
+    [Fact]
+    public void TirarImagensDaEntradaEDaSaidaNaoQuebraOTempo()
+    {
+        var p = ComExpressoes(e => e with { DuracaoPelaAnimacao = true });
+        var id = p.Expressoes[0].Trocas[0].Silencio!;
+        p = p with { Animacoes = p.Animacoes.Trocar(id, a => a with { Suavizacao = Suavizacao.Quadros, QuadrosDeEntrada = 3, QuadrosDeSaida = 3 }) };
+        var a = p.Animacoes.Achar(id)!;
+        Assert.True(Tocada.De(p, a) is var t && t.Entrada + t.Saida <= t.Quadros.Length);
+        Assert.True(Tocada.TempoDe(p, p.Expressoes[0]) >= 50);
+        using var palco = new Palco(Estante, p);
+        palco.Modulo.Ativar("e0");
+        palco.Calar(200);
+    }
+
+    [Fact]
+    public async Task PararDeVerAntesDeAsImagensChegaremNaoDeixaAAnimacaoPresa()
+    {
+        var p = ComExpressoes(e => e);
+        _oficina.Criar(p);
+        using var edicao = new EdicaoDoPersonagem(_oficina, _oficina.Atual);
+        var o = edicao.Oficina;
+        for (var i = 0; i < 20; i++)
+        {
+            o.Experimentar("a0", "corpo");
+            if (i % 2 == 1) await Task.Yield();
+            o.PararExperiencia();
+            await o.Carregado;
+            await Task.Delay(80);
+            Assert.DoesNotContain(o.Modulo.Andamentos().Values, a => a.Valendo);
+        }
+    }
+
+    [Theory]
+    [InlineData("2,5", 2.5)]
+    [InlineData("2.5", 2.5)]
+    [InlineData(" -0.25 ", -0.25)]
+    [InlineData("0.125", 0.125)]
+    [InlineData("1.500", 1500)]
+    [InlineData("1.500,5", 1500.5)]
+    public void ONumeroDigitadoAceitaPontoEVirgula(string texto, double esperado)
+    {
+        Assert.True(Edicao.LerNumero(texto, System.Globalization.CultureInfo.GetCultureInfo("pt-BR"), out var v));
+        Assert.Equal(esperado, v, 6);
+        Assert.False(Edicao.LerNumero("a", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"), out _));
     }
 
     [Fact]

@@ -85,6 +85,96 @@ public sealed class TestesDasPartes : IDisposable
         Assert.NotNull(aceno);
     }
 
+    [Fact]
+    public void UmaParteNovaNaoFicaPorCimaDeQuemTrocaOPersonagemInteiro()
+    {
+        var p = Importar(Base(), "figura.png", Figura, null, out var figura);
+        p = Importar(p, "parte.png", Outra, NoMeio, out var parte);
+        p = Importar(p, "corpo.png", DoCorpo, null, out var corpo);
+        p = Aparicoes.Criar(p, "Susto", [figura], false, out var id);
+        p = Aparicoes.Mudar(p, id, LugarDaReacao.Inteiro, null).Corrigido();
+        p = Corpo.Por(p, corpo);
+        p = Partes.Criar(p, "Enfeite", TipoDeCamada.Acessorios, [parte], out var enfeite);
+        p = Partes.Duplicar(p, enfeite, "Enfeite 2", out _);
+        p = Olhos.Por(p, PosicaoDosOlhos.Abertos, parte).Corrigido();
+        Assert.Equal(LugarDaReacao.Inteiro, Aparicoes.Onde(p, p.Expressoes[0]).Lugar);
+        using var palco = new Palco(_estante, p);
+        Assert.Equal(Outra, palco.Ver().Meio);
+        palco.Modulo.Ativar(id);
+        palco.Calar(600);
+        Assert.Equal((Figura, Figura), palco.Ver());
+    }
+
+    /// <summary>Centenas de mudanças em qualquer ordem, com a voz tocando: nenhuma pode quebrar o personagem nem o desenho.</summary>
+    [Fact]
+    public void MudancasAoAcasoNuncaQuebramOPersonagem()
+    {
+        for (var semente = 1; semente <= 12; semente++)
+        {
+            var r = new Random(semente);
+            var p = Importar(Base(), "a.png", Figura, null, out _);
+            p = Importar(p, "b.png", Outra, NoMeio, out _);
+            p = Importar(p, "c.png", DoCorpo, null, out _);
+            using var palco = new Palco(_estante, p);
+            T? Um<T>(ImmutableArray<T> v) where T : class => v.IsEmpty ? null : v[r.Next(v.Length)];
+            string? Id<T>(ImmutableArray<T> v) where T : class, IComId => Um(v)?.Id;
+            Condicao Sorteada(int fundo) => new()
+            {
+                Tipo = (TipoDeCondicao)r.Next(fundo > 2 ? 2 : 0, 14), Negar = r.Next(3) == 0, Ms = r.Next(3) * 200, AteMs = r.Next(1000), Palavra = r.Next(2) == 0 ? "oi" : "", Tecla = r.Next(2) * 65,
+                Expressao = Id(p.Expressoes), Filhas = [.. Enumerable.Range(0, r.Next(3)).Select(_ => fundo > 2 ? new Condicao { Tipo = TipoDeCondicao.Fala } : Sorteada(fundo + 1))],
+            };
+            for (var i = 0; i < 150; i++)
+            {
+                var (e, a, c, k) = (Id(p.Expressoes) ?? "", Id(p.Animacoes) ?? "", Id(p.Camadas)!, Id(p.Comandos) ?? "");
+                var imagem = Id(p.Imagens);
+                var oQue = r.Next(20);
+                p = oQue switch
+                {
+                    0 when imagem is not null => Aparicoes.Criar(p, $"E{i}", [imagem], r.Next(2) == 0, out _),
+                    1 => Aparicoes.Mudar(p, e, (LugarDaReacao)r.Next(3), c),
+                    2 => Aparicoes.Duplicar(p, e, $"E{i}", out _),
+                    3 => Aparicoes.Excluir(p, e),
+                    4 when imagem is not null => Partes.Criar(p, $"P{i}", TipoDeCamada.Acessorios, [imagem], out _),
+                    5 => Partes.Duplicar(p, c, $"P{i}", out _),
+                    6 => p.Camadas.Length > 1 ? p.Sem(c) : p,
+                    7 => Olhos.Por(p, (PosicaoDosOlhos)r.Next(3), r.Next(3) == 0 ? null : imagem),
+                    8 when imagem is not null => Corpo.Por(p, imagem),
+                    9 => p with { Animacoes = p.Animacoes.Trocar(a, x => x.ComQuadros(q => { if (q.Count > 0 && r.Next(2) == 0) q.RemoveAt(r.Next(q.Count)); else if (imagem is not null) q.Add(new(imagem, r.Next(200))); })) },
+                    10 => p with { Animacoes = p.Animacoes.Trocar(a, x => x with { Suavizacao = (Suavizacao)r.Next(4), QuadrosDeEntrada = r.Next(4), QuadrosDeSaida = r.Next(4), EntradaId = Id(p.Animacoes), SaidaId = Id(p.Animacoes), Repeticao = (Repeticao)r.Next(4), Vezes = r.Next(3), Inverso = r.Next(2) == 0 }) },
+                    11 => p with { Expressoes = p.Expressoes.Trocar(e, x => x with { Comecar = Sorteada(0), Terminar = r.Next(2) == 0 ? Sorteada(0) : null, EnquantoValer = r.Next(2) == 0, SeJa = (SeJaEstiver)r.Next(4), DuracaoMs = r.Next(3) * 300, DuracaoPelaAnimacao = r.Next(3) == 0 }) },
+                    12 => p with { Expressoes = p.Expressoes.Mover(e, r.Next(9)) },
+                    13 => p with { Camadas = p.Camadas.Mover(c, r.Next(9)) },
+                    14 => p with { Comandos = p.Comandos.Add(new() { Id = Personagem.NovoId(), Nome = "C", Palavras = ["oi"], IntervaloMs = 0, Acao = (AcaoDoComando)r.Next(4), Encerrar = r.Next(2) == 0 ? "chega" : "", Expressoes = p.Expressoes.IsEmpty ? [] : [e], Condicao = r.Next(3) == 0 ? Sorteada(0) : null }) },
+                    15 => Comandos.Excluir(p, k),
+                    16 => Sobras.Tirar(p),
+                    17 when p.Animacoes.Length > 2 => p.Sem(a),
+                    18 when p.Imagens.Length > 3 => p.Sem(imagem!),
+                    _ => p.Corrigido(),
+                };
+                // O editor leva ao desenho antes de corrigir; o que fica no disco é o corrigido.
+                if (r.Next(2) == 0) p = p.Corrigido();
+                var carga = palco.Modulo.Carregar(p, _estante.PastaDasImagens(p.Id));
+                Assert.True(carga.Falhas == 0, $"semente {semente}, passo {i}, mudança {oQue}: {carga.Problema}");
+                if (r.Next(2) == 0) palco.Modulo.Dizer(r.Next(3) == 0 ? "chega" : "oi");
+                if (r.Next(4) == 0) palco.Modulo.Apertar(65);
+                if (r.Next(2) == 0) palco.Falar("a", 60);
+                else palco.Calar(60);
+                Assert.Equal(p.Expressoes.Length, palco.Modulo.Andamentos().Count);
+                foreach (var x in p.Expressoes) _ = (Avisos.De(p, x), Aparicoes.Onde(p, x));
+                foreach (var x in p.Comandos) _ = Comandos.Encerra(p, x);
+            }
+            Assert.Equal(p.Corrigido().Expressoes.Length, p.Expressoes.Length);
+        }
+    }
+
+    [Fact]
+    public void UmaPastaDeQuadrosEntraNaOrdemDosNumeros()
+    {
+        var pasta = Directory.CreateDirectory(Path.Combine(_pasta, "quadros")).FullName;
+        foreach (var n in new[] { 10, 2, 1 }) File.WriteAllBytes(Path.Combine(pasta, $"quadro{n}.png"), PngDeProva.Criar(8, 8, (_, _) => 0xFF000000 + (uint)n));
+        Assert.Equal(["quadro1", "quadro2", "quadro10"], _estante.Importar(Personagem.NovoId(), [pasta]).Novas.Select(i => i.Nome));
+    }
+
     [Theory]
     [InlineData(LugarDaReacao.PorCima)]
     [InlineData(LugarDaReacao.Camada)]

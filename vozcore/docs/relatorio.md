@@ -1,6 +1,6 @@
 # Relatório para a versão 1.0
 
-**A 1.0 ainda não pode ser publicada.** Falta um critério obrigatório: o teste em um notebook comum, com microfone e placa de vídeo de verdade, começou mas não terminou. A versão para continuar o teste é a 0.12.0 Beta (R4).
+**A 1.0 ainda não pode ser publicada.** Falta um critério obrigatório: o teste em um notebook comum, com microfone e placa de vídeo de verdade, começou mas não terminou. A versão para continuar o teste é a 0.12.1 Beta (R4 corrigida).
 
 ## Critérios
 
@@ -100,6 +100,31 @@ A base foi a 0.11.1. O microfone, o reconhecimento, os perfis, o plugin do OBS e
 - Um personagem salvo na 0.12.0 não abre em versões anteriores. A cópia do original fica guardada.
 - Movimentos, cor por cima, exportar e trazer de arquivo continuam só no editor avançado.
 - Seguem de antes: consumo em notebook com microfone ligado, 10 minutos gravados no OBS, tirar e recolocar o microfone, e transmissão de horas.
+
+## Revisão da R4 (0.12.1)
+
+Releitura do editor e do módulo do personagem, à procura de erros. Os que estão marcados com "sim" têm um teste automático que falhava antes da correção. Os outros são da janela e foram conferidos pela leitura do código, sem um teste que os repita.
+
+| Erro corrigido | Teste |
+|---|---|
+| Excluir uma expressão fazia o comando que só encerrava ela passar a encerrar todas. Agora ele fica desligado | sim |
+| Uma parte, os olhos ou o corpo criados depois apareciam por cima das expressões que trocam o personagem inteiro | sim |
+| Trocar de personagem, ou a ordem das expressões, com uma delas na tela podia mostrar outra no lugar | sim |
+| "Enquanto a condição valer" não começava se a condição voltasse durante o descanso entre duas vezes | sim |
+| A mesma opção não terminava se a expressão tivesse sido chamada antes por uma palavra | sim |
+| "Nenhuma destas", com uma condição pela metade, valia sempre | sim |
+| Diminuir um intervalo só valia depois que o antigo acabasse. O ritmo das piscadas tinha o mesmo erro, corrigido junto | sim, no intervalo |
+| Tirar quadros de uma animação com entrada e saída podia parar a atualização do personagem | sim |
+| Parar "Ver animação" antes de as imagens carregarem a deixava presa na tela | sim |
+| Imagens de uma pasta entravam como quadro1, quadro10, quadro2 | sim |
+| O mesmo ao soltar vários arquivos em Corpo, Fala ou Partes | não |
+| Passar por um campo de número arredondava o valor e marcava "Por salvar". "2.5", com ponto, era ignorado | sim, na leitura do número |
+| Ctrl+S não levava o número que ainda estava sendo digitado | não |
+| Sair do editor durante uma importação deixava arquivos sobrando | não |
+| O que se mudava enquanto as bocas carregavam se perdia. Agora os campos esperam | não |
+| Uma tecla apertada antes de ser escolhida podia disparar a animação na hora | não |
+
+Além disso, 1.800 mudanças ao acaso no personagem, com voz, palavras e teclas simuladas, não quebraram o personagem nem o desenho.
 
 ## O que o programa faz
 

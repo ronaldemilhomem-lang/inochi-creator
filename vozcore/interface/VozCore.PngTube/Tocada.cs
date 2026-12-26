@@ -13,7 +13,12 @@ public sealed record Tocada(ImmutableArray<Quadrinho> Quadros, int Entrada, int 
     public static Tocada De(Personagem p, Animacao a)
     {
         IEnumerable<Quadrinho> Um(Animacao? x) => x is null ? [] : x.Imagens.Select((id, i) => new Quadrinho(id, x.DuracaoDe(i)));
-        if (a.Suavizacao == Suavizacao.Quadros) return new([.. Um(a)], a.QuadrosDeEntrada, a.QuadrosDeSaida);
+        if (a.Suavizacao == Suavizacao.Quadros)
+        {
+            // A pessoa pode ter tirado imagens depois de escolher quantas são da entrada e da saída.
+            var entrada = Math.Clamp(a.QuadrosDeEntrada, 0, a.Imagens.Length);
+            return new([.. Um(a)], entrada, Math.Clamp(a.QuadrosDeSaida, 0, a.Imagens.Length - entrada));
+        }
         if (a.Suavizacao != Suavizacao.Propria) return new([.. Um(a)], 0, 0);
         var (antes, depois) = (p.Animacoes.Achar(a.EntradaId), p.Animacoes.Achar(a.SaidaId));
         return new([.. Um(antes), .. Um(a), .. Um(depois)], antes?.Imagens.Length ?? 0, depois?.Imagens.Length ?? 0);

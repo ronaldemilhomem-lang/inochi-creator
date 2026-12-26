@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Encodings.Web;
@@ -17,6 +18,13 @@ public sealed record Resumo(string Id, string Nome, int Imagens, DateTime Mudou,
 /// <summary>Uma edição que não chegou a ser salva.</summary>
 /// <param name="Novo">O personagem ainda não existia.</param>
 public sealed record Rascunho(Personagem Personagem, DateTime Quando, bool Novo);
+
+/// <summary>“quadro2” antes de “quadro10”, como a pessoa espera.</summary>
+public sealed class OrdemDosArquivos : IComparer<string>
+{
+    public static readonly OrdemDosArquivos Unica = new();
+    public int Compare(string? x, string? y) => string.Compare(x, y, CultureInfo.CurrentCulture, CompareOptions.IgnoreCase | CompareOptions.NumericOrdering);
+}
 
 /// <summary>
 /// Os personagens no disco: uma pasta para cada um, com <c>personagem.json</c> e as imagens
@@ -217,7 +225,7 @@ public sealed class Estante(string pasta)
             if (!Directory.Exists(c)) return [c];
             try
             {
-                return Directory.GetFiles(c, "*.png").Order(StringComparer.CurrentCultureIgnoreCase);
+                return Directory.GetFiles(c, "*.png").Order(OrdemDosArquivos.Unica);
             }
             catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
             {

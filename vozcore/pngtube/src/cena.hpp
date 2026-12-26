@@ -126,6 +126,7 @@ enum class SeJa { renovar, ignorar, reiniciar, enfileirar };
 enum class Efeito { nenhum, dissolver, crescer, deslizar, pular };
 
 struct Expressao {
+    std::string id; // para reconhecer a mesma depois de uma mudança; vazio usa a posição
     int prioridade = 0;
     float duracao_ms = 3000; // 0 fica até ser cancelada
     float entrada_ms = 150, saida_ms = 150;
@@ -177,6 +178,7 @@ struct OpcoesDaBoca {
 };
 
 struct Cena {
+    std::string id; // de qual personagem
     int largura = 1000, altura = 1000;
     std::vector<Imagem> imagens;
     std::vector<Sequencia> sequencias;

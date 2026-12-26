@@ -1,4 +1,6 @@
 using System.Collections.Immutable;
+using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace VozCore.PngTube;
 
@@ -16,6 +18,15 @@ public static class Edicao
         if (item is null) return lista;
         var resto = lista.Sem(id);
         return resto.Insert(Math.Clamp(para, 0, resto.Length), item);
+    }
+
+    /// <summary>Um número digitado: “2,5” e “2.5” são o mesmo, e “1.500” é mil e quinhentos onde o ponto separa os milhares.</summary>
+    public static bool LerNumero(string texto, CultureInfo cultura, out double valor)
+    {
+        var (decimais, milhares) = (cultura.NumberFormat.NumberDecimalSeparator, cultura.NumberFormat.NumberGroupSeparator);
+        var t = texto.Trim();
+        if (decimais == "," && milhares == ".") t = Regex.IsMatch(t, @"^-?[1-9]\d{0,2}(\.\d{3})+(,\d*)?$") ? t.Replace(".", "") : t.Replace('.', ',');
+        return double.TryParse(t, NumberStyles.Float, cultura, out valor) && double.IsFinite(valor);
     }
 
     public static T? Achar<T>(this ImmutableArray<T> lista, string? id) where T : class, IComId => id is null ? null : lista.FirstOrDefault(x => x.Id == id);

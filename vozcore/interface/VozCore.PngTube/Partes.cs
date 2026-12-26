@@ -22,7 +22,7 @@ public static class Corpo
         var camadas = p.Camadas.Trocar(boca.Id, x => x with { Pai = corpo.Id, Movimentos = boca.Pai is null ? [] : x.Movimentos, Tipo = inteira ? TipoDeCamada.Boca : x.Tipo, Nome = inteira ? "Boca" : x.Nome });
         // O que acompanhava a boca passa a acompanhar o corpo, para continuar parado enquanto ela fala.
         camadas = [.. camadas.Select(x => x.Id == boca.Id ? x : x with { Pai = x.Pai == boca.Id ? corpo.Id : x.Pai, Vinculo = x.Vinculo == boca.Id ? corpo.Id : x.Vinculo })];
-        return (p with { Animacoes = p.Animacoes.Add(a), Camadas = camadas.Insert(camadas.IndexOf(camadas.Achar(boca.Id)!), corpo) }).Corrigido();
+        return (p with { Animacoes = p.Animacoes.Add(a), Camadas = camadas.Insert(camadas.IndexOf(camadas.Achar(boca.Id)!), corpo) }).EsconderNasInteiras(p, corpo.Id).Corrigido();
     }
 }
 
@@ -42,7 +42,7 @@ public static class Partes
         var a = new Animacao { Id = Personagem.NovoId(), Nome = nome, Imagens = imagens };
         var nova = new Camada { Id = id = Personagem.NovoId(), Nome = nome, Tipo = tipo, Pai = base_.Id, Silencio = imagens.IsEmpty ? null : a.Id };
         var lugar = p.Camadas.Select((c, i) => (c, i)).Where(x => !p.EDeReacao(x.c.Id)).Select(x => x.i + 1).DefaultIfEmpty(p.Camadas.Length).Max();
-        return p with { Animacoes = imagens.IsEmpty ? p.Animacoes : p.Animacoes.Add(a), Camadas = p.Camadas.Insert(lugar, nova) };
+        return (p with { Animacoes = imagens.IsEmpty ? p.Animacoes : p.Animacoes.Add(a), Camadas = p.Camadas.Insert(lugar, nova) }).EsconderNasInteiras(p, id);
     }
 
     /// <summary>Uma cópia com as próprias animações: mudar os quadros dela não mexe na original.</summary>
@@ -50,17 +50,17 @@ public static class Partes
     {
         var copia = novo = Personagem.NovoId();
         if (p.Camadas.Achar(id) is not { } c) return p;
-        var pares = new[] { c.Silencio, c.Fala, c.Piscada, c.PiscadaFalando }.Concat(c.Boca.Values).OfType<string>().Distinct().ToDictionary(a => a, _ => Personagem.NovoId());
-        string? A(string? a) => a is null ? null : pares[a];
-        return p with
+        var pares = new[] { c.Silencio, c.Fala, c.Piscada, c.PiscadaFalando }.Concat(c.Boca.Values).OfType<string>().Distinct().Where(a => p.Animacoes.Achar(a) is not null).ToDictionary(a => a, _ => Personagem.NovoId());
+        string? A(string? a) => a is null ? null : pares.GetValueOrDefault(a);
+        return (p with
         {
             Animacoes = [.. p.Animacoes, .. pares.Select(x => p.Animacoes.Achar(x.Key)! with { Id = x.Value, Nome = nome })],
             Camadas = p.Camadas.Duplicar(id, x => x with
             {
                 Id = copia, Nome = nome, Silencio = A(x.Silencio), Fala = A(x.Fala), Piscada = A(x.Piscada), PiscadaFalando = A(x.PiscadaFalando),
-                Boca = x.Boca.ToImmutableSortedDictionary(b => b.Key, b => pares[b.Value]),
+                Boca = x.Boca.Where(b => pares.ContainsKey(b.Value)).ToImmutableSortedDictionary(b => b.Key, b => pares[b.Value]),
             }),
-        };
+        }).EsconderNasInteiras(p, copia);
     }
 }
 
@@ -76,6 +76,14 @@ public static class Aparicoes
         if (p.EDeReacao(t.Camada)) return (LugarDaReacao.PorCima, t.Camada);
         // Esconder as outras é o que faz uma troca ser do personagem inteiro.
         return e.Trocas.Length > 1 && e.Trocas.Where(x => x != t).All(x => x.Silencio is null && x.Fala is null) || !p.EmCamadas ? (LugarDaReacao.Inteiro, t.Camada) : (LugarDaReacao.Camada, t.Camada);
+    }
+
+    /// <summary>Uma parte nova também some nas expressões que trocam o personagem inteiro, em vez de ficar por cima delas.</summary>
+    /// <param name="antes">O personagem sem a parte.</param>
+    internal static Personagem EsconderNasInteiras(this Personagem p, Personagem antes, string camada)
+    {
+        var inteiras = antes.Expressoes.Where(e => e.Trocas.Any(t => (t.Silencio ?? t.Fala) is not null) && Onde(antes, e).Lugar == LugarDaReacao.Inteiro).Select(e => e.Id).ToHashSet();
+        return inteiras.Count == 0 ? p : p with { Expressoes = [.. p.Expressoes.Select(e => inteiras.Contains(e.Id) && e.Trocas.All(t => t.Camada != camada) ? e with { Trocas = e.Trocas.Add(new(camada, null)) } : e)] };
     }
 
     /// <param name="imagens">Já no personagem.</param>
@@ -115,11 +123,11 @@ public static class Aparicoes
         if (p.Expressoes.Achar(id) is not { } e) return p;
         var (copia, onde) = (novo, Onde(p, e));
         // Cada uma com a própria animação: mudar os quadros da cópia não mexe na original.
-        var pares = e.Trocas.SelectMany(t => new[] { t.Silencio, t.Fala }).OfType<string>().Distinct().ToDictionary(a => a, _ => Personagem.NovoId());
+        var pares = e.Trocas.SelectMany(t => new[] { t.Silencio, t.Fala }).OfType<string>().Distinct().Where(a => p.Animacoes.Achar(a) is not null).ToDictionary(a => a, _ => Personagem.NovoId());
         p = p with
         {
             Animacoes = [.. p.Animacoes, .. pares.Select(x => p.Animacoes.Achar(x.Key)! with { Id = x.Value, Nome = nome })],
-            Expressoes = p.Expressoes.Duplicar(id, x => x with { Id = copia, Nome = nome, Trocas = [.. x.Trocas.Select(t => t with { Silencio = t.Silencio is { } s ? pares[s] : null, Fala = t.Fala is { } f ? pares[f] : null })] }),
+            Expressoes = p.Expressoes.Duplicar(id, x => x with { Id = copia, Nome = nome, Trocas = [.. x.Trocas.Select(t => t with { Silencio = t.Silencio is { } s ? pares.GetValueOrDefault(s) : null, Fala = t.Fala is { } f ? pares.GetValueOrDefault(f) : null })] }),
         };
         if (onde.Lugar != LugarDaReacao.PorCima) return p;
         var antes = Extra(p, e);

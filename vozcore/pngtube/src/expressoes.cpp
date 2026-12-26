@@ -21,10 +21,21 @@ int vogal_de(std::string_view som) noexcept {
 } // namespace
 
 void Expressoes::trocar_cena(std::shared_ptr<const Cena> cena) {
-    // Com outro tamanho, as posições das listas mudaram de sentido: nada do que valia continua.
-    const bool parecida = cena_ && cena && cena_->expressoes.size() == cena->expressoes.size() && cena_->camadas.size() == cena->camadas.size();
+    // Sem nomes, só listas do mesmo tamanho dizem que nada mudou de lugar.
+    const bool mesmo = cena_ && cena && cena_->id == cena->id;
+    const bool parecida = mesmo && cena_->expressoes.size() == cena->expressoes.size() && cena_->camadas.size() == cena->camadas.size();
+    mudanca_.assign(cena_ ? cena_->expressoes.size() : 0, -1);
+    for (std::size_t i = 0; mesmo && i < mudanca_.size(); ++i) {
+        const auto& id = cena_->expressoes[i].id;
+        const auto& novas = cena->expressoes;
+        if (id.empty()) mudanca_[i] = parecida ? static_cast<int>(i) : -1;
+        else if (i < novas.size() && novas[i].id == id) mudanca_[i] = static_cast<int>(i); // quase sempre
+        else if (const auto e = std::find_if(novas.begin(), novas.end(), [&](const Expressao& x) { return x.id == id; }); e != novas.end())
+            mudanca_[i] = static_cast<int>(e - novas.begin());
+    }
     cena_ = std::move(cena);
-    if (!parecida) ativas_.clear();
+    for (auto& a : ativas_) a.expressao = agora_em(a.expressao);
+    std::erase_if(ativas_, [](const Ativa& a) { return a.expressao < 0; });
     for (auto& a : ativas_) {
         const auto& e = cena_->expressoes[static_cast<std::size_t>(a.expressao)];
         a.movimentos.resize(e.movimentos.size());
@@ -35,11 +46,13 @@ void Expressoes::trocar_cena(std::shared_ptr<const Cena> cena) {
     comecaram_.clear();
     terminaram_.clear();
     // Uma condição que não mudou de forma continua de onde estava: editar não a dispara de novo.
-    vigilias_.resize(cena_ ? cena_->expressoes.size() : 0);
+    auto antigas = std::exchange(vigilias_, std::vector<Vigilia>(cena_ ? cena_->expressoes.size() : 0));
+    for (std::size_t i = 0; i < antigas.size(); ++i)
+        if (const int n = agora_em(static_cast<int>(i)); n >= 0) vigilias_[static_cast<std::size_t>(n)] = std::move(antigas[i]);
     for (std::size_t i = 0; i < vigilias_.size(); ++i) {
         const auto& e = cena_->expressoes[i];
         auto& v = vigilias_[i];
-        if (!parecida || v.comecar.size() != e.comecar.nos() || v.terminar.size() != e.terminar.nos()) {
+        if (v.comecar.size() != e.comecar.nos() || v.terminar.size() != e.terminar.nos()) {
             v = {};
             v.comecar.resize(e.comecar.nos());
             v.terminar.resize(e.terminar.nos());
@@ -117,7 +130,9 @@ Expressoes::Resposta Expressoes::avaliar(const Condicao& c, std::vector<Marca>& 
     case Condicao::intervalo:
     case Condicao::aleatorio: {
         const auto espera = [&] { return static_cast<std::uint64_t>(c.tipo == Condicao::intervalo ? c.a : c.a + acaso() * (c.b - c.a)); };
-        if (m.proximo == 0) m.proximo = agora + espera();
+        // Um intervalo que ficou menor vale já, sem esperar o antigo acabar.
+        const auto maior = static_cast<std::uint64_t>(c.tipo == Condicao::intervalo ? c.a : c.b);
+        if (m.proximo == 0 || m.proximo > agora + maior) m.proximo = agora + espera();
         if (agora >= m.proximo) {
             m.proximo = agora + espera();
             m.ultimo = agora;
@@ -259,6 +274,7 @@ void Expressoes::chamar(int expressao, std::uint64_t agora, bool pela_condicao, 
         }
         a.duracao_ms = duracao_ms;
         a.prioridade = prioridade;
+        a.pela_condicao = pela_condicao; // quem chamou por último diz quando acaba
         if (e.se_ja == SeJa::reiniciar) {
             recomecar(a, agora);
             return;
@@ -303,7 +319,10 @@ void Expressoes::cancelar(int expressao, std::uint64_t agora) {
 
 void Expressoes::cancelar_tudo(std::uint64_t agora) {
     for (auto& a : ativas_)
-        if (a.saindo == 0) a.saindo = std::max<std::uint64_t>(agora, 1);
+        if (a.saindo == 0) {
+            a.saindo = std::max<std::uint64_t>(agora, 1);
+            a.na_fila = 0;
+        }
 }
 
 void Expressoes::avancar(std::uint64_t agora, const vp_voz& voz) {
@@ -330,11 +349,14 @@ void Expressoes::avancar(std::uint64_t agora, const vp_voz& voz) {
         if (e.comecar.existe()) {
             std::size_t i = 0;
             const auto r = avaliar(e.comecar, v.comecar, i, agora, voz);
-            if (r.vale && (!v.comecou || r.pulso)) {
+            if (!r.vale) v.adiada = false;
+            if (r.vale && (!v.comecou || r.pulso || v.adiada)) {
                 // O mínimo de 100 ms protege de duas que se chamam sem parar.
                 if (v.ja && static_cast<float>(agora - v.ultima) < std::max(e.intervalo_ms, 100.0F)) {
-                    ++cedo_demais;
+                    if (!v.adiada) ++cedo_demais;
+                    v.adiada = e.enquanto_valer; // começa quando o descanso acabar, se ainda valer
                 } else {
+                    v.adiada = false;
                     v.ja = true;
                     v.ultima = agora;
                     chamar(static_cast<int>(n), agora, true, e.enquanto_valer ? 0 : e.duracao_ms, e.prioridade);

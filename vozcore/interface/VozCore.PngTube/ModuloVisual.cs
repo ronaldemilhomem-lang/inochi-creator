@@ -106,7 +106,7 @@ public sealed class ModuloVisual : IDestino, IDisposable
     /// </summary>
     internal uint Numero(string texto)
     {
-        var chave = texto.Trim().Normalize().ToLowerInvariant();
+        var chave = Reacoes.Limpa(texto).Normalize().ToLowerInvariant();
         lock (_travaDasPalavras)
         {
             if (_numeros.TryGetValue(chave, out var n)) return n;

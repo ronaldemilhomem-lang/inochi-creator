@@ -20,6 +20,7 @@ internal static class Cena
         var saida = new ArrayBufferWriter<byte>();
         using var j = new Utf8JsonWriter(saida);
         j.WriteStartObject();
+        j.WriteString("id", p.Id);
         j.WriteNumber("largura", p.Largura);
         j.WriteNumber("altura", p.Altura);
 
@@ -107,6 +108,7 @@ internal static class Cena
         foreach (var e in p.Expressoes)
         {
             j.WriteStartObject();
+            j.WriteString("id", e.Id);
             j.WriteNumber("prioridade", e.Prioridade);
             j.WriteNumber("duracao", e.DuracaoPelaAnimacao ? Tocada.TempoDe(p, e) : e.DuracaoMs);
             j.WriteNumber("seJa", (int)e.SeJa);
@@ -224,7 +226,8 @@ internal static class Cena
         if (nome is null) j.WriteStartObject();
         else j.WriteStartObject(nome);
         // A que falta escolher algo nunca acontece; nem ao contrário, para não disparar sem querer.
-        var incompleta = c.Incompleta;
+        // "Nenhuma destas", com uma pela metade, seria o mesmo que sempre.
+        var incompleta = c.Incompleta || (c.Negar && c.Partes.Any(x => x.Incompleta));
         j.WriteNumber("tipo", (int)(incompleta ? TipoDeCondicao.Manual : c.Tipo));
         j.WriteBoolean("negar", c.Negar && !incompleta);
         j.WriteNumber("a", c.Tipo switch { TipoDeCondicao.Volume => c.VolumeDb, TipoDeCondicao.Palavra => c.Confianca, _ => c.Ms });
@@ -240,7 +243,7 @@ internal static class Cena
             _ => -1,
         });
         j.WriteStartArray("filhas");
-        foreach (var f in c.Filhas) Condicao(j, null, f, expressoes, numeroDaPalavra);
+        if (!incompleta) foreach (var f in c.Filhas) Condicao(j, null, f, expressoes, numeroDaPalavra);
         j.WriteEndArray();
         j.WriteEndObject();
     }

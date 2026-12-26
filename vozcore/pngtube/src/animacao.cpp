@@ -37,7 +37,7 @@ int substituta(const Camada& c, int visema) noexcept {
 
 void Animador::trocar_cena(std::shared_ptr<const Cena> cena) {
     // Editar um personagem troca a cena a cada mudança: o que não mudou de lugar continua.
-    const bool parecida = cena_ && cena && cena_->camadas.size() == cena->camadas.size() &&
+    const bool parecida = cena_ && cena && cena_->id == cena->id && cena_->camadas.size() == cena->camadas.size() &&
                           cena_->sequencias.size() == cena->sequencias.size() && cena_->imagens.size() == cena->imagens.size();
     cena_ = std::move(cena);
     expressoes_.trocar_cena(cena_);
@@ -53,8 +53,10 @@ void Animador::trocar_cena(std::shared_ptr<const Cena> cena) {
         auto& v = vidas_[i];
         v.movimentos.resize(c.movimentos.size());
         // A que continua valendo não entra de novo a cada mudança.
-        if (!parecida || v.dona != expressoes_.dona(static_cast<int>(i))) v.dona = -1;
-        if (v.ate_piscar_ms <= 0) v.ate_piscar_ms = c.piscada_de_ms + acaso() * (c.piscada_ate_ms - c.piscada_de_ms);
+        v.dona = parecida ? expressoes_.agora_em(v.dona) : -1;
+        if (v.dona != expressoes_.dona(static_cast<int>(i))) v.dona = -1;
+        // Um ritmo que ficou mais rápido vale já.
+        if (v.ate_piscar_ms <= 0 || v.ate_piscar_ms > c.piscada_ate_ms) v.ate_piscar_ms = c.piscada_de_ms + acaso() * (c.piscada_ate_ms - c.piscada_de_ms);
     }
     boca_.configurar(cena_->boca);
 }

@@ -185,13 +185,6 @@ internal sealed partial class EditorDaLila
         }
     }
 
-    /// <summary>“quadro2” antes de “quadro10”, como a pessoa espera.</summary>
-    internal sealed class OrdemDosArquivos : IComparer<string>
-    {
-        public static readonly OrdemDosArquivos Unica = new();
-        public int Compare(string? x, string? y) => string.Compare(x, y, CultureInfo.CurrentCulture, CompareOptions.IgnoreCase | CompareOptions.NumericOrdering);
-    }
-
     private ImmutableArray<string>? EscolherDaBiblioteca(string titulo)
     {
         var escolhidas = new List<string>();

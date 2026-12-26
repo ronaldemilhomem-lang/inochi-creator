@@ -322,6 +322,9 @@ internal sealed partial class EditorDaLila
         var boca = Boca;
         (_ocupada, _erro.Text) = (true, "");
         Mouse.OverrideCursor = Cursors.AppStarting;
+        // O que a pessoa mudasse agora se perderia quando as imagens chegassem.
+        var foco = Keyboard.FocusedElement;
+        _rolagem.IsEnabled = false;
         try
         {
             var p = P;
@@ -341,10 +344,12 @@ internal sealed partial class EditorDaLila
         finally
         {
             (_ocupada, _pelaBoca) = (false, false);
+            _rolagem.IsEnabled = true;
             Mouse.OverrideCursor = null;
-            if (_fechada) _edicao.Dispose();
+            if (_fechada) _b.Fechar(_edicao.Dispose);
             else
             {
+                if (Keyboard.FocusedElement is null or Window) foco?.Focus();
                 _folha?.Atualizar();
                 MostrarSituacao();
             }

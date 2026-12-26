@@ -21,6 +21,7 @@ internal sealed partial class TeclasDoPersonagem : IDisposable
     private readonly HashSet<int> _embaixo = [];
     private IReadOnlyList<int> _teclas = [];
     private Action<int>? _apertou;
+    private bool _esquecer = true;
 
     public TeclasDoPersonagem() => _tempo.Tick += (_, _) => Conferir();
 
@@ -30,6 +31,8 @@ internal sealed partial class TeclasDoPersonagem : IDisposable
     /// <summary>Sem nenhuma tecla, não gasta nada.</summary>
     public void Olhar(IReadOnlyList<int> teclas, Action<int> apertou)
     {
+        // O Windows lembra de um toque antigo: ele não pode disparar a tecla que acabou de entrar.
+        _esquecer |= !teclas.SequenceEqual(_teclas);
         (_teclas, _apertou) = (teclas, apertou);
         if (_tempo.IsEnabled != teclas.Count > 0) _tempo.IsEnabled = teclas.Count > 0;
     }
@@ -38,7 +41,11 @@ internal sealed partial class TeclasDoPersonagem : IDisposable
 
     private void Conferir()
     {
-        if (EscolhaDeTecla.Escolhendo) return;
+        if (EscolhaDeTecla.Escolhendo)
+        {
+            _esquecer = true;
+            return;
+        }
         var juntas = (Embaixo(0x11) ? Ctrl : 0) + (Embaixo(0x10) ? Shift : 0) + (Embaixo(0x12) ? Alt : 0);
         foreach (var t in _teclas)
         {
@@ -46,8 +53,9 @@ internal sealed partial class TeclasDoPersonagem : IDisposable
             var estado = GetAsyncKeyState(t & 0xFF);
             var agora = (estado < 0 || (estado & 1) != 0) && (t & ~0xFF) == juntas;
             if (!agora) _embaixo.Remove(t);
-            else if (_embaixo.Add(t)) _apertou?.Invoke(t);
+            else if (_embaixo.Add(t) && !_esquecer) _apertou?.Invoke(t);
         }
+        _esquecer = false;
     }
 
     public void Dispose() => _tempo.Stop();

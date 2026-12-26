@@ -21,6 +21,18 @@ internal sealed class Bancada(Contexto contexto, Oficina oficina, FrameworkEleme
     public Miniaturas Miniaturas { get; } = new(oficina);
     /// <summary>As imagens novas entram no tamanho e no lugar das que o personagem já tem.</summary>
     public bool Encaixar { get; init; }
+    private int _importando;
+    private bool _fechada;
+    private Action? _depois;
+
+    /// <summary>A tela saiu. O que ainda está sendo copiado não entra mais, e <paramref name="depois"/> espera por isso.</summary>
+    public void Fechar(Action depois)
+    {
+        _fechada = true;
+        if (_importando == 0) depois();
+        else _depois = depois;
+    }
+
     public Window Janela => Window.GetWindow(tela)!;
 
     /// <summary>Mostra em uma janela o que não deu certo.</summary>
@@ -50,6 +62,7 @@ internal sealed class Bancada(Contexto contexto, Oficina oficina, FrameworkEleme
         if (Oficina.Atual is not { } p) return [];
         var lista = arquivos.ToList();
         Mouse.OverrideCursor = Cursors.AppStarting;
+        _importando++;
         (ImmutableArray<ImagemPng> Novas, IReadOnlyList<Recusada> Recusadas) r;
         try
         {
@@ -58,7 +71,9 @@ internal sealed class Bancada(Contexto contexto, Oficina oficina, FrameworkEleme
         finally
         {
             Mouse.OverrideCursor = null;
+            if (--_importando == 0) _depois?.Invoke();
         }
+        if (_fechada) return [];
         // Enquanto isso a pessoa pode ter aberto outro personagem.
         if (Oficina.Atual?.Id != p.Id) return [];
         if (r.Novas.Length > 0)
@@ -77,7 +92,7 @@ internal sealed class Bancada(Contexto contexto, Oficina oficina, FrameworkEleme
     }
 
     /// <summary>Importa e já monta a animação: uma imagem fica parada, várias viram sequência.</summary>
-    public Task ImportarAnimacao(string nome, IEnumerable<string> arquivos, Func<Personagem, string, Personagem> usar) => Importar(arquivos, (p, novas) =>
+    public Task ImportarAnimacao(string nome, IEnumerable<string> arquivos, Func<Personagem, string, Personagem> usar) => Importar(arquivos.Order(OrdemDosArquivos.Unica), (p, novas) =>
     {
         var a = new Animacao { Id = Personagem.NovoId(), Nome = NomeLivre(nome, p.Animacoes.Select(x => x.Nome)), Imagens = [.. novas.Select(i => i.Id)] };
         return usar(p with { Imagens = p.Imagens.AddRange(novas), Animacoes = p.Animacoes.Add(a) }, a.Id);

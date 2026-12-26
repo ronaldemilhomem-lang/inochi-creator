@@ -179,7 +179,11 @@ internal sealed class TelaPngTube : UserControl, ITela
         if (Keyboard.Modifiers is not (ModifierKeys.Control or (ModifierKeys.Control | ModifierKeys.Shift)) || Keyboard.FocusedElement is TextBox { CanUndo: true }) return;
         if (e.Key == Key.Y || (e.Key == Key.Z && Keyboard.Modifiers != ModifierKeys.Control)) _oficina.Refazer();
         else if (e.Key == Key.Z) _oficina.Desfazer();
-        else if (e.Key == Key.S) _oficina.SalvarJa();
+        else if (e.Key == Key.S)
+        {
+            Campos.AcabarDeDigitar();
+            _oficina.SalvarJa();
+        }
         else return;
         e.Handled = true;
     }

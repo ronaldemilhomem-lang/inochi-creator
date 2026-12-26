@@ -13,7 +13,7 @@ public sealed class Oficina : IDestino, IDisposable
     private static readonly TimeSpan Espera = TimeSpan.FromSeconds(1);
 
     private readonly List<Personagem> _antes = [], _depois = [];
-    private readonly Lock _trava = new(), _disco = new();
+    private readonly Lock _trava = new(), _disco = new(), _mostrando = new();
     private bool _falhouAoSalvar;
     private OpcoesDoPersonagem _opcoes = new();
     private OpcoesDeDesenho? _desenho;
@@ -311,13 +311,17 @@ public sealed class Oficina : IDestino, IDisposable
             Modulo.Perfil = Perfil;
             var experiencia = _experiencia;
             Carga = Modulo.Carregar(p is null ? null : ComExperiencia(p, experiencia), p is null ? "" : Estante.PastaDasImagens(p.Id));
-            if (Testando is { } id) Modulo.Segurar(id); // a posição dela pode ter mudado
-            if (experiencia is { } x && !ReferenceEquals(x, _comecada))
+            lock (_mostrando)
             {
-                _comecada = x;
-                Modulo.Segurar(null);
-                if (x.DuracaoMs == 0) Modulo.Segurar(IdDaExperiencia);
-                else Modulo.Ativar(IdDaExperiencia);
+                if (Testando is { } id) Modulo.Segurar(id); // ela pode ter acabado de entrar no personagem
+                // Quem parou de ver enquanto as imagens eram lidas não quer que ela comece agora.
+                if (experiencia is { } x && ReferenceEquals(x, _experiencia) && !ReferenceEquals(x, _comecada))
+                {
+                    _comecada = x;
+                    Modulo.Segurar(null);
+                    if (x.DuracaoMs == 0) Modulo.Segurar(IdDaExperiencia);
+                    else Modulo.Ativar(IdDaExperiencia);
+                }
             }
             if (Carga.Falhas > 0) Aviso = $"{(Carga.Falhas == 1 ? "Uma imagem não abriu" : $"{Carga.Falhas} imagens não abriram")}. {Carga.Problema}";
         }
@@ -333,9 +337,12 @@ public sealed class Oficina : IDestino, IDisposable
     /// <summary>Mostra a expressão enquanto a pessoa fala, simula ou edita; nulo volta ao normal.</summary>
     public void Testar(string? idDaExpressao)
     {
-        _experiencia = null;
-        Testando = idDaExpressao;
-        Modulo.Segurar(idDaExpressao);
+        lock (_mostrando)
+        {
+            _experiencia = null;
+            Testando = idDaExpressao;
+            Modulo.Segurar(idDaExpressao);
+        }
     }
 
     // --- Ver uma animação sozinha ---
@@ -351,17 +358,23 @@ public sealed class Oficina : IDestino, IDisposable
     /// <param name="duracaoMs">Zero fica até <see cref="PararExperiencia"/>; com um tempo, dá para ver a entrada e a saída.</param>
     public void Experimentar(string animacao, string camada, float duracaoMs = 0)
     {
-        Testando = null;
-        _experiencia = new(animacao, camada, duracaoMs);
+        lock (_mostrando)
+        {
+            Testando = null;
+            _experiencia = new(animacao, camada, duracaoMs);
+        }
         Carregar();
     }
 
     public void PararExperiencia()
     {
-        if (_experiencia is null) return;
-        _experiencia = null;
-        Modulo.Segurar(null);
-        Modulo.Cancelar(IdDaExperiencia);
+        lock (_mostrando)
+        {
+            if (_experiencia is null) return;
+            _experiencia = null;
+            Modulo.Segurar(null);
+            Modulo.Cancelar(IdDaExperiencia);
+        }
     }
 
     /// <summary>A animação que <see cref="Experimentar"/> está mostrando.</summary>

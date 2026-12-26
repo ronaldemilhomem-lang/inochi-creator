@@ -156,6 +156,7 @@ struct Montagem {
 
     void expressao(const Json& j) {
         Expressao e;
+        e.id = j["id"].texto();
         e.prioridade = j["prioridade"].inteiro(0, -1000, 1000);
         e.duracao_ms = j["duracao"].numero(3000, 0, 3'600'000);
         e.entrada_ms = j["entradaMs"].numero(150, 0, 10'000);
@@ -241,6 +242,7 @@ std::shared_ptr<const Cena> Cena::ler(std::string_view json) {
     if (!lido) return nullptr;
     const Json& j = *lido;
     Montagem m;
+    m.c.id = j["id"].texto();
     m.c.largura = j["largura"].inteiro(0, 0, 8192);
     m.c.altura = j["altura"].inteiro(0, 0, 8192);
     if (m.c.largura == 0 || m.c.altura == 0) return nullptr;
