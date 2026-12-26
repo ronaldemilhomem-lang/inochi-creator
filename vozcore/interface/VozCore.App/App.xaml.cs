@@ -372,7 +372,12 @@ public partial class Aplicativo : Application
             if (!estudio.Modulo.Andamentos()[r.Id].DoBotao) throw new InvalidOperationException("O botão não trocou a reação.");
             estudio.Apertar(0x72 + 256);
             await Task.Delay(500);
-            if (estudio.Modulo.Andamentos() is var trocadas && (trocadas[r.Id].Valendo || !trocadas[animacao].DoBotao)) throw new InvalidOperationException("A tecla não trocou a reação.");
+            // A personalizada se soma à reação do botão; outra reação toma o lugar dela.
+            if (estudio.Modulo.Andamentos() is var somadas && !(somadas[r.Id].Valendo && somadas[animacao].Valendo)) throw new InvalidOperationException("A tecla não somou a animação à reação.");
+            var outra = estudio.Atual!.Expressoes.First(e => e.Nome == "Alegria").Id;
+            estudio.Acionar(outra);
+            await Task.Delay(500);
+            if (estudio.Modulo.Andamentos() is var trocadas && (trocadas[r.Id].Valendo || !trocadas[outra].DoBotao)) throw new InvalidOperationException("O botão não trocou uma reação pela outra.");
             estudio.Apertar(0x72 + 256);
             await Task.Delay(500);
             if (estudio.Modulo.Andamentos()[animacao].Valendo) throw new InvalidOperationException("A tecla não voltou ao normal.");

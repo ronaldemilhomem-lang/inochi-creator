@@ -4,6 +4,50 @@ namespace VozCore.PngTube;
 
 public enum PosicaoDosOlhos { Abertos, Semi, Fechados }
 
+/// <summary>O que some enquanto a piscada aparece.</summary>
+/// <param name="Fala">A camada da fala; nula se a piscada já é dela.</param>
+/// <param name="Corpo">A do corpo separado, se a piscada traz o personagem inteiro.</param>
+/// <param name="Cobre">Se os olhos abertos também tapariam a boca.</param>
+public sealed record Vez(string? Fala, string? Corpo, bool Cobre);
+
+/// <summary>A piscada entra no lugar da fala, e não por cima dela.</summary>
+public static class Revezamento
+{
+    /// <summary>A partir de quanto do personagem uma imagem é ele inteiro.</summary>
+    private const float Inteiro = 0.5f;
+
+    /// <param name="parte">O tamanho da parte de uma imagem que aparece; nulo se não dá para saber.</param>
+    /// <returns>Nulo se a camada não pisca, ou se a pessoa quer as duas juntas.</returns>
+    public static Vez? De(Personagem p, Camada c, Func<ImagemPng, (float W, float H)?> parte)
+    {
+        if (c.Piscada is null || c.PiscadaEFala == PiscadaEFala.Juntas || p.EDeReacao(c.Id)) return null;
+        var boca = MontagemDaBoca.CamadaDaBoca(p);
+        var corpo = Corpo.CamadaDe(p);
+        if (corpo?.Id == c.Id || corpo?.Id == boca.Id) corpo = null;
+        var doCorpo = corpo is null ? 0 : Area(p, corpo, corpo.Silencio, parte);
+        var tudo = Math.Max(DaFala(p, boca, parte), doCorpo);
+        return new(c.Id == boca.Id ? null : boca.Id,
+            doCorpo > 0 && Area(p, c, c.Piscada, parte) >= Inteiro * doCorpo ? corpo!.Id : null,
+            c.Id != boca.Id && tudo > 0 && Area(p, c, c.Silencio, parte) >= Inteiro * tudo);
+    }
+
+    /// <summary>Se a imagem da piscada é bem menor que a da fala: deve ter só os olhos.</summary>
+    public static bool SoOsOlhos(Personagem p, Camada c, Func<ImagemPng, (float W, float H)?> parte) =>
+        MontagemDaBoca.CamadaDaBoca(p) is var boca && boca.Id != c.Id && Area(p, c, c.Piscada, parte) is > 0 and var a && a < 0.25f * DaFala(p, boca, parte);
+
+    internal static float DaFala(Personagem p, Camada boca, Func<ImagemPng, (float W, float H)?> parte) =>
+        new[] { boca.Silencio, boca.Fala }.Concat(boca.Boca.Values).Select(a => Area(p, boca, a, parte)).FirstOrDefault(a => a > 0);
+
+    /// <summary>A maior das primeiras imagens da animação, em pontos da tela do personagem.</summary>
+    internal static float Area(Personagem p, Camada c, string? animacao, Func<ImagemPng, (float W, float H)?> parte)
+    {
+        var escala = c.Escala;
+        for (var pai = p.Camadas.Achar(c.Pai); pai is not null; pai = p.Camadas.Achar(pai.Pai)) escala *= pai.Escala;
+        return p.Animacoes.Achar(animacao)?.Imagens.Distinct().Take(5).Select(i => p.Imagens.Achar(i)).OfType<ImagemPng>()
+            .Select(i => parte(i) is var (w, h) ? w * h * i.Escala * i.Escala * escala * escala : 0).DefaultIfEmpty(0).Max() ?? 0;
+    }
+}
+
 /// <summary>
 /// Os olhos em uma camada só deles, por cima do personagem: piscam enquanto a boca fala. A
 /// piscada é uma animação comum, que a pessoa pode encher de imagens.
@@ -37,8 +81,9 @@ public static class Olhos
             if (imagem is null) return p;
             var corpo = p.Camadas.FirstOrDefault(x => x.Pai is null && !p.EDeReacao(x.Id)) ?? p.Camadas[0];
             c = new Camada { Id = Personagem.NovoId(), Nome = "Olhos", Tipo = TipoDeCamada.Olhos, Pai = corpo.Id };
-            // Logo acima do que já existe, e abaixo do que só aparece em reações.
-            var lugar = p.Camadas.Select((x, i) => (x, i)).Where(x => !p.EDeReacao(x.x.Id)).Select(x => x.i + 1).DefaultIfEmpty(p.Camadas.Length).Max();
+            // Logo acima do rosto: o cabelo, o chapéu e as outras partes continuam na frente.
+            var rosto = new[] { corpo.Id, MontagemDaBoca.CamadaDaBoca(p).Id };
+            var lugar = p.Camadas.Select((x, i) => (x, i)).Where(x => rosto.Contains(x.x.Id)).Max(x => x.i) + 1;
             p = (p with { Camadas = p.Camadas.Insert(lugar, c) }).EsconderNasInteiras(p, c.Id);
         }
         var id = c.Id;

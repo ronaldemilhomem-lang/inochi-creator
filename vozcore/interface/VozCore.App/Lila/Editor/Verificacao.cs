@@ -15,7 +15,8 @@ internal sealed partial class EditorDaLila
             p = p.Encaixar(novas, out var prontas);
             p = p with { Imagens = p.Imagens.AddRange(prontas) };
             foreach (var (onde, i) in new[] { (PosicaoDosOlhos.Semi, 1), (PosicaoDosOlhos.Fechados, 2) }) p = Olhos.Por(p, onde, prontas[i].Id);
-            p = Partes.Criar(p, "Chapéu", TipoDeCamada.Acessorios, [prontas[3].Id], out _);
+            p = Partes.Criar(p, "Chapéu", TipoDeCamada.Acessorios, [prontas[3].Id], out var parte);
+            p = Partes.Ativar(p, parte, ModoDaParte.MudaAtivada);
             p = Aparicoes.Criar(p, "Aceno", [.. prontas.Select(i => i.Id)], true, out animacao);
             p = Aparicoes.Criar(p, "Alegria", [prontas[0].Id], false, out var alegria);
             var (a, b) = (animacao, alegria);

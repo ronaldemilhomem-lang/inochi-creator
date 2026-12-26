@@ -1,6 +1,6 @@
 # Relatório para a versão 1.0
 
-**A 1.0 ainda não pode ser publicada.** Falta um critério obrigatório: o teste em um notebook comum, com microfone e placa de vídeo de verdade, começou mas não terminou. A versão para continuar o teste é a 0.13.0 Beta.
+**A 1.0 ainda não pode ser publicada.** Falta um critério obrigatório: o teste em um notebook comum, com microfone e placa de vídeo de verdade, começou mas não terminou. A versão para continuar o teste é a 0.15.2 Beta.
 
 ## Critérios
 
@@ -100,6 +100,64 @@ A base foi a 0.11.1. O microfone, o reconhecimento, os perfis, o plugin do OBS e
 - Um personagem salvo na 0.12.0 não abre em versões anteriores. A cópia do original fica guardada.
 - Movimentos, cor por cima, exportar e trazer de arquivo continuam só no editor avançado.
 - Seguem de antes: consumo em notebook com microfone ligado, 10 minutos gravados no OBS, tirar e recolocar o microfone, e transmissão de horas.
+
+## A expressão no lugar do personagem (0.15.2)
+
+Depois da 0.15.1, Ruty relatou que algumas expressões ainda apareciam por cima da imagem que estava na tela, o que se nota quando os PNGs têm tamanhos diferentes. Toda expressão nova nascia "Por cima do personagem" e entrava dissolvendo.
+
+| O que mudou | Como foi conferido |
+|---|---|
+| Expressões e reações por voz novas entram no lugar do personagem. Tudo o que é dele some, também partes criadas depois | Teste automático que olha as imagens na tela |
+| A troca é na hora, sem misturar as duas imagens | Teste automático |
+| Duas expressões assim não aparecem juntas | Teste automático |
+| Um PNG de outro tamanho entra na altura do personagem e no mesmo chão. O tamanho e a posição podem ser ajustados | Teste automático; na janela, no Wine |
+| Expressões de antes são acertadas ao abrir. As que têm menos de um quinto da área da imagem da fala, como uma gota, ficam por cima | Teste automático |
+
+Animações personalizadas continuam por cima, porque servem para acenos, efeitos e objetos. O lugar pode ser trocado em cada uma. Os PNGs de Ruty não foram vistos.
+
+## A piscada no lugar da fala (0.15.1)
+
+Depois da 0.15.0, Ruty relatou que a piscada continuava por cima da fala. O personagem de Ruty não foi visto, então a causa exata no caso dele não está confirmada. Estes casos ainda mostravam as duas e foram corrigidos:
+
+| Caso | Agora |
+|---|---|
+| A imagem da piscada tinha menos da metade da área do personagem | A fala some sempre. "Por cima da fala" é uma escolha da pessoa |
+| Corpo em uma camada separada, e piscada do personagem inteiro | O corpo some junto |
+| Piscada com mistura na entrada ou na saída | Troca de uma vez |
+| Uma expressão que só trocava a boca | Dá a vez à piscada |
+| Olhos abertos do personagem inteiro, com a pessoa calada | Também entram no lugar da fala |
+
+Conferido nos testes automáticos do desenho, que olham as imagens na tela a cada 10 ms. Um personagem com olhos separados e sem a escolha feita perde a boca por um instante na piscada, até a pessoa escolher "Por cima da fala".
+
+## Fala e piscada, partes e personalizadas (0.15.0)
+
+Ruty relatou três problemas por voz e pediu um teste de todas as ferramentas.
+
+| O que mudou | Como foi conferido |
+|---|---|
+| A piscada tapava a fala quando o PNG era o personagem inteiro. Agora as duas se revezam, e falar interrompe a piscada na hora | Testes automáticos do desenho; na janela, no Wine, com fala simulada |
+| Olhos criados depois de um chapéu ou cabelo ficavam na frente dele | Pela leitura do código e nos testes das camadas |
+| Cada parte adicional tem ativação por tecla, palavra-chave e botão na própria página | Testes automáticos; na janela, com a tecla |
+| Animações personalizadas novas repetem até desligar, com entrada e saída perto do topo da página | Testes automáticos; na janela |
+| Dizer de novo a palavra de uma animação que fica ligada a desliga | Testes automáticos |
+| Uma parte e uma personalizada ficam ativas junto com a expressão do botão | Testes automáticos; na janela |
+| O programa não percebia a pausa em volta da palavra gravada, depois de se adaptar à voz da pessoa. Agora também olha a queda do volume | Medido abaixo |
+| Um clique antes da palavra recusava a gravação como saturada | Teste automático |
+| Uma amostra separada, fora do treino, contava como gravada | Teste automático |
+| Copiar uma expressão no editor avançado copiava também a tecla | Pela leitura do código |
+
+**Palavras gravadas, "só quando dita sozinha", certeza de 50%:** a regra foi escolhida com os livros lidos e o LapsMail, e medida uma vez em 19 pessoas do CETUC que nunca tinham sido usadas.
+
+| Medida | Antes | Agora |
+|---|---|---|
+| Certas, com até 5 amostras da pessoa (453 repetições) | 40,0% | 58,7% |
+| Trocadas por outra palavra | 0 | 0 |
+| Outras palavras aceitas por engano | 0,1% | 0,2% |
+| Disparos errados em 1,47 h de fala | 0 | 0 |
+
+São palavras recortadas de frases lidas, e não ditas de propósito em um microfone: o resultado em uso pode ser diferente. De uma pessoa para outra, varia de cerca de 1 a quase 8 em cada 10. Duas mudanças na adaptação à voz foram testadas e recusadas, porque melhoravam as vozes de ajuste e pioravam as de prova.
+
+**Falta:** um microfone de verdade, e as teclas com o jogo ou o OBS na frente no Windows.
 
 ## Trocar a reação com um botão ou uma tecla (0.14.0)
 

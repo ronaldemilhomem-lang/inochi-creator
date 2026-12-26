@@ -102,6 +102,10 @@ struct Camada {
     int piscada_vezes = 1;                   // seguidas, a cada piscada
     float piscada_ms = 0;                    // quanto dura uma; 0 usa o tempo das imagens
     Quando piscada_quando = Quando::sempre;
+    // A camada da fala: enquanto a piscada aparece, ela some, e volta quando a pessoa fala.
+    int reveza = -1;
+    int reveza_corpo = -1; // a do corpo separado, quando a piscada traz o personagem inteiro
+    bool cobre_a_fala = false; // a imagem de olhos abertos também tapa a boca, e some enquanto a pessoa fala
     std::array<int, visemas> boca;
     bool tem_boca = false;
     std::vector<Movimento> movimentos;

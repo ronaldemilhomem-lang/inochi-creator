@@ -9,7 +9,7 @@ internal static class Cena
     /// <param name="numeroDaPalavra">O número que <see cref="ModuloVisual"/> dá a cada texto.</param>
     /// <param name="perfil">O perfil de voz em uso; nulo não confere.</param>
     /// <param name="comandos">Quais comandos entraram, na ordem do módulo.</param>
-    public static byte[] Montar(Personagem p, string pastaDasImagens, Func<string, uint> numeroDaPalavra, out List<string> comandos, string? perfil = null)
+    public static byte[] Montar(Personagem p, string pastaDasImagens, Func<string, uint> numeroDaPalavra, out List<string> comandos, string? perfil = null, Func<ImagemPng, (float W, float H)?>? parteQueAparece = null)
     {
         var imagens = Posicoes(p.Imagens);
         var animacoes = Posicoes(p.Animacoes);
@@ -86,17 +86,25 @@ internal static class Cena
             j.WriteNumber("vinculo", Onde(camadas, c.Vinculo));
             j.WriteNumber("vinculoForca", c.ForcaDoVinculo);
             j.WriteNumber("vinculoAtraso", c.AtrasoDoVinculoMs);
-            j.WriteNumber("silencio", Onde(animacoes, c.Silencio));
-            j.WriteNumber("fala", Onde(animacoes, c.Fala));
-            j.WriteNumber("piscada", Onde(animacoes, c.Piscada));
-            j.WriteNumber("piscadaFalando", Onde(animacoes, c.PiscadaFalando));
+            // A que espera a ativação só mostra o que a expressão dela mandar.
+            var espera = c.SoQuandoAtivar;
+            j.WriteNumber("silencio", espera ? -1 : Onde(animacoes, c.Silencio));
+            j.WriteNumber("fala", espera ? -1 : Onde(animacoes, c.Fala));
+            j.WriteNumber("piscada", espera ? -1 : Onde(animacoes, c.Piscada));
+            j.WriteNumber("piscadaFalando", espera ? -1 : Onde(animacoes, c.PiscadaFalando));
+            if (!espera && Revezamento.De(p, c, parteQueAparece ?? (i => (i.Largura, i.Altura))) is { } vez)
+            {
+                j.WriteNumber("reveza", Onde(camadas, vez.Fala));
+                j.WriteNumber("revezaCorpo", Onde(camadas, vez.Corpo));
+                j.WriteBoolean("cobreAFala", vez.Cobre);
+            }
             j.WriteNumber("piscadaDe", c.PiscadaDeMs);
             j.WriteNumber("piscadaAte", c.PiscadaAteMs);
             j.WriteBoolean("piscadaSozinha", c.PiscadaLigada);
             j.WriteNumber("piscadaVezes", c.PiscadaVezes);
             j.WriteNumber("piscadaMs", c.PiscadaDuracaoMs);
             j.WriteNumber("piscadaQuando", (int)c.PiscadaQuando);
-            if (c.Boca.Count > 0) Lista(j, "boca", Enum.GetValues<Visema>().Select(v => Onde(animacoes, c.Boca.GetValueOrDefault(v))));
+            if (!espera && c.Boca.Count > 0) Lista(j, "boca", Enum.GetValues<Visema>().Select(v => Onde(animacoes, c.Boca.GetValueOrDefault(v))));
             j.WriteStartArray("movimentos");
             foreach (var m in c.Movimentos) Movimento(j, m);
             j.WriteEndArray();
@@ -121,7 +129,7 @@ internal static class Cena
             j.WriteNumber("entrada", (int)e.Entrada);
             j.WriteNumber("saida", (int)e.Saida);
             j.WriteStartArray("trocas");
-            foreach (var t in e.Trocas)
+            foreach (var t in Aparicoes.Trocas(p, e))
             {
                 j.WriteStartObject();
                 j.WriteNumber("camada", camadas[t.Camada]);

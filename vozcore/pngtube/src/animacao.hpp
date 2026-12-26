@@ -75,6 +75,7 @@ private:
         float piscando_ms = 0;
         int piscadas = 0;        // quantas faltam depois desta
         bool pisca_de_novo = false;
+        bool deu_a_vez = false;  // a piscada parou no meio porque a pessoa falou
         int dona = -1;
         Efeito efeito = Efeito::nenhum;
         float efeito_ms = 0, efeito_dura_ms = 0;
@@ -86,8 +87,11 @@ private:
     };
 
     int escolher(std::size_t i, const vp_voz& voz);
+    bool some(std::size_t i, bool fala) const;
+    bool ha_fala(const vp_voz& voz) const;
     void olhar_as_piscadas(const vp_voz& voz, float dt);
-    void comecar_a_piscar(std::size_t i, bool falando);
+    int piscada_de(const Camada& c, bool falando, bool fala) const;
+    void comecar_a_piscar(std::size_t i, int piscada);
     float duracao_da_piscada(const Camada& c, int piscada) const;
     struct Modo_de_tocar {
         float transicao_ms = 0;

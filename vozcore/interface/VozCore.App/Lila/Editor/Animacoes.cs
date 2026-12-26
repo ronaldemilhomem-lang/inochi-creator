@@ -249,7 +249,9 @@ internal sealed partial class EditorDaLila
         string? Qual(Personagem p) => (p.Camadas.Achar(_camadaQuePisca) ?? Olhos.CamadaDe(p) ?? p.Camadas.FirstOrDefault(x => x.Piscada is not null) ?? MontagemDaBoca.CamadaDaBoca(p)).Id;
         Camada C(Personagem p) => p.Camadas.Achar(Qual(p))!;
         Personagem Com(Personagem p, Func<Camada, Camada> f) => p with { Camadas = p.Camadas.Trocar(Qual(p)!, f) };
-        return Fazer("Piscadas", "Com os olhos em uma camada separada, a piscada não para a boca.", c =>
+        bool Revezam(Personagem p) => C(p) is { Piscada: not null, PiscadaEFala: not PiscadaEFala.Juntas } x && x.Id != MontagemDaBoca.CamadaDaBoca(p).Id;
+        bool SoOsOlhos(Personagem p) => Revezamento.SoOsOlhos(p, C(p), i => ModuloVisual.ParteQueAparece(Oficina.Estante.CaminhoDe(p.Id, i)));
+        return Fazer("Piscadas", "A piscada entra no lugar da imagem da fala. A fala volta quando a piscada acaba ou assim que você falar.", c =>
         {
             if (P.EmCamadas) c.Escolha("O que pisca", p => p.Camadas.Where(x => !p.EDeReacao(x.Id)).Select(x => new Opcao(x.Id, x.Nome + (x.Piscada is null ? "" : ", pisca"))), Qual, (p, v) =>
             {
@@ -263,7 +265,7 @@ internal sealed partial class EditorDaLila
             var camada = C(P);
             if (camada.Piscada is not { } a)
             {
-                c.Nota(Olhos.CamadaDe(P) is null ? "Ainda não há imagem de olhos fechados. O melhor é ter os olhos separados." : "Falta a imagem dos olhos fechados.")
+                c.Nota(Olhos.CamadaDe(P) is null ? "Ainda não há imagem de olhos fechados." : "Falta a imagem dos olhos fechados.")
                     .Por(new WrapPanel
                     {
                         Children =
@@ -285,12 +287,19 @@ internal sealed partial class EditorDaLila
                     Pequeno("Criar comando de voz", "Piscar quando você disser uma palavra", () => CriarComando(new Comando { Nome = "Piscar", Acao = AcaoDoComando.Piscar }), Amarelo),
                 },
             });
+            if (camada.Id != MontagemDaBoca.CamadaDaBoca(P).Id)
+                c.Escolha("Com a fala", _ => [new("troca", "No lugar da fala"), new("juntas", "Por cima da fala")], p => C(p).PiscadaEFala == PiscadaEFala.Juntas ? "juntas" : "troca",
+                        (p, v) => Com(p, x => x with { PiscadaEFala = v == "juntas" ? PiscadaEFala.Juntas : PiscadaEFala.Revezam }))
+                    .Nota(!Revezam(P) ? "As duas aparecem juntas: os olhos piscam por cima, e a boca continua falando."
+                        : SoOsOlhos(P) ? "Na piscada, a imagem da fala some. A sua piscada é bem menor que a fala: se ela tem só os olhos, escolha “Por cima da fala”."
+                        : "Na piscada, a imagem da fala some e fica só a da piscada.");
             c.Titulo("Quando pisca")
                 .Chave("Piscar sozinho", p => C(p).PiscadaLigada, (p, v) => Com(p, x => x with { PiscadaLigada = v })).Dica("Desligado, só pisca à mão ou por um comando de voz.");
             if (camada.PiscadaLigada)
             {
-                c.Escolha("Em que momento", _ => [new("0", "Sempre"), new("1", "Só falando"), new("2", "Só calado")], p => ((int)C(p).PiscadaQuando).ToString(CultureInfo.InvariantCulture), (p, v) => Com(p, x => x with { PiscadaQuando = Enum.Parse<Quando>(v!) }))
-                    .Escolha("Intervalo", _ => [new("fixo", "Sempre igual"), new("sorteado", "Sorteado")], p => C(p).PiscadaDeMs == C(p).PiscadaAteMs ? "fixo" : "sorteado",
+                // Revezando, a fala sempre tem a vez.
+                if (!Revezam(P)) c.Escolha("Em que momento", _ => [new("0", "Sempre"), new("1", "Só falando"), new("2", "Só calado")], p => ((int)C(p).PiscadaQuando).ToString(CultureInfo.InvariantCulture), (p, v) => Com(p, x => x with { PiscadaQuando = Enum.Parse<Quando>(v!) }));
+                c.Escolha("Intervalo", _ => [new("fixo", "Sempre igual"), new("sorteado", "Sorteado")], p => C(p).PiscadaDeMs == C(p).PiscadaAteMs ? "fixo" : "sorteado",
                         (p, v) => Com(p, x => x with { PiscadaAteMs = v == "fixo" ? x.PiscadaDeMs : x.PiscadaAteMs > x.PiscadaDeMs ? x.PiscadaAteMs : x.PiscadaDeMs * 2 }));
                 var fixo = camada.PiscadaDeMs == camada.PiscadaAteMs;
                 c.Numero(fixo ? "A cada" : "De", 0.2, 20, "s", p => C(p).PiscadaDeMs, (p, v) => Com(p, x => x with { PiscadaDeMs = v, PiscadaAteMs = fixo ? v : Math.Max(v + 50, x.PiscadaAteMs) }), 0.001, 0.1);
@@ -302,29 +311,29 @@ internal sealed partial class EditorDaLila
             Quadros(c, a, camada.Id, "Quadros da piscada", true);
             if (camada.OlhosFechados is not null && !Olhos.Montada(P, camada)) c.Botoes(("Refazer com as imagens de Olhos", () => Oficina.Mudar(p => Olhos.Montar(p, camada.Id).Corrigido())));
             if (P.Camadas.Achar(camada.Id) is { PiscadaFalando: { } f } && f != a) Quadros(c, f, camada.Id, "Quadros da piscada durante a fala", true);
-        }, p => C(p) is var x ? $"{p.EmCamadas}{x.Id}|{x.Piscada}|{x.PiscadaFalando}|{x.PiscadaLigada}|{x.PiscadaDeMs == x.PiscadaAteMs}|{Forma(p, x.Piscada)}|{x.OlhosFechados is not null && !Olhos.Montada(p, x)}" : "");
+        }, p => C(p) is var x ? $"{p.EmCamadas}{x.Id}|{x.Piscada}|{x.PiscadaFalando}|{x.PiscadaLigada}|{x.PiscadaDeMs == x.PiscadaAteMs}|{Forma(p, x.Piscada)}|{x.OlhosFechados is not null && !Olhos.Montada(p, x)}|{x.PiscadaEFala}{Revezam(p)}{SoOsOlhos(p)}" : "");
     }
 
     // --- Expressões e animações personalizadas ---
 
     private Folha FolhaDasAparicoes(bool personalizadas) => Fazer(personalizadas ? "Animações personalizadas" : "Expressões",
-        personalizadas ? "Acenos, efeitos, objetos e o que mais você inventar. Começam por voz, tecla, tempo ou por outra animação." : "O rosto que muda por um tempo: rir, chorar, se assustar.", c =>
+        personalizadas ? "Acenos, efeitos, objetos e o que mais você inventar. Você liga com uma tecla ou palavra-chave, e ela repete até você desligar, com tempo de entrada e de saída." : "O rosto que muda por um tempo: rir, chorar, se assustar. Você liga com uma tecla ou palavra-chave.", c =>
         {
             c.Por(new WrapPanel { Margin = new(0, 0, 0, 4), Children =
             {
                 Pequeno(personalizadas ? "+ Nova animação" : "+ Nova expressão", "Escolher uma imagem, ou várias em sequência", () => { if (Bancada.EscolherImagens() is { } a) CriarAparicao(a, personalizadas); }, Menta),
             } });
-            foreach (var e in P.Expressoes.Where(e => e.Personalizada == personalizadas))
+            foreach (var e in P.Expressoes.Where(e => e.Parte is null && e.Personalizada == personalizadas))
             {
                 var a = e.Trocas.Select(t => t.Silencio ?? t.Fala).FirstOrDefault(t => t is not null);
                 var quadros = P.Animacoes.Achar(a)?.Imagens.Length ?? 0;
                 var chamada = P.Comandos.Where(x => x.Expressoes.Contains(e.Id) && x.Acao != AcaoDoComando.Cancelar && !x.Palavras.IsEmpty).Select(x => $"“{string.Join(" ", x.Palavras)}”").Take(3).ToList();
-                var detalhe = string.Join(", ", new[] { quadros > 1 ? $"{quadros} quadros" : "", Fim(e), chamada.Count > 0 ? "por voz: " + string.Join(", ", chamada) : "", e.Comecar is not null ? "com condição" : "" }.Where(x => x.Length > 0));
+                var detalhe = string.Join(", ", new[] { quadros > 1 ? $"{quadros} quadros" : "", Fim(e), chamada.Count > 0 ? "por voz: " + string.Join(", ", chamada) : "", e.Tecla > 0 ? "tecla " + TeclasDoPersonagem.Nome(e.Tecla) : "", e.Comecar is not null ? "com condição" : "" }.Where(x => x.Length > 0));
                 c.Por(Atalho("expressao:" + e.Id, e.Nome, detalhe, personalizadas ? "IconeEstrela" : "IconeRosto", Menta, Miniaturas.SemSobra(_b.Miniaturas.DaAnimacao(a))));
             }
         }, p => string.Join('\n', p.Expressoes.Select(e => $"{e.Id}{e.Nome}{e.Personalizada}{Fim(e)}{e.Comecar is null}")) + string.Join(',', p.Comandos.Select(x => string.Join(' ', x.Palavras))));
 
-    private static string Fim(Expressao e) => e.EnquantoValer && e.Comecar is not null ? "enquanto a condição valer" : e.DuracaoPelaAnimacao ? "até a animação acabar" : e.DuracaoMs > 0 ? Segundos(e.DuracaoMs) : "até encerrar";
+    private static string Fim(Expressao e) => e.EnquantoValer && e.Comecar is not null ? "enquanto a condição valer" : e.DuracaoPelaAnimacao ? "até a animação acabar" : e.DuracaoMs > 0 ? Segundos(e.DuracaoMs) : "repete até desligar";
 
     private void CriarAparicao(string[] arquivos, bool personalizada, Action<string>? depois = null)
     {
@@ -341,7 +350,7 @@ internal sealed partial class EditorDaLila
             {
                 p = Aparicoes.Criar(p with { Imagens = p.Imagens.AddRange(novas) }, Bancada.NomeLivre(novas[0].Nome, p.Expressoes.Select(e => e.Nome)), [.. novas.Select(n => n.Id)], personalizada, out var novo);
                 id = novo;
-                return p.Corrigido();
+                return Aparicoes.NaAltura(p, novo, Desenhado(p)).Corrigido();
             });
             if (id is null || _fechada) return;
             if (depois is not null) depois(id);
@@ -351,7 +360,9 @@ internal sealed partial class EditorDaLila
 
     /// <summary>A primeira imagem de uma expressão que só tinha movimento ou cor.</summary>
     internal void DarImagem(string id, string[] arquivos) => _ = _b.Importar(arquivos.Order(OrdemDosArquivos.Unica), (p, novas) =>
-        Aparicoes.ComImagem(p with { Imagens = p.Imagens.AddRange(novas) }, id, [.. novas.Select(n => n.Id)]).Corrigido());
+        Aparicoes.NaAltura(Aparicoes.ComImagem(p with { Imagens = p.Imagens.AddRange(novas) }, id, [.. novas.Select(n => n.Id)]), id, Desenhado(p)).Corrigido());
+
+    private Func<ImagemPng, (float X, float Y, float W, float H)?> Desenhado(Personagem p) => i => ModuloVisual.Desenhado(Oficina.Estante.CaminhoDe(p.Id, i));
 
     private readonly Dictionary<string, string> _trocaVista = [];
 
@@ -371,7 +382,12 @@ internal sealed partial class EditorDaLila
             {
                 Children =
                 {
-                    Pequeno("Testar", "Mostrar com a entrada, a duração e a saída de verdade", () => Tentar(() => { PararTestes(); Oficina.Modulo.Ativar(id); }), Menta),
+                    Pequeno("Testar", "Mostrar com a entrada, a duração e a saída de verdade", () => Tentar(() =>
+                    {
+                        PararTestes();
+                        if (E(P).FicaLigada) Oficina.Acionar(id); // apertar de novo desliga
+                        else Oficina.Modulo.Ativar(id);
+                    }), Menta),
                     Pequeno("Segurar na tela", "Deixar na prévia enquanto você ajusta", () => Tentar(() => Oficina.Testar(Oficina.Testando == id ? null : id))),
                     Pequeno("Duplicar", $"Duplicar {e.Nome}", () =>
                     {
@@ -385,16 +401,8 @@ internal sealed partial class EditorDaLila
             c.Texto("Nome", p => E(p).Nome, (p, v) => Com(p, x => x with { Nome = v }))
                 .Escolha("Grupo", _ => [new("0", "Expressões"), new("1", "Animações personalizadas")], p => E(p).Personalizada ? "1" : "0", (p, v) => Com(p, x => x with { Personalizada = v == "1" }));
 
-            var palavras = new PalavrasNaExpressao(_contexto, Oficina, id, () =>
-            {
-                Ouvir(false);
-                PararTestes(true);
-            });
-            c.Titulo("Palavra-chave").Nota("Diga uma destas para mostrar a expressão.").Junto(palavras, palavras.Atualizar);
-
-            var tecla = new TeclaDaReacao(e.Nome, t => { if (TeclaDaReacao.PodeUsar(Window.GetWindow(this), P, id, t)) Oficina.Mudar(p => Oficina.ComTecla(p, id, t)); }) { HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 0, 0, 6) };
-            c.Titulo("Tecla").Nota("Aperte para trocar para esta expressão, e de novo para voltar ao normal. Vale mesmo com o jogo ou o OBS na frente. O estúdio também tem um botão para ela.")
-                .Junto(tecla, () => tecla.Mostrar(E(P).Tecla)).Aviso(p => TeclaDaReacao.Aviso(p, E(p).Tecla));
+            Chamar(c, id);
+            Durar(c, id);
 
             c.Titulo("Onde aparece");
             // As palavras prontas só têm movimento e cor. Sem imagem não há o que levar de um lugar para outro.
@@ -411,7 +419,13 @@ internal sealed partial class EditorDaLila
             });
             else
             {
-                c.Escolha("Lugar", p => Aparicoes.Onde(p, E(p)).Lugar, (p, v) => v == Aparicoes.Onde(p, E(p)).Lugar ? p : Aparicoes.Mudar(p, id, v, null).Corrigido(), "Por cima do personagem", "No lugar de uma parte", "No lugar do personagem inteiro");
+                c.Escolha("Lugar", p => Aparicoes.Onde(p, E(p)).Lugar, (p, v) => v == Aparicoes.Onde(p, E(p)).Lugar ? p : Aparicoes.NaAltura(Aparicoes.Mudar(p, id, v, null), id, Desenhado(p)).Corrigido(), "Por cima do personagem", "No lugar de uma parte", "No lugar do personagem inteiro")
+                    .Nota(Aparicoes.Onde(P, e).Lugar switch
+                    {
+                        LugarDaReacao.PorCima => "O personagem continua aparecendo atrás. Bom para um coração, uma gota ou outro efeito pequeno.",
+                        LugarDaReacao.Inteiro => "Enquanto durar, o personagem some e fica só esta imagem. Se o tamanho não ficar bom, ajuste abaixo.",
+                        _ => "Só esta parte muda. As outras continuam na tela.",
+                    });
                 if (Aparicoes.Onde(P, e) is { Lugar: LugarDaReacao.Camada }) c.Escolha("Parte", p => p.Camadas.Where(x => !p.EDeReacao(x.Id)).Select(x => new Opcao(x.Id, x.Nome)), p => Aparicoes.Onde(p, E(p)).Camada, (p, v) => v == Aparicoes.Onde(p, E(p)).Camada ? p : Aparicoes.Mudar(p, id, LugarDaReacao.Camada, v).Corrigido());
             }
             if (Aparicoes.Extra(P, e) is { } extra && Vista(P)?.Camada == extra.Id)
@@ -419,6 +433,7 @@ internal sealed partial class EditorDaLila
                 Personagem Mover(Personagem p, Func<Camada, Camada> f) => p with { Camadas = p.Camadas.Trocar(extra.Id, f) };
                 Camada C(Personagem p) => p.Camadas.Achar(extra.Id) ?? extra;
                 c.Numero("Para o lado", -1000, 1000, "px", p => C(p).X, (p, v) => Mover(p, x => x with { X = v })).Numero("Para baixo", -1000, 1000, "px", p => C(p).Y, (p, v) => Mover(p, x => x with { Y = v })).Numero("Tamanho", 5, 300, "%", p => C(p).Escala, (p, v) => Mover(p, x => x with { Escala = v }), 100);
+                if (e.NoLugar == true) c.Botoes(("Deixar na altura do personagem", () => Oficina.Mudar(p => Aparicoes.NaAltura(p, id, Desenhado(p), true).Corrigido())));
             }
             else if (Vista(P) is { } t) c.Chave("A boca continua falando", p => Vista(p)?.ManterBoca ?? false, (p, v) => NaTroca(p, t.Camada, x => x with { ManterBoca = v })).Dica("Se esta parte tem as bocas, elas continuam seguindo a sua voz.");
             var livres = P.Camadas.Where(x => !P.EDeReacao(x.Id) && E(P).Trocas.All(t => t.Camada != x.Id)).ToList();
@@ -444,19 +459,41 @@ internal sealed partial class EditorDaLila
             Condicionar(c, "comecar:" + id, p => E(p).Comecar, (p, v) => Com(p, x => x with { Comecar = v, EnquantoValer = v is not null && x.EnquantoValer }));
             if (e.Comecar is not null) c.Numero("Descanso", 0, 60, "s", p => E(p).IntervaloMs, (p, v) => Com(p, x => x with { IntervaloMs = v }), 0.001, 0.1).Dica("O menor tempo entre um começo e outro.");
 
-            c.Titulo("Quando termina").Escolha("Fica", _ => [new("tempo", "Um tempo certo"), new("animacao", "Até a animação acabar"), new("nunca", "Até alguém encerrar"), .. e.Comecar is null ? Array.Empty<Opcao>() : [new Opcao("vale", "Enquanto a condição valer")]],
-                p => E(p) is var x && x.EnquantoValer && x.Comecar is not null ? "vale" : x.DuracaoPelaAnimacao ? "animacao" : x.DuracaoMs > 0 ? "tempo" : "nunca",
-                (p, v) => Com(p, x => x with { EnquantoValer = v == "vale", DuracaoPelaAnimacao = v == "animacao", DuracaoMs = v == "tempo" ? x.DuracaoMs > 0 ? x.DuracaoMs : 3000 : v == "animacao" ? x.DuracaoMs : 0 }));
-            if (e is { EnquantoValer: false, DuracaoPelaAnimacao: false, DuracaoMs: > 0 }) c.Numero("Duração", 0.1, 30, "s", p => E(p).DuracaoMs, (p, v) => Com(p, x => x with { DuracaoMs = Math.Max(50, v) }), 0.001, 0.1);
-            c.Nota("Também pode terminar antes, se isto acontecer:");
+            c.Titulo("Terminar antes").Nota("Também pode terminar antes do tempo, se isto acontecer:");
             Condicionar(c, "terminar:" + id, p => E(p).Terminar, (p, v) => Com(p, x => x with { Terminar = v }));
 
             c.Titulo("Se já estiver na tela").Escolha("Chamar de novo", p => E(p).SeJa, (p, v) => Com(p, x => x with { SeJa = v }), Nomes.SeJa)
                 .Numero("Prioridade", -10, 10, "", p => E(p).Prioridade, (p, v) => Com(p, x => x with { Prioridade = (int)Math.Clamp(v, -100, 100) })).Dica("Quando duas usam o mesmo lugar, vale a maior. No empate, a mais nova.");
-            c.Titulo("Entrada e saída");
-            Efeitos(c, id, true);
-            Efeitos(c, id, false);
         }, p => E(p) is var x ? $"{string.Join(',', x.Trocas.Select(t => $"{t.Camada}{t.Silencio}{t.Fala}"))}|{Aparicoes.Onde(p, x)}|{Vista(p)?.Camada}|{Forma(p, Vista(p)?.Silencio ?? Vista(p)?.Fala)}|{Desenho(x.Comecar)}|{Desenho(x.Terminar)}|{x.DuracaoMs > 0}{x.DuracaoPelaAnimacao}{x.EnquantoValer}|{x.Entrada != Efeito.Nenhum}{x.Saida != Efeito.Nenhum}|{string.Join(',', p.Camadas.Select(k => k.Nome))}" : "");
+    }
+
+    /// <summary>A palavra-chave e a tecla que ligam a expressão, ou a parte adicional que ela ativa.</summary>
+    private void Chamar(Campos<Personagem> c, string id)
+    {
+        Expressao E(Personagem p) => p.Expressoes.Achar(id) ?? new();
+        var parte = E(P).Parte is not null;
+        var palavras = new PalavrasNaExpressao(_contexto, Oficina, id, () =>
+        {
+            Ouvir(false);
+            PararTestes(true);
+        });
+        c.Titulo("Palavra-chave").Nota(E(P).FicaLigada ? "Diga uma destas para ligar, e diga de novo para desligar." : $"Diga uma destas para mostrar {(parte ? "a parte" : "a expressão")}.").Junto(palavras, palavras.Atualizar);
+        var tecla = new TeclaDaReacao(E(P).Nome, t => { if (TeclaDaReacao.PodeUsar(Window.GetWindow(this), P, id, t)) Oficina.Mudar(p => Oficina.ComTecla(p, id, t)); }) { HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 0, 0, 6) };
+        c.Titulo("Tecla").Nota("Aperte para ligar, e de novo para voltar ao normal. Vale mesmo com o jogo ou o OBS na frente. O estúdio também tem um botão.")
+            .Junto(tecla, () => tecla.Mostrar(E(P).Tecla)).Aviso(p => TeclaDaReacao.Aviso(p, E(p).Tecla));
+    }
+
+    /// <summary>Quanto tempo fica na tela, e como entra e sai.</summary>
+    private void Durar(Campos<Personagem> c, string id)
+    {
+        Expressao E(Personagem p) => p.Expressoes.Achar(id) ?? new();
+        var e = E(P);
+        c.Titulo("Duração, entrada e saída").Escolha("Fica", _ => [new("nunca", "Repetindo, até eu desligar"), new("tempo", "Um tempo certo"), new("animacao", "Até a animação acabar"), .. e.Comecar is null ? Array.Empty<Opcao>() : [new Opcao("vale", "Enquanto a condição valer")]],
+            p => E(p) is var x && x.EnquantoValer && x.Comecar is not null ? "vale" : x.DuracaoPelaAnimacao ? "animacao" : x.DuracaoMs > 0 ? "tempo" : "nunca",
+            (p, v) => Aparicoes.ComFim(p, id, x => x with { EnquantoValer = v == "vale", DuracaoPelaAnimacao = v == "animacao", DuracaoMs = v == "tempo" ? x.DuracaoMs > 0 ? x.DuracaoMs : 3000 : v == "animacao" ? x.DuracaoMs : 0 }));
+        if (e is { EnquantoValer: false, DuracaoPelaAnimacao: false, DuracaoMs: > 0 }) c.Numero("Duração", 0.1, 30, "s", p => E(p).DuracaoMs, (p, v) => p with { Expressoes = p.Expressoes.Trocar(id, x => x with { DuracaoMs = Math.Max(50, v) }) }, 0.001, 0.1);
+        Efeitos(c, id, true);
+        Efeitos(c, id, false);
     }
 
     private static void Efeitos(Campos<Personagem> c, string id, bool entrada)

@@ -48,7 +48,7 @@ public sealed record OpcoesDaReacao
     public ImmutableArray<QuadroDaReacao> Quadros { get; init; } = [];
     public float PorSegundo { get; init; } = 8;
     public Repeticao Repeticao { get; init; }
-    // Só por cima do personagem: a posição, em pontos da tela dele, e o tamanho.
+    // Só na camada da reação: a posição, em pontos da tela dele, e o tamanho.
     public float X { get; init; }
     public float Y { get; init; }
     public float Escala { get; init; } = 1;
@@ -71,7 +71,7 @@ public static class Reacoes
     public static ReacaoRapida? Adotar(Personagem p, Comando c)
     {
         if (c.Gatilho != Gatilho.Palavra || c.Acao != AcaoDoComando.Ativar || c.Palavras.IsEmpty || c.Palavras.Length > 2 || c.Expressoes.Length != 1) return null;
-        if (p.Expressoes.Achar(c.Expressoes[0]) is not { } e || p.ReacoesRapidas.Any(r => r.Id == e.Id)) return null;
+        if (p.Expressoes.Achar(c.Expressoes[0]) is not { Parte: null } e || p.ReacoesRapidas.Any(r => r.Id == e.Id)) return null;
         return new ReacaoRapida { Id = e.Id, Nome = e.Nome, GatilhoId = c.Id, AnimacaoId = e.Trocas.Select(t => t.Silencio).FirstOrDefault(a => a is not null) ?? Personagem.NovoId() };
     }
 
@@ -83,7 +83,7 @@ public static class Reacoes
         var a = p.Animacoes.Achar(r.AnimacaoId);
         var extra = p.Camadas.Achar(r.CamadaExtraId);
         var troca = e.Trocas.FirstOrDefault(t => t.Silencio is not null && t.Silencio == r.AnimacaoId);
-        var lugar = troca is null || troca.Camada == r.CamadaExtraId ? LugarDaReacao.PorCima : e.Trocas.Length > 1 || !p.EmCamadas ? LugarDaReacao.Inteiro : LugarDaReacao.Camada;
+        var lugar = troca is null || troca.Camada == r.CamadaExtraId ? e.NoLugar == true ? LugarDaReacao.Inteiro : LugarDaReacao.PorCima : e.Trocas.Length > 1 || !p.EmCamadas ? LugarDaReacao.Inteiro : LugarDaReacao.Camada;
         return new()
         {
             Nome = e.Nome, Tecla = e.Tecla, Palavra = c?.Palavras.ElementAtOrDefault(0) ?? "", Segunda = c?.Palavras.ElementAtOrDefault(1) ?? "",
@@ -153,12 +153,13 @@ public static class Reacoes
             if (Tamanho(q.Arquivo) is var t && t != primeira) throw new ErroDoPngTubeException($"{arquivo} tem {t.Item1} × {t.Item2} pontos, e a primeira tem {primeira.Item1} × {primeira.Item2}. Use quadros do mesmo tamanho.");
             var (novas, recusadas) = estante.Importar(p.Id, [q.Arquivo]);
             if (novas.IsEmpty) throw new ErroDoPngTubeException($"{arquivo}: {recusadas[0].Motivo}");
-            p = p with { Imagens = p.Imagens.Add(Posicionar(p, novas[0], tela)) };
+            p = p with { Imagens = p.Imagens.Add(o.Lugar == LugarDaReacao.Inteiro ? MontagemDaBoca.Encaixar(p, novas[0], p.Imagens) : Posicionar(p, novas[0], tela)) };
             ids.Add(novas[0].Id);
         }
 
         // Quem não mexeu nas imagens nem no lugar continua com o que a expressão já fazia.
         var trocas = expressao?.Trocas ?? [];
+        var noLugar = expressao?.NoLugar ?? false;
         if (!o.Quadros.IsEmpty)
         {
             var minha = r.AnimacaoId;
@@ -173,22 +174,17 @@ public static class Reacoes
             }
             if (expressao is null || antes.Quadros.IsEmpty || mudou || (o.Lugar, o.Camada) != (antes.Lugar, antes.Camada))
             {
-                var principal = (p.Camadas.FirstOrDefault(c => !p.EDeReacao(c.Id)) ?? p.Camadas[0]).Id;
-                var alvo = o.Lugar switch
-                {
-                    LugarDaReacao.PorCima => r.CamadaExtraId,
-                    LugarDaReacao.Camada => p.Camadas.Achar(o.Camada)?.Id ?? throw new ErroDoPngTubeException("Escolha a camada em que a reação aparece."),
-                    _ => principal,
-                };
-                if (o.Lugar == LugarDaReacao.PorCima && p.Camadas.Achar(alvo) is null)
+                var alvo = o.Lugar != LugarDaReacao.Camada ? r.CamadaExtraId : p.Camadas.Achar(o.Camada)?.Id ?? throw new ErroDoPngTubeException("Escolha a camada em que a reação aparece.");
+                if (o.Lugar != LugarDaReacao.Camada && p.Camadas.Achar(alvo) is null)
                     p = p with { Camadas = p.Camadas.Add(new Camada { Id = alvo, Nome = nome, Tipo = TipoDeCamada.Efeitos, Vinculo = (p.Camadas.FirstOrDefault(c => c.Pai is null && !p.EDeReacao(c.Id)) ?? p.Camadas[0]).Id }) };
-                trocas = [new Troca(alvo, minha, minha), .. o.Lugar == LugarDaReacao.Inteiro ? p.Camadas.Where(c => c.Id != alvo).Select(c => new Troca(c.Id, null)) : []];
+                trocas = [new Troca(alvo, minha, minha)];
+                noLugar = o.Lugar == LugarDaReacao.Inteiro;
             }
         }
         var extra = r.CamadaExtraId;
-        if (o.Lugar == LugarDaReacao.PorCima) p = p with { Camadas = p.Camadas.Trocar(extra, c => c with { Nome = nome, X = o.X, Y = o.Y, Escala = o.Escala }) };
+        if (o.Lugar != LugarDaReacao.Camada) p = p with { Camadas = p.Camadas.Trocar(extra, c => c with { Nome = nome, X = o.X, Y = o.Y, Escala = o.Escala }) };
 
-        expressao = (expressao ?? new Expressao { Id = id, Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver }) with { Nome = nome, DuracaoMs = o.Segundos * 1000, Prioridade = o.Prioridade, Trocas = trocas };
+        expressao = (expressao ?? (noLugar ? new Expressao { Id = id } : new Expressao { Id = id, Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver })) with { Nome = nome, NoLugar = noLugar, DuracaoMs = o.Segundos * 1000, Prioridade = o.Prioridade, Trocas = trocas };
         var antiga = p.Comandos.Achar(r.GatilhoId);
         var chamada = (antiga ?? new Comando { Id = r.GatilhoId, Expressoes = [id] }) with
         {

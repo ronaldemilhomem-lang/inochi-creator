@@ -21,7 +21,8 @@ internal sealed class MenuInicial : Pagina
     public MenuInicial(Contexto contexto, Caminhos ir, string? personagem)
     {
         _contexto = contexto;
-        var titulo = Titulo(personagem is null ? "Vamos começar!" : $"Continuar com {(personagem == "Lila" ? "a Lila" : personagem)}", 48);
+        var frase = personagem is null ? "Vamos começar!" : $"Continuar com {(personagem == "Lila" ? "a Lila" : personagem)}";
+        var titulo = Titulo(frase, Math.Clamp(48 * 23.0 / frase.Length, 30, 48)); // um nome comprido cabe com letra menor
         (titulo.TextWrapping, titulo.TextTrimming, titulo.ToolTip) = (TextWrapping.NoWrap, TextTrimming.CharacterEllipsis, titulo.Text);
         var estudio = Botao("Abrir estúdio", ir.Estudio, true);
         (estudio.Padding, estudio.HorizontalAlignment, estudio.Width) = (new(30, 12, 30, 12), HorizontalAlignment.Left, 480);

@@ -109,7 +109,7 @@ public partial class TelaInicio : UserControl, ITela
         Confianca.Text = p.Fonemas.Count > 0 ? $"{ultimo:P0}" : "–";
         BarraDaConfianca.Mostrar(ultimo);
         Latencia.Text = p.LatenciaMs is { } l && ligada ? $"{l + 160:0} ms" : "–";
-        DetalheDaLatencia.Text = p.LatenciaMs is { } m && ligada ? $"motor: {m:0} ms" : "só com microfone";
+        DetalheDaLatencia.Text = p.LatenciaMs is { } m && ligada ? $"motor: {m:0} ms" : ligada ? "medindo" : "só com microfone";
     }
 
     private long _ultimoSom = Stopwatch.GetTimestamp();

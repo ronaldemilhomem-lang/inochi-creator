@@ -12,6 +12,7 @@
 #include <istream>
 #include <optional>
 #include <string>
+#include <type_traits>
 
 namespace vozcore {
 
@@ -38,10 +39,12 @@ bool passar(const std::string& arquivo, Reconhecedor& r, F quadro, bool continua
         std::copy_n(x.begin() + static_cast<std::ptrdiff_t>(i), q.size(), q.begin());
         graves.processar(q);
         vz_quadro v{};
-        const bool falando = voz.processar(q, medir_nivel(q).rms_dbfs);
+        const float nivel = medir_nivel(q).rms_dbfs;
+        const bool falando = voz.processar(q, nivel);
         analisador.processar(q, v);
         const auto ouvido = r.processar(mfcc.extrair(analisador.potencia()), falando);
-        quadro(ouvido);
+        if constexpr (std::is_invocable_v<decltype(quadro), decltype(ouvido), float>) quadro(ouvido, nivel);
+        else quadro(ouvido);
     }
     return true;
 }

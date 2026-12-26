@@ -44,7 +44,7 @@ public static class PalavrasDaExpressao
             return ja.Ligado ? p : p with { Comandos = p.Comandos.Trocar(ja.Id, c => c with { Ligado = true }) };
         // O gatilho da reação rápida, se estiver livre, para as duas telas verem o mesmo comando.
         var id = p.ReacoesRapidas.Achar(expressao) is { } r && p.Comandos.Achar(r.GatilhoId) is null ? r.GatilhoId : Personagem.NovoId();
-        return p with { Comandos = p.Comandos.Add(new Comando { Id = id, Nome = palavra, Palavras = [palavra], SoSozinha = true, Confianca = Comando.ConfiancaFacil, IntervaloMs = 3000, Expressoes = [expressao] }) };
+        return p with { Comandos = p.Comandos.Add(new Comando { Id = id, Nome = palavra, Palavras = [palavra], SoSozinha = true, Confianca = Comando.ConfiancaFacil, IntervaloMs = 3000, Expressoes = [expressao], Acao = p.Expressoes.Achar(expressao)!.FicaLigada ? AcaoDoComando.Alternar : AcaoDoComando.Ativar }) };
     }
 
     /// <summary>Volta a ligar um comando. Os ligados que usam as mesmas palavras são desligados: uma palavra faz uma coisa só.</summary>

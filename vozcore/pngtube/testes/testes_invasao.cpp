@@ -76,7 +76,7 @@ std::string personagem(const std::vector<std::string>& arquivos) {
     });
     j += ",\"camadas\":" + lista(camadas, [&](std::size_t i) {
         const auto outra = [&] { return ate(3) == 0 && i > 0 ? std::to_string(ate(i)) : std::string("-1"); };
-        return objeto({"visivel", "opacidade", "x", "y", "escala", "rotacao", "origemX", "origemY", "vinculoForca", "vinculoAtraso", "piscadaDe", "piscadaAte", "piscadaSozinha", "piscadaVezes", "piscadaMs", "piscadaQuando"},
+        return objeto({"visivel", "opacidade", "x", "y", "escala", "rotacao", "origemX", "origemY", "vinculoForca", "vinculoAtraso", "piscadaDe", "piscadaAte", "piscadaSozinha", "piscadaVezes", "piscadaMs", "piscadaQuando", "reveza", "cobreAFala"},
                       "\"pai\":" + (ate(40) == 0 ? qual(camadas) : outra()) + ",\"mascara\":" + outra() + ",\"vinculo\":" + outra() + ",\"silencio\":" + qual(sequencias) + ",\"fala\":" + qual(sequencias) +
                           ",\"piscada\":" + qual(sequencias) + ",\"piscadaFalando\":" + qual(sequencias) + ",\"boca\":" + lista(ate(16), [&](std::size_t) { return qual(sequencias); }) + ",\"movimentos\":" + movimentos(false));
     });

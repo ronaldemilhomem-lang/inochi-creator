@@ -36,9 +36,9 @@ int main(int argc, char** argv) {
         if (std::strcmp(argv[a], "--continuo") == 0) { continuo = true; continue; }
         if (std::strcmp(argv[a], "--folga") == 0 && a + 1 < argc) { vocabulario.folga_minima = std::strtof(argv[++a], nullptr); continue; }
         vocabulario.reiniciar();
-        const auto quadro = [&](const std::optional<FonemaOuvido>&) {
+        const auto quadro = [&](const std::optional<FonemaOuvido>&, float nivel) {
             if (!r.pontuou()) return;
-            if (const auto p = vocabulario.processar(r.logs(), r.ganho(), r.em_silencio(), r.projetado()))
+            if (const auto p = vocabulario.processar(r.logs(), r.ganho(), r.em_silencio(), r.projetado(), nivel))
                 std::printf("%s,%u,%llu,%u,%.4f,%.3f,%.3f,%.3f,%.0f,%.3f,%u,%d\n", argv[a], p->id,
                             static_cast<unsigned long long>(p->inicio), p->duracao, p->confianca, p->folga, p->media, p->pior,
                             p->fonemas, p->dtw, p->segunda, p->isolada ? 1 : 0);

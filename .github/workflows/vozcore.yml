@@ -6,7 +6,7 @@ on:
     tags: ['vozcore-v*'] # publica a versão
     paths: ['vozcore/**', '.github/workflows/vozcore.yml']
   pull_request:
-    branches: [v0_8, claude/project-thread-i8gbk1, claude/project-thread-g8ilg6, claude/project-thread-mk7hcz] # as outras guardam o VozCore enquanto o PR 43 não entra
+    branches: [v0_8, claude/project-thread-i8gbk1, claude/project-thread-g8ilg6, claude/project-thread-mk7hcz, claude/project-thread-1zlpyr] # as outras guardam o VozCore enquanto o PR 43 não entra
     paths: ['vozcore/**', '.github/workflows/vozcore.yml']
 
 permissions:

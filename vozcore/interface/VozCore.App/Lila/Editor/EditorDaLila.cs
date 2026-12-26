@@ -187,7 +187,7 @@ internal sealed partial class EditorDaLila : Pagina
     private IEnumerable<(string Pai, string Chave, string Nome, string Icone, string Cor, string? Animacao)> Criados()
     {
         foreach (var c in Partes.Todas(P).Reverse()) yield return ("partes", "parte:" + c.Id, c.Nome, "IconePartes", Lilas, c.Silencio ?? c.Fala);
-        foreach (var e in P.Expressoes) yield return (e.Personalizada ? "personalizadas" : "expressoes", "expressao:" + e.Id, e.Nome, e.Personalizada ? "IconeEstrela" : "IconeRosto", Menta, e.Trocas.Select(t => t.Silencio ?? t.Fala).FirstOrDefault(t => t is not null));
+        foreach (var e in P.Expressoes.Where(e => e.Parte is null)) yield return (e.Personalizada ? "personalizadas" : "expressoes", "expressao:" + e.Id, e.Nome, e.Personalizada ? "IconeEstrela" : "IconeRosto", Menta, e.Trocas.Select(t => t.Silencio ?? t.Fala).FirstOrDefault(t => t is not null));
         foreach (var c in ComandosDaLista()) yield return ("palavras", "comando:" + c.Id, c.Nome, "IconeMicrofone", Amarelo, null);
     }
 
@@ -213,6 +213,8 @@ internal sealed partial class EditorDaLila : Pagina
     /// <summary>Abre um item da árvore e tudo o que está em volta dele.</summary>
     private void Navegar(string chave)
     {
+        // A ativação de uma parte se edita na página da parte.
+        if (chave.StartsWith("expressao:", StringComparison.Ordinal) && P.Expressoes.Achar(chave[10..])?.Parte is { } parte) chave = "parte:" + parte;
         if (_nos.TryGetValue(chave, out var no))
         {
             for (var pai = no.Parent as TreeViewItem; pai is not null; pai = pai.Parent as TreeViewItem) pai.IsExpanded = true;
@@ -326,12 +328,12 @@ internal sealed partial class EditorDaLila : Pagina
             "imagens" => N(P.Imagens.Length, "imagem", "imagens"),
             "corpo" => Corpo.CamadaDe(P) is null ? "Junto com a boca, em imagens inteiras" : "Separado da boca",
             "bocas" => Boca.EmVogais ? $"{MontagemDaBoca.Vogais.Length - Boca.Faltam.Length} de {MontagemDaBoca.Vogais.Length} posições" : "Modo Simples: fechada e aberta",
-            "olhos" => Olhos.CamadaDe(P) is null ? "Sem olhos separados" : "Piscam sem parar a boca",
+            "olhos" => Olhos.CamadaDe(P) is null ? "Sem olhos separados" : "Piscada em camada própria",
             "partes" => N(Partes.Todas(P).Length, "parte", "partes"),
             "animacoes" => N(P.Animacoes.Count(a => a.Imagens.Length > 1), "sequência de imagens", "sequências de imagens"),
             "fala" => "A imagem de cada som, parada ou animada",
             "piscadas" => P.Camadas.Any(c => c.Piscada is not null) ? "Ritmo, duração e quadros" : "Ainda sem imagem de piscar",
-            "expressoes" => N(P.Expressoes.Count(e => !e.Personalizada), "expressão", "expressões"),
+            "expressoes" => N(P.Expressoes.Count(e => e is { Personalizada: false, Parte: null }), "expressão", "expressões"),
             "personalizadas" => N(P.Expressoes.Count(e => e.Personalizada), "animação", "animações"),
             "comandos" => ComandosDaLista().Count() is var n && n == 0 ? "Nenhum ainda" : n == 1 ? "1 comando" : $"{n} comandos",
             "suavizacao" => "Passagens, entradas e saídas",
@@ -367,7 +369,7 @@ internal sealed partial class EditorDaLila : Pagina
         Oficina.Perfil = _contexto.Sessao.Perfil?.Nome;
         _palavras.Ler();
         // Montar de novo apagaria o resultado da gravação que está na tela.
-        if (_gravando is not null || _aberta.StartsWith("expressao:", StringComparison.Ordinal)) _folha?.Atualizar();
+        if (_gravando is not null || _aberta.StartsWith("expressao:", StringComparison.Ordinal) || _aberta.StartsWith("parte:", StringComparison.Ordinal)) _folha?.Atualizar();
         else if (_folha is not null && Keyboard.FocusedElement is not TextBox) Montar(_rolagem.VerticalOffset);
     }
 

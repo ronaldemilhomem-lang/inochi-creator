@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using System.Text;
 using VozCore.Nucleo;
@@ -207,6 +208,16 @@ public sealed class ModuloVisual : IDestino, IDisposable
         return new((int)i.Largura, (int)i.Altura, i.Transparente != 0, i.Vazia != 0);
     }
 
+    // O nome de cada arquivo vem do conteúdo dele: o que se mediu uma vez não muda.
+    private static readonly ConcurrentDictionary<string, (float X, float Y, float W, float H)?> Medidas = new();
+
+    /// <summary>Largura e altura do que não é transparente em um PNG; nulo se ele não abre.</summary>
+    public static (float W, float H)? ParteQueAparece(string caminho) => Desenhado(caminho) is var (_, _, w, h) ? (w, h) : null;
+
+    /// <summary>Onde está, dentro de um PNG, o que não é transparente; nulo se ele não abre.</summary>
+    public static (float X, float Y, float W, float H)? Desenhado(string caminho) => Medidas.TryGetValue(caminho, out var m) ? m
+        : Nativo.vp_examinar_imagem(caminho, out var i) == 0 ? Medidas[caminho] = (i.X, i.Y, i.W, i.H) : null;
+
     /// <summary>O nome do perfil de voz em uso, para os comandos que só valem com um deles. Vale a partir da próxima carga.</summary>
     public string? Perfil { get; set; }
 
@@ -214,7 +225,7 @@ public sealed class ModuloVisual : IDestino, IDisposable
     public Carga Carregar(Personagem? personagem, string pastaDasImagens = "")
     {
         List<string> comandos = [];
-        var json = personagem is null ? null : Cena.Montar(personagem, pastaDasImagens, Numero, out comandos, Perfil);
+        var json = personagem is null ? null : Cena.Montar(personagem, pastaDasImagens, Numero, out comandos, Perfil, i => ParteQueAparece(Path.Combine(pastaDasImagens, i.Arquivo)));
         Conferir(Nativo.vp_carregar(_modulo, json, (uint)(json?.Length ?? 0), out var c));
         _personagem = personagem;
         _comandos = comandos;

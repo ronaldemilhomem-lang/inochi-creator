@@ -49,9 +49,9 @@ internal sealed class PalavrasDoPerfil(Contexto contexto)
     public (string Frase, string Cor) Treino(string palavra) => Achar(palavra) switch
     {
         null => ("Fora do seu perfil de voz: ainda não será ouvida.", "Amarelo"),
-        { Amostras: 0 } => ($"Falta gravar a sua voz. Grave {Sugeridas} vezes.", "Amarelo"),
-        { Amostras: < Sugeridas } i => ($"{i.Amostras} de {Sugeridas} gravações da sua voz.", "Texto"),
-        var i => ($"{i.Amostras} gravações da sua voz.", "Verde"),
+        { EmUso: 0 } => ($"Falta gravar a sua voz. Grave {Sugeridas} vezes.", "Amarelo"),
+        { EmUso: < Sugeridas } i => ($"{i.EmUso} de {Sugeridas} gravações da sua voz.", "Texto"),
+        var i => ($"{i.EmUso} gravações da sua voz.", "Verde"),
     };
 
     /// <summary>A última palavra ouvida, e se ela valeu.</summary>
