@@ -69,6 +69,8 @@ public partial class TelaInicio : UserControl, ITela
         if (LugarDoObs.IsVisible) _obs.Atualizar(p);
     }
 
+    internal bool MostraOObs => LugarDoObs.IsVisible;
+
     private void MostrarVazio()
     {
         foreach (var t in new[] { Volume, Tom, Entonacao, Timbre, Atividade, FonemaAtual, Confianca, Latencia }) t.Text = "–";
@@ -148,7 +150,7 @@ public partial class TelaInicio : UserControl, ITela
     {
         if (_contexto.Sessao.Ligada)
         {
-            _contexto.Sessao.Encerrar();
+            _contexto.Parar();
             return;
         }
         try
@@ -168,6 +170,6 @@ public partial class TelaInicio : UserControl, ITela
         if (_contexto.Sessao.Ligada) _contexto.Sessao.Pausar(!_pausado);
     }
 
-    private void AoParar(object sender, RoutedEventArgs e) => _contexto.Sessao.Encerrar();
+    private void AoParar(object sender, RoutedEventArgs e) => _contexto.Parar();
     private void AoAjustar(object sender, RoutedEventArgs e) => _abrir("Configurações");
 }

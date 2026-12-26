@@ -11,7 +11,6 @@ public partial class TelaObs : UserControl, ITela
 {
     private const string SemTexto = "Não escrever";
     private readonly Contexto _contexto;
-    private readonly PluginDoObs _plugin = new(Path.Combine(AppContext.BaseDirectory, "obs", "vozcore-obs.dll"), PluginDoObs.PastaPadrao);
     private EstadoDoObs? _estado;
     private DateTime _ultima;
     private bool _pronta;
@@ -38,15 +37,15 @@ public partial class TelaObs : UserControl, ITela
         var obs = ObsInstalado.Achar();
         Programa.Text = obs is null ? "Não encontrei o OBS Studio instalado neste computador." : $"OBS Studio {obs.Versao.ToString(3)} instalado.";
         AbrirObs.IsEnabled = obs is not null;
-        var estado = obs is null ? EstadoDoPlugin.NaoInstalado : _plugin.Estado(obs.Versao);
-        Plugin.Text = !_plugin.Disponivel ? "Esta cópia do VozCore veio sem o plugin." : estado switch
+        var estado = _contexto.EstadoDoPlugin();
+        Plugin.Text = !_contexto.TemPlugin ? "Esta cópia do VozCore veio sem o plugin." : estado switch
         {
             EstadoDoPlugin.Instalado => "Plugin instalado.",
-            EstadoDoPlugin.Desatualizado => "O plugin instalado é de outra versão.",
+            EstadoDoPlugin.Desatualizado => "O plugin instalado é de outra versão. Atualize com o OBS fechado, ou o personagem pode não aparecer.",
             _ => "Plugin não instalado.",
         };
         Instalar.Content = estado == EstadoDoPlugin.Desatualizado ? "Atualizar o plugin" : "Instalar o plugin";
-        Instalar.IsEnabled = _plugin.Disponivel && obs is not null;
+        Instalar.IsEnabled = _contexto.TemPlugin && obs is not null;
         Instalar.Visibility = estado == EstadoDoPlugin.Instalado ? Visibility.Collapsed : Visibility.Visible;
         Remover.Visibility = estado == EstadoDoPlugin.NaoInstalado ? Visibility.Collapsed : Visibility.Visible;
         Conexao.Text = "Conexão: " + Textos.NoMeio(Textos.ConexaoLocal(_contexto)) + ".";
@@ -235,25 +234,27 @@ public partial class TelaObs : UserControl, ITela
 
     // --- Programa e plugin ---
 
-    private void AoAbrirObs(object sender, RoutedEventArgs e) => Tentar("Não consegui abrir o OBS", () => ObsInstalado.Achar()?.Abrir());
-    private void AoInstalar(object sender, RoutedEventArgs e) => Tentar("Não consegui instalar o plugin", () => _plugin.Instalar(ObsInstalado.Achar()!.Versao));
-    private void AoRemover(object sender, RoutedEventArgs e) => Tentar("Não consegui remover o plugin", _plugin.Remover);
-
-    private void Tentar(string titulo, Action acao)
+    private void AoAbrirObs(object sender, RoutedEventArgs e)
     {
         try
         {
-            acao();
+            ObsInstalado.Achar()?.Abrir();
         }
-        catch (Exception erro) when (erro is IOException or UnauthorizedAccessException or Win32Exception)
+        catch (Win32Exception erro)
         {
-            Dialogo.Avisar(Window.GetWindow(this), titulo, erro switch
-            {
-                // Uma DLL em uso dá "acesso negado" ao ser trocada.
-                UnauthorizedAccessException or IOException => "Feche o OBS e tente de novo. Se continuar, abra o VozCore como administrador só para isto.",
-                _ => erro.Message,
-            });
+            Dialogo.Avisar(Window.GetWindow(this), "Não consegui abrir o OBS", erro.Message);
         }
+    }
+
+    private void AoInstalar(object sender, RoutedEventArgs e)
+    {
+        _contexto.InstalarPlugin(Window.GetWindow(this));
+        _ultima = default;
+    }
+
+    private void AoRemover(object sender, RoutedEventArgs e)
+    {
+        _contexto.RemoverPlugin(Window.GetWindow(this));
         _ultima = default;
     }
 }

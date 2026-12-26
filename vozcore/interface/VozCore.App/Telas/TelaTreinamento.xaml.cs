@@ -117,29 +117,11 @@ public partial class TelaTreinamento : UserControl, ITela
         using var cancelar = _gravando = new CancellationTokenSource();
         try
         {
-            if (!_contexto.Sessao.Ligada) _contexto.Iniciar();
-            MostrarBotao();
-            Dizer("Ouvindo. Fale e espere um instante em silêncio.");
-            var audio = await _contexto.Sessao.Gravar(cancelar.Token);
-            Dizer("Conferindo a gravação.");
-            var avaliacao = await Task.Run(() => _contexto.Sessao.Adicionar(item, audio));
-            Array.Clear(audio);
-            if (avaliacao.Amostra is null)
+            await _contexto.Gravar(item, cancelar.Token, (texto, cor) =>
             {
-                Dizer(Textos.Problema(avaliacao.Problemas), "Amarelo");
-                return;
-            }
-            await _contexto.Atualizar(item);
-            if (avaliacao.Separada.Length == 0) Dizer("Amostra guardada.", "Verde");
-            else Dizer($"{avaliacao.Separada} Ela ficou fora do treino. Grave de novo ou clique em Usar, se estiver certa.", "Amarelo");
-        }
-        catch (OperationCanceledException)
-        {
-            Dizer("Gravação cancelada.");
-        }
-        catch (Exception erro) when (erro is ErroDoMotorException or ErroDoBancoException or InvalidOperationException)
-        {
-            Dizer(erro.Message, "Vermelho");
+                MostrarBotao(); // o microfone pode ter acabado de ligar
+                Dizer(texto, cor);
+            });
         }
         finally
         {

@@ -111,6 +111,8 @@ sessao.Leu += leitura =>
 };
 servidor.Aplicar(opcoes);
 cliente.Aplicar(opcoes, senha);
+using var personagem = new ProvaDoPersonagem(cliente, (o_que, certo, detalhe) => Conferir(o_que, certo, detalhe));
+sessao.Leu += personagem.Publicar;
 
 async Task<byte[]> Imagem(string nome)
 {
@@ -179,6 +181,14 @@ try
     });
     Conferir("o plugin aparece", apareceu, $"em {ateAparecer:0.0} s");
 
+    // Antes da frase com comandos, porque eles trocam de cena.
+    cliente.Aplicar(opcoes with { Comandos = true, Acoes = [] }, senha);
+    await Esperar(() => cliente.Estado == EstadoDoObs.Conectado, 10);
+    await personagem.Rodar(sessao, LerWav(frase), CenaDaFala, saida);
+    cliente.Aplicar(opcoes, senha);
+    await Esperar(() => cliente.Estado == EstadoDoObs.Conectado, 10);
+    lock (palavras) palavras.Clear();
+
     sessao.Reproduzir(LerWav(frase));
     var imagens = new HashSet<string>();
     for (var i = 0; sessao.Ligada; i++)
@@ -246,6 +256,9 @@ async Task GravarMuito()
         });
         await cliente.Pedir("StartStream");
     }
+    // Uma palavra da frase troca a cena: o personagem está nas duas, como faria quem transmite.
+    await cliente.Pedir("CreateSceneItem", new() { ["sceneName"] = CenaDaPalavra, ["sourceName"] = ProvaDoPersonagem.Fonte });
+    var enviadas = personagem.Enviadas;
     // As palavras da frase continuam dando comandos, como em uma transmissão de verdade.
     cliente.Aplicar(opcoes with { Acoes = [.. opcoes.Acoes.Where(a => a.Tipo != TipoDeAcao.IniciarGravacao)] }, senha);
     Conferir("uma gravação começa logo depois da outra", await cliente.Fazer(new(0, TipoDeAcao.IniciarGravacao)), cliente.UltimoErro);
@@ -283,6 +296,8 @@ async Task GravarMuito()
             $"{Numero(t, "outputDuration") / 60000:0.0} min, {Numero(t, "outputSkippedFrames"):0} de {Numero(t, "outputTotalFrames"):0} quadros perdidos");
         await cliente.Pedir("StopStream");
     }
+    Conferir("o personagem fica no ar durante toda a gravação",
+        personagem.NoAr && personagem.Enviadas - enviadas > 20 * 60 * minutos, personagem.Andamento());
     var parou = await cliente.Pedir("StopRecord");
     await Task.Delay(1000);
     var arquivo = new FileInfo((string)parou["outputPath"]!);
@@ -347,8 +362,3 @@ internal static partial class Processos
 }
 
 /// <summary>O banco desta prova é descartável e não tem a voz de ninguém.</summary>
-internal sealed class SemProtecao : IProtecaoDaChave
-{
-    public byte[] Fechar(byte[] chave) => chave;
-    public byte[] Abrir(byte[] fechada) => fechada;
-}

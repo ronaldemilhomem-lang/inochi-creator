@@ -101,6 +101,16 @@ public class TestesDaComunicacao
     }
 
     [Fact]
+    public void PalavrasQueSoamParecidasSaoAvisadas()
+    {
+        Assert.Equal("pato", Parecidas.Achar("gato", ["vitória", "pato", "Gato"]));
+        Assert.Equal("socorro agora", Parecidas.Achar("socorro", ["dormir", "socorro agora"]));
+        Assert.Null(Parecidas.Achar("socorro", ["vitória", "dormir", "obrigado", "triste", "123", ""]));
+        Assert.Null(Parecidas.Achar("", ["vitória"]));
+        Assert.Equal(0, Parecidas.Distancia("sela", "cela"));
+    }
+
+    [Fact]
     public void FonemasEPronunciaChegamAoCSharp()
     {
         Assert.Equal(36, Fonema.Todos.Count);

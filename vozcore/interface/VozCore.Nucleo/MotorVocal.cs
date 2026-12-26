@@ -45,8 +45,9 @@ public sealed record FonemaOuvido(
 /// <summary>Uma palavra ou sílaba cadastrada que foi ouvida.</summary>
 /// <param name="Id">O número dado no cadastro.</param>
 /// <param name="Segunda">Outra palavra parecida que disputou o mesmo trecho.</param>
+/// <param name="Isolada">Dita sozinha, entre dois silêncios.</param>
 public readonly record struct PalavraOuvida(
-    uint Id, ulong QuadroInicial, int DuracaoMs, float Confianca, uint? Segunda);
+    uint Id, ulong QuadroInicial, int DuracaoMs, float Confianca, uint? Segunda, bool Isolada = false);
 
 [Flags]
 public enum ProblemaDaGravacao { Nenhum = 0, SemVoz = 1, Curta = 2, Longa = 4, ComRuido = 8, Saturada = 16, Cortada = 32 }
@@ -63,7 +64,15 @@ public sealed record Avaliacao(
 /// <param name="LatenciaMs">Da chegada do som ao fim da análise; nulo sem relógio do microfone.</param>
 public readonly record struct Quadro(
     ulong Numero, float RmsDbfs, float PicoDbfs, Saturacao Saturacao, uint AmostrasInvalidas,
-    bool Voz, bool Descontinuidade, float? LatenciaMs, Analise Analise, Fonema? FonemaAtual);
+    bool Voz, bool Descontinuidade, float? LatenciaMs, Analise Analise, Fonema? FonemaAtual)
+{
+    /// <summary>
+    /// O som provável de 70 ms atrás. Chega 100 ms antes de <see cref="FonemaAtual"/> e erra
+    /// um pouco mais: é para a boca de um personagem, não para mostrar ou guardar.
+    /// </summary>
+    public Fonema? Palpite { get; init; }
+    public float ConfiancaDoPalpite { get; init; }
+}
 
 public sealed record Microfone(string Id, string Nome, bool Padrao);
 
@@ -182,7 +191,7 @@ public sealed class MotorVocal : IDisposable
             q->CentroideHz, q->Corte85Hz, q->Planura, q->InclinacaoStS, (Entonacao)q->Entonacao, (Som)q->Som,
             (int)q->DuracaoMs, q->EmPausa != 0, (int)q->UltimaPausaMs,
             new ReadOnlySpan<float>(q->EspectroDb, QuadroNativo.Faixas).ToArray()),
-        Fonema.PorCodigo(q->Fonema));
+        Fonema.PorCodigo(q->Fonema)) { Palpite = Fonema.PorCodigo(q->Palpite), ConfiancaDoPalpite = q->ConfiancaDoPalpite };
 
     /// <summary>Liga o reconhecimento de fonemas. Só com a captura desligada.</summary>
     public void CarregarModelo(string caminho) => Conferir(Nativo.vz_carregar_modelo(_motor, caminho));
@@ -226,7 +235,7 @@ public sealed class MotorVocal : IDisposable
         while (Nativo.vz_ler_palavras(_motor, lote, (uint)lote.Length, out var lidos) == Status.Ok)
         {
             foreach (var p in lote[..(int)lidos])
-                saida.Add(new PalavraOuvida(p.Id, p.Inicio, (int)p.DuracaoMs, p.Confianca, p.Segunda == 0 ? null : p.Segunda));
+                saida.Add(new PalavraOuvida(p.Id, p.Inicio, (int)p.DuracaoMs, p.Confianca, p.Segunda == 0 ? null : p.Segunda, p.Isolada != 0));
         }
         return saida;
     }

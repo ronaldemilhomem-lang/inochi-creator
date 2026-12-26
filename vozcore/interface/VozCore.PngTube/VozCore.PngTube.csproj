@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Expansão opcional: o VozCore abre e funciona sem esta biblioteca e sem a DLL dela. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="VozCore.Testes" />
+    <ProjectReference Include="../VozCore.Nucleo/VozCore.Nucleo.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(ArquivoPngTube)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="ConferirPngTube" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(ArquivoPngTube)')" Text="Compile o módulo pngtube antes da interface. Não encontrei $(ArquivoPngTube)" />
+  </Target>
+</Project>

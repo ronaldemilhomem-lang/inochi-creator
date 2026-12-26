@@ -25,6 +25,7 @@ public partial class TelaConfiguracoes : UserControl, ITela
         Fonemas.Value = c.ConfiancaDosFonemas;
         Palavras.Value = c.ConfiancaDasPalavras;
         Ritmo.SelectedIndex = c.ModoAutomatico ? 0 : c.ModoLeve ? 1 : c.AtualizacoesPorSegundo < 45 ? 2 : 3;
+        MostrarPngTube();
         Listar();
         _pronta = true;
         Legendar();
@@ -74,6 +75,19 @@ public partial class TelaConfiguracoes : UserControl, ITela
         {
             Dialogo.Avisar(Window.GetWindow(this), "Não consegui trocar o microfone", erro.Message);
         }
+    }
+
+    private void AoLigarPngTube(object sender, RoutedEventArgs e)
+    {
+        _contexto.Mudar(_contexto.Configuracao with { PngTube = PngTube.IsChecked == true });
+        MostrarPngTube();
+    }
+
+    private void MostrarPngTube()
+    {
+        PngTube.IsChecked = _contexto.Configuracao.PngTube;
+        TextoDoPngTube.Text = _contexto.PngTube.Falha
+            ?? "Um personagem com as suas imagens, que se mexe com a sua voz. Desligado, não gasta nada.";
     }
 
     private void AoMudar(object sender, RoutedEventArgs e)

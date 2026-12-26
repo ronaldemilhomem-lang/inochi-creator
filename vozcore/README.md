@@ -15,22 +15,28 @@ cd motor
 cmake --preset windows
 cmake --build --preset windows
 ctest --preset windows
+cd ..\pngtube
+cmake --preset windows
+cmake --build --preset windows
+ctest --preset windows
 cd ..\interface
 dotnet build VozCore.slnx -c Release
 dotnet test VozCore.Testes -c Release --no-build
 .\VozCore.App\bin\Release\net10.0-windows\win-x64\VozCore.exe
 ```
 
-O motor precisa ser compilado antes da interface. No Linux, use o preset `linux`: o motor e os testes de comunicação rodam, e a janela apenas compila.
+O motor e o módulo PNGTube precisam ser compilados antes da interface. No Linux, use o preset `linux`: o motor e os testes de comunicação rodam, e a janela apenas compila.
 
 ## Documentação
 
 - [Guia de uso](docs/guia.md)
 - [Guia de treinamento vocal](docs/treinamento.md)
 - [Guia de integração com o OBS](docs/obs.md)
+- [Guia do PNGTube, o personagem animado](docs/guia-pngtube.md)
 - [Conexão local, para outros programas](docs/api-local.md)
 - [Segurança](docs/seguranca.md)
 - [Relatório para a versão 1.0](docs/relatorio.md)
+- [PNGTube: desenho, etapas e resultados](docs/pngtube.md)
 - [Arquitetura](docs/arquitetura.md)
 - [Etapas, resultados e pendências](docs/etapas.md)
 - [Modelo fonético](modelos/LEIA-ME.md)

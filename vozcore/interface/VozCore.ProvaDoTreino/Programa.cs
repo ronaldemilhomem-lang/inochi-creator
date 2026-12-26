@@ -118,8 +118,3 @@ static float[] Acelerar(float[] x, double vezes)
 }
 
 /// <summary>O banco daqui dura um minuto e é apagado; não precisa da conta do Windows.</summary>
-internal sealed class SemProtecao : IProtecaoDaChave
-{
-    public byte[] Fechar(byte[] chave) => chave;
-    public byte[] Abrir(byte[] fechada) => fechada;
-}

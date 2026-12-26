@@ -25,6 +25,7 @@ public partial class Aplicativo : Application
         //   --gravacao a.wav     analisa um WAV de 16 kHz no ritmo real, no lugar do microfone
         //   --palavras a,b       cadastra estas palavras; alguma precisa ser reconhecida
         //   --medir              com --verificar e --gravacao, compara o consumo em cada modo
+        //   --pngtube            liga a expansão PNGTube
         //   --verificar pasta    salva a imagem de cada tela e termina com 0 se tudo abriu
         string? Opcao(string nome) => Array.IndexOf(e.Args, nome) is >= 0 and var i && i + 1 < e.Args.Length ? e.Args[i + 1] : null;
         var verificar = Opcao("--verificar");
@@ -75,6 +76,7 @@ public partial class Aplicativo : Application
             Shutdown(1);
             return;
         }
+        if (e.Args.Contains("--pngtube")) _contexto.Mudar(_contexto.Configuracao with { PngTube = true });
         var janela = new JanelaPrincipal(_contexto);
         MainWindow = janela;
         janela.Show();
@@ -105,6 +107,9 @@ public partial class Aplicativo : Application
         try
         {
             Directory.CreateDirectory(pasta);
+            janela.Abrir("Início");
+            // Aqui a voz vem de uma gravação.
+            contexto.Mudar(contexto.Configuracao with { Personagem = contexto.Configuracao.Personagem with { LigarMicrofone = false } });
             var consumo = "Consumo: não medido";
             if (contexto.Banco.Perfis().Count == 0)
             {
@@ -136,6 +141,7 @@ public partial class Aplicativo : Application
                 $"Perdas: {contexto.Sessao.Perdas}",
                 consumo,
                 $"Relato de falhas à Microsoft: {(RelatoDoWindows.Desligado ? "desligado" : "LIGADO")}",
+                await ConferirPngTube(contexto, gravacao is null ? null : painel),
             ]);
             if (!RelatoDoWindows.Desligado) throw new InvalidOperationException("O relato de falhas do Windows continua ligado.");
             if (palavras is not null && painel.Palavras.Count == 0) throw new InvalidOperationException("Nenhuma palavra foi reconhecida.");
@@ -152,9 +158,18 @@ public partial class Aplicativo : Application
                     await Dispatcher.InvokeAsync(() => janela.SalvarImagem(Path.Combine(pasta, nome + tela + ".png")), DispatcherPriority.ApplicationIdle);
                     problemas.UnionWith(Conferencia.Problemas(janela).Select(p => $"{nome}{tela}: {p}"));
                 }
+                foreach (var (tela, mostrar) in janela.Simples)
+                {
+                    mostrar();
+                    await Fotografar(janela, pasta, nome + tela, problemas);
+                }
+                if (!contexto.PngTube.Ligada) continue;
+                await ConferirALila(janela, contexto, pasta, nome, problemas);
+                await ConferirAsAbas(janela, pasta, nome, problemas);
             }
             File.WriteAllLines(Path.Combine(pasta, "tela.txt"), problemas.DefaultIfEmpty("Tela: nenhum texto cortado e nenhum controle sem nome."));
             if (problemas.Count > 0) throw new InvalidOperationException("Há texto cortado ou controle sem nome; veja tela.txt.");
+            if (gravacao is not null) await FalarEmTodasAsTelas(janela, contexto, LerWav(gravacao));
             var versoes = new JanelaDasVersoes(janela, contexto);
             versoes.Show();
             await Task.Delay(500);
@@ -166,6 +181,184 @@ public partial class Aplicativo : Application
         {
             File.WriteAllText(Path.Combine(pasta, "erro.txt"), erro.ToString());
             Shutdown(1);
+        }
+    }
+
+    /// <summary>Um erro que só aparece enquanto alguém fala derruba o programa aqui, e não na mão de quem usa.</summary>
+    private static async Task FalarEmTodasAsTelas(JanelaPrincipal janela, Contexto contexto, float[] fala)
+    {
+        foreach (var (largura, altura, escala) in new[] { (1000, 600, 0.7), (910, 464, 1) })
+        {
+            (janela.Width, janela.Height) = (largura, altura);
+            // A janela não passa do tamanho da tela, e a das máquinas de teste é estreita: reduzido, cabe tudo.
+            janela.Raiz.LayoutTransform = new System.Windows.Media.ScaleTransform(escala, escala);
+            foreach (var mostrar in janela.Telas.Select(t => (Action)(() => janela.Abrir(t))).Concat(janela.Simples.Select(s => s.Mostrar)))
+            {
+                contexto.Sessao.Reproduzir(fala);
+                mostrar();
+                var falou = false;
+                var painel = new Painel();
+                for (var i = 0; i < 100 && contexto.Sessao.Ligada; i++)
+                {
+                    await Task.Delay(30);
+                    contexto.Sessao.Copiar(painel);
+                    if (painel.Preenchidos > 0 && painel.Ultimo.Voz && !falou) (falou, i) = (true, 80); // mais 0,6 s falando
+                }
+                if (escala < 1 && janela.Conteudo.Content is Telas.TelaInicio { MostraOObs: false }) throw new InvalidOperationException("O painel do OBS ficou de fora.");
+                if (!falou) throw new InvalidOperationException("A gravação não chegou como fala.");
+                contexto.Sessao.Encerrar();
+            }
+        }
+    }
+
+    /// <summary>A expansão ligada recebeu tudo o que a análise leu; desligada, nem foi carregada.</summary>
+    private static async Task<string> ConferirPngTube(Contexto contexto, Painel? painel)
+    {
+        var carregada = AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name == "VozCore.PngTube");
+        if (!contexto.Configuracao.PngTube)
+            return carregada ? throw new InvalidOperationException("O PNGTube foi carregado mesmo desligado.") : "PNGTube: desligado e não carregado";
+        if (contexto.PngTube.Falha is { } falha) throw new InvalidOperationException(falha);
+        await Task.Delay(100); // o último pedaço ainda pode estar na fila
+        return LerPngTube(contexto, painel);
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static string LerPngTube(Contexto contexto, Painel? painel)
+    {
+        var v = contexto.PngTube.Oficina!.Modulo.Voz();
+        if (painel is not null && (v.Quadros != painel.Total || v.Palavras != painel.TotalDePalavras + painel.TotalDeQuase || v.Descartados != 0))
+            throw new InvalidOperationException($"O PNGTube recebeu {v.Quadros} de {painel.Total} quadros e {v.Palavras} de {painel.TotalDePalavras + painel.TotalDeQuase} palavras.");
+        return $"PNGTube: {v.Quadros} quadros, {v.Fonemas} fonemas e {v.Palavras} palavras recebidos, sem perdas; espera média de {v.EsperaMs:0.0} ms, maior de {v.MaiorEsperaMs:0.0} ms";
+    }
+
+    private static async Task Fotografar(JanelaPrincipal janela, string pasta, string nome, SortedSet<string> problemas, FrameworkElement? alvo = null)
+    {
+        await Task.Delay(400);
+        alvo ??= janela.Raiz;
+        await janela.Dispatcher.InvokeAsync(() => JanelaPrincipal.SalvarImagem(alvo, Path.Combine(pasta, nome + ".png")), DispatcherPriority.ApplicationIdle);
+        problemas.UnionWith(Conferencia.Problemas(alvo).Select(p => $"{nome}: {p}"));
+    }
+
+    /// <summary>A montagem da Lila do começo ao fim: imagens, erro em uma, reação, salvar e abrir para editar.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static async Task ConferirALila(JanelaPrincipal janela, Contexto contexto, string pasta, string nome, SortedSet<string> problemas)
+    {
+        var temporaria = Directory.CreateTempSubdirectory("vozcore-verificar-").FullName;
+        try
+        {
+            string Arquivo(string n) => Path.Combine(temporaria, n + ".png");
+            foreach (var v in VozCore.PngTube.MontagemDaBoca.Vogais)
+                Lila.DesenhoDaLila.Gravar(Lila.DesenhoDaLila.De(v == VozCore.PngTube.Visema.Fechada ? null : v.ToString()[0]), Arquivo(v.ToString()));
+            Lila.PersonagemLila.GravarCoracao(Arquivo("coracao"));
+            File.WriteAllText(Arquivo("estragada"), "isto não é um PNG");
+            janela.Simples.First(s => s.Nome == "Criar personagem").Mostrar();
+            var tela = (Lila.EditorDaLila)janela.Conteudo.Content;
+            await tela.Preencher([.. VozCore.PngTube.MontagemDaBoca.Vogais.Select(v => (v, Arquivo(v == VozCore.PngTube.Visema.I ? "estragada" : v.ToString())))]);
+            await Fotografar(janela, pasta, nome + "Editor, uma imagem ruim", problemas);
+            if (tela.Edicao.Boca.Problemas().Count != 1) throw new InvalidOperationException("A imagem estragada não foi apontada.");
+            await tela.Preencher((VozCore.PngTube.Visema.I, Arquivo("I")));
+            var oficina = tela.Edicao.Oficina;
+            var r = new VozCore.PngTube.ReacaoRapida();
+            var opcoes = new VozCore.PngTube.OpcoesDaReacao { Nome = "Coração", Palavra = "obrigado", Quadros = [new(Arquivo("coracao"))] };
+            oficina.Mudar(p => VozCore.PngTube.Reacoes.Aplicar(oficina.Estante, p, ref r, opcoes));
+            var (animacao, comando) = Lila.EditorDaLila.Encher(oficina, [.. "AEIOU".Select(v => Arquivo(v.ToString()))]);
+            await oficina.Carregado;
+            foreach (var folha in Lila.EditorDaLila.Folhas)
+            {
+                tela.Abrir(folha);
+                await Fotografar(janela, pasta, $"{nome}Editor, {Lila.EditorDaLila.NomeDaFolha(folha)}", problemas);
+            }
+            tela.Abrir("expressao:" + animacao);
+            await Fotografar(janela, pasta, nome + "Editor, uma animação", problemas);
+            tela.Abrir("parte:" + VozCore.PngTube.Partes.Todas(oficina.Atual!)[0].Id);
+            await Fotografar(janela, pasta, nome + "Editor, uma parte", problemas);
+            tela.Abrir("comando:" + comando);
+            await Fotografar(janela, pasta, nome + "Editor, um comando", problemas);
+            // O teste simulado passa pela palavra, pela condição e pelas duas animações, como na voz.
+            var resposta = await tela.Simular(oficina.Atual!.Comandos.First(c => c.Id == comando));
+            await Task.Delay(200);
+            var juntas = oficina.Modulo.Andamentos().Count(x => x.Value.Valendo);
+            if (!resposta.Contains("funcionou") || juntas != 2) throw new InvalidOperationException($"O comando não mostrou as duas animações: {juntas}. {resposta}");
+            await Fotografar(janela, pasta, nome + "Editor, comando testado", problemas);
+            oficina.Modulo.Cancelar();
+            // Desfazer tudo e refazer volta ao mesmo personagem.
+            var montado = oficina.Atual;
+            var passos = 0;
+            for (; oficina.PodeDesfazer; passos++) oficina.Desfazer();
+            for (var i = 0; i < passos; i++) oficina.Refazer();
+            if (!ReferenceEquals(montado, oficina.Atual)) throw new InvalidOperationException("Refazer não voltou ao mesmo lugar.");
+            tela.Abrir("bocas");
+            oficina.Simular(true);
+            oficina.Modulo.Ativar(r.Id);
+            await Fotografar(janela, pasta, nome + "Editor, pronto", problemas);
+            oficina.Simular(false);
+            var lidos = VozCore.PngTube.MontagemDaBoca.Identificar([Arquivo("A"), Arquivo("Fechada"), Arquivo("coracao")]);
+            var lote = new Lila.DialogoDoLote(janela, lidos, VozCore.PngTube.MontagemDaBoca.Vogais);
+            lote.Show();
+            await Fotografar(janela, pasta, nome + "Importar várias", problemas, (FrameworkElement)lote.Content);
+            lote.Close();
+            var dialogo = new Lila.DialogoDaReacao(janela, contexto, oficina, tela.Palavras, r);
+            dialogo.Show();
+            await Fotografar(janela, pasta, nome + "Reação rápida", problemas, (FrameworkElement)dialogo.Content);
+            // Testar mostra a reação no rascunho; fechar sem salvar devolve o que havia.
+            var rascunho = oficina.Atual;
+            dialogo.Testar();
+            await Task.Delay(700);
+            await Fotografar(janela, pasta, nome + "Reação rápida, testando", problemas, (FrameworkElement)dialogo.Content);
+            if (oficina.Modulo.Desenho() is var teste && teste.Expressao != r.Id) throw new InvalidOperationException($"O teste da reação não apareceu: {teste}");
+            dialogo.Close();
+            if (!ReferenceEquals(rascunho, oficina.Atual)) throw new InvalidOperationException("Cancelar a reação mudou o personagem.");
+            await Task.Delay(400);
+            oficina.Mudar(p => p with { Nome = "Lila de teste" });
+            if (!tela.SalvarAgora() || tela.Edicao.PorSalvar) throw new InvalidOperationException("O personagem não foi salvo.");
+            var antes = contexto.PngTube.Oficina!.Atual!;
+            if (antes.Nome != "Lila de teste" || antes.ReacoesRapidas.Length != 3) throw new InvalidOperationException("O personagem salvo não ficou em uso.");
+            janela.Simples.First(s => s.Nome == "Estúdio").Mostrar();
+            await contexto.PngTube.Oficina.Carregado;
+            contexto.PngTube.Oficina.Simular(true);
+            contexto.PngTube.Oficina.Modulo.Ativar(r.Id);
+            await Fotografar(janela, pasta, nome + "Estúdio, com reação", problemas);
+            if (contexto.PngTube.Oficina.Modulo.Desenho() is not { TrocasDaBoca: > 0 } d || d.Expressao != r.Id) throw new InvalidOperationException("A reação não apareceu no estúdio.");
+            contexto.PngTube.Oficina.Simular(false);
+            // Abrir para editar e sair sem mexer não muda nada.
+            janela.Simples.First(s => s.Nome == "Editar personagem").Mostrar();
+            await Task.Delay(100);
+            janela.MostrarMenu();
+            if (!ReferenceEquals(antes, contexto.PngTube.Oficina.Atual)) throw new InvalidOperationException("Abrir o editor mudou o personagem.");
+        }
+        finally
+        {
+            Directory.Delete(temporaria, true);
+        }
+    }
+
+    /// <summary>Cada aba do editor, com o exemplo simples e com o de camadas falando.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static async Task ConferirAsAbas(JanelaPrincipal janela, string pasta, string nome, SortedSet<string> problemas)
+    {
+        janela.Abrir("PNGTube");
+        var tela = (PngTube.TelaPngTube)janela.Conteudo.Content;
+        foreach (var camadas in new[] { false, true })
+        {
+            tela.Exemplo(camadas);
+            await tela.Oficina.Carregado;
+            if (tela.Oficina.Aviso is { } aviso) throw new InvalidOperationException(aviso);
+            tela.Oficina.Mudar(VozCore.PngTube.ComandosProntos.Acrescentar);
+            await tela.Oficina.Carregado;
+            var antes = tela.Oficina.Modulo.Desenho();
+            tela.Oficina.Simular(true);
+            foreach (var aba in tela.Abas)
+            {
+                tela.Abrir(aba);
+                await Task.Delay(150);
+                var arquivo = $"{nome}PNGTube, {(camadas ? "camadas, " : "")}{aba}";
+                await janela.Dispatcher.InvokeAsync(() => janela.SalvarImagem(Path.Combine(pasta, arquivo + ".png")), DispatcherPriority.ApplicationIdle);
+                problemas.UnionWith(Conferencia.Problemas(janela).Select(p => $"{arquivo}: {p}"));
+            }
+            tela.Oficina.Simular(false);
+            var depois = tela.Oficina.Modulo.Desenho();
+            if (depois.Desenhados == antes.Desenhados || depois.TrocasDaBoca == antes.TrocasDaBoca)
+                throw new InvalidOperationException($"O personagem não se mexeu: {depois}");
         }
     }
 

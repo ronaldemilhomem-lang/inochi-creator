@@ -6,6 +6,8 @@
 | ABI C | `motor/include/vozcore/vozcore.h` | Única entrada do motor para outros programas. |
 | Núcleo C# | `interface/VozCore.Nucleo/` | Traduz a ABI para C#, guarda os perfis de voz e distribui os resultados. Não depende de WPF. |
 | Aplicativo | `interface/VozCore.App/` | Janela em WPF. Não faz contas de áudio. |
+| Módulo visual | `pngtube/` | Opcional. Personagens PNG, em C++20. Gera `vozcore_pngtube.dll`. |
+| Ponte do PNGTube | `interface/VozCore.PngTube/` | Leva os resultados do motor ao módulo visual. |
 | Testes C# | `interface/VozCore.Testes/` | Exercitam o motor nativo de verdade, através da ABI. |
 
 ## Regras da ABI
@@ -43,6 +45,10 @@ Três peças, cada uma independente das outras. O `Distribuidor` entrega as leit
 
 1. **`ServidorLocal.cs`** publica os resultados no Named Pipe. O formato está em [api-local.md](api-local.md).
 2. **`ClienteDoObs.cs`** manda comandos ao OBS pelo OBS WebSocket 5, que já vem no OBS. Só fala com `127.0.0.1` e se reconecta sozinho. A senha é guardada com a proteção da conta do Windows.
-3. **`obs/`** é o plugin em C++, com a fonte "Indicador do VozCore". Lê o Named Pipe em uma thread própria e desenha no processador, só quando algo muda. Não usa o motor nem a rede.
+3. **`obs/`** é o plugin em C++, com a fonte "Indicador do VozCore". Lê o Named Pipe em uma thread própria e desenha no processador, só quando algo muda. Tem também a fonte "Personagem do VozCore", que não usa o Named Pipe: ver [PNGTube](pngtube.md#etapa-9-obs). Não usa o motor nem a rede.
 
 O plugin é compilado com os cabeçalhos do OBS 30.0.2 e serve do OBS 30 em diante. `PluginDoObs.cs` o copia para o lugar que cada versão espera: a partir do OBS 33, `ProgramData\obs-studio\plugins\vozcore-obs`; antes, `bin\64bit` dentro dessa pasta.
+
+## PNGTube
+
+A expansão recebe as mesmas leituras que o OBS, pelo `Distribuidor`. Não abre o microfone e não reconhece nada. O desenho está em [pngtube.md](pngtube.md).

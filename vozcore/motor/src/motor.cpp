@@ -89,11 +89,14 @@ void Motor::tratar(vz_quadro& q, bool recomecar) noexcept {
     if (!reconhecedor_) return;
     entregar(reconhecedor_->processar(mfcc_.extrair(analisador_.potencia()), ha_voz));
     q.fonema = reconhecedor_->atual();
+    const auto cedo = reconhecedor_->palpite();
+    q.palpite = cedo.fonema;
+    q.confianca_do_palpite = cedo.confianca;
     if (!reconhecedor_->pontuou()) return;
     const auto p = vocabulario_->processar(reconhecedor_->logs(), reconhecedor_->ganho(), reconhecedor_->em_silencio(),
                                            reconhecedor_->projetado());
     if (!p || p->confianca < confianca_das_palavras.load(std::memory_order_relaxed)) return;
-    const vz_palavra v{inicio_do_reconhecedor_ + p->inicio, p->id, p->duracao * 10, p->confianca, p->segunda};
+    const vz_palavra v{inicio_do_reconhecedor_ + p->inicio, p->id, p->duracao * 10, p->confianca, p->segunda, p->isolada ? 1U : 0U, 0};
     if (palavras.escrever({&v, 1}) == 0) quadros_descartados.fetch_add(1, std::memory_order_relaxed);
 }
 

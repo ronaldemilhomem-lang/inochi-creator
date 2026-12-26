@@ -20,7 +20,7 @@
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border x:Name="Aro" CornerRadius="56" BorderThickness="3" BorderBrush="{StaticResource BordaForte}"
-                                    Background="{StaticResource RoxoCheio}">
+                                    Background="{StaticResource DestaqueCheio}">
                                 <l:Icone Width="52" Height="52" Desenho="{StaticResource IconeMicrofone}" Traco="{StaticResource Texto}" />
                             </Border>
                             <ControlTemplate.Triggers>
@@ -55,7 +55,7 @@
                 <Border Background="{StaticResource Fosso}" CornerRadius="8" Padding="4">
                     <Grid>
                         <l:GraficoDaOnda x:Name="Onda" />
-                        <Border x:Name="FundoDoConvite" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="8" Padding="8,4" CornerRadius="6" Background="#C0160A26">
+                        <Border x:Name="FundoDoConvite" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="8" Padding="8,4" CornerRadius="6" Background="#E0FFF7EB">
                             <TextBlock x:Name="Convite" MaxWidth="560" TextAlignment="Center" AutomationProperties.LiveSetting="Polite" />
                         </Border>
                     </Grid>

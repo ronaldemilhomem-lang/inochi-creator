@@ -1,4 +1,5 @@
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -6,6 +7,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using VozCore.App.Lila;
 using VozCore.App.Telas;
 using VozCore.Nucleo;
 
@@ -44,6 +46,10 @@ public partial class JanelaPrincipal : Window
         Tela("Diagnóstico", "IconeDiagnostico", () => new TelaDiagnostico(_contexto, _medidor));
         Tela("Sobre", "IconeSobre", () => new TelaSobre());
 
+        MostrarPngTube();
+        _contexto.ConfiguracaoMudou += MostrarPngTube;
+        Closed += (_, _) => _cuidado?.Dispose();
+
         _tela = new DispatcherTimer(DispatcherPriority.Render);
         _tela.Tick += (_, _) => Desenhar();
         _segundo = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -63,6 +69,7 @@ public partial class JanelaPrincipal : Window
         {
             _tela.Stop();
             _segundo.Stop();
+            (Conteudo.Content as Pagina)?.Fechar();
         };
         _contexto.PerfilMudou += AvisarDoPerfil;
         ContentRendered += (_, _) =>
@@ -70,10 +77,39 @@ public partial class JanelaPrincipal : Window
             if (_contexto.AvisoInicial.Length > 0) Dialogo.Avisar(this, "Abri sem o seu perfil", _contexto.AvisoInicial);
             AvisarDoPerfil();
         };
-        Abrir("Início");
+        Closing += (_, e) => e.Cancel = Conteudo.Content is Pagina p && !p.PodeSair();
+        _ir = new Caminhos(MostrarMenu, () => ComPersonagem(MostrarEstudio), () => ComPersonagem(() => MostrarEdicao(false)), MostrarMicrofone, () => ComPersonagem(MostrarPalavras), MostrarObs, Abrir,
+            aba => ComPersonagem(() => MostrarEditor(aba)));
+        MostrarMenu();
         MedirConsumo();
         _segundo.Start();
         _tela.Start();
+    }
+
+    /// <summary>O editor de personagens só aparece, e só é carregado, com a expansão ligada.</summary>
+    private void MostrarPngTube()
+    {
+        const string Nome = "PNGTube";
+        if (_contexto.PngTube.Ligada == _telas.ContainsKey(Nome)) return;
+        if (_contexto.PngTube.Ligada)
+        {
+            Tela(Nome, "IconePngTube", () => new PngTube.TelaPngTube(_contexto, Abrir));
+            CuidarDoPersonagem();
+            return;
+        }
+        _cuidado?.Dispose();
+        _cuidado = null;
+        if (_telas.Remove(Nome, out var tela)) Menu.Children.Remove(tela.Botao);
+        if (_abertas.Remove(Nome, out var aberta) && ReferenceEquals(Conteudo.Content, aberta)) Abrir("Início");
+    }
+
+    private IDisposable? _cuidado;
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void CuidarDoPersonagem()
+    {
+        _cuidado?.Dispose();
+        _cuidado = new PngTube.CuidadoDoPersonagem(_contexto, _contexto.PngTube.Oficina!);
     }
 
     private string _avisado = "";
@@ -89,13 +125,156 @@ public partial class JanelaPrincipal : Window
 
     public void Abrir(string nome)
     {
-        var (botao, criar) = _telas[nome];
-        botao.IsChecked = true;
-        if (!_abertas.TryGetValue(nome, out var tela)) _abertas[nome] = tela = criar();
-        Conteudo.Content = tela;
+        var tela = Criada(nome);
+        if (ReferenceEquals(Conteudo.Content, tela)) return;
+        if (!Trocar(tela)) return;
+        _telas[nome].Botao.IsChecked = true;
+    }
+
+    private UserControl Criada(string nome) => _abertas.TryGetValue(nome, out var tela) ? tela : _abertas[nome] = _telas[nome].Criar();
+
+    /// <summary>Falso se a tela de agora tem algo por salvar e a pessoa escolheu ficar.</summary>
+    private bool Trocar(UserControl nova)
+    {
+        var antiga = Conteudo.Content as Pagina;
+        if (antiga?.PodeSair() == false) return false;
+        Conteudo.Content = nova;
+        antiga?.Fechar();
+        // As telas da Lila usam a janela inteira; as completas têm o menu do lado.
+        var lila = nova is Pagina;
+        Lateral.Visibility = Rodape.Visibility = lila ? Visibility.Collapsed : Visibility.Visible;
+        VoltarAoMenu.Visibility = nova is MenuInicial ? Visibility.Collapsed : Visibility.Visible;
+        if (lila) foreach (var (botao, _) in _telas.Values) botao.IsChecked = false;
         AjustarAltura();
         Rolagem.ScrollToTop();
         Desenhar();
+        return true;
+    }
+
+    // --- As telas da Lila ---
+
+    private readonly Caminhos _ir;
+
+    public void MostrarMenu() => Trocar(new MenuInicial(_contexto, _ir, _contexto.PngTube.Ligada ? NomeDoPersonagem() : null));
+    private void MostrarMicrofone() => Trocar(new PaginaDoMicrofone(_contexto, _ir, () => Inicio.LigarOuEncerrar()));
+    private void MostrarAjuda() => Trocar(new PaginaDeAjuda(_ir));
+    private void MostrarObs() => Trocar(new PaginaDoObs(_contexto, _ir));
+
+    private TelaInicio Inicio => (TelaInicio)Criada("Início");
+
+    /// <summary>Estas telas precisam da expansão; quem toca nelas quer usá-la, então ela é ligada.</summary>
+    private void ComPersonagem(Action mostrar)
+    {
+        try
+        {
+            if (!_contexto.PngTube.Ligada) _contexto.Mudar(_contexto.Configuracao with { PngTube = true });
+            if (_contexto.PngTube.Ligada) mostrar();
+            else Dialogo.Avisar(this, "O personagem não abriu", _contexto.PngTube.Falha ?? "Desligue e ligue a expansão nas Configurações.");
+        }
+        catch (Exception erro) when (erro is ErroDoBancoException or IOException or UnauthorizedAccessException)
+        {
+            Dialogo.Avisar(this, "Não deu certo", erro.Message);
+        }
+    }
+
+    // Separados para que a biblioteca do PNGTube só seja procurada com a expansão ligada.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private string? NomeDoPersonagem() => _contexto.PngTube.Oficina!.Atual?.Nome;
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void MostrarEstudio()
+    {
+        GarantirPersonagem();
+        Trocar(new Estudio(_contexto, _ir, () => MostrarEdicao(true)));
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void MostrarEdicao(bool editar)
+    {
+        var atual = editar ? _contexto.PngTube.Oficina!.Atual : null;
+        // A tela antiga sai antes, para o personagem em uso não mudar por baixo da edição.
+        if (!Sair()) return;
+        var recuperado = Recuperar(atual);
+        Trocar(new EditorDaLila(_contexto, atual, recuperado, MostrarEstudio, aba =>
+        {
+            if (Conteudo.Content is Pagina p && !p.PodeSair()) return;
+            Sair(true);
+            MostrarEditor(aba);
+        }));
+    }
+
+    /// <summary>O programa pode ter fechado no meio de uma edição. Só pergunta se ainda há o que recuperar.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private VozCore.PngTube.Rascunho? Recuperar(VozCore.PngTube.Personagem? atual)
+    {
+        var estante = _contexto.PngTube.Oficina!.Estante;
+        foreach (var r in estante.Rascunhos().Where(r => atual is null ? r.Novo : r.Personagem.Id == atual.Id))
+        {
+            if (Dialogo.Confirmar(this, "Continuar de onde parou?", $"Encontrei mudanças em “{r.Personagem.Nome}” que não foram salvas, de {r.Quando:dd/MM} às {r.Quando:HH:mm}.", "Continuar", "Descartar")) return r;
+            estante.EsquecerRascunho(r.Personagem.Id);
+        }
+        return null;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void MostrarPalavras()
+    {
+        GarantirPersonagem();
+        Trocar(new PaginaDasPalavras(_contexto, _ir));
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void MostrarEditor(string aba)
+    {
+        Abrir("PNGTube");
+        if (Conteudo.Content is PngTube.TelaPngTube tela) tela.Abrir(aba);
+    }
+
+    private bool Sair(bool jaPerguntei = false)
+    {
+        if (Conteudo.Content is not Pagina p) return true;
+        if (!jaPerguntei && !p.PodeSair()) return false;
+        p.Fechar();
+        return true;
+    }
+
+    /// <summary>Quem ainda não tem personagem começa com a Lila.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void GarantirPersonagem()
+    {
+        var oficina = _contexto.PngTube.Oficina!;
+        if (oficina.Atual is not null) return;
+        try
+        {
+            if (oficina.Estante.Listar() is [var primeiro, ..]) oficina.Abrir(primeiro.Id);
+            else oficina.Criar(PersonagemLila.Criar(oficina, "Lila"));
+            _contexto.Mudar(_contexto.Configuracao with { Personagem = _contexto.Configuracao.Personagem with { Id = oficina.Atual!.Id } });
+        }
+        catch (VozCore.PngTube.ErroDoPngTubeException erro)
+        {
+            Dialogo.Avisar(this, "O personagem não abriu", erro.Message);
+        }
+    }
+
+    private void AoMenu(object sender, RoutedEventArgs e) => MostrarMenu();
+    private void AoAjuda(object sender, RoutedEventArgs e) => MostrarAjuda();
+    private void AoAjustes(object sender, RoutedEventArgs e) => Abrir("Configurações");
+
+    /// <summary>As telas da Lila, para a conferência automática.</summary>
+    internal IEnumerable<(string Nome, Action Mostrar)> Simples
+    {
+        get
+        {
+            yield return ("Menu inicial", MostrarMenu);
+            yield return ("Testar microfone", MostrarMicrofone);
+            yield return ("Ajuda", MostrarAjuda);
+            yield return ("Configurar OBS", MostrarObs);
+            if (!_contexto.PngTube.Ligada) yield break;
+            yield return ("Criar personagem", _ir.Criar);
+            yield return ("Estúdio", _ir.Estudio);
+            yield return ("Criar comando de voz", _ir.Palavras);
+            yield return ("Editar personagem", () => MostrarEdicao(true));
+        }
     }
 
     /// <summary>Em uma janela estreita, o menu fica só com os ícones.</summary>
@@ -113,7 +292,8 @@ public partial class JanelaPrincipal : Window
 
     private void AoTeclar(object sender, KeyEventArgs e)
     {
-        var inicio = (TelaInicio)_abertas["Início"];
+        if (_contexto.PngTube.Ligada && EscolhendoTecla()) return;
+        var inicio = Inicio;
         if (e.Key == Key.F5) inicio.LigarOuEncerrar();
         else if (e.Key == Key.F6) inicio.PausarOuContinuar();
         else if (e.Key == Key.F1) Abrir("Sobre");
@@ -122,15 +302,24 @@ public partial class JanelaPrincipal : Window
         e.Handled = true;
     }
 
-    private static int? Numero(Key k) => k is >= Key.D1 and <= Key.D9 ? k - Key.D0 : k is >= Key.NumPad1 and <= Key.NumPad9 ? k - Key.NumPad0 : null;
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool EscolhendoTecla() => PngTube.EscolhaDeTecla.Escolhendo;
+
+    private static int? Numero(Key k) => k switch
+    {
+        Key.D0 or Key.NumPad0 => 10,
+        >= Key.D1 and <= Key.D9 => k - Key.D0,
+        >= Key.NumPad1 and <= Key.NumPad9 => k - Key.NumPad0,
+        _ => null,
+    };
 
     private void Tela(string nome, string icone, Func<UserControl> criar)
     {
         var botao = new RadioButton { Content = nome, Tag = FindResource(icone), Style = (Style)FindResource("ItemDoMenu") };
         botao.Checked += (_, _) => Abrir(nome);
-        botao.ToolTip = $"{nome} (Ctrl+{_telas.Count + 1})";
+        botao.ToolTip = $"{nome} (Ctrl+{(_telas.Count + 1) % 10})";
         AutomationProperties.SetName(botao, nome);
-        AutomationProperties.SetAcceleratorKey(botao, $"Ctrl+{_telas.Count + 1}");
+        AutomationProperties.SetAcceleratorKey(botao, $"Ctrl+{(_telas.Count + 1) % 10}");
         Menu.Children.Add(botao);
         _telas.Add(nome, (botao, criar));
     }

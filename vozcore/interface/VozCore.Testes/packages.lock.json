@@ -129,6 +129,12 @@
           "System.Security.Cryptography.ProtectedData": "[10.0.16, )"
         }
       },
+      "vozcore.pngtube": {
+        "type": "Project",
+        "dependencies": {
+          "VozCore.Nucleo": "[0.12.1, )"
+        }
+      },
       "Microsoft.Data.Sqlite": {
         "type": "CentralTransitive",
         "requested": "[10.0.16, )",

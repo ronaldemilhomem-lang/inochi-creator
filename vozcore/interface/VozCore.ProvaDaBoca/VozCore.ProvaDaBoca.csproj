@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Mostra qual forma da boca aparece em cada instante de gravações de verdade. Não vai no aplicativo. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../VozCore.PngTube/VozCore.PngTube.csproj" />
+  </ItemGroup>
+</Project>

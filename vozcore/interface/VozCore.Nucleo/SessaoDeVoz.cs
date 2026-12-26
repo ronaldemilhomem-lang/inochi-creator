@@ -4,7 +4,14 @@ namespace VozCore.Nucleo;
 
 /// <summary>O que saiu do motor em uma leitura, na ordem em que aconteceu.</summary>
 public sealed record Leitura(
-    IReadOnlyList<Quadro> Quadros, IReadOnlyList<FonemaOuvido> Fonemas, IReadOnlyList<(PalavraOuvida Palavra, Item Item)> Palavras);
+    IReadOnlyList<Quadro> Quadros, IReadOnlyList<FonemaOuvido> Fonemas, IReadOnlyList<(PalavraOuvida Palavra, Item Item)> Palavras)
+{
+    /// <summary>
+    /// Ditas sozinhas, com certeza abaixo da mínima, mas acima de <see cref="SessaoDeVoz.MinimaSozinha"/>.
+    /// Entre dois silêncios há bem menos enganos, então quem usa pode aceitar.
+    /// </summary>
+    public IReadOnlyList<(PalavraOuvida Palavra, Item Item)> Quase { get; init; } = [];
+}
 
 /// <summary>
 /// Cuida do motor do começo ao fim: liga o microfone, lê os resultados em uma thread
@@ -12,6 +19,9 @@ public sealed record Leitura(
 /// </summary>
 public sealed class SessaoDeVoz : IDisposable
 {
+    /// <summary>A menor certeza de uma palavra dita sozinha que ainda vai para <see cref="Leitura.Quase"/>.</summary>
+    public const float MinimaSozinha = 0.5f;
+    private const float MinimaParaMostrar = 0.3f;
     private const int EsperaMs = 15;
     private const int EsperaSemSomS = 4;
 
@@ -25,6 +35,7 @@ public sealed class SessaoDeVoz : IDisposable
     private Gravacao? _gravacao;
     private Thread? _thread;
     private volatile bool _rodando;
+    private volatile float _minima = 0.7f;
 
     public SessaoDeVoz(BancoDeVoz banco, string arquivoDoModelo)
     {
@@ -66,7 +77,9 @@ public sealed class SessaoDeVoz : IDisposable
         _motor.DefinirFiltro(c.Filtro);
         _motor.DefinirRigorDaVoz(c.RigorDaVoz);
         _motor.DefinirConfiancaMinima(c.ConfiancaDosFonemas);
-        _motor.DefinirConfiancaDasPalavras(c.ConfiancaDasPalavras);
+        // As que ficam abaixo da mínima só servem para dizer à pessoa o que faltou.
+        _minima = c.ConfiancaDasPalavras;
+        _motor.DefinirConfiancaDasPalavras(Math.Min(_minima, MinimaParaMostrar));
     }
 
     public void Iniciar(string? microfone)
@@ -277,7 +290,7 @@ public sealed class SessaoDeVoz : IDisposable
         var fonemas = _motor.LerFonemas();
         var ouvidas = _motor.LerPalavras();
         var captura = _motor.EstadoDaCaptura();
-        List<(PalavraOuvida, Item)> palavras = [];
+        List<(PalavraOuvida, Item)> palavras = [], quase = [];
         lock (_trava)
         {
             _painel.Captura = captura;
@@ -286,9 +299,11 @@ public sealed class SessaoDeVoz : IDisposable
             foreach (var p in ouvidas)
             {
                 if (!_itens.TryGetValue(p.Id, out var item)) continue; // acabou de ser excluída
-                palavras.Add((p, item));
+                var aceita = p.Confianca >= _minima;
+                if (aceita) palavras.Add((p, item));
+                else if (p.Isolada && p.Confianca >= MinimaSozinha) quase.Add((p, item));
                 _painel.Acrescentar(new PalavraNoHistorico(DateTime.Now, item.Texto, item.Tipo, p.Confianca, p.DuracaoMs,
-                    p.Segunda is { } s && _itens.TryGetValue(s, out var outra) ? outra.Texto : null));
+                    p.Segunda is { } s && _itens.TryGetValue(s, out var outra) ? outra.Texto : null), aceita, p.Isolada);
             }
             if (_gravacao is not null && _gravacao.Receber(_motor.LerGravacao(), quadros))
             {
@@ -296,6 +311,6 @@ public sealed class SessaoDeVoz : IDisposable
                 _gravacao = null;
             }
         }
-        if (quadros.Count + fonemas.Count + palavras.Count > 0) Leu?.Invoke(new Leitura(quadros, fonemas, palavras));
+        if (quadros.Count + fonemas.Count + palavras.Count + quase.Count > 0) Leu?.Invoke(new Leitura(quadros, fonemas, palavras) { Quase = quase });
     }
 }

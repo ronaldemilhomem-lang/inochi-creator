@@ -46,6 +46,8 @@ internal unsafe struct QuadroNativo
     public uint UltimaPausaMs;
     public fixed float EspectroDb[Faixas];
     public uint Fonema;
+    public uint Palpite;
+    public float ConfiancaDoPalpite;
 
     public const int Faixas = 128;
 }
@@ -70,6 +72,8 @@ internal struct PalavraNativa
     public uint DuracaoMs;
     public float Confianca;
     public uint Segunda;
+    public uint Isolada;
+    public uint Reservado;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -124,7 +128,7 @@ internal sealed class IdentificadorMotor : SafeHandleZeroOrMinusOneIsInvalid
 /// <summary>Espelho exato de motor/include/vozcore/vozcore.h.</summary>
 internal static partial class Nativo
 {
-    public const uint VersaoAbi = 6;
+    public const uint VersaoAbi = 8;
     private const string Biblioteca = "vozcore_motor";
 
     [LibraryImport(Biblioteca)]

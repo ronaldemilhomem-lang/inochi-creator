@@ -18,6 +18,9 @@
     <None Include="../../LICENCAS-DE-TERCEIROS.txt" Link="LICENCAS-DE-TERCEIROS.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Arte/*.png;Arte/*.ttf" />
+  </ItemGroup>
   <!-- O plugin do OBS é opcional: sem ele, a tela avisa e o resto funciona. -->
   <PropertyGroup>
     <ArquivoDoPlugin>$(MSBuildThisFileDirectory)../../obs/build/Release/vozcore-obs.dll</ArquivoDoPlugin>
@@ -28,5 +31,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../VozCore.Nucleo/VozCore.Nucleo.csproj" />
+    <ProjectReference Include="../VozCore.PngTube/VozCore.PngTube.csproj" />
   </ItemGroup>
 </Project>

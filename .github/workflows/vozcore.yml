@@ -6,7 +6,7 @@ on:
     tags: ['vozcore-v*'] # publica a versão
     paths: ['vozcore/**', '.github/workflows/vozcore.yml']
   pull_request:
-    branches: [v0_8]
+    branches: [v0_8, claude/project-thread-i8gbk1] # a segunda guarda o VozCore enquanto o PR 43 não entra
     paths: ['vozcore/**', '.github/workflows/vozcore.yml']
 
 permissions:
@@ -41,6 +41,16 @@ jobs:
       - name: Testar o motor
         working-directory: vozcore/motor
         run: ctest --preset windows
+      - name: Compilar e testar o módulo PNGTube (MSVC)
+        working-directory: vozcore/pngtube
+        env:
+          VOZCORE_EXIGIR_GPU: 1 # estas máquinas têm o Direct3D que o Windows imita
+        run: |
+          cmake --preset windows
+          if ($LASTEXITCODE) { exit 1 }
+          cmake --build --preset windows
+          if ($LASTEXITCODE) { exit 1 }
+          ctest --preset windows --verbose
       - name: Baixar o OBS Studio
         id: obs
         run: |
@@ -60,7 +70,7 @@ jobs:
       - name: Conferir as proteções das DLLs
         run: |
           $dumpbin = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -find 'VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe' | Select-Object -Last 1
-          foreach ($dll in 'vozcore/motor/build/Release/vozcore_motor.dll', 'vozcore/obs/build/Release/vozcore-obs.dll') {
+          foreach ($dll in 'vozcore/motor/build/Release/vozcore_motor.dll', 'vozcore/pngtube/build/Release/vozcore_pngtube.dll', 'vozcore/obs/build/Release/vozcore-obs.dll') {
             $cabecalho = (& $dumpbin /nologo /headers $dll) -join "`n"
             foreach ($protecao in 'Dynamic base', 'High Entropy Virtual Addresses', 'NX compatible', 'Control Flow Guard', 'CET compatible') {
               if ($cabecalho -notmatch $protecao) { throw "$dll está sem a proteção $protecao" }
@@ -118,6 +128,26 @@ jobs:
           if ($olhadas -lt 20) { throw 'A rede quase não foi observada.' }
           if ($rede) { $rede | Sort-Object -Unique; throw 'O VozCore usou a rede.' }
           if ($p.ExitCode -ne 0) { throw "A janela terminou com o código $($p.ExitCode)." }
+      - name: Usar com o PNGTube ligado e sem os arquivos dele
+        run: |
+          $pasta = "vozcore/interface/VozCore.App/bin/Release/net10.0-windows/win-x64"
+          function Usar($programa, $saida, $extra) {
+            $p = Start-Process $programa -PassThru -ArgumentList (@('--dados', "$env:RUNNER_TEMP\dados-$saida", '--verificar', "$PWD\telas\$saida",
+              '--gravacao', "$env:RUNNER_TEMP\corpus\LapsBM-M002\LapsBM_0036.wav", '--palavras', 'pagamento,militares,prefeitura') + $extra)
+            if (-not $p.WaitForExit(240000)) { $p.Kill(); throw "$saida não respondeu em 240 s." }
+            Get-Content "telas/$saida/*.txt" -Encoding utf8
+            if ($p.ExitCode -ne 0) { throw "$saida terminou com o código $($p.ExitCode)." }
+          }
+          Usar "$pasta/VozCore.exe" 'pngtube' @('--pngtube')
+          # Quem não quer a expansão pode até apagar os arquivos dela.
+          Copy-Item -Recurse $pasta "$env:RUNNER_TEMP\sem-pngtube"
+          Remove-Item "$env:RUNNER_TEMP\sem-pngtube\VozCore.PngTube.*", "$env:RUNNER_TEMP\sem-pngtube\vozcore_pngtube.dll"
+          Usar "$env:RUNNER_TEMP\sem-pngtube\VozCore.exe" 'sem-pngtube' @()
+      - name: Medir o que o personagem gasta em cada modo
+        shell: bash
+        run: |
+          frases=$(ls "$RUNNER_TEMP"/corpus/*/*.wav | awk 'NR % 14 == 0' | head -5)
+          vozcore/interface/VozCore.ProvaDoConsumo/bin/Release/net10.0/VozCore.ProvaDoConsumo.exe 8 $frases
       - name: Gravar e transmitir por OBS Studio de verdade, em duas versões
         run: |
           # O ffmpeg recebe a transmissão nesta mesma máquina: nada vai para a internet.
@@ -161,7 +191,7 @@ jobs:
           function Usar($programa, $pasta, $dados) {
             $opcoes = @('--verificar', $pasta, '--gravacao', "$env:RUNNER_TEMP\corpus\LapsBM-M002\LapsBM_0036.wav", '--palavras', 'pagamento,militares,prefeitura') + $dados
             $p = Start-Process $programa -ArgumentList $opcoes -PassThru
-            if (-not $p.WaitForExit(90000)) { $p.Kill(); throw "$programa não respondeu em 90 s." }
+            if (-not $p.WaitForExit(240000)) { $p.Kill(); throw "$programa não respondeu em 240 s." }
             Get-Content "$pasta/*.txt" -Encoding utf8
             if ($p.ExitCode -ne 0) { throw "$programa terminou com o código $($p.ExitCode)." }
           }
@@ -178,11 +208,11 @@ jobs:
           "Atualizou de 0.0.1 para $($e[0].DisplayVersion)"
           Remove-Item "$lugar\sobra.txt"
           if (-not (Test-Path "$env:LOCALAPPDATA\VozCore\perfis.db")) { throw 'A atualização apagou os perfis.' }
-          foreach ($f in 'VozCore.exe', 'vozcore_motor.dll', 'modelos\pt-br.vzf', 'obs\vozcore-obs.dll', 'LICENSE.txt', 'LICENCAS-DE-TERCEIROS.txt') {
+          foreach ($f in 'VozCore.exe', 'vozcore_motor.dll', 'vozcore_pngtube.dll', 'VozCore.PngTube.dll', 'guias\pngtube.txt', 'modelos\pt-br.vzf', 'obs\vozcore-obs.dll', 'LICENSE.txt', 'LICENCAS-DE-TERCEIROS.txt') {
             if (-not (Test-Path "$lugar\$f")) { throw "Faltou instalar $f" }
           }
           if (-not (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\VozCore.lnk")) { throw 'Faltou o atalho.' }
-          Usar "$lugar\VozCore.exe" "$PWD\telas\instalado" @()
+          Usar "$lugar\VozCore.exe" "$PWD\telas\instalado" @('--pngtube')
           if (-not (Test-Path "$env:LOCALAPPDATA\VozCore\perfis.db")) { throw 'Os perfis não foram para a pasta do usuário.' }
           Msi @('/fa', "`"$msi`"") # reparar
           Msi @('/x', "`"$msi`"")
@@ -191,9 +221,24 @@ jobs:
           Expand-Archive (Get-Item pacotes/*.zip) "$env:RUNNER_TEMP\portátil com espaço"
           $portatil = "$env:RUNNER_TEMP\portátil com espaço\VozCore"
           Remove-Item -Recurse "$env:LOCALAPPDATA\VozCore"
-          Usar "$portatil\VozCore.exe" "$PWD\telas\portatil" @()
+          Usar "$portatil\VozCore.exe" "$PWD\telas\portatil" @('--pngtube')
           if (-not (Test-Path "$portatil\dados\perfis.db")) { throw 'A versão portátil não guardou os dados na própria pasta.' }
           if (Test-Path "$env:LOCALAPPDATA\VozCore") { throw 'A versão portátil gravou fora da própria pasta.' }
+      # As telas também vão no artefato; aqui dá para vê-las só com o registro da execução.
+      - name: Mostrar as telas do programa instalado
+        if: matrix.os == 'windows-2022'
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $jpeg = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
+          $opcoes = New-Object Drawing.Imaging.EncoderParameters 1
+          $opcoes.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), 80L
+          foreach ($tela in 'Início, durante a fala', 'Menu inicial', 'Editor, Personagem', 'Editor, Bocas', 'Editor, Olhos', 'Editor, Partes adicionais', 'Editor, Piscadas', 'Editor, uma animação', 'Editor, Condições', 'Editor, um comando', 'Editor, comando testado', 'Editor, Transições', 'Editor, Desempenho', 'Editor, uma imagem ruim', 'Importar várias', 'Reação rápida', 'Estúdio, com reação', 'Configurar OBS', '150%, Editor, uma animação') {
+            $imagem = [Drawing.Image]::FromFile("$PWD\telas\instalado\$tela.png")
+            $dados = New-Object IO.MemoryStream
+            $imagem.Save($dados, $jpeg, $opcoes)
+            $texto = [Convert]::ToBase64String($dados.ToArray())
+            for ($i = 0; $i -lt $texto.Length; $i += 4000) { "TELA $tela|" + $texto.Substring($i, [Math]::Min(4000, $texto.Length - $i)) }
+          }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: matrix.os == 'windows-2022'
         with:
@@ -271,8 +316,8 @@ jobs:
           $msi = (Get-Item pacotes/*.msi).FullName
           Msi @('/i', "`"$msi`"")
           $p = Start-Process "$env:ProgramFiles\VozCore\VozCore.exe" -PassThru -ArgumentList '--verificar', "$PWD\telas",
-            '--gravacao', $frase, '--palavras', 'pagamento,militares,prefeitura', '--medir'
-          if (-not $p.WaitForExit(240000)) { $p.Kill(); throw 'A janela não respondeu em 240 s.' }
+            '--gravacao', $frase, '--palavras', 'pagamento,militares,prefeitura', '--medir', '--pngtube'
+          if (-not $p.WaitForExit(400000)) { $p.Kill(); throw 'A janela não respondeu em 400 s.' }
           Get-Content telas/*.txt -Encoding utf8
           if ($p.ExitCode -ne 0) { throw "A janela terminou com o código $($p.ExitCode)." }
           Msi @('/x', "`"$msi`"")
@@ -291,19 +336,28 @@ jobs:
       matrix:
         verificador: ['address,undefined', thread]
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - working-directory: vozcore/motor
         env:
-          OPCOES: -fsanitize=${{ matrix.verificador }} -fno-sanitize-recover=all -D_GLIBCXX_ASSERTIONS
+          OPCOES: -fsanitize=${{ matrix.verificador }} ${{ matrix.verificador != 'thread' && '-fsanitize=float-cast-overflow' || '' }} -fno-sanitize-recover=all -D_GLIBCXX_ASSERTIONS
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_C_FLAGS=$OPCOES" "-DCMAKE_CXX_FLAGS=$OPCOES"
           cmake --build build --parallel
           ctest --test-dir build --output-on-failure
           printf '%s\n' 2 3 4 | xargs -P 3 -n 1 build/testes_invasao 1500
+          cd ../pngtube
+          sudo apt-get install -y --no-install-recommends libpng-dev # no Windows, quem lê é o próprio sistema
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_C_FLAGS=$OPCOES" "-DCMAKE_CXX_FLAGS=$OPCOES"
+          cmake --build build --parallel
+          ctest --test-dir build --output-on-failure
+          # Usa uma thread só: não há o que o verificador de threads achar aqui.
+          if [ "${{ matrix.verificador }}" != thread ]; then
+            printf '%s\n' 2 3 4 | xargs -P 3 -n 1 build/testes_invasao_pngtube 2000
+          fi
 
   publicar:
     name: Publicar a versão

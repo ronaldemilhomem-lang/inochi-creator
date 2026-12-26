@@ -28,6 +28,10 @@ public sealed class Painel
     public List<FonemaOuvido> Fonemas { get; } = [];
     public List<PalavraNoHistorico> Palavras { get; } = [];
     public long TotalDePalavras { get; private set; }
+    /// <summary>A última palavra parecida com alguma do perfil, mesmo sem certeza bastante para valer.</summary>
+    public (PalavraNoHistorico Palavra, bool Aceita, bool Sozinha)? UltimaOuvida { get; private set; }
+    /// <summary>As que foram para <see cref="Leitura.Quase"/>.</summary>
+    public long TotalDeQuase { get; private set; }
     /// <summary>Da chegada do som ao fim da análise, média do último segundo; nulo sem microfone.</summary>
     public float? LatenciaMs { get; private set; }
     /// <summary>Centro do espectro nos últimos segundos de voz vibrada; zero se ainda não houve.</summary>
@@ -71,8 +75,14 @@ public sealed class Painel
         Fonemas.Add(f);
     }
 
-    internal void Acrescentar(PalavraNoHistorico p)
+    internal void Acrescentar(PalavraNoHistorico p, bool aceita, bool sozinha)
     {
+        UltimaOuvida = (p, aceita, sozinha);
+        if (!aceita)
+        {
+            if (sozinha && p.Confianca >= SessaoDeVoz.MinimaSozinha) TotalDeQuase++;
+            return;
+        }
         if (Palavras.Count == MaximoDePalavras) Palavras.RemoveAt(0);
         Palavras.Add(p);
         TotalDePalavras++;
@@ -86,6 +96,7 @@ public sealed class Painel
         Ultimo = default;
         LatenciaMs = null;
         Descontinuidades = 0;
+        UltimaOuvida = null;
         Fonemas.Clear();
         Palavras.Clear();
     }
@@ -107,6 +118,7 @@ public sealed class Painel
         (destino.Total, destino.Ultimo, destino.LatenciaMs) = (Total, Ultimo, LatenciaMs);
         (destino.Descontinuidades, destino.Captura) = (Descontinuidades, Captura);
         destino._versao = _versao;
+        (destino.UltimaOuvida, destino.TotalDeQuase) = (UltimaOuvida, TotalDeQuase);
         destino.CentroideDaVoz = CentroideDaVoz;
         destino.Fonemas.Clear();
         destino.Fonemas.AddRange(Fonemas);
