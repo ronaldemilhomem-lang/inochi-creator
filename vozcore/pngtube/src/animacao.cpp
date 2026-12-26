@@ -100,7 +100,7 @@ int Animador::escolher(std::size_t i, const vp_voz& voz) {
         return falando && t->fala >= 0 ? t->fala : t->silencio;
     }
 
-    if (v.piscando_ms > 0) return falando ? c.piscada_falando : c.piscada;
+    if (v.piscando_ms > 0) return piscada_de(c, falando, ha_fala(voz));
     if (c.tem_boca) {
         const int s = substituta(c, boca_.visema());
         if (s >= 0) return s;
@@ -117,10 +117,31 @@ float Animador::duracao_da_piscada(const Camada& c, int piscada) const {
     return std::max(80.0F, soma);
 }
 
-void Animador::comecar_a_piscar(std::size_t i, bool falando) {
+// A boca ainda está aberta por um instante depois da última sílaba: também é fala.
+bool Animador::ha_fala(const vp_voz& voz) const { return voz.falando != 0 || boca_.visema() != fechada; }
+
+int Animador::piscada_de(const Camada& c, bool falando, bool fala) const {
+    if (c.reveza >= 0) return fala ? -1 : c.piscada; // a fala tem a vez
+    return falando ? c.piscada_falando : c.piscada;
+}
+
+// As duas camadas que se revezam: a da fala some durante a piscada, e a da piscada, durante a fala.
+bool Animador::some(std::size_t i, bool fala) const {
+    const auto& c = cena_->camadas[i];
+    if (vidas_[i].dona >= 0) return false;
+    if (c.reveza >= 0 && fala) return c.cobre_a_fala || c.silencio < 0;
+    for (std::size_t k = 0; k < vidas_.size(); ++k) {
+        const auto& o = vidas_[k];
+        if (cena_->camadas[k].reveza != static_cast<int>(i) || o.sequencia != cena_->camadas[k].piscada || !o.visivel || o.opacidade <= 0) continue;
+        // Sem nada pronto para mostrar no lugar, o personagem não pode sumir.
+        if (o.imagem >= 0 && (o.cruzar_ms <= 0 || o.de >= 0)) return true;
+    }
+    return false;
+}
+
+void Animador::comecar_a_piscar(std::size_t i, int piscada) {
     const auto& c = cena_->camadas[i];
     auto& v = vidas_[i];
-    const int piscada = falando ? c.piscada_falando : c.piscada;
     if (piscada < 0) return; // sem imagem para piscar falando, a boca não some no meio da palavra
     v.piscadas = c.piscada_vezes - 1;
     v.piscando_ms = duracao_da_piscada(c, piscada);
@@ -128,7 +149,7 @@ void Animador::comecar_a_piscar(std::size_t i, bool falando) {
 }
 
 void Animador::olhar_as_piscadas(const vp_voz& voz, float dt) {
-    const bool falando = voz.falando != 0;
+    const bool falando = voz.falando != 0, fala = ha_fala(voz);
     const bool pedida = expressoes_.pediu_piscada();
     for (std::size_t i = 0; i < vidas_.size(); ++i) {
         const auto& c = cena_->camadas[i];
@@ -141,7 +162,8 @@ void Animador::olhar_as_piscadas(const vp_voz& voz, float dt) {
             v.piscando_ms = 0;
             continue;
         }
-        const int piscada = falando ? c.piscada_falando : c.piscada;
+        const int piscada = piscada_de(c, falando, fala);
+        v.deu_a_vez = c.reveza >= 0 && fala && v.sequencia == c.piscada;
         if (v.piscando_ms > 0) {
             v.piscando_ms -= dt;
             if (piscada < 0) v.piscando_ms = 0;
@@ -154,22 +176,22 @@ void Animador::olhar_as_piscadas(const vp_voz& voz, float dt) {
             continue;
         }
         if (pedida) {
-            comecar_a_piscar(i, falando);
+            comecar_a_piscar(i, piscada);
             continue;
         }
-        if (!c.piscada_sozinha || (c.piscada_quando == Quando::falando && !falando) || (c.piscada_quando == Quando::calado && falando)) continue;
+        if ((c.reveza >= 0 && fala) || !c.piscada_sozinha || (c.piscada_quando == Quando::falando && !falando) || (c.piscada_quando == Quando::calado && falando)) continue;
         v.ate_piscar_ms -= dt;
         if (v.ate_piscar_ms > 0) continue;
         const float espera = c.piscada_de_ms + acaso() * (c.piscada_ate_ms - c.piscada_de_ms);
         v.ate_piscar_ms = espera;
-        comecar_a_piscar(i, falando);
+        comecar_a_piscar(i, piscada);
         // Dois olhos em camadas separadas, com o mesmo ritmo, piscam juntos.
         for (std::size_t k = 0; k < vidas_.size(); ++k) {
             const auto& o = cena_->camadas[k];
             if (k == i || !o.piscada_sozinha || o.piscada_de_ms != c.piscada_de_ms || o.piscada_ate_ms != c.piscada_ate_ms || o.piscada_quando != c.piscada_quando ||
                 (o.piscada < 0 && o.piscada_falando < 0) || expressoes_.dona(static_cast<int>(k)) >= 0) continue;
             vidas_[k].ate_piscar_ms = espera + (k > i ? dt : 0);
-            if (vidas_[k].piscando_ms <= 0) comecar_a_piscar(k, falando);
+            if (vidas_[k].piscando_ms <= 0) comecar_a_piscar(k, piscada_de(o, falando, fala));
             if (k > i) vidas_[k].piscando_ms += dt; // ela ainda vai descontar este instante
         }
     }
@@ -415,6 +437,10 @@ void Animador::avancar(const vp_voz& voz, std::uint64_t agora) {
         } else if (modo.boca && modo.transicao_ms == 0) {
             modo.transicao_ms = cena_->boca.transicao_ms;
         }
+        if (std::exchange(v.deu_a_vez, false)) { // sem esperar as imagens de saída da piscada
+            modo.recomecar = true;
+            modo.transicao_ms = 0;
+        }
         tocar(v, s, dt, modo);
 
         v.proprio = {};
@@ -483,6 +509,7 @@ void Animador::avancar(const vp_voz& voz, std::uint64_t agora) {
             v.visivel = v.visivel && pai.visivel;
         }
     }
+    const bool fala = ha_fala(voz);
     const auto partes = [&](const Vida& v, Parte& a, Parte& b) {
         const float t = v.cruzar_ms > 0 ? aplicar(v.curva == Curva::elastica || v.curva == Curva::quica ? Curva::suave : v.curva, v.cruzando_ms / v.cruzar_ms) : 1;
         a = b = {};
@@ -491,7 +518,7 @@ void Animador::avancar(const vp_voz& voz, std::uint64_t agora) {
     };
     for (std::size_t i = 0; i < n; ++i) {
         const auto& v = vidas_[i];
-        if (!v.visivel || v.opacidade <= 0) continue;
+        if (!v.visivel || v.opacidade <= 0 || some(i, fala)) continue;
         Item item;
         partes(v, item.a, item.b);
         if (item.a.imagem < 0 && item.b.imagem < 0) continue;

@@ -82,7 +82,7 @@ internal sealed class PalavrasNaExpressao : StackPanel
         _perfil.Ler();
         if (_quem != _contexto.Sessao.Perfil?.Id) (_quem, _dito) = (_contexto.Sessao.Perfil?.Id, _gravada is null ? null : _dito);
         var minhas = PalavrasDaExpressao.De(p, _expressao);
-        var forma = string.Join('|', minhas.Select(c => $"{c.Id},{c.Ligado},{c.SoSozinha},{c.Confianca},{string.Join('+', c.Palavras)}")) + $"|{_gravada}|{_contexto.Sessao.Perfil?.Id}|" + string.Join('|', _perfil.Itens.Select(i => $"{i.Texto}:{i.Amostras}"));
+        var forma = string.Join('|', minhas.Select(c => $"{c.Id},{c.Ligado},{c.SoSozinha},{c.Confianca},{string.Join('+', c.Palavras)}")) + $"|{_gravada}|{_contexto.Sessao.Perfil?.Id}|" + string.Join('|', _perfil.Itens.Select(i => $"{i.Texto}:{i.EmUso}"));
         if (forma != _forma)
         {
             _forma = forma;
@@ -91,7 +91,7 @@ internal sealed class PalavrasNaExpressao : StackPanel
                 _noCartao = null;
                 _linhas.Children.Clear();
                 foreach (var c in minhas) _linhas.Children.Add(Linha(c));
-                if (minhas.IsEmpty) _linhas.Children.Add(Nota("Nenhuma palavra chama esta expressão ainda.", 13).Com(0, 0, 0, 6));
+                if (minhas.IsEmpty) _linhas.Children.Add(Nota("Nenhuma palavra ainda.", 13).Com(0, 0, 0, 6));
             }, "Parar de gravar", ComVoz(_dito?.Palavra ?? ""));
         }
         var usadas = minhas.Where(c => c.Palavras.Length == 1).Select(c => c.Palavras[0]).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
@@ -107,14 +107,14 @@ internal sealed class PalavrasNaExpressao : StackPanel
 
     private string Situacao(Personagem p, Item i) =>
         PalavrasDaExpressao.Dono(p, _expressao, i.Texto) is { } dono ? $"em uso em {PalavrasDaExpressao.Faz(p, dono)}"
-        : i.Amostras == 0 ? "falta gravar" : i.Amostras < PalavrasDoPerfil.Sugeridas ? $"{i.Amostras} de {PalavrasDoPerfil.Sugeridas} gravações" : "voz gravada";
+        : i.EmUso == 0 ? "falta gravar" : i.EmUso < PalavrasDoPerfil.Sugeridas ? $"{i.EmUso} de {PalavrasDoPerfil.Sugeridas} gravações" : "voz gravada";
 
     private static string ComVoz(string palavra) => $"Gravar “{palavra}” com a sua voz";
 
     private Border Linha(Comando c)
     {
         var frase = string.Join("” e depois “", c.Palavras);
-        var falta = c.Palavras.OrderBy(w => _perfil.Achar(w)?.Amostras ?? -1).First();
+        var falta = c.Palavras.OrderBy(w => _perfil.Achar(w)?.EmUso ?? -1).First();
         var (situacao, cor) = _perfil.Treino(falta);
         if (c.Palavras.Length > 1) situacao = $"“{falta}”: {Textos.NoMeio(situacao)}";
         var estado = Nota(situacao, 13);
@@ -128,7 +128,7 @@ internal sealed class PalavrasNaExpressao : StackPanel
         {
             if (PodeReligar(Window.GetWindow(this)!, _oficina.Atual!, c)) Tentar(p => PalavrasDaExpressao.Religar(p, c.Id));
         }, Amarelo));
-        botoes.Children.Add(Pequeno("Tirar", $"“{frase}” deixa de chamar esta expressão", () => Tentar(p => PalavrasDaExpressao.Tirar(p, _expressao, c.Id))));
+        botoes.Children.Add(Pequeno("Tirar", $"“{frase}” deixa de ativar", () => Tentar(p => PalavrasDaExpressao.Tirar(p, _expressao, c.Id))));
         var sozinha = new CheckBox { Content = new TextBlock { Text = "Só quando dita sozinha", FontSize = 13 }, IsChecked = c.SoSozinha, ToolTip = "Com uma pausa antes e depois. Quase não erra no meio da conversa." };
         AutomationProperties.SetName(sozinha, $"“{frase}” só quando dita sozinha");
         sozinha.Click += (_, _) => Tentar(p => p with { Comandos = p.Comandos.Trocar(c.Id, x => x with { SoSozinha = sozinha.IsChecked == true }) });

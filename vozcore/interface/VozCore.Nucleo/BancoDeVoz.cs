@@ -13,7 +13,12 @@ public enum TipoDeItem { Vogal = 1, Fonema = 2, Silaba = 3, Palavra = 4 }
 public sealed record Perfil(long Id, string Nome, bool GuardaAudio);
 
 /// <param name="Pronuncia">Como em <see cref="MotorVocal.CadastrarPalavra"/>.</param>
-public sealed record Item(long Id, long Perfil, TipoDeItem Tipo, string Texto, string Pronuncia, int Amostras);
+/// <param name="Amostras">Todas, inclusive as que ficaram fora do treino.</param>
+public sealed record Item(long Id, long Perfil, TipoDeItem Tipo, string Texto, string Pronuncia, int Amostras)
+{
+    /// <summary>Só as que ensinam o programa. É por elas que se diz se ainda falta gravar.</summary>
+    public int EmUso { get; init; }
+}
 
 /// <param name="EmUso">Falso para uma amostra separada, que não entra no modelo nem na comparação.</param>
 /// <param name="Motivo">Por que foi separada; vazio se está em uso.</param>
@@ -204,9 +209,10 @@ public sealed class BancoDeVoz : IDisposable
     // --- Vogais, fonemas, sílabas e palavras ---
 
     public IReadOnlyList<Item> Itens(long perfil) => Ler("""
-        SELECT id, perfil, tipo, texto, pronuncia, (SELECT count(*) FROM amostra WHERE item = item.id)
+        SELECT id, perfil, tipo, texto, pronuncia, (SELECT count(*) FROM amostra WHERE item = item.id),
+            (SELECT count(*) FROM amostra WHERE item = item.id AND em_uso)
         FROM item WHERE perfil = $0 ORDER BY tipo, texto
-        """, r => new Item(r.GetInt64(0), r.GetInt64(1), (TipoDeItem)r.GetInt32(2), r.GetString(3), r.GetString(4), r.GetInt32(5)),
+        """, r => new Item(r.GetInt64(0), r.GetInt64(1), (TipoDeItem)r.GetInt32(2), r.GetString(3), r.GetString(4), r.GetInt32(5)) { EmUso = r.GetInt32(6) },
         perfil);
 
     /// <param name="pronuncia">Nulo usa o próprio texto.</param>

@@ -105,6 +105,178 @@ public sealed class TestesDasPartes : IDisposable
         Assert.Equal((Figura, Figura), palco.Ver());
     }
 
+    [Fact]
+    public void APiscadaDoPersonagemInteiroEAFalaSeRevezam()
+    {
+        // Cada PNG é o personagem inteiro: o da piscada taparia o da fala.
+        var p = Personagem.Novo("Teste") with { Largura = 64, Altura = 64, Boca = new() { TransicaoMs = 0 } };
+        p = Importar(p, "calado.png", Calado, null, out var a);
+        p = Importar(p, "falando.png", Falando, (x, y) => !NoMeio(x, y), out var b); // um buraco no meio mostra se algo ficou por baixo
+        p = Importar(p, "pisca.png", Figura, (x, y) => !NoMeio(x, y), out var fechados);
+        p = Importar(p, "abertos.png", Outra, null, out var abertos);
+        p = Importar(p, "olhos.png", DoCorpo, NoMeio, out var soOlhos);
+        p = p with { Animacoes = [new() { Id = "calado", Nome = "Calado", Imagens = [a] }, new() { Id = "falando", Nome = "Falando", Imagens = [b] }], Camadas = [p.Camadas[0] with { Id = "boca", Silencio = "calado", Fala = "falando", Movimentos = [] }] };
+        Personagem Sem(Personagem q) => q with { Camadas = [.. q.Camadas.Select(c => c with { PiscadaLigada = false, PiscadaDuracaoMs = 500 })] };
+
+        foreach (var comAbertos in new[] { false, true })
+        {
+            var q = Olhos.Por(p, PosicaoDosOlhos.Fechados, fechados);
+            if (comAbertos) q = Olhos.Por(q, PosicaoDosOlhos.Abertos, abertos);
+            using var palco = new Palco(_estante, Sem(q));
+            var parado = comAbertos ? (Outra, Outra) : (Calado, Calado);
+            Assert.Equal(parado, palco.Ver());
+            palco.Modulo.Piscar();
+            palco.Calar(100);
+            Assert.Equal((Figura, 0u), palco.Ver()); // a fala sumiu, até no buraco do meio
+            palco.Falar("a", 30);
+            Assert.Equal((Falando, 0u), palco.Ver()); // falou: a fala volta na hora
+            palco.Modulo.Piscar();
+            palco.Falar("a", 100);
+            Assert.Equal((Falando, 0u), palco.Ver()); // e tem a vez enquanto dura
+            palco.Calar(400);
+            Assert.Equal(parado, palco.Ver());
+            palco.Modulo.Piscar();
+            palco.Calar(100);
+            Assert.Equal((Figura, 0u), palco.Ver());
+            palco.Calar(600);
+            Assert.Equal(parado, palco.Ver()); // a animação acabou
+        }
+
+        // Só os olhos: as duas aparecem juntas, a não ser que a pessoa prefira o contrário.
+        var separados = Sem(Olhos.Por(p, PosicaoDosOlhos.Fechados, soOlhos));
+        using (var palco = new Palco(_estante, separados))
+        {
+            palco.Modulo.Piscar();
+            palco.Falar("a", 100);
+            Assert.Equal((Falando, DoCorpo), palco.Ver());
+        }
+        var olhos = Olhos.CamadaDe(separados)!.Id;
+        using (var palco = new Palco(_estante, separados with { Camadas = separados.Camadas.Trocar(olhos, c => c with { PiscadaEFala = PiscadaEFala.Revezam }) }))
+        {
+            palco.Modulo.Piscar();
+            palco.Calar(100);
+            Assert.Equal((0u, DoCorpo), palco.Ver());
+        }
+        var inteiros = Sem(Olhos.Por(p, PosicaoDosOlhos.Fechados, fechados));
+        using (var palco = new Palco(_estante, inteiros with { Camadas = inteiros.Camadas.Trocar(Olhos.CamadaDe(inteiros)!.Id, c => c with { PiscadaEFala = PiscadaEFala.Juntas }) }))
+        {
+            palco.Modulo.Piscar();
+            palco.Calar(100);
+            Assert.Equal((Figura, Calado), palco.Ver());
+        }
+    }
+
+    [Fact]
+    public void UmaParteApareceSoQuandoATeclaOuAPalavraAtiva()
+    {
+        var p = Importar(Base(), "chapeu.png", Figura, NoMeio, out var chapeu);
+        p = Importar(p, "outro.png", Outra, NoMeio, out var outro);
+        p = Partes.Criar(p, "Chapéu", TipoDeCamada.Acessorios, [chapeu], out var id);
+        Assert.Equal(ModoDaParte.Sempre, Partes.Modo(p, id));
+
+        p = Partes.Ativar(p, id, ModoDaParte.SoAtivada);
+        var e = Partes.AtivacaoDe(p, id)!;
+        Assert.True(e is { Nome: "Chapéu", FicaLigada: true });
+        p = PalavrasDaExpressao.Ligar(p, e.Id, "chapéu");
+        Assert.Equal(AcaoDoComando.Alternar, Assert.Single(p.Comandos).Acao);
+        Assert.Empty(Reacoes.Todas(p)); // ela se edita na página da parte
+        p = p.Corrigido();
+        using (var palco = new Palco(_estante, p))
+        {
+            Assert.Equal((Calado, 0u), palco.Ver());
+            palco.Dizer("chapéu");
+            palco.Calar(4000);
+            Assert.Equal((Calado, Figura), palco.Ver()); // e continua
+            palco.Falar("a");
+            Assert.Equal((Falando, Figura), palco.Ver());
+            palco.Dizer("chapéu");
+            palco.Calar(600);
+            Assert.Equal((Calado, 0u), palco.Ver());
+        }
+
+        Assert.Same(p, p.EmDia()); // quem cancela um diálogo volta ao mesmo personagem
+
+        // Sempre aparece, e muda. A palavra continua a mesma.
+        var q = Partes.Ativar(p, id, ModoDaParte.MudaAtivada);
+        Assert.Equal((e.Id, 1), (Partes.AtivacaoDe(q, id)!.Id, q.Comandos.Length));
+        q = q with { Animacoes = q.Animacoes.Trocar(Partes.AtivacaoDe(q, id)!.Trocas[0].Silencio!, a => a with { Imagens = [outro] }) };
+        using (var palco = new Palco(_estante, q))
+        {
+            Assert.Equal((Calado, Figura), palco.Ver());
+            palco.Modulo.Ativar(e.Id);
+            palco.Calar(600);
+            Assert.Equal((Calado, Outra), palco.Ver());
+        }
+
+        // Olhos postos depois ficam no rosto, atrás do chapéu.
+        var comOlhos = Olhos.Por(p, PosicaoDosOlhos.Fechados, outro);
+        Assert.Equal(["boca", Olhos.CamadaDe(comOlhos)!.Id, id], comOlhos.Camadas.Select(x => x.Id));
+
+        // A cópia tem a própria ativação, sem roubar a tecla; excluir leva a ativação junto.
+        var c = Partes.Duplicar(Oficina.ComTecla(q, e.Id, 0x70), id, "Chapéu 2", out var copia).Corrigido();
+        var nova = Partes.AtivacaoDe(c, copia)!;
+        Assert.True(nova.Id != e.Id && nova is { Nome: "Chapéu 2", Tecla: 0 } && nova.Trocas[0].Camada == copia && nova.Trocas[0].Silencio != Partes.AtivacaoDe(c, id)!.Trocas[0].Silencio);
+        Assert.Null(Partes.AtivacaoDe(c.Sem(copia), copia));
+        Assert.Single(c.Sem(copia).Expressoes);
+
+        var sempre = Partes.Ativar(p, id, ModoDaParte.Sempre);
+        Assert.True(sempre.Expressoes.IsEmpty && sempre.Comandos.IsEmpty && !sempre.Camadas.Achar(id)!.SoQuandoAtivar);
+        // Um arquivo estragado não deixa a parte escondida para sempre.
+        Assert.False((p with { Expressoes = [] }).Corrigido().Camadas.Achar(id)!.SoQuandoAtivar);
+    }
+
+    [Fact]
+    public void APersonalizadaRepeteAteDesligarEAPalavraAcompanha()
+    {
+        var p = Importar(Base(), "um.png", Figura, NoMeio, out var um);
+        p = Importar(p, "dois.png", Outra, NoMeio, out var dois);
+        p = Aparicoes.Criar(p, "Aceno", [um, dois], true, out var id);
+        p = PalavrasDaExpressao.Ligar(p, id, "aceno");
+        Assert.Equal(AcaoDoComando.Alternar, p.Comandos[0].Acao);
+        using (var palco = new Palco(_estante, p.Corrigido()))
+        {
+            palco.Dizer("aceno");
+            var vistas = new HashSet<uint>();
+            for (var i = 0; i < 100; i++)
+            {
+                palco.Calar(100);
+                if (i > 80) vistas.Add(palco.Ver().Meio);
+            }
+            Assert.Equal(new HashSet<uint> { Figura, Outra }, vistas); // dez segundos depois, ainda repete
+            palco.Dizer("aceno");
+            palco.Calar(600);
+            Assert.Equal(0u, palco.Ver().Meio);
+        }
+        p = Aparicoes.ComFim(p, id, e => e with { DuracaoMs = 2000 });
+        Assert.Equal(AcaoDoComando.Ativar, p.Comandos[0].Acao);
+        p = Aparicoes.Criar(p, "Riso", [um], false, out var riso);
+        Assert.Equal(3000, p.Expressoes.Achar(riso)!.DuracaoMs);
+    }
+
+    [Fact]
+    public async Task ParteEPersonalizadaNaoTiramOBotaoDaExpressao()
+    {
+        using var oficina = new Oficina(_pasta, new() { NoObs = false, UsarPlaca = false, ReacaoFica = true });
+        var p = Partes.Ativar(Partes.Criar(Base(), "Braço", TipoDeCamada.Bracos, [], out var parte), parte, ModoDaParte.SoAtivada);
+        p = Aparicoes.Criar(Aparicoes.Criar(p, "Aceno", [], true, out var aceno), "Riso", [], false, out var riso);
+        var braco = Partes.AtivacaoDe(p, parte)!.Id;
+        oficina.Criar(p.Corrigido());
+        await oficina.Carregado;
+        string[] todas = [braco, aceno, riso];
+        async Task Esperar(params string[] ids)
+        {
+            string[] Valendo() => [.. todas.Where(x => oficina.Modulo.Andamentos().TryGetValue(x, out var a) && a.Valendo)];
+            for (var i = 0; i < 100 && !Valendo().SequenceEqual(ids); i++) await Task.Delay(20);
+            Assert.Equal(ids, Valendo());
+        }
+        foreach (var x in todas) oficina.Acionar(x);
+        await Esperar(todas);
+        oficina.Acionar(braco);
+        await Esperar(aceno, riso);
+        oficina.Acionar(aceno);
+        await Esperar(riso);
+    }
+
     /// <summary>Centenas de mudanças em qualquer ordem, com a voz tocando: nenhuma pode quebrar o personagem nem o desenho.</summary>
     [Fact]
     public void MudancasAoAcasoNuncaQuebramOPersonagem()
@@ -127,7 +299,7 @@ public sealed class TestesDasPartes : IDisposable
             {
                 var (e, a, c, k) = (Id(p.Expressoes) ?? "", Id(p.Animacoes) ?? "", Id(p.Camadas)!, Id(p.Comandos) ?? "");
                 var imagem = Id(p.Imagens);
-                var oQue = r.Next(20);
+                var oQue = r.Next(21);
                 p = oQue switch
                 {
                     0 when imagem is not null => Aparicoes.Criar(p, $"E{i}", [imagem], r.Next(2) == 0, out _),
@@ -149,6 +321,7 @@ public sealed class TestesDasPartes : IDisposable
                     16 => Sobras.Tirar(p),
                     17 when p.Animacoes.Length > 2 => p.Sem(a),
                     18 when p.Imagens.Length > 3 => p.Sem(imagem!),
+                    19 => Partes.Ativar(p, c, (ModoDaParte)r.Next(3)),
                     _ => p.Corrigido(),
                 };
                 // O editor leva ao desenho antes de corrigir; o que fica no disco é o corrigido.

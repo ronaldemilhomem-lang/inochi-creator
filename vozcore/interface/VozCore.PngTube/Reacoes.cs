@@ -71,7 +71,7 @@ public static class Reacoes
     public static ReacaoRapida? Adotar(Personagem p, Comando c)
     {
         if (c.Gatilho != Gatilho.Palavra || c.Acao != AcaoDoComando.Ativar || c.Palavras.IsEmpty || c.Palavras.Length > 2 || c.Expressoes.Length != 1) return null;
-        if (p.Expressoes.Achar(c.Expressoes[0]) is not { } e || p.ReacoesRapidas.Any(r => r.Id == e.Id)) return null;
+        if (p.Expressoes.Achar(c.Expressoes[0]) is not { Parte: null } e || p.ReacoesRapidas.Any(r => r.Id == e.Id)) return null;
         return new ReacaoRapida { Id = e.Id, Nome = e.Nome, GatilhoId = c.Id, AnimacaoId = e.Trocas.Select(t => t.Silencio).FirstOrDefault(a => a is not null) ?? Personagem.NovoId() };
     }
 

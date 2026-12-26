@@ -147,6 +147,70 @@ void a_piscada_nao_depende_da_fala() {
     CONFERIR(juntas > 200 && separadas == 0);
 }
 
+// PNGs do personagem inteiro na boca e nos olhos: um tapa o outro, então aparecem um de cada vez.
+void a_piscada_e_a_fala_se_revezam() {
+    const auto json = [](const std::string& olhos) {
+        return cena(8, R"("sequencias":[{"imagens":[0]},{"imagens":[1]},{"imagens":[2]},{"imagens":[3,4,3],"duracoes":[50,100,50],"saida":1}],
+            "camadas":[{"silencio":0,"fala":1},{"piscada":3,"piscadaFalando":3,"piscadaDe":1000,"piscadaAte":1000,"reveza":0,)" + olhos + "}]");
+    };
+    // O que se vê, de trás para a frente.
+    const auto na_tela = [](Ensaio& e) {
+        std::vector<int> v;
+        for (const auto& i : e.a.quadro().itens) v.push_back(i.a.imagem);
+        return v;
+    };
+    for (const std::string olhos : {R"("silencio":-1)", R"("silencio":2,"cobreAFala":true)"}) {
+        const bool abertos = olhos.find("cobre") != std::string::npos;
+        const std::vector<int> parada = abertos ? std::vector{0, 2} : std::vector{0};
+        Ensaio e(json(olhos));
+        int piscadas = 0;
+        bool antes = false;
+        for (int t = 0; t < 5000; t += 10) {
+            e.passar(10);
+            const auto v = na_tela(e);
+            const bool pisca = v == std::vector{3} || v == std::vector{4};
+            CONFERIR(pisca || v == parada); // nunca as duas juntas, e nunca nada
+            piscadas += pisca && !antes ? 1 : 0;
+            antes = pisca;
+        }
+        CONFERIR(piscadas >= 3);
+
+        // Falar no meio da piscada traz a boca de volta no mesmo instante.
+        e.a.expressoes().piscar();
+        e.passar(60);
+        CONFERIR(na_tela(e) == std::vector{4});
+        e.falar(true);
+        e.passar(10);
+        CONFERIR(na_tela(e) == std::vector{1});
+        // E enquanto a pessoa fala, nada tapa a boca, nem quando pedem para piscar.
+        e.a.expressoes().piscar();
+        for (int t = 0; t < 5000; t += 10) {
+            e.passar(10);
+            CONFERIR(na_tela(e) == std::vector{1});
+        }
+        e.falar(false);
+        e.passar(200);
+        e.a.expressoes().piscar();
+        e.passar(60);
+        CONFERIR(na_tela(e) == std::vector{4});
+        e.passar(300);
+        CONFERIR(na_tela(e) == parada); // acabou sozinha, e a fala voltou
+    }
+
+    // Os olhos abertos trazem só os olhos: continuam na tela durante a fala.
+    Ensaio e(json(R"("silencio":2)"));
+    e.falar(true);
+    e.passar(50);
+    CONFERIR((na_tela(e) == std::vector{1, 2}));
+
+    // Se a camada da piscada está escondida, a fala não some por causa dela.
+    Ensaio f(json(R"("silencio":2,"cobreAFala":true,"visivel":false)"));
+    for (int t = 0; t < 3000; t += 10) {
+        f.passar(10);
+        CONFERIR(na_tela(f) == std::vector{0});
+    }
+}
+
 // Uma expressão com esta condição de começar, e outra comum para servir de par.
 std::string com_condicao(const std::string& expressao, const std::string& outra = R"({"duracao":500,"saidaMs":0})", const std::string& comandos = "") {
     return cena(4, R"("sequencias":[{"imagens":[0]},{"imagens":[1]},{"imagens":[2,3],"porSegundo":10}],"camadas":[{"silencio":0,"fala":0}],
@@ -533,6 +597,7 @@ void testes_condicoes() {
     entrada_meio_e_saida();
     a_boca_nao_espera_a_passagem();
     a_piscada_nao_depende_da_fala();
+    a_piscada_e_a_fala_se_revezam();
     cada_condicao();
     juntar_com_e_ou_e_nao();
     como_termina();

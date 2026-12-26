@@ -482,7 +482,7 @@ internal sealed partial class EditorDaLila
     {
         var figuras = new Dictionary<PosicaoDosOlhos, Image>();
         var testes = new Dictionary<PosicaoDosOlhos, (Button Trocar, Button Tirar)>();
-        return Fazer("Olhos", "Os olhos ficam em uma camada só deles, por cima do personagem, e piscam mesmo enquanto a boca fala. Cada PNG tem só os olhos, na mesma posição do desenho inteiro.", c =>
+        return Fazer("Olhos", "Os olhos ficam em uma camada só deles. Se o PNG tem só os olhos, eles piscam enquanto a boca fala. Se tem o personagem inteiro, a piscada e a fala se revezam: na piscada a fala some, e volta quando ela acaba ou quando você falar.", c =>
         {
             var grade = new UniformGrid { Columns = 3 };
             foreach (var (onde, nome, dica) in new[] { (PosicaoDosOlhos.Abertos, "Abertos", "opcional, se o corpo já tem"), (PosicaoDosOlhos.Semi, "Semiabertos", "a passagem, opcional"), (PosicaoDosOlhos.Fechados, "Fechados", "o meio da piscada") })
@@ -516,7 +516,6 @@ internal sealed partial class EditorDaLila
                 c.Por(new WrapPanel { Children = { Pequeno("Piscar agora", "Ver a piscada na prévia", () => Tentar(() => Oficina.Modulo.Piscar()), Menta), Pequeno("Ajustar a piscada", "Ritmo, duração e quadros da piscada", () => Navegar("piscadas")) } });
                 Lugar(c, olhos.Id);
             }
-            else c.Nota("Seu personagem é uma imagem inteira por boca e pisca trocando tudo? Isso continua em Animações, Piscadas.");
         }, p => Olhos.CamadaDe(p)?.Id ?? "");
     }
 
@@ -529,7 +528,7 @@ internal sealed partial class EditorDaLila
 
     // --- Partes ---
 
-    private Folha FolhaDasPartes() => Fazer("Partes adicionais", "Cabelo, braços, roupas, orelhas, acessórios e o que mais você quiser separar. As de cima da lista ficam na frente. Cada uma pode ter as próprias animações.", c =>
+    private Folha FolhaDasPartes() => Fazer("Partes adicionais", "Cabelo, braços, roupas, orelhas, acessórios e o que mais você quiser separar. As de cima da lista ficam na frente. Cada uma pode ter as próprias animações, e aparecer com uma tecla ou palavra-chave.", c =>
     {
         c.Por(new WrapPanel { Margin = new(0, 0, 0, 4), Children = { Pequeno("+ Adicionar partes", "Escolher uma ou mais imagens, cada uma vira uma parte", () => { if (Bancada.EscolherImagens() is { } a) CriarPartes(a); }, Lilas) } });
         foreach (var x in Partes.Todas(P).Reverse())
@@ -539,10 +538,13 @@ internal sealed partial class EditorDaLila
             var acoes = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(6, 0, 0, 8), Children = { Icone("IconeSubir", $"Pôr {x.Nome} mais para a frente", () => LevarParte(x.Id, 1)), Icone("IconeDescer", $"Pôr {x.Nome} mais para trás", () => LevarParte(x.Id, -1)).Com(4, 0, 0, 0) } };
             DockPanel.SetDock(acoes, Dock.Right);
             linha.Children.Add(acoes);
-            linha.Children.Add(Atalho("parte:" + x.Id, x.Nome, Nomes.Camadas[(int)x.Tipo] + (x.Visivel ? "" : ", escondida"), "IconePartes", Lilas, figura));
+            linha.Children.Add(Atalho("parte:" + x.Id, x.Nome, Nomes.Camadas[(int)x.Tipo] + (x.Visivel ? "" : ", escondida") + Ativada(x.Id), "IconePartes", Lilas, figura));
             c.Por(linha);
         }
-    }, p => string.Join('\n', p.Camadas.Select(x => $"{x.Id}{x.Nome}{x.Tipo}{x.Visivel}{p.Animacoes.Achar(x.Silencio ?? x.Fala)?.Imagens.FirstOrDefault()}")));
+    }, p => string.Join('\n', p.Camadas.Select(x => $"{x.Id}{x.Nome}{x.Tipo}{x.Visivel}{Ativada(x.Id)}{p.Animacoes.Achar(x.Silencio ?? x.Fala)?.Imagens.FirstOrDefault()}")));
+
+    private string Ativada(string parte) => Partes.AtivacaoDe(P, parte) is not { } e ? ""
+        : string.Join("", PalavrasDaExpressao.De(P, e.Id).Take(2).Select(c => $", “{string.Join(" ", c.Palavras)}”").Prepend(e.Tecla > 0 ? ", tecla " + TeclasDoPersonagem.Nome(e.Tecla) : ", com ativação"));
 
     /// <summary>Troca de lugar com a camada vizinha, que pode ser o corpo ou a boca.</summary>
     private void LevarParte(string id, int quanto) => Oficina.Mudar(p => p.Camadas.IndexOf(p.Camadas.Achar(id)!) + quanto is var para && para >= 0 && para < p.Camadas.Length ? p with { Camadas = p.Camadas.Mover(id, para) } : p);
@@ -562,6 +564,9 @@ internal sealed partial class EditorDaLila
         });
     }
 
+    private static string FormaDaAtivacao(Personagem p, string id) => Partes.AtivacaoDe(p, id) is not { } e ? ""
+        : $"{Partes.Modo(p, id)}{e.Id}{e.DuracaoMs > 0}{e.DuracaoPelaAnimacao}{e.EnquantoValer}{e.Entrada != Efeito.Nenhum}{e.Saida != Efeito.Nenhum}{Forma(p, e.Trocas.Select(t => t.Silencio).FirstOrDefault())}";
+
     private Folha FolhaDaParte(string id)
     {
         Camada C(Personagem p) => p.Camadas.Achar(id) ?? new();
@@ -570,7 +575,7 @@ internal sealed partial class EditorDaLila
         {
             c.Texto("Nome", p => C(p).Nome, (p, v) => Com(p, x => x with { Nome = v }))
                 .Escolha("O que é", p => C(p).Tipo, (p, v) => Com(p, x => x with { Tipo = v }), Nomes.Camadas).Dica("Só para organizar. Não muda o desenho.")
-                .Chave("Aparece", p => C(p).Visivel, (p, v) => Com(p, x => x with { Visivel = v }))
+                .Chave("Visível", p => C(p).Visivel, (p, v) => Com(p, x => x with { Visivel = v }))
                 .Por(new WrapPanel
                 {
                     Margin = new(0, 4, 0, 0),
@@ -585,7 +590,22 @@ internal sealed partial class EditorDaLila
                         Pequeno("Excluir", "Excluir esta parte", () => Excluir(C(P).Nome, "A parte sai do personagem. As imagens dela continuam na biblioteca.", p => p.Sem(id), "partes")),
                     },
                 });
-            c.Escolha("Quando muda", _ => [new("nao", "Sempre a mesma"), new("sim", "Outra enquanto fala")], p => C(p).Fala is null ? "nao" : "sim",
+            c.Titulo("Ativação").Escolha("Aparece", p => Partes.Modo(p, id), (p, v) => Partes.Ativar(p, id, v), "Sempre", "Só quando eu ativar", "Sempre, e muda quando eu ativar").Dica("Você ativa com uma tecla, uma palavra-chave ou o botão do estúdio.");
+            var ativacao = Partes.AtivacaoDe(P, id);
+            if (ativacao is not null)
+            {
+                c.Por(new WrapPanel
+                {
+                    Children =
+                    {
+                        Pequeno("Testar", "Ligar ou desligar na prévia", () => Tentar(() => Oficina.Acionar(ativacao.Id)), Menta),
+                    },
+                });
+                Chamar(c, ativacao.Id);
+                Durar(c, ativacao.Id);
+                if (Partes.Modo(P, id) == ModoDaParte.MudaAtivada && ativacao.Trocas.Select(t => t.Silencio).FirstOrDefault() is { } outra) Quadros(c, outra, id, "Quadros, ativada");
+            }
+            c.Titulo("Imagem e animação").Escolha("Quando muda", _ => [new("nao", "Sempre a mesma"), new("sim", "Outra enquanto fala")], p => C(p).Fala is null ? "nao" : "sim",
                 (p, v) => v == "sim" && C(p).Fala is null ? Com(p, x => x with { Fala = x.Silencio }) : v == "nao" ? Com(p, x => x with { Fala = null }) : p);
             var calada = new Espaco(_b, C(P).Fala is null ? "Imagem" : "Calada", "O que aparece no silêncio", p => C(p).Silencio, (p, v) => Com(p, x => x with { Silencio = v }));
             var falando = new Espaco(_b, "Falando", "O que aparece durante a fala", p => C(p).Fala, (p, v) => Com(p, x => x with { Fala = v }));
@@ -596,6 +616,6 @@ internal sealed partial class EditorDaLila
             if (C(P).Silencio is { } a) Quadros(c, a, id, C(P).Fala is null ? "Quadros" : "Quadros, calada");
             if (C(P).Fala is { } f && f != C(P).Silencio) Quadros(c, f, id, "Quadros, falando");
             c.ComMovimentos(p => C(p).Movimentos, (p, v) => Com(p, x => x with { Movimentos = v }), _b);
-        }, p => $"{C(p).Silencio}|{C(p).Fala}|{Movimentos.Forma(C(p).Movimentos)}|{Forma(p, C(p).Silencio)}|{Forma(p, C(p).Fala)}|{string.Join(',', p.Camadas.Select(x => x.Nome))}");
+        }, p => $"{FormaDaAtivacao(p, id)}|{C(p).Silencio}|{C(p).Fala}|{Movimentos.Forma(C(p).Movimentos)}|{Forma(p, C(p).Silencio)}|{Forma(p, C(p).Fala)}|{string.Join(',', p.Camadas.Select(x => x.Nome))}");
     }
 }

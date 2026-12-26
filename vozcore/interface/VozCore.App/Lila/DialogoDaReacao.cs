@@ -352,7 +352,7 @@ internal sealed class DialogoDaReacao : Window
     private IEnumerable<string> Ditas => new[] { _o.Palavra, _o.Segunda, _o.Encerrar }.Select(Reacoes.Limpa).Where(x => x.Length > 0).Distinct(StringComparer.CurrentCultureIgnoreCase);
 
     /// <summary>A primeira que ainda precisa de gravações; sem nenhuma, a primeira de todas.</summary>
-    private Item? PorGravar => Ditas.Select(_palavras.Achar).OfType<Item>().OrderBy(i => i.Amostras >= PalavrasDoPerfil.Sugeridas).FirstOrDefault();
+    private Item? PorGravar => Ditas.Select(_palavras.Achar).OfType<Item>().OrderBy(i => i.EmUso >= PalavrasDoPerfil.Sugeridas).FirstOrDefault();
 
     private void MostrarTreino()
     {
@@ -361,7 +361,7 @@ internal sealed class DialogoDaReacao : Window
         _cadastrar.Mostrar(fora.Count > 0);
         Rotular(_cadastrar, fora.Count == 1 ? $"Cadastrar “{fora[0]}” no meu perfil" : "Cadastrar as palavras no meu perfil");
         _gravar.Mostrar(PorGravar is not null);
-        if (PorGravar is { } i) Rotular(_gravar, $"Gravar “{i.Texto}” ({i.Amostras} de {PalavrasDoPerfil.Sugeridas})");
+        if (PorGravar is { } i) Rotular(_gravar, $"Gravar “{i.Texto}” ({i.EmUso} de {PalavrasDoPerfil.Sugeridas})");
         var (frase, cor) = Ditas.Any() ? string.Join("\n", Ditas.Select(x => $"“{x}”: {Textos.NoMeio(_palavras.Treino(x).Frase)}")) is var t && Ditas.Any(x => _palavras.Treino(x).Cor == "Amarelo") ? (t, "Amarelo") : (t, "Texto") : (_o.Tecla > 0 ? "Sem palavra: só a tecla e o botão do estúdio chamam a reação." : "Escreva uma palavra, ou escolha uma do seu perfil.", "TextoFraco");
         (_treino.Text, _treino.Foreground) = (frase, (Brush)Recurso(cor));
     }

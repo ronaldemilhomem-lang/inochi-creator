@@ -38,15 +38,25 @@ O mais simples é cada PNG ser o personagem **inteiro**, com fundo transparente,
 
 ### Olhos e piscadas
 
-1. Em **Olhos**, ponha **Abertos**, **Semiabertos** e **Fechados**, só com os olhos. O semiaberto é opcional.
-2. O programa monta a piscada e ela acontece sem parar a boca.
-3. Em **Animações, Piscadas**, mude o intervalo (sorteado ou sempre igual), a duração, quantas seguidas e em que momento. **Criar comando de voz** faz piscar quando você disser uma palavra.
+1. Em **Olhos**, ponha **Fechados** e, se quiser, **Semiabertos** e **Abertos**. O programa monta a piscada.
+2. A piscada e a fala são duas camadas:
+   - **PNG do personagem inteiro:** elas se revezam. Quando a piscada entra, a imagem da fala some. Ela volta quando a piscada acaba ou assim que você falar.
+   - **PNG só com os olhos:** as duas aparecem juntas, e os olhos piscam enquanto a boca fala.
 
-Sem olhos separados, **Usar imagens inteiras** aceita o personagem inteiro de olhos fechados. Nesse caso a boca para durante a piscada.
+   O programa percebe pelo tamanho do desenho. Para escolher você, use **Com a fala**, em **Animações, Piscadas**.
+3. Em **Animações, Piscadas**, mude o intervalo (sorteado ou sempre igual), a duração, quantas seguidas e em que momento. **Criar comando de voz** faz piscar quando você disser uma palavra.
 
 ### Cabelo, braços, roupas e acessórios
 
 Em **Partes adicionais**, ponha cada parte como um PNG. Dá para mudar o lugar, a ordem, o tamanho e a transparência, e usar vários quadros.
+
+Na mesma página, em **Ativação**, escolha como ela aparece:
+
+- **Sempre.**
+- **Só quando eu ativar:** fica escondida até você apertar a tecla, dizer a palavra-chave ou tocar no botão do estúdio. De novo, ela sai.
+- **Sempre, e muda quando eu ativar:** troca para outros quadros, como um braço que acena.
+
+Cada parte tem a própria tecla, palavra, duração, entrada e saída. Várias podem ficar ativas ao mesmo tempo.
 
 ### Animações com vários quadros
 
@@ -55,14 +65,15 @@ Escolha uma ou várias imagens: várias viram uma sequência. Não há um limite
 - Mude a ordem com as setas de cada quadro, ou Ctrl+seta. Cada quadro pode ter o próprio **Tempo**.
 - **Repetição:** sem parar, uma vez, um número de vezes, de trás para a frente, ou ida e volta.
 - **Onde aparece:** por cima do personagem, no lugar de uma parte ou no lugar do personagem inteiro.
-- **Quando termina:** depois de um tempo, quando a animação acabar, enquanto uma condição valer, ou só quando alguém encerrar.
+- **Fica:** repetindo até você desligar, um tempo certo, até a animação acabar, ou enquanto uma condição valer. As **animações personalizadas** novas começam repetindo: a tecla ou a palavra liga, e de novo desliga. As **expressões** novas ficam 3 segundos.
+- **Entrada** e **Saída:** o efeito e o tempo de cada um.
 - **Se já estiver na tela:** contar o tempo de novo, não fazer nada, começar do primeiro quadro ou esperar na fila.
 
 **Testar** mostra com a entrada e a saída de verdade. **Segurar na tela** deixa na prévia enquanto você ajusta.
 
 ### Trocar a reação com um botão ou uma tecla
 
-No **Estúdio**, cada expressão tem um botão em **Trocar reação**. Aperte e a personagem troca; aperte de novo e ela volta ao normal. Apertar outro botão troca direto de uma para a outra. A boca continua seguindo a sua voz se a reação aparece por cima.
+No **Estúdio**, cada expressão tem um botão em **Trocar reação**. Aperte e a personagem troca; aperte de novo e ela volta ao normal. Apertar outro botão troca direto de uma expressão para a outra. As partes e as animações personalizadas não entram nessa troca: elas se somam, e cada uma sai no próprio botão. A boca continua seguindo a sua voz se a reação aparece por cima.
 
 - **Tecla:** toque em **Tecla**, ao lado do botão, e aperte a que quiser, como F2 ou Ctrl+F3. O **×** tira. Se outra reação já usa a tecla, o programa pergunta antes de passar para esta. Ela vale mesmo com o jogo ou o OBS na frente, e o outro programa também a recebe. Também dá para escolher na página da expressão e na **Reação rápida**.
 - **Prefira F1 a F12, ou junte Ctrl ou Alt.** Uma letra sozinha trocaria a reação enquanto você digita em outro programa.

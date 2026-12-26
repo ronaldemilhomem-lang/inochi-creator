@@ -65,14 +65,15 @@ public:
     void trocar_modelo(std::shared_ptr<const ModeloFonetico> modelo) { modelo_ = std::move(modelo); }
 
     // Um quadro de `Reconhecedor`, com as notas de cada estado, o maior ganho do
-    // laço, se ele está em silêncio, e as características projetadas.
+    // laço, se ele está em silêncio, as características projetadas e o nível do som que acabou de entrar.
     std::optional<PalavraOuvida> processar(std::span<const float> logs, float ganho, bool silencio,
-                                           std::span<const float> x);
+                                           std::span<const float> x, float nivel_dbfs);
 
     float folga_minima = -0.9F; // por quadro, em relação ao laço
 
 private:
     static constexpr std::size_t historico = 512; // potência de 2; ~5 s
+    static constexpr float queda_da_pausa_db = 20;
     static constexpr std::uint32_t espera = 20;   // quadros até confirmar
 
     static constexpr std::size_t maximo_por_quadro = 24;
@@ -94,6 +95,7 @@ private:
     std::vector<Palavra> palavras_;
     std::vector<float> logs_, chances_, x_; // anéis de `historico` quadros
     std::array<bool, historico> silencio_{};
+    std::array<float, historico> nivel_{};
     std::vector<PalavraOuvida> candidatas_; // trechos que ainda esperam confirmação
     std::vector<std::pair<PalavraOuvida, const Palavra*>> novas_; // as que terminam neste quadro
     std::uint64_t tempo_ = 0;
