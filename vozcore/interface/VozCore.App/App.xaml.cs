@@ -31,7 +31,11 @@ public partial class Aplicativo : Application
         string? Opcao(string nome) => Array.IndexOf(e.Args, nome) is >= 0 and var i && i + 1 < e.Args.Length ? e.Args[i + 1] : null;
         var verificar = Opcao("--verificar");
         var registro = new RegistroDeFalhas(Opcao("--dados") ?? Contexto.PastaPadrao);
-        AppDomain.CurrentDomain.UnhandledException += (_, erro) => registro.Anotar(erro.ExceptionObject);
+        AppDomain.CurrentDomain.UnhandledException += (_, erro) =>
+        {
+            RelatoDoWindows.Garantir();
+            registro.Anotar(erro.ExceptionObject);
+        };
         var avisando = false;
         DispatcherUnhandledException += (_, erro) =>
         {
@@ -131,6 +135,8 @@ public partial class Aplicativo : Application
                 janela.SalvarImagem(Path.Combine(pasta, "Início, durante a fala.png"));
                 while (contexto.Sessao.Ligada) await Task.Delay(100);
             }
+            RelatoDoWindows.Religar();
+            await Task.Delay(4 * RelatoDoWindows.Intervalo);
             var painel = new Painel();
             contexto.Sessao.Copiar(painel);
             File.WriteAllLines(Path.Combine(pasta, "resultado.txt"),
