@@ -237,7 +237,7 @@ public sealed class TestesDasAnimacoes : IDisposable
         var e = com.Expressoes[0];
         var troca = Assert.Single(e.Trocas);
         Assert.Equal([p.Imagens[0].Id], com.Animacoes.Achar(troca.Silencio)!.Imagens.AsEnumerable());
-        Assert.Equal((LugarDaReacao.PorCima, Aparicoes.Extra(com, e)!.Id), Aparicoes.Onde(com, e));
+        Assert.Equal((LugarDaReacao.Inteiro, Aparicoes.Extra(com, e)!.Id), Aparicoes.Onde(com, e));
         Assert.Equal("#FF0000", e.Cor);
         Assert.Same(p, Aparicoes.ComImagem(p, "nenhuma", [p.Imagens[0].Id]));
     }
@@ -554,7 +554,7 @@ public sealed class TestesDasAnimacoes : IDisposable
     [Fact]
     public void ODesfazerVoltaTambemAsCondicoesEOsQuadros()
     {
-        _oficina.Criar(ComExpressoes(e => e));
+        _oficina.Criar(ComExpressoes(e => e with { NoLugar = false }));
         var antes = _oficina.Atual;
         _oficina.Mudar(p => p with { Expressoes = p.Expressoes.Trocar("e0", e => e with { Comecar = new() { Tipo = TipoDeCondicao.Fala } }) });
         _oficina.Mudar(p => p with { Animacoes = p.Animacoes.Trocar("a0", a => a.ComQuadros(q => q.Add(q[0] with { Ms = 40 }))) });

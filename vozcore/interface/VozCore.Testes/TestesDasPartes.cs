@@ -380,7 +380,7 @@ public sealed class TestesDasPartes : IDisposable
         var (a, b) = (p.Expressoes.Achar(id)!, p.Expressoes.Achar(copia)!);
         Assert.Equal(lugar, Aparicoes.Onde(p, b).Lugar);
         Assert.NotEqual(a.Trocas[0].Silencio, b.Trocas[0].Silencio);
-        if (lugar == LugarDaReacao.PorCima) Assert.NotEqual(Aparicoes.Extra(p, a)!.Id, Aparicoes.Extra(p, b)!.Id);
+        if (lugar != LugarDaReacao.Camada) Assert.NotEqual(Aparicoes.Extra(p, a)!.Id, Aparicoes.Extra(p, b)!.Id);
 
         using (var palco = new Palco(_estante, p))
         {
@@ -392,7 +392,71 @@ public sealed class TestesDasPartes : IDisposable
         p = Aparicoes.Excluir(p, copia);
         Assert.NotNull(p.Imagens.Achar(figura));
         Assert.Equal((id, lugar), (Assert.Single(p.Expressoes).Id, Aparicoes.Onde(p, p.Expressoes[0]).Lugar));
-        Assert.Equal(lugar == LugarDaReacao.PorCima, Aparicoes.Extra(p, p.Expressoes[0]) is { } x && a.Trocas[0].Camada == x.Id);
+        Assert.Equal(lugar != LugarDaReacao.Camada, Aparicoes.Extra(p, p.Expressoes[0]) is { } x && a.Trocas[0].Camada == x.Id);
+    }
+
+    [Fact]
+    public void AExpressaoEntraNoLugarDoPersonagem()
+    {
+        // A expressão é menor: em volta dela, nada do personagem pode aparecer.
+        var p = Importar(Base(), "corpo.png", DoCorpo, null, out var corpo);
+        p = Importar(Corpo.Por(p, corpo), "riso.png", Figura, NoMeio, out var riso);
+        p = Importar(p, "choro.png", Outra, NoMeio, out var choro);
+        p = Importar(p, "aceno.png", Calado, NoCanto, out var aceno);
+        p = Aparicoes.Criar(p, "Riso", [riso], false, out var a);
+        p = Aparicoes.Criar(p, "Choro", [choro], false, out var b);
+        p = Aparicoes.Criar(p, "Aceno", [aceno], true, out var c);
+        p = Partes.Criar(p, "Enfeite", TipoDeCamada.Acessorios, [corpo], out _).Corrigido(); // criada depois também some
+        Assert.Equal([LugarDaReacao.Inteiro, LugarDaReacao.Inteiro, LugarDaReacao.PorCima], p.Expressoes.Select(e => Aparicoes.Onde(p, e).Lugar));
+        using (var palco = new Palco(_estante, p))
+        {
+            Assert.Equal((DoCorpo, DoCorpo), palco.Ver());
+            palco.Modulo.Ativar(a);
+            palco.Calar(20);
+            Assert.Equal((0u, Figura), palco.Ver()); // sem misturar as duas na entrada
+            palco.Falar("a", 300);
+            Assert.Equal((0u, Figura), palco.Ver());
+            palco.Modulo.Ativar(b);
+            palco.Calar(20);
+            Assert.Equal((0u, Outra), palco.Ver()); // nem duas expressões juntas
+            palco.Calar(3500);
+            Assert.Equal((DoCorpo, DoCorpo), palco.Ver());
+            palco.Modulo.Ativar(c); // a personalizada se soma
+            palco.Calar(600);
+            Assert.Equal((Calado, DoCorpo), palco.Ver());
+            palco.Modulo.Ativar(a);
+            palco.Calar(50);
+            Assert.Equal((Calado, Figura), palco.Ver());
+        }
+
+        // Um PNG de outro tamanho aparece na altura do personagem e no mesmo chão.
+        var q = Importar(p, "pequeno.png", Figura, (x, y) => x is >= 6 and < 42 && y is >= 2 and < 38, out var pequeno, 48, 40);
+        q = Aparicoes.Criar(q, "Pequeno", [pequeno], false, out var d);
+        (float, float, float, float)? Desenhado(ImagemPng i) => ModuloVisual.Desenhado(_estante.CaminhoDe(q.Id, i));
+        Assert.Same(p, Aparicoes.NaAltura(p, a, Desenhado)); // o do mesmo tamanho já está certo
+        q = Aparicoes.NaAltura(q, d, Desenhado);
+        using (var palco = new Palco(_estante, q.Corrigido()))
+        {
+            palco.Modulo.Ativar(d);
+            palco.Calar(50);
+            Assert.Equal((Figura, Figura), palco.Ver());
+        }
+        q = Aparicoes.Mudar(q, d, LugarDaReacao.PorCima, null);
+        Assert.Equal((0, 0, 1), (Aparicoes.Extra(q, q.Expressoes.Achar(d)!)!.X, Aparicoes.Extra(q, q.Expressoes.Achar(d)!)!.Y, Aparicoes.Extra(q, q.Expressoes.Achar(d)!)!.Escala));
+
+        // Um personagem salvo antes da 0.15.2 é acertado ao abrir, menos a figura pequena e a que é da pessoa.
+        p = Importar(p, "gota.png", Outra, (x, y) => x is > 30 and < 36 && y is > 30 and < 36, out var gota);
+        p = Aparicoes.Criar(p, "Gota", [gota], false, out var g);
+        foreach (var e in p.Expressoes) p = Aparicoes.Mudar(p, e.Id, LugarDaReacao.PorCima, null);
+        var antiga = p with { Expressoes = [.. p.Expressoes.Select(e => e with { NoLugar = null, Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver })] };
+        _estante.Salvar(antiga);
+        var aberta = _estante.Abrir(p.Id, out _);
+        Assert.Equal([true, true, false, false], aberta.Expressoes.Select(e => e.NoLugar!.Value));
+        Assert.Equal((Efeito.Nenhum, Efeito.Dissolver), (aberta.Expressoes.Achar(a)!.Entrada, aberta.Expressoes.Achar(g)!.Entrada));
+        // Depois disso, quem escolheu "por cima" continua com a escolha.
+        aberta = Aparicoes.Mudar(aberta, a, LugarDaReacao.PorCima, null);
+        _estante.Salvar(aberta);
+        Assert.Equal(LugarDaReacao.PorCima, Aparicoes.Onde(aberta, _estante.Abrir(p.Id, out _).Expressoes.Achar(a)!).Lugar);
     }
 
     [Fact]

@@ -30,7 +30,7 @@ public static class ComandosProntos
             }),
             ("dormir", new()
             {
-                Nome = "Dormindo", Prioridade = 1, DuracaoMs = 5000, Cor = "#000000", ForcaDaCor = 0.25f, EntradaMs = 600, SaidaMs = 400, Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver,
+                Nome = "Dormindo", Prioridade = 1, DuracaoMs = 5000, Cor = "#000000", ForcaDaCor = 0.25f, EntradaMs = 600, SaidaMs = 400, Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver, NoLugar = false,
                 Trocas = dormindo, Movimentos = Mover(new Movimento { Gesto = Gesto.Balanco, Amplitude = 3, PeriodoMs = 5000 }),
             }),
             ("obrigado", new()

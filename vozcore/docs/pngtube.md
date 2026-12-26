@@ -64,6 +64,8 @@ O campo **Palavra-chave** da expressão não guarda nada novo: `PalavrasDaExpres
 
 `piscadaEFala`, na camada, diz se a piscada entra no lugar da fala (padrão desde a 0.15.1, seja qual for o tamanho da imagem) ou por cima dela. O valor `Automatico`, da 0.15.0, é lido como no lugar. Para o módulo vão `reveza` (a camada da fala), `revezaCorpo` (a do corpo separado, quando a piscada tem pelo menos metade da área dele) e `cobreAFala` (os olhos abertos também tapam a boca). Durante a piscada essas camadas não são desenhadas, mesmo com uma expressão trocando a boca, e a troca não tem mistura; com voz, a piscada para no mesmo quadro e nenhuma outra começa.
 
+`noLugar`, na expressão (0.15.2), diz que a imagem, em uma camada só dela, entra no lugar do personagem: ao montar a cena, `Aparicoes.Trocas` esconde todas as camadas dele e as das outras expressões iguais. Nulo é de um arquivo antigo, e `Aparicoes.DeAntes` decide ao abrir.
+
 `parte`, na expressão, é a camada que ela ativa; `soQuandoAtivar`, na camada, a esconde sem a expressão. O nome e as imagens da ativação seguem a camada (`Partes.EmDia`). Excluir a parte exclui a ativação, e uma parte sem ativação nunca fica escondida. O formato continua 2: uma versão anterior ignora os campos e mostra a parte sempre.
 
 ### Condições

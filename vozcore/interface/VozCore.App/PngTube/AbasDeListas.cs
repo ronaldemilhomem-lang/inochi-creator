@@ -244,7 +244,7 @@ internal sealed class AbaExpressoes : EditorDeLista<Expressao>
     {
         var nova = Bancada.BotaoDeIcone("IconeMais", "Nova expressão", () => Acrescentar(new Expressao
         {
-            Id = Personagem.NovoId(), Nome = Bancada.NomeLivre("Expressão", B.Oficina.Atual!.Expressoes.Select(e => e.Nome)), Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver,
+            Id = Personagem.NovoId(), Nome = Bancada.NomeLivre("Expressão", B.Oficina.Atual!.Expressoes.Select(e => e.Nome)), NoLugar = false,
         }));
         ((Panel)((Panel)Children[0]).Children[0]).Children.Insert(0, Campos.Com(nova, new(0, 0, 6, 6)));
     }

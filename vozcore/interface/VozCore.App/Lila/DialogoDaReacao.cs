@@ -41,7 +41,7 @@ internal sealed class DialogoDaReacao : Window
     {
         (_contexto, _oficina, _palavras, _antes) = (contexto, oficina, palavras, oficina.Atual!);
         _reacao = reacao ?? new();
-        _o = reacao is null ? new() : Reacoes.Ler(oficina.Estante, _antes, reacao);
+        _o = reacao is null ? new() { Lugar = LugarDaReacao.Inteiro } : Reacoes.Ler(oficina.Estante, _antes, reacao);
         Title = "Reação por voz";
         Owner = dono;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -62,8 +62,8 @@ internal sealed class DialogoDaReacao : Window
         _campos.Escolha("Onde", o => o.Lugar, (o, v) => o with { Lugar = v, Camada = v == LugarDaReacao.Camada ? o.Camada ?? partes[^1].Id : null }, "Por cima do personagem", "No lugar de uma parte", "No lugar do personagem inteiro")
             .Aviso(o => o.Lugar switch
             {
-                LugarDaReacao.PorCima => "",
-                LugarDaReacao.Inteiro => "Enquanto durar, a imagem cobre tudo: se ela já tem uma boca desenhada, a fala não aparece.",
+                LugarDaReacao.PorCima => "O personagem continua aparecendo atrás. Bom para um coração, uma gota ou outro efeito pequeno.",
+                LugarDaReacao.Inteiro => "Enquanto durar, o personagem some e fica só esta imagem. A boca não acompanha a fala.",
                 _ => "A parte escolhida para de mudar com a fala enquanto a reação durar. As outras continuam.",
             });
         var camada = Formulario();
@@ -71,14 +71,14 @@ internal sealed class DialogoDaReacao : Window
         _posicao = Formulario();
         _posicao.Numero("Tamanho", 10, 300, "%", o => o.Escala, (o, v) => o with { Escala = Math.Clamp(v, 0.01f, 50) }, 100)
             .Numero("Para o lado", -_antes.Largura / 2, _antes.Largura / 2, "px", o => o.X, (o, v) => o with { X = v })
-            .Numero("Para baixo", -_antes.Altura / 2, _antes.Altura / 2, "px", o => o.Y, (o, v) => o with { Y = v }).Dica("A boca continua acompanhando a fala por baixo.");
+            .Numero("Para baixo", -_antes.Altura / 2, _antes.Altura / 2, "px", o => o.Y, (o, v) => o with { Y = v }).Dica("Use se a imagem não tem o mesmo tamanho do personagem.");
         _campos.Junto(camada, () =>
         {
             camada.Mostrar(_o.Lugar == LugarDaReacao.Camada);
             camada.Atualizar();
         }).Junto(_posicao, () =>
         {
-            _posicao.Mostrar(_o.Lugar == LugarDaReacao.PorCima);
+            _posicao.Mostrar(_o.Lugar != LugarDaReacao.Camada);
             _posicao.Atualizar();
         });
 

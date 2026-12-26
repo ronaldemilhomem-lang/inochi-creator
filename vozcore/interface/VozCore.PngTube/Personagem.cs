@@ -217,6 +217,11 @@ public sealed record Expressao : IComId
     public float EntradaMs { get; init; } = 200;
     public float SaidaMs { get; init; } = 200;
     public ImmutableArray<Troca> Trocas { get; init; } = [];
+    /// <summary>
+    /// A imagem, em uma camada só dela, entra no lugar do personagem: tudo o que é dele some
+    /// enquanto ela durar. Nulo em arquivos de antes da 0.15.2, que <see cref="Estante"/> decide ao abrir.
+    /// </summary>
+    public bool? NoLugar { get; init; }
     public ImmutableArray<MovimentoDaCamada> Movimentos { get; init; } = [];
     public string Cor { get; init; } = "";
     public float ForcaDaCor { get; init; } = 0.3f;

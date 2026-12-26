@@ -83,8 +83,10 @@ public sealed class Estante(string pasta)
         recuperado = p is null;
         p ??= Ler(arquivo + ".anterior") ?? throw new ErroDoPngTubeException("O arquivo deste personagem está danificado e não há cópia anterior.");
         if (p.Formato > Personagem.FormatoAtual) throw new ErroDoPngTubeException("Este personagem foi feito em uma versão mais nova do VozCore. Atualize o programa para abrir.");
-        return p.Corrigido() with { Id = id };
+        return DeAntes(p.Corrigido() with { Id = id });
     }
+
+    private Personagem DeAntes(Personagem p) => Aparicoes.DeAntes(p, i => ModuloVisual.Desenhado(CaminhoDe(p.Id, i)));
 
     private static Personagem? Ler(string arquivo)
     {
@@ -193,7 +195,7 @@ public sealed class Estante(string pasta)
             var salvo = Path.Combine(Path.GetDirectoryName(arquivo)!, ArquivoDoPersonagem);
             var (quando, novo) = (File.GetLastWriteTime(arquivo), !File.Exists(salvo));
             if (!Personagem.IdValido(id) || (!novo && File.GetLastWriteTime(salvo) > quando) || Ler(arquivo) is not { } p || p.Formato > Personagem.FormatoAtual) continue;
-            saida.Add(new(p.Corrigido() with { Id = id }, quando, novo));
+            saida.Add(new(DeAntes(p.Corrigido() with { Id = id }), quando, novo));
         }
         return [.. saida.OrderByDescending(r => r.Quando)];
     }
@@ -403,6 +405,7 @@ public sealed class Estante(string pasta)
                 var i = ModuloVisual.Examinar(destino);
                 p = p with { Imagens = [.. p.Imagens.Select(x => x.Arquivo == nome ? x with { Largura = i.Largura, Altura = i.Altura, Transparente = i.Transparente } : x)] };
             }
+            p = DeAntes(p);
             Salvar(p);
             return p;
         }

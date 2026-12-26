@@ -35,11 +35,11 @@ public static class Revezamento
     public static bool SoOsOlhos(Personagem p, Camada c, Func<ImagemPng, (float W, float H)?> parte) =>
         MontagemDaBoca.CamadaDaBoca(p) is var boca && boca.Id != c.Id && Area(p, c, c.Piscada, parte) is > 0 and var a && a < 0.25f * DaFala(p, boca, parte);
 
-    private static float DaFala(Personagem p, Camada boca, Func<ImagemPng, (float W, float H)?> parte) =>
+    internal static float DaFala(Personagem p, Camada boca, Func<ImagemPng, (float W, float H)?> parte) =>
         new[] { boca.Silencio, boca.Fala }.Concat(boca.Boca.Values).Select(a => Area(p, boca, a, parte)).FirstOrDefault(a => a > 0);
 
     /// <summary>A maior das primeiras imagens da animação, em pontos da tela do personagem.</summary>
-    private static float Area(Personagem p, Camada c, string? animacao, Func<ImagemPng, (float W, float H)?> parte)
+    internal static float Area(Personagem p, Camada c, string? animacao, Func<ImagemPng, (float W, float H)?> parte)
     {
         var escala = c.Escala;
         for (var pai = p.Camadas.Achar(c.Pai); pai is not null; pai = p.Camadas.Achar(pai.Pai)) escala *= pai.Escala;

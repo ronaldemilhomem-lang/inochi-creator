@@ -129,7 +129,7 @@ internal static class Cena
             j.WriteNumber("entrada", (int)e.Entrada);
             j.WriteNumber("saida", (int)e.Saida);
             j.WriteStartArray("trocas");
-            foreach (var t in e.Trocas)
+            foreach (var t in Aparicoes.Trocas(p, e))
             {
                 j.WriteStartObject();
                 j.WriteNumber("camada", camadas[t.Camada]);

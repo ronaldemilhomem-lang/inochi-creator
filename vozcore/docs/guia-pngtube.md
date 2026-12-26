@@ -62,7 +62,7 @@ Escolha uma ou várias imagens: várias viram uma sequência. Não há um limite
 
 - Mude a ordem com as setas de cada quadro, ou Ctrl+seta. Cada quadro pode ter o próprio **Tempo**.
 - **Repetição:** sem parar, uma vez, um número de vezes, de trás para a frente, ou ida e volta.
-- **Onde aparece:** por cima do personagem, no lugar de uma parte ou no lugar do personagem inteiro.
+- **Onde aparece:** no lugar do personagem inteiro (o normal nas expressões: ele some e fica só a imagem nova), no lugar de uma parte, ou por cima do personagem (o normal nas animações personalizadas). Um PNG de outro tamanho entra já na altura do personagem; se não ficar bom, ajuste em **Tamanho**.
 - **Fica:** repetindo até você desligar, um tempo certo, até a animação acabar, ou enquanto uma condição valer. As **animações personalizadas** novas começam repetindo: a tecla ou a palavra liga, e de novo desliga. As **expressões** novas ficam 3 segundos.
 - **Entrada** e **Saída:** o efeito e o tempo de cada um.
 - **Se já estiver na tela:** contar o tempo de novo, não fazer nada, começar do primeiro quadro ou esperar na fila.

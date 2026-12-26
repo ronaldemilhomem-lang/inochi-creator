@@ -84,7 +84,7 @@ public static class Partes
         }
         if (e is null)
         {
-            e = new Expressao { Id = Personagem.NovoId(), Nome = c.Nome, Parte = id, DuracaoMs = 0, Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver };
+            e = new Expressao { Id = Personagem.NovoId(), Nome = c.Nome, Parte = id, DuracaoMs = 0, NoLugar = false, Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver };
             p = p with { Expressoes = p.Expressoes.Add(e) };
         }
         if (modo == ModoDaParte.MudaAtivada)
@@ -150,20 +150,91 @@ public static class Aparicoes
     public static (LugarDaReacao Lugar, string? Camada) Onde(Personagem p, Expressao e)
     {
         if (e.Trocas.FirstOrDefault(t => (t.Silencio ?? t.Fala) is not null) is not { } t) return (LugarDaReacao.PorCima, null);
-        if (p.EDeReacao(t.Camada)) return (LugarDaReacao.PorCima, t.Camada);
+        if (p.EDeReacao(t.Camada)) return (e.NoLugar == true ? LugarDaReacao.Inteiro : LugarDaReacao.PorCima, t.Camada);
         // Esconder as outras é o que faz uma troca ser do personagem inteiro.
         return e.Trocas.Length > 1 && e.Trocas.Where(x => x != t).All(x => x.Silencio is null && x.Fala is null) || !p.EmCamadas ? (LugarDaReacao.Inteiro, t.Camada) : (LugarDaReacao.Camada, t.Camada);
     }
+
+    /// <summary>O que a expressão troca de verdade: a que entra no lugar do personagem esconde tudo o que é dele, também o que foi criado depois dela.</summary>
+    public static ImmutableArray<Troca> Trocas(Personagem p, Expressao e)
+    {
+        if (Onde(p, e).Lugar != LugarDaReacao.Inteiro) return e.Trocas;
+        var minhas = e.Trocas.Select(t => t.Camada).ToHashSet();
+        // Duas assim não aparecem juntas: a camada de uma também some na outra.
+        var outras = p.Expressoes.Where(x => x.Id != e.Id && x.NoLugar == true).Select(x => Extra(p, x)?.Id).OfType<string>().ToHashSet();
+        return [.. e.Trocas, .. p.Camadas.Where(c => !minhas.Contains(c.Id) && (outras.Contains(c.Id) || (e.NoLugar == true && !p.EDeReacao(c.Id)))).Select(c => new Troca(c.Id, null))];
+    }
+
+    /// <summary>
+    /// Antes da 0.15.2 toda expressão nova nascia por cima do personagem, dissolvendo. A que
+    /// tem tamanho de rosto ou de personagem passa a entrar no lugar dele; a pequena, como uma
+    /// gota ou um coração, continua por cima.
+    /// </summary>
+    internal static Personagem DeAntes(Personagem p, Func<ImagemPng, (float X, float Y, float W, float H)?> desenhado)
+    {
+        if (p.Expressoes.All(e => e.NoLugar is not null)) return p;
+        (float W, float H)? parte(ImagemPng i) => desenhado(i) is var (_, _, w, h) ? (w, h) : null;
+        var fala = Revezamento.DaFala(p, MontagemDaBoca.CamadaDaBoca(p), parte);
+        var mudaram = new List<string>();
+        p = p with { Expressoes = [.. p.Expressoes.Select(e =>
+        {
+            if (e.NoLugar is not null) return e;
+            var (lugar, camada) = Onde(p, e);
+            var troca = e.Parte is not null || e.Personalizada ? null : e.Trocas.FirstOrDefault(t => t.Camada == camada);
+            var entra = troca is not null && lugar == LugarDaReacao.PorCima && fala > 0 && Revezamento.Area(p, p.Camadas.Achar(camada)!, troca.Silencio ?? troca.Fala, parte) >= 0.2f * fala;
+            e = e with { NoLugar = entra };
+            if (entra) mudaram.Add(e.Id);
+            return entra || (troca is not null && lugar == LugarDaReacao.Inteiro) ? DeUmaVez(e) : e;
+        })] };
+        return mudaram.Aggregate(p, (q, id) => NaAltura(q, id, desenhado));
+    }
+
+    /// <summary>
+    /// Uma expressão desenhada em outro tamanho de tela aparece com a altura do personagem e no
+    /// mesmo chão. A do mesmo tamanho já vem no lugar certo, e a que a pessoa ajustou não muda.
+    /// </summary>
+    /// <param name="sempre">Mesmo que já esteja no lugar ou ajustada.</param>
+    public static Personagem NaAltura(Personagem p, string id, Func<ImagemPng, (float X, float Y, float W, float H)?> desenhado, bool sempre = false)
+    {
+        if (p.Expressoes.Achar(id) is not { NoLugar: true } e || Extra(p, e) is not { } extra) return p;
+        ImagemPng? Primeira(string? a) => p.Animacoes.Achar(a)?.Imagens.Select(i => p.Imagens.Achar(i)).OfType<ImagemPng>().FirstOrDefault();
+        var boca = MontagemDaBoca.CamadaDaBoca(p);
+        var corpo = Corpo.CamadaDe(p);
+        var dele = corpo is not null && Primeira(corpo.Silencio) is not null ? corpo : boca;
+        if (Primeira(e.Trocas.FirstOrDefault(t => t.Camada == extra.Id)?.Silencio) is not { } nova || Primeira(dele.Silencio ?? dele.Fala) is not { } certa) return p;
+        if (!sempre && ((nova.Largura, nova.Altura) == (certa.Largura, certa.Altura) || (extra.X, extra.Y, extra.Escala) != (0, 0, 1))) return p;
+        // O meio e o chão do desenho, e a altura dele, na tela do personagem.
+        (float X, float Y, float H)? Onde(ImagemPng i)
+        {
+            if (desenhado(i) is not (var x, var y, var w, var h) || h <= 0) return null;
+            return (i.AlinharX * p.Largura + i.X + i.Escala * (x + w / 2 - i.AlinharX * i.Largura), i.AlinharY * p.Altura + i.Y + i.Escala * (y + h - i.AlinharY * i.Altura), h * i.Escala);
+        }
+        if (Onde(nova) is not { } de || Onde(certa) is not { } para) return p;
+        for (var c = dele; c is not null; c = p.Camadas.Achar(c.Pai))
+        {
+            var (ox, oy) = (c.OrigemX * p.Largura, c.OrigemY * p.Altura);
+            para = (ox + c.Escala * (para.X - ox) + c.X, oy + c.Escala * (para.Y - oy) + c.Y, para.H * c.Escala);
+        }
+        var k = Math.Clamp(para.H / de.H, 0.05f, 20);
+        var (px, py) = (extra.OrigemX * p.Largura, extra.OrigemY * p.Altura);
+        return p with { Camadas = p.Camadas.Trocar(extra.Id, c => c with { Escala = k, X = MathF.Round(para.X - px - k * (de.X - px)), Y = MathF.Round(para.Y - py - k * (de.Y - py)) }) };
+    }
+
+    /// <summary>Dissolver mostraria as duas imagens misturadas.</summary>
+    private static Expressao DeUmaVez(Expressao e) => e with { Entrada = e.Entrada == Efeito.Dissolver ? Efeito.Nenhum : e.Entrada, Saida = e.Saida == Efeito.Dissolver ? Efeito.Nenhum : e.Saida };
 
     /// <summary>Uma parte nova também some nas expressões que trocam o personagem inteiro, em vez de ficar por cima delas.</summary>
     /// <param name="antes">O personagem sem a parte.</param>
     internal static Personagem EsconderNasInteiras(this Personagem p, Personagem antes, string camada)
     {
-        var inteiras = antes.Expressoes.Where(e => e.Trocas.Any(t => (t.Silencio ?? t.Fala) is not null) && Onde(antes, e).Lugar == LugarDaReacao.Inteiro).Select(e => e.Id).ToHashSet();
+        var inteiras = antes.Expressoes.Where(e => e.NoLugar != true && e.Trocas.Any(t => (t.Silencio ?? t.Fala) is not null) && Onde(antes, e).Lugar == LugarDaReacao.Inteiro).Select(e => e.Id).ToHashSet();
         return inteiras.Count == 0 ? p : p with { Expressoes = [.. p.Expressoes.Select(e => inteiras.Contains(e.Id) && e.Trocas.All(t => t.Camada != camada) ? e with { Trocas = e.Trocas.Add(new(camada, null)) } : e)] };
     }
 
-    /// <summary>Uma personalizada fica repetindo até ser desligada; uma expressão some depois de um tempo.</summary>
+    /// <summary>
+    /// Uma personalizada fica repetindo por cima do personagem até ser desligada; uma expressão
+    /// entra no lugar dele e some depois de um tempo.
+    /// </summary>
     /// <param name="imagens">Já no personagem.</param>
     public static Personagem Criar(Personagem p, string nome, ImmutableArray<string> imagens, bool personalizada, out string id)
     {
@@ -172,7 +243,7 @@ public static class Aparicoes
         var a = new Animacao { Id = r.AnimacaoId, Nome = nome, Imagens = imagens };
         var e = new Expressao { Id = id, Nome = nome, Personalizada = personalizada, DuracaoMs = personalizada ? 0 : 3000, Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver };
         p = p with { Animacoes = p.Animacoes.Add(a), Expressoes = p.Expressoes.Add(e), ReacoesRapidas = p.ReacoesRapidas.Add(r) };
-        return Mudar(p, id, LugarDaReacao.PorCima, null, a.Id);
+        return Mudar(p, id, personalizada ? LugarDaReacao.PorCima : LugarDaReacao.Inteiro, null, a.Id);
     }
 
     /// <summary>
@@ -194,7 +265,7 @@ public static class Aparicoes
         if (p.Expressoes.Achar(id) is not { } e || imagens.IsEmpty) return p;
         var a = new Animacao { Id = Personagem.NovoId(), Nome = e.Nome, Imagens = imagens };
         p = p with { Animacoes = p.Animacoes.Add(a), ReacoesRapidas = p.ReacoesRapidas.Trocar(id, r => r with { AnimacaoId = a.Id }) };
-        return Mudar(p, id, LugarDaReacao.PorCima, null, a.Id);
+        return Mudar(p, id, e.Personalizada ? LugarDaReacao.PorCima : LugarDaReacao.Inteiro, null, a.Id);
     }
 
     /// <summary>Leva a expressão para outro lugar, com a mesma animação.</summary>
@@ -210,11 +281,13 @@ public static class Aparicoes
             p = p with { ReacoesRapidas = p.ReacoesRapidas.Add(r) };
         }
         var principal = (p.Camadas.FirstOrDefault(c => !p.EDeReacao(c.Id)) ?? p.Camadas[0]).Id;
-        var alvo = lugar switch { LugarDaReacao.PorCima => r.CamadaExtraId, LugarDaReacao.Camada => p.Camadas.Achar(camada)?.Id ?? principal, _ => principal };
-        if (lugar == LugarDaReacao.PorCima && p.Camadas.Achar(alvo) is null)
+        var alvo = lugar == LugarDaReacao.Camada ? p.Camadas.Achar(camada)?.Id ?? principal : r.CamadaExtraId;
+        if (lugar != LugarDaReacao.Camada && p.Camadas.Achar(alvo) is null)
             p = p with { Camadas = p.Camadas.Add(new Camada { Id = alvo, Nome = e.Nome, Tipo = TipoDeCamada.Efeitos, Vinculo = (p.Camadas.FirstOrDefault(c => c.Pai is null && !p.EDeReacao(c.Id)) ?? p.Camadas[0]).Id }) };
-        ImmutableArray<Troca> trocas = [new Troca(alvo, animacao, animacao), .. lugar == LugarDaReacao.Inteiro ? p.Camadas.Where(c => c.Id != alvo).Select(c => new Troca(c.Id, null)) : []];
-        return p with { Expressoes = p.Expressoes.Trocar(id, x => x with { Trocas = trocas }) };
+        var inteiro = lugar == LugarDaReacao.Inteiro;
+        // O ajuste de altura era para o lugar do personagem: por cima, a figura volta ao tamanho dela.
+        if (lugar == LugarDaReacao.PorCima && e.NoLugar == true) p = p with { Camadas = p.Camadas.Trocar(alvo, c => c with { X = 0, Y = 0, Escala = 1 }) };
+        return p with { Expressoes = p.Expressoes.Trocar(id, x => (inteiro && x.NoLugar != true ? DeUmaVez(x) : x) with { Trocas = [new Troca(alvo, animacao, animacao)], NoLugar = inteiro }) };
     }
 
     public static Personagem Duplicar(Personagem p, string id, string nome, out string novo)
@@ -229,9 +302,9 @@ public static class Aparicoes
             Animacoes = [.. p.Animacoes, .. pares.Select(x => p.Animacoes.Achar(x.Key)! with { Id = x.Value, Nome = nome })],
             Expressoes = p.Expressoes.Duplicar(id, x => x with { Id = copia, Nome = nome, Tecla = 0, Parte = null, Trocas = [.. x.Trocas.Select(t => t with { Silencio = t.Silencio is { } s ? pares.GetValueOrDefault(s) : null, Fala = t.Fala is { } f ? pares.GetValueOrDefault(f) : null })] }),
         };
-        if (onde.Lugar != LugarDaReacao.PorCima) return p;
         var antes = Extra(p, e);
-        p = Mudar(p, copia, LugarDaReacao.PorCima, null);
+        if (onde.Lugar != LugarDaReacao.PorCima && antes?.Id != onde.Camada) return p;
+        p = Mudar(p, copia, onde.Lugar, null);
         var extra = p.ReacoesRapidas.Achar(copia)!.CamadaExtraId;
         return antes is null ? p : p with { Camadas = p.Camadas.Trocar(extra, c => c with { X = antes.X, Y = antes.Y, Escala = antes.Escala }) };
     }

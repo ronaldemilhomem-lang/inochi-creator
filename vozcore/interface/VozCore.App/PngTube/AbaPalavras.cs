@@ -330,7 +330,7 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
                 var e = new Expressao
                 {
                     Id = Personagem.NovoId(), Nome = Bancada.NomeLivre(frase, q.Expressoes.Select(x => x.Nome)), DuracaoMs = 5000,
-                    Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver, Trocas = [new Troca(q.Camadas[0].Id, animacao)],
+                    NoLugar = false, Trocas = [new Troca(q.Camadas[0].Id, animacao)],
                 };
                 return q with { Expressoes = q.Expressoes.Add(e), Comandos = q.Comandos.Add(comando with { Expressoes = [e.Id] }) };
             });

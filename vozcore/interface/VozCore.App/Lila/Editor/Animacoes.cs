@@ -350,7 +350,7 @@ internal sealed partial class EditorDaLila
             {
                 p = Aparicoes.Criar(p with { Imagens = p.Imagens.AddRange(novas) }, Bancada.NomeLivre(novas[0].Nome, p.Expressoes.Select(e => e.Nome)), [.. novas.Select(n => n.Id)], personalizada, out var novo);
                 id = novo;
-                return p.Corrigido();
+                return Aparicoes.NaAltura(p, novo, Desenhado(p)).Corrigido();
             });
             if (id is null || _fechada) return;
             if (depois is not null) depois(id);
@@ -360,7 +360,9 @@ internal sealed partial class EditorDaLila
 
     /// <summary>A primeira imagem de uma expressão que só tinha movimento ou cor.</summary>
     internal void DarImagem(string id, string[] arquivos) => _ = _b.Importar(arquivos.Order(OrdemDosArquivos.Unica), (p, novas) =>
-        Aparicoes.ComImagem(p with { Imagens = p.Imagens.AddRange(novas) }, id, [.. novas.Select(n => n.Id)]).Corrigido());
+        Aparicoes.NaAltura(Aparicoes.ComImagem(p with { Imagens = p.Imagens.AddRange(novas) }, id, [.. novas.Select(n => n.Id)]), id, Desenhado(p)).Corrigido());
+
+    private Func<ImagemPng, (float X, float Y, float W, float H)?> Desenhado(Personagem p) => i => ModuloVisual.Desenhado(Oficina.Estante.CaminhoDe(p.Id, i));
 
     private readonly Dictionary<string, string> _trocaVista = [];
 
@@ -417,7 +419,13 @@ internal sealed partial class EditorDaLila
             });
             else
             {
-                c.Escolha("Lugar", p => Aparicoes.Onde(p, E(p)).Lugar, (p, v) => v == Aparicoes.Onde(p, E(p)).Lugar ? p : Aparicoes.Mudar(p, id, v, null).Corrigido(), "Por cima do personagem", "No lugar de uma parte", "No lugar do personagem inteiro");
+                c.Escolha("Lugar", p => Aparicoes.Onde(p, E(p)).Lugar, (p, v) => v == Aparicoes.Onde(p, E(p)).Lugar ? p : Aparicoes.NaAltura(Aparicoes.Mudar(p, id, v, null), id, Desenhado(p)).Corrigido(), "Por cima do personagem", "No lugar de uma parte", "No lugar do personagem inteiro")
+                    .Nota(Aparicoes.Onde(P, e).Lugar switch
+                    {
+                        LugarDaReacao.PorCima => "O personagem continua aparecendo atrás. Bom para um coração, uma gota ou outro efeito pequeno.",
+                        LugarDaReacao.Inteiro => "Enquanto durar, o personagem some e fica só esta imagem. Se o tamanho não ficar bom, ajuste abaixo.",
+                        _ => "Só esta parte muda. As outras continuam na tela.",
+                    });
                 if (Aparicoes.Onde(P, e) is { Lugar: LugarDaReacao.Camada }) c.Escolha("Parte", p => p.Camadas.Where(x => !p.EDeReacao(x.Id)).Select(x => new Opcao(x.Id, x.Nome)), p => Aparicoes.Onde(p, E(p)).Camada, (p, v) => v == Aparicoes.Onde(p, E(p)).Camada ? p : Aparicoes.Mudar(p, id, LugarDaReacao.Camada, v).Corrigido());
             }
             if (Aparicoes.Extra(P, e) is { } extra && Vista(P)?.Camada == extra.Id)
@@ -425,6 +433,7 @@ internal sealed partial class EditorDaLila
                 Personagem Mover(Personagem p, Func<Camada, Camada> f) => p with { Camadas = p.Camadas.Trocar(extra.Id, f) };
                 Camada C(Personagem p) => p.Camadas.Achar(extra.Id) ?? extra;
                 c.Numero("Para o lado", -1000, 1000, "px", p => C(p).X, (p, v) => Mover(p, x => x with { X = v })).Numero("Para baixo", -1000, 1000, "px", p => C(p).Y, (p, v) => Mover(p, x => x with { Y = v })).Numero("Tamanho", 5, 300, "%", p => C(p).Escala, (p, v) => Mover(p, x => x with { Escala = v }), 100);
+                if (e.NoLugar == true) c.Botoes(("Deixar na altura do personagem", () => Oficina.Mudar(p => Aparicoes.NaAltura(p, id, Desenhado(p), true).Corrigido())));
             }
             else if (Vista(P) is { } t) c.Chave("A boca continua falando", p => Vista(p)?.ManterBoca ?? false, (p, v) => NaTroca(p, t.Camada, x => x with { ManterBoca = v })).Dica("Se esta parte tem as bocas, elas continuam seguindo a sua voz.");
             var livres = P.Camadas.Where(x => !P.EDeReacao(x.Id) && E(P).Trocas.All(t => t.Camada != x.Id)).ToList();

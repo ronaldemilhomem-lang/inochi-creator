@@ -1,6 +1,6 @@
 # Relatório para a versão 1.0
 
-**A 1.0 ainda não pode ser publicada.** Falta um critério obrigatório: o teste em um notebook comum, com microfone e placa de vídeo de verdade, começou mas não terminou. A versão para continuar o teste é a 0.15.1 Beta.
+**A 1.0 ainda não pode ser publicada.** Falta um critério obrigatório: o teste em um notebook comum, com microfone e placa de vídeo de verdade, começou mas não terminou. A versão para continuar o teste é a 0.15.2 Beta.
 
 ## Critérios
 
@@ -100,6 +100,20 @@ A base foi a 0.11.1. O microfone, o reconhecimento, os perfis, o plugin do OBS e
 - Um personagem salvo na 0.12.0 não abre em versões anteriores. A cópia do original fica guardada.
 - Movimentos, cor por cima, exportar e trazer de arquivo continuam só no editor avançado.
 - Seguem de antes: consumo em notebook com microfone ligado, 10 minutos gravados no OBS, tirar e recolocar o microfone, e transmissão de horas.
+
+## A expressão no lugar do personagem (0.15.2)
+
+Depois da 0.15.1, Ruty relatou que algumas expressões ainda apareciam por cima da imagem que estava na tela, o que se nota quando os PNGs têm tamanhos diferentes. Toda expressão nova nascia "Por cima do personagem" e entrava dissolvendo.
+
+| O que mudou | Como foi conferido |
+|---|---|
+| Expressões e reações por voz novas entram no lugar do personagem. Tudo o que é dele some, também partes criadas depois | Teste automático que olha as imagens na tela |
+| A troca é na hora, sem misturar as duas imagens | Teste automático |
+| Duas expressões assim não aparecem juntas | Teste automático |
+| Um PNG de outro tamanho entra na altura do personagem e no mesmo chão. O tamanho e a posição podem ser ajustados | Teste automático; na janela, no Wine |
+| Expressões de antes são acertadas ao abrir. As que têm menos de um quinto da área da imagem da fala, como uma gota, ficam por cima | Teste automático |
+
+Animações personalizadas continuam por cima, porque servem para acenos, efeitos e objetos. O lugar pode ser trocado em cada uma. Os PNGs de Ruty não foram vistos.
 
 ## A piscada no lugar da fala (0.15.1)
 

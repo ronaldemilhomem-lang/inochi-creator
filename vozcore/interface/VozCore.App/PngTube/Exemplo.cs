@@ -94,7 +94,7 @@ internal static class Exemplo
         var unica = p.Camadas[0].Id;
         Expressao Humor(string nome, string imagem, string? fala, Movimento? movimento) => new()
         {
-            Id = Personagem.NovoId(), Nome = nome, Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver, Trocas = [new Troca(unica, a(imagem), fala is null ? null : a(fala))],
+            Id = Personagem.NovoId(), Nome = nome, NoLugar = false, Trocas = [new Troca(unica, a(imagem), fala is null ? null : a(fala))],
             Movimentos = movimento is null ? [] : [new MovimentoDaCamada(unica, movimento)],
         };
         return p with
@@ -132,7 +132,7 @@ internal static class Exemplo
         var sobrancelhas = C("Sobrancelhas", TipoDeCamada.Sobrancelhas, "Sobrancelhas", cabeca.Id);
         Expressao Humor(string nome, string o, string s, string b, string? fala, Movimento? m) => new()
         {
-            Id = Personagem.NovoId(), Nome = nome, Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver, EntradaMs = 120,
+            Id = Personagem.NovoId(), Nome = nome, Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver, EntradaMs = 120, NoLugar = false,
             Trocas = [new Troca(olhos.Id, a(o)), new Troca(sobrancelhas.Id, a(s)), new Troca(boca.Id, a(b), fala is null ? null : a(fala))],
             Movimentos = m is null ? [] : [new MovimentoDaCamada(corpo.Id, m)],
         };
