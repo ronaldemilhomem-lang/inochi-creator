@@ -118,7 +118,7 @@ Releitura do editor e do módulo do personagem, à procura de erros. Os que est�
 | Parar "Ver animação" antes de as imagens carregarem a deixava presa na tela | sim |
 | Imagens de uma pasta entravam como quadro1, quadro10, quadro2 | sim |
 | O mesmo ao soltar vários arquivos em Corpo, Fala ou Partes | não |
-| Passar por um campo de número arredondava o valor e marcava "Por salvar". "2.5", com ponto, era ignorado | sim, na leitura do número |
+| Passar por um campo de número arredondava o valor e marcava "Por salvar". "2.5", com ponto, era ignorado | só para a leitura do número, que é código novo |
 | Ctrl+S não levava o número que ainda estava sendo digitado | não |
 | Sair do editor durante uma importação deixava arquivos sobrando | não |
 | O que se mudava enquanto as bocas carregavam se perdia. Agora os campos esperam | não |
