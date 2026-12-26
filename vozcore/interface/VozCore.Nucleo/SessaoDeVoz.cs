@@ -7,8 +7,8 @@ public sealed record Leitura(
     IReadOnlyList<Quadro> Quadros, IReadOnlyList<FonemaOuvido> Fonemas, IReadOnlyList<(PalavraOuvida Palavra, Item Item)> Palavras)
 {
     /// <summary>
-    /// Ditas sozinhas, com certeza abaixo da mínima, mas acima de <see cref="SessaoDeVoz.MinimaSozinha"/>.
-    /// Entre dois silêncios há bem menos enganos, então quem usa pode aceitar.
+    /// Com certeza abaixo da mínima das Configurações, mas acima de <see cref="SessaoDeVoz.MinimaPossivel"/>.
+    /// Não valem para o histórico nem para o OBS; o personagem aceita as que cada comando pedir.
     /// </summary>
     public IReadOnlyList<(PalavraOuvida Palavra, Item Item)> Quase { get; init; } = [];
 }
@@ -19,9 +19,10 @@ public sealed record Leitura(
 /// </summary>
 public sealed class SessaoDeVoz : IDisposable
 {
-    /// <summary>A menor certeza de uma palavra dita sozinha que ainda vai para <see cref="Leitura.Quase"/>.</summary>
+    /// <summary>A certeza que basta, no padrão, para uma palavra dita sozinha.</summary>
     public const float MinimaSozinha = 0.5f;
-    private const float MinimaParaMostrar = 0.3f;
+    /// <summary>A menor certeza que a pessoa pode escolher. Abaixo dela é quase tudo engano.</summary>
+    public const float MinimaPossivel = 0.1f;
     private const int EsperaMs = 15;
     private const int EsperaSemSomS = 4;
 
@@ -79,7 +80,7 @@ public sealed class SessaoDeVoz : IDisposable
         _motor.DefinirConfiancaMinima(c.ConfiancaDosFonemas);
         // As que ficam abaixo da mínima só servem para dizer à pessoa o que faltou.
         _minima = c.ConfiancaDasPalavras;
-        _motor.DefinirConfiancaDasPalavras(Math.Min(_minima, MinimaParaMostrar));
+        _motor.DefinirConfiancaDasPalavras(Math.Min(_minima, MinimaPossivel));
     }
 
     public void Iniciar(string? microfone)
@@ -301,7 +302,7 @@ public sealed class SessaoDeVoz : IDisposable
                 if (!_itens.TryGetValue(p.Id, out var item)) continue; // acabou de ser excluída
                 var aceita = p.Confianca >= _minima;
                 if (aceita) palavras.Add((p, item));
-                else if (p.Isolada && p.Confianca >= MinimaSozinha) quase.Add((p, item));
+                else if (p.Confianca >= MinimaPossivel) quase.Add((p, item));
                 _painel.Acrescentar(new PalavraNoHistorico(DateTime.Now, item.Texto, item.Tipo, p.Confianca, p.DuracaoMs,
                     p.Segunda is { } s && _itens.TryGetValue(s, out var outra) ? outra.Texto : null), aceita, p.Isolada);
             }

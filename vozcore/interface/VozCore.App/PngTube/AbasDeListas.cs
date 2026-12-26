@@ -401,7 +401,7 @@ internal sealed class AbaComandos : EditorDeLista<Comando>
                         : Confusa(p, C(p)) is { } par ? $"“{par.Palavra}” soa parecido com “{par.Outra}”, de outro comando. Uma pode ser ouvida no lugar da outra."
                         : _todas.Count == 0 ? "O perfil de voz ainda não tem palavras. Cadastre na tela Vocabulário." : "")
                     .Botoes(("Abrir o vocabulário", () => _abrir("Vocabulário")))
-                    .Numero("Certeza mínima", 0, 100, "%", p => C(p).Confianca, (p, v) => Mudar(p, id, x => x with { Confianca = v }), 100, dica: "Suba se o comando disparar sem você ter dito a palavra. No meio da conversa também vale a certeza mínima das Configurações; ditas sozinhas, bastam 50%.")
+                    .Numero("Certeza mínima", 10, 100, "%", p => C(p).Confianca, (p, v) => Mudar(p, id, x => x with { Confianca = Math.Clamp(v, SessaoDeVoz.MinimaPossivel, 1) }), 100, dica: "Suba se o comando disparar sem você ter dito a palavra. De 50% para cima, no meio da conversa vale também a certeza das Configurações. Abaixo de 50%, vale só este número, e “Só quando dita sozinha” evita a maioria dos enganos.")
                     .Chave("Só quando dita sozinha", p => C(p).SoSozinha, (p, v) => Mudar(p, id, x => x with { SoSozinha = v })).Nota("Dita sozinha: com silêncio antes e depois. Evita que o comando dispare no meio da conversa.");
                 if (atual.Palavras.Length > 1)
                     c.Numero("Entre palavras", 0.2, 10, "s", p => C(p).JanelaMs, (p, v) => Mudar(p, id, x => x with { JanelaMs = v }), 0.001, 0.1, "O maior tempo entre uma palavra e a próxima.");

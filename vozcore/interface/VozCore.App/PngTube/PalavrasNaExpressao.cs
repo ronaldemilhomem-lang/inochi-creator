@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -76,7 +77,7 @@ internal sealed class PalavrasNaExpressao : StackPanel
         if (_oficina.Atual is not { } p || p.Expressoes.Achar(_expressao) is null) return;
         _perfil.Ler();
         var minhas = PalavrasDaExpressao.De(p, _expressao);
-        var forma = string.Join('|', minhas.Select(c => $"{c.Id},{c.Ligado},{c.SoSozinha},{string.Join('+', c.Palavras)}")) + $"|{_gravada}|{_contexto.Sessao.Perfil?.Id}|" + string.Join('|', _perfil.Itens.Select(i => $"{i.Texto}:{i.Amostras}"));
+        var forma = string.Join('|', minhas.Select(c => $"{c.Id},{c.Ligado},{c.SoSozinha},{c.Confianca},{string.Join('+', c.Palavras)}")) + $"|{_gravada}|{_contexto.Sessao.Perfil?.Id}|" + string.Join('|', _perfil.Itens.Select(i => $"{i.Texto}:{i.Amostras}"));
         if (forma != _forma)
         {
             _forma = forma;
@@ -128,7 +129,28 @@ internal sealed class PalavrasNaExpressao : StackPanel
         if (c.Perfil.Length > 0) tudo.Children.Add(Nota($"Só com o perfil {c.Perfil}.", 13));
         tudo.Children.Add(botoes);
         tudo.Children.Add(sozinha);
+        tudo.Children.Add(Certeza(c, frase));
         return new Border { CornerRadius = new(14), Background = Tinta("#FFFBEC"), Padding = new(12, 8, 12, 8), Margin = new(0, 0, 0, 6), Child = tudo };
+    }
+
+    private DockPanel Certeza(Comando c, string frase)
+    {
+        var escolher = new ComboBox { MinWidth = 90, IsEditable = false };
+        var atual = (int)Math.Round(c.Confianca * 100);
+        foreach (var v in Enumerable.Range(1, 9).Select(i => i * 10).Append(atual).Distinct().Order()) escolher.Items.Add($"{v}%");
+        escolher.SelectedItem = $"{atual}%";
+        AutomationProperties.SetName(escolher, $"Certeza para aceitar “{frase}”");
+        escolher.SelectionChanged += (_, _) =>
+        {
+            if (escolher.SelectedItem is string s && int.Parse(s.TrimEnd('%'), CultureInfo.InvariantCulture) is var v && v != atual)
+                Tentar(p => p with { Comandos = p.Comandos.Trocar(c.Id, x => x with { Confianca = v / 100f }) });
+        };
+        var texto = new TextBlock { Text = "Certeza para aceitar", FontSize = 13, VerticalAlignment = VerticalAlignment.Center };
+        var linha = new DockPanel { Margin = new(0, 6, 0, 4), ToolTip = "Mais baixa acha mais palavras e engana mais. Abaixo de 50%, deixe ligado “Só quando dita sozinha”." };
+        DockPanel.SetDock(escolher, Dock.Right);
+        linha.Children.Add(escolher);
+        linha.Children.Add(texto);
+        return linha;
     }
 
     private static Button Pequeno(string texto, string ajuda, Action fazer, string? cor = null)

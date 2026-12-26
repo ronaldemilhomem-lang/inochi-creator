@@ -168,7 +168,8 @@ Na aba **Expressões**, **Testar** deixa o rosto na tela até você tocar em **P
 **As palavras vêm do Vocabulário do VozCore.** Elas podem ser criadas e gravadas na própria expressão, em **Palavras e voz**, ou em **Vocabulário** e **Treinamento**. Sem amostras, o programa perde a maioria.
 
 - **Dispara no meio da conversa?** Ligue **Só quando dita sozinha**. Em 18 minutos de frases reais, sem essa opção houve de 6 a 7 disparos errados por hora com 60 palavras cadastradas; com ela, nenhum.
-- **Não dispara?** Grave mais amostras, ou baixe a **Certeza mínima** do comando. Ela não pode ficar abaixo da certeza das **Configurações**.
+- **Não dispara?** Grave mais amostras, ou baixe a **Certeza** do comando, que vai até 10%. Ela aparece também em cada palavra, na página da expressão. Abaixo de 50%, deixe **Só quando dita sozinha** ligado: nas medidas, com 10% ele achou 53 de cada 100 palavras (35 com 50%), com perto de 1 disparo errado por hora de frases com 10 palavras cadastradas. Sem essa opção foram 23 por hora.
+- **De 50% para cima**, no meio da conversa vale também a certeza das **Configurações**. Abaixo de 50%, vale só o número do comando.
 - **Palavras parecidas**, como "gato" e "pato", são avisadas na tela. Prefira palavras longas e diferentes.
 - **Combinações:** escolha uma segunda palavra em **E depois**. As duas precisam ser ditas na ordem.
 - **Duração zero** deixa a expressão ligada até outro comando desligar.

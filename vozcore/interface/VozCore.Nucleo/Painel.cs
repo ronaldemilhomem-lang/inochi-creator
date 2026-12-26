@@ -28,6 +28,7 @@ public sealed class Painel
     public List<FonemaOuvido> Fonemas { get; } = [];
     public List<PalavraNoHistorico> Palavras { get; } = [];
     public long TotalDePalavras { get; private set; }
+    private const float MinimaParaMostrar = 0.3f;
     /// <summary>A última palavra parecida com alguma do perfil, mesmo sem certeza bastante para valer.</summary>
     public (PalavraNoHistorico Palavra, bool Aceita, bool Sozinha)? UltimaOuvida { get; private set; }
     /// <summary>As que foram para <see cref="Leitura.Quase"/>.</summary>
@@ -77,10 +78,11 @@ public sealed class Painel
 
     internal void Acrescentar(PalavraNoHistorico p, bool aceita, bool sozinha)
     {
-        UltimaOuvida = (p, aceita, sozinha);
+        // No meio da fala, palpites muito fracos aparecem o tempo todo e esconderiam o que importa.
+        if (aceita || sozinha || p.Confianca >= MinimaParaMostrar) UltimaOuvida = (p, aceita, sozinha);
         if (!aceita)
         {
-            if (sozinha && p.Confianca >= SessaoDeVoz.MinimaSozinha) TotalDeQuase++;
+            if (p.Confianca >= SessaoDeVoz.MinimaPossivel) TotalDeQuase++;
             return;
         }
         if (Palavras.Count == MaximoDePalavras) Palavras.RemoveAt(0);

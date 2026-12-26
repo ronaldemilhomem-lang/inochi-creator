@@ -297,7 +297,7 @@ internal sealed partial class EditorDaLila
                     .Texto("Depois dela", p => ler(p).Palavras.ElementAtOrDefault(1) ?? "", (p, v) => com(p, k => k.Palavras.IsEmpty ? k : k with { Palavras = Juntas(k.Palavras[0], k.Palavras.Length > 2 ? [v, .. k.Palavras.Skip(2)] : [v]) })).Dica("Opcional: uma segunda palavra, dita logo em seguida.");
                 if (x.Palavras.Length > 1) c.Numero("Até dizer", 0.2, 10, "s", p => ler(p).JanelaMs, (p, v) => com(p, k => k with { JanelaMs = v }), 0.001, 0.1).Dica("O maior tempo entre uma palavra e a outra.");
                 c.Chave("Só quando dita sozinha", p => ler(p).SoSozinha, (p, v) => com(p, k => k with { SoSozinha = v })).Dica("Com uma pausa antes e depois. Quase não erra no meio da conversa.")
-                    .Numero("Certeza", 50, 95, "%", p => ler(p).Confianca, (p, v) => com(p, k => k with { Confianca = Math.Clamp(v, 0.5f, 1) }), 100).Dica("Mais alta erra menos, mas perde mais palavras.");
+                    .Numero("Certeza", 10, 95, "%", p => ler(p).Confianca, (p, v) => com(p, k => k with { Confianca = Math.Clamp(v, SessaoDeVoz.MinimaPossivel, 1) }), 100).Dica("Quanto o programa precisa ter certeza. Mais baixa acha mais palavras e engana mais. Abaixo de 50%, deixe ligado “Só quando dita sozinha”.");
                 break;
             case "Perfil de voz":
                 c.Escolha("Vale com", p =>

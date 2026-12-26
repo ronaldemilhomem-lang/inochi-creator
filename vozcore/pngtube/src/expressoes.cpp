@@ -153,22 +153,29 @@ Expressoes::Resposta Expressoes::avaliar(const Condicao& c, std::vector<Marca>& 
     return r;
 }
 
-void Expressoes::palavra(std::uint32_t numero, float confianca, bool sozinha, std::uint64_t agora) {
+void Expressoes::palavra(std::uint32_t numero, float confianca, bool sozinha, bool fraca, std::uint64_t agora) {
     if (!cena_ || numero == 0) return;
+    // Quem pede menos de 50% escolheu correr o risco: vale o número pedido, em qualquer lugar.
+    const auto basta = [&](float pedida) { return confianca >= pedida && !(fraca && pedida >= 0.5F); };
     avisar([&](const Condicao& c) {
-        return c.tipo == Condicao::palavra && c.numero == static_cast<int>(numero) && confianca >= c.a && (sozinha || !c.opcao);
+        return c.tipo == Condicao::palavra && c.numero == static_cast<int>(numero) && basta(c.a) && (sozinha || !c.opcao);
     }, agora);
     for (std::size_t i = 0; i < vigias_.size(); ++i) {
         const auto& c = cena_->comandos[i];
         auto& v = vigias_[i];
         if (c.gatilho != Gatilho::palavra) continue;
         if (v.passo > 0 && static_cast<float>(agora - v.ultima) > c.janela_ms) v.passo = 0;
+        // Um palpite que nem este comando aceita não desfaz uma combinação começada.
+        if ((fraca || confianca < 0.5F) && !basta(c.confianca)) {
+            if (c.palavras[v.passo] == numero) ++sem_confianca;
+            continue;
+        }
         if (c.palavras[v.passo] != numero) {
             // Outra palavra no meio desfaz a combinação, mas pode ser o começo dela.
             v.passo = 0;
             if (c.palavras[0] != numero) continue;
         }
-        if (confianca < c.confianca) {
+        if (!basta(c.confianca)) {
             ++sem_confianca;
             v.passo = 0;
             continue;

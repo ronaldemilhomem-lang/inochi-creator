@@ -43,7 +43,7 @@ public:
     // A posição que ela tem depois da última troca de cena; -1 se saiu.
     int agora_em(int antes) const noexcept { return antes >= 0 && antes < static_cast<int>(mudanca_.size()) ? mudanca_[static_cast<std::size_t>(antes)] : -1; }
 
-    void palavra(std::uint32_t numero, float confianca, bool sozinha, std::uint64_t agora);
+    void palavra(std::uint32_t numero, float confianca, bool sozinha, bool fraca, std::uint64_t agora);
     void quadro(const vp_evento& q, std::uint64_t agora);
     void tecla(std::uint32_t numero, std::uint64_t agora);
     void avancar(std::uint64_t agora, const vp_voz& voz);

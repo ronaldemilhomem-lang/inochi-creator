@@ -475,6 +475,17 @@ A regra foi escolhida com os livros lidos (Constituição e Código de Defesa do
 
 Nenhuma pessoa piorou. **Ainda é pouco**, e o recorte de uma frase lida é mais difícil que uma palavra dita de propósito: falta medir com isso. Estes números não se comparam com os de tabelas anteriores, que usaram outras pessoas e outras palavras.
 
+**Certeza até 10%.** Antes o comando aceitava no mínimo 50%, e a sessão jogava fora o que viesse abaixo disso. Agora a pessoa escolhe até 10%. Nas mesmas gravações, com 5 amostras:
+
+| Certeza | Certas, só sozinha | Erradas por hora de frases | Certas, em qualquer lugar | Erradas por hora de frases |
+|---|---|---|---|---|
+| 50% | 35,3% | 0,2 | 38,6% | 2,8 |
+| 30% | 44,5% | 0,2 | 49,2% | 6,0 |
+| 20% | 48,2% | 0,7 | 54,1% | 11,3 |
+| 10% | 52,7% | 0,9 | 60,5% | 23,3 |
+
+São 4,3 h de frases com 10 palavras cadastradas; as contas de "só sozinha" vêm de 1 a 4 disparos, então são aproximadas. De outras palavras ditas sozinhas, 2,0% foram aceitas com 10%, contra 0,6% com 50%. O padrão continua 50%.
+
 **Tentado e deixado de fora:** dar mais peso às amostras da pessoa quando a palavra é dita sozinha. O acerto só subia junto com os enganos. Repetir: `validacao/alinhar.py` e `validacao/entre_pausas.py`.
 
 ## Etapa 14: revisão do treinamento
