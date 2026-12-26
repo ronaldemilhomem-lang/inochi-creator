@@ -43,7 +43,6 @@ vz_qualidade avaliar_gravacao(std::shared_ptr<const ModeloFonetico> modelo, std:
     amostra.clear();
     vz_qualidade q{};
     q.voz_dbfs = piso_dbfs;
-    if (saturada(audio)) q.problemas |= VZ_GRAVACAO_SATURADA;
 
     FiltroDeGraves graves;
     DetectorDeVoz voz;
@@ -109,6 +108,8 @@ vz_qualidade avaliar_gravacao(std::shared_ptr<const ModeloFonetico> modelo, std:
     q.acima_do_ruido_db = q.voz_dbfs - fundo;
     q.inicio_ms = static_cast<std::uint32_t>(inicio * 10);
     q.duracao_ms = static_cast<std::uint32_t>((fim - inicio) * 10);
+    // Só o som da palavra conta: o clique do mouse ou um estalo antes dela não estraga a gravação.
+    if (saturada(audio.subspan(inicio * amostras_por_quadro, (fim - inicio) * amostras_por_quadro))) q.problemas |= VZ_GRAVACAO_SATURADA;
 
     if (inicio < 5 || fim + 5 > total) q.problemas |= VZ_GRAVACAO_CORTADA;
     if (!sem.empty() && q.acima_do_ruido_db < 15) q.problemas |= VZ_GRAVACAO_COM_RUIDO;

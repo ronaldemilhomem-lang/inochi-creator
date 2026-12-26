@@ -60,9 +60,82 @@ public static class Partes
                 Id = copia, Nome = nome, Silencio = A(x.Silencio), Fala = A(x.Fala), Piscada = A(x.Piscada), PiscadaFalando = A(x.PiscadaFalando),
                 Boca = x.Boca.Where(b => pares.ContainsKey(b.Value)).ToImmutableSortedDictionary(b => b.Key, b => pares[b.Value]),
             }),
-        }).EsconderNasInteiras(p, copia);
+        }).EsconderNasInteiras(p, copia).ComAtivacaoDe(p, id, copia);
+    }
+
+    // --- Ativação por tecla ou palavra-chave ---
+
+    /// <summary>A expressão que liga e desliga a parte; nula se ela aparece sempre do mesmo jeito.</summary>
+    public static Expressao? AtivacaoDe(Personagem p, string id) => p.Expressoes.FirstOrDefault(e => e.Parte == id);
+
+    public static ModoDaParte Modo(Personagem p, string id) =>
+        AtivacaoDe(p, id) is null ? ModoDaParte.Sempre : p.Camadas.Achar(id)?.SoQuandoAtivar == true ? ModoDaParte.SoAtivada : ModoDaParte.MudaAtivada;
+
+    /// <summary>Escolhe como a parte aparece. A tecla e as palavras continuam ao trocar entre os dois modos ativados.</summary>
+    public static Personagem Ativar(Personagem p, string id, ModoDaParte modo)
+    {
+        if (p.Camadas.Achar(id) is not { } c || Modo(p, id) == modo) return p;
+        var e = AtivacaoDe(p, id);
+        if (modo == ModoDaParte.Sempre)
+        {
+            // As palavras que só chamavam a parte não teriam mais o que fazer.
+            foreach (var k in p.Comandos.Where(k => k.Expressoes.Length == 1 && k.Expressoes[0] == e!.Id)) p = Comandos.Excluir(p, k.Id);
+            return (p with { Expressoes = p.Expressoes.Sem(e!.Id), Camadas = p.Camadas.Trocar(id, x => x with { SoQuandoAtivar = false }) }).Corrigido();
+        }
+        if (e is null)
+        {
+            e = new Expressao { Id = Personagem.NovoId(), Nome = c.Nome, Parte = id, DuracaoMs = 0, Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver };
+            p = p with { Expressoes = p.Expressoes.Add(e) };
+        }
+        if (modo == ModoDaParte.MudaAtivada)
+        {
+            // Começa com a imagem de sempre, para a pessoa trocar.
+            var a = new Animacao { Id = Personagem.NovoId(), Nome = $"{c.Nome}, ativada", Imagens = p.Animacoes.Achar(c.Silencio ?? c.Fala)?.Imagens ?? [] };
+            p = p with { Animacoes = p.Animacoes.Add(a), Expressoes = p.Expressoes.Trocar(e.Id, x => x with { Trocas = [new(id, a.Id, a.Id)] }) };
+        }
+        return (p with { Camadas = p.Camadas.Trocar(id, x => x with { SoQuandoAtivar = modo == ModoDaParte.SoAtivada }) }).EmDia();
+    }
+
+    private static Personagem ComAtivacaoDe(this Personagem p, Personagem antes, string id, string copia)
+    {
+        if (AtivacaoDe(antes, id) is not { } e) return p;
+        // A tecla e as palavras são de uma parte só.
+        var nova = e with { Id = Personagem.NovoId(), Parte = copia, Tecla = 0, Movimentos = [.. e.Movimentos.Select(m => m.Camada == id ? m with { Camada = copia } : m)] };
+        foreach (var a in e.Trocas.SelectMany(t => new[] { t.Silencio, t.Fala }).Distinct().Select(a => p.Animacoes.Achar(a)).OfType<Animacao>())
+        {
+            var outra = a with { Id = Personagem.NovoId() };
+            p = p with { Animacoes = p.Animacoes.Add(outra) };
+            nova = nova with { Trocas = [.. nova.Trocas.Select(t => t with { Silencio = t.Silencio == a.Id ? outra.Id : t.Silencio, Fala = t.Fala == a.Id ? outra.Id : t.Fala })] };
+        }
+        nova = nova with { Trocas = [.. nova.Trocas.Select(t => t.Camada == id ? t with { Camada = copia } : t)] };
+        return (p with { Expressoes = p.Expressoes.Add(nova) }).EmDia();
+    }
+
+    /// <summary>A ativação de cada parte segue o nome e as imagens dela.</summary>
+    internal static Personagem EmDia(this Personagem p)
+    {
+        if (p.Expressoes.All(e => e.Parte is null) && !p.Camadas.Any(c => c.SoQuandoAtivar)) return p;
+        var (camadas, expressoes) = EmDia([.. p.Camadas], p.Expressoes);
+        var q = p with { Camadas = [.. camadas], Expressoes = expressoes };
+        return expressoes.Length == p.Expressoes.Length ? q : q.Corrigido(); // solta o que chamava a que saiu
+    }
+
+    internal static (List<Camada>, ImmutableArray<Expressao>) EmDia(List<Camada> camadas, ImmutableArray<Expressao> expressoes)
+    {
+        var porId = camadas.ToDictionary(c => c.Id);
+        var ativadas = new HashSet<string>();
+        expressoes = [.. expressoes.Where(e => e.Parte is null || (porId.ContainsKey(e.Parte) && ativadas.Add(e.Parte))).Select(e =>
+        {
+            if (e.Parte is null) return e;
+            var c = porId[e.Parte];
+            return e with { Nome = c.Nome, Personalizada = false, Trocas = c.SoQuandoAtivar ? [new(c.Id, c.Silencio ?? c.Fala, c.Fala ?? c.Silencio)] : e.Trocas };
+        })];
+        // Sem nada que a ligue, a parte nunca mais apareceria.
+        return ([.. camadas.Select(c => c.SoQuandoAtivar && !ativadas.Contains(c.Id) ? c with { SoQuandoAtivar = false } : c)], expressoes);
     }
 }
+
+public enum ModoDaParte { Sempre, SoAtivada, MudaAtivada }
 
 /// <summary>Criar e mudar de lugar o que aparece por um tempo: expressões e animações personalizadas.</summary>
 public static class Aparicoes
@@ -86,15 +159,28 @@ public static class Aparicoes
         return inteiras.Count == 0 ? p : p with { Expressoes = [.. p.Expressoes.Select(e => inteiras.Contains(e.Id) && e.Trocas.All(t => t.Camada != camada) ? e with { Trocas = e.Trocas.Add(new(camada, null)) } : e)] };
     }
 
+    /// <summary>Uma personalizada fica repetindo até ser desligada; uma expressão some depois de um tempo.</summary>
     /// <param name="imagens">Já no personagem.</param>
     public static Personagem Criar(Personagem p, string nome, ImmutableArray<string> imagens, bool personalizada, out string id)
     {
         var r = new ReacaoRapida { Nome = nome };
         id = r.Id;
         var a = new Animacao { Id = r.AnimacaoId, Nome = nome, Imagens = imagens };
-        var e = new Expressao { Id = id, Nome = nome, Personalizada = personalizada, Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver };
+        var e = new Expressao { Id = id, Nome = nome, Personalizada = personalizada, DuracaoMs = personalizada ? 0 : 3000, Entrada = Efeito.Dissolver, Saida = Efeito.Dissolver };
         p = p with { Animacoes = p.Animacoes.Add(a), Expressoes = p.Expressoes.Add(e), ReacoesRapidas = p.ReacoesRapidas.Add(r) };
         return Mudar(p, id, LugarDaReacao.PorCima, null, a.Id);
+    }
+
+    /// <summary>
+    /// Muda quando a expressão termina. As palavras que chamam só ela acompanham: a que fica
+    /// ligada desliga quando a palavra é dita de novo.
+    /// </summary>
+    public static Personagem ComFim(Personagem p, string id, Func<Expressao, Expressao> mudar)
+    {
+        p = p with { Expressoes = p.Expressoes.Trocar(id, mudar) };
+        if (p.Expressoes.Achar(id) is not { } e) return p;
+        var acao = e.FicaLigada ? AcaoDoComando.Alternar : AcaoDoComando.Ativar;
+        return p with { Comandos = [.. p.Comandos.Select(c => c.Acao is AcaoDoComando.Ativar or AcaoDoComando.Alternar && c.DuracaoMs is null && c.Expressoes.Length == 1 && c.Expressoes[0] == id ? c with { Acao = acao } : c)] };
     }
 
     /// <summary>Dá imagens a uma expressão que ainda não tinha nenhuma.</summary>
@@ -137,7 +223,7 @@ public static class Aparicoes
         p = p with
         {
             Animacoes = [.. p.Animacoes, .. pares.Select(x => p.Animacoes.Achar(x.Key)! with { Id = x.Value, Nome = nome })],
-            Expressoes = p.Expressoes.Duplicar(id, x => x with { Id = copia, Nome = nome, Tecla = 0, Trocas = [.. x.Trocas.Select(t => t with { Silencio = t.Silencio is { } s ? pares.GetValueOrDefault(s) : null, Fala = t.Fala is { } f ? pares.GetValueOrDefault(f) : null })] }),
+            Expressoes = p.Expressoes.Duplicar(id, x => x with { Id = copia, Nome = nome, Tecla = 0, Parte = null, Trocas = [.. x.Trocas.Select(t => t with { Silencio = t.Silencio is { } s ? pares.GetValueOrDefault(s) : null, Fala = t.Fala is { } f ? pares.GetValueOrDefault(f) : null })] }),
         };
         if (onde.Lugar != LugarDaReacao.PorCima) return p;
         var antes = Extra(p, e);

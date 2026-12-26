@@ -15,7 +15,7 @@ internal sealed partial class EditorDaLila
 {
     private IEnumerable<Comando> ComandosDaLista() => P.Comandos.Where(c => !Comandos.SoEncerra(P, c));
 
-    private int? Gravacoes(string palavra) => _palavras.Achar(palavra)?.Amostras;
+    private int? Gravacoes(string palavra) => _palavras.Achar(palavra)?.EmUso;
 
     private ImmutableArray<Aviso> AvisosDe(Comando c) => Avisos.De(P, Comandos.Inteiro(P, c), Gravacoes, _contexto.Sessao.Perfil?.Nome);
 
@@ -136,7 +136,7 @@ internal sealed partial class EditorDaLila
         var ouvida = Nota("", 13);
         c.Titulo("O que o programa ouviu").Por(ouvida);
         _vivos.Add(() => ouvida.Text = PalavrasDoPerfil.Ouvida(_contexto, _painel));
-    }, p => FormaDosComandos(p) + string.Join(',', _palavras.Itens.Select(i => $"{i.Texto}{i.Amostras}")));
+    }, p => FormaDosComandos(p) + string.Join(',', _palavras.Itens.Select(i => $"{i.Texto}{i.EmUso}")));
 
     private string _gravada = "";
 

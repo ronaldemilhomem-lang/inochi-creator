@@ -251,7 +251,7 @@ internal sealed class AbaExpressoes : EditorDeLista<Expressao>
 
     protected override ImmutableArray<Expressao> Ler(Personagem p) => p.Expressoes;
     protected override Personagem Trocar(Personagem p, ImmutableArray<Expressao> v) => p with { Expressoes = v };
-    protected override Expressao Renomear(Expressao e, string id, string nome) => e with { Id = id, Nome = nome };
+    protected override Expressao Renomear(Expressao e, string id, string nome) => id == e.Id ? e with { Nome = nome } : e with { Id = id, Nome = nome, Tecla = 0, Parte = null };
     protected override (string, string, ImageSource?) Descrever(Personagem p, Expressao e) =>
         (e.Nome, e.DuracaoMs > 0 ? $"{e.DuracaoMs / 1000:0.#} s" : "até ser desligada", B.Miniaturas.DaAnimacao(e.Trocas.Select(t => t.Silencio ?? t.Fala).FirstOrDefault(t => t is not null)));
     protected override string Forma(Personagem p, Expressao e) => string.Join(',', p.Camadas.Select(c => c.Id + c.Nome)) + "|"
@@ -340,7 +340,7 @@ internal sealed class AbaComandos : EditorDeLista<Comando>
         {
             var itens = B.Contexto.Sessao.Perfil is { } p ? B.Contexto.Banco.Itens(p.Id).Where(i => i.Tipo is TipoDeItem.Palavra).ToList() : [];
             _todas = itens.Select(i => i.Texto).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
-            _treinadas = itens.Where(i => i.Amostras > 0).Select(i => i.Texto).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
+            _treinadas = itens.Where(i => i.EmUso > 0).Select(i => i.Texto).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
         }
         catch (ErroDoBancoException)
         {

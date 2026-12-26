@@ -171,6 +171,7 @@ public sealed class Oficina : IDestino, IDisposable
         if (Atual is null) return;
         var novo = mudar(Atual);
         if (ReferenceEquals(novo, Atual)) return;
+        novo = novo.EmDia();
         var agora = Environment.TickCount64;
         if (junto is null || junto != _junto || agora - _quando > 1500)
         {
@@ -421,9 +422,12 @@ public sealed class Oficina : IDestino, IDisposable
     {
         // Um teste esquecido cobriria a reação, e o botão pareceria quebrado.
         if (Testando is not null) Testar(null);
-        if (_opcoes.ReacaoFica) Modulo.Trocar(idDaExpressao);
+        var e = Atual?.Expressoes.Achar(idDaExpressao);
+        // Partes e animações personalizadas se somam ao rosto e entre si, e cada uma tem a própria duração.
+        var soma = e is { Personalizada: true } or { Parte: not null };
+        if (_opcoes.ReacaoFica && !soma) Modulo.Trocar(idDaExpressao);
         // Sem duração ela não some sozinha: o segundo toque é o jeito de tirar.
-        else if (Atual?.Expressoes.Achar(idDaExpressao) is { DuracaoMs: 0, DuracaoPelaAnimacao: false } && Modulo.Andamentos().TryGetValue(idDaExpressao, out var a) && a.Valendo) Modulo.Cancelar(idDaExpressao);
+        else if ((soma || e is { DuracaoMs: 0, DuracaoPelaAnimacao: false }) && Modulo.Andamentos().TryGetValue(idDaExpressao, out var a) && a.Valendo) Modulo.Cancelar(idDaExpressao);
         else Modulo.Ativar(idDaExpressao);
     }
 

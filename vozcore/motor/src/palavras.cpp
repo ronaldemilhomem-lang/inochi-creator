@@ -126,15 +126,17 @@ void Vocabulario::remover(std::uint32_t id) {
 void Vocabulario::reiniciar() noexcept {
     for (auto& p : palavras_) std::fill(p.nota.begin(), p.nota.end(), nada);
     candidatas_.clear();
+    nivel_.fill(0);
     tempo_ = 0;
 }
 
 std::optional<PalavraOuvida> Vocabulario::processar(std::span<const float> logs, float ganho, bool silencio,
-                                                    std::span<const float> x) {
+                                                    std::span<const float> x, float nivel_dbfs) {
     const auto t = tempo_++;
     std::copy(logs.begin(), logs.end(), logs_.begin() + static_cast<std::ptrdiff_t>((t % historico) * logs.size()));
     std::copy(x.begin(), x.end(), x_.begin() + static_cast<std::ptrdiff_t>((t % historico) * x.size()));
     silencio_[t % historico] = silencio;
+    nivel_[(t + modelo_->lado) % historico] = nivel_dbfs; // as características esperam os quadros seguintes; o nível, não
     if (!palavras_.empty())
         chance_dos_sons(logs, std::span(chances_).subspan((t % historico) * (logs.size() / 3), logs.size() / 3));
 
@@ -222,15 +224,27 @@ void Vocabulario::disputar(const PalavraOuvida& nova) {
 bool Vocabulario::aceitar(PalavraOuvida& o) const noexcept {
     const auto p = std::find_if(palavras_.begin(), palavras_.end(), [&](const Palavra& q) { return q.id == o.id; });
     if (p == palavras_.end()) return false;
-    const auto conta = [&](std::uint64_t de, std::uint64_t ate) {
+    const auto fim = o.inicio + o.duracao;
+    // O modelo adaptado à voz da pessoa demora a reconhecer o silêncio dela. A queda do som não
+    // depende dele: na pausa, o nível fica bem abaixo do das partes fortes da palavra.
+    std::array<float, historico> niveis{};
+    for (std::uint32_t i = 0; i < o.duracao; ++i) niveis[i] = nivel_[(o.inicio + i) % historico];
+    const auto forte = niveis.begin() + o.duracao * 8 / 10;
+    std::nth_element(niveis.begin(), forte, niveis.begin() + o.duracao);
+    const float baixo = *forte - queda_da_pausa_db;
+    const auto conta = [&](std::uint64_t de, std::uint64_t ate, bool pelo_nivel) {
         int n = 0;
-        for (auto i = de; i < ate; ++i) n += silencio_[i % historico] ? 1 : 0;
+        for (auto i = de; i < ate; ++i) n += silencio_[i % historico] || (pelo_nivel && nivel_[i % historico] < baixo) ? 1 : 0;
         return n;
     };
-    const auto fim = o.inicio + o.duracao;
     // O som ainda ecoa uns 80 ms depois da palavra, e o laço demora a voltar ao silêncio:
     // a pausa é procurada depois disso, dentro do tempo que já se espera para confirmar.
-    o.isolada = (o.inicio < 8 || conta(o.inicio - std::min<std::uint64_t>(o.inicio, 14), o.inicio) >= 4) && conta(fim + 8, fim + espera) >= 7;
+    // Contando também o nível, a pausa precisa ser quase inteira: entre duas palavras seguidas ele cai um pouco.
+    const auto antes = o.inicio - std::min<std::uint64_t>(o.inicio, 14);
+    const auto pausas = [&](int no_comeco, int no_fim, bool pelo_nivel) {
+        return (o.inicio < 8 || conta(antes, o.inicio, pelo_nivel) >= no_comeco) && conta(fim + 8, fim + espera, pelo_nivel) >= no_fim;
+    };
+    o.isolada = pausas(4, 7, false) || pausas(10, 10, true);
     if (o.isolada) o.confianca = confianca(modelo_->isolada, o, !p->amostras.empty());
     return o.isolada || p->rede.minimo_de_fonemas >= 4;
 }

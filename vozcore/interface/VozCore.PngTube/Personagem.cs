@@ -132,6 +132,12 @@ public sealed record Condicao
     };
 }
 
+/// <summary>
+/// Como a piscada de uma camada convive com a da fala. No automático elas se revezam quando a
+/// imagem da piscada traz o personagem inteiro, e aparecem juntas quando traz só os olhos.
+/// </summary>
+public enum PiscadaEFala { Automatico, Revezam, Juntas }
+
 /// <summary>O que fazer quando a animação já está tocando e é chamada de novo.</summary>
 public enum SeJaEstiver { Renovar, Ignorar, Reiniciar, Enfileirar }
 
@@ -183,6 +189,9 @@ public sealed record Camada : IComId
     /// <summary>Quanto dura uma piscada; zero usa o tempo das imagens.</summary>
     public float PiscadaDuracaoMs { get; init; }
     public Quando PiscadaQuando { get; init; }
+    public PiscadaEFala PiscadaEFala { get; init; }
+    /// <summary>Só aparece enquanto a expressão que é dela (<see cref="Expressao.Parte"/>) está ligada.</summary>
+    public bool SoQuandoAtivar { get; init; }
     /// <summary>As imagens dos olhos, para montar a piscada. Os abertos são os de <see cref="Silencio"/>.</summary>
     public string? OlhosSemi { get; init; }
     public string? OlhosFechados { get; init; }
@@ -224,6 +233,11 @@ public sealed record Expressao : IComId
     public float IntervaloMs { get; init; }
     /// <summary>A tecla que faz o mesmo que o botão do estúdio, com o número de <see cref="Condicao.Tecla"/>; zero é nenhuma.</summary>
     public int Tecla { get; init; }
+    /// <summary>É a ativação desta parte adicional: fica na página dela, e não na lista das expressões.</summary>
+    public string? Parte { get; init; }
+    /// <summary>Continua na tela até alguém desligar.</summary>
+    [JsonIgnore]
+    public bool FicaLigada => DuracaoMs <= 0 && !DuracaoPelaAnimacao && !(EnquantoValer && Comecar is not null);
 }
 
 public sealed record Comando : IComId
@@ -374,7 +388,7 @@ public sealed partial record Personagem : IComId
             Silencio = A(c.Silencio), Fala = A(c.Fala), Piscada = A(c.Piscada), PiscadaFalando = A(c.PiscadaFalando),
             PiscadaDeMs = N(c.PiscadaDeMs, 200, 600000, 2500), PiscadaAteMs = Math.Max(N(c.PiscadaDeMs, 200, 600000, 2500), N(c.PiscadaAteMs, 200, 600000, 6000)),
             Boca = (c.Boca ?? ImmutableSortedDictionary<Visema, string>.Empty).Where(p => Enum.IsDefined(p.Key) && A(p.Value) is not null).ToImmutableSortedDictionary(),
-            PiscadaVezes = Math.Clamp(c.PiscadaVezes, 1, 10), PiscadaDuracaoMs = c.PiscadaDuracaoMs > 0 ? N(c.PiscadaDuracaoMs, 40, 10000) : 0, PiscadaQuando = c.PiscadaQuando is Quando.Falando or Quando.Calado ? c.PiscadaQuando : Quando.Sempre,
+            PiscadaVezes = Math.Clamp(c.PiscadaVezes, 1, 10), PiscadaDuracaoMs = c.PiscadaDuracaoMs > 0 ? N(c.PiscadaDuracaoMs, 40, 10000) : 0, PiscadaQuando = c.PiscadaQuando is Quando.Falando or Quando.Calado ? c.PiscadaQuando : Quando.Sempre, PiscadaEFala = E(c.PiscadaEFala),
             OlhosSemi = c.OlhosSemi is { } s && daImagem.Contains(s) ? s : null, OlhosFechados = c.OlhosFechados is { } f && daImagem.Contains(f) ? f : null,
             Movimentos = [.. Lista(c.Movimentos).Select(Limitado)],
         }).ToList();
@@ -389,6 +403,7 @@ public sealed partial record Personagem : IComId
             Movimentos = [.. Lista(e.Movimentos).Where(m => m.Camada is not null && daCamada.Contains(m.Camada)).Select(m => m with { Movimento = Limitado(m.Movimento ?? new()) })],
             SeJa = E(e.SeJa), IntervaloMs = N(e.IntervaloMs, 0, 3600000), Tecla = NumeroDaTecla(e.Tecla),
         }).ToImmutableArray();
+        (camadas, expressoes) = Partes.EmDia(camadas, expressoes);
         var daExpressao = expressoes.Select(e => e.Id).ToHashSet();
         Condicao? K(Condicao? c) => c is not null && Limitada(c, daExpressao, 0) is var k && !(k.Junta && k.Filhas.IsEmpty) ? k : null;
         expressoes = [.. expressoes.Select(e => e with { Comecar = K(e.Comecar), Terminar = K(e.Terminar) })];

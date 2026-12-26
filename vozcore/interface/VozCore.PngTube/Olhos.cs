@@ -4,6 +4,36 @@ namespace VozCore.PngTube;
 
 public enum PosicaoDosOlhos { Abertos, Semi, Fechados }
 
+/// <summary>A piscada e a fala em camadas diferentes: as duas juntas na tela, ou uma de cada vez.</summary>
+public static class Revezamento
+{
+    /// <summary>A partir de quanto do personagem uma imagem é ele inteiro, e não só os olhos.</summary>
+    private const float Inteiro = 0.5f;
+
+    /// <param name="parte">O tamanho da parte de uma imagem que aparece; nulo se não dá para saber.</param>
+    /// <returns>Se a fala some durante a piscada, e se os olhos abertos também tapariam a boca.</returns>
+    public static (bool Revezam, bool Cobre) De(Personagem p, Camada c, Func<ImagemPng, (float W, float H)?> parte)
+    {
+        var boca = MontagemDaBoca.CamadaDaBoca(p);
+        if (c.Id == boca.Id || c.Piscada is null || c.PiscadaEFala == PiscadaEFala.Juntas || p.EDeReacao(c.Id)) return default;
+        if (c.PiscadaEFala == PiscadaEFala.Revezam) return (true, c.Silencio is not null);
+        var corpo = Corpo.CamadaDe(p);
+        var fala = new[] { boca.Silencio, boca.Fala }.Concat(boca.Boca.Values).Select(a => Area(p, boca, a, parte)).FirstOrDefault(a => a > 0);
+        var tudo = Math.Max(fala, corpo is null ? 0 : Area(p, corpo, corpo.Silencio, parte));
+        if (tudo <= 0) return default;
+        return (Area(p, c, c.Piscada, parte) >= Inteiro * tudo, Area(p, c, c.Silencio, parte) >= Inteiro * tudo);
+    }
+
+    /// <summary>A maior das primeiras imagens da animação, em pontos da tela do personagem.</summary>
+    private static float Area(Personagem p, Camada c, string? animacao, Func<ImagemPng, (float W, float H)?> parte)
+    {
+        var escala = c.Escala;
+        for (var pai = p.Camadas.Achar(c.Pai); pai is not null; pai = p.Camadas.Achar(pai.Pai)) escala *= pai.Escala;
+        return p.Animacoes.Achar(animacao)?.Imagens.Distinct().Take(5).Select(i => p.Imagens.Achar(i)).OfType<ImagemPng>()
+            .Select(i => parte(i) is var (w, h) ? w * h * i.Escala * i.Escala * escala * escala : 0).DefaultIfEmpty(0).Max() ?? 0;
+    }
+}
+
 /// <summary>
 /// Os olhos em uma camada só deles, por cima do personagem: piscam enquanto a boca fala. A
 /// piscada é uma animação comum, que a pessoa pode encher de imagens.

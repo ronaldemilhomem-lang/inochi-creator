@@ -52,7 +52,7 @@ internal sealed partial class EditorDaLila
         var antes = (_oQue.SelectedItem as Opcao)?.Id;
         List<Opcao> lista = [.. Boca.Formas.Where(v => Boca.Arquivo(v) is not null).Select(v => new Opcao("boca:" + v, $"Boca: {MontagemDaBoca.Nome(v)}"))];
         if (P.Camadas.Any(c => c.Piscada is not null)) lista.Add(new("piscar", "Piscar os olhos"));
-        lista.AddRange(P.Expressoes.Select(e => new Opcao("expressao:" + e.Id, $"{(e.Personalizada ? "Animação" : "Expressão")}: {e.Nome}")));
+        lista.AddRange(P.Expressoes.Select(e => new Opcao("expressao:" + e.Id, $"{(e.Parte is not null ? "Parte" : e.Personalizada ? "Animação" : "Expressão")}: {e.Nome}")));
         lista.AddRange(ComandosDaLista().Where(c => !c.Palavras.IsEmpty).Select(c => new Opcao("comando:" + c.Id, $"Dizer “{string.Join(" ", c.Palavras)}”")));
         if (lista.Count == 0) lista.Add(new(null, "Nada para testar ainda"));
         if (!lista.SequenceEqual(_oQue.Items.Cast<Opcao>())) _oQue.ItemsSource = lista;

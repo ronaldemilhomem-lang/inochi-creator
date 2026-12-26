@@ -111,7 +111,7 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
         _faltam.Visibility = faltam.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         _faltam.Content = faltam.Count == 1 ? $"Cadastrar “{faltam[0]}” no meu perfil" : $"Cadastrar {faltam.Count} palavras no meu perfil";
         var forma = $"{p.Id}|{string.Join('|', DeVoz(p).Select(c => $"{c.Id},{c.Ligado},{string.Join('+', c.Palavras)},{c.Acao},{c.Confianca},{Falta(p, p.Expressoes.Achar(c.Expressoes.FirstOrDefault()))},{string.Join('+', c.Expressoes)}"))}|{string.Join('|', p.Expressoes.Select(e => e.Id + e.Nome))}"
-            + $"|{string.Join('|', _perfil.Itens.Select(i => $"{i.Id}:{i.Amostras}"))}|{_gravada}";
+            + $"|{string.Join('|', _perfil.Itens.Select(i => $"{i.Id}:{i.EmUso}"))}|{_gravada}";
         if (forma != _forma)
         {
             _forma = forma;
@@ -197,13 +197,13 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
     {
         var frase = string.Join("” e depois “", c.Palavras);
         var expressao = p.Expressoes.Achar(c.Expressoes.FirstOrDefault());
-        var mostra = c.Acao == AcaoDoComando.Cancelar ? "volta ao rosto normal" : expressao is null ? "nada escolhido" : $"mostra {expressao.Nome}";
+        var mostra = c.Acao == AcaoDoComando.Cancelar ? "volta ao rosto normal" : expressao is null ? "nada escolhido" : $"{(c.Acao == AcaoDoComando.Alternar ? "liga e desliga" : "mostra")} {expressao.Nome}";
         var tudo = new StackPanel { Children = { new TextBlock { Text = $"“{frase}”{(c.Ligado ? "" : ", desligada")}: {mostra}", FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap } } };
         var item = c.Palavras.Length == 1 ? _perfil.Achar(c.Palavras[0]) : null;
         var (situacao, cor) = c.Palavras.Any(t => !_perfil.Tem(t)) ? ("Não está no seu perfil de voz, então não será ouvida.", "Amarelo")
             : item is null ? ("Cada palavra é treinada na tela Treinamento.", "Texto")
-            : item.Amostras == 0 ? ($"Falta gravar a sua voz. Grave {Sugeridas} vezes, ou o programa quase não vai reconhecer.", "Amarelo")
-            : item.Amostras < Sugeridas ? ($"{item.Amostras} de {Sugeridas} gravações da sua voz.", "Texto") : ($"{item.Amostras} gravações da sua voz.", "Verde");
+            : item.EmUso == 0 ? ($"Falta gravar a sua voz. Grave {Sugeridas} vezes, ou o programa quase não vai reconhecer.", "Amarelo")
+            : item.EmUso < Sugeridas ? ($"{item.EmUso} de {Sugeridas} gravações da sua voz.", "Texto") : ($"{item.EmUso} gravações da sua voz.", "Verde");
         tudo.Children.Add(Dito(situacao, cor));
         if (!c.Ligado) tudo.Children.Add(Dito("Desligada: dizer a palavra não faz isto.", "Amarelo"));
         if (item is not null && MotorVocal.Pronunciar(item.Pronuncia.Split(',')[0]).Split(' ', StringSplitOptions.RemoveEmptyEntries).Length < 4)
@@ -244,11 +244,11 @@ internal sealed class AbaPalavras : AbaDeCampos, IAba
             var tempo = new Campos(_b.Oficina);
             tempo.Escolha("Fica por", q =>
                 {
-                    Opcao[] fixas = [new("3000", "3 segundos"), new("5000", "5 segundos"), new("10000", "10 segundos"), new("0", "Até outra palavra")];
+                    Opcao[] fixas = [new("3000", "3 segundos"), new("5000", "5 segundos"), new("10000", "10 segundos"), new("0", "Até eu desligar")];
                     var atual = Duracao(q);
                     return fixas.Any(o => o.Id == atual) ? fixas : [.. fixas, new(atual, $"{(q.Expressoes.Achar(id)?.DuracaoMs ?? 0) / 1000:0.#} segundos")];
                 },
-                Duracao, (q, v) => q with { Expressoes = q.Expressoes.Trocar(id, e => e with { DuracaoMs = int.Parse(v!, System.Globalization.CultureInfo.InvariantCulture) }) });
+                Duracao, (q, v) => Aparicoes.ComFim(q, id, e => e with { DuracaoMs = int.Parse(v!, System.Globalization.CultureInfo.InvariantCulture) }));
             string Duracao(Personagem q) => $"{(int)(q.Expressoes.Achar(id)?.DuracaoMs ?? 0)}";
             tudo.Children.Add(tempo);
             _ler.Add(tempo.Atualizar);

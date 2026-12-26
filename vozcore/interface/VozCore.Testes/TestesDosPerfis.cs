@@ -278,8 +278,12 @@ public sealed class TestesDosPerfis : IDisposable
         var amostra = Assert.Single(banco.Amostras(item.Id));
         Assert.False(amostra.EmUso);
         Assert.Contains("computador", amostra.Motivo);
+        // Só com a separada, a palavra ainda não foi gravada para as telas, mas excluir avisa que ela existe.
+        var guardado = Assert.Single(banco.Itens(ana.Id));
+        Assert.Equal((1, 0), (guardado.Amostras, guardado.EmUso));
 
         treino.Separar(item, amostra.Id, false);
+        Assert.Equal(1, Assert.Single(banco.Itens(ana.Id)).EmUso);
         treino.Atualizar(item);
         Assert.NotEqual(original, motor.LerAdaptacao());
         var versao = Assert.Single(treino.Versoes());

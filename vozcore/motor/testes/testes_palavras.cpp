@@ -27,10 +27,13 @@ std::vector<float> falar(const ModeloFonetico& m, const std::string& pronuncia, 
 }
 
 // `pausa`: quadros entre as palavras. `eco`: quantos deles, no começo, o laço ainda ouve como fala.
-std::vector<PalavraOuvida> ouvir(Vocabulario& v, const ModeloFonetico& m, const std::vector<std::string>& frase, std::size_t pausa = 20, std::size_t eco = 0) {
+// `queda`: quanto o som baixa nas pausas, em dB.
+std::vector<PalavraOuvida> ouvir(Vocabulario& v, const ModeloFonetico& m, const std::vector<std::string>& frase, std::size_t pausa = 20, std::size_t eco = 0, float queda = 0) {
     std::vector<float> x;
+    std::vector<float> niveis;
     std::vector<std::size_t> fins;
     const auto silencio = [&](std::size_t quadros) {
+        niveis.insert(niveis.end(), quadros, -20 - queda);
         for (std::size_t q = 0; q < quadros; ++q)
             x.insert(x.end(), m.media.begin() + static_cast<std::ptrdiff_t>(m.misturas * m.dimensao),
                      m.media.begin() + static_cast<std::ptrdiff_t>((m.misturas + 1) * m.dimensao));
@@ -40,6 +43,7 @@ std::vector<PalavraOuvida> ouvir(Vocabulario& v, const ModeloFonetico& m, const 
     for (const auto& p : frase) {
         const auto y = falar(m, p, semente++);
         x.insert(x.end(), y.begin(), y.end());
+        niveis.insert(niveis.end(), y.size() / m.dimensao, -20.0F);
         fins.push_back(x.size() / m.dimensao);
         silencio(pausa);
     }
@@ -54,7 +58,7 @@ std::vector<PalavraOuvida> ouvir(Vocabulario& v, const ModeloFonetico& m, const 
         // perto de 1 por quadro.
         const auto t = i / m.dimensao;
         const bool ecoando = std::any_of(fins.begin(), fins.end(), [&](std::size_t f) { return t >= f && t < f + eco; });
-        if (const auto p = v.processar(logs, *melhor - 1, melhor - logs.begin() < 3 && !ecoando, q)) saida.push_back(*p);
+        if (const auto p = v.processar(logs, *melhor - 1, melhor - logs.begin() < 3 && !ecoando, q, niveis[std::min(t + m.lado, niveis.size() - 1)])) saida.push_back(*p);
     }
     return saida;
 }
@@ -81,6 +85,12 @@ void acha_so_o_que_foi_cadastrado() {
     CONFERIR(o.size() == 1 && o[0].id == 5);
     v.reiniciar();
     o = ouvir(v, *m, {"lá"}, 20, 8); // o eco depois da palavra não desfaz a pausa
+    CONFERIR(o.size() == 1 && o[0].id == 5 && o[0].isolada);
+
+    // O laço não volta ao silêncio a tempo: vale a queda do som, se ela for de uma pausa de verdade.
+    CONFERIR(ouvir(v, *m, {"lá"}, 30, 30).empty());
+    CONFERIR(ouvir(v, *m, {"lá"}, 30, 30, 12).empty());
+    o = ouvir(v, *m, {"lá"}, 30, 30, 35);
     CONFERIR(o.size() == 1 && o[0].id == 5 && o[0].isolada);
     v.reiniciar();
     CONFERIR(ouvir(v, *m, {"lá", "salada"}, 7).empty()); // pausa curta, no meio da frase
@@ -148,6 +158,11 @@ void gravacoes_ruins_sao_recusadas() {
     CONFERIR(a.size() == (q.duracao_ms / 10 + 2 * m->lado) * n_mfcc);
     CONFERIR((avaliar(gravar(0.5, 0.0F, 0.0005F), false).problemas & VZ_GRAVACAO_SEM_VOZ) != 0 && a.empty());
     CONFERIR((avaliar(gravar(0.5, 2.0F, 0.0005F), false).problemas & VZ_GRAVACAO_SATURADA) != 0 && a.empty());
+    // Um clique do mouse antes da palavra encosta no máximo, mas a palavra está boa.
+    auto com_clique = gravar(0.5, 0.1F, 0.0005F);
+    std::fill_n(com_clique.begin() + 1600, 3, 1.0F);
+    q = avaliar(com_clique, false);
+    CONFERIR(q.problemas == 0 && q.inicio_ms >= 370 && !a.empty());
     CONFERIR((avaliar(gravar(0.12, 0.1F, 0.0005F), false).problemas & VZ_GRAVACAO_CURTA) != 0);
     CONFERIR((avaliar(gravar(4, 0.1F, 0.0005F), false).problemas & VZ_GRAVACAO_LONGA) != 0);
     CONFERIR((avaliar(gravar(0.5, 0.1F, 0.0005F, 0.0), false).problemas & VZ_GRAVACAO_CORTADA) != 0);
