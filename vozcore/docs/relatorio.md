@@ -113,7 +113,9 @@ Escolher a palavra de uma expressão exigia passar por Vocabulário, Treinamento
 | Um toque grava até cinco amostras boas | Testes automáticos, com gravações simuladas |
 | Trocar de perfil mantém as palavras do personagem; falta só gravar | Na janela |
 
-O formato do personagem não mudou. **Falta:** gravar com um microfone de verdade. O reconhecimento é o mesmo da 0.12.1: esta versão facilita ligar e gravar as palavras, e não muda quantas ele acerta.
+O formato do personagem não mudou. **Falta:** gravar com um microfone de verdade.
+
+**Reconhecimento:** o programa olhava a pausa depois da palavra cedo demais e quase nunca percebia que ela tinha sido dita sozinha. Corrigido. Com pessoas que ele nunca ouviu, os acertos entre pausas foram de 12,7% para 35,3%, sem mais disparos errados no meio das frases. Continua perdendo a maioria. Números em [etapas.md](etapas.md).
 
 ## Revisão da R4 (0.12.1)
 

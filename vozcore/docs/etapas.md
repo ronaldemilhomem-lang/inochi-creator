@@ -459,6 +459,24 @@ Os números da 0.9.1 aqui são piores que os da etapa 5 porque o corpus é outro
 
 **Pendências:** o acerto de palavras ainda é baixo; não sabemos o sotaque de cada pessoa, então não há resultado por região; falta gente dizendo palavras soltas de propósito.
 
+### Pausa em volta da palavra (0.13.0)
+
+O programa sabia que a palavra foi dita sozinha olhando os 120 ms logo depois dela. Ali o som ainda ecoa, e a busca demora a voltar ao silêncio: nas gravações de ajuste, só 20% das palavras certas entre pausas eram marcadas. Agora ele olha de 80 a 200 ms depois, dentro do tempo que já esperava para confirmar. Não há atraso novo.
+
+A regra foi escolhida com os livros lidos (Constituição e Código de Defesa do Consumidor) e medida uma vez, sem mudar mais nada, em pessoas do CETUC escolhidas antes. São 11 pessoas com palavras a medir, 10 palavras cadastradas para cada uma, 425 repetições. Cada palavra foi recortada de uma frase lida e posta entre pausas. As versões ouviram os mesmos sons.
+
+| Com 50% de certeza e **Só quando dita sozinha** | 0.12.1 | 0.13.0 |
+|---|---|---|
+| Certas, com 5 amostras da pessoa | 12,7% | 35,3% |
+| Certas, sem amostras | 15,8% | 32,2% |
+| Trocadas por outra cadastrada | 0% | 0% |
+| Outras palavras ditas sozinhas, aceitas por engano (1.060) | 0,3% | 0,6% |
+| Disparos errados em 4,3 h de frases inteiras | 1 | 1 |
+
+Nenhuma pessoa piorou. **Ainda é pouco**, e o recorte de uma frase lida é mais difícil que uma palavra dita de propósito: falta medir com isso. Estes números não se comparam com os de tabelas anteriores, que usaram outras pessoas e outras palavras.
+
+**Tentado e deixado de fora:** dar mais peso às amostras da pessoa quando a palavra é dita sozinha. O acerto só subia junto com os enganos. Repetir: `validacao/alinhar.py` e `validacao/entre_pausas.py`.
+
 ## Etapa 14: revisão do treinamento
 
 - **Conferência:** uma amostra que não parece com o que está escrito, ou que piora as já aprovadas, fica separada e não muda nada. A tela diz o motivo e a pessoa pode usá-la mesmo assim.
