@@ -71,7 +71,7 @@ internal struct CargaNativa
 [StructLayout(LayoutKind.Sequential)]
 internal struct DesenhoNativo
 {
-    public uint Largura, Altura, PorSegundo, Modo, MemoriaMb;
+    public uint Largura, Altura, PorSegundo, Modo, MemoriaMb, TelaLargura, TelaAltura;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -106,7 +106,7 @@ internal struct SaidaNativa
 /// <summary>Espelho exato de pngtube/include/vozcore/pngtube.h.</summary>
 internal static partial class Nativo
 {
-    public const uint VersaoAbi = 4;
+    public const uint VersaoAbi = 5;
     private const string Biblioteca = "vozcore_pngtube";
 
     [LibraryImport(Biblioteca)]
@@ -135,6 +135,9 @@ internal static partial class Nativo
 
     [LibraryImport(Biblioteca)]
     public static partial Status vp_carregar(IdentificadorDoModulo modulo, ReadOnlySpan<byte> json, uint bytes, out CargaNativa carga);
+
+    [LibraryImport(Biblioteca)]
+    public static partial Status vp_carregar_com_desenho(IdentificadorDoModulo modulo, ReadOnlySpan<byte> json, uint bytes, in DesenhoNativo desenho, out CargaNativa carga);
 
     [LibraryImport(Biblioteca)]
     public static partial Status vp_definir_desenho(IdentificadorDoModulo modulo, in DesenhoNativo desenho);

@@ -66,6 +66,10 @@ O campo **Palavra-chave** da expressão não guarda nada novo: `PalavrasDaExpres
 
 `noLugar`, na expressão (0.15.2), diz que a imagem, em uma camada só dela, entra no lugar do personagem: ao montar a cena, `Aparicoes.Trocas` esconde todas as camadas dele e as das outras expressões iguais. Nulo é de um arquivo antigo, e `Aparicoes.DeAntes` decide ao abrir.
 
+### Trocar de personagem (0.16.0)
+
+`vp_carregar_com_desenho` troca o personagem e o desenho de uma vez, sem um quadro com um no tamanho do outro. `tela_largura` e `tela_altura`, no desenho, são a tela que o OBS vê; zero usa a do personagem. `Oficina` guarda a do primeiro quando entra outro de outro tamanho (`MesmaTela`), então a saída não é anunciada de novo e a fonte do OBS não muda. As teclas ficam em `OpcoesDoPersonagem`, em `configuracao.json`, pelo Id do personagem.
+
 `parte`, na expressão, é a camada que ela ativa; `soQuandoAtivar`, na camada, a esconde sem a expressão. O nome e as imagens da ativação seguem a camada (`Partes.EmDia`). Excluir a parte exclui a ativação, e uma parte sem ativação nunca fica escondida. O formato continua 2: uma versão anterior ignora os campos e mostra a parte sempre.
 
 ### Condições

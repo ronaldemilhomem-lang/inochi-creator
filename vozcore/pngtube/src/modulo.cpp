@@ -71,30 +71,44 @@ vp_status para_status(Falha f) {
     return VP_ERRO_DO_SISTEMA;
 }
 
+// O que o OBS vê, nas medidas do personagem.
+void Modulo::tela(const Cena& cena, int& largura, int& altura) const {
+    const bool pedida = usando_.tela_largura != 0;
+    largura = pedida ? static_cast<int>(usando_.tela_largura) : cena.largura;
+    altura = pedida ? static_cast<int>(usando_.tela_altura) : cena.altura;
+}
+
 void Modulo::tamanho(const Cena& cena, int& largura, int& altura) const {
     const bool pedido = usando_.largura != 0 && usando_.altura != 0;
-    largura = pedido ? static_cast<int>(usando_.largura) : cena.largura;
-    altura = pedido ? static_cast<int>(usando_.altura) : cena.altura;
+    tela(cena, largura, altura);
+    if (!pedido) return;
+    largura = static_cast<int>(usando_.largura);
+    altura = static_cast<int>(usando_.altura);
 }
 
-vp_status Modulo::carregar(std::string_view json, vp_carga& carga) {
+vp_status Modulo::carregar(std::string_view json, vp_carga& carga, const vp_desenho* desenho) {
     std::shared_ptr<const Cena> cena;
+    if (desenho != nullptr && !serve(*desenho)) return VP_ARGUMENTO_INVALIDO;
     if (!json.empty() && !(cena = Cena::ler(json))) return VP_CENA_INVALIDA;
     const std::lock_guard uma(carga_);
-    return montar(std::move(cena), carga);
+    if (desenho != nullptr) {
+        if (!manual_) por_segundo_ = desenho->por_segundo;
+        acervo_.definir_limite(static_cast<std::size_t>(desenho->memoria_mb) << 20U);
+        return montar(std::move(cena), carga, *desenho);
+    }
+    // Só quem segura carga_ muda desenho_.
+    return montar(std::move(cena), carga, desenho_);
 }
 
-vp_status Modulo::montar(std::shared_ptr<const Cena> cena, vp_carga& carga) {
+// O desenho e o personagem mudam juntos: nenhum quadro mostra um com o tamanho do outro.
+vp_status Modulo::montar(std::shared_ptr<const Cena> cena, vp_carga& carga, const vp_desenho& desenho) {
     carga = {};
     Palco palco{cena, {}, {}};
     if (cena) {
         float escala = 1;
-        {
-            const std::lock_guard guarda(trava_);
-            if (desenho_.largura != 0 && desenho_.altura != 0)
-                escala = std::min(static_cast<float>(desenho_.largura) / static_cast<float>(cena->largura),
-                                  static_cast<float>(desenho_.altura) / static_cast<float>(cena->altura));
-        }
+        const auto w = desenho.largura != 0 ? desenho.largura : desenho.tela_largura, h = desenho.altura != 0 ? desenho.altura : desenho.tela_altura;
+        if (w != 0 && h != 0)
+            escala = std::min(static_cast<float>(w) / static_cast<float>(cena->largura), static_cast<float>(h) / static_cast<float>(cena->altura));
         Carga c;
         palco.figuras = acervo_.carregar(*cena, escala, c);
         carga.usadas = c.usadas;
@@ -111,25 +125,34 @@ vp_status Modulo::montar(std::shared_ptr<const Cena> cena, vp_carga& carga) {
     cena_ = std::move(cena);
     const std::lock_guard guarda(trava_);
     novo_palco_ = std::move(palco);
+    if (&desenho != &desenho_) {
+        desenho_ = desenho;
+        novo_desenho_ = true;
+    }
     return VP_OK;
 }
 
+bool Modulo::serve(const vp_desenho& d) const {
+    const bool com_tamanho = d.largura != 0 || d.altura != 0, com_tela = d.tela_largura != 0 || d.tela_altura != 0;
+    return !((com_tela && (d.tela_largura < 16 || d.tela_altura < 16 || d.tela_largura > 4096 || d.tela_altura > 4096)) ||
+             (com_tamanho && (d.largura < 16 || d.altura < 16 || d.largura > 4096 || d.altura > 4096)) || d.modo > VP_MODO_GPU_IMITADA ||
+             (!manual_ && (d.por_segundo < 1 || d.por_segundo > 240)) || d.memoria_mb > 4096);
+}
+
 vp_status Modulo::definir_desenho(const vp_desenho& d) {
-    const bool com_tamanho = d.largura != 0 || d.altura != 0;
-    if ((com_tamanho && (d.largura < 16 || d.altura < 16 || d.largura > 4096 || d.altura > 4096)) || d.modo > VP_MODO_GPU_IMITADA ||
-        (!manual_ && (d.por_segundo < 1 || d.por_segundo > 240)) || d.memoria_mb > 4096) return VP_ARGUMENTO_INVALIDO;
+    if (!serve(d)) return VP_ARGUMENTO_INVALIDO;
     const std::lock_guard uma(carga_);
     bool mudou_o_tamanho = false;
     {
         const std::lock_guard guarda(trava_);
-        mudou_o_tamanho = d.largura != desenho_.largura || d.altura != desenho_.altura;
+        mudou_o_tamanho = d.largura != desenho_.largura || d.altura != desenho_.altura || d.tela_largura != desenho_.tela_largura || d.tela_altura != desenho_.tela_altura;
         desenho_ = d;
         novo_desenho_ = true;
     }
     if (!manual_) por_segundo_ = d.por_segundo;
     acervo_.definir_limite(static_cast<std::size_t>(d.memoria_mb) << 20U);
     vp_carga carga;
-    return mudou_o_tamanho && cena_ ? montar(cena_, carga) : VP_OK;
+    return mudou_o_tamanho && cena_ ? montar(cena_, carga, desenho_) : VP_OK;
 }
 
 void Modulo::pausar(bool p) {
@@ -371,18 +394,21 @@ void Modulo::desenhar() {
     }
     const auto comeco = Relogio::now();
     garantir_desenhista();
-    int largura = 16, altura = 16;
-    Matriz tela;
+    int largura = 16, altura = 16, tela_largura = 16, tela_altura = 16;
+    Matriz lugar;
     if (palco_.cena) {
         tamanho(*palco_.cena, largura, altura);
+        tela(*palco_.cena, tela_largura, tela_altura);
         const auto w = static_cast<float>(palco_.cena->largura), h = static_cast<float>(palco_.cena->altura);
         const float e = std::min(static_cast<float>(largura) / w, static_cast<float>(altura) / h);
-        tela = {e, 0, 0, e, (static_cast<float>(largura) - w * e) / 2, (static_cast<float>(altura) - h * e) / 2};
+        // Em uma tela que não é a dele, o personagem fica com os pés no chão.
+        const float sobra = static_cast<float>(altura) - h * e;
+        lugar = {e, 0, 0, e, (static_cast<float>(largura) - w * e) / 2, usando_.tela_largura != 0 ? sobra : sobra / 2};
     }
-    bool certo = igual || desenhista_->desenhar(animador_.quadro(), palco_.figuras, tela, largura, altura);
+    bool certo = igual || desenhista_->desenhar(animador_.quadro(), palco_.figuras, lugar, largura, altura);
     bool pronta = false;
     if (previa && (!igual || faltam_copias_ > 0)) certo = certo && desenhista_->copiar(Destino::previa, static_cast<int>(previa_largura_), static_cast<int>(previa_altura_), manual_, copia_da_previa_, pronta);
-    if (mandar) certo = certo && saida_->mandar(*desenhista_, reenviar, largura, altura, palco_.cena->largura, palco_.cena->altura, static_cast<int>(usando_.por_segundo));
+    if (mandar) certo = certo && saida_->mandar(*desenhista_, reenviar, largura, altura, tela_largura, tela_altura, static_cast<int>(usando_.por_segundo));
     if (!certo) {
         ++e_.recuperacoes;
         ++falhas_seguidas_;

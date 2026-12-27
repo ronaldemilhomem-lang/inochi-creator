@@ -111,7 +111,8 @@ void personagens_estragados(int rodadas, const teste::Pasta& pasta) {
         const auto status = vp_carregar(m, j.data(), static_cast<std::uint32_t>(j.size()), &c);
         CONFERIR(status == VP_OK || status == VP_CENA_INVALIDA);
         aceitos += status == VP_OK ? 1 : 0;
-        const vp_desenho d{static_cast<std::uint32_t>(ate(3) == 0 ? 0 : 1 + ate(200)), static_cast<std::uint32_t>(ate(3) == 0 ? 0 : 1 + ate(200)), static_cast<std::uint32_t>(ate(70)), VP_MODO_CPU, static_cast<std::uint32_t>(ate(3))};
+        const vp_desenho d{static_cast<std::uint32_t>(ate(3) == 0 ? 0 : 1 + ate(200)), static_cast<std::uint32_t>(ate(3) == 0 ? 0 : 1 + ate(200)), static_cast<std::uint32_t>(ate(70)), VP_MODO_CPU, static_cast<std::uint32_t>(ate(3)),
+                           static_cast<std::uint32_t>(ate(3) == 0 ? 0 : 1 + ate(200)), static_cast<std::uint32_t>(ate(3) == 0 ? 0 : 1 + ate(200))};
         vp_definir_desenho(m, &d);
         vp_pedir_previa(m, 1 + static_cast<std::uint32_t>(ate(64)), 1 + static_cast<std::uint32_t>(ate(64)));
         for (int passo = 0; passo < 12; ++passo) {

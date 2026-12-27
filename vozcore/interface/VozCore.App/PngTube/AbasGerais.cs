@@ -159,7 +159,7 @@ internal sealed class AbaPersonagem : Grid, IAba
     }
 
     // O programa abre com o mesmo personagem da próxima vez.
-    private void Guardar() => _b.Contexto.Mudar(_b.Contexto.Configuracao with { Personagem = _b.Contexto.Configuracao.Personagem with { Id = _b.Oficina.Atual?.Id } });
+    private void Guardar() => _b.Contexto.Lembrar(_b.Oficina);
 
     public void Novo() => _b.Tentar(() =>
     {
@@ -256,6 +256,7 @@ internal sealed class AbaPersonagem : Grid, IAba
             _b.Oficina.Fechar();
             _b.Oficina.Estante.Excluir(p.Id);
             Guardar();
+            _b.Contexto.Mudar(_b.Contexto.Configuracao with { Personagem = _b.Contexto.Configuracao.Personagem.ComTecla(p.Id, 0) });
         });
     }
 
@@ -393,7 +394,7 @@ internal sealed class AbaSaida : AbaDeCampos, IAba
             Content = _campos = Montar();
         }
         _campos!.Atualizar();
-        var (l, a) = Oficina.Tamanho(_b.Oficina.Atual, Opcoes.Valores.Lado);
+        var (l, a) = _b.Oficina.TamanhoDaSaida;
         _detalhe.Text = l == 0 ? $"Até {Opcoes.Valores.PorSegundo} desenhos por segundo." : $"{l} × {a} pontos, até {Opcoes.Valores.PorSegundo} desenhos por segundo.";
         Passar();
     }

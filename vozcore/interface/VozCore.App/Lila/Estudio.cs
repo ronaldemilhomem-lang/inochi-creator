@@ -21,6 +21,8 @@ internal sealed class Estudio : Pagina
     private readonly Button _microfone, _simular, _parar, _plugin;
     private readonly TextBlock _estado = Letra("", 17), _agora = Nota("", 13), _aviso = Nota("", 13), _ouvida = Nota("", 13), _como = Nota("", 13);
     private readonly StackPanel _reacoes = new();
+    private readonly StackPanel _personagens = new();
+    private readonly CheckBox _mesmaTela = new() { Content = new TextBlock { Text = "Manter o tamanho no OBS", FontSize = 13, TextWrapping = TextWrapping.Wrap }, Margin = new(0, 2, 0, 12) };
     private readonly CheckBox _fica = new() { Content = new TextBlock { Text = "Ficar até eu apertar de novo", FontSize = 13, TextWrapping = TextWrapping.Wrap }, Margin = new(0, 2, 0, 6) };
     private readonly Dictionary<string, Button> _botoes = [];
     private string? _focar;
@@ -42,7 +44,7 @@ internal sealed class Estudio : Pagina
             Tentar(() =>
             {
                 _oficina.Abrir(id);
-                _contexto.Mudar(_contexto.Configuracao with { Personagem = _contexto.Configuracao.Personagem with { Id = id } });
+                _contexto.Lembrar(_oficina);
             });
         };
         _microfone = Botao("Ligar microfone", _escuta.Alternar, true);
@@ -64,6 +66,10 @@ internal sealed class Estudio : Pagina
             _contexto.Mudar(_contexto.Configuracao with { Personagem = _contexto.Configuracao.Personagem with { ReacaoFica = _fica.IsChecked == true } });
         });
         Explicar();
+        AutomationProperties.SetName(_mesmaTela, "Manter o tamanho no OBS");
+        _mesmaTela.ToolTip = "Ao trocar, o outro personagem ocupa o mesmo lugar na cena. Desligado, cada um usa o tamanho dele.";
+        // Ligar de novo recomeça do tamanho do personagem de agora.
+        _mesmaTela.Click += (_, _) => Tentar(() => Escolher(o => o with { MesmaTela = _mesmaTela.IsChecked == true, TelaLargura = 0, TelaAltura = 0 }));
         // Uma linha só, e o que ele ouviu fica embaixo: um texto que cresce empurraria os botões na hora do toque.
         (_agora.TextWrapping, _agora.TextTrimming) = (TextWrapping.NoWrap, TextTrimming.CharacterEllipsis);
 
@@ -72,7 +78,7 @@ internal sealed class Estudio : Pagina
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false, Padding = new(4, 0, 8, 0),
             Content = Pilha(
                 _estado, _agora.Com(0, 2, 0, 8), Fila(_microfone, _simular), _aviso.Com(0, 0, 0, 8), _plugin.Com(0, 0, 0, 10),
-                Letra("Trocar reação", 18).Com(0, 4, 0, 2), _como.Com(0, 0, 0, 8), _reacoes, _fica, _parar.Com(0, 2, 0, 12),
+                Letra("Trocar reação", 18).Com(0, 4, 0, 2), _como.Com(0, 0, 0, 8), _reacoes, _fica, _parar.Com(0, 2, 0, 12), _personagens, _mesmaTela,
                 Letra("Sua voz", 18).Com(0, 0, 0, 2), _ouvida.Com(0, 0, 0, 8), new BarraDoPerfil(contexto).Com(0, 0, 0, 8),
                 Letra("Mudar", 18).Com(0, 0, 0, 6),
                 Fila(Botao("Editar personagem", editar, cor: Lilas), Botao("Palavras e voz", ir.Palavras, cor: Amarelo), Botao("Configurar OBS", ir.Obs, cor: Azul), Botao("Editor avançado", () => ir.Editor("Personagem")))),
@@ -133,6 +139,7 @@ internal sealed class Estudio : Pagina
         _botoes.Clear();
         var focar = _focar;
         _focar = null;
+        MontarATroca(opcoes, focar);
         if (_oficina.Atual is not { } p) return;
         // Todas as expressões, com ou sem palavra: o botão não precisa dela.
         foreach (var e in p.Expressoes)
@@ -148,7 +155,7 @@ internal sealed class Estudio : Pagina
             _botoes[e.Id] = b;
             var tecla = new TeclaDaReacao(e.Nome, t =>
             {
-                if (!TeclaDaReacao.PodeUsar(Window.GetWindow(this), p, e.Id, t)) return;
+                if (!TeclaDaReacao.PodeUsar(Window.GetWindow(this), _contexto, p, e.Id, t)) return;
                 _focar = e.Id;
                 Tentar(() => _oficina.Mudar(q => Oficina.ComTecla(q, e.Id, t)));
             }, true) { Width = 104, Margin = new(6, 0, 0, 0) };
@@ -158,11 +165,59 @@ internal sealed class Estudio : Pagina
             linha.Children.Add(tecla);
             linha.Children.Add(b);
             _reacoes.Children.Add(linha);
-            if (TeclaDaReacao.Aviso(p, e.Tecla) is { Length: > 0 } aviso) _reacoes.Children.Add(Nota(aviso, 12).Com(0, 0, 0, 8));
+            if (TeclaDaReacao.Aviso(_contexto, p, e.Tecla) is { Length: > 0 } aviso) _reacoes.Children.Add(Nota(aviso, 12).Com(0, 0, 0, 8));
             if (e.Id == focar) Dispatcher.BeginInvoke(tecla.Focar);
         }
         _fica.Mostrar(!p.Expressoes.IsEmpty);
         if (p.Expressoes.IsEmpty) _reacoes.Children.Add(Nota("Este personagem ainda não tem reações. Crie em “Editar personagem”.").Com(0, 0, 0, 8));
+    }
+
+    private void Escolher(Func<OpcoesDoPersonagem, OpcoesDoPersonagem> mudar) => _contexto.Mudar(_contexto.Configuracao with { Personagem = mudar(_contexto.Configuracao.Personagem) });
+
+    // Com um personagem só não há o que trocar.
+    private void MontarATroca(List<Opcao> personagens, string? focar)
+    {
+        var o = _contexto.Configuracao.Personagem;
+        _personagens.Children.Clear();
+        _mesmaTela.IsChecked = o.MesmaTela;
+        _personagens.Mostrar(personagens.Count > 1);
+        _mesmaTela.Mostrar(personagens.Count > 1 || o.TelaLargura > 0);
+        if (personagens.Count < 2) return;
+        _personagens.Children.Add(Letra("Trocar de personagem", 18).Com(0, 4, 0, 2));
+        _personagens.Children.Add(Nota("Aperte o botão ou a tecla, também com o jogo ou o OBS na frente. No editor, estas teclas ficam desligadas.", 13).Com(0, 0, 0, 8));
+        foreach (var (id, nome) in personagens)
+            Linha(id!, nome, () => _oficina.Abrir(id!), o.Teclas.GetValueOrDefault(id!), id == _oficina.Atual?.Id);
+        Linha(null, "Próximo personagem", () => _oficina.TrocarParaOProximo(), o.TeclaDoProximo, false);
+
+        void Linha(string? id, string nome, Action trocar, int tecla, bool emUso)
+        {
+            var b = Botao(nome, () => Tentar(() =>
+            {
+                if (emUso) return;
+                trocar();
+                _contexto.Lembrar(_oficina);
+            }));
+            b.Content = new TextBlock { Text = nome, TextTrimming = TextTrimming.CharacterEllipsis };
+            b.ToolTip = emUso ? $"{nome} está em uso" : id is null ? "Passa por todos, na ordem da lista" : $"Trocar para {nome}";
+            (b.HorizontalContentAlignment, b.Padding) = (HorizontalAlignment.Left, new(10, 6, 10, 6));
+            if (emUso) b.Background = Tinta("#A9E8B8");
+            AutomationProperties.SetItemStatus(b, emUso ? "em uso" : "");
+            var campo = new TeclaDaReacao(nome, t =>
+            {
+                if (!TeclaDaReacao.PodeTrocar(Window.GetWindow(this), _contexto, _oficina, id, t)) return;
+                _focar = id ?? "";
+                Tentar(() => Escolher(x => x.ComTecla(id, t)));
+                Montar();
+            }, true) { Width = 104, Margin = new(6, 0, 0, 0) };
+            campo.Mostrar(tecla);
+            var linha = new DockPanel { Margin = new(0, 0, 0, 6) };
+            DockPanel.SetDock(campo, Dock.Right);
+            linha.Children.Add(campo);
+            linha.Children.Add(b);
+            _personagens.Children.Add(linha);
+            if (tecla > 0 && TeclasDoPersonagem.DeEscrever(tecla)) _personagens.Children.Add(Nota($"{TeclasDoPersonagem.Nome(tecla)} também escreve: o personagem vai trocar enquanto você digita. Prefira F1 a F12, ou junte Ctrl ou Alt.", 12).Com(0, 0, 0, 8));
+            if (focar == (id ?? "")) Dispatcher.BeginInvoke(campo.Focar);
+        }
     }
 
     public override void Atualizar(Painel painel)

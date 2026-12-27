@@ -1,6 +1,6 @@
 # Relatório para a versão 1.0
 
-**A 1.0 ainda não pode ser publicada.** Falta um critério obrigatório: o teste em um notebook comum, com microfone e placa de vídeo de verdade, começou mas não terminou. A versão para continuar o teste é a 0.15.2 Beta.
+**A 1.0 ainda não pode ser publicada.** Falta um critério obrigatório: o teste em um notebook comum, com microfone e placa de vídeo de verdade, começou mas não terminou. A versão para continuar o teste é a 0.16.0 Beta.
 
 ## Critérios
 
@@ -100,6 +100,20 @@ A base foi a 0.11.1. O microfone, o reconhecimento, os perfis, o plugin do OBS e
 - Um personagem salvo na 0.12.0 não abre em versões anteriores. A cópia do original fica guardada.
 - Movimentos, cor por cima, exportar e trazer de arquivo continuam só no editor avançado.
 - Seguem de antes: consumo em notebook com microfone ligado, 10 minutos gravados no OBS, tirar e recolocar o microfone, e transmissão de horas.
+
+## Trocar de personagem com uma tecla (0.16.0)
+
+Ruty pediu para mudar de personagem apertando uma tecla, sem abrir o VozCore.
+
+| O que mudou | Como foi conferido |
+|---|---|
+| Cada personagem pode ter uma tecla, e outra passa para o próximo. Elas ficam nas configurações, não no arquivo do personagem | Teste automático; na janela, com a tecla simulada dentro do programa |
+| O personagem anterior continua na tela, no tamanho dele, até o novo estar pronto. Antes, com tamanhos diferentes, ele era refeito no tamanho do novo | Teste automático que lê a imagem que vai para o OBS |
+| A tela que o OBS vê não muda com outro personagem: ele entra inteiro nela, no meio e no chão. Pode ser desligado | Teste automático que lê a imagem que vai para o OBS |
+| Um personagem danificado não tira o que está na tela | Teste automático |
+| No editor, estas teclas ficam desligadas | Na janela |
+
+Medida no Linux, em uma máquina virtual, desenhando pelo processador, com dois personagens de 14 imagens de 1024 × 1536: 0,25 s na primeira troca, enquanto as imagens são lidas, e cerca de 2 ms nas seguintes, com elas ainda na memória. Falta medir em um notebook, e apertar a tecla de verdade com o OBS ou um jogo na frente.
 
 ## A expressão no lugar do personagem (0.15.2)
 

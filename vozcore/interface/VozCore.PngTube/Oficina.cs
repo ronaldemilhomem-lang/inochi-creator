@@ -16,7 +16,8 @@ public sealed class Oficina : IDestino, IDisposable
     private readonly Lock _trava = new(), _disco = new(), _mostrando = new();
     private bool _falhouAoSalvar;
     private OpcoesDoPersonagem _opcoes = new();
-    private OpcoesDeDesenho? _desenho;
+    private volatile OpcoesDeDesenho? _desenho; // o que o módulo deve usar, com ou sem carga no meio
+    private (int Largura, int Altura)? _tela;
     private bool _noObs;
     private readonly Timer _salvador;
     private Personagem? _porSalvar;
@@ -109,18 +110,38 @@ public sealed class Oficina : IDestino, IDisposable
             _noObs = o.NoObs;
             Modulo.DefinirSaida(_noObs ? ModuloVisual.NomeDaSaida : null);
         }
-        var (lado, porSegundo, memoria) = o.Valores;
-        var (largura, altura) = Tamanho(Atual, lado);
-        var desenho = new OpcoesDeDesenho(largura, altura, porSegundo, o.UsarPlaca ? ModoDeDesenho.Automatico : ModoDeDesenho.Processador, memoria);
-        if (desenho == _desenho) return;
-        _desenho = desenho;
-        Modulo.DefinirDesenho(desenho);
+        _tela = !o.MesmaTela ? null : o is { TelaLargura: > 0, TelaAltura: > 0 } ? (o.TelaLargura, o.TelaAltura) : _tela;
+        if (EscolherDesenho() is { } desenho) Modulo.DefinirDesenho(desenho);
     }
 
-    /// <summary>O maior lado vira <paramref name="lado"/>, sem aumentar o personagem.</summary>
-    public static (int Largura, int Altura) Tamanho(Personagem? p, int lado)
+    // Nulo se nada mudou.
+    private OpcoesDeDesenho? EscolherDesenho()
     {
-        if (p is null) return (0, 0);
+        var (lado, porSegundo, memoria) = _opcoes.Valores;
+        var (largura, altura) = Tamanho(Tela, lado);
+        var tela = Atual is null ? null : _tela;
+        var desenho = new OpcoesDeDesenho(largura, altura, porSegundo, _opcoes.UsarPlaca ? ModoDeDesenho.Automatico : ModoDeDesenho.Processador, memoria, tela?.Largura ?? 0, tela?.Altura ?? 0);
+        return desenho == _desenho ? null : _desenho = desenho;
+    }
+
+    /// <summary>
+    /// A tela que o OBS vê, nas medidas do personagem: a dele ou, depois de trocar por outro de
+    /// outro tamanho, a que já estava na cena. Zero sem personagem.
+    /// </summary>
+    public (int Largura, int Altura) Tela => Atual is not { } p ? (0, 0) : _tela ?? (p.Largura, p.Altura);
+
+    /// <summary>O tamanho da imagem que vai para o OBS.</summary>
+    public (int Largura, int Altura) TamanhoDaSaida => Tamanho(Tela, _opcoes.Valores.Lado);
+
+    /// <summary>As opções com o que esta oficina escolheu, para guardar.</summary>
+    public OpcoesDoPersonagem Lembrar(OpcoesDoPersonagem o) => o with { Id = Atual?.Id, TelaLargura = o.MesmaTela ? _tela?.Largura ?? 0 : 0, TelaAltura = o.MesmaTela ? _tela?.Altura ?? 0 : 0 };
+
+    /// <summary>O maior lado vira <paramref name="lado"/>, sem aumentar o personagem.</summary>
+    public static (int Largura, int Altura) Tamanho(Personagem? p, int lado) => p is null ? (0, 0) : Tamanho((p.Largura, p.Altura), lado);
+
+    private static (int Largura, int Altura) Tamanho((int Largura, int Altura) p, int lado)
+    {
+        if (p == (0, 0)) return p;
         var escala = lado == 0 ? 1 : Math.Min(1, (double)lado / Math.Max(p.Largura, p.Altura));
         // Pares, porque os codificadores de vídeo dividem a cor por dois.
         int Par(int v) => Math.Max(16, (int)Math.Round(v * escala / 2) * 2);
@@ -136,6 +157,31 @@ public sealed class Oficina : IDestino, IDisposable
         Estante.Limpar(p);
         Usar(p);
         if (recuperado) Aviso = "O arquivo do personagem estava danificado. Abri a cópia do salvamento anterior.";
+    }
+
+    /// <summary>Como <see cref="Abrir"/>, durante uma transmissão: se não der certo, o de agora continua e <see cref="Aviso"/> diz por quê.</summary>
+    public bool TrocarPara(string id)
+    {
+        if (id == Atual?.Id) return false;
+        try
+        {
+            Abrir(id);
+            return true;
+        }
+        catch (Exception erro) when (erro is ErroDoPngTubeException or IOException or UnauthorizedAccessException)
+        {
+            Aviso = $"Não consegui trocar de personagem. {erro.Message}";
+            Mudou?.Invoke();
+            return false;
+        }
+    }
+
+    /// <summary>O personagem depois deste, na ordem da lista. Pula os que não abrem.</summary>
+    public bool TrocarParaOProximo()
+    {
+        var ids = Estante.Listar().Select(r => r.Id).ToList();
+        var i = ids.IndexOf(Atual?.Id ?? "");
+        return Enumerable.Range(1, ids.Count).Select(n => ids[(i + n) % ids.Count]).Any(TrocarPara);
     }
 
     public void Criar(Personagem p)
@@ -157,8 +203,9 @@ public sealed class Oficina : IDestino, IDisposable
         _depois.Clear();
         _junto = null;
         (Aviso, Testando) = (null, null);
+        // Quem já arrumou a cena do OBS não quer arrumar de novo a cada troca.
+        if (_opcoes.MesmaTela && _tela is null && Atual is { } antes && p is not null && (antes.Largura, antes.Altura) != (p.Largura, p.Altura)) _tela = (antes.Largura, antes.Altura);
         Atual = p;
-        Aplicar(_opcoes);
         Carregar();
         Mudou?.Invoke();
     }
@@ -233,7 +280,6 @@ public sealed class Oficina : IDestino, IDisposable
     private void Trocar(Personagem p)
     {
         Atual = p;
-        Aplicar(_opcoes);
         Carregar();
         if (_rascunho)
         {
@@ -305,8 +351,10 @@ public sealed class Oficina : IDestino, IDisposable
     }
     // --- Levar ao desenho ---
 
+    // O tamanho novo vai com as imagens: até elas chegarem, o que está na tela não muda.
     private void Carregar()
     {
+        EscolherDesenho();
         lock (_trava)
         {
             var parado = !_porCarregar.Ha;
@@ -327,8 +375,10 @@ public sealed class Oficina : IDestino, IDisposable
         try
         {
             Modulo.Perfil = Perfil;
+            var desenho = _desenho!;
             var experiencia = _experiencia;
-            Carga = Modulo.Carregar(p is null ? null : ComExperiencia(p, experiencia), p is null ? "" : Estante.PastaDasImagens(p.Id));
+            Carga = Modulo.Carregar(p is null ? null : ComExperiencia(p, experiencia), p is null ? "" : Estante.PastaDasImagens(p.Id), desenho);
+            while (_desenho is { } novo && novo != desenho) Modulo.DefinirDesenho(desenho = novo); // as opções mudaram no meio
             lock (_mostrando)
             {
                 if (Testando is { } id) Modulo.Segurar(id); // ela pode ter acabado de entrar no personagem

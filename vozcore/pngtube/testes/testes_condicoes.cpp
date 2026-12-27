@@ -584,7 +584,7 @@ void le_as_imagens_aos_poucos() {
     const auto json = cena(20);
     Modulo m(0, [](bool) -> std::unique_ptr<Desenhista> { return nullptr; });
     vp_carga c{};
-    CONFERIR(m.definir_desenho({0, 0, 30, VP_MODO_CPU, 64}) == VP_OK);
+    CONFERIR(m.definir_desenho({0, 0, 30, VP_MODO_CPU, 64, 0, 0}) == VP_OK);
     const auto antes = std::chrono::steady_clock::now();
     CONFERIR(m.carregar(json, c) == VP_OK);
     const auto cada = std::chrono::duration<double>(std::chrono::steady_clock::now() - antes).count() / std::max(1U, c.lidas);
@@ -604,7 +604,7 @@ void le_as_imagens_aos_poucos() {
     // conferência de memória ligada, ler uma imagem demora muito mais que o normal.
     const int ritmo = std::clamp(static_cast<int>(0.25 / cada), 1, 20);
     Modulo v(30, [](bool) -> std::unique_ptr<Desenhista> { return nullptr; });
-    CONFERIR(v.definir_desenho({0, 0, 30, VP_MODO_CPU, 64}) == VP_OK && v.carregar(cena(ritmo), c) == VP_OK);
+    CONFERIR(v.definir_desenho({0, 0, 30, VP_MODO_CPU, 64, 0, 0}) == VP_OK && v.carregar(cena(ritmo), c) == VP_OK);
     v.pedir_previa(16, 16);
     cores.clear();
     const auto ate = std::chrono::steady_clock::now() + std::chrono::seconds(20 + 2 * quantas / ritmo);

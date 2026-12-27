@@ -478,9 +478,9 @@ internal sealed partial class EditorDaLila
             PararTestes(true);
         });
         c.Titulo("Palavra-chave").Nota(E(P).FicaLigada ? "Diga uma destas para ligar, e diga de novo para desligar." : $"Diga uma destas para mostrar {(parte ? "a parte" : "a expressão")}.").Junto(palavras, palavras.Atualizar);
-        var tecla = new TeclaDaReacao(E(P).Nome, t => { if (TeclaDaReacao.PodeUsar(Window.GetWindow(this), P, id, t)) Oficina.Mudar(p => Oficina.ComTecla(p, id, t)); }) { HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 0, 0, 6) };
+        var tecla = new TeclaDaReacao(E(P).Nome, t => { if (TeclaDaReacao.PodeUsar(Window.GetWindow(this), _contexto, P, id, t)) Oficina.Mudar(p => Oficina.ComTecla(p, id, t)); }) { HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 0, 0, 6) };
         c.Titulo("Tecla").Nota("Aperte para ligar, e de novo para voltar ao normal. Vale mesmo com o jogo ou o OBS na frente. O estúdio também tem um botão.")
-            .Junto(tecla, () => tecla.Mostrar(E(P).Tecla)).Aviso(p => TeclaDaReacao.Aviso(p, E(p).Tecla));
+            .Junto(tecla, () => tecla.Mostrar(E(P).Tecla)).Aviso(p => TeclaDaReacao.Aviso(_contexto, p, E(p).Tecla));
     }
 
     /// <summary>Quanto tempo fica na tela, e como entra e sai.</summary>

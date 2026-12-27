@@ -129,7 +129,7 @@ void o_modulo_mostra_a_voz(const teste::Pasta& pasta) {
     CONFERIR(vp_carregar(m, "{}", 2, &carga) == VP_CENA_INVALIDA);
     CONFERIR(vp_carregar(m, json.data(), static_cast<std::uint32_t>(json.size()), &carga) == VP_OK);
     CONFERIR(carga.usadas == 2 && carga.lidas == 2 && carga.falhas == 0);
-    const vp_desenho d{100, 100, 30, VP_MODO_CPU, 64};
+    const vp_desenho d{100, 100, 30, VP_MODO_CPU, 64, 0, 0};
     CONFERIR(vp_definir_desenho(m, &d) == VP_OK);
     std::vector<std::uint32_t> p(100U * 100U);
     std::uint32_t w = 0, h = 0;
@@ -157,7 +157,7 @@ void o_modulo_mostra_a_voz(const teste::Pasta& pasta) {
     CONFERIR(vp_carregar(m, nullptr, 0, nullptr) == VP_OK);
     vp_avancar(m, 10);
     CONFERIR(ler() == VP_OK && p[50 * 100 + 50] == 0); // sem personagem, transparente
-    const vp_desenho ruim{100, 0, 30, 0, 0};
+    const vp_desenho ruim{100, 0, 30, 0, 0, 0, 0};
     CONFERIR(vp_definir_desenho(m, &ruim) == VP_ARGUMENTO_INVALIDO);
     vp_destruir(m);
 }
@@ -219,7 +219,7 @@ void aguenta_mudancas_ao_vivo(const teste::Pasta& pasta) {
     std::vector<std::uint8_t> p(300U * 300U * 4U);
     std::uint64_t n = 0, lidas = 0;
     for (std::uint32_t i = 0; i < 200; ++i) {
-        const vp_desenho d{i % 3 == 0 ? 0U : 100 + i, i % 3 == 0 ? 0U : 150U, 60 + i % 2 * 60, i % 50 == 0 ? static_cast<std::uint32_t>(VP_MODO_CPU) : static_cast<std::uint32_t>(VP_MODO_GPU_IMITADA), 1};
+        const vp_desenho d{i % 3 == 0 ? 0U : 100 + i, i % 3 == 0 ? 0U : 150U, 60 + i % 2 * 60, i % 50 == 0 ? static_cast<std::uint32_t>(VP_MODO_CPU) : static_cast<std::uint32_t>(VP_MODO_GPU_IMITADA), 1, 0, 0};
         if (i % 10 == 0) vp_definir_desenho(m, &d);
         vp_pedir_previa(m, 100 + i / 20 * 20, 100);
         vp_carregar(m, i % 7 == 0 ? nullptr : json.data(), i % 7 == 0 ? 0 : static_cast<std::uint32_t>(json.size()), nullptr);

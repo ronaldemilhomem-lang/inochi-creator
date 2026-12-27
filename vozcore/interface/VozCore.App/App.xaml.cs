@@ -381,6 +381,30 @@ public partial class Aplicativo : Application
             estudio.Apertar(0x72 + 256);
             await Task.Delay(500);
             if (estudio.Modulo.Andamentos()[animacao].Valendo) throw new InvalidOperationException("A tecla não voltou ao normal.");
+            // Com outro personagem, de outro tamanho, a tecla troca na hora e o OBS continua com a mesma tela.
+            var primeiro = estudio.Atual!;
+            var tela1 = estudio.Tela;
+            var segundo = PngTube.Exemplo.Criar(estudio, "Outro de teste", false) with { Largura = 700, Altura = 1000 };
+            estudio.Estante.Salvar(segundo);
+            contexto.Mudar(contexto.Configuracao with { Personagem = contexto.Configuracao.Personagem.ComTecla(segundo.Id, 0x76).ComTecla(primeiro.Id, 0x77).ComTecla(null, 0x78) });
+            janela.Simples.First(s => s.Nome == "Editar personagem").Mostrar();
+            janela.Apertar(0x76);
+            if (estudio.Atual!.Id != primeiro.Id) throw new InvalidOperationException("A tecla trocou de personagem no meio de uma edição.");
+            janela.Simples.First(s => s.Nome == "Estúdio").Mostrar();
+            janela.Apertar(0x76);
+            if (estudio.Atual!.Id != segundo.Id || estudio.Tela != tela1 || contexto.Configuracao.Personagem.Id != segundo.Id) throw new InvalidOperationException("A tecla não trocou de personagem, ou a tela mudou.");
+            await estudio.Carregado;
+            await Fotografar(janela, pasta, nome + "Estúdio, outro personagem", problemas);
+            Procurar<System.Windows.Controls.Button>(janela, "Próximo personagem").BringIntoView();
+            await Fotografar(janela, pasta, nome + "Estúdio, trocar de personagem", problemas);
+            janela.Apertar(0x77);
+            if (estudio.Atual!.Id != primeiro.Id) throw new InvalidOperationException("A tecla não voltou ao primeiro personagem.");
+            janela.Apertar(0x78);
+            if (estudio.Atual!.Id == primeiro.Id) throw new InvalidOperationException("A tecla não passou para o próximo personagem.");
+            janela.Apertar(0x77);
+            await estudio.Carregado;
+            contexto.Mudar(contexto.Configuracao with { Personagem = contexto.Configuracao.Personagem.ComTecla(segundo.Id, 0).ComTecla(primeiro.Id, 0).ComTecla(null, 0) });
+            estudio.Estante.Excluir(segundo.Id);
             estudio.Simular(false);
             // Mudar o nome de uma palavra leva junto o personagem em uso.
             janela.Simples.First(s => s.Nome == "Palavras e voz").Mostrar();

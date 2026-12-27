@@ -75,6 +75,19 @@ public sealed class Estante(string pasta)
         return [.. saida.OrderBy(r => r.Nome, StringComparer.CurrentCultureIgnoreCase)];
     }
 
+    /// <summary>Quem já usa uma tecla em uma reação ou condição, entre todos os personagens.</summary>
+    /// <param name="emUso">Vale no lugar do que está no disco, que pode ainda não ter a última mudança.</param>
+    /// <returns>O nome do personagem e o da reação; esta é vazia quando a tecla está só em uma condição.</returns>
+    public (string Personagem, string Reacao)? QuemUsa(int tecla, Personagem? emUso)
+    {
+        foreach (var r in Listar())
+        {
+            var p = r.Id == emUso?.Id ? emUso : Ler(Path.Combine(PastaDe(r.Id), ArquivoDoPersonagem))?.Corrigido();
+            if (p is not null && Oficina.Teclas(p).Contains(tecla)) return (p.Nome, p.Expressoes.FirstOrDefault(e => e.Tecla == tecla)?.Nome ?? "");
+        }
+        return null;
+    }
+
     /// <summary>Abre um personagem. Se o arquivo se estragou, usa a cópia do salvamento anterior.</summary>
     public Personagem Abrir(string id, out bool recuperado)
     {

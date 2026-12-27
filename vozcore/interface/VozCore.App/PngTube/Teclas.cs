@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using VozCore.Nucleo;
 using VozCore.PngTube;
 
 namespace VozCore.App.PngTube;
@@ -116,17 +117,26 @@ internal sealed partial class TeclasDoPersonagem : IDisposable
     public static bool DeEscrever(int tecla) => (tecla & (Ctrl | Alt)) == 0 && KeyInterop.KeyFromVirtualKey(tecla & 0xFF) is (>= Key.D0 and <= Key.Z) or Key.Space or Key.Return or Key.Back or Key.Tab or (>= Key.OemSemicolon and <= Key.Oem102);
 }
 
+internal static class PersonagemEmUso
+{
+    /// <summary>O programa abre com o mesmo personagem, na mesma tela, da próxima vez.</summary>
+    public static void Lembrar(this Contexto c, Oficina oficina) => c.Mudar(c.Configuracao with { Personagem = oficina.Lembrar(c.Configuracao.Personagem) });
+}
+
 /// <summary>Leva ao personagem em uso o que não vem da voz: as teclas e o perfil escolhido.</summary>
 internal sealed class CuidadoDoPersonagem : IDisposable
 {
     private readonly Contexto _contexto;
     private readonly Oficina _oficina;
+    private readonly Func<bool> _editando;
     private readonly TeclasDoPersonagem _teclas = new();
 
-    public CuidadoDoPersonagem(Contexto contexto, Oficina oficina)
+    /// <param name="editando">Enquanto vale, as teclas não trocam de personagem.</param>
+    public CuidadoDoPersonagem(Contexto contexto, Oficina oficina, Func<bool> editando)
     {
-        (_contexto, _oficina) = (contexto, oficina);
+        (_contexto, _oficina, _editando) = (contexto, oficina, editando);
         contexto.PerfilMudou += LevarOPerfil;
+        contexto.ConfiguracaoMudou += Olhar;
         oficina.Mudou += Olhar;
         LevarOPerfil();
         Olhar();
@@ -134,15 +144,35 @@ internal sealed class CuidadoDoPersonagem : IDisposable
 
     private void LevarOPerfil() => _oficina.Perfil = _contexto.Sessao.Perfil?.Nome;
 
-    private void Olhar() => _teclas.Olhar(Oficina.Teclas(_oficina.Atual), t =>
+    private void Olhar() => _teclas.Olhar([.. Oficina.Teclas(_oficina.Atual).Concat(_contexto.Configuracao.Personagem.TeclasDeTroca).Distinct()], Apertar);
+
+    internal void Apertar(int tecla)
     {
         // A expansão pode ter parado entre uma tecla e outra.
-        if (ReferenceEquals(_contexto.PngTube.Oficina, _oficina)) _oficina.Apertar(t);
-    });
+        if (!ReferenceEquals(_contexto.PngTube.Oficina, _oficina)) return;
+        var o = _contexto.Configuracao.Personagem;
+        var alvo = o.Teclas.FirstOrDefault(t => t.Value == tecla && _oficina.Estante.Existe(t.Key)).Key;
+        if (alvo is null && o.TeclaDoProximo != tecla)
+        {
+            _oficina.Apertar(tecla);
+            return;
+        }
+        if (_editando()) return;
+        if (!(alvo is null ? _oficina.TrocarParaOProximo() : _oficina.TrocarPara(alvo))) return;
+        try
+        {
+            _contexto.Lembrar(_oficina);
+        }
+        catch (ErroDoBancoException)
+        {
+            // Já trocou. Só não vai lembrar na próxima vez, e isso não vale uma janela por cima da transmissão.
+        }
+    }
 
     public void Dispose()
     {
         _contexto.PerfilMudou -= LevarOPerfil;
+        _contexto.ConfiguracaoMudou -= Olhar;
         _oficina.Mudou -= Olhar;
         _teclas.Dispose();
     }
@@ -182,7 +212,7 @@ internal sealed class EscolhaDeTecla : Button
     private void Escrever(string texto)
     {
         Content = _curto ? new TextBlock { Text = texto, FontSize = 13, TextTrimming = TextTrimming.CharacterEllipsis } : texto;
-        if (_curto) ToolTip = _tecla == 0 ? "Escolher uma tecla para esta reação" : $"{TeclasDoPersonagem.Nome(_tecla)}. Toque para trocar.";
+        if (_curto) ToolTip = _tecla == 0 ? "Escolher uma tecla" : $"{TeclasDoPersonagem.Nome(_tecla)}. Toque para trocar.";
         AutomationProperties.SetItemStatus(this, texto);
     }
 
@@ -245,15 +275,37 @@ internal sealed class TeclaDaReacao : DockPanel
     public void Focar() => _escolha.Focus();
 
     /// <summary>Uma tecla é de uma reação só: se outra a usa, pergunta antes de tirar dela.</summary>
-    public static bool PodeUsar(Window? janela, Personagem p, string idDaExpressao, int tecla) =>
-        tecla == 0 || p.Expressoes.FirstOrDefault(e => e.Id != idDaExpressao && e.Tecla == tecla) is not { } outra
+    public static bool PodeUsar(Window? janela, Contexto contexto, Personagem p, string idDaExpressao, int tecla)
+    {
+        if (tecla > 0 && contexto.Configuracao.Personagem.TeclasDeTroca.Contains(tecla))
+        {
+            Dialogo.Avisar(janela, "Esta tecla troca de personagem", $"Escolha outra, ou tire {TeclasDoPersonagem.Nome(tecla)} do personagem no Estúdio, em “Trocar de personagem”.");
+            return false;
+        }
+        return tecla == 0 || p.Expressoes.FirstOrDefault(e => e.Id != idDaExpressao && e.Tecla == tecla) is not { } outra
         || Dialogo.Confirmar(janela, "Esta tecla já está em uso", $"{TeclasDoPersonagem.Nome(tecla)} já troca para “{outra.Nome}”. Se usar aqui, “{outra.Nome}” fica sem tecla.", "Usar aqui");
+    }
+
+    /// <summary>Uma tecla que troca de personagem não serve também a uma reação: se alguém a usa, pergunta.</summary>
+    /// <param name="id">O personagem; nulo é a tecla do próximo.</param>
+    public static bool PodeTrocar(Window? janela, Contexto contexto, Oficina oficina, string? id, int tecla)
+    {
+        if (tecla == 0) return true;
+        var o = contexto.Configuracao.Personagem;
+        var nome = TeclasDoPersonagem.Nome(tecla);
+        var dono = o.TeclaDoProximo == tecla ? id is null ? null : "“Próximo personagem”"
+            : o.Teclas.FirstOrDefault(t => t.Value == tecla && t.Key != id).Key is { } outro && oficina.Estante.Listar().FirstOrDefault(r => r.Id == outro) is { } r ? $"“{r.Nome}”" : null;
+        if (dono is not null) return Dialogo.Confirmar(janela, "Esta tecla já está em uso", $"{nome} já é de {dono}. Se usar aqui, {dono} fica sem tecla.", "Usar aqui");
+        return oficina.Estante.QuemUsa(tecla, oficina.Atual) is not var (personagem, reacao)
+            || Dialogo.Confirmar(janela, "Esta tecla já está em uso", $"{nome} já é de {(reacao.Length > 0 ? $"“{reacao}”" : "uma condição")}, em “{personagem}”. Se usar aqui, ela só troca de personagem.", "Usar aqui");
+    }
 
     /// <summary>O que pode surpreender nesta tecla; vazio se nada.</summary>
-    public static string Aviso(Personagem p, int tecla)
+    public static string Aviso(Contexto contexto, Personagem p, int tecla)
     {
         if (tecla == 0) return "";
         var nome = TeclasDoPersonagem.Nome(tecla);
+        if (contexto.Configuracao.Personagem.TeclasDeTroca.Contains(tecla)) return $"{nome} troca de personagem, então não chama esta reação. Escolha outra.";
         if (TeclasDoPersonagem.DeEscrever(tecla)) return $"{nome} também escreve: a reação vai trocar enquanto você digita. Prefira F1 a F12, ou junte Ctrl ou Alt.";
         var outra = p.Expressoes.FirstOrDefault(e => new[] { e.Comecar, e.Terminar }.OfType<Condicao>().SelectMany(c => c.Partes).Any(c => c.Tipo == TipoDeCondicao.Tecla && c.Tecla == tecla));
         return outra is null ? "" : $"{nome} também está nas condições de “{outra.Nome}”. As duas coisas vão acontecer.";
