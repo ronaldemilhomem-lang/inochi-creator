@@ -20,6 +20,16 @@ vp_status proteger(F f) noexcept {
         return VP_ERRO_DO_SISTEMA;
     }
 }
+
+vp_status carregar(vp_modulo* modulo, const char* json, uint32_t bytes, const vp_desenho* desenho, vp_carga* carga) {
+    if (modulo == nullptr || (json != nullptr && bytes == 0)) return VP_ARGUMENTO_INVALIDO;
+    return proteger([&] {
+        vp_carga c{};
+        const auto s = modulo->modulo.carregar(json != nullptr ? std::string_view(json, bytes) : std::string_view(), c, desenho);
+        if (carga != nullptr) *carga = c;
+        return s;
+    });
+}
 } // namespace
 
 extern "C" {
@@ -70,14 +80,10 @@ vp_status vp_examinar_imagem(const char* caminho, vp_imagem* saida) {
     });
 }
 
-vp_status vp_carregar(vp_modulo* modulo, const char* json, uint32_t bytes, vp_carga* carga) {
-    if (modulo == nullptr || (json != nullptr && bytes == 0)) return VP_ARGUMENTO_INVALIDO;
-    return proteger([&] {
-        vp_carga c{};
-        const auto s = modulo->modulo.carregar(json != nullptr ? std::string_view(json, bytes) : std::string_view(), c);
-        if (carga != nullptr) *carga = c;
-        return s;
-    });
+vp_status vp_carregar(vp_modulo* modulo, const char* json, uint32_t bytes, vp_carga* carga) { return carregar(modulo, json, bytes, nullptr, carga); }
+
+vp_status vp_carregar_com_desenho(vp_modulo* modulo, const char* json, uint32_t bytes, const vp_desenho* desenho, vp_carga* carga) {
+    return desenho == nullptr ? VP_ARGUMENTO_INVALIDO : carregar(modulo, json, bytes, desenho, carga);
 }
 
 vp_status vp_definir_desenho(vp_modulo* modulo, const vp_desenho* desenho) {

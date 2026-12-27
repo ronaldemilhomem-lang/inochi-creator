@@ -36,7 +36,7 @@ public:
     vp_voz voz() const;
     vp_estado estado() const;
 
-    vp_status carregar(std::string_view json, vp_carga& carga); // vazio tira o personagem
+    vp_status carregar(std::string_view json, vp_carga& carga, const vp_desenho* desenho = nullptr); // vazio tira o personagem
     vp_status definir_desenho(const vp_desenho& d);
     void pausar(bool pausar);
     void executar(std::uint32_t comando);
@@ -75,7 +75,9 @@ private:
     void desenhar();
     void buscar_imagens();
     bool garantir_desenhista();
-    vp_status montar(std::shared_ptr<const Cena> cena, vp_carga& carga);
+    bool serve(const vp_desenho& d) const;
+    vp_status montar(std::shared_ptr<const Cena> cena, vp_carga& carga, const vp_desenho& desenho);
+    void tela(const Cena& cena, int& largura, int& altura) const;
     void tamanho(const Cena& cena, int& largura, int& altura) const;
 
     vozcore::Fila<Recebido> fila_{1024}; // cerca de 8 s de voz
@@ -113,7 +115,7 @@ private:
     std::vector<std::uint32_t> copia_das_marcas_;
     std::optional<std::string> nova_saida_;
     std::optional<Palco> novo_palco_;
-    vp_desenho desenho_{0, 0, 30, VP_MODO_AUTOMATICO, 128};
+    vp_desenho desenho_{0, 0, 30, VP_MODO_AUTOMATICO, 128, 0, 0};
     bool novo_desenho_ = true;
     std::uint32_t pedida_largura_ = 0, pedida_altura_ = 0;
     std::vector<Pedido> pedidos_;

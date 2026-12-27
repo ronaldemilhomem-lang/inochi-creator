@@ -41,7 +41,7 @@ struct Lado {
     Lado(const Lado&) = delete;
     Lado& operator=(const Lado&) = delete;
     void tamanho(std::uint32_t n, std::uint32_t modo = VP_MODO_CPU) const {
-        const vp_desenho d{n, n, 60, modo, 16};
+        const vp_desenho d{n, n, 60, modo, 16, 0, 0};
         CONFERIR(vp_definir_desenho(m, &d) == VP_OK);
     }
     void falar(bool sim) const {
@@ -132,6 +132,36 @@ void o_obs_recebe_pela_memoria(const teste::Pasta& pasta) {
     v.falar(false);
     v.andar(5);
     CONFERIR(v.saida().recebendo == 0 && v.estado().desenhados == antes);
+}
+
+// Outro personagem, de outro tamanho, sem o OBS notar mais do que a imagem nova.
+void trocar_de_personagem_mantem_a_tela(const teste::Pasta& pasta) {
+    const std::string troca = nome + "-t";
+    const Lado v(personagem(pasta), troca);
+    saida::Leitor obs(troca);
+    v.andar();
+    obs.atualizar(true);
+    v.andar();
+    CONFERIR(obs.atualizar(true) && ponto(obs.pontos()) == azul);
+    const auto geracao = obs.atual().geracao;
+    constexpr std::uint32_t verde = 0xFF20C040;
+    // Largo e baixo: na tela de 64 × 64, ocupa a metade de baixo.
+    const auto outro = R"({"largura":128,"altura":64,"imagens":[{"arquivo":")" + pasta.salvar("st.png", teste::png(128, 64, [](int, int) { return verde; })) +
+                       R"(","largura":128,"altura":64}],"sequencias":[{"imagens":[0]}],"camadas":[{"silencio":0,"fala":0}]})";
+    const auto carregar = [&](const vp_desenho& d) { return vp_carregar_com_desenho(v.m, outro.data(), static_cast<std::uint32_t>(outro.size()), &d, nullptr); };
+    CONFERIR(carregar({64, 64, 60, VP_MODO_CPU, 16, 64, 0}) == VP_ARGUMENTO_INVALIDO); // meia tela não serve, e nada muda
+    CONFERIR(vp_carregar_com_desenho(v.m, outro.data(), static_cast<std::uint32_t>(outro.size()), nullptr, nullptr) == VP_ARGUMENTO_INVALIDO);
+    v.andar();
+    CONFERIR(obs.atualizar(true) && ponto(obs.pontos()) == azul);
+    CONFERIR(carregar({64, 64, 60, VP_MODO_CPU, 16, 64, 64}) == VP_OK);
+    v.andar();
+    CONFERIR(obs.atualizar(true) && obs.atual().geracao == geracao && obs.atual().tela_largura == 64 && obs.atual().tela_altura == 64);
+    const auto* p = obs.pontos();
+    CONFERIR(ponto(p + (10 * 64 + 32) * 4) == 0 && ponto(p + (50 * 64 + 32) * 4) == verde && ponto(p + (62 * 64 + 2) * 4) == verde);
+    // Sem a tela pedida, vale a do personagem.
+    CONFERIR(carregar({0, 0, 60, VP_MODO_CPU, 16, 0, 0}) == VP_OK);
+    v.andar();
+    CONFERIR(obs.atualizar(true) && obs.atual().largura == 128 && obs.atual().tela_largura == 128 && ponto(obs.pontos()) == verde);
 }
 
 void um_segundo_vozcore_nao_atrapalha(const teste::Pasta& pasta) {
@@ -294,6 +324,7 @@ void o_obs_recebe_pela_placa(const teste::Pasta& pasta) {
 void testes_saida() {
     const teste::Pasta pasta;
     o_obs_recebe_pela_memoria(pasta);
+    trocar_de_personagem_mantem_a_tela(pasta);
     um_segundo_vozcore_nao_atrapalha(pasta);
     um_cabecalho_malicioso_nao_derruba();
     os_quadros_chegam_inteiros(pasta);

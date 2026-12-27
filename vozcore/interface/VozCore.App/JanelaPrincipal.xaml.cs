@@ -109,8 +109,16 @@ public partial class JanelaPrincipal : Window
     private void CuidarDoPersonagem()
     {
         _cuidado?.Dispose();
-        _cuidado = new PngTube.CuidadoDoPersonagem(_contexto, _contexto.PngTube.Oficina!);
+        _cuidado = new PngTube.CuidadoDoPersonagem(_contexto, _contexto.PngTube.Oficina!, Editando);
     }
+
+    /// <summary>Trocar o personagem agora atrapalharia uma edição ou uma janela aberta por cima.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private bool Editando() => Conteudo.Content is EditorDaLila || (IsActive && Conteudo.Content is PngTube.TelaPngTube) || System.Windows.Interop.ComponentDispatcher.IsThreadModal;
+
+    /// <summary>Como se a tecla tivesse sido apertada, para a conferência das telas.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal void Apertar(int tecla) => ((PngTube.CuidadoDoPersonagem)_cuidado!).Apertar(tecla);
 
     private string _avisado = "";
 
@@ -248,7 +256,7 @@ public partial class JanelaPrincipal : Window
         {
             if (oficina.Estante.Listar() is [var primeiro, ..]) oficina.Abrir(primeiro.Id);
             else oficina.Criar(PersonagemLila.Criar(oficina, "Lila"));
-            _contexto.Mudar(_contexto.Configuracao with { Personagem = _contexto.Configuracao.Personagem with { Id = oficina.Atual!.Id } });
+            PngTube.PersonagemEmUso.Lembrar(_contexto, oficina);
         }
         catch (VozCore.PngTube.ErroDoPngTubeException erro)
         {
@@ -307,7 +315,7 @@ public partial class JanelaPrincipal : Window
 
     // F5 trocando a reação não pode também desligar o microfone.
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private bool DoPersonagem(KeyEventArgs e) => VozCore.PngTube.Oficina.Teclas(_contexto.PngTube.Oficina?.Atual).Contains(PngTube.EscolhaDeTecla.Numero(e));
+    private bool DoPersonagem(KeyEventArgs e) => VozCore.PngTube.Oficina.Teclas(_contexto.PngTube.Oficina?.Atual).Concat(_contexto.Configuracao.Personagem.TeclasDeTroca).Contains(PngTube.EscolhaDeTecla.Numero(e));
 
     private static int? Numero(Key k) => k switch
     {

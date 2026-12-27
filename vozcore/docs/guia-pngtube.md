@@ -80,6 +80,16 @@ No **Estúdio**, cada expressão tem um botão em **Trocar reação**. Aperte e 
 - **Só com tecla:** na **Reação rápida**, a palavra pode ficar vazia se houver uma tecla. Não é preciso gravar a voz.
 - Um programa aberto como administrador pode esconder as teclas do VozCore.
 
+### Trocar de personagem com uma tecla
+
+Com dois personagens ou mais, o **Estúdio** mostra **Trocar de personagem**, embaixo das reações. Toque em **Tecla**, ao lado de um personagem, e aperte a que quiser, como F7. Depois é só apertar: ela vale mesmo com o jogo ou o OBS na frente.
+
+- **Próximo personagem** passa por todos, na ordem da lista.
+- O personagem de antes continua na tela até o outro carregar. O outro entra com o rosto normal, sem a reação que estava ligada.
+- **Manter o tamanho no OBS:** o outro personagem ocupa o mesmo lugar na cena, mesmo com PNGs de outro tamanho. Desligado, cada um usa o tamanho dele. Para recomeçar do tamanho do personagem de agora, desligue e ligue de novo.
+- Se a tecla já é de uma reação, em qualquer personagem, o programa pergunta antes. Ela passa a só trocar de personagem.
+- Enquanto você edita um personagem, estas teclas ficam desligadas.
+
 ### Condições
 
 Uma animação pode começar ou terminar por: silêncio, fala, vogal, volume, palavra, de tempos em tempos, tempo sorteado, atalho do teclado, ou outra animação que começou, terminou ou está na tela. Junte com **E** ou **OU**, e use **+ Grupo** para misturar os dois.

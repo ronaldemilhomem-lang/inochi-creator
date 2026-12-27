@@ -447,7 +447,7 @@ internal sealed partial class EditorDaLila : Pagina
             {
                 _pelaBoca = false;
             }
-            _contexto.Mudar(_contexto.Configuracao with { Personagem = _contexto.Configuracao.Personagem with { Id = P.Id } });
+            _contexto.Lembrar(_contexto.PngTube.Oficina!);
             _guardou = certo = true;
         });
         _folha?.Atualizar();

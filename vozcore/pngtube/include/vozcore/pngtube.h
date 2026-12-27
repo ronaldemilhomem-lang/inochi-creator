@@ -23,7 +23,7 @@ extern "C" {
 #endif
 
 /* Aumenta sempre que uma função ou estrutura existente muda. */
-#define VP_VERSAO_ABI 4
+#define VP_VERSAO_ABI 5
 
 typedef struct vp_modulo vp_modulo;
 
@@ -154,9 +154,16 @@ typedef struct vp_desenho {
     uint32_t por_segundo;      /* 15, 30, 60... Sem efeito em um módulo sem thread */
     uint32_t modo;             /* vp_modo */
     uint32_t memoria_mb;       /* imagens guardadas além das que estão em uso */
+    /* A tela em que o personagem é posto, nas medidas dele: inteiro, no meio e no chão. É o
+     * tamanho que o OBS vê, então a mesma tela mantém o lugar na cena com outro personagem.
+     * 0 usa a do personagem. */
+    uint32_t tela_largura, tela_altura;
 } vp_desenho;
 
 VP_API vp_status vp_definir_desenho(vp_modulo* modulo, const vp_desenho* desenho);
+/* vp_carregar e vp_definir_desenho de uma vez: o personagem anterior continua como estava, no
+ * tamanho dele, até o novo estar pronto. */
+VP_API vp_status vp_carregar_com_desenho(vp_modulo* modulo, const char* json, uint32_t bytes, const vp_desenho* desenho, vp_carga* carga);
 /* Congela as animações; a voz continua sendo ouvida. */
 VP_API vp_status vp_pausar(vp_modulo* modulo, uint32_t pausar);
 

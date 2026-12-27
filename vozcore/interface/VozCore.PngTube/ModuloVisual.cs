@@ -34,7 +34,8 @@ public enum ModoDeDesenho { Automatico, Processador, PlacaImitada }
 
 /// <param name="Largura">Zero usa o tamanho do personagem.</param>
 /// <param name="MemoriaMb">Imagens guardadas além das que estão em uso.</param>
-public sealed record OpcoesDeDesenho(int Largura = 0, int Altura = 0, int PorSegundo = 30, ModoDeDesenho Modo = ModoDeDesenho.Automatico, int MemoriaMb = 128);
+/// <param name="TelaLargura">A tela que o OBS vê, nas medidas do personagem, que cabe nela inteiro e no chão. Zero usa a dele.</param>
+public sealed record OpcoesDeDesenho(int Largura = 0, int Altura = 0, int PorSegundo = 30, ModoDeDesenho Modo = ModoDeDesenho.Automatico, int MemoriaMb = 128, int TelaLargura = 0, int TelaAltura = 0);
 
 /// <summary>O andamento do desenho.</summary>
 /// <param name="Repetidos">Vezes em que nada mudou e não foi preciso desenhar.</param>
@@ -222,21 +223,27 @@ public sealed class ModuloVisual : IDestino, IDisposable
     public string? Perfil { get; set; }
 
     /// <summary>Troca o personagem; nulo tira. As imagens são lidas antes de a função voltar, e o desenho não para enquanto isso.</summary>
-    public Carga Carregar(Personagem? personagem, string pastaDasImagens = "")
+    /// <param name="desenho">Muda junto: até o novo estar pronto, o anterior continua do tamanho dele.</param>
+    public Carga Carregar(Personagem? personagem, string pastaDasImagens = "", OpcoesDeDesenho? desenho = null)
     {
         List<string> comandos = [];
         var json = personagem is null ? null : Cena.Montar(personagem, pastaDasImagens, Numero, out comandos, Perfil, i => ParteQueAparece(Path.Combine(pastaDasImagens, i.Arquivo)));
-        Conferir(Nativo.vp_carregar(_modulo, json, (uint)(json?.Length ?? 0), out var c));
+        CargaNativa c;
+        if (desenho is null) Conferir(Nativo.vp_carregar(_modulo, json, (uint)(json?.Length ?? 0), out c));
+        else Conferir(Nativo.vp_carregar_com_desenho(_modulo, json, (uint)(json?.Length ?? 0), Do(desenho), out c));
         _personagem = personagem;
         _comandos = comandos;
         var problema = c.Falhas == 0 ? "" : $"“{personagem!.Imagens[(int)c.PrimeiraFalha].Nome}”: {Textos.De((Status)c.Motivo)}";
         return new Carga((int)c.Usadas, (int)c.Lidas, (int)c.Falhas, problema, (long)c.Bytes, (int)c.Adiadas);
     }
 
-    public void DefinirDesenho(OpcoesDeDesenho o) => Conferir(Nativo.vp_definir_desenho(_modulo, new DesenhoNativo
+    public void DefinirDesenho(OpcoesDeDesenho o) => Conferir(Nativo.vp_definir_desenho(_modulo, Do(o)));
+
+    private static DesenhoNativo Do(OpcoesDeDesenho o) => new()
     {
         Largura = (uint)o.Largura, Altura = (uint)o.Altura, PorSegundo = (uint)o.PorSegundo, Modo = (uint)o.Modo, MemoriaMb = (uint)o.MemoriaMb,
-    }));
+        TelaLargura = (uint)o.TelaLargura, TelaAltura = (uint)o.TelaAltura,
+    };
 
     /// <summary>Congela as animações. A voz continua sendo ouvida.</summary>
     public void Pausar(bool pausar) => Conferir(Nativo.vp_pausar(_modulo, pausar ? 1u : 0u));

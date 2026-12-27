@@ -230,6 +230,78 @@ public sealed class TestesDaOficina : IDisposable
         await Esperar(() => o.Modulo.Desenho().Expressao is null, "o rosto normal");
     }
 
+    [Fact]
+    public async Task TrocarDePersonagemMantemATelaDoObs()
+    {
+        using var o = Nova();
+        var a = ComImagem(o) with { Nome = "A" };
+        var b = ComImagem(o, 0xFF00FF00) with { Nome = "B", Largura = 128, Altura = 256 };
+        var c = Personagem.Novo("C");
+        foreach (var p in new[] { a, b, c }) o.Estante.Salvar(p);
+        File.WriteAllText(Path.Combine(_pasta, "personagens", c.Id, "personagem.json"), "{");
+        o.Abrir(a.Id);
+        Assert.Equal((64, 64), o.Tela);
+        Assert.False(o.TrocarPara(a.Id)); // já é ele
+        Assert.True(o.TrocarPara(b.Id));
+        Assert.Equal(((64, 64), (64, 64)), (o.Tela, o.TamanhoDaSaida));
+        await o.Carregado;
+        Assert.Null(o.Aviso);
+
+        // Um personagem danificado não tira o que está na tela, e o próximo pula por cima dele.
+        Assert.False(o.TrocarPara(c.Id));
+        Assert.Equal(b.Id, o.Atual!.Id);
+        Assert.Contains("danificado", o.Aviso);
+        Assert.True(o.TrocarParaOProximo());
+        Assert.Equal(a.Id, o.Atual!.Id);
+        Assert.True(o.TrocarParaOProximo());
+        Assert.Equal(b.Id, o.Atual!.Id);
+
+        // O que foi lembrado vale na próxima vez, e desligar volta ao tamanho de cada um.
+        var lembrado = o.Lembrar(new() { UsarPlaca = false, NoObs = false });
+        Assert.Equal((b.Id, 64, 64), (lembrado.Id, lembrado.TelaLargura, lembrado.TelaAltura));
+        using (var outra = Nova(lembrado)) Assert.Equal((64, 64), outra.Tela);
+        o.Aplicar(lembrado with { MesmaTela = false });
+        Assert.Equal((128, 256), o.Tela);
+        Assert.True(o.TrocarPara(a.Id));
+        Assert.Equal((64, 64), o.Tela);
+        await o.Carregado;
+    }
+
+    [Fact]
+    public void UmaTeclaEDeUmPersonagemSo()
+    {
+        var o = new OpcoesDoPersonagem().ComTecla("a", 0x76).ComTecla("b", 0x77).ComTecla(null, 0x78);
+        Assert.Equal([0x76, 0x77, 0x78], o.TeclasDeTroca.Order());
+        o = o.ComTecla("b", 0x76);
+        Assert.Equal((false, 0x76), (o.Teclas.ContainsKey("a"), o.Teclas["b"]));
+        o = o.ComTecla("a", 0x78);
+        Assert.Equal((0x78, 0), (o.Teclas["a"], o.TeclaDoProximo));
+        Assert.Empty(o.ComTecla("a", 0).ComTecla("b", 0).ComTecla(null, 0).TeclasDeTroca);
+
+        // Volta igual do arquivo, e um arquivo estragado não derruba.
+        var arquivo = Path.Combine(_pasta, "configuracao.json");
+        new Configuracao { Personagem = o }.Guardar(arquivo);
+        Assert.Equal([0x76, 0x78], Configuracao.Ler(arquivo).Personagem.TeclasDeTroca.Order());
+        File.WriteAllText(arquivo, """{"Personagem":{"Teclas":null,"TeclaDoProximo":-5,"TelaLargura":99999,"TelaAltura":0}}""");
+        Assert.Equal((0, 0), (Configuracao.Ler(arquivo).Personagem.TeclasDeTroca.Count(), Configuracao.Ler(arquivo).Personagem.TelaLargura));
+        File.WriteAllText(arquivo, """{"Personagem":{"Teclas":{"a":99999,"b":118}}}""");
+        Assert.Equal([118], Configuracao.Ler(arquivo).Personagem.TeclasDeTroca);
+    }
+
+    [Fact]
+    public void ATeclaDeUmaReacaoEAchadaEmQualquerPersonagem()
+    {
+        using var o = Nova();
+        var a = Personagem.Novo("A");
+        a = Oficina.ComTecla(a with { Expressoes = [new Expressao { Id = "e1", Nome = "Feliz" }] }, "e1", 0x71);
+        o.Estante.Salvar(a);
+        o.Criar(Personagem.Novo("B"));
+        Assert.Equal(("A", "Feliz"), o.Estante.QuemUsa(0x71, o.Atual));
+        Assert.Null(o.Estante.QuemUsa(0x72, o.Atual));
+        // Vale o que está aberto, mesmo antes de ir para o disco.
+        Assert.Null(o.Estante.QuemUsa(0x71, a with { Expressoes = [] }));
+    }
+
     [Theory]
     [InlineData(1080, 1920, 720, 404, 720)]
     [InlineData(500, 300, 720, 500, 300)]

@@ -39,7 +39,7 @@ internal sealed class Previa : FrameworkElement
 
     public void Atualizar()
     {
-        if (Oficina is not { Atual: { } p } || !IsVisible || _janela is { WindowState: WindowState.Minimized } || ActualWidth < 16 || ActualHeight < 16)
+        if (Oficina is not { Atual: not null } || !IsVisible || _janela is { WindowState: WindowState.Minimized } || ActualWidth < 16 || ActualHeight < 16)
         {
             Parar();
             if (Oficina?.Atual is null && _imagem is not null)
@@ -55,9 +55,10 @@ internal sealed class Previa : FrameworkElement
             _pedida = (0, 0);
             return;
         }
+        var (largura, altura) = Oficina.Tela;
         var escala = VisualTreeHelper.GetDpi(this).DpiScaleX;
-        var k = Math.Min(Math.Min(ActualWidth * escala, Maior) / p.Largura, Math.Min(ActualHeight * escala, Maior) / p.Altura);
-        var tamanho = (Math.Max(16, (int)(p.Largura * k)), Math.Max(16, (int)(p.Altura * k)));
+        var k = Math.Min(Math.Min(ActualWidth * escala, Maior) / largura, Math.Min(ActualHeight * escala, Maior) / altura);
+        var tamanho = (Math.Max(16, (int)(largura * k)), Math.Max(16, (int)(altura * k)));
         if (tamanho != _pedida)
         {
             Oficina.Modulo.PedirPrevia(tamanho.Item1, tamanho.Item2);
